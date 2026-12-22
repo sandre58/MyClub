@@ -46,7 +46,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         stage.ReplaceAffectationAuthoring([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]));
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -169,7 +170,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         stage.ReplaceAffectationAuthoring([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]));
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(

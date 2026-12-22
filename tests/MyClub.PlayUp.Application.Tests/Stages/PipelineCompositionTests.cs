@@ -47,7 +47,8 @@ public sealed class PipelineCompositionTests
         var (fx1, m1) = AttachFinishedMatch(qf, a, b, 2, 0);
         var (fx2, m2) = AttachFinishedMatch(qf, c, d, 0, 1);
 
-        qf.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            qf,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -114,7 +115,8 @@ public sealed class PipelineCompositionTests
             _clock);
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -191,7 +193,8 @@ public sealed class PipelineCompositionTests
         var home = pool[0];
         var away = pool[1];
         var (fixtureId, match) = AttachFinishedMatch(qf, home, away, 2, 1);
-        qf.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            qf,
             new ProgressionRules(
             [
                 new ProgressionPath(PathKey(qf, fixtureId),
@@ -293,7 +296,8 @@ public sealed class PipelineCompositionTests
                 new SlotDrawPlacement(d, "QF2-B")
             ]);
         ApplyDraw.Execute(qf, drawQf.Id, _clock);
-        qf.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            qf,
             new ProgressionRules(
             [
                 new ProgressionPath("P1", ProgressionOutcome.Winner, PathDestination.ForPopulation(bridge.Id)),

@@ -1176,7 +1176,8 @@ public sealed class ReleaseResolutionTests
         var destination = Stage.Create(competition.Id, new StageName("Suite"), SampleRegulations.Standard(), _clock);
         destination.AddSlot("Jouer");
         competition.AddStage(destination.Id, _clock);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

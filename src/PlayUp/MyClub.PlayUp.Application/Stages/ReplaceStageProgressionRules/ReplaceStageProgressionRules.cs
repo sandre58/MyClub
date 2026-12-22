@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
@@ -24,12 +25,14 @@ public static class ReplaceStageProgressionRules
         Stage stage,
         IReadOnlyList<ProgressionIntentSpec>? intents,
         IClock clock,
+        Competition competition,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match>? upstreamMatches = null,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? destinationMatchesByStage = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competition);
 
         ProgressionRules? afterRules;
         if (intents is null || intents.Count == 0)
@@ -48,7 +51,14 @@ public static class ReplaceStageProgressionRules
             afterRules = ProgressionRules.FromIntents(domainIntents, stage.Rounds, stage.BracketPairs, stage.CupShape);
         }
 
-        EnsureAndApply(stage, afterRules, clock, competitionStages, upstreamMatches, destinationMatchesByStage);
+        EnsureAndApply(
+            stage,
+            afterRules,
+            clock,
+            competition,
+            competitionStages,
+            upstreamMatches,
+            destinationMatchesByStage);
     }
 
     /// <summary>
@@ -58,25 +68,36 @@ public static class ReplaceStageProgressionRules
         Stage stage,
         IReadOnlyList<ProgressionPathSpec>? paths,
         IClock clock,
+        Competition competition,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match>? upstreamMatches = null,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? destinationMatchesByStage = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competition);
 
         var afterRules = paths is null || paths.Count == 0 ? null : BuildRulesFromPaths(paths);
-        EnsureAndApply(stage, afterRules, clock, competitionStages, upstreamMatches, destinationMatchesByStage);
+        EnsureAndApply(
+            stage,
+            afterRules,
+            clock,
+            competition,
+            competitionStages,
+            upstreamMatches,
+            destinationMatchesByStage);
     }
 
     private static void EnsureAndApply(
         Stage stage,
         ProgressionRules? afterRules,
         IClock clock,
+        Competition competition,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match>? upstreamMatches,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? destinationMatchesByStage)
     {
+        ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(competitionStages);
         StructureOperationalExitEditGuard.Ensure(stage, upstreamMatches, "Progression rules");
         StructureReadyConsumerFeedGate.EnsureProgressionReplaceAllowed(stage, afterRules, competitionStages);
@@ -88,7 +109,8 @@ public static class ReplaceStageProgressionRules
             destinationMatchesByStage);
         SwissSlotDestinationAuthoring.EnsureProgression(stage, afterRules, competitionStages);
 
-        stage.ReplaceProgressionRules(afterRules, clock, competitionStages);
+        CompetitionStructure.Create(competition, competitionStages)
+            .ReplaceProgressionRules(stage, afterRules, clock);
     }
 
     private static ProgressionRules BuildRulesFromPaths(IReadOnlyList<ProgressionPathSpec> paths)

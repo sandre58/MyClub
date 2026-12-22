@@ -281,7 +281,8 @@ public sealed class StructureMaterializeAssemblerTests
         var direct = EntryId.New();
         destination.ReplaceAffectationAuthoring([direct], _clock);
         destination.AssignEntryToSlot("SF1-A", direct, CompetitionInboundFeeds.For(destination, [destination]));
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -569,7 +570,8 @@ public sealed class StructureMaterializeAssemblerTests
         matchP2.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         source.AttachMatch(fixtureP2.Id, matchP2.Id, 1, _clock);
 
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -654,7 +656,8 @@ public sealed class StructureMaterializeAssemblerTests
         matchP2.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         source.AttachMatch(fixtureP2.Id, matchP2.Id, 1, _clock);
 
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

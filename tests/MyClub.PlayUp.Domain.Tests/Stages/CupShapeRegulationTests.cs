@@ -22,8 +22,9 @@ public sealed class CupShapeRegulationTests
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
         var shape = CupShape.Create(8, 4, true);
-        stage.MaterializeCupTree(shape, _clock, [stage]);
-        var act = () => stage.ReplaceProgressionRules(
+        CompetitionStructureFixture.MaterializeCupTree(stage, shape, _clock, [stage]);
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("PF-P1",
@@ -41,7 +42,7 @@ public sealed class CupShapeRegulationTests
     public void RemoveFixture_rejects_when_cup_tree_running()
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
-        stage.MaterializeCupTree(CupShape.Create(4, 2, false), _clock, [stage]);
+        CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 2, false), _clock, [stage]);
         foreach (var slot in stage.Slots)
         {
             stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock);
@@ -69,7 +70,7 @@ public sealed class CupShapeRegulationTests
         var fixture = stage.AddFixture(round.Id, _clock, "A", "B", "P1");
         stage.AttachMatch(fixture.Id, MatchId.New(), 1, _clock);
 
-        var act = () => stage.MaterializeCupTree(CupShape.Create(4, 2, false), _clock, [stage]);
+        var act = () => CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 2, false), _clock, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
     }
@@ -79,8 +80,9 @@ public sealed class CupShapeRegulationTests
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
         var shape = CupShape.Create(8, 4, true);
-        stage.MaterializeCupTree(shape, _clock, [stage]);
-        var act = () => stage.ReplaceProgressionRules(
+        CompetitionStructureFixture.MaterializeCupTree(stage, shape, _clock, [stage]);
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("PF-P1",
@@ -98,10 +100,11 @@ public sealed class CupShapeRegulationTests
     public void ReplaceProgressionRules_rejects_winner_exit_from_intermediate_round_two_pair_on_four_by_three_tree()
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
-        stage.MaterializeCupTree(CupShape.Create(4, 3, false), _clock, [stage]);
+        CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 3, false), _clock, [stage]);
         var peer = StageId.New();
 
-        var act = () => stage.ReplaceProgressionRules(
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("T2-P1",
@@ -119,10 +122,11 @@ public sealed class CupShapeRegulationTests
     public void ReplaceProgressionRules_accepts_winner_exit_from_terminal_round_two_pair_on_four_by_two_tree()
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
-        stage.MaterializeCupTree(CupShape.Create(4, 2, false), _clock, [stage]);
+        CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 2, false), _clock, [stage]);
         var peer = StageId.New();
 
-        var act = () => stage.ReplaceProgressionRules(
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("T2-P1",
@@ -139,11 +143,12 @@ public sealed class CupShapeRegulationTests
     public void ReplaceProgressionRules_accepts_winner_exit_from_terminal_round_three_pair_on_four_by_three_tree()
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
-        stage.MaterializeCupTree(CupShape.Create(4, 3, false), _clock, [stage]);
+        CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 3, false), _clock, [stage]);
         var peer = StageId.New();
         var terminalPair = stage.BracketPairs.First(p => p is { IsThirdPlace: false, RoundNumber: 3 });
 
-        var act = () => stage.ReplaceProgressionRules(
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -161,7 +166,7 @@ public sealed class CupShapeRegulationTests
     public void AssignEntryToSlot_rejects_non_entry_round_on_cup_tree()
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
-        stage.MaterializeCupTree(CupShape.Create(4, 2, false), _clock, [stage]);
+        CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 2, false), _clock, [stage]);
         var entry = EntryId.New();
         stage.ReplaceAffectationAuthoring([entry], _clock);
 

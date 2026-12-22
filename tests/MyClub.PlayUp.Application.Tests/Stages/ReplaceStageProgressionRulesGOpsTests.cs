@@ -59,6 +59,7 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
             quarter,
             (IReadOnlyList<ProgressionPathSpec>?)null,
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [quarter]),
             [quarter],
             attached);
 
@@ -80,9 +81,11 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
                 new ProgressionPathSpec("P1", ProgressionOutcome.Winner, final.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
             [],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [final.Id] = [] });
+            new Dictionary<StageId,
+            IReadOnlyList<Match>> { [final.Id] = [] });
 
         act.Should().NotThrow();
         quarter.Regulation.ProgressionRules!.Paths.Should().ContainSingle();
@@ -109,6 +112,7 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
                 new ProgressionPathSpec("P1", ProgressionOutcome.Winner, final.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
             []);
 
@@ -131,6 +135,7 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
             quarter,
             (IReadOnlyList<ProgressionIntentSpec>?)null,
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
             []);
 
@@ -176,7 +181,8 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
             _clock);
         final.AddMatchday(1, _clock);
 
-        quarter.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            quarter,
             new ProgressionRules(
             [
                 new ProgressionPath("P1", ProgressionOutcome.Winner, PathDestination.ForPopulation(final.Id)),

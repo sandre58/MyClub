@@ -12,6 +12,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -438,7 +439,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         qf.AttachMatch(qfFixture.Id, qfMatch.Id, 1, _clock);
         qfMatch.Start(_clock);
         qfMatch.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
-        qf.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            qf,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",

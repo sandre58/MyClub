@@ -21,7 +21,7 @@ public sealed class CupBracketRoundMappingTests
     {
         var shape = CupShape.Create(4, 2, false);
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
-        stage.MaterializeCupTree(shape, _clock, [stage]);
+        CompetitionStructureFixture.MaterializeCupTree(stage, shape, _clock, [stage]);
 
         var entryRound = stage.Rounds.Single(r => r.CupTreeRoundNumber == 1);
         var roundTwo = stage.Rounds.Single(r => r.CupTreeRoundNumber == 2);

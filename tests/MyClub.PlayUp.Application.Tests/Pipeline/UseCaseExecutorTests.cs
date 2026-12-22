@@ -355,7 +355,8 @@ public sealed class UseCaseExecutorTests
         competition.AddStage(quarter.Id, _clock);
         competition.AddStage(semi.Id, _clock);
 
-        quarter.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            quarter,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -1468,7 +1469,8 @@ public sealed class UseCaseExecutorTests
         match.Start(_clock);
         match.Finish(new DomainMatchResult(ResultType.Played, new DomainScore(2, 0)), _clock);
 
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",

@@ -8,6 +8,7 @@ using FluentAssertions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
@@ -155,6 +156,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
                     ["SF1-A", "SF1-B"])
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [source, target]),
             [source, target]);
 
         var snapshot = SlotFeedSnapshotAssembler.Assemble(target, [source, target]);
@@ -179,7 +181,8 @@ public sealed class SlotFeedSnapshotAssemblerTests
         target.AddRound("SF", _clock);
         target.AddSlot("SF1-A");
 
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -207,7 +210,8 @@ public sealed class SlotFeedSnapshotAssemblerTests
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         _ = stage.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
 
-        var act = () => stage.ReplaceProgressionRules(
+        var act = () => CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -234,7 +238,8 @@ public sealed class SlotFeedSnapshotAssemblerTests
         source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         _ = source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
 
-        var act = () => source.ReplaceProgressionRules(
+        var act = () => CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -260,7 +265,8 @@ public sealed class SlotFeedSnapshotAssemblerTests
         downstream.AddSlot("SF1-A");
         source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         _ = source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -274,7 +280,8 @@ public sealed class SlotFeedSnapshotAssemblerTests
         readBack.Should().ContainSingle()
             .Which.Destination.StageId.Should().Be(downstream.Id);
 
-        var act = () => source.ReplaceProgressionRules(
+        var act = () => CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -347,5 +354,40 @@ public sealed class SlotFeedSnapshotAssemblerTests
 
         var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, [stage]);
         SlotFeedResolver.Resolve(snapshot, "SF1-A").Status.Should().Be(FeedResolutionStatus.MultipleFeeds);
+    }
+
+    [Fact]
+    public void Assemble_from_CompetitionStructure_matches_inbound_progression_topology()
+    {
+        var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
+        var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
+        var target = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
+        var round = source.AddRound("QF", _clock);
+        source.AddSlot("KO-A");
+        source.AddSlot("KO-B");
+        source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+        _ = source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
+        target.AddRound("SF", _clock);
+        target.AddSlot("SF1-A");
+        competition.AddStage(source.Id, _clock);
+        competition.AddStage(target.Id, _clock);
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
+            new ProgressionRules(
+            [
+                new ProgressionPath("P1", ProgressionOutcome.Winner, new PathDestination(target.Id, "SF1-A"))
+            ]),
+            _clock,
+            [source, target]);
+
+        var structure = CompetitionStructure.Create(competition, [source, target]);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, structure);
+
+        snapshot.InboundProgression.Should().ContainSingle()
+            .Which.DestinationSlotKey.Should().Be("SF1-A");
+        structure.GetInboundFeedsFor(target.Id).ProgressionSlotKeys.Should().BeEquivalentTo("SF1-A");
+        snapshot.InboundProgression.Select(feed => feed.DestinationSlotKey)
+            .Should()
+            .BeEquivalentTo(structure.GetInboundFeedsFor(target.Id).ProgressionSlotKeys);
     }
 }

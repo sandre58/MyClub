@@ -1244,32 +1244,6 @@ public sealed partial class Stage : AggregateRoot<StageId>
         }
     }
 
-    private bool IsSlotFedByLocalProgression(SlotKey slotKey)
-    {
-        var key = SlotKey.Create(slotKey).Value;
-        return Regulation.ProgressionRules?.Paths.Any(p =>
-            p.Destination.StageId.Equals(Id)
-            && p.Destination.SlotKey is not null
-            && string.Equals(SlotKey.Create(p.Destination.SlotKey).Value, key, StringComparison.Ordinal))
-        == true;
-    }
-
-    private bool IsSlotReferencedByInboundProgression(
-        SlotKey slotKey,
-        IReadOnlyList<Stage> competitionStages)
-    {
-        ArgumentNullException.ThrowIfNull(competitionStages);
-        var key = SlotKey.Create(slotKey).Value;
-
-        return competitionStages.Any(source =>
-            !source.Id.Equals(Id)
-            && source.Regulation.ProgressionRules?.Paths.Any(path =>
-                path.Destination.StageId.Equals(Id)
-                && path.Destination.SlotKey is not null
-                && string.Equals(SlotKey.Create(path.Destination.SlotKey).Value, key, StringComparison.Ordinal))
-            == true);
-    }
-
     private bool IsSlotReferencedByFixture(SlotKey slotKey) =>
         EnumerateFixtures().Any(f =>
             string.Equals(f.SlotAKey, slotKey.Value, StringComparison.Ordinal)
@@ -1502,11 +1476,6 @@ public sealed partial class Stage : AggregateRoot<StageId>
         {
             var localFeedCount = 0;
             if (_directAssignments.Any(a => string.Equals(a.SlotKey, slot.SlotKey, StringComparison.Ordinal)))
-            {
-                localFeedCount++;
-            }
-
-            if (IsSlotFedByLocalProgression(slot.SlotKey))
             {
                 localFeedCount++;
             }

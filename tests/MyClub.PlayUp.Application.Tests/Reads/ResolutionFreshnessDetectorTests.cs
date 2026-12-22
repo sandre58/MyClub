@@ -377,7 +377,8 @@ public sealed class ResolutionFreshnessDetectorTests
         cup.AttachMatch(fixture.Id, cupMatch.Id, 1, _clock);
         cupMatch.Start(_clock);
         cupMatch.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-        cup.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            cup,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -692,7 +693,7 @@ public sealed class ResolutionFreshnessDetectorTests
             "P1",
             ProgressionOutcome.Winner,
             new PathDestination(destination.Id, "Jouer"));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, new ProgressionRules([path]), _clock, [source, destination]);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Progression,
             ResolutionPathIdentifier.ForProgression(source.Id, path),
@@ -734,7 +735,7 @@ public sealed class ResolutionFreshnessDetectorTests
             "P1",
             ProgressionOutcome.Winner,
             new PathDestination(destination.Id, "Jouer"));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, new ProgressionRules([path]), _clock, [source, destination]);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Progression,
             ResolutionPathIdentifier.ForProgression(source.Id, path),
@@ -833,7 +834,7 @@ public sealed class ResolutionFreshnessDetectorTests
             "P1",
             ProgressionOutcome.Winner,
             new PathDestination(destination.Id, "Jouer"));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, new ProgressionRules([path]), _clock, [source, destination]);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Progression,
             ResolutionPathIdentifier.ForProgression(source.Id, path),

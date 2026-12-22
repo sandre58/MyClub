@@ -88,7 +88,8 @@ public sealed class BackfillResolutionProvenanceTests
                     PathDestination.ForSlot(terminal.Id, "SF1-A"))
             ]),
             _clock);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

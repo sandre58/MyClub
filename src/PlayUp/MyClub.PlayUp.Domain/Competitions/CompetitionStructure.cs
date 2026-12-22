@@ -5,18 +5,25 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Domain.Competitions;
 
 /// <summary>
-/// Competition-level view of loaded stages used to compute verified inbound feeds.
+/// Competition-level view of loaded stages used to compute verified inbound feeds
+/// and to orchestrate cross-stage feed mutations.
 /// </summary>
-public sealed class CompetitionStructure
+public sealed partial class CompetitionStructure
 {
     private readonly IReadOnlyList<Stage> _stages;
 
     private CompetitionStructure(IReadOnlyList<Stage> stages) => _stages = stages;
+
+    /// <summary>
+    /// Gets the loaded stages that form this competition topology.
+    /// </summary>
+    public IReadOnlyList<Stage> Stages => _stages;
 
     /// <summary>
     /// Builds a structure from a competition and the stages loaded for it.
@@ -44,12 +51,23 @@ public sealed class CompetitionStructure
     }
 
     /// <summary>
+    /// Builds a structure from already-loaded stages without competition completeness validation.
+    /// </summary>
+    /// <param name="stages">Loaded stages that participate in feed topology.</param>
+    /// <returns>A competition structure over <paramref name="stages"/>.</returns>
+    internal static CompetitionStructure FromLoadedStages(IReadOnlyList<Stage> stages)
+    {
+        ArgumentNullException.ThrowIfNull(stages);
+        return new CompetitionStructure(stages);
+    }
+
+    /// <summary>
     /// Aggregates inbound feeds from loaded stages without competition completeness validation.
     /// </summary>
     internal static InboundFeeds ComputeInboundFeeds(IReadOnlyList<Stage> stages, StageId targetStageId)
     {
         ArgumentNullException.ThrowIfNull(stages);
-        return new CompetitionStructure(stages).GetInboundFeedsFor(targetStageId);
+        return FromLoadedStages(stages).GetInboundFeedsFor(targetStageId);
     }
 
     /// <summary>

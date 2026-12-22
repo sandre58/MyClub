@@ -176,7 +176,8 @@ public sealed class InboundFeedsTests
         source.AddRound("Final", _clock);
         source.SeedEntryRoundBracketPairs();
         var pair = source.BracketPairs.Single();
-        source.ReplaceProgressionRules(
+        CompetitionStructureFixture.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

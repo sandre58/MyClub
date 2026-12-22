@@ -336,7 +336,8 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
             .WithTeams("Home FC", "Away FC");
         var source = situation.AddKnockoutStage("QF", "R1", ["S1", "S2"]);
         var destination = situation.AddBareStage("SF");
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

@@ -48,7 +48,8 @@ public sealed class ApplyProgressionOutcomeTests
         var home = EntryId.New();
         var away = EntryId.New();
         var (fixtureId, match) = AttachFinishedMatch(source, home, away, 1, 0);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -81,7 +82,8 @@ public sealed class ApplyProgressionOutcomeTests
         var home = EntryId.New();
         var away = EntryId.New();
         var (fixtureId, match) = AttachFinishedMatch(source, home, away, 1, 0);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -129,7 +131,8 @@ public sealed class ApplyProgressionOutcomeTests
         var stage = CreateKnockoutStage(competitionId, "QF", ["SF1-A", "SF1-B"]);
         var downstream = CreateDownstreamKnockout(competitionId, "SF", "SF1-A", "SF1-B");
         var fixture = AddBoundFixture(stage);
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(PathKey(fixture),
@@ -170,7 +173,8 @@ public sealed class ApplyProgressionOutcomeTests
         stage.AttachMatch(fixture.Id, second.Id, 2, _clock);
         Finish(first, 1, 0);
         Finish(second, 0, 2);
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(PathKey(fixture),
@@ -205,7 +209,8 @@ public sealed class ApplyProgressionOutcomeTests
         var second = Match.Create(stage.CompetitionId, stage.Id, away, home, _clock);
         stage.AttachMatch(fixture.Id, first.Id, 1, _clock);
         stage.AttachMatch(fixture.Id, second.Id, 2, _clock);
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(PathKey(fixture),
@@ -295,7 +300,8 @@ public sealed class ApplyProgressionOutcomeTests
                 false,
                 new PenaltyShootoutScore(5, 4)),
             _clock);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(PathKey(fixture),
@@ -350,7 +356,8 @@ public sealed class ApplyProgressionOutcomeTests
         var home = EntryId.New();
         var away = EntryId.New();
         var (fixtureId, match) = AttachFinishedMatch(source, home, away, 1, 0);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -382,7 +389,8 @@ public sealed class ApplyProgressionOutcomeTests
         var home = EntryId.New();
         var away = EntryId.New();
         var (fixtureId, match) = AttachFinishedMatch(source, home, away, 1, 0);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -420,7 +428,8 @@ public sealed class ApplyProgressionOutcomeTests
         var fixture = AddBoundFixture(stage);
         var match = Match.Create(competitionId, stage.Id, home, away, _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(PathKey(fixture),
@@ -445,7 +454,8 @@ public sealed class ApplyProgressionOutcomeTests
         var home = EntryId.New();
         var away = EntryId.New();
         AttachFinishedMatch(source, home, away, 2, 0);
-        var act = () => source.ReplaceProgressionRules(
+        var act = () => CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -468,7 +478,8 @@ public sealed class ApplyProgressionOutcomeTests
         var destination = CreateKnockoutStage(competitionId, "SF", ["SF1-A", "SF1-B"]);
         var fixture = AddBoundFixture(source);
 
-        var act = () => source.ReplaceProgressionRules(
+        var act = () => CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(PathKey(fixture),
@@ -495,7 +506,8 @@ public sealed class ApplyProgressionOutcomeTests
         var match = Match.Create(stage.CompetitionId, StageId.New(), home, away, _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         Finish(match, 2, 1);
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(PathKey(fixture),
@@ -524,7 +536,8 @@ public sealed class ApplyProgressionOutcomeTests
         var match = Match.Create(CompetitionId.New(), stage.Id, home, away, _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         Finish(match, 2, 1);
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(PathKey(fixture),
@@ -553,7 +566,8 @@ public sealed class ApplyProgressionOutcomeTests
         var home = EntryId.New();
         var away = EntryId.New();
         var (fixtureId, match) = AttachFinishedMatch(source, home, away, 2, 1);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -580,7 +594,8 @@ public sealed class ApplyProgressionOutcomeTests
         var home = EntryId.New();
         var away = EntryId.New();
         var (fixtureId, match) = AttachFinishedMatch(source, home, away, 2, 0);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -690,7 +705,8 @@ public sealed class ApplyProgressionOutcomeTests
         var home = EntryId.New();
         var away = EntryId.New();
         var (fixtureId, match) = AttachFinishedMatch(stage, home, away, 1, 0);
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -727,7 +743,8 @@ public sealed class ApplyProgressionOutcomeTests
         var match = Match.Create(stage.CompetitionId, stage.Id, home, away, _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         Finish(match, 1, 0);
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(PathKey(fixture),
@@ -750,7 +767,8 @@ public sealed class ApplyProgressionOutcomeTests
         var stage = CreateKnockoutStage(CompetitionId.New(), "QF", ["KO-A", "KO-B", "SF1-A"]);
         var fixture = AddBoundFixture(stage);
 
-        var act = () => stage.ReplaceProgressionRules(
+        var act = () => CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(PathKey(fixture),
@@ -825,7 +843,7 @@ public sealed class ApplyProgressionOutcomeTests
                     new PathDestination(downstream.Id, "Consolante-1")));
         }
 
-        source.ReplaceProgressionRules(new ProgressionRules(paths), _clock, [source, downstream]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, new ProgressionRules(paths), _clock, [source, downstream]);
         return new SelfStageContext(source, downstream, fixtureId, match, home, away);
     }
 

@@ -73,6 +73,7 @@ public static class RemoveCompetitionStage
                 ApplicationErrorCodes.StructureNotMutable);
         }
 
+        var structure = CompetitionStructure.Create(competition, peerStages);
         var scrubbedQualificationPaths = 0;
         var scrubbedProgressionPaths = 0;
         foreach (var peer in peerStages)
@@ -83,7 +84,7 @@ public static class RemoveCompetitionStage
             }
 
             scrubbedQualificationPaths += ScrubQualificationPathsTargeting(peer, target.Id, clock);
-            scrubbedProgressionPaths += ScrubProgressionPathsTargeting(peer, target.Id, peerStages, clock);
+            scrubbedProgressionPaths += ScrubProgressionPathsTargeting(peer, target.Id, structure, clock);
         }
 
         competition.RemoveStage(target.Id, clock);
@@ -119,7 +120,7 @@ public static class RemoveCompetitionStage
     private static int ScrubProgressionPathsTargeting(
         Stage peer,
         StageId removedId,
-        IReadOnlyList<Stage> peerStages,
+        CompetitionStructure structure,
         IClock clock)
     {
         if (peer.Regulation.ProgressionRules is not { } rules)
@@ -137,10 +138,10 @@ public static class RemoveCompetitionStage
         }
 
         EnsurePeerExitRulesRemainStructureMutable(peer);
-        peer.ReplaceProgressionRules(
+        structure.ReplaceProgressionRules(
+            peer,
             kept.Length == 0 ? null : new ProgressionRules(kept),
-            clock,
-            peerStages);
+            clock);
         return removed;
     }
 

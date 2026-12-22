@@ -14,6 +14,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Progression;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -64,7 +65,7 @@ public sealed class ProgressionPathConsumptionWitnessA3R1Tests
             "P2",
             ProgressionOutcome.Winner,
             PathDestination.ForPopulation(destination.Id));
-        source.ReplaceProgressionRules(new ProgressionRules([pathP1, pathP2]), _clock, [source, destination]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, new ProgressionRules([pathP1, pathP2]), _clock, [source, destination]);
 
         var (fixtureP1, matchP1, homeP1) = AttachFinishedMatchForPair(source, "P1", "P1-A", "P1-B");
         var (fixtureP2, matchP2, homeP2) = AttachFinishedMatchForPair(source, "P2", "P2-A", "P2-B");
@@ -132,7 +133,7 @@ public sealed class ProgressionPathConsumptionWitnessA3R1Tests
             "P1",
             ProgressionOutcome.Winner,
             PathDestination.ForForm(champ.Id));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, champ]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, new ProgressionRules([path]), _clock, [source, champ]);
 
         var home = EntryId.New();
         var away = EntryId.New();
@@ -163,7 +164,7 @@ public sealed class ProgressionPathConsumptionWitnessA3R1Tests
             "P1",
             ProgressionOutcome.Winner,
             PathDestination.ForPopulation(destination.Id));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, new ProgressionRules([path]), _clock, [source, destination]);
         var (fixtureId, match, _) = AttachFinishedMatchForPair(source, "P1", "QF-A", "QF-B", home, away);
         return (source, destination, path, home, away, fixtureId, match);
     }

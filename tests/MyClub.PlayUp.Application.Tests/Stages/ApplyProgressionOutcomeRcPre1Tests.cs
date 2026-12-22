@@ -12,6 +12,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -51,6 +52,7 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
                     destination.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [source, destination]),
             [source, destination]);
 
         var snapshotPaths = source.Regulation.ProgressionRules!.Paths.ToArray();
@@ -120,6 +122,7 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
                     destination.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [source, destination]),
             [source, destination]);
 
         var match = Match.Create(competition.Id, source.Id, EntryId.New(), EntryId.New(), _clock);
@@ -154,7 +157,8 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
         source.AddSlot("S4");
         source.SeedEntryRoundBracketPairs();
 
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

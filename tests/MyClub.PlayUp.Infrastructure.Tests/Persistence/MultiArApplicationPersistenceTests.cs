@@ -208,7 +208,8 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
             match.Start(_clock);
             match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
 
-            source.ReplaceProgressionRules(
+            CompetitionStructureFixture.ReplaceProgressionRules(
+                source,
                 new ProgressionRules(
                 [
                     new ProgressionPath("P1",

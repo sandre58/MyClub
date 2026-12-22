@@ -6,6 +6,7 @@
 
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.TestKit;
@@ -49,6 +50,17 @@ public static class CompetitionInboundFeeds
         return CompetitionStructure.Create(competition, stages).GetInboundFeedsFor(target.Id);
     }
 
+    private static CompetitionStructure StructureFor(
+        Stage anchor,
+        IReadOnlyList<Stage> competitionStages,
+        IClock clock)
+    {
+        var stages = competitionStages.Any(stage => stage.Id.Equals(anchor.Id))
+            ? competitionStages
+            : [anchor, .. competitionStages];
+        return CompetitionStructure.Create(CompetitionOwning(clock, stages), stages);
+    }
+
     /// <summary>
     /// Computes inbound feeds for <paramref name="target"/> from the given competition stages.
     /// </summary>
@@ -57,6 +69,57 @@ public static class CompetitionInboundFeeds
     /// <returns>Verified inbound feeds bound to <paramref name="target"/>.</returns>
     public static InboundFeeds For(Stage target, params Stage[] competitionStages) =>
         For(target, (IReadOnlyList<Stage>)competitionStages);
+
+    /// <summary>
+    /// Replaces progression rules through <see cref="CompetitionStructure"/>.
+    /// </summary>
+    public static void ReplaceProgressionRules(
+        Stage source,
+        ProgressionRules? rules,
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competitionStages);
+        StructureFor(source, competitionStages, clock).ReplaceProgressionRules(source, rules, clock);
+    }
+
+    /// <summary>
+    /// Materializes a cup tree through <see cref="CompetitionStructure"/>.
+    /// </summary>
+    public static void MaterializeCupTree(
+        Stage stage,
+        CupShape shape,
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competitionStages);
+        StructureFor(stage, competitionStages, clock).MaterializeCupTree(stage, shape, clock);
+    }
+
+    /// <summary>
+    /// Replaces a cup-tree shape through <see cref="CompetitionStructure"/>.
+    /// </summary>
+    public static void ReplaceCupTreeShape(
+        Stage stage,
+        CupShape shape,
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competitionStages);
+        StructureFor(stage, competitionStages, clock).ReplaceCupTreeShape(stage, shape, clock);
+    }
+
+    /// <summary>
+    /// Creates a Draft competition that owns <paramref name="stages"/>.
+    /// </summary>
+    public static Competition CompetitionOwning(IClock clock, IReadOnlyList<Stage> stages) =>
+        CompetitionOwning(clock, [.. stages]);
 
     /// <summary>
     /// Creates a Draft competition that owns <paramref name="stages"/> so Application use cases

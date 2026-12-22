@@ -112,6 +112,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
                     destination.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [source, destination]),
             [source, destination]);
 
         var hub = StructureViewAssembler.Assemble(competition, [source, destination])
@@ -148,7 +149,8 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
         groups.AddMatchday(1, _clock);
 
         // Authored P2 then P1. Expand order is PairKey (P1, P2), which is also Match #1 then Match #2.
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -213,7 +215,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
             .Reverse()
             .ToArray();
 
-        source.ReplaceProgressionRules(new ProgressionRules(paths), _clock, [source, groups]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, new ProgressionRules(paths), _clock, [source, groups]);
 
         var pathsBeforeRoundTrip = snapshot(source);
 
@@ -238,7 +240,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
             groups.Id,
             DestinationGroupIds: [.. intent.DestinationGroupIds!.Select(id => new GroupId(id))]);
 
-        ReplaceStageProgressionRules.Execute(source, [spec], _clock, [source, groups]);
+        ReplaceStageProgressionRules.Execute(source, [spec], _clock, CompetitionInboundFeeds.CompetitionOwning(_clock, [source, groups]), [source, groups]);
 
         snapshot(source).Should().Equal(pathsBeforeRoundTrip);
         return;
@@ -275,7 +277,8 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
         final.AddSlot("F-A");
         final.AddSlot("F-B");
 
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

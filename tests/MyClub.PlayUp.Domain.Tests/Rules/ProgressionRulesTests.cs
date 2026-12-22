@@ -110,7 +110,7 @@ public sealed class ProgressionRulesTests
                 new PathDestination(stage.Id, "SF1-A"))
         ]);
 
-        var act = () => stage.ReplaceProgressionRules(rules, _clock, [stage]);
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(stage, rules, _clock, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
     }
@@ -137,7 +137,7 @@ public sealed class ProgressionRulesTests
                 new PathDestination(stage.Id, "SF1-A"))
         ]);
 
-        var act = () => stage.ReplaceProgressionRules(rules, _clock, [stage]);
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(stage, rules, _clock, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
     }
@@ -163,7 +163,7 @@ public sealed class ProgressionRulesTests
                 new PathDestination(downstream.Id, "SF1-A"))
         ]);
 
-        var act = () => source.ReplaceProgressionRules(rules, _clock, [source, downstream]);
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(source, rules, _clock, [source, downstream]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
     }
@@ -229,7 +229,7 @@ public sealed class ProgressionRulesTests
                 new PathDestination(destination.Id, "SF1-A"))
         ]);
 
-        var act = () => stage.ReplaceProgressionRules(rules, _clock, [stage, destination]);
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(stage, rules, _clock, [stage, destination]);
 
         act.Should().NotThrow();
         stage.Regulation.ProgressionRules.Should().Be(rules);
@@ -252,7 +252,8 @@ public sealed class ProgressionRulesTests
         var downstream = Stage.Create(stage.CompetitionId, new StageName("SF"), SampleRegulations.Standard(), _clock);
         downstream.AddSlot("SF1-A");
 
-        var act = () => stage.ReplaceProgressionRules(
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -286,7 +287,7 @@ public sealed class ProgressionRulesTests
         ]);
 
         // Act
-        var act = () => stage.ReplaceProgressionRules(rules, _clock, [stage]);
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(stage, rules, _clock, [stage]);
 
         // Assert
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.ProgressionRulesInvalid);

@@ -27,7 +27,8 @@ public sealed class StageSlotLifecycleTests
         stage.AddFixture(qf.Id, _clock, "QF1-A", "QF1-B", "P1");
         downstream.AddRound("SF", _clock);
         downstream.AddSlot("SF1-A");
-        stage.ReplaceProgressionRules(
+        CompetitionStructureFixture.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",

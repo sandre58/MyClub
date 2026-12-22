@@ -86,7 +86,7 @@ public sealed class RulesIntentPersistenceTests : IAsyncLifetime
                 [new ProgressionIntent(IntentId.New(), 1, roundId, ProgressionOutcome.Winner, destinationStageId)],
                 stage.Rounds,
                 stage.BracketPairs);
-            stage.ReplaceProgressionRules(initial, _clock, [stage]);
+            CompetitionStructureFixture.ReplaceProgressionRules(stage, initial, _clock, [stage]);
         }).ConfigureAwait(false);
 
         ProgressionRules replacement;
@@ -100,7 +100,7 @@ public sealed class RulesIntentPersistenceTests : IAsyncLifetime
                 loaded.BracketPairs);
             replacement.Paths.Should().Equal(initial!.Paths);
 
-            loaded.ReplaceProgressionRules(replacement, _clock, [loaded]);
+            CompetitionStructureFixture.ReplaceProgressionRules(loaded, replacement, _clock, [loaded]);
             await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync().ConfigureAwait(false);
         }
 

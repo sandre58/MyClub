@@ -13,6 +13,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -274,7 +275,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
             "P2",
             ProgressionOutcome.Winner,
             PathDestination.ForPopulation(destination.Id));
-        source.ReplaceProgressionRules(new ProgressionRules([pathP1, pathP2]), _clock, [source, destination]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, new ProgressionRules([pathP1, pathP2]), _clock, [source, destination]);
 
         var after = new ProgressionRules([
             pathP1, pathP2,
@@ -321,7 +322,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
             "P1",
             ProgressionOutcome.Winner,
             PathDestination.ForForm(destination.Id));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, new ProgressionRules([path]), _clock, [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
@@ -353,7 +354,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
             "P1",
             ProgressionOutcome.Winner,
             PathDestination.ForSlot(destination.Id, "SF1-A"));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, new ProgressionRules([path]), _clock, [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
@@ -385,7 +386,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
             "P1",
             ProgressionOutcome.Winner,
             PathDestination.ForPopulation(destination.Id));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, new ProgressionRules([path]), _clock, [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");

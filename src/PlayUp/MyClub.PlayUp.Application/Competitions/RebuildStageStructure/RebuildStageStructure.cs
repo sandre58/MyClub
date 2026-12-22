@@ -78,8 +78,9 @@ public static class RebuildStageStructure
             stage.Rename(new StageName(intent.StageName));
         }
 
-        var impact = StructureSkeleton.Clear(stage, clock, competitionStages);
+        var impact = StructureSkeleton.Clear(competition, stage, clock, competitionStages);
         StructureSkeleton.Apply(
+            competition,
             stage,
             intent,
             competition.Regulation.EntryRules,

@@ -92,40 +92,27 @@ public sealed partial class Stage
     /// <summary>
     /// Replaces progression rules. Draft or Ready.
     /// Each path source must be a known <see cref="BracketPair.PairKey"/> (Cup structural identity).
-    /// Local Place destinations must reference an existing slot and must not conflict with a direct assignment.
-    /// Cross-stage Place is allowed when SlotKey exists on the destination stage form (validated at Prepare/Apply).
+    /// Destinations cannot target this stage. Cross-stage Place destinations are validated by
+    /// <see cref="Competitions.CompetitionStructure"/>.
     /// Caller enforces production and downstream-consumer guards.
     /// </summary>
     /// <param name="progressionRules">The new progression rules, or <see langword="null" />.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    /// <param name="competitionStages">Sibling stages for cross-phase slot validation.</param>
-    public void ReplaceProgressionRules(
-        ProgressionRules? progressionRules,
-        IClock clock,
-        IReadOnlyList<Stage> competitionStages)
+    public void ReplaceProgressionRules(ProgressionRules? progressionRules, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        EnsureOperationalExitRulesMutable();
-        ApplyProgressionRulesReplacement(progressionRules, clock, competitionStages);
-    }
-
-    private void ApplyProgressionRulesReplacement(
-        ProgressionRules? progressionRules,
-        IClock clock,
-        IReadOnlyList<Stage> competitionStages)
-    {
-        ArgumentNullException.ThrowIfNull(competitionStages);
-        EnsureProgressionRulesReplacementAllowed(progressionRules, competitionStages);
-
+        EnsureProgressionRulesReplacementAllowed(progressionRules);
         Regulation = Regulation.WithProgressionRules(progressionRules);
         Raise(new StageRegulationReplaced(Id, clock));
     }
 
-    internal void EnsureProgressionRulesReplacementAllowed(
-        ProgressionRules? progressionRules,
-        IReadOnlyList<Stage> competitionStages)
+    /// <summary>
+    /// Rejects a progression replacement that violates local stage invariants.
+    /// </summary>
+    /// <param name="progressionRules">The proposed progression rules, or <see langword="null" />.</param>
+    internal void EnsureProgressionRulesReplacementAllowed(ProgressionRules? progressionRules)
     {
-        ArgumentNullException.ThrowIfNull(competitionStages);
+        EnsureOperationalExitRulesMutable();
 
         if (progressionRules is null)
         {
@@ -144,36 +131,6 @@ public sealed partial class Stage
                     "Progression destination cannot target the source stage.",
                     RulesErrorCodes.ProgressionSameStageDestination);
             }
-        }
-
-        foreach (var path in progressionRules.Paths)
-        {
-            var destination = path.Destination;
-            if (destination.SlotKey is null)
-            {
-                continue;
-            }
-
-            var destinationStage = competitionStages.FirstOrDefault(s => s.Id.Equals(destination.StageId))
-                                   ?? throw new DomainException(
-                                       $"Stage '{destination.StageId}' was not found in the competition context.",
-                                       StageErrorCodes.DestinationStageNotFound);
-
-            var slotKey = SlotKey.Create(destination.SlotKey).Value;
-            if (destinationStage.FindSlot(slotKey) is null)
-            {
-                throw StageErrors.SlotNotFound(slotKey);
-            }
-
-            if (destinationStage.DirectAssignments.Any(a =>
-                    string.Equals(a.SlotKey, slotKey, StringComparison.Ordinal)))
-            {
-                throw new DomainException(
-                    $"Slot '{slotKey}' already has a direct assignment.",
-                    StageErrorCodes.SlotFeedConflict);
-            }
-
-            destinationStage.EnsurePlaceableSlotTarget(slotKey);
         }
     }
 

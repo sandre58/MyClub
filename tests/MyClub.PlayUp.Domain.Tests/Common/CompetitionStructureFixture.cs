@@ -4,7 +4,9 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Domain.Tests.Common;
@@ -35,6 +37,35 @@ internal static class CompetitionStructureFixture
         }
 
         return CompetitionStructure.Create(competition, stages).GetInboundFeedsFor(target.Id);
+    }
+
+    public static void ReplaceProgressionRules(
+        Stage source,
+        ProgressionRules? rules,
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages) =>
+        StructureFor(source, competitionStages).ReplaceProgressionRules(source, rules, clock);
+
+    public static void MaterializeCupTree(
+        Stage stage,
+        CupShape shape,
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages) =>
+        StructureFor(stage, competitionStages).MaterializeCupTree(stage, shape, clock);
+
+    public static void ReplaceCupTreeShape(
+        Stage stage,
+        CupShape shape,
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages) =>
+        StructureFor(stage, competitionStages).ReplaceCupTreeShape(stage, shape, clock);
+
+    public static CompetitionStructure StructureFor(Stage anchor, IReadOnlyList<Stage> competitionStages)
+    {
+        var stages = competitionStages.Any(stage => stage.Id.Equals(anchor.Id))
+            ? competitionStages
+            : [anchor, .. competitionStages];
+        return CompetitionStructure.Create(CompetitionOwning([.. stages]), stages);
     }
 
     public static Competition CompetitionOwning(params Stage[] stages)

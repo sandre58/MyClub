@@ -12,6 +12,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -66,6 +67,7 @@ public sealed class ThinAuthoringTests
                     sf.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [qf]),
             [qf]);
 
         competition.StageIds.Should().HaveCount(2);
@@ -252,6 +254,7 @@ public sealed class ThinAuthoringTests
                     "A")
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [stage]),
             [stage]);
 
         act.Should().Throw<ApplicationFailureException>()

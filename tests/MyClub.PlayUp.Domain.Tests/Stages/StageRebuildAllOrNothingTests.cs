@@ -28,7 +28,7 @@ public sealed class StageRebuildAllOrNothingTests
         stage.AddFixture(round.Id, _clock, "Legacy-A", "Legacy-B", "P1");
         var before = StageStructuralFingerprint.Capture(stage);
 
-        var act = () => stage.MaterializeCupTree(CupShape.Create(4, 2, false), _clock, [stage]);
+        var act = () => CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 2, false), _clock, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
         StageStructuralFingerprint.Capture(stage).Should().BeEquivalentTo(before);
@@ -68,14 +68,14 @@ public sealed class StageRebuildAllOrNothingTests
     public void ReplaceCupTreeShape_refusal_leaves_topology_unchanged_when_preserved_assignment_targets_unknown_entry()
     {
         var stage = CreateCup();
-        stage.MaterializeCupTree(CupShape.Create(4, 2, false), _clock, [stage]);
+        CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 2, false), _clock, [stage]);
         var entry = EntryId.New();
         stage.ReplaceAffectationAuthoring([entry], _clock);
         stage.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(stage, [stage]));
         stage.ReplaceAffectationAuthoring([], _clock);
         var before = StageStructuralFingerprint.Capture(stage);
 
-        var act = () => stage.ReplaceCupTreeShape(CupShape.Create(4, 3, false), _clock, [stage]);
+        var act = () => CompetitionStructureFixture.ReplaceCupTreeShape(stage, CupShape.Create(4, 3, false), _clock, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.EntryNotInPopulation);
         StageStructuralFingerprint.Capture(stage).Should().BeEquivalentTo(before);

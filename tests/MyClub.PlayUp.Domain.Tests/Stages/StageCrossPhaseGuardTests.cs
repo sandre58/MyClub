@@ -25,7 +25,8 @@ public sealed class StageCrossPhaseGuardTests
         var source = CreateSingleRoundCup(competitionId);
         var downstream = CreateSingleRoundCup(competitionId);
         downstream.AddSlot("SF1-A");
-        source.ReplaceProgressionRules(
+        CompetitionStructureFixture.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -48,7 +49,8 @@ public sealed class StageCrossPhaseGuardTests
         var source = CreateSingleRoundCup(competitionId);
         var downstream = CreateSingleRoundCup(competitionId);
         downstream.AddSlot("SF1-A");
-        source.ReplaceProgressionRules(
+        CompetitionStructureFixture.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -73,7 +75,8 @@ public sealed class StageCrossPhaseGuardTests
         var missing = StageId.New();
         source.AddSlot("SF1-A");
 
-        var act = () => source.ReplaceProgressionRules(
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -96,7 +99,8 @@ public sealed class StageCrossPhaseGuardTests
         downstream.AddSlot("SF1-A");
         competition.AddStage(source.Id, _clock);
         competition.AddStage(downstream.Id, _clock);
-        source.ReplaceProgressionRules(
+        CompetitionStructureFixture.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -118,7 +122,8 @@ public sealed class StageCrossPhaseGuardTests
         var source = CreateSingleRoundCup(CompetitionId.New());
         var downstream = CreateSingleRoundCup(source.CompetitionId);
 
-        var act = () => source.ReplaceProgressionRules(
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(
