@@ -1110,7 +1110,7 @@ public static class StructureViewAssembler
                 if (path.Destination.TargetsForm)
                 {
                     // Align with PrepareStage form gate (Champ / Swiss only).
-                    if (!IsFormPlacementEligible(destination))
+                    if (!PrepareStage.IsFormPlacementEligible(destination))
                     {
                         issues.Add(IssueDanglingQualificationTarget);
                     }
@@ -1153,7 +1153,7 @@ public static class StructureViewAssembler
                         continue;
                     }
 
-                    if (path.Destination.TargetsForm && !IsFormPlacementEligible(formOrPopulationDestination))
+                    if (path.Destination.TargetsForm && !PrepareStage.IsFormPlacementEligible(formOrPopulationDestination))
                     {
                         issues.Add(IssueDanglingProgressionTarget);
                     }
@@ -1222,13 +1222,6 @@ public static class StructureViewAssembler
         && progression.Intents
             .GroupBy(intent => (intent.RoundId, intent.Outcome))
             .Any(group => group.Count() > 1);
-
-    /// <summary>
-    /// Form destinations are Prepare-gated to Championship / Swiss (same rule as <c>PrepareStage</c>).
-    /// </summary>
-    private static bool IsFormPlacementEligible(Stage destination) =>
-        destination.IsSwiss
-        || (destination.Matchdays.Count > 0 && destination.Groups.Count == 0);
 
     /// <summary>
     /// Groups consecutive rounds that share the same effective TieFormat signature.

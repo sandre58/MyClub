@@ -19,4 +19,11 @@ public static class CupBracketPairSelection
             ? []
             : [.. stage.BracketPairs.Where(pair => pair is { IsThirdPlace: false, RoundNumber: 1 })];
     }
+
+    /// <summary>Entry-round pairs for a cup tree stage; every bracket pair otherwise.</summary>
+    internal static IReadOnlyList<BracketPair> EntryRoundOrAllPairs(Stage stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        return stage.CupShape is null ? stage.BracketPairs : EntryRoundPairs(stage);
+    }
 }
