@@ -79,20 +79,15 @@ public sealed class MatchSheetPolicyTests
 
     [Theory]
     [MemberData(nameof(AllowedMatrix))]
-    public void EnsureCompositionMutable_matches_allowed_flags(MatchStatus status, bool hasObservedLive, int expected)
-    {
-        var act = () => MatchSheetPolicy.EnsureCompositionMutable(status, hasObservedLive);
-        var flags = (MatchSheetOperations)expected;
-        if (flags.HasFlag(MatchSheetOperations.CompositionMutate))
-        {
-            act.Should().NotThrow();
-        }
-        else
-        {
-            act.Should().Throw<DomainException>()
-                .Which.Code.Should().Be(MatchErrorCodes.CompositionImmutable);
-        }
-    }
+    public void EnsureCompositionMutable_matches_allowed_flags(
+        MatchStatus status,
+        bool hasObservedLive,
+        int expected) =>
+        AssertMutationGuard(
+            () => MatchSheetPolicy.EnsureCompositionMutable(status, hasObservedLive),
+            expected,
+            MatchSheetOperations.CompositionMutate,
+            MatchErrorCodes.CompositionImmutable);
 
     [Theory]
     [MemberData(nameof(AllowedMatrix))]
