@@ -19,7 +19,7 @@ using Xunit;
 namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;
 
 /// <summary>
-/// Guards the single-competition load: rosters are read without repeating competition columns, order preserved.
+/// Guards competition loads: rosters are read apart from competition columns, and not at all for the list.
 /// </summary>
 [Collection("postgres")]
 [Trait("Category", "Integration")]
@@ -52,6 +52,24 @@ public sealed class CompetitionSplitQueryPersistenceTests(PostgresFixture fixtur
         commands.Texts
             .Where(text => text.Contains("competition_entry_declared_members", StringComparison.Ordinal))
             .Should().NotContain(text => text.Contains("regulation", StringComparison.Ordinal));
+    }
+
+    [IntegrationFact]
+    public async Task ListRows_returns_competitions_without_reading_entries_or_rostersAsync()
+    {
+        var competitionId = await SeedTwoEntriesWithMembersAsync();
+        var commands = new CommandRecorder();
+
+        using var provider = new ServiceCollection()
+            .AddPlayUpInfrastructure(fixture.ConnectionString, options => options.AddInterceptors(commands))
+            .BuildServiceProvider();
+        using var scope = provider.CreateScope();
+
+        var rows = await scope.ServiceProvider.GetRequiredService<ICompetitionRepository>().ListRowsAsync();
+
+        rows.Should().Contain(row => row.Id == competitionId && row.Name.Value == "Rosters");
+        commands.Texts.Should().ContainSingle()
+            .Which.Should().NotContain("competition_entries").And.NotContain("competition_entry_declared_members");
     }
 
     private async Task<CompetitionId> SeedTwoEntriesWithMembersAsync()

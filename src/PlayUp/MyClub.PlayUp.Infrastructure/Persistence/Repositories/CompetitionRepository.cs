@@ -43,6 +43,30 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<CompetitionListRow>> ListRowsAsync(CancellationToken cancellationToken = default)
+    {
+        var rows = await context.Set<Competition>()
+            .AsNoTracking()
+            .Select(competition => new CompetitionListRow(
+                competition.Id,
+                competition.Name,
+                competition.Status,
+                competition.ShortName,
+                competition.LogoMediaId,
+                competition.ScheduledStart,
+                competition.ScheduledEnd))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return
+        [
+            .. rows
+                .OrderBy(row => row.Name.Value, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(row => row.Id.Value)
+        ];
+    }
+
+    /// <inheritdoc />
     public Task<int> CountStagesReadOnlyAsync(CompetitionId id, CancellationToken cancellationToken = default) =>
         context.Set<CompetitionStageRef>()
             .AsNoTracking()
