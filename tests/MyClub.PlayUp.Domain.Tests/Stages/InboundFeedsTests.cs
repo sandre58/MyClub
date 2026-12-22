@@ -48,20 +48,56 @@ public sealed class InboundFeedsTests
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public void AssignEntryToSlot_refuses_slot_feed_conflict_for_cup_and_swiss_inbound_feeds(
-        bool swiss,
-        bool qualification)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AssignEntryToSlot_refuses_inbound_qualification_when_source_is_not_completed(
+        bool swiss)
     {
         var destination = swiss ? CreateSwiss() : CreateCupWithSlots();
         var entry = EntryId.New();
         destination.ReplaceAffectationAuthoring([entry], _clock);
-        var source = qualification
-            ? FeedByQualification(destination, "S1")
-            : FeedByProgression(destination, "S1");
+        var source = FeedByQualification(destination, "S1");
+
+        var act = () => destination.AssignEntryToSlot(
+            "S1",
+            entry,
+            CompetitionStructureFixture.For(destination, [destination, source]));
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
+        destination.FindSlot("S1")!.EntryId.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AssignEntryToSlot_allows_inbound_qualification_when_source_is_completed(
+        bool swiss)
+    {
+        var destination = swiss ? CreateSwiss() : CreateCupWithSlots();
+        var entry = EntryId.New();
+        destination.ReplaceAffectationAuthoring([entry], _clock);
+        var source = FeedByQualification(destination, "S1");
+        CompleteRunningSource(source, [destination, source]);
+
+        destination.AssignEntryToSlot(
+            "S1",
+            entry,
+            CompetitionStructureFixture.For(destination, [destination, source]));
+
+        destination.FindSlot("S1")!.EntryId.Should().Be(entry);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AssignEntryToSlot_refuses_inbound_progression_even_when_source_is_completed(
+        bool swiss)
+    {
+        var destination = swiss ? CreateSwiss() : CreateCupWithSlots();
+        var entry = EntryId.New();
+        destination.ReplaceAffectationAuthoring([entry], _clock);
+        var source = FeedByProgression(destination, "S1");
+        CompleteRunningSource(source, [destination, source]);
 
         var act = () => destination.AssignEntryToSlot(
             "S1",
@@ -151,5 +187,27 @@ public sealed class InboundFeedsTests
             _clock,
             [source, destination]);
         return source;
+    }
+
+    private void CompleteRunningSource(Stage source, IReadOnlyList<Stage> competitionStages)
+    {
+        if (source.Groups.Count > 0)
+        {
+            source.AddMatchday(1, _clock);
+        }
+        else if (source.BracketPairs.Count > 0)
+        {
+            var entryA = EntryId.New();
+            var entryB = EntryId.New();
+            source.ReplaceAffectationAuthoring([entryA, entryB], _clock);
+            var feeds = CompetitionStructureFixture.For(source, competitionStages);
+            source.AssignEntryToSlot("A", entryA, feeds);
+            source.AssignEntryToSlot("B", entryB, feeds);
+        }
+
+        source.Prepare(_clock);
+        source.Start(_clock, []);
+        source.Complete(_clock);
+        source.Status.Should().Be(StageStatus.Completed);
     }
 }

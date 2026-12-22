@@ -49,7 +49,7 @@ public sealed class InboundFeeds
     public IReadOnlySet<string> ProgressionSlotKeys { get; }
 
     /// <summary>
-    /// Gets the slot keys of <see cref="TargetStageId"/> fed by inbound qualification.
+    /// Gets slot keys of <see cref="TargetStageId"/> fed by inbound qualification from a source that is not <see cref="StageStatus.Completed"/>.
     /// </summary>
     public IReadOnlySet<string> QualificationSlotKeys { get; }
 
@@ -62,10 +62,10 @@ public sealed class InboundFeeds
         _progressionSlotKeys.Contains(SlotKey.Create(slotKey).Value);
 
     /// <summary>
-    /// Whether an inbound qualification path targets <paramref name="slotKey"/>.
+    /// Whether an inbound qualification path from a non-completed source targets <paramref name="slotKey"/>.
     /// </summary>
     /// <param name="slotKey">Slot key to inspect.</param>
-    /// <returns><see langword="true"/> when a qualification feed targets the slot.</returns>
+    /// <returns><see langword="true"/> when assignment must be refused for a qualification feed.</returns>
     public bool IsFedByQualification(SlotKey slotKey) =>
         _qualificationSlotKeys.Contains(SlotKey.Create(slotKey).Value);
 

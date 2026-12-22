@@ -100,6 +100,11 @@ public sealed class CompetitionStructure
         StageId targetStageId,
         HashSet<string> slotKeys)
     {
+        if (source.Status == StageStatus.Completed)
+        {
+            return;
+        }
+
         if (source.Regulation.QualificationRules is not { } rules)
         {
             return;

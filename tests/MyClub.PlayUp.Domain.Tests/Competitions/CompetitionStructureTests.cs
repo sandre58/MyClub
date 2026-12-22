@@ -81,6 +81,44 @@ public sealed class CompetitionStructureTests
     }
 
     [Fact]
+    public void GetInboundFeedsFor_omits_qualification_slots_when_source_is_completed()
+    {
+        var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
+        var qualificationSource = CreateGroups(competition.Id);
+        var downstream = CreateCup(competition.Id);
+        downstream.AddSlot("SF1-B");
+        competition.AddStage(qualificationSource.Id, _clock);
+        competition.AddStage(downstream.Id, _clock);
+        qualificationSource.ReplaceQualificationRules(
+            new QualificationRules(
+            [
+                new QualificationPath(
+                    1,
+                    QualificationSource.FromGroup(qualificationSource.Groups[0].Id),
+                    new QualificationSelection(SelectionMode.Top, 1),
+                    PathDestination.ForSlot(downstream.Id, "SF1-B"))
+            ]),
+            _clock);
+        qualificationSource.AddMatchday(1, _clock);
+        qualificationSource.Prepare(_clock);
+        qualificationSource.Start(_clock, []);
+        qualificationSource.Complete(_clock);
+
+        var feeds = CompetitionStructure.Create(
+                competition,
+                [qualificationSource, downstream])
+            .GetInboundFeedsFor(downstream.Id);
+
+        feeds.QualificationSlotKeys.Should().BeEmpty();
+        feeds.IsFedByQualification("SF1-B").Should().BeFalse();
+
+        var entry = EntryId.New();
+        downstream.ReplaceAffectationAuthoring([entry], _clock);
+        downstream.AssignEntryToSlot("SF1-B", entry, feeds);
+        downstream.FindSlot("SF1-B")!.EntryId.Should().Be(entry);
+    }
+
+    [Fact]
     public void Create_accepts_read_only_loaded_stages()
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
