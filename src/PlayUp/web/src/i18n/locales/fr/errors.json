@@ -229,6 +229,7 @@
     "ProgressionSameStageDestination": "Une progression ne peut pas viser la même phase.",
     "ProgressionThirdPlaceExitForbidden": "Une sortie de progression depuis la petite finale est interdite.",
     "RankingCriteriaInvalid": "Les critères de classement sont invalides.",
+    "HeadToHeadModeInvalid": "Le mode de confrontation directe est invalide.",
     "TieFormatInvalid": "Les paramètres aller-retour sont invalides.",
     "QualificationConditionInvalid": "La condition de qualification n’est pas valide.",
     "QualificationDestinationInvalid": "La destination de qualification n’est pas valide.",

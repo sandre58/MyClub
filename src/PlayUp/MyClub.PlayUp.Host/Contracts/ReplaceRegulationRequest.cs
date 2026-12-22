@@ -33,4 +33,5 @@ public sealed record ReplaceRegulationRequest(
     int? ExtraTimeDurationPerPeriod = null,
     int? ExtraTimeNumberOfPeriods = null,
     bool HasPenaltyShootout = false,
-    int? PenaltyInitialKicksPerTeam = null);
+    int? PenaltyInitialKicksPerTeam = null,
+    HeadToHeadMode? HeadToHeadMode = null);

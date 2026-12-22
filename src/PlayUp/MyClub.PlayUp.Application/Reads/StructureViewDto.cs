@@ -106,6 +106,7 @@ public sealed record StructureFormatSummaryDto(
 /// <param name="RankingCriteria">Ordered standing ranking criteria.</param>
 /// <param name="ForfeitWinnerGoals">Administrative forfeit goals for the winning side.</param>
 /// <param name="ForfeitLoserGoals">Administrative forfeit goals for the losing side.</param>
+/// <param name="HeadToHeadMode">How head-to-head ranking is applied among tied teams.</param>
 public sealed record StructureRegulationSummaryDto(
     int MinimumTeams,
     int MaximumTeams,
@@ -123,7 +124,8 @@ public sealed record StructureRegulationSummaryDto(
     int? PenaltyInitialKicksPerTeam = null,
     IReadOnlyList<RankingCriterion>? RankingCriteria = null,
     int ForfeitWinnerGoals = 0,
-    int ForfeitLoserGoals = 0);
+    int ForfeitLoserGoals = 0,
+    HeadToHeadMode HeadToHeadMode = HeadToHeadMode.SinglePass);
 
 /// <summary>Structure counts for the primary stage.</summary>
 /// <param name="GroupCount">Groups.</param>
@@ -311,6 +313,7 @@ public sealed record StructureReadinessDto(
 /// True when the stage has at least two groups whose declared capacities differ.
 /// AcrossGroups then compares positions drawn from groups that did not play the same number of matches.
 /// </param>
+/// <param name="HeadToHeadMode">Stage StandingRules head-to-head mode when HasStandingRules.</param>
 public sealed record StructureStageHubSummaryDto(
     Guid StageId,
     string Name,
@@ -399,7 +402,8 @@ public sealed record StructureStageHubSummaryDto(
     int? CupEntryRoundConfrontationCount = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     SwissGenerateNextRoundReadinessDto? SwissGenerateNextRound = null,
-    bool HasHeterogeneousGroupCapacities = false);
+    bool HasHeterogeneousGroupCapacities = false,
+    HeadToHeadMode? HeadToHeadMode = null);
 
 /// <summary>Persisted cup-tree shape on a phase (read projection).</summary>
 /// <param name="FirstRoundConfrontations">Confrontations at competitive round 1.</param>

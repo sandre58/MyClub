@@ -17,6 +17,7 @@ public sealed class StandingCalculatorTests
     private readonly EntryId _a = EntryId.New();
     private readonly EntryId _b = EntryId.New();
     private readonly EntryId _c = EntryId.New();
+    private readonly EntryId _d = EntryId.New();
 
     [Fact]
     public void Calculate_orders_by_points_then_goal_difference()
@@ -312,6 +313,240 @@ public sealed class StandingCalculatorTests
         }
     }
 
+    [Fact]
+    public void Calculate_recursive_head_to_head_reapplies_on_remaining_tied_subgroup()
+    {
+        // Mini-table of four splits D alone then {A,B,C}. Among {A,B,C}, C is uniquely first
+        // and A/B stay tied until their own match is re-applied.
+        var rules = Recursive(
+            RankingCriterion.HeadToHead,
+            RankingCriterion.GoalDifference,
+            RankingCriterion.GoalsFor);
+        var matches = RecursiveCascadeMatches();
+
+        var recursive = StandingCalculator.Calculate([_a, _b, _c, _d], matches, rules);
+        recursive.Rows.Select(r => r.EntryId).Should().Equal(_d, _c, _b, _a);
+
+        var singlePass = StandingCalculator.Calculate(
+            [_a, _b, _c, _d],
+            matches,
+            Rules(RankingCriterion.HeadToHead, RankingCriterion.GoalDifference, RankingCriterion.GoalsFor));
+        singlePass.Rows[0].EntryId.Should().Be(_d);
+        singlePass.Rows.Skip(1).Select(r => r.EntryId).Should().NotEqual([_c, _b, _a]);
+    }
+
+    [Fact]
+    public void Calculate_recursive_head_to_head_leaves_three_way_cycle_tied_until_entry_id()
+    {
+        var rules = Recursive(RankingCriterion.Points, RankingCriterion.HeadToHead);
+        var matches = new[]
+        {
+            new StandingMatch(_a, _b, 1, 0),
+            new StandingMatch(_b, _c, 1, 0),
+            new StandingMatch(_c, _a, 1, 0)
+        };
+
+        var standing = StandingCalculator.Calculate([_a, _b, _c], matches, rules);
+        var expected = new[] { _a, _b, _c }.OrderBy(id => id.Value).ToArray();
+
+        standing.Rows.Select(r => r.Points).Should().OnlyContain(points => points == 3);
+        standing.Rows.Select(r => r.EntryId).Should().Equal(expected);
+    }
+
+    [Fact]
+    public void Calculate_recursive_head_to_head_is_noop_when_tied_teams_have_not_played()
+    {
+        var recursive = Recursive(RankingCriterion.Points, RankingCriterion.HeadToHead, RankingCriterion.GoalDifference);
+        var singlePass = Rules(RankingCriterion.Points, RankingCriterion.HeadToHead, RankingCriterion.GoalDifference);
+
+        var recursiveStanding = StandingCalculator.Calculate([_a, _b], [], recursive);
+        var singlePassStanding = StandingCalculator.Calculate([_a, _b], [], singlePass);
+        var expected = new[] { _a, _b }.OrderBy(id => id.Value).ToArray();
+
+        recursiveStanding.Rows.Select(r => r.EntryId).Should().Equal(expected);
+        singlePassStanding.Rows.Select(r => r.EntryId).Should().Equal(expected);
+    }
+
+    [Fact]
+    public void Calculate_recursive_head_to_head_keeps_two_tied_pairs_after_two_by_two_split()
+    {
+        var rules = Recursive(RankingCriterion.HeadToHead);
+        var matches = new[]
+        {
+            new StandingMatch(_a, _b, 0, 0),
+            new StandingMatch(_c, _d, 0, 0),
+            new StandingMatch(_a, _c, 1, 0),
+            new StandingMatch(_a, _d, 1, 0),
+            new StandingMatch(_b, _c, 1, 0),
+            new StandingMatch(_b, _d, 1, 0)
+        };
+
+        var standing = StandingCalculator.Calculate([_a, _b, _c, _d], matches, rules);
+        var top = new[] { _a, _b }.OrderBy(id => id.Value).ToArray();
+        var bottom = new[] { _c, _d }.OrderBy(id => id.Value).ToArray();
+
+        standing.Rows.Select(r => r.EntryId).Should().Equal([.. top, .. bottom]);
+    }
+
+    [Fact]
+    public void Calculate_recursive_head_to_head_skips_incomplete_mini_league()
+    {
+        // A, B and C all have 3 points. Only A-B played among them, so Recursive skips H2H
+        // and overall goal difference ranks C first. Single-pass H2H still uses the A-B result.
+        var outsider = EntryId.New();
+        var matches = new[]
+        {
+            new StandingMatch(_a, _b, 1, 0),
+            new StandingMatch(_c, outsider, 5, 0),
+            new StandingMatch(_b, outsider, 1, 0),
+            new StandingMatch(outsider, _a, 1, 0)
+        };
+        var recursive = Recursive(
+            RankingCriterion.Points,
+            RankingCriterion.HeadToHead,
+            RankingCriterion.GoalDifference);
+        var singlePass = Rules(
+            RankingCriterion.Points,
+            RankingCriterion.HeadToHead,
+            RankingCriterion.GoalDifference);
+
+        var recursiveStanding = StandingCalculator.Calculate([_a, _b, _c], matches, recursive);
+        recursiveStanding.Find(_a)!.Points.Should().Be(3);
+        recursiveStanding.Find(_b)!.Points.Should().Be(3);
+        recursiveStanding.Find(_c)!.Points.Should().Be(3);
+        var tiedOnGoalDifference = new[] { _a, _b }.OrderBy(id => id.Value).ToArray();
+        recursiveStanding.Rows.Select(r => r.EntryId).Should().Equal([_c, .. tiedOnGoalDifference]);
+
+        var singlePassStanding = StandingCalculator.Calculate([_a, _b, _c], matches, singlePass);
+        singlePassStanding.Rows[0].EntryId.Should().Be(_a);
+    }
+
+    [Fact]
+    public void Calculate_head_to_head_counts_forfeit_score_as_a_normal_mini_table_result()
+    {
+        // A 3-0 B is the administrative forfeit score. A, B and C each finish on 3 points.
+        // Mini-table goal difference is A +2, C 0, B −2, so H2H ranks A then C then B.
+        // Dropping the forfeit would leave A-B unplayed and Recursive H2H would skip.
+        var rules = Recursive(RankingCriterion.Points, RankingCriterion.HeadToHead);
+        var matches = new[]
+        {
+            new StandingMatch(_a, _b, 3, 0),
+            new StandingMatch(_b, _c, 1, 0),
+            new StandingMatch(_c, _a, 1, 0)
+        };
+
+        var standing = StandingCalculator.Calculate([_a, _b, _c], matches, rules);
+
+        standing.Find(_a)!.Points.Should().Be(3);
+        standing.Find(_b)!.Points.Should().Be(3);
+        standing.Find(_c)!.Points.Should().Be(3);
+        standing.Rows.Select(r => r.EntryId).Should().Equal(_a, _c, _b);
+    }
+
+    [Fact]
+    public void Calculate_cancelled_match_is_absent_from_head_to_head_completeness()
+    {
+        // A, B and C all have 3 points. A-B is finished; A-C and B-C are cancelled and
+        // therefore absent from the finished snapshot list. Recursive H2H skips the
+        // incomplete group and overall goal difference ranks C first. Single-pass H2H
+        // still uses the A-B result.
+        var outsider = EntryId.New();
+        var finishedOnly = new[]
+        {
+            new StandingMatch(_a, _b, 1, 0),
+            new StandingMatch(_c, outsider, 5, 0),
+            new StandingMatch(_b, outsider, 1, 0),
+            new StandingMatch(outsider, _a, 1, 0)
+        };
+        var recursive = Recursive(
+            RankingCriterion.Points,
+            RankingCriterion.HeadToHead,
+            RankingCriterion.GoalDifference);
+        var singlePass = Rules(
+            RankingCriterion.Points,
+            RankingCriterion.HeadToHead,
+            RankingCriterion.GoalDifference);
+
+        var recursiveStanding = StandingCalculator.Calculate([_a, _b, _c], finishedOnly, recursive);
+        recursiveStanding.Find(_a)!.Points.Should().Be(3);
+        recursiveStanding.Find(_b)!.Points.Should().Be(3);
+        recursiveStanding.Find(_c)!.Points.Should().Be(3);
+        var tiedOnGoalDifference = new[] { _a, _b }.OrderBy(id => id.Value).ToArray();
+        recursiveStanding.Rows.Select(r => r.EntryId).Should().Equal([_c, .. tiedOnGoalDifference]);
+
+        var singlePassStanding = StandingCalculator.Calculate([_a, _b, _c], finishedOnly, singlePass);
+        singlePassStanding.Rows[0].EntryId.Should().Be(_a);
+    }
+
+    [Fact]
+    public void Calculate_recursive_penalties_stay_out_of_head_to_head_mini_table()
+    {
+        // A beat C, then A draws an outsider and C beats an outsider: A 4, C 3.
+        // After A −1 both sit on 3. H2H still uses A's 1-0 win, so A ranks first.
+        // If the penalty leaked into the mini-table, A would have 2 mini-table points and C would lead.
+        var outsider = EntryId.New();
+        var rules = Recursive(RankingCriterion.Points, RankingCriterion.HeadToHead);
+        var matches = new[]
+        {
+            new StandingMatch(_a, _c, 1, 0),
+            new StandingMatch(_a, outsider, 0, 0),
+            new StandingMatch(_c, outsider, 1, 0)
+        };
+
+        var withPenalty = StandingCalculator.Calculate(
+            [_a, _c],
+            matches,
+            rules,
+            penalties: [new StandingPenalty(_a, 1)]);
+
+        withPenalty.Find(_a)!.Points.Should().Be(3);
+        withPenalty.Find(_c)!.Points.Should().Be(3);
+        withPenalty.Rows.Select(r => r.EntryId).Should().Equal(_a, _c);
+    }
+
+    [Fact]
+    public void Calculate_head_to_head_as_first_criterion_ranks_mini_table_before_points()
+    {
+        var outsider = EntryId.New();
+        var rules = Recursive(RankingCriterion.HeadToHead, RankingCriterion.Points, RankingCriterion.GoalDifference);
+        var matches = new[]
+        {
+            new StandingMatch(_a, _b, 1, 0),
+            new StandingMatch(_b, outsider, 5, 0)
+        };
+
+        var standing = StandingCalculator.Calculate([_a, _b], matches, rules);
+
+        standing.Find(_a)!.Points.Should().Be(standing.Find(_b)!.Points);
+        standing.Find(_b)!.GoalDifference.Should().BeGreaterThan(standing.Find(_a)!.GoalDifference);
+        standing.Rows.Select(r => r.EntryId).Should().Equal(_a, _b);
+    }
+
+    [Fact]
+    public void Calculate_unresolved_ties_order_by_entry_id()
+    {
+        var rules = Rules(RankingCriterion.Points);
+        var standing = StandingCalculator.Calculate([_a, _b, _c], [], rules);
+        var expected = new[] { _a, _b, _c }.OrderBy(id => id.Value).ToArray();
+
+        standing.Rows.Select(r => r.EntryId).Should().Equal(expected);
+        standing.Rows.Select(r => r.Position).Should().Equal(1, 2, 3);
+    }
+
     private static StandingRules Rules(params RankingCriterion[] criteria) =>
         new(new PointsPolicy(3, 1, 0), criteria);
+
+    private static StandingRules Recursive(params RankingCriterion[] criteria) =>
+        new(new PointsPolicy(3, 1, 0), criteria, HeadToHeadMode.Recursive);
+
+    private StandingMatch[] RecursiveCascadeMatches() =>
+    [
+        // D uniquely first; A/B/C stay tied. Among A/B/C, C is first; A/B stay tied until B beats A.
+        new StandingMatch(_a, _b, 0, 1),
+        new StandingMatch(_a, _c, 2, 1),
+        new StandingMatch(_a, _d, 1, 2),
+        new StandingMatch(_b, _c, 1, 2),
+        new StandingMatch(_b, _d, 1, 2),
+        new StandingMatch(_c, _d, 0, 1)
+    ];
 }

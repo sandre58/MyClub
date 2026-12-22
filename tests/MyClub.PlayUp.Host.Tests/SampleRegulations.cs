@@ -16,6 +16,19 @@ internal static class SampleRegulations
 {
     public static Regulation Standard() => RegulationPacks.Standard();
 
+    public static Regulation WithHeadToHeadMode(HeadToHeadMode headToHeadMode)
+    {
+        var standard = Standard();
+        return new Regulation(
+            standard.EntryRules,
+            standard.MatchRules,
+            new StandingRules(
+                standard.StandingRules.Points,
+                standard.StandingRules.RankingCriteria,
+                headToHeadMode),
+            standard.DisciplinaryRules);
+    }
+
     public static TieFormat KnockoutTieDecidable() =>
         new(
             TieFormat.SingleLeg,

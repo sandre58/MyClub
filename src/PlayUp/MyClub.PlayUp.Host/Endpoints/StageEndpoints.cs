@@ -506,12 +506,11 @@ internal static class StageEndpoints
                 ArgumentNullException.ThrowIfNull(request);
                 ArgumentNullException.ThrowIfNull(request.RankingCriteria);
 
-                var standingRules = new StandingRules(
-                    new PointsPolicy(request.WinPoints, request.DrawPoints, request.LossPoints),
-                    request.RankingCriteria);
-
                 await executor
-                    .ReplaceStageStandingRulesAsync(new StageId(stageId), standingRules, cancellationToken)
+                    .ReplaceStageStandingRulesAsync(
+                        new StageId(stageId),
+                        existing => StructureRequestMapper.ToStageStandingRules(request, existing),
+                        cancellationToken)
                     .ConfigureAwait(false);
                 return Results.NoContent();
             });

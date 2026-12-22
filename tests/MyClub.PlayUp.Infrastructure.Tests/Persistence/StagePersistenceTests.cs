@@ -453,4 +453,42 @@ public sealed class StagePersistenceTests
 
         stage.DomainEvents.Should().NotBeEmpty();
     }
+
+    [Fact]
+    public async Task ReplaceStandingRules_persists_head_to_head_mode_change_onlyAsync()
+    {
+        var databaseName = Guid.NewGuid().ToString();
+        var competitionId = CompetitionId.New();
+        var initial = StageRegulation.MaterializeFrom(SampleRegulations.Standard());
+        StageId id;
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            var stage = Stage.Create(competitionId, new StageName("League"), initial, _clock);
+            id = stage.Id;
+            new StageRepository(context).Add(stage);
+            await ((IUnitOfWork)context).SaveChangesAsync();
+        }
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            var loaded = await new StageRepository(context).GetByIdForUpdateAsync(id);
+            loaded.Should().NotBeNull();
+            loaded.ReplaceStandingRules(
+                new StandingRules(
+                    loaded.Regulation.StandingRules!.Points,
+                    loaded.Regulation.StandingRules.RankingCriteria,
+                    HeadToHeadMode.Recursive),
+                _clock);
+            context.Entry(loaded).Property(candidate => candidate.Regulation).IsModified.Should().BeTrue();
+            await ((IUnitOfWork)context).SaveChangesAsync();
+        }
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            var reloaded = await new StageRepository(context).GetByIdForUpdateAsync(id);
+            reloaded.Should().NotBeNull();
+            reloaded.Regulation.StandingRules!.HeadToHeadMode.Should().Be(HeadToHeadMode.Recursive);
+        }
+    }
 }

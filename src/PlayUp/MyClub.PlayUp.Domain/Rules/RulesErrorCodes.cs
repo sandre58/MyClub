@@ -42,6 +42,11 @@ public static class RulesErrorCodes
     public const string RankingCriteriaInvalid = "Rules.RankingCriteriaInvalid";
 
     /// <summary>
+    /// Gets the code when the head-to-head mode is unknown.
+    /// </summary>
+    public const string HeadToHeadModeInvalid = "Rules.HeadToHeadModeInvalid";
+
+    /// <summary>
     /// Gets the code when a tie format is invalid.
     /// </summary>
     public const string TieFormatInvalid = "Rules.TieFormatInvalid";

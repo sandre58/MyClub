@@ -10,6 +10,7 @@ import type {
   EntryStatus,
   MatchGenerationFormat,
   ProgressionOutcome,
+  HeadToHeadMode,
   RankingCriterion,
   RankingScope,
   SelectionMode,
@@ -94,6 +95,8 @@ export interface StructureRegulationSummary {
   penaltyInitialKicksPerTeam?: number | null;
   /** Ordered standing ranking criteria. */
   rankingCriteria?: RankingCriterion[];
+  /** How head-to-head ranking is applied among tied teams. */
+  headToHeadMode?: HeadToHeadMode;
   /** Administrative forfeit score — winner goals. */
   forfeitWinnerGoals?: number;
   /** Administrative forfeit score — loser goals. */
@@ -227,6 +230,8 @@ export interface StructureStageHubSummary {
   hasTiePenaltyShootout?: boolean;
   /** Stage StandingRules ranking criteria when hasStandingRules. */
   rankingCriteria?: RankingCriterion[];
+  /** Stage StandingRules head-to-head mode when hasStandingRules. */
+  headToHeadMode?: HeadToHeadMode | null;
   hasPlacementAwardRules?: boolean;
   placementAwardCount?: number;
   /** Placement paths (rank + outcome), ordered by rank. */
@@ -693,6 +698,7 @@ export interface ReplaceStageStandingRulesRequest {
   drawPoints: number;
   lossPoints: number;
   rankingCriteria: RankingCriterion[];
+  headToHeadMode?: HeadToHeadMode;
 }
 
 /** POST /stages/{id}/bind-to-competition */

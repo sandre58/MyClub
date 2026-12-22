@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Infrastructure.Persistence.Repositories;
 using MyClub.PlayUp.Infrastructure.Tests.Common;
 using Xunit;
@@ -214,6 +215,48 @@ public sealed class CompetitionPersistenceTests
             reloaded.Should().NotBeNull();
             reloaded.Regulation.Should().Be(replacement);
             reloaded.Regulation.Should().NotBe(initial);
+        }
+    }
+
+    [Fact]
+    public async Task ReplaceRegulation_persists_head_to_head_mode_change_onlyAsync()
+    {
+        var databaseName = Guid.NewGuid().ToString();
+        var initial = SampleRegulations.Standard();
+        var replacement = new Regulation(
+            initial.EntryRules,
+            initial.MatchRules,
+            new StandingRules(
+                initial.StandingRules.Points,
+                initial.StandingRules.RankingCriteria,
+                HeadToHeadMode.Recursive),
+            initial.DisciplinaryRules);
+        var competition = Competition.Create(new CompetitionName("League"), initial, _clock);
+        var id = competition.Id;
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            new CompetitionRepository(context).Add(competition);
+            await ((IUnitOfWork)context).SaveChangesAsync();
+        }
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            var repository = new CompetitionRepository(context);
+            var loaded = await repository.GetByIdForUpdateAsync(id);
+            loaded.Should().NotBeNull();
+            loaded.ReplaceRegulation(replacement, _clock);
+
+            context.Entry(loaded).Property(candidate => candidate.Regulation).IsModified.Should().BeTrue();
+            await ((IUnitOfWork)context).SaveChangesAsync();
+        }
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            var reloaded = await new CompetitionRepository(context).GetByIdForUpdateAsync(id);
+            reloaded.Should().NotBeNull();
+            reloaded.Regulation.StandingRules.HeadToHeadMode.Should().Be(HeadToHeadMode.Recursive);
+            reloaded.Regulation.Should().Be(replacement);
         }
     }
 

@@ -7,6 +7,7 @@ import type {
   DeclaredMemberRole,
   DisciplinaryType,
   EntryStatus,
+  HeadToHeadMode,
   RankingCriterion,
   StageStatus,
 } from './enums';
@@ -145,6 +146,8 @@ export interface ReplaceRegulationRequest {
   allowedTypes?: DisciplinaryType[] | null;
   /** Ordered ranking criteria; omit/empty → Host bootstrap baseline. */
   rankingCriteria?: RankingCriterion[] | null;
+  /** Head-to-head mode; omit to preserve the current competition default. */
+  headToHeadMode?: HeadToHeadMode | null;
   hasExtraTime?: boolean;
   extraTimeDurationPerPeriod?: number | null;
   extraTimeNumberOfPeriods?: number | null;

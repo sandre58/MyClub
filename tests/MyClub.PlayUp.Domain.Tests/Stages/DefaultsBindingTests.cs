@@ -183,6 +183,116 @@ public sealed class DefaultsBindingTests
         stage.Regulation.MatchRules.ExtraTimePolicy.Should().BeNull();
     }
 
+    [Fact]
+    public void PropagateBoundDefaults_copies_head_to_head_mode_with_ranking_criteria()
+    {
+        var competition = Competition.Create(
+            new CompetitionName("League"),
+            SampleRegulations.Standard(),
+            _clock);
+        var stage = Stage.Create(
+            competition.Id,
+            new StageName("Poules"),
+            competition.Regulation,
+            _clock);
+
+        competition.ReplaceRegulation(
+            new Regulation(
+                competition.Regulation.EntryRules,
+                competition.Regulation.MatchRules,
+                new StandingRules(
+                    competition.Regulation.StandingRules.Points,
+                    competition.Regulation.StandingRules.RankingCriteria,
+                    HeadToHeadMode.Recursive)),
+            _clock);
+        stage.PropagateBoundDefaults(competition.Regulation, _clock);
+
+        stage.Regulation.StandingRules!.HeadToHeadMode.Should().Be(HeadToHeadMode.Recursive);
+        stage.DefaultsBinding.IsBound(HeritableRegulationPart.RankingCriteria).Should().BeTrue();
+    }
+
+    [Fact]
+    public void BindToCompetition_ranking_criteria_restores_head_to_head_mode()
+    {
+        var competition = Competition.Create(
+            new CompetitionName("League"),
+            new Regulation(
+                SampleRegulations.Standard().EntryRules,
+                SampleRegulations.Standard().MatchRules,
+                new StandingRules(
+                    SampleRegulations.Standard().StandingRules.Points,
+                    SampleRegulations.Standard().StandingRules.RankingCriteria,
+                    HeadToHeadMode.Recursive)),
+            _clock);
+        var stage = Stage.Create(
+            competition.Id,
+            new StageName("Poules"),
+            competition.Regulation,
+            _clock);
+        stage.ReplaceStandingRules(
+            new StandingRules(
+                stage.Regulation.StandingRules!.Points,
+                stage.Regulation.StandingRules.RankingCriteria,
+                HeadToHeadMode.SinglePass),
+            _clock);
+
+        stage.BindToCompetition(HeritableRegulationPart.RankingCriteria, competition.Regulation, _clock);
+
+        stage.Regulation.StandingRules!.HeadToHeadMode.Should().Be(HeadToHeadMode.Recursive);
+        stage.DefaultsBinding.IsBound(HeritableRegulationPart.RankingCriteria).Should().BeTrue();
+    }
+
+    [Fact]
+    public void BindToCompetition_points_preserves_stage_head_to_head_mode()
+    {
+        var competition = Competition.Create(
+            new CompetitionName("League"),
+            SampleRegulations.Standard(),
+            _clock);
+        var stage = Stage.Create(
+            competition.Id,
+            new StageName("Poules"),
+            competition.Regulation,
+            _clock);
+        stage.ReplaceStandingRules(
+            new StandingRules(
+                new PointsPolicy(2, 1, 0),
+                stage.Regulation.StandingRules!.RankingCriteria,
+                HeadToHeadMode.Recursive),
+            _clock);
+
+        stage.BindToCompetition(HeritableRegulationPart.Points, competition.Regulation, _clock);
+
+        stage.Regulation.StandingRules!.Points.WinPoints.Should().Be(3);
+        stage.Regulation.StandingRules.HeadToHeadMode.Should().Be(HeadToHeadMode.Recursive);
+    }
+
+    [Fact]
+    public void ReplaceRegulation_head_to_head_mode_only_unbinds_ranking_criteria()
+    {
+        var competition = Competition.Create(
+            new CompetitionName("League"),
+            SampleRegulations.Standard(),
+            _clock);
+        var stage = Stage.Create(
+            competition.Id,
+            new StageName("Poules"),
+            competition.Regulation,
+            _clock);
+
+        stage.ReplaceRegulation(
+            stage.Regulation.WithStandingRules(
+                new StandingRules(
+                    stage.Regulation.StandingRules!.Points,
+                    stage.Regulation.StandingRules.RankingCriteria,
+                    HeadToHeadMode.Recursive)),
+            _clock);
+
+        stage.DefaultsBinding.IsBound(HeritableRegulationPart.RankingCriteria).Should().BeFalse();
+        stage.DefaultsBinding.IsBound(HeritableRegulationPart.Points).Should().BeTrue();
+        stage.Regulation.StandingRules!.HeadToHeadMode.Should().Be(HeadToHeadMode.Recursive);
+    }
+
     private Stage CreateRunning(Competition competition)
     {
         var stage = Stage.Create(

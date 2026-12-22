@@ -311,7 +311,8 @@ internal static class CompetitionEndpoints
                         new CompetitionId(competitionId),
                         existing => StructureRequestMapper.ToRegulation(
                             request,
-                            existing.DisciplinaryRules),
+                            existing.DisciplinaryRules,
+                            existing.StandingRules),
                         cancellationToken)
                     .ConfigureAwait(false);
                 return Results.Ok(view);

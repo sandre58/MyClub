@@ -29,6 +29,7 @@ Host configures `JsonStringEnumConverter` via `ConfigureHttpJsonOptions`. Domain
 | `MatchGenerationFormat` | structure `structure.matchGenerationFormat`; `ConfigureStructureRequest.matchGenerationFormat` (`SingleRoundRobin` \| `DoubleRoundRobin`) |
 | `ProgressionOutcome` | progression-rules intents / placement-award-rules paths (`Winner` \| `Loser`) |
 | `RankingCriterion` | standing-rules / competition regulation (`Points` \| `GoalDifference` \| `GoalsFor` \| `GoalsAgainst` \| `Wins` \| `HeadToHead`) |
+| `HeadToHeadMode` | standing-rules / competition regulation (`SinglePass` \| `Recursive`) |
 
 ## Named response contracts (Phase 12.8)
 

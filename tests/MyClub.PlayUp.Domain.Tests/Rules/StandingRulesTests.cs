@@ -76,4 +76,42 @@ public sealed class StandingRulesTests
         left.Should().Be(same);
         left.Should().NotBe(differentOrder);
     }
+
+    [Fact]
+    public void Constructor_defaults_head_to_head_mode_to_single_pass()
+    {
+        var rules = new StandingRules(StandardPoints(), [RankingCriterion.Points]);
+
+        rules.HeadToHeadMode.Should().Be(HeadToHeadMode.SinglePass);
+    }
+
+    [Fact]
+    public void Default_uses_recursive_head_to_head()
+    {
+        StandingRules.Default.HeadToHeadMode.Should().Be(HeadToHeadMode.Recursive);
+        StandingRules.Default.RankingCriteria.Should().Contain(RankingCriterion.HeadToHead);
+    }
+
+    [Fact]
+    public void Equality_includes_head_to_head_mode()
+    {
+        var points = StandardPoints();
+        var criteria = new[] { RankingCriterion.Points, RankingCriterion.HeadToHead };
+        var singlePass = new StandingRules(points, criteria, HeadToHeadMode.SinglePass);
+        var recursive = new StandingRules(points, criteria, HeadToHeadMode.Recursive);
+
+        singlePass.Should().NotBe(recursive);
+        singlePass.GetHashCode().Should().NotBe(recursive.GetHashCode());
+    }
+
+    [Fact]
+    public void Undefined_head_to_head_mode_is_rejected()
+    {
+        var act = () => new StandingRules(
+            StandardPoints(),
+            [RankingCriterion.Points],
+            (HeadToHeadMode)99);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.HeadToHeadModeInvalid);
+    }
 }

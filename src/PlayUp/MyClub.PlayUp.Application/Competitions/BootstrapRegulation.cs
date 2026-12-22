@@ -28,12 +28,5 @@ public static class BootstrapRegulation
             new MatchRules(
                 new MatchDuration(45, 2, 15),
                 new AdministrativeResultPolicy(3, 0)),
-            new StandingRules(
-                new PointsPolicy(3, 1, 0),
-                [
-                    RankingCriterion.Points,
-                    RankingCriterion.GoalDifference,
-                    RankingCriterion.GoalsFor,
-                    RankingCriterion.HeadToHead
-                ]));
+            StandingRules.Default);
 }

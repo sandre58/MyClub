@@ -139,4 +139,19 @@ public sealed class StageRegulationJsonConverterTests
         act.Should().Throw<JsonException>()
             .WithMessage("*SourcePairKey*");
     }
+
+    [Fact]
+    public void StageRegulation_defaults_missing_head_to_head_mode_to_single_pass()
+    {
+        var regulation = StageRegulation.MaterializeFrom(SampleRegulations.Standard());
+        var json = _converter.ConvertToProvider(regulation).Should().BeOfType<string>().Subject
+            .Replace("\"HeadToHeadMode\":0", string.Empty, StringComparison.Ordinal)
+            .Replace(",}", "}", StringComparison.Ordinal)
+            .Replace(",,", ",", StringComparison.Ordinal);
+
+        var restored = _converter.ConvertFromProvider(json).Should().BeOfType<StageRegulation>().Subject;
+
+        restored.StandingRules.Should().NotBeNull();
+        restored.StandingRules!.HeadToHeadMode.Should().Be(HeadToHeadMode.SinglePass);
+    }
 }

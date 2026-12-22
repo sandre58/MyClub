@@ -45,6 +45,7 @@ import {
 import { MutationError, PendingLabel } from '../../ui';
 import type {
   DisciplinaryType,
+  HeadToHeadMode,
   StructureView,
   RankingCriterion,
   ReplaceRegulationRequest,
@@ -59,7 +60,9 @@ import {
 import {
   ALL_RANKING_CRITERIA,
   DEFAULT_RANKING_CRITERIA,
+  criteriaIncludeHeadToHead,
   normalizeCriteria,
+  normalizeHeadToHeadMode,
 } from '../classements/standingCriteria';
 import { MAX_COMPETITION_TEAMS } from './regulationEntryRules';
 import type { DynamicTranslate } from '../../i18n/dynamicTranslate';
@@ -86,6 +89,7 @@ function formFromView(data: StructureView): ReplaceRegulationRequest {
     forfeitLoserGoals: regulation.forfeitLoserGoals ?? 0,
     allowedTypes: [...(regulation.allowedTypes ?? [])],
     rankingCriteria: normalizeCriteria(regulation.rankingCriteria),
+    headToHeadMode: normalizeHeadToHeadMode(regulation.headToHeadMode),
     hasExtraTime: regulation.hasExtraTime === true,
     extraTimeDurationPerPeriod: regulation.extraTimeDurationPerPeriod ?? 15,
     extraTimeNumberOfPeriods: regulation.extraTimeNumberOfPeriods ?? 2,
@@ -319,6 +323,7 @@ export function RegulationEditorDialog({
       const body: ReplaceRegulationRequest = {
         ...form,
         rankingCriteria: normalizeCriteria(form.rankingCriteria),
+        headToHeadMode: normalizeHeadToHeadMode(form.headToHeadMode),
         extraTimeDurationPerPeriod: form.hasExtraTime
           ? form.extraTimeDurationPerPeriod
           : null,
@@ -392,6 +397,8 @@ export function RegulationEditorDialog({
       ALL_RANKING_CRITERIA.filter((criterion) => !criteria.includes(criterion)),
     [criteria],
   );
+  const headToHeadEnabled = criteriaIncludeHeadToHead(criteria);
+  const headToHeadMode = normalizeHeadToHeadMode(form.headToHeadMode);
 
   function toggleAllowedType(type: DisciplinaryType) {
     setForm((current) => {
@@ -411,6 +418,7 @@ export function RegulationEditorDialog({
       {
         ...form,
         rankingCriteria: normalizeCriteria(form.rankingCriteria),
+        headToHeadMode: normalizeHeadToHeadMode(form.headToHeadMode),
       },
       data,
     );
@@ -631,6 +639,42 @@ export function RegulationEditorDialog({
                           ...(current.rankingCriteria ?? []),
                           next as RankingCriterion,
                         ]),
+                      }));
+                    }}
+                  />
+                </Field>
+
+                <Field
+                  label={t('headToHeadMode.heading')}
+                  message={
+                    !headToHeadEnabled
+                      ? t('headToHeadMode.disabledHint')
+                      : headToHeadMode === 'Recursive'
+                        ? t('headToHeadMode.hint')
+                        : t('headToHeadMode.singlePassHint')
+                  }
+                  messageTone="hint"
+                >
+                  <Select
+                    value={headToHeadMode}
+                    disabled={!headToHeadEnabled}
+                    options={[
+                      {
+                        value: 'SinglePass',
+                        label: t('headToHeadMode.SinglePass'),
+                      },
+                      {
+                        value: 'Recursive',
+                        label: t('headToHeadMode.Recursive'),
+                      },
+                    ]}
+                    onChange={(next) => {
+                      if (next !== 'SinglePass' && next !== 'Recursive') {
+                        return;
+                      }
+                      setForm((current) => ({
+                        ...current,
+                        headToHeadMode: next as HeadToHeadMode,
                       }));
                     }}
                   />

@@ -78,7 +78,7 @@ public static class StandingCalculator
             })
             .ToList();
 
-        var ordered = Rank(rows, rules.RankingCriteria, matches, rules.Points, filter);
+        var ordered = Rank(rows, rules.RankingCriteria, matches, rules.Points, filter, rules.HeadToHeadMode);
         var result = new StandingRow[ordered.Count];
         for (var i = 0; i < ordered.Count; i++)
         {
@@ -115,7 +115,7 @@ public static class StandingCalculator
                 continue;
             }
 
-            stats[penalty.EntryId].Points -= penalty.PointsDeducted;
+            stats[penalty.EntryId].DeductPoints(penalty.PointsDeducted);
         }
     }
 
@@ -132,37 +132,14 @@ public static class StandingCalculator
         {
             case false when !awayIn:
                 return;
-            case true when filter is MatchFilter.All or MatchFilter.Home:
-                ApplySide(stats[match.HomeEntryId], match.HomeGoals, match.AwayGoals, points);
+            case true when CountsHome(filter):
+                stats[match.HomeEntryId].RecordMatch(match.HomeGoals, match.AwayGoals, points);
                 break;
         }
 
-        if (awayIn && filter is MatchFilter.All or MatchFilter.Away)
+        if (awayIn && CountsAway(filter))
         {
-            ApplySide(stats[match.AwayEntryId], match.AwayGoals, match.HomeGoals, points);
-        }
-    }
-
-    private static void ApplySide(MutableStats stats, int goalsFor, int goalsAgainst, PointsPolicy points)
-    {
-        stats.Played++;
-        stats.GoalsFor += goalsFor;
-        stats.GoalsAgainst += goalsAgainst;
-
-        if (goalsFor > goalsAgainst)
-        {
-            stats.Wins++;
-            stats.Points += points.WinPoints;
-        }
-        else if (goalsFor == goalsAgainst)
-        {
-            stats.Draws++;
-            stats.Points += points.DrawPoints;
-        }
-        else
-        {
-            stats.Losses++;
-            stats.Points += points.LossPoints;
+            stats[match.AwayEntryId].RecordMatch(match.AwayGoals, match.HomeGoals, points);
         }
     }
 
@@ -171,7 +148,8 @@ public static class StandingCalculator
         IReadOnlyList<RankingCriterion> criteria,
         IReadOnlyList<StandingMatch> matches,
         PointsPolicy points,
-        MatchFilter filter)
+        MatchFilter filter,
+        HeadToHeadMode headToHeadMode)
     {
         var groups = new List<List<RankableRow>> { rows };
         foreach (var criterion in criteria)
@@ -187,32 +165,26 @@ public static class StandingCalculator
 
                 nextGroups.AddRange(
                     criterion == RankingCriterion.HeadToHead
-                        ? PartitionByHeadToHead(group, matches, points, filter)
+                        ? PartitionByHeadToHead(group, matches, points, filter, headToHeadMode)
                         : PartitionByGlobalCriterion(group, criterion));
             }
 
             groups = nextGroups;
         }
 
-        return
-        [
-            .. groups.SelectMany(g =>
-                g.Count <= 1 ? g : OrderFinalTieBreak(g, criteria))
-        ];
-    }
+        var ordered = new List<RankableRow>(rows.Count);
+        foreach (var group in groups)
+        {
+            if (group.Count <= 1)
+            {
+                ordered.AddRange(group);
+                continue;
+            }
 
-    private static List<RankableRow> OrderFinalTieBreak(
-        List<RankableRow> group,
-        IReadOnlyList<RankingCriterion> criteria)
-    {
-        var ordered = criteria.Where(criterion => criterion != RankingCriterion.HeadToHead)
-            .Aggregate<RankingCriterion, IOrderedEnumerable<RankableRow>?>(null, (current, criterion) => current is null
-                ? group.OrderByDescending(r => GlobalKey(r, criterion))
-                : current.ThenByDescending(r => GlobalKey(r, criterion)));
+            ordered.AddRange(group.OrderBy(r => r.EntryId.Value));
+        }
 
-        return ordered is null
-            ? [.. group.OrderBy(r => r.EntryId.Value)]
-            : [.. ordered.ThenBy(r => r.EntryId.Value)];
+        return ordered;
     }
 
     private static List<List<RankableRow>> PartitionByGlobalCriterion(
@@ -243,6 +215,39 @@ public static class StandingCalculator
         };
 
     private static List<List<RankableRow>> PartitionByHeadToHead(
+        List<RankableRow> group,
+        IReadOnlyList<StandingMatch> matches,
+        PointsPolicy points,
+        MatchFilter filter,
+        HeadToHeadMode headToHeadMode)
+    {
+        if (headToHeadMode == HeadToHeadMode.Recursive && !AllPairsPlayed(group, matches, filter))
+        {
+            return [group];
+        }
+
+        var partitions = PartitionByMiniTable(group, matches, points, filter);
+        if (headToHeadMode != HeadToHeadMode.Recursive || partitions.Count <= 1)
+        {
+            return partitions;
+        }
+
+        var recursed = new List<List<RankableRow>>();
+        foreach (var partition in partitions)
+        {
+            if (partition.Count <= 1)
+            {
+                recursed.Add(partition);
+                continue;
+            }
+
+            recursed.AddRange(PartitionByHeadToHead(partition, matches, points, filter, headToHeadMode));
+        }
+
+        return recursed;
+    }
+
+    private static List<List<RankableRow>> PartitionByMiniTable(
         List<RankableRow> group,
         IReadOnlyList<StandingMatch> matches,
         PointsPolicy points,
@@ -278,6 +283,61 @@ public static class StandingCalculator
             });
     }
 
+    private static bool AllPairsPlayed(
+        List<RankableRow> group,
+        IReadOnlyList<StandingMatch> matches,
+        MatchFilter filter)
+    {
+        var tiedIds = group.Select(r => r.EntryId).ToHashSet();
+        var played = new HashSet<(Guid Left, Guid Right)>();
+
+        foreach (var match in matches)
+        {
+            if (!tiedIds.Contains(match.HomeEntryId) || !tiedIds.Contains(match.AwayEntryId))
+            {
+                continue;
+            }
+
+            if (!MatchCountsTowardMiniTable(match, tiedIds, filter))
+            {
+                continue;
+            }
+
+            played.Add(OrderedPair(match.HomeEntryId, match.AwayEntryId));
+        }
+
+        for (var i = 0; i < group.Count; i++)
+        {
+            for (var j = i + 1; j < group.Count; j++)
+            {
+                if (!played.Contains(OrderedPair(group[i].EntryId, group[j].EntryId)))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static bool MatchCountsTowardMiniTable(
+        StandingMatch match,
+        HashSet<EntryId> tiedIds,
+        MatchFilter filter) =>
+        (tiedIds.Contains(match.HomeEntryId) && CountsHome(filter))
+        || (tiedIds.Contains(match.AwayEntryId) && CountsAway(filter));
+
+    private static bool CountsHome(MatchFilter filter) =>
+        filter is MatchFilter.All or MatchFilter.Home;
+
+    private static bool CountsAway(MatchFilter filter) =>
+        filter is MatchFilter.All or MatchFilter.Away;
+
+    private static (Guid Left, Guid Right) OrderedPair(EntryId left, EntryId right) =>
+        left.Value.CompareTo(right.Value) <= 0
+            ? (left.Value, right.Value)
+            : (right.Value, left.Value);
+
     private static List<List<RankableRow>> PartitionEqual<TKey>(
         List<RankableRow> ordered,
         Func<RankableRow, TKey> keySelector)
@@ -307,19 +367,44 @@ public static class StandingCalculator
 
     private sealed class MutableStats
     {
-        public int Played { get; set; }
+        public int Played { get; private set; }
 
-        public int Wins { get; set; }
+        public int Wins { get; private set; }
 
-        public int Draws { get; set; }
+        public int Draws { get; private set; }
 
-        public int Losses { get; set; }
+        public int Losses { get; private set; }
 
-        public int GoalsFor { get; set; }
+        public int GoalsFor { get; private set; }
 
-        public int GoalsAgainst { get; set; }
+        public int GoalsAgainst { get; private set; }
 
-        public int Points { get; set; }
+        public int Points { get; private set; }
+
+        public void RecordMatch(int goalsFor, int goalsAgainst, PointsPolicy points)
+        {
+            Played++;
+            GoalsFor += goalsFor;
+            GoalsAgainst += goalsAgainst;
+
+            if (goalsFor > goalsAgainst)
+            {
+                Wins++;
+                Points += points.WinPoints;
+            }
+            else if (goalsFor == goalsAgainst)
+            {
+                Draws++;
+                Points += points.DrawPoints;
+            }
+            else
+            {
+                Losses++;
+                Points += points.LossPoints;
+            }
+        }
+
+        public void DeductPoints(int pointsDeducted) => Points -= pointsDeducted;
     }
 
     private sealed record RankableRow(
