@@ -124,8 +124,8 @@ public sealed class CupMultiRoundPlaceableApplicationTests
     {
         var (competition, stage) = CupTreeWithTeams(8, true);
         var entries = stage.CompositionEntries.Select(row => row.EntryId).ToArray();
-        stage.ApplyResolvedEntry("T2-S1", entries[0], _clock);
-        stage.ApplyResolvedEntry("PF-S1", entries[1], _clock);
+        stage.ApplyResolvedEntry("T2-S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("PF-S1", entries[1], _clock, ResolutionProvenance.NonVerifiee());
 
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
         schematic.Cases.Should().Contain(place =>

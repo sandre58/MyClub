@@ -62,7 +62,7 @@ internal static class CupTreeLot3TestScaffold
         stage.ReplaceAffectationAuthoring(entries, clock);
         for (var i = 0; i < slotCount - skipLastSlots; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], clock);
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], clock, ResolutionProvenance.NonVerifiee());
         }
     }
 

@@ -225,8 +225,8 @@ public sealed class CupEntryRoundStartParityTests
         var entryIndex = 0;
         foreach (var pair in CupEntryRoundStartRules.ResolveEntryRoundPairs(stage))
         {
-            stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], clock);
-            stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], clock);
+            stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], clock, ResolutionProvenance.NonVerifiee());
         }
     }
 

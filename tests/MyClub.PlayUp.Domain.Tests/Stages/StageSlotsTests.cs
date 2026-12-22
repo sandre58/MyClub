@@ -8,6 +8,7 @@ using FluentAssertions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.Domain.Stages.Events;
 using MyClub.PlayUp.Domain.Tests.Common;
 using Xunit;
 
@@ -68,11 +69,50 @@ public sealed class StageSlotsTests
         stage.AddSlot("QF1-A");
         var entryId = Admit(stage, EntryId.New());
 
-        stage.AssignEntryToSlot("QF1-A", entryId, CompetitionStructureFixture.For(stage, [stage]));
+        stage.ClearDomainEvents();
+        stage.AssignEntryToSlot("QF1-A", entryId, CompetitionStructureFixture.For(stage, [stage]), _clock);
 
         stage.DirectAssignments.Should().ContainSingle()
             .Which.Should().Be(new DirectAssignment("QF1-A", entryId));
         stage.FindSlot("QF1-A")!.EntryId.Should().Be(entryId);
+        var changed = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageSlotOccupantChanged>()
+            .Subject;
+        changed.SlotKey.Should().Be("QF1-A");
+        changed.PreviousEntryId.Should().BeNull();
+        changed.EntryId.Should().Be(entryId);
+    }
+
+    [Fact]
+    public void AssignEntryToSlot_same_occupant_raises_no_occupant_changed_event()
+    {
+        var stage = CreateCup();
+        stage.AddSlot("QF1-A");
+        var entryId = Admit(stage, EntryId.New());
+        stage.AssignEntryToSlot("QF1-A", entryId, CompetitionStructureFixture.For(stage, [stage]), _clock);
+        stage.ClearDomainEvents();
+
+        stage.AssignEntryToSlot("QF1-A", entryId, CompetitionStructureFixture.For(stage, [stage]), _clock);
+
+        stage.FindSlot("QF1-A")!.EntryId.Should().Be(entryId);
+        stage.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void AssignEntryToSlot_replacing_occupant_raises_one_occupant_changed_event()
+    {
+        var stage = CreateCup();
+        stage.AddSlot("QF1-A");
+        var first = Admit(stage, EntryId.New());
+        var second = Admit(stage, EntryId.New());
+        stage.AssignEntryToSlot("QF1-A", first, CompetitionStructureFixture.For(stage, [stage]), _clock);
+        stage.ClearDomainEvents();
+
+        stage.AssignEntryToSlot("QF1-A", second, CompetitionStructureFixture.For(stage, [stage]), _clock);
+
+        var changed = stage.DomainEvents.OfType<StageSlotOccupantChanged>().Should().ContainSingle().Subject;
+        changed.PreviousEntryId.Should().Be(first);
+        changed.EntryId.Should().Be(second);
+        stage.DomainEvents.Should().ContainSingle();
     }
 
     [Fact]
@@ -82,9 +122,9 @@ public sealed class StageSlotsTests
         stage.AddSlot("QF1-A");
         var first = Admit(stage, EntryId.New());
         var second = Admit(stage, EntryId.New());
-        stage.AssignEntryToSlot("QF1-A", first, CompetitionStructureFixture.For(stage, [stage]));
+        stage.AssignEntryToSlot("QF1-A", first, CompetitionStructureFixture.For(stage, [stage]), _clock);
 
-        stage.AssignEntryToSlot("QF1-A", second, CompetitionStructureFixture.For(stage, [stage]));
+        stage.AssignEntryToSlot("QF1-A", second, CompetitionStructureFixture.For(stage, [stage]), _clock);
 
         stage.DirectAssignments.Should().ContainSingle().Which.EntryId.Should().Be(second);
         stage.FindSlot("QF1-A")!.EntryId.Should().Be(second);
@@ -96,7 +136,7 @@ public sealed class StageSlotsTests
         var stage = CreateCup();
         stage.AddSlot("QF1-A");
 
-        var act = () => stage.AssignEntryToSlot("QF1-A", EntryId.New(), CompetitionStructureFixture.For(stage, [stage]));
+        var act = () => stage.AssignEntryToSlot("QF1-A", EntryId.New(), CompetitionStructureFixture.For(stage, [stage]), _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.EntryNotInPopulation);
     }
@@ -108,8 +148,8 @@ public sealed class StageSlotsTests
         stage.AddSlot("A");
         stage.AddSlot("B");
         var entryId = Admit(stage, EntryId.New());
-        stage.AssignEntryToSlot("A", entryId, CompetitionStructureFixture.For(stage, [stage]));
-        var act = () => stage.AssignEntryToSlot("B", entryId, CompetitionStructureFixture.For(stage, [stage]));
+        stage.AssignEntryToSlot("A", entryId, CompetitionStructureFixture.For(stage, [stage]), _clock);
+        var act = () => stage.AssignEntryToSlot("B", entryId, CompetitionStructureFixture.For(stage, [stage]), _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
     }
@@ -188,7 +228,7 @@ public sealed class StageSlotsTests
             [source, downstream]);
         var entryId = Admit(downstream, EntryId.New());
 
-        var act = () => downstream.AssignEntryToSlot("SF1-A", entryId, CompetitionStructureFixture.For(downstream, [source, downstream]));
+        var act = () => downstream.AssignEntryToSlot("SF1-A", entryId, CompetitionStructureFixture.For(downstream, [source, downstream]), _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
     }
@@ -217,7 +257,7 @@ public sealed class StageSlotsTests
             [source, downstream]);
         var entryId = Admit(downstream, EntryId.New());
 
-        var act = () => downstream.AssignEntryToSlot("SF1-A", entryId, CompetitionStructureFixture.For(downstream, [source, downstream]));
+        var act = () => downstream.AssignEntryToSlot("SF1-A", entryId, CompetitionStructureFixture.For(downstream, [source, downstream]), _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
     }
@@ -256,12 +296,17 @@ public sealed class StageSlotsTests
         var stage = CreateCup();
         stage.AddSlot("QF1-A");
         var entryId = Admit(stage, EntryId.New());
-        stage.AssignEntryToSlot("QF1-A", entryId, CompetitionStructureFixture.For(stage, [stage]));
+        stage.AssignEntryToSlot("QF1-A", entryId, CompetitionStructureFixture.For(stage, [stage]), _clock);
 
-        stage.ClearSlotAssignment("QF1-A");
+        stage.ClearDomainEvents();
+        stage.ClearSlotAssignment("QF1-A", _clock);
 
         stage.DirectAssignments.Should().BeEmpty();
         stage.FindSlot("QF1-A")!.EntryId.Should().BeNull();
+        var changed = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageSlotOccupantChanged>()
+            .Subject;
+        changed.PreviousEntryId.Should().Be(entryId);
+        changed.EntryId.Should().BeNull();
     }
 
     [Fact]
@@ -269,11 +314,13 @@ public sealed class StageSlotsTests
     {
         var stage = CreateCup();
         stage.AddSlot("QF1-A");
+        stage.ClearDomainEvents();
 
-        stage.ClearSlotAssignment("QF1-A");
+        stage.ClearSlotAssignment("QF1-A", _clock);
 
         stage.DirectAssignments.Should().BeEmpty();
         stage.FindSlot("QF1-A")!.EntryId.Should().BeNull();
+        stage.DomainEvents.Should().BeEmpty();
     }
 
     [Fact]
@@ -282,7 +329,7 @@ public sealed class StageSlotsTests
         var stage = CreateCup();
         stage.AddSlot("QF1-A");
         var entryId = Admit(stage, EntryId.New());
-        stage.AssignEntryToSlot("QF1-A", entryId, CompetitionStructureFixture.For(stage, [stage]));
+        stage.AssignEntryToSlot("QF1-A", entryId, CompetitionStructureFixture.For(stage, [stage]), _clock);
         var act = () => stage.RemoveSlot("QF1-A", CompetitionStructureFixture.For(stage, [stage]));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotReferenced);

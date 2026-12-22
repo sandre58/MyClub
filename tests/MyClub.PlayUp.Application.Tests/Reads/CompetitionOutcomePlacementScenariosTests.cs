@@ -267,12 +267,12 @@ public sealed class CompetitionOutcomePlacementScenariosTests
         var fixture = stage.GetFixture(fixtureId);
         if (fixture.SlotAKey is not null)
         {
-            stage.ApplyResolvedEntry(fixture.SlotAKey, home, _clock);
+            stage.ApplyResolvedEntry(fixture.SlotAKey, home, _clock, ResolutionProvenance.NonVerifiee());
         }
 
         if (fixture.SlotBKey is not null)
         {
-            stage.ApplyResolvedEntry(fixture.SlotBKey, away, _clock);
+            stage.ApplyResolvedEntry(fixture.SlotBKey, away, _clock, ResolutionProvenance.NonVerifiee());
         }
     }
 

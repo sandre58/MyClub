@@ -288,7 +288,7 @@ public sealed class StructureHubNextStepResolverContractTests
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         var entry = situation.Competition.Entries[0];
         stage.ReplaceAffectationAuthoring([entry.Id], _clock);
-        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entry.Id, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entry.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages).Stages.Single();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.ToLaunch);
         StructureDrawCreateLaunchGate.Evaluate(
@@ -385,7 +385,7 @@ public sealed class StructureHubNextStepResolverContractTests
         competition.AddStage(stageA.Id, _clock);
         foreach (var entry in competition.Entries)
         {
-            stageA.AddResolvedPopulationEntry(entry.Id, _clock);
+            stageA.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
         }
 
         var stageB = Stage.Create(competition.Id, new StageName(nameB), SampleRegulations.Standard(), _clock);
@@ -393,7 +393,7 @@ public sealed class StructureHubNextStepResolverContractTests
         competition.AddStage(stageB.Id, _clock);
         foreach (var entry in competition.Entries)
         {
-            stageB.AddResolvedPopulationEntry(entry.Id, _clock);
+            stageB.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
         }
 
         return (competition, [stageA, stageB]);
@@ -446,7 +446,7 @@ public sealed class StructureHubNextStepResolverContractTests
         competition.AddStage(ready.Id, _clock);
         foreach (var entry in competition.Entries)
         {
-            ready.AddResolvedPopulationEntry(entry.Id, _clock);
+            ready.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
         }
 
         PrepareStage.Execute(ready, [ready], _clock);
@@ -456,7 +456,7 @@ public sealed class StructureHubNextStepResolverContractTests
         competition.AddStage(running.Id, _clock);
         foreach (var entry in competition.Entries)
         {
-            running.AddResolvedPopulationEntry(entry.Id, _clock);
+            running.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
         }
 
         PrepareStage.Execute(running, [ready, running], _clock);

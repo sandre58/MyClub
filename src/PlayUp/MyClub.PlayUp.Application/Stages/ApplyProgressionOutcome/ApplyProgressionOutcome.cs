@@ -186,8 +186,7 @@ public static class ApplyProgressionOutcome
                 destinations[i].ApplyResolvedGroupEntry(
                     instruction.GroupId!.Value,
                     instruction.EntryId,
-                    provenance,
-                    destinationSnapshots);
+                    provenance);
             }
             else if (instruction.TargetsSlot)
             {

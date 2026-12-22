@@ -194,8 +194,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
     public void R_Prog_OPS3_C1_refuses_reduction_when_ready_consumer_overfed()
     {
         var (quarter, final, stages) = CreateCupQuarterAndFinalWithRules();
-        final.AddResolvedPopulationEntry(EntryId.New(), _clock);
-        final.AddResolvedPopulationEntry(EntryId.New(), _clock);
+        final.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        final.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         quarter.Prepare(_clock);
         final.Prepare(_clock);
 
@@ -218,8 +218,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
     public void R_Prog_OPS3_C2_refuses_clear_when_ready_consumer_populated()
     {
         var (quarter, final, stages) = CreateCupQuarterAndFinalWithRules();
-        final.AddResolvedPopulationEntry(EntryId.New(), _clock);
-        final.AddResolvedPopulationEntry(EntryId.New(), _clock);
+        final.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        final.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         quarter.Prepare(_clock);
         final.Prepare(_clock);
 
@@ -249,8 +249,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         var a = EntryId.New();
         var b = EntryId.New();
         quarter.ReplaceAffectationAuthoring([a, b], _clock);
-        quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, [quarter]));
-        quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]));
+        quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
+        quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
         PrepareStage.Execute(quarter, [quarter], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(competition, quarter, ["P1"], [], _clock, [quarter]);
@@ -438,7 +438,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         destination.AddSlot("SF1-B");
         var direct = EntryId.New();
         destination.ReplaceAffectationAuthoring([direct], _clock);
-        destination.AssignEntryToSlot("SF1-A", direct, CompetitionInboundFeeds.For(destination, [destination]));
+        destination.AssignEntryToSlot("SF1-A", direct, CompetitionInboundFeeds.For(destination, [destination]), _clock);
 
         var final = Stage.Create(competition.Id, new StageName("Finale"), SampleRegulations.Standard(), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(

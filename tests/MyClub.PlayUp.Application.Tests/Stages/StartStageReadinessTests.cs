@@ -376,8 +376,8 @@ public sealed class StartStageReadinessTests
         var stage = situation.PrimaryStage!;
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ApplyResolvedEntry("S1", a, _clock);
-        stage.ApplyResolvedEntry("S2", b, _clock);
+        stage.ApplyResolvedEntry("S1", a, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", b, _clock, ResolutionProvenance.NonVerifiee());
         situation.PreparePrimaryStage();
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
@@ -420,8 +420,8 @@ public sealed class StartStageReadinessTests
             new TieFormat(TieFormat.SingleLeg, false),
             _clock);
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock);
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock);
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
         situation.PreparePrimaryStage();
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
@@ -454,8 +454,8 @@ public sealed class StartStageReadinessTests
             _clock);
         stage.Rounds[0].TieFormat.Should().BeNull();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock);
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock);
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
         situation.PreparePrimaryStage();
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
@@ -487,8 +487,8 @@ public sealed class StartStageReadinessTests
         futureRound.TieFormat.Should().BeNull();
 
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock);
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock);
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
         situation.PreparePrimaryStage();
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,

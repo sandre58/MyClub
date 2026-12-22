@@ -24,7 +24,7 @@ public sealed class StageApplyResolvedEntryTests
         var entryId = EntryId.New();
         stage.ClearDomainEvents();
 
-        stage.ApplyResolvedEntry("A", entryId, _clock);
+        stage.ApplyResolvedEntry("A", entryId, _clock, ResolutionProvenance.NonVerifiee());
 
         stage.FindSlot("A")!.EntryId.Should().Be(entryId);
         stage.DirectAssignments.Should().BeEmpty();
@@ -42,10 +42,10 @@ public sealed class StageApplyResolvedEntryTests
         var stage = CreateCupWithSlots("A");
         var first = EntryId.New();
         var second = EntryId.New();
-        stage.ApplyResolvedEntry("A", first, _clock);
+        stage.ApplyResolvedEntry("A", first, _clock, ResolutionProvenance.NonVerifiee());
         stage.ClearDomainEvents();
 
-        stage.ApplyResolvedEntry("A", second, _clock);
+        stage.ApplyResolvedEntry("A", second, _clock, ResolutionProvenance.NonVerifiee());
 
         stage.FindSlot("A")!.EntryId.Should().Be(second);
         var changed = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageSlotOccupantChanged>()
@@ -59,10 +59,10 @@ public sealed class StageApplyResolvedEntryTests
     {
         var stage = CreateCupWithSlots("A");
         var entryId = EntryId.New();
-        stage.ApplyResolvedEntry("A", entryId, _clock);
+        stage.ApplyResolvedEntry("A", entryId, _clock, ResolutionProvenance.NonVerifiee());
         stage.ClearDomainEvents();
 
-        stage.ApplyResolvedEntry("A", entryId, _clock);
+        stage.ApplyResolvedEntry("A", entryId, _clock, ResolutionProvenance.NonVerifiee());
 
         stage.FindSlot("A")!.EntryId.Should().Be(entryId);
         stage.DomainEvents.Should().BeEmpty();
@@ -73,10 +73,10 @@ public sealed class StageApplyResolvedEntryTests
     {
         var stage = CreateCupWithSlots("A", "B");
         var entryId = EntryId.New();
-        stage.ApplyResolvedEntry("A", entryId, _clock);
+        stage.ApplyResolvedEntry("A", entryId, _clock, ResolutionProvenance.NonVerifiee());
         stage.ClearDomainEvents();
 
-        var act = () => stage.ApplyResolvedEntry("B", entryId, _clock);
+        var act = () => stage.ApplyResolvedEntry("B", entryId, _clock, ResolutionProvenance.NonVerifiee());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
         stage.FindSlot("A")!.EntryId.Should().Be(entryId);
@@ -90,10 +90,10 @@ public sealed class StageApplyResolvedEntryTests
         var stage = CreateCupWithSlots("A");
         var directEntry = EntryId.New();
         stage.ReplaceAffectationAuthoring([directEntry], _clock);
-        stage.AssignEntryToSlot("A", directEntry, CompetitionStructureFixture.For(stage, [stage]));
+        stage.AssignEntryToSlot("A", directEntry, CompetitionStructureFixture.For(stage, [stage]), _clock);
         var directSnapshot = stage.DirectAssignments.ToArray();
 
-        var act = () => stage.ApplyResolvedEntry("A", EntryId.New(), _clock);
+        var act = () => stage.ApplyResolvedEntry("A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
         stage.DirectAssignments.Should().Equal(directSnapshot);
@@ -105,7 +105,7 @@ public sealed class StageApplyResolvedEntryTests
     {
         var stage = CreateCupWithSlots("A");
         var entryId = EntryId.New();
-        stage.ApplyResolvedEntry("A", entryId, _clock);
+        stage.ApplyResolvedEntry("A", entryId, _clock, ResolutionProvenance.NonVerifiee());
         stage.ClearDomainEvents();
 
         stage.ClearResolvedEntry("A", _clock);
@@ -134,7 +134,7 @@ public sealed class StageApplyResolvedEntryTests
     {
         var stage = CreateCupWithSlots("A");
 
-        stage.ApplyResolvedEntry("A", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         stage.DirectAssignments.Should().BeEmpty();
     }
@@ -144,7 +144,7 @@ public sealed class StageApplyResolvedEntryTests
     {
         var stage = CreateCupWithSlots("A");
 
-        var act = () => stage.ApplyResolvedEntry("missing", EntryId.New(), _clock);
+        var act = () => stage.ApplyResolvedEntry("missing", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotNotFound);
     }
@@ -155,7 +155,7 @@ public sealed class StageApplyResolvedEntryTests
         var stage = CreateCupWithSlots("A");
         stage.Status.Should().Be(StageStatus.Draft);
 
-        stage.ApplyResolvedEntry("A", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         stage.Status.Should().Be(StageStatus.Draft);
         stage.FindSlot("A")!.EntryId.Should().NotBeNull();
@@ -170,7 +170,7 @@ public sealed class StageApplyResolvedEntryTests
         stage.Status.Should().Be(StageStatus.Ready);
         stage.ClearDomainEvents();
 
-        stage.ApplyResolvedEntry("A", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         stage.Status.Should().Be(StageStatus.Ready);
         stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageSlotOccupantChanged>();
@@ -182,7 +182,7 @@ public sealed class StageApplyResolvedEntryTests
         var stage = CreateRunningWithSlots("A");
         stage.ClearDomainEvents();
 
-        stage.ApplyResolvedEntry("A", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         stage.Status.Should().Be(StageStatus.Running);
         stage.FindSlot("A")!.EntryId.Should().NotBeNull();
@@ -195,7 +195,7 @@ public sealed class StageApplyResolvedEntryTests
         stage.Suspend(_clock);
         stage.ClearDomainEvents();
 
-        stage.ApplyResolvedEntry("A", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         stage.Status.Should().Be(StageStatus.Suspended);
         stage.FindSlot("A")!.EntryId.Should().NotBeNull();
@@ -207,7 +207,7 @@ public sealed class StageApplyResolvedEntryTests
         var stage = CreateRunningWithSlots("A");
         stage.Complete(_clock);
 
-        var act = () => stage.ApplyResolvedEntry("A", EntryId.New(), _clock);
+        var act = () => stage.ApplyResolvedEntry("A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.ResolutionLocked);
         stage.Status.Should().Be(StageStatus.Completed);

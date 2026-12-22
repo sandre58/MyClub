@@ -13,6 +13,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Tests.Common;
 using Xunit;
@@ -71,7 +72,7 @@ public sealed class StageSaveRowSyncQueryCountPersistenceTests(PostgresFixture f
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
         for (var index = 0; index < entries.Length; index++)
         {
-            stage.ApplyResolvedEntry(stage.Slots[index].SlotKey, entries[index], _clock);
+            stage.ApplyResolvedEntry(stage.Slots[index].SlotKey, entries[index], _clock, ResolutionProvenance.NonVerifiee());
         }
 
         await unitOfWork.SaveChangesAsync();

@@ -166,7 +166,7 @@ public sealed class StartStageEndpointTests(HostPostgresFixture fixture)
         stage.ReplaceAffectationAuthoring(entries, _clock);
         for (var i = 0; i < entries.Length; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock);
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
         }
 
         var pair = stage.BracketPairs[0];

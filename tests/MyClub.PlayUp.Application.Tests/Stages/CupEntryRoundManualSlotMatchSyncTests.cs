@@ -338,8 +338,8 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
         ReplaceStageAffectationAuthoring.Execute(stage, competition, entries, _clock, [stage]);
-        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock);
-        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock);
+        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock, ResolutionProvenance.NonVerifiee());
         PrepareStage.Execute(stage, [stage], _clock);
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
@@ -506,8 +506,8 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
         ReplaceStageAffectationAuthoring.Execute(stage, competition, entries, _clock, [stage]);
         var firstPair = stage.BracketPairs[0];
-        stage.ApplyResolvedEntry(firstPair.SlotAKey, entries[0], _clock);
-        stage.ApplyResolvedEntry(firstPair.SlotBKey, entries[1], _clock);
+        stage.ApplyResolvedEntry(firstPair.SlotAKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(firstPair.SlotBKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
         situation.PreparePrimaryStage();
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
@@ -543,8 +543,8 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             ? CupTreeRoundPairs.EntryRoundPairs(stage)
             : stage.BracketPairs;
         var firstPair = entryPairs[0];
-        stage.ApplyResolvedEntry(firstPair.SlotAKey, entries[0], _clock);
-        stage.ApplyResolvedEntry(firstPair.SlotBKey, entries[1], _clock);
+        stage.ApplyResolvedEntry(firstPair.SlotAKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(firstPair.SlotBKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
         situation.PreparePrimaryStage();
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
@@ -597,13 +597,13 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             [stage]);
         stage.SeedEntryRoundBracketPairs();
         var round = stage.AddRound("Tour", _clock);
-        stage.ApplyResolvedEntry("S1", entryA.Id, _clock);
-        stage.ApplyResolvedEntry("S2", entryB.Id, _clock);
+        stage.ApplyResolvedEntry("S1", entryA.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", entryB.Id, _clock, ResolutionProvenance.NonVerifiee());
         var fixture = stage.AddFixture(round.Id, _clock, "S1", "S2", "P1");
         var match = Match.Create(competition.Id, stage.Id, entryA.Id, entryB.Id, _clock);
         stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
         stage.Prepare(_clock);
-        stage.AssignEntryToSlot("S1", entryA.Id, CompetitionInboundFeeds.For(stage, [stage]), MaterializedParticipantSnapshots.FromMatches([match]));
+        stage.AssignEntryToSlot("S1", entryA.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock, MaterializedParticipantSnapshots.FromMatches([match]));
         return (stage, entryA.Id, match);
     }
 
@@ -625,8 +625,8 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             .ToArray();
         ReplaceStageAffectationAuthoring.Execute(stage, competition, entries, _clock, [stage]);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
-        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock);
-        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock);
+        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock, ResolutionProvenance.NonVerifiee());
         PrepareStage.Execute(stage, [stage], _clock);
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(

@@ -27,7 +27,7 @@ public sealed class InboundFeedsTests
         var entry = EntryId.New();
         stage.ReplaceAffectationAuthoring([entry], _clock);
 
-        var act = () => stage.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(other, [other]));
+        var act = () => stage.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(other, [other]), _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CompetitionContextIncomplete);
         stage.FindSlot("S1")!.EntryId.Should().BeNull();
@@ -61,7 +61,8 @@ public sealed class InboundFeedsTests
         var act = () => destination.AssignEntryToSlot(
             "S1",
             entry,
-            CompetitionStructureFixture.For(destination, [destination, source]));
+            CompetitionStructureFixture.For(destination, [destination, source]),
+            _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
         destination.FindSlot("S1")!.EntryId.Should().BeNull();
@@ -82,7 +83,8 @@ public sealed class InboundFeedsTests
         destination.AssignEntryToSlot(
             "S1",
             entry,
-            CompetitionStructureFixture.For(destination, [destination, source]));
+            CompetitionStructureFixture.For(destination, [destination, source]),
+            _clock);
 
         destination.FindSlot("S1")!.EntryId.Should().Be(entry);
     }
@@ -102,7 +104,8 @@ public sealed class InboundFeedsTests
         var act = () => destination.AssignEntryToSlot(
             "S1",
             entry,
-            CompetitionStructureFixture.For(destination, [destination, source]));
+            CompetitionStructureFixture.For(destination, [destination, source]),
+            _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
         destination.FindSlot("S1")!.EntryId.Should().BeNull();
@@ -202,8 +205,8 @@ public sealed class InboundFeedsTests
             var entryB = EntryId.New();
             source.ReplaceAffectationAuthoring([entryA, entryB], _clock);
             var feeds = CompetitionStructureFixture.For(source, competitionStages);
-            source.AssignEntryToSlot("A", entryA, feeds);
-            source.AssignEntryToSlot("B", entryB, feeds);
+            source.AssignEntryToSlot("A", entryA, feeds, _clock);
+            source.AssignEntryToSlot("B", entryB, feeds, _clock);
         }
 
         source.Prepare(_clock);

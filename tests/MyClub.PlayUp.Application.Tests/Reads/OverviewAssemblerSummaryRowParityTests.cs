@@ -138,8 +138,8 @@ public sealed class OverviewAssemblerSummaryRowParityTests
         competition.AddStage(stage.Id, _clock);
 
         var fixture = stage.AddFixture(round.Id, _clock, "F-A", "F-B", "F1");
-        stage.ApplyResolvedEntry("F-A", home, _clock);
-        stage.ApplyResolvedEntry("F-B", away, _clock);
+        stage.ApplyResolvedEntry("F-A", home, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("F-B", away, _clock, ResolutionProvenance.NonVerifiee());
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [

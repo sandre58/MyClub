@@ -468,7 +468,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         return (competition, stage, entries);
     }
 
-    private static string[] ProbeOpenSlots(Stage stage, Guid probe)
+    private string[] ProbeOpenSlots(Stage stage, Guid probe)
     {
         var entryId = new EntryId(probe);
         var keys = new List<string>();
@@ -476,7 +476,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         {
             try
             {
-                stage.AssignEntryToSlot(slot.SlotKey, entryId, CompetitionInboundFeeds.For(stage, [stage]));
+                stage.AssignEntryToSlot(slot.SlotKey, entryId, CompetitionInboundFeeds.For(stage, [stage]), _clock);
             }
             catch (DomainException exception) when (exception.Code == StageErrorCodes.SlotFeedConflict)
             {
@@ -484,13 +484,13 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
             }
 
             keys.Add(slot.SlotKey);
-            stage.ClearSlotAssignment(slot.SlotKey);
+            stage.ClearSlotAssignment(slot.SlotKey, _clock);
         }
 
         return [.. keys];
     }
 
-    private static string[] AssignOpenSlots(Stage stage, Guid[] entries)
+    private string[] AssignOpenSlots(Stage stage, Guid[] entries)
     {
         var keys = new List<string>();
         foreach (var slot in stage.Slots)
@@ -502,7 +502,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
 
             try
             {
-                stage.AssignEntryToSlot(slot.SlotKey, new EntryId(entries[keys.Count]), CompetitionInboundFeeds.For(stage, [stage]));
+                stage.AssignEntryToSlot(slot.SlotKey, new EntryId(entries[keys.Count]), CompetitionInboundFeeds.For(stage, [stage]), _clock);
             }
             catch (DomainException exception) when (exception.Code == StageErrorCodes.SlotFeedConflict)
             {

@@ -103,7 +103,7 @@ public sealed class StructurePresentedStageDiagnosticsTests
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
         for (var i = 0; i < 4; i++)
         {
-            semi.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock);
+            semi.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
         }
 
         foreach (var pair in semi.BracketPairs)
@@ -192,8 +192,8 @@ public sealed class StructurePresentedStageDiagnosticsTests
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.PrimaryStage!;
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry("S1", entries[0], _clock);
-        stage.ApplyResolvedEntry("S2", entries[1], _clock);
+        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.NonVerifiee());
         situation.PreparePrimaryStage();
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
@@ -243,7 +243,7 @@ public sealed class StructurePresentedStageDiagnosticsTests
         stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(entry => entry.Id)], _clock);
         for (var slot = 1; slot <= 8; slot++)
         {
-            stage.ApplyResolvedEntry($"S{slot}", competition.Entries[slot - 1].Id, _clock);
+            stage.ApplyResolvedEntry($"S{slot}", competition.Entries[slot - 1].Id, _clock, ResolutionProvenance.NonVerifiee());
         }
 
         stage.Prepare(_clock);
@@ -287,8 +287,8 @@ public sealed class StructurePresentedStageDiagnosticsTests
         }
 
         stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(entry => entry.Id)], _clock);
-        stage.ApplyResolvedEntry("S1", competition.Entries[0].Id, _clock);
-        stage.ApplyResolvedEntry("S2", competition.Entries[1].Id, _clock);
+        stage.ApplyResolvedEntry("S1", competition.Entries[0].Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", competition.Entries[1].Id, _clock, ResolutionProvenance.NonVerifiee());
         stage.Prepare(_clock);
         var firstPair = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage)[0];
         MaterializeCupFromOccupiedSlots.Execute(

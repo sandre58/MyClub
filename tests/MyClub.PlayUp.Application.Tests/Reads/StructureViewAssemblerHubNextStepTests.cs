@@ -54,7 +54,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
         competition.AddStage(stageA.Id, _clock);
         foreach (var entry in competition.Entries)
         {
-            stageA.AddResolvedPopulationEntry(entry.Id, _clock);
+            stageA.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
         }
 
         var stageB = Stage.Create(competition.Id, new StageName("Phase B"), SampleRegulations.Standard(), _clock);
@@ -62,7 +62,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
         competition.AddStage(stageB.Id, _clock);
         foreach (var entry in competition.Entries)
         {
-            stageB.AddResolvedPopulationEntry(entry.Id, _clock);
+            stageB.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
         }
 
         var view = StructureViewAssembler.Assemble(competition, [stageA, stageB]);

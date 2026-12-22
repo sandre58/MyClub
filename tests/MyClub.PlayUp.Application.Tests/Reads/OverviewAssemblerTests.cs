@@ -451,7 +451,7 @@ public sealed class OverviewAssemblerTests
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(home.Id, "SF1-A")]),
             _clock);
         stage.PublishDraw(draw.Id, _clock);
-        stage.ApplyResolvedEntry("SF1-A", home.Id, _clock);
+        stage.ApplyResolvedEntry("SF1-A", home.Id, _clock, ResolutionProvenance.NonVerifiee());
 
         DrawAppliedState.IsApplied(stage.Draws.Single(), stage).Should().BeTrue();
 
@@ -494,7 +494,7 @@ public sealed class OverviewAssemblerTests
     public void Assemble_progression_conflict_is_blocking_and_actionable()
     {
         var ctx = CreateFinishedKnockoutWithProgression();
-        ctx.Downstream.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
+        ctx.Downstream.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         var view = OverviewAssembler.Assemble(
             ctx.Competition,
@@ -834,8 +834,8 @@ public sealed class OverviewAssemblerTests
         sf.AddSlot("SF1-A");
         sf.AddSlot("SF1-B");
         sf.SeedEntryRoundBracketPairs();
-        sf.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
-        sf.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
+        sf.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        sf.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         competition.AddStage(sf.Id, _clock);
 
         var view = OverviewAssembler.Assemble(
@@ -877,7 +877,7 @@ public sealed class OverviewAssemblerTests
         stage.ReplaceAffectationAuthoring(entries, _clock);
         for (var i = 0; i < entries.Length; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock);
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
         }
 
         PrepareStage.Execute(stage, [stage], _clock);
@@ -951,7 +951,7 @@ public sealed class OverviewAssemblerTests
         stage.ReplaceAffectationAuthoring(entries, _clock);
         for (var i = 0; i < entryCount; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock);
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
         }
 
         PrepareStage.Execute(stage, [stage], _clock);
@@ -992,8 +992,8 @@ public sealed class OverviewAssemblerTests
         sf.AddSlot("SF1-A");
         sf.AddSlot("SF1-B");
         sf.SeedEntryRoundBracketPairs();
-        sf.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
-        sf.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
+        sf.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        sf.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         sf.Prepare(_clock);
         var sfMaterialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
@@ -1028,8 +1028,8 @@ public sealed class OverviewAssemblerTests
         sf.AddSlot("SF1-A");
         sf.AddSlot("SF1-B");
         sf.SeedEntryRoundBracketPairs();
-        sf.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
-        sf.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
+        sf.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        sf.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         var view = OverviewAssembler.Assemble(
             competition,
@@ -1092,7 +1092,7 @@ public sealed class OverviewAssemblerTests
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
         competition.Prepare(_clock);
-        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
         var round1 = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
         competition.Start(_clock);
         stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(round1));
@@ -1361,8 +1361,8 @@ public sealed class OverviewAssemblerTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        stage.ApplyResolvedEntry("F-A", alpha.Id, _clock);
-        stage.ApplyResolvedEntry("F-B", bravo.Id, _clock);
+        stage.ApplyResolvedEntry("F-A", alpha.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("F-B", bravo.Id, _clock, ResolutionProvenance.NonVerifiee());
 
         var match = Match.Create(competition.Id, stage.Id, alpha.Id, bravo.Id, _clock);
         match.Start(_clock);
@@ -1418,10 +1418,10 @@ public sealed class OverviewAssemblerTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        stage.ApplyResolvedEntry("F-A", a.Id, _clock);
-        stage.ApplyResolvedEntry("F-B", b.Id, _clock);
-        stage.ApplyResolvedEntry("B-A", c.Id, _clock);
-        stage.ApplyResolvedEntry("B-B", d.Id, _clock);
+        stage.ApplyResolvedEntry("F-A", a.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("F-B", b.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("B-A", c.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("B-B", d.Id, _clock, ResolutionProvenance.NonVerifiee());
 
         var finalMatch = Match.Create(competition.Id, stage.Id, a.Id, b.Id, _clock);
         finalMatch.Start(_clock);
@@ -1478,10 +1478,10 @@ public sealed class OverviewAssemblerTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        stage.ApplyResolvedEntry("F-A", a.Id, _clock);
-        stage.ApplyResolvedEntry("F-B", b.Id, _clock);
-        stage.ApplyResolvedEntry("B-A", c.Id, _clock);
-        stage.ApplyResolvedEntry("B-B", d.Id, _clock);
+        stage.ApplyResolvedEntry("F-A", a.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("F-B", b.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("B-A", c.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("B-B", d.Id, _clock, ResolutionProvenance.NonVerifiee());
 
         var finalMatch = Match.Create(competition.Id, stage.Id, a.Id, b.Id, _clock);
         finalMatch.Start(_clock);
@@ -1933,7 +1933,7 @@ public sealed class OverviewAssemblerTests
             _clock);
         swiss.Prepare(_clock);
         competition.Prepare(_clock);
-        SwissCaseRoundOne.PlaceComposition(swiss, [league.Stage, swiss]);
+        SwissCaseRoundOne.PlaceComposition(swiss, [league.Stage, swiss], _clock);
         var round1 = SwissCaseRoundOne.Materialize(competition, swiss, _clock, [league.Stage, swiss]);
         foreach (var match in round1)
         {
@@ -1968,7 +1968,7 @@ public sealed class OverviewAssemblerTests
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
         competition.Prepare(_clock);
-        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
         var round1 = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
         competition.Start(_clock);
         stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(round1));
@@ -2241,8 +2241,8 @@ public sealed class OverviewAssemblerTests
         competition.AddStage(downstream.Id, _clock);
 
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
-        stage.ApplyResolvedEntry("KO-A", home.Id, _clock);
-        stage.ApplyResolvedEntry("KO-B", away.Id, _clock);
+        stage.ApplyResolvedEntry("KO-A", home.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("KO-B", away.Id, _clock, ResolutionProvenance.NonVerifiee());
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);

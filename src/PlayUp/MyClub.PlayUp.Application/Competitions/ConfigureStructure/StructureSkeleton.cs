@@ -110,7 +110,7 @@ internal static class StructureSkeleton
             if (stage.DirectAssignments.Any(a =>
                     string.Equals(a.SlotKey, slot.SlotKey, StringComparison.Ordinal)))
             {
-                stage.ClearSlotAssignment(slot.SlotKey);
+                stage.ClearSlotAssignment(slot.SlotKey, clock);
             }
 
             structure.RemoveSlotClearingInboundFeeds(stage, slot.SlotKey, clock);

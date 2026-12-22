@@ -176,8 +176,7 @@ public sealed class ManualGroupPlacementTests
             stage,
             competition,
             stage.Groups[1].Id,
-            ids[2],
-            [match]);
+            ids[2]);
         clear.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.GroupClearLockedByStageMatches);
         stage.Groups[1].EntryIds.Should().Contain(ids[2]);

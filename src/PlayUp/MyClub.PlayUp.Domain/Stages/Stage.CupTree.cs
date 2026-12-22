@@ -354,7 +354,7 @@ public sealed partial class Stage
         {
             if (_directAssignments.Any(a => string.Equals(a.SlotKey, slotKey, StringComparison.Ordinal)))
             {
-                ClearSlotAssignment(slotKey);
+                ClearSlotAssignment(slotKey, clock);
             }
 
             RemoveSlot(slotKey, inboundFeeds);

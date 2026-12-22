@@ -137,7 +137,7 @@ public sealed class AddSwissTeamCountMigrationTests : IAsyncLifetime
                 2,
                 new Dictionary<string, EntryId> { ["S1"] = alpha, ["S2"] = beta },
                 [new SwissEntryRoundFixtureLink(fixture.Id, "P1")]);
-            swiss.AssignEntryToSlot("S1", alpha, CompetitionStructureFixture.For(swiss, [swiss]));
+            swiss.AssignEntryToSlot("S1", alpha, CompetitionStructureFixture.For(swiss, [swiss]), _clock);
             swiss.SwissSettings!.TeamCount.Should().Be(2);
             var swissDrawId = Guid.CreateVersion7();
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);

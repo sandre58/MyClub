@@ -136,8 +136,8 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
                 _clock);
             PublishDraw.Execute(stage, draw.Id, _clock);
             stage.SeedEntryRoundBracketPairs();
-            stage.ApplyResolvedEntry("SF1-A", ids[0], _clock);
-            stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
+            stage.ApplyResolvedEntry("SF1-A", ids[0], _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
             PrepareStage.Execute(stage, [stage], _clock);
             stage.ReplaceAffectationAuthoring([ids[0]], _clock);
             DrawConsumptionConformance.IsObsoleteForConsumption(stage.GetDraw(draw.Id), stage).Should().BeTrue();
@@ -191,8 +191,8 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
             new PlacementAwardRules([new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1)]),
             _clock);
         stage.ReplaceBracketPairs([new BracketPair("P2", "SF2-A", "SF2-B")]);
-        stage.ApplyResolvedEntry("SF2-A", EntryId.New(), _clock);
-        stage.ApplyResolvedEntry("SF2-B", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("SF2-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF2-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         stage.Prepare(_clock);
 
         var result = MaterializeCupFromOccupiedSlots.Execute(
@@ -266,8 +266,8 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("F-A", a, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.AssignEntryToSlot("F-B", b, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("F-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("F-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.Prepare(_clock);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["FINAL"], [], _clock, [stage]);

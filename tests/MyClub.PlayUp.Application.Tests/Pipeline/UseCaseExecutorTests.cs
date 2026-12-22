@@ -1396,7 +1396,7 @@ public sealed class UseCaseExecutorTests
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
         competition.Prepare(_clock);
-        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
         var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
         competition.Start(_clock);
         stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(roundOne));

@@ -116,8 +116,8 @@ public sealed class CupEntryRoundSlotMatchSyncIntegrationFactsTests(DevelopmentP
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
         ReplaceStageAffectationAuthoring.Execute(stage, competition, entries, _clock, [stage]);
         var firstPair = stage.BracketPairs[0];
-        stage.ApplyResolvedEntry(firstPair.SlotAKey, entries[0], _clock);
-        stage.ApplyResolvedEntry(firstPair.SlotBKey, entries[1], _clock);
+        stage.ApplyResolvedEntry(firstPair.SlotAKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(firstPair.SlotBKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
         situation.PreparePrimaryStage();
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(

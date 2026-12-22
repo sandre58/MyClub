@@ -40,8 +40,8 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         PrepareStage.Execute(stage, [stage], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(
@@ -176,7 +176,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
 
         foreach (var entryId in entries)
         {
-            upstream.AddResolvedPopulationEntry(entryId, _clock);
+            upstream.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.NonVerifiee());
         }
 
         if (applyQualification)
@@ -193,7 +193,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
                 _clock);
             foreach (var entryId in entries.Take(2))
             {
-                downstream.AddResolvedPopulationEntry(entryId, _clock);
+                downstream.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.NonVerifiee());
             }
 
             downstream.CompositionEntries.Should().HaveCount(2);

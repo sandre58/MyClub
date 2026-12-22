@@ -84,8 +84,8 @@ public sealed class AddResolutionProvenanceMigrationTests : IAsyncLifetime
         var stage = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
         const string slotKey = "SF1-A";
         stage.AddSlot(slotKey);
-        stage.AddResolvedPopulationEntry(entryId, _clock);
-        stage.ApplyResolvedEntry(slotKey, entryId, _clock);
+        stage.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(slotKey, entryId, _clock, ResolutionProvenance.NonVerifiee());
         competition.AddStage(stage.Id, _clock);
         repository.Add(competition);
         stageRepository.Add(stage);

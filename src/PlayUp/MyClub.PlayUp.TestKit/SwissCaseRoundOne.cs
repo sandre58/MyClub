@@ -21,10 +21,11 @@ public static class SwissCaseRoundOne
     /// <summary>
     /// Assigns composition entries to S1..SN in key order. Entries already placed are skipped.
     /// </summary>
-    public static void PlaceComposition(Stage stage, IReadOnlyList<Stage> competitionStages)
+    public static void PlaceComposition(Stage stage, IReadOnlyList<Stage> competitionStages, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competitionStages);
+        ArgumentNullException.ThrowIfNull(clock);
 
         var placed = stage.Slots
             .Select(slot => slot.EntryId)
@@ -43,7 +44,7 @@ public static class SwissCaseRoundOne
         var inboundFeeds = CompetitionInboundFeeds.For(stage, competitionStages);
         for (var index = 0; index < count; index++)
         {
-            stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], inboundFeeds);
+            stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], inboundFeeds, clock);
         }
     }
 

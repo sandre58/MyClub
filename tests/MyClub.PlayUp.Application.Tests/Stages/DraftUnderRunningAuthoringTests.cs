@@ -50,7 +50,7 @@ public sealed class DraftUnderRunningAuthoringTests
         var index = 0;
         foreach (var slot in stage.Slots.OrderBy(slot => slot.SlotKey, StringComparer.Ordinal))
         {
-            stage.ApplyResolvedEntry(slot.SlotKey, entries[index++], clock);
+            stage.ApplyResolvedEntry(slot.SlotKey, entries[index++], clock, ResolutionProvenance.NonVerifiee());
         }
     }
 

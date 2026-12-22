@@ -396,7 +396,7 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
         cup.ReplaceAffectationAuthoring([.. entries.Select(entry => entry.Id)], _clock);
         for (var i = 0; i < 24; i++)
         {
-            cup.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, _clock);
+            cup.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, _clock, ResolutionProvenance.NonVerifiee());
         }
 
         var competitionStages = new List<Stage> { cup, peer };
@@ -506,7 +506,7 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
         stage.ReplaceAffectationAuthoring([.. entries.Select(entry => entry.Id)], clock);
         for (var i = 0; i < slotCount; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, clock);
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, clock, ResolutionProvenance.NonVerifiee());
         }
 
         await unitOfWork.SaveChangesAsync();

@@ -236,15 +236,9 @@ public sealed partial class Stage
     /// </summary>
     /// <param name="groupId">The group identity.</param>
     /// <param name="entryId">The entry identity.</param>
-    /// <param name="materializedParticipants">
-    /// Accepted for callers that already hold match snapshots. An add does not rewrite an existing determination.
-    /// </param>
-    public void AssignEntryToGroup(
-        GroupId groupId,
-        EntryId entryId,
-        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
+    public void AssignEntryToGroup(GroupId groupId, EntryId entryId)
     {
-        if (EvaluateGroupAssign(groupId, entryId, GroupAssignMode.Draw, materializedParticipants) is { } refusal)
+        if (EvaluateGroupAssign(groupId, entryId, GroupAssignMode.Draw) is { } refusal)
         {
             refusal.Throw();
         }
@@ -595,16 +589,8 @@ public sealed partial class Stage
     /// </summary>
     /// <param name="groupId">The group identity.</param>
     /// <param name="entryId">The entry identity.</param>
-    /// <param name="materializedParticipants">
-    /// Accepted for callers that already hold match snapshots. Manual clear refuses when the stage
-    /// has any attached match, so the snapshots are not used to attribute that match.
-    /// </param>
-    public void RemoveEntryFromGroup(
-        GroupId groupId,
-        EntryId entryId,
-        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
+    public void RemoveEntryFromGroup(GroupId groupId, EntryId entryId)
     {
-        _ = materializedParticipants;
         if (EvaluateGroupClear(groupId, entryId) is { } refusal)
         {
             refusal.Throw();

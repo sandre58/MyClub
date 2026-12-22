@@ -183,8 +183,8 @@ public sealed class CompletionAnalyzerTests
         var away = competition.AddEntry(TeamId.New(), "B", _clock);
         var stage = Stage.Create(competition.Id, new StageName("MD"), SampleRegulations.Standard(), _clock);
         stage.AddMatchday(1, _clock);
-        stage.AddResolvedPopulationEntry(home.Id, _clock);
-        stage.AddResolvedPopulationEntry(away.Id, _clock);
+        stage.AddResolvedPopulationEntry(home.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.AddResolvedPopulationEntry(away.Id, _clock, ResolutionProvenance.NonVerifiee());
         competition.AddStage(stage.Id, _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -212,8 +212,8 @@ public sealed class CompletionAnalyzerTests
         competition.Start(_clock);
 
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
-        stage.ApplyResolvedEntry("KO-A", home.Id, _clock);
-        stage.ApplyResolvedEntry("KO-B", away.Id, _clock);
+        stage.ApplyResolvedEntry("KO-A", home.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("KO-B", away.Id, _clock, ResolutionProvenance.NonVerifiee());
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);

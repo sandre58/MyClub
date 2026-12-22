@@ -69,7 +69,7 @@ public sealed class StageCompositionEntriesTests
         var affectation = EntryId.New();
         var resolved = EntryId.New();
         stage.ReplaceAffectationAuthoring([affectation], _clock);
-        stage.AddResolvedPopulationEntry(resolved, _clock);
+        stage.AddResolvedPopulationEntry(resolved, _clock, ResolutionProvenance.NonVerifiee());
         stage.ClearDomainEvents();
 
         stage.ReplaceAffectationAuthoring([affectation], _clock);
@@ -86,7 +86,7 @@ public sealed class StageCompositionEntriesTests
         var affectation = EntryId.New();
         var resolved = EntryId.New();
         stage.ReplaceAffectationAuthoring([affectation], _clock);
-        stage.AddResolvedPopulationEntry(resolved, _clock);
+        stage.AddResolvedPopulationEntry(resolved, _clock, ResolutionProvenance.NonVerifiee());
         stage.ClearDomainEvents();
 
         stage.ReplaceAffectationAuthoring([], _clock);
@@ -105,7 +105,7 @@ public sealed class StageCompositionEntriesTests
         var b = EntryId.New();
         var resolved = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AddResolvedPopulationEntry(resolved, _clock);
+        stage.AddResolvedPopulationEntry(resolved, _clock, ResolutionProvenance.NonVerifiee());
 
         stage.ReplaceAffectationAuthoring([a], _clock);
 
@@ -121,7 +121,7 @@ public sealed class StageCompositionEntriesTests
         var a = EntryId.New();
         var resolved = EntryId.New();
         stage.ReplaceAffectationAuthoring([a], _clock);
-        stage.AddResolvedPopulationEntry(resolved, _clock);
+        stage.AddResolvedPopulationEntry(resolved, _clock, ResolutionProvenance.NonVerifiee());
         stage.ClearDomainEvents();
 
         stage.ClearCompositionEntries(_clock);

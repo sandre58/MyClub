@@ -45,8 +45,8 @@ public sealed class DrawConsumptionConformanceTests
         stage.AddSlot("A");
         stage.AddSlot("B");
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
-        stage.AddResolvedPopulationEntry(ids[0], _clock);
-        stage.AddResolvedPopulationEntry(ids[1], _clock);
+        stage.AddResolvedPopulationEntry(ids[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.AddResolvedPopulationEntry(ids[1], _clock, ResolutionProvenance.NonVerifiee());
         stage.AffectationAuthoring.Should().BeEmpty();
 
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);

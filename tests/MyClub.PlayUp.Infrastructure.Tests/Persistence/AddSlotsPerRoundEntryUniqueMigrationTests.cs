@@ -164,9 +164,9 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         var clock = new FakeClock(new DateTimeOffset(2026, 11, 30, 8, 30, 0, TimeSpan.Zero));
         var stage = (await stages.GetByIdForUpdateAsync(stageId).ConfigureAwait(false))!;
-        stage.AddResolvedPopulationEntry(entryId, clock);
-        stage.ApplyResolvedEntry("S1", entryId, clock);
-        stage.ApplyResolvedEntry("T2-S1", entryId, clock);
+        stage.AddResolvedPopulationEntry(entryId, clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entryId, clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("T2-S1", entryId, clock, ResolutionProvenance.NonVerifiee());
         await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
     }
 
@@ -179,10 +179,10 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
         var clock = new FakeClock(new DateTimeOffset(2026, 11, 30, 9, 0, 0, TimeSpan.Zero));
         var stage = (await stages.GetByIdForUpdateAsync(stageId).ConfigureAwait(false))!;
-        stage.AddResolvedPopulationEntry(entryId, clock);
-        stage.ApplyResolvedEntry("S1", entryId, clock);
+        stage.AddResolvedPopulationEntry(entryId, clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entryId, clock, ResolutionProvenance.NonVerifiee());
 
-        var act = () => stage.AssignEntryToSlot("S2", entryId, CompetitionStructureFixture.For(stage, [stage]));
+        var act = () => stage.AssignEntryToSlot("S2", entryId, CompetitionStructureFixture.For(stage, [stage]), clock);
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
     }

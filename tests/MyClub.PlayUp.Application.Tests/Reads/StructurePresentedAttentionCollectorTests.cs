@@ -374,8 +374,8 @@ public sealed class StructurePresentedAttentionCollectorTests
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry("S1", entries[0], _clock);
-        stage.ApplyResolvedEntry("S2", entries[1], _clock);
+        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.NonVerifiee());
         situation.PreparePrimaryStage();
         MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
@@ -401,8 +401,8 @@ public sealed class StructurePresentedAttentionCollectorTests
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry("S1", entries[0], _clock);
-        stage.ApplyResolvedEntry("S2", entries[1], _clock);
+        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.NonVerifiee());
         situation.PreparePrimaryStage();
 
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);

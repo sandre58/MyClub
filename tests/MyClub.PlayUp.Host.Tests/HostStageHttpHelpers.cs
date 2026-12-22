@@ -7,6 +7,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Host.Tests;
 
@@ -52,7 +53,7 @@ internal static class HostStageHttpHelpers
 
         foreach (var entry in competition.Entries.Where(entry => entry.Status == EntryStatus.Active))
         {
-            stage.AddResolvedPopulationEntry(entry.Id, clock);
+            stage.AddResolvedPopulationEntry(entry.Id, clock, ResolutionProvenance.NonVerifiee());
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

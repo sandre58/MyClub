@@ -31,10 +31,10 @@ public sealed class ApplyResolvedEntryCupTreeUniquenessTests
             .Select(_ => competition.AddEntry(TeamId.New(), "T", _clock).Id)
             .ToArray();
         stage.ReplaceAffectationAuthoring(entries, _clock);
-        stage.ApplyResolvedEntry("S1", entries[0], _clock);
-        stage.ApplyResolvedEntry("S2", entries[1], _clock);
+        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.NonVerifiee());
 
-        var act = () => stage.ApplyResolvedEntry("S2", entries[0], _clock);
+        var act = () => stage.ApplyResolvedEntry("S2", entries[0], _clock, ResolutionProvenance.NonVerifiee());
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
@@ -47,9 +47,9 @@ public sealed class ApplyResolvedEntryCupTreeUniquenessTests
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         var entry = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         stage.ReplaceAffectationAuthoring([entry], _clock);
-        stage.ApplyResolvedEntry("S1", entry, _clock);
+        stage.ApplyResolvedEntry("S1", entry, _clock, ResolutionProvenance.NonVerifiee());
 
-        var act = () => stage.ApplyResolvedEntry("S2", entry, _clock);
+        var act = () => stage.ApplyResolvedEntry("S2", entry, _clock, ResolutionProvenance.NonVerifiee());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
         stage.FindSlot("S1")!.EntryId.Should().Be(entry);

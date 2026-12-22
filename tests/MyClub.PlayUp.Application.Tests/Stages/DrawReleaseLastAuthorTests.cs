@@ -93,7 +93,7 @@ public sealed class DrawReleaseLastAuthorTests
 
         var d2 = ResolveSlotDraw(stage, [new SlotDrawPlacement(e1, "S1"), new SlotDrawPlacement(e3, "S2")]);
         stage.PublishDraw(d2.Id, _clock);
-        stage.ApplyResolvedEntry("S2", e3, _clock);
+        stage.ApplyResolvedEntry("S2", e3, _clock, ResolutionProvenance.NonVerifiee());
 
         Evaluate(stage, d1).Release.ReleasableCount.Should().Be(0);
         stage.FindSlot("S1")!.EntryId.Should().Be(e1);
@@ -162,7 +162,7 @@ public sealed class DrawReleaseLastAuthorTests
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
         stage.CancelDraw(draw.Id, _clock);
-        stage.AssignEntryToSlot("S1", kept, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("S1", kept, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var count = Evaluate(stage, draw).Release.ReleasableCount;
         var result = ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
         result.ReleasedCount.Should().Be(count);

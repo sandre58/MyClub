@@ -590,10 +590,10 @@ public sealed class ResolutionDefinitivenessTests
         source.AddSlot("B");
         source.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
         competition.AddStage(source.Id, Clock);
-        source.AddResolvedPopulationEntry(home, Clock);
-        source.AddResolvedPopulationEntry(away, Clock);
-        source.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(source, [source]));
-        source.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(source, [source]));
+        source.AddResolvedPopulationEntry(home, Clock, ResolutionProvenance.NonVerifiee());
+        source.AddResolvedPopulationEntry(away, Clock, ResolutionProvenance.NonVerifiee());
+        source.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(source, [source]), Clock);
+        source.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(source, [source]), Clock);
         var fixture = source.AddFixture(source.Rounds[0].Id, Clock, "A", "B", "P1");
         var match = Match.Create(competition.Id, source.Id, home, away, Clock);
         if (attach)

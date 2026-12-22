@@ -82,7 +82,7 @@ public sealed class StageDrawDisplayGoldenTests
     private object BuildPartialCupProjection()
     {
         var (competition, stage, entries) = Cup(2);
-        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = ResolvePartial(stage);
         var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
         var active = overview.Draws.Single(item => item.Id == draw.Id.Value);

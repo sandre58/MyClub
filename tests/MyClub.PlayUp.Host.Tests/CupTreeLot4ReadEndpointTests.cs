@@ -13,6 +13,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
 using MyClub.PlayUp.TestKit;
 using Xunit;
@@ -327,7 +328,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
         stage.ReplaceAffectationAuthoring([.. entries.Select(entry => entry.Id)], clock);
         for (var i = 0; i < teamCount; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, clock);
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, clock, ResolutionProvenance.NonVerifiee());
         }
 
         await unitOfWork.SaveChangesAsync();

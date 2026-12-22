@@ -605,9 +605,7 @@ public sealed partial class UseCaseExecutor
                 EnsureCompetitionAllowsLifecycleMutation(competition);
 
                 // Clear does not load sibling phases. Reserved inbound feeds apply to assign only.
-                var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
-                    .ConfigureAwait(false);
-                ClearEntryFromGroup.Execute(stage, competition, groupId, entryId, stageMatches);
+                ClearEntryFromGroup.Execute(stage, competition, groupId, entryId);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

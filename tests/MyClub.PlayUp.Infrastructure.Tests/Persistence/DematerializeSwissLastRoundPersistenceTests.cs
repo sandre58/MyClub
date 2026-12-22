@@ -53,7 +53,7 @@ public sealed class DematerializeSwissLastRoundPersistenceTests
             competition.AddStage(stage.Id, _clock);
             foreach (var entry in competition.Entries.Where(entry => entry.Status == EntryStatus.Active))
             {
-                stage.AddResolvedPopulationEntry(entry.Id, _clock);
+                stage.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
             }
 
             stage.Prepare(_clock);
@@ -64,7 +64,7 @@ public sealed class DematerializeSwissLastRoundPersistenceTests
                 .ToArray();
             for (var index = 0; index < entries.Length; index++)
             {
-                stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], CompetitionStructureFixture.For(stage, [stage]));
+                stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], CompetitionStructureFixture.For(stage, [stage]), _clock);
             }
 
             var round1Matches = MaterializeCupFromOccupiedSlots.Execute(

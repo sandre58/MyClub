@@ -95,6 +95,7 @@ public static class AssignEntryToSlot
             slotKey,
             entryId,
             inboundFeeds,
+            clock,
             MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []));
 
         if (stageMatches is not null)

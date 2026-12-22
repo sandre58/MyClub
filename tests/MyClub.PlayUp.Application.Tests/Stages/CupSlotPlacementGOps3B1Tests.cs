@@ -123,7 +123,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
     {
         var (stage, draw, protectedSlot, _) = SeedCupWithAppliedSlotDraw();
         var otherPlacement = draw.Resolution.SlotResults.First(r => r.SlotKey != protectedSlot);
-        stage.ApplyResolvedEntry(otherPlacement.SlotKey, EntryId.New(), _clock);
+        stage.ApplyResolvedEntry(otherPlacement.SlotKey, EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         DrawAppliedState.IsApplied(draw, stage).Should().BeFalse();
 
         var act = () => ClearSlotAssignment.Execute(
@@ -175,8 +175,8 @@ public sealed class CupSlotPlacementGOps3B1Tests
 
         stage.SeedEntryRoundBracketPairs();
         var round = stage.AddRound("Tour", _clock);
-        stage.ApplyResolvedEntry("S1", entryA.Id, _clock);
-        stage.ApplyResolvedEntry("S2", entryB.Id, _clock);
+        stage.ApplyResolvedEntry("S1", entryA.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", entryB.Id, _clock, ResolutionProvenance.NonVerifiee());
         var fixture = stage.AddFixture(round.Id, _clock, "S1", "S2", "P1");
         var match = Match.Create(competition.Id, stage.Id, entryA.Id, entryB.Id, _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);

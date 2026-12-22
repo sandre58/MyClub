@@ -41,8 +41,8 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
         var a = EntryId.New();
         var b = EntryId.New();
         quarter.ReplaceAffectationAuthoring([a, b], _clock);
-        quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, [quarter]));
-        quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]));
+        quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
+        quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
         PrepareStage.Execute(quarter, [quarter], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(
@@ -97,8 +97,8 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
         var (quarter, final, stages) = CreateCupQuarterAndFinal();
         var e1 = EntryId.New();
         var e2 = EntryId.New();
-        final.AddResolvedPopulationEntry(e1, _clock);
-        final.AddResolvedPopulationEntry(e2, _clock);
+        final.AddResolvedPopulationEntry(e1, _clock, ResolutionProvenance.NonVerifiee());
+        final.AddResolvedPopulationEntry(e2, _clock, ResolutionProvenance.NonVerifiee());
 
         quarter.Prepare(_clock);
         final.Prepare(_clock);
@@ -126,8 +126,8 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
     public void ReplaceProgressionRules_refuses_when_intents_cleared_on_ready_consumer()
     {
         var (quarter, final, stages) = CreateCupQuarterAndFinal();
-        final.AddResolvedPopulationEntry(EntryId.New(), _clock);
-        final.AddResolvedPopulationEntry(EntryId.New(), _clock);
+        final.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        final.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         quarter.Prepare(_clock);
         final.Prepare(_clock);
 
@@ -169,10 +169,10 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
         var c = EntryId.New();
         var d = EntryId.New();
         quarter.ReplaceAffectationAuthoring([a, b, c, d], _clock);
-        quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, [quarter]));
-        quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]));
-        quarter.AssignEntryToSlot("KO-C", c, CompetitionInboundFeeds.For(quarter, [quarter]));
-        quarter.AssignEntryToSlot("KO-D", d, CompetitionInboundFeeds.For(quarter, [quarter]));
+        quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
+        quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
+        quarter.AssignEntryToSlot("KO-C", c, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
+        quarter.AssignEntryToSlot("KO-D", d, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
 
         var final = Stage.Create(
             competition.Id,

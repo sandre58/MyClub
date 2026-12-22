@@ -22,9 +22,9 @@ public sealed class StageSlotOccupancyTests
     {
         var stage = CreateOneRoundCup("S1", "S2");
         var entry = EntryId.New();
-        stage.ApplyResolvedEntry("S1", entry, _clock);
+        stage.ApplyResolvedEntry("S1", entry, _clock, ResolutionProvenance.NonVerifiee());
 
-        var act = () => stage.ApplyResolvedEntry("S2", entry, _clock);
+        var act = () => stage.ApplyResolvedEntry("S2", entry, _clock, ResolutionProvenance.NonVerifiee());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
         stage.FindSlot("S1")!.EntryId.Should().Be(entry);
@@ -37,8 +37,8 @@ public sealed class StageSlotOccupancyTests
         var stage = CreateMultiRoundCup();
         var entryOnFirstRound = EntryId.New();
         var laterRoundOccupant = EntryId.New();
-        stage.ApplyResolvedEntry("S1", entryOnFirstRound, _clock);
-        stage.ApplyResolvedEntry("T2-S1", laterRoundOccupant, _clock);
+        stage.ApplyResolvedEntry("S1", entryOnFirstRound, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("T2-S1", laterRoundOccupant, _clock, ResolutionProvenance.NonVerifiee());
 
         stage.ReplaceSlotOccupantKeepingPosition(
             "T2-S1",
@@ -56,8 +56,8 @@ public sealed class StageSlotOccupancyTests
         var stage = CreateMultiRoundCup();
         var first = EntryId.New();
         var second = EntryId.New();
-        stage.ApplyResolvedEntry("S1", first, _clock);
-        stage.ApplyResolvedEntry("S2", second, _clock);
+        stage.ApplyResolvedEntry("S1", first, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", second, _clock, ResolutionProvenance.NonVerifiee());
 
         var act = () => stage.ReplaceSlotOccupantKeepingPosition(
             "S2",
@@ -88,7 +88,7 @@ public sealed class StageSlotOccupancyTests
         var feeds = CompetitionStructureFixture.For(destination, [destination, source]);
 
         destination.EvaluateSlotAssign("S1", entry, feeds).Should().BeNull();
-        destination.AssignEntryToSlot("S1", entry, feeds);
+        destination.AssignEntryToSlot("S1", entry, feeds, _clock);
 
         destination.FindSlot("S1")!.EntryId.Should().Be(entry);
     }
