@@ -45,6 +45,6 @@ public static class ReplaceStageAffectationAuthoring
         StructureAppliedDrawPoolChangeGate.EnsurePoolChangeAllowed(stage, entryIds);
 
         var snapshots = MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []);
-        stage.ReplaceAffectationAuthoringOperationally(entryIds, clock, snapshots);
+        stage.ReplaceAffectationAuthoring(entryIds, clock, snapshots);
     }
 }

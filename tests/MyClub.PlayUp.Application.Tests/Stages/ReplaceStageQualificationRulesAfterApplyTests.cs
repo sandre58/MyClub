@@ -82,6 +82,38 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
     }
 
     [Fact]
+    public void Suspended_stage_accepts_a_rule_change_after_apply()
+    {
+        var (_, league, terminal, entries, matches) = LeagueFeed();
+        ApplyPosition(league, terminal, entries, matches, 1);
+        PrepareStage.Execute(league, [league, terminal], _clock);
+        league.Start(_clock, []);
+        league.Suspend(_clock);
+        league.Status.Should().Be(StageStatus.Suspended);
+
+        var act = () => ReplacePosition(league, terminal, [league, terminal], matches, 2);
+
+        act.Should().NotThrow();
+        league.Regulation.QualificationRules!.Paths.Should().ContainSingle()
+            .Which.Selection.Value.Should().Be(2);
+    }
+
+    [Fact]
+    public void Suspended_stage_without_apply_still_refuses_qualification_rule_changes()
+    {
+        var (_, league, terminal, _, matches) = LeagueFeed();
+        ReplacePosition(league, terminal, [league, terminal], [], 1);
+        PrepareStage.Execute(league, [league, terminal], _clock);
+        league.Start(_clock, []);
+        league.Suspend(_clock);
+
+        var act = () => ReplacePosition(league, terminal, [league, terminal], matches, 2);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
+    }
+
+    [Fact]
     public void Completed_stage_still_refuses_qualification_rule_changes_after_apply()
     {
         var (_, league, terminal, entries, matches) = LeagueFeed();

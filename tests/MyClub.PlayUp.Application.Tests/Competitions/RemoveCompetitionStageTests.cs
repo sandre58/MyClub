@@ -8,7 +8,9 @@ using FluentAssertions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Competitions;
@@ -81,5 +83,66 @@ public sealed class RemoveCompetitionStageTests
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.LastStageCannotBeRemoved);
+    }
+
+    [Fact]
+    public void Execute_rejects_scrubbing_qualification_paths_when_the_referencing_stage_is_Ready()
+    {
+        var competition = CreateCompetition.Execute("Groups-Remove-Ready", _clock);
+        var groups = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2, "Groups"), _clock);
+        var knockout = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Knockout"), _clock);
+        AddStageSlot.Execute(knockout, competition, "QF1");
+
+        ReplaceStageQualificationRules.Execute(
+            groups,
+            [
+                new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 1, knockout.Id.Value)
+            ],
+            _clock,
+            [groups, knockout]);
+
+        groups.Prepare(_clock);
+        groups.Status.Should().Be(StageStatus.Ready);
+
+        var act = () => RemoveCompetitionStage.Execute(competition, knockout, [groups, knockout], _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
+        competition.StageIds.Should().Equal(groups.Id, knockout.Id);
+        groups.Regulation.QualificationRules.Should().NotBeNull();
+        groups.Status.Should().Be(StageStatus.Ready);
+    }
+
+    [Fact]
+    public void Execute_rejects_scrubbing_progression_paths_when_the_referencing_stage_is_Ready()
+    {
+        var competition = CreateCompetition.Execute("Cup-Remove-Ready", _clock);
+        var qf = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Quarter-Finals"), _clock);
+        var pair = qf.BracketPairs.Should().ContainSingle().Subject;
+        qf.AddFixture(qf.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
+
+        var sf = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Semi-Finals"), _clock);
+
+        ReplaceStageProgressionRules.Execute(
+            qf,
+            [
+                new ProgressionPathSpec(
+                    pair.PairKey,
+                    ProgressionOutcome.Winner,
+                    sf.Id)
+            ],
+            _clock,
+            [qf, sf]);
+
+        qf.Prepare(_clock);
+        qf.Status.Should().Be(StageStatus.Ready);
+
+        var act = () => RemoveCompetitionStage.Execute(competition, sf, [qf, sf], _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
+        competition.StageIds.Should().Equal(qf.Id, sf.Id);
+        qf.Regulation.ProgressionRules.Should().NotBeNull();
+        qf.Status.Should().Be(StageStatus.Ready);
     }
 }

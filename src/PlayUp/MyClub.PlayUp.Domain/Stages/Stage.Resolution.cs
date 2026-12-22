@@ -290,26 +290,7 @@ public sealed partial class Stage
     /// <summary>
     /// Replaces the Affectation authoring set and syncs runtime membership by diff.
     /// Never replaces <see cref="CompositionEntries"/> wholesale — Apply-resolved entries remain.
-    /// Allowed in Draft only (structure locked from Ready). Duplicates rejected; order preserved.
-    /// </summary>
-    /// <param name="entryIds">Authoring entry identities (may be empty to clear Affectation).</param>
-    /// <param name="clock">The clock used for domain events.</param>
-    /// <param name="materializedParticipants">
-    /// Participant snapshots of matches attached on this stage (empty when none). Required when membership shrinks.
-    /// </param>
-    public void ReplaceAffectationAuthoring(
-        IReadOnlyList<EntryId> entryIds,
-        IClock clock,
-        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
-    {
-        ArgumentNullException.ThrowIfNull(entryIds);
-        ArgumentNullException.ThrowIfNull(clock);
-        EnsureStructureMutable();
-        ApplyAffectationAuthoringReplacement(entryIds, clock, materializedParticipants);
-    }
-
-    /// <summary>
-    /// Replaces Affectation authoring while <see cref="StageStatus.Draft"/> or <see cref="StageStatus.Ready"/>.
+    /// Allowed in Draft or Ready. Duplicates rejected; order preserved.
     /// Caller enforces the production freeze. No downstream-consumer exit guard.
     /// </summary>
     /// <param name="entryIds">Authoring entry identities (may be empty to clear Affectation).</param>
@@ -317,7 +298,7 @@ public sealed partial class Stage
     /// <param name="materializedParticipants">
     /// Participant snapshots of matches attached on this stage (empty when none). Required when membership shrinks.
     /// </param>
-    public void ReplaceAffectationAuthoringOperationally(
+    public void ReplaceAffectationAuthoring(
         IReadOnlyList<EntryId> entryIds,
         IClock clock,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
