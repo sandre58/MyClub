@@ -142,7 +142,7 @@ public sealed class StageGroupsTests
     {
         var stage = StageWithTwoGroupsAndAMatchOnTheFirst(prepare, out _, out _, out var snapshots);
         var newcomer = EntryId.New();
-        stage.ReplaceAffectationAuthoringOperationally(
+        stage.ReplaceAffectationAuthoring(
             [.. stage.AffectationAuthoring.Select(entry => entry.EntryId), newcomer],
             _clock);
 
@@ -159,7 +159,7 @@ public sealed class StageGroupsTests
     {
         var stage = StageWithTwoGroupsAndAMatchOnTheFirst(prepare, out var quietGroup, out _, out var snapshots);
         var newcomer = EntryId.New();
-        stage.ReplaceAffectationAuthoringOperationally(
+        stage.ReplaceAffectationAuthoring(
             [.. stage.AffectationAuthoring.Select(entry => entry.EntryId), newcomer],
             _clock);
 

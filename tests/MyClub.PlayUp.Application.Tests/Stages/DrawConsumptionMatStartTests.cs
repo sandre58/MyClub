@@ -30,7 +30,7 @@ public sealed class DrawConsumptionMatStartTests
     {
         var (competition, stage, drawId, ids) = CreateGroupsWithPublishedDraw();
         PrepareStage.Execute(stage, [stage], _clock);
-        stage.ReplaceAffectationAuthoringOperationally([ids[0], ids[1], ids[2]], _clock);
+        stage.ReplaceAffectationAuthoring([ids[0], ids[1], ids[2]], _clock);
         DrawConsumptionConformance.IsObsoleteForConsumption(stage.GetDraw(drawId), stage).Should().BeTrue();
 
         var act = () => MaterializeMatches.Execute(competition, stage, [], _clock, [stage]);
@@ -47,7 +47,7 @@ public sealed class DrawConsumptionMatStartTests
         var summaries = StageStartReadinessGuard.ToSummaryRows(
             MaterializeMatches.Execute(competition, stage, [], _clock, [stage]).CreatedMatches);
 
-        stage.ReplaceAffectationAuthoringOperationally([ids[0], ids[1], ids[2]], _clock);
+        stage.ReplaceAffectationAuthoring([ids[0], ids[1], ids[2]], _clock);
 
         var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage]);
 
@@ -60,7 +60,7 @@ public sealed class DrawConsumptionMatStartTests
     {
         var (competition, stage, drawId, ids) = CreateGroupsWithPublishedDraw();
         PrepareStage.Execute(stage, [stage], _clock);
-        stage.ReplaceAffectationAuthoringOperationally([ids[0], ids[1], ids[2]], _clock);
+        stage.ReplaceAffectationAuthoring([ids[0], ids[1], ids[2]], _clock);
         DrawConsumptionConformance.IsObsoleteForConsumption(stage.GetDraw(drawId), stage).Should().BeTrue();
 
         var view = StructureViewAssembler.Assemble(competition, [stage]);
@@ -98,7 +98,7 @@ public sealed class DrawConsumptionMatStartTests
         stage.ApplyResolvedEntry("SF1-A", ids[0], _clock);
         stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
         PrepareStage.Execute(stage, [stage], _clock);
-        stage.ReplaceAffectationAuthoringOperationally([ids[0]], _clock);
+        stage.ReplaceAffectationAuthoring([ids[0]], _clock);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage]);
 
@@ -113,7 +113,7 @@ public sealed class DrawConsumptionMatStartTests
         PrepareStage.Execute(stage, [stage], _clock);
         var summaries = StageStartReadinessGuard.ToSummaryRows(
             MaterializeMatches.Execute(competition, stage, [], _clock, [stage]).CreatedMatches);
-        stage.ReplaceAffectationAuthoringOperationally([ids[0], ids[1], ids[2]], _clock);
+        stage.ReplaceAffectationAuthoring([ids[0], ids[1], ids[2]], _clock);
 
         var view = StructureViewAssembler.Assemble(
             competition,

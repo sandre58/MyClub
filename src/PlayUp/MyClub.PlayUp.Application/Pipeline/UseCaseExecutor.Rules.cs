@@ -167,7 +167,7 @@ public sealed partial class UseCaseExecutor
         var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, cancellationToken)
             .ConfigureAwait(false);
         if (stage.Status is StageStatus.Completed
-            || !QualificationResolutionApplyWitness.Exists(stage, competitionStages))
+            || !QualificationResolutionApplyWitness.Verify(stage, competitionStages).HasAppliedResolution)
         {
             StructureOperationalExitEditGuard.EnsureStatusAllowsExitEditWithoutMatches(stage, "Qualification rules");
         }
@@ -192,7 +192,7 @@ public sealed partial class UseCaseExecutor
         }
 
         if (stage.Status is StageStatus.Draft or StageStatus.Ready
-            || QualificationResolutionApplyWitness.Exists(stage, [stage]))
+            || QualificationResolutionApplyWitness.Verify(stage, [stage]).HasAppliedResolution)
         {
             return false;
         }

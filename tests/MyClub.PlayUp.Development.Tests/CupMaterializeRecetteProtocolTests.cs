@@ -139,7 +139,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
             stage.ApplyResolvedEntry("SF1-A", ids[0], _clock);
             stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
             PrepareStage.Execute(stage, [stage], _clock);
-            stage.ReplaceAffectationAuthoringOperationally([ids[0]], _clock);
+            stage.ReplaceAffectationAuthoring([ids[0]], _clock);
             DrawConsumptionConformance.IsObsoleteForConsumption(stage.GetDraw(draw.Id), stage).Should().BeTrue();
 
             var hub = AssembleHub(competition, [stage], []);

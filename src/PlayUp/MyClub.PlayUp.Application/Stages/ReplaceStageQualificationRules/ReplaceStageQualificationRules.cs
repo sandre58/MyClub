@@ -58,8 +58,8 @@ public static class ReplaceStageQualificationRules
         IReadOnlyList<Stage>? competitionStages,
         IReadOnlyList<Match>? upstreamMatches)
     {
-        var qualificationAlreadyApplied = QualificationResolutionApplyWitness.Exists(stage, competitionStages);
-        if (stage.Status is StageStatus.Completed || !qualificationAlreadyApplied)
+        var applyWitness = QualificationResolutionApplyWitness.Verify(stage, competitionStages);
+        if (stage.Status is StageStatus.Completed || !applyWitness.HasAppliedResolution)
         {
             StructureOperationalExitEditGuard.Ensure(stage, upstreamMatches, "Qualification rules");
         }
@@ -76,13 +76,7 @@ public static class ReplaceStageQualificationRules
         }
 
         StructureAppliedDrawFeedRulesChangeGate.EnsureQualificationReplaceAllowed(stage, afterRules);
-        if (qualificationAlreadyApplied && stage.Status is not StageStatus.Completed)
-        {
-            stage.ReplaceQualificationRulesAfterAppliedResolution(afterRules, clock);
-            return;
-        }
-
-        stage.ReplaceQualificationRulesOperationally(afterRules, clock);
+        stage.ReplaceQualificationRules(afterRules, clock, applyWitness);
     }
 
     private static QualificationIntent ToDomainIntent(QualificationIntentSpec spec)

@@ -109,6 +109,7 @@ public static class RemoveCompetitionStage
             return 0;
         }
 
+        EnsurePeerExitRulesRemainStructureMutable(peer);
         peer.ReplaceQualificationRules(
             kept.Length == 0 ? null : new QualificationRules(kept),
             clock);
@@ -135,11 +136,28 @@ public static class RemoveCompetitionStage
             return 0;
         }
 
+        EnsurePeerExitRulesRemainStructureMutable(peer);
         peer.ReplaceProgressionRules(
             kept.Length == 0 ? null : new ProgressionRules(kept),
             clock,
             peerStages);
         return removed;
+    }
+
+    /// <summary>
+    /// Scrubbing a peer's qualification or progression paths is a structure mutation of that peer.
+    /// Ready operational authoring stays closed here so removing a stage cannot rewrite a Ready graph.
+    /// </summary>
+    private static void EnsurePeerExitRulesRemainStructureMutable(Stage peer)
+    {
+        if (peer.Capabilities.CanEditStructure)
+        {
+            return;
+        }
+
+        throw new ApplicationFailureException(
+            $"Stage '{peer.Id}' exit rules cannot be scrubbed while status is '{peer.Status}'.",
+            ApplicationErrorCodes.StructureNotMutable);
     }
 
     private static int CountAttachedMatches(Stage stage) =>
