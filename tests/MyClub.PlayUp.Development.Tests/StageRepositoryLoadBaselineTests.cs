@@ -17,7 +17,8 @@ using Xunit.Abstractions;
 namespace MyClub.PlayUp.Development.Tests;
 
 /// <summary>
-/// Isolates <see cref="IStageRepository"/> SQL cost by <see cref="StageLoadProfile"/>.
+/// Isolates <see cref="IStageRepository"/> SQL cost by <see cref="StageLoadProfile"/> on the <c>Stage</c> graph only.
+/// Calendar placements and standing penalties load via separate repository ports.
 /// Run with <c>Category=PerformanceBaseline</c> alongside <see cref="ReadPerformanceBaselineTests"/>.
 /// </summary>
 [Collection("DevelopmentPostgres")]
@@ -65,10 +66,10 @@ public sealed class StageRepositoryLoadBaselineTests(
             15,
             "Structure includes plus hydration (+1 SQL for group resolution provenance include)");
         structureDrawsSlotsSql.Should().BeGreaterThanOrEqualTo(structureSql);
-        structureDrawsSlotsSql.Should().BeLessThan(
+        structureDrawsSlotsSql.Should().Be(
             fullReadSql,
-            "penalties are the Full collection the stage overview read does not use");
-        structureDrawsSlotsSql.Should().BeLessThanOrEqualTo(17, "Structure + Draws + Slots on one cup stage");
+            "Full no longer adds penalties or match placements on Stage; Structure+Draws+Slots is the same graph depth");
+        structureDrawsSlotsSql.Should().BeLessThanOrEqualTo(16, "Structure + Draws + Slots on one cup stage");
         fullUpdateSql.Should().BeInRange(fullReadSql - 2, fullReadSql + 2);
     }
 
@@ -100,7 +101,7 @@ public sealed class StageRepositoryLoadBaselineTests(
 
         WriteBlock(
             "cup-qf-sf — GetByIdsReadOnly(Attention StageCapabilities)",
-            new Dictionary<string, int> { ["Structure + Draws + Slots + Penalties"] = sql });
+            new Dictionary<string, int> { ["Structure + Draws + Slots (Attention StageCapabilities)"] = sql });
 
         sql.Should().BeGreaterThan(3);
     }
