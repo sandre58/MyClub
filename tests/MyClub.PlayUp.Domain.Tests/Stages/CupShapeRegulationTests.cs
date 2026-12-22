@@ -38,7 +38,7 @@ public sealed class CupShapeRegulationTests
     }
 
     [Fact]
-    public void RemoveFixtureForMatchProduction_rejects_when_cup_tree_running()
+    public void RemoveFixture_rejects_when_cup_tree_running()
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
         stage.MaterializeCupTree(CupShape.Create(4, 2, false), _clock, [stage]);
@@ -49,11 +49,11 @@ public sealed class CupShapeRegulationTests
 
         var round = stage.Rounds.Single(round => round.CupTreeRoundNumber == 1);
         var pair = stage.BracketPairs.First(pair => pair.RoundNumber == 1);
-        var fixture = stage.AddFixtureForMatchProduction(round.Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
+        var fixture = stage.AddFixture(round.Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         stage.Prepare(_clock);
         stage.Start(_clock, []);
 
-        var act = () => stage.RemoveFixtureForMatchProduction(fixture.Id, _clock);
+        var act = () => stage.RemoveFixture(fixture.Id, _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
     }

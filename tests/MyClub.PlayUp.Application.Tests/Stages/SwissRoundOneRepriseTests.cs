@@ -410,13 +410,16 @@ public sealed class SwissRoundOneRepriseTests
     {
         var participants = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
         var pairing = SwissNextRoundPlanning.BuildPairing(competition, stage, existing, participants);
-        var matchday = stage.AddSwissRoundMatchday(_clock);
+        var nextNumber = stage.Matchdays.Count == 0
+            ? 1
+            : stage.Matchdays.Max(item => item.Number) + 1;
+        var matchday = stage.AddMatchday(nextNumber, _clock);
         var created = new List<Match>();
         foreach (var pair in pairing.Pairings)
         {
-            var fixture = stage.AddSwissRoundFixture(matchday.Id, _clock);
+            var fixture = stage.AddFixture(matchday.Id, _clock);
             var match = Match.Create(competition.Id, stage.Id, pair.HomeEntryId, pair.AwayEntryId, _clock);
-            stage.AttachSwissRoundMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+            stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
             created.Add(match);
         }
 

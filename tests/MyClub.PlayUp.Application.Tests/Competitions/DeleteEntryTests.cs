@@ -176,6 +176,42 @@ public sealed class DeleteEntryTests
     }
 
     [Fact]
+    public void DeleteEntry_on_a_ready_stage_is_refused_before_any_write()
+    {
+        var competition = CreateCompetition.Execute("Ready delete", _clock);
+        var home = AddEntry.Execute(competition, "Alpha", _clock);
+        var away = AddEntry.Execute(competition, "Beta", _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var stage = configured.Stage;
+        stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
+        stage.Prepare(_clock);
+        var matchday = stage.Matchdays[0];
+        var fixture = stage.AddFixture(matchday.Id, _clock);
+        var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
+        competition.Prepare(_clock);
+
+        competition.Status.Should().Be(CompetitionStatus.Ready);
+        stage.Status.Should().Be(StageStatus.Ready);
+        stage.Capabilities.CanRemoveMatchProduction.Should().BeTrue();
+        var entryCount = competition.Entries.Count;
+
+        var act = () => DeleteEntry.Execute(
+            competition,
+            home.Id,
+            [stage],
+            [match],
+            _matches,
+            _clock);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+        competition.Entries.Should().HaveCount(entryCount);
+        fixture.MatchIds.Should().Contain(match.Id);
+        _matches.Removed.Should().BeEmpty();
+    }
+
+    [Fact]
     public void Empty_lot_is_refused()
     {
         var competition = CreateCompetition.Execute("Cup", _clock);

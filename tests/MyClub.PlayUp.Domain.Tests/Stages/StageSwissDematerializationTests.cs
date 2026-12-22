@@ -27,10 +27,10 @@ public sealed class StageSwissDematerializationTests
         stage.Prepare(_clock);
         stage.Start(_clock, []);
 
-        var matchday = stage.AddSwissRoundMatchday(_clock);
-        var fixture = stage.AddSwissRoundFixture(matchday.Id, _clock);
+        var matchday = stage.AddMatchday(1, _clock);
+        var fixture = stage.AddFixture(matchday.Id, _clock);
         var match = Match.Create(competitionId, stage.Id, EntryId.New(), EntryId.New(), _clock);
-        stage.AttachSwissRoundMatch(fixture.Id, match.Id, 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.RecordSwissBye(matchday.Number, EntryId.New());
         stage.ClearDomainEvents();
 

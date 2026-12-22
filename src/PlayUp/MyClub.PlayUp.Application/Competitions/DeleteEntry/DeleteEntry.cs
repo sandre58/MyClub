@@ -36,6 +36,7 @@ public static class DeleteEntry
         ArgumentNullException.ThrowIfNull(clock);
 
         _ = competition.GetEntry(entryId);
+        EnsureStageMutationsRemainDraftOnly(entryId, competitionStages, competitionMatches);
         RemoveMatchesForEntry(entryId, competitionStages, competitionMatches, matchRepository, clock);
         foreach (var stage in competitionStages)
         {
@@ -43,6 +44,60 @@ public static class DeleteEntry
         }
 
         competition.DeleteEntry(entryId, clock);
+    }
+
+    /// <summary>
+    /// Composition removal stays Draft-only. Detach is a match-production mutation, so
+    /// <see cref="DeleteEntry"/> keeps the same Draft-only gate instead of opening Ready.
+    /// </summary>
+    internal static void EnsureStageMutationsRemainDraftOnly(
+        EntryId entryId,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyList<Match> competitionMatches)
+    {
+        var stagesById = competitionStages.ToDictionary(stage => stage.Id);
+        foreach (var match in competitionMatches.Where(candidate => candidate.Involves(entryId)))
+        {
+            if (!stagesById.TryGetValue(match.StageId, out var stage))
+            {
+                continue;
+            }
+
+            if (stage.FindFixtureIdContainingMatch(match.Id) is null)
+            {
+                continue;
+            }
+
+            EnsureDraftOnlyStageMutation(stage);
+        }
+
+        foreach (var stage in competitionStages)
+        {
+            if (!StageHoldsComposition(stage, entryId))
+            {
+                continue;
+            }
+
+            EnsureDraftOnlyStageMutation(stage);
+        }
+    }
+
+    private static bool StageHoldsComposition(Stage stage, EntryId entryId) =>
+        stage.AffectationAuthoring.Any(entry => entry.EntryId.Equals(entryId))
+        || stage.CompositionEntries.Any(entry => entry.EntryId.Equals(entryId))
+        || stage.Groups.Any(group => group.Contains(entryId))
+        || stage.FormPathResolutions.Any(resolution => resolution.EntryId.Equals(entryId));
+
+    private static void EnsureDraftOnlyStageMutation(Stage stage)
+    {
+        if (stage.Capabilities.CanEditStructure)
+        {
+            return;
+        }
+
+        throw new DomainException(
+            $"Structure cannot be modified when status is '{stage.Status}'.",
+            StageErrorCodes.StructureLocked);
     }
 
     internal static void RemoveMatchesForEntry(

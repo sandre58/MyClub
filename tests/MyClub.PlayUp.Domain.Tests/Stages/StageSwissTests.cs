@@ -197,17 +197,43 @@ public sealed class StageSwissTests
     }
 
     [Fact]
-    public void AddSwissRoundMatchday_allowed_while_running()
+    public void AddMatchday_allowed_while_running()
     {
         var stage = CreateSwiss(2);
         stage.Prepare(_clock);
         stage.Start(_clock, []);
 
-        var matchday = stage.AddSwissRoundMatchday(_clock);
+        var matchday = stage.AddMatchday(1, _clock);
 
         matchday.Number.Should().Be(1);
-        var blocked = () => stage.AddMatchday(2, _clock);
-        blocked.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+        stage.AddMatchday(2, _clock).Number.Should().Be(2);
+        stage.Status.Should().Be(StageStatus.Running);
+    }
+
+    [Fact]
+    public void AddMatchday_beyond_round_count_is_rejected()
+    {
+        var stage = CreateSwiss(1);
+        stage.AddMatchday(1, _clock);
+
+        var act = () => stage.AddMatchday(2, _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SwissSettingsInvalid);
+    }
+
+    [Fact]
+    public void AddMatchday_when_suspended_is_rejected_with_swiss_round_locked()
+    {
+        var stage = CreateSwiss(2);
+        stage.Prepare(_clock);
+        stage.Start(_clock, []);
+        stage.Suspend(_clock);
+
+        var act = () => stage.AddMatchday(1, _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SwissRoundLocked);
+        stage.RecordSwissBye(1, EntryId.New());
+        stage.SwissByeHistory.Should().ContainSingle();
     }
 
     private Stage CreateDraft() =>

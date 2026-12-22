@@ -100,14 +100,14 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
             stage.ApplyResolvedEntry(slotA, home, _clock);
             stage.ApplyResolvedEntry(slotB, away, _clock);
 
-            var fixture = stage.AddFixtureForMatchProduction(
+            var fixture = stage.AddFixture(
                 materializedRoundId,
                 _clock,
                 slotA,
                 slotB,
                 pairKey);
             var match = Match.Create(competition.Id, stage.Id, home, away, _clock);
-            stage.AttachMatchForMatchProduction(fixture.Id, match.Id, legIndex: 1, _clock);
+            stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
 
             competitions.Add(competition);
             stages.Add(stage);
@@ -315,9 +315,9 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         var away = competition.AddEntry(TeamId.New(), $"{name}-A", clock).Id;
         stage.ApplyResolvedEntry("M1", home, clock);
         stage.ApplyResolvedEntry("M2", away, clock);
-        var fixture = stage.AddFixtureForMatchProduction(round.Id, clock, "M1", "M2", pairKey);
+        var fixture = stage.AddFixture(round.Id, clock, "M1", "M2", pairKey);
         var match = Match.Create(competition.Id, stage.Id, home, away, clock);
-        stage.AttachMatchForMatchProduction(fixture.Id, match.Id, legIndex: 1, clock);
+        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, clock);
         stage.Prepare(clock);
         matches.Add(match);
         return (stage, stage.Id, match);

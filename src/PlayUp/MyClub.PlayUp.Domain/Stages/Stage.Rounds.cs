@@ -169,35 +169,18 @@ public sealed partial class Stage
 
     /// <summary>
     /// Adds a matchday to the stage.
+    /// Governed by <see cref="StageCapabilities.CanProduceMatches"/>.
+    /// On a Swiss stage the number cannot exceed <see cref="SwissSettings.RoundCount"/>.
     /// </summary>
     /// <param name="number">The 1-based matchday number.</param>
     /// <param name="clock">The clock used for domain events.</param>
     /// <returns>The created matchday.</returns>
-    public Matchday AddMatchday(int number, IClock clock) =>
-        AddMatchdayInternal(number, clock, false);
-
-    /// <summary>
-    /// Adds a matchday while materializing matches (Ready or Draft). Not for structure authoring.
-    /// </summary>
-    /// <param name="number">The 1-based matchday number.</param>
-    /// <param name="clock">The clock used for domain events.</param>
-    /// <returns>The created matchday.</returns>
-    public Matchday AddMatchdayForMatchProduction(int number, IClock clock) =>
-        AddMatchdayInternal(number, clock, true);
-
-    private Matchday AddMatchdayInternal(int number, IClock clock, bool forMatchProduction)
+    public Matchday AddMatchday(int number, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        if (forMatchProduction)
-        {
-            EnsureMatchProductionAddAllowed();
-        }
-        else
-        {
-            EnsureStructureMutable();
-        }
-
+        EnsureMatchProductionAddAllowed();
         EnsureCanAddMatchday();
+        EnsureSwissRoundCountAllows(number);
 
         var matchday = new Matchday(MatchdayId.New(), number);
         _matchdays.Add(matchday);
@@ -207,29 +190,14 @@ public sealed partial class Stage
 
     /// <summary>
     /// Removes a matchday from the stage.
+    /// Governed by <see cref="StageCapabilities.CanRemoveMatchProduction"/>.
     /// </summary>
     /// <param name="matchdayId">The matchday identity.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    public void RemoveMatchday(MatchdayId matchdayId, IClock clock) =>
-        RemoveMatchdayInternal(matchdayId, clock, false);
-
-    /// <summary>
-    /// Removes a matchday while dematerializing matches (Ready or Draft).
-    /// </summary>
-    public void RemoveMatchdayForMatchProduction(MatchdayId matchdayId, IClock clock) =>
-        RemoveMatchdayInternal(matchdayId, clock, true);
-
-    private void RemoveMatchdayInternal(MatchdayId matchdayId, IClock clock, bool forMatchProduction)
+    public void RemoveMatchday(MatchdayId matchdayId, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        if (forMatchProduction)
-        {
-            EnsureMatchProductionRemoveAllowed();
-        }
-        else
-        {
-            EnsureStructureMutable();
-        }
+        EnsureMatchProductionRemoveAllowed();
 
         var matchday = _matchdays.FirstOrDefault(m => m.Id.Equals(matchdayId))
                        ?? throw new DomainException(

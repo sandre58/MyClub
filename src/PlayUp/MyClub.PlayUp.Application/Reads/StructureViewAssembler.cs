@@ -815,14 +815,23 @@ public static class StructureViewAssembler
     {
         var attachedMatches = CountAttachedMatches(stage);
 
-        return stage.Status switch
+        var capabilities = stage.Capabilities;
+        if (capabilities.CanEditStructure)
         {
-            StageStatus.Draft => BuildDraftStageActions(competition, stage, competitionStages, attachedMatches),
-            StageStatus.Ready => BuildReadyStageActions(competition, stage, competitionStages, attachedMatches),
-            StageStatus.Running or StageStatus.Suspended => BuildExploitationStageActions(stage),
-            StageStatus.Completed => [],
-            _ => stage.CanRenameDisplayName() ? [ActionRenameStage] : []
-        };
+            return BuildDraftStageActions(competition, stage, competitionStages, attachedMatches);
+        }
+
+        if (capabilities.CanEditOperationalAuthoring)
+        {
+            return BuildReadyStageActions(competition, stage, competitionStages, attachedMatches);
+        }
+
+        if (capabilities.CanRenameDisplayName)
+        {
+            return BuildExploitationStageActions(stage);
+        }
+
+        return [];
     }
 
     /// <summary>Draft — full form while the competition is still in construction; operational mirror once it is live.</summary>

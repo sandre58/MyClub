@@ -224,86 +224,8 @@ public sealed partial class Stage
         _swissByeHistory.Count(bye => bye.EntryId.Equals(entryId));
 
     /// <summary>
-    /// Adds the next Swiss Matchday (progressive round). Allowed while Running — does not unlock global structure.
-    /// </summary>
-    /// <param name="clock">The clock used for domain events.</param>
-    /// <returns>The created matchday (number = previous max + 1).</returns>
-    public Matchday AddSwissRoundMatchday(IClock clock)
-    {
-        ArgumentNullException.ThrowIfNull(clock);
-        EnsureSwissProgressiveMutable();
-        EnsureCanAddMatchday();
-
-        var settings = SwissSettings!;
-        var nextNumber = _matchdays.Count == 0 ? 1 : _matchdays.Max(matchday => matchday.Number) + 1;
-        if (nextNumber > settings.RoundCount)
-        {
-            throw new DomainException(
-                $"Swiss stage already reached RoundCount {settings.RoundCount}.",
-                StageErrorCodes.SwissSettingsInvalid);
-        }
-
-        var matchday = new Matchday(MatchdayId.New(), nextNumber);
-        _matchdays.Add(matchday);
-        Raise(new StageMatchdayAdded(Id, matchday.Id, clock));
-        return matchday;
-    }
-
-    /// <summary>
-    /// Adds a Fixture under a Swiss Matchday while Running (GenerateNextRound).
-    /// </summary>
-    /// <param name="matchdayId">Target Swiss matchday.</param>
-    /// <param name="clock">The clock used for domain events.</param>
-    /// <returns>The created fixture.</returns>
-    public Fixture AddSwissRoundFixture(MatchdayId matchdayId, IClock clock)
-    {
-        ArgumentNullException.ThrowIfNull(clock);
-        EnsureSwissProgressiveMutable();
-
-        var matchday = _matchdays.FirstOrDefault(candidate => candidate.Id.Equals(matchdayId))
-                       ?? throw new DomainException(
-                           $"Matchday '{matchdayId}' was not found.",
-                           StageErrorCodes.MatchdayNotFound);
-
-        var fixture = new Fixture(FixtureId.New());
-        matchday.AddFixture(fixture);
-        InvalidateLookupCaches();
-        Raise(new StageFixtureAdded(Id, fixture.Id, clock));
-        return fixture;
-    }
-
-    /// <summary>
-    /// Attaches a Match to a Swiss Fixture while Running (GenerateNextRound). LegIndex 1 only.
-    /// </summary>
-    /// <param name="fixtureId">Fixture identity.</param>
-    /// <param name="matchId">Match identity.</param>
-    /// <param name="legIndex">1-based leg index.</param>
-    /// <param name="clock">The clock used for domain events.</param>
-    public void AttachSwissRoundMatch(FixtureId fixtureId, MatchId matchId, int legIndex, IClock clock)
-    {
-        ArgumentNullException.ThrowIfNull(clock);
-        EnsureSwissProgressiveMutable();
-
-        var fixture = GetFixture(fixtureId);
-        if (fixture.Contains(matchId))
-        {
-            return;
-        }
-
-        if (HasMatch(matchId))
-        {
-            throw new DomainException(
-                $"Match '{matchId}' is already attached to another fixture.",
-                StageErrorCodes.MatchAlreadyAttached);
-        }
-
-        fixture.AttachMatch(matchId, legIndex);
-        InvalidateLookupCaches();
-        Raise(new StageMatchAttached(Id, fixtureId, matchId, legIndex, clock));
-    }
-
-    /// <summary>
-    /// Removes one Swiss round (fixtures, matchday, optional bye) while Running.
+    /// Removes one Swiss round (fixtures, matchday, optional bye).
+    /// Governed by <see cref="StageCapabilities.CanMaterializeSwissRound"/>.
     /// Does not remove Match aggregates — Application deletes those.
     /// </summary>
     /// <param name="roundNumber">1-based Swiss round / matchday number.</param>

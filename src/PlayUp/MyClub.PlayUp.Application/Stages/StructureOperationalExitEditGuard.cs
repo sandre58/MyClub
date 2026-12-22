@@ -23,7 +23,7 @@ internal static class StructureOperationalExitEditGuard
     {
         ArgumentNullException.ThrowIfNull(upstream);
 
-        if (upstream.Status is StageStatus.Draft or StageStatus.Ready)
+        if (upstream.Capabilities.CanEditOperationalAuthoring)
         {
             return;
         }
@@ -44,7 +44,7 @@ internal static class StructureOperationalExitEditGuard
             return;
         }
 
-        var message = upstream.Status is not StageStatus.Ready
+        var message = !upstream.Capabilities.CanEditOperationalAuthoring
             ? $"{ruleKind} cannot be replaced while stage status is '{upstream.Status}'."
             : $"{ruleKind} cannot be replaced while matches are attached to stage '{upstream.Id}'.";
         throw new ApplicationFailureException(message, code);
@@ -58,9 +58,9 @@ internal static class StructureOperationalExitEditGuard
     {
         ArgumentNullException.ThrowIfNull(stage);
 
-        return stage.Status is StageStatus.Draft
+        return stage.Capabilities.CanEditStructure
             ? null
-            : stage.Status is not StageStatus.Ready
+            : !stage.Capabilities.CanEditOperationalAuthoring
                 ? ApplicationErrorCodes.StructureNotMutable
                 : hasAttachedMatches && !AllowsOperationalEditsDespiteAttachedProduction(stage)
                     ? ApplicationErrorCodes.StructureNotMutable

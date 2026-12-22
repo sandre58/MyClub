@@ -44,6 +44,7 @@ public static class DeleteEntries
         var remainingMatches = competitionMatches.ToList();
         foreach (var entryId in entryIds)
         {
+            DeleteEntry.EnsureStageMutationsRemainDraftOnly(entryId, competitionStages, competitionMatches);
             DeleteEntry.RemoveMatchesForEntry(
                 entryId,
                 competitionStages,

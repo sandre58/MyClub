@@ -20,16 +20,16 @@ public sealed class StageStructureTests
     private readonly CompetitionId _competitionId = CompetitionId.New();
 
     [Fact]
-    public void AddMatchday_in_Ready_is_rejected()
+    public void AddMatchday_in_Ready_is_allowed()
     {
         var stage = CreateReadyChampionship();
         stage.ClearDomainEvents();
 
-        var act = () => stage.AddMatchday(2, _clock);
+        var matchday = stage.AddMatchday(2, _clock);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+        matchday.Number.Should().Be(2);
         stage.Status.Should().Be(StageStatus.Ready);
-        stage.DomainEvents.Should().BeEmpty();
+        stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageMatchdayAdded>();
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public sealed class StageStructureTests
     }
 
     [Fact]
-    public void RemoveMatchday_in_Ready_is_rejected()
+    public void RemoveMatchday_in_Ready_is_allowed()
     {
         var stage = Stage.Create(_competitionId, new StageName("League"), SampleRegulations.Standard(), _clock);
         var first = stage.AddMatchday(1, _clock);
@@ -96,11 +96,10 @@ public sealed class StageStructureTests
         stage.Prepare(_clock);
         stage.ClearDomainEvents();
 
-        var act = () => stage.RemoveMatchday(first.Id, _clock);
+        stage.RemoveMatchday(first.Id, _clock);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.Status.Should().Be(StageStatus.Ready);
-        stage.HasMatchday(first.Id).Should().BeTrue();
+        stage.HasMatchday(first.Id).Should().BeFalse();
     }
 
     [Fact]

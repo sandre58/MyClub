@@ -60,7 +60,7 @@ public static class DematerializeChampionshipOrGroups
 
         foreach (var fixtureId in scope.FixtureIds)
         {
-            stage.RemoveFixtureForMatchProduction(fixtureId, clock);
+            stage.RemoveFixture(fixtureId, clock);
         }
 
         foreach (var match in scope.Matches)
@@ -76,7 +76,7 @@ public static class DematerializeChampionshipOrGroups
 
         foreach (var matchdayId in matchdaysToRemove)
         {
-            stage.RemoveMatchdayForMatchProduction(matchdayId, clock);
+            stage.RemoveMatchday(matchdayId, clock);
         }
 
         return new DematerializeChampionshipOrGroupsResult(scope.Matches.Count);

@@ -13,6 +13,7 @@ public sealed partial class Stage
 {
     /// <summary>
     /// Adds a fixture under a round.
+    /// Governed by <see cref="StageCapabilities.CanProduceMatches"/>.
     /// </summary>
     /// <param name="roundId">The round identity.</param>
     /// <param name="clock">The clock used for domain events.</param>
@@ -25,41 +26,15 @@ public sealed partial class Stage
         IClock clock,
         string? slotAKey = null,
         string? slotBKey = null,
-        string? bracketPairKey = null) =>
-        AddFixtureOnRoundInternal(roundId, clock, slotAKey, slotBKey, bracketPairKey, false);
-
-    /// <inheritdoc cref="AddFixture(RoundId, IClock, string?, string?, string?)" />
-    public Fixture AddFixtureForMatchProduction(
-        RoundId roundId,
-        IClock clock,
-        string? slotAKey = null,
-        string? slotBKey = null,
-        string? bracketPairKey = null) =>
-        AddFixtureOnRoundInternal(roundId, clock, slotAKey, slotBKey, bracketPairKey, true);
-
-    private Fixture AddFixtureOnRoundInternal(
-        RoundId roundId,
-        IClock clock,
-        string? slotAKey,
-        string? slotBKey,
-        string? bracketPairKey,
-        bool forMatchProduction)
+        string? bracketPairKey = null)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        if (forMatchProduction)
-        {
-            EnsureMatchProductionAddAllowed();
-        }
-        else
-        {
-            EnsureStructureMutable();
-        }
+        EnsureMatchProductionAddAllowed();
 
         var round = _rounds.FirstOrDefault(r => r.Id.Equals(roundId))
                     ?? throw new DomainException($"Round '{roundId}' was not found.", StageErrorCodes.RoundNotFound);
 
-        EnsureSlotKeysExist(slotAKey, slotBKey);
-        EnsureFixtureBracketPairBinding(slotAKey, slotBKey, bracketPairKey);
+        BindNewFixtureKeys(slotAKey, slotBKey, bracketPairKey);
         var fixture = new Fixture(FixtureId.New(), slotAKey, slotBKey, bracketPairKey);
         round.AddFixture(fixture);
         InvalidateLookupCaches();
@@ -69,6 +44,7 @@ public sealed partial class Stage
 
     /// <summary>
     /// Adds a fixture under a matchday.
+    /// Governed by <see cref="StageCapabilities.CanProduceMatches"/>.
     /// </summary>
     /// <param name="matchdayId">The matchday identity.</param>
     /// <param name="clock">The clock used for domain events.</param>
@@ -81,43 +57,17 @@ public sealed partial class Stage
         IClock clock,
         string? slotAKey = null,
         string? slotBKey = null,
-        string? bracketPairKey = null) =>
-        AddFixtureOnMatchdayInternal(matchdayId, clock, slotAKey, slotBKey, bracketPairKey, false);
-
-    /// <inheritdoc cref="AddFixture(MatchdayId, IClock, string?, string?, string?)" />
-    public Fixture AddFixtureForMatchProduction(
-        MatchdayId matchdayId,
-        IClock clock,
-        string? slotAKey = null,
-        string? slotBKey = null,
-        string? bracketPairKey = null) =>
-        AddFixtureOnMatchdayInternal(matchdayId, clock, slotAKey, slotBKey, bracketPairKey, true);
-
-    private Fixture AddFixtureOnMatchdayInternal(
-        MatchdayId matchdayId,
-        IClock clock,
-        string? slotAKey,
-        string? slotBKey,
-        string? bracketPairKey,
-        bool forMatchProduction)
+        string? bracketPairKey = null)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        if (forMatchProduction)
-        {
-            EnsureMatchProductionAddAllowed();
-        }
-        else
-        {
-            EnsureStructureMutable();
-        }
+        EnsureMatchProductionAddAllowed();
 
         var matchday = _matchdays.FirstOrDefault(m => m.Id.Equals(matchdayId))
                        ?? throw new DomainException(
                            $"Matchday '{matchdayId}' was not found.",
                            StageErrorCodes.MatchdayNotFound);
 
-        EnsureSlotKeysExist(slotAKey, slotBKey);
-        EnsureFixtureBracketPairBinding(slotAKey, slotBKey, bracketPairKey);
+        BindNewFixtureKeys(slotAKey, slotBKey, bracketPairKey);
         var fixture = new Fixture(FixtureId.New(), slotAKey, slotBKey, bracketPairKey);
         matchday.AddFixture(fixture);
         InvalidateLookupCaches();
@@ -142,29 +92,14 @@ public sealed partial class Stage
 
     /// <summary>
     /// Removes a fixture from the stage.
+    /// Governed by <see cref="StageCapabilities.CanRemoveMatchProduction"/>.
     /// </summary>
     /// <param name="fixtureId">The fixture identity.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    public void RemoveFixture(FixtureId fixtureId, IClock clock) =>
-        RemoveFixtureInternal(fixtureId, clock, false);
-
-    /// <summary>
-    /// Removes a fixture while dematerializing matches (Ready or Draft).
-    /// </summary>
-    public void RemoveFixtureForMatchProduction(FixtureId fixtureId, IClock clock) =>
-        RemoveFixtureInternal(fixtureId, clock, true);
-
-    private void RemoveFixtureInternal(FixtureId fixtureId, IClock clock, bool forMatchProduction)
+    public void RemoveFixture(FixtureId fixtureId, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        if (forMatchProduction)
-        {
-            EnsureMatchProductionRemoveAllowed();
-        }
-        else
-        {
-            EnsureStructureMutable();
-        }
+        EnsureMatchProductionRemoveAllowed();
 
         var fixture = GetFixture(fixtureId);
         var matchIds = fixture.MatchIds.ToArray();
@@ -187,40 +122,16 @@ public sealed partial class Stage
     /// Attaches a match identity to a fixture with an explicit leg index.
     /// No-op when already on that fixture.
     /// Application validates that the match belongs to this stage (<c>Match.StageId</c>).
+    /// Governed by <see cref="StageCapabilities.CanProduceMatches"/>.
     /// </summary>
     /// <param name="fixtureId">The fixture identity.</param>
     /// <param name="matchId">The match identity.</param>
     /// <param name="legIndex">1-based confrontation leg index.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    public void AttachMatch(FixtureId fixtureId, MatchId matchId, int legIndex, IClock clock) =>
-        AttachMatchInternal(fixtureId, matchId, legIndex, clock, false);
-
-    /// <summary>
-    /// Attaches a match while materializing (Ready or Draft).
-    /// </summary>
-    public void AttachMatchForMatchProduction(
-        FixtureId fixtureId,
-        MatchId matchId,
-        int legIndex,
-        IClock clock) =>
-        AttachMatchInternal(fixtureId, matchId, legIndex, clock, true);
-
-    private void AttachMatchInternal(
-        FixtureId fixtureId,
-        MatchId matchId,
-        int legIndex,
-        IClock clock,
-        bool forMatchProduction)
+    public void AttachMatch(FixtureId fixtureId, MatchId matchId, int legIndex, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        if (forMatchProduction)
-        {
-            EnsureMatchProductionAddAllowed();
-        }
-        else
-        {
-            EnsureStructureMutable();
-        }
+        EnsureMatchProductionAddAllowed();
 
         var fixture = GetFixture(fixtureId);
         if (fixture.Contains(matchId))
@@ -241,7 +152,8 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Detaches a match identity from a fixture. Draft only.
+    /// Detaches a match identity from a fixture.
+    /// Governed by <see cref="StageCapabilities.CanRemoveMatchProduction"/>.
     /// </summary>
     /// <param name="fixtureId">The fixture identity.</param>
     /// <param name="matchId">The match identity.</param>
@@ -249,7 +161,7 @@ public sealed partial class Stage
     public void DetachMatch(FixtureId fixtureId, MatchId matchId, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        EnsureStructureMutable();
+        EnsureMatchProductionRemoveAllowed();
 
         var fixture = GetFixture(fixtureId);
         if (!fixture.Contains(matchId))
@@ -263,6 +175,20 @@ public sealed partial class Stage
         ClearMatchPlacement(matchId);
         InvalidateLookupCaches();
         Raise(new StageMatchDetached(Id, fixtureId, matchId, clock));
+    }
+
+    /// <summary>
+    /// Swiss fixtures may omit slot and pair keys when the pairing is not an entry-round bracket pair.
+    /// </summary>
+    private void BindNewFixtureKeys(string? slotAKey, string? slotBKey, string? bracketPairKey)
+    {
+        if (IsSwiss && slotAKey is null && slotBKey is null && bracketPairKey is null)
+        {
+            return;
+        }
+
+        EnsureSlotKeysExist(slotAKey, slotBKey);
+        EnsureFixtureBracketPairBinding(slotAKey, slotBKey, bracketPairKey);
     }
 
     /// <summary>

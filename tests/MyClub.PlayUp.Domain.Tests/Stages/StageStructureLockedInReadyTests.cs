@@ -18,16 +18,30 @@ public sealed class StageStructureLockedInReadyTests
     private readonly CompetitionId _competitionId = CompetitionId.New();
 
     [Fact]
-    public void AddMatchday_in_Ready_is_rejected_and_status_unchanged()
+    public void AddGroup_in_Ready_is_rejected_and_status_unchanged()
     {
-        var stage = CreateReadyChampionship();
+        var stage = Stage.Create(_competitionId, new StageName("Poules"), SampleRegulations.Standard(), _clock);
+        stage.AddGroup("A", _clock);
+        stage.AddMatchday(1, _clock);
+        stage.Prepare(_clock);
         stage.ClearDomainEvents();
 
-        var act = () => stage.AddMatchday(2, _clock);
+        var act = () => stage.AddGroup("B", _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.Status.Should().Be(StageStatus.Ready);
         stage.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void AddMatchday_in_Ready_is_allowed_as_match_production()
+    {
+        var stage = CreateReadyChampionship();
+
+        var matchday = stage.AddMatchday(2, _clock);
+
+        matchday.Number.Should().Be(2);
+        stage.Status.Should().Be(StageStatus.Ready);
     }
 
     [Fact]
