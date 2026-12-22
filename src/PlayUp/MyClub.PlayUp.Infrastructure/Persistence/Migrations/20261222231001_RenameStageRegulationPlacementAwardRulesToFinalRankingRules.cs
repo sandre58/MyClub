@@ -19,11 +19,12 @@ public partial class _20261222231001_RenameStageRegulationPlacementAwardRulesToF
         migrationBuilder.Sql(
             """
             UPDATE stages
-            SET stage_regulation = (stage_regulation::jsonb - 'FinalRankingRules')
+            SET stage_regulation = (stage_regulation::jsonb - 'PlacementAwardRules')
                 || jsonb_build_object(
                     'FinalRankingRules',
                     stage_regulation::jsonb -> 'PlacementAwardRules')
-            WHERE stage_regulation::jsonb ? 'PlacementAwardRules'
+            WHERE stage_regulation IS NOT NULL
+              AND stage_regulation::jsonb ? 'PlacementAwardRules'
               AND NOT (stage_regulation::jsonb ? 'FinalRankingRules');
             """);
     }
@@ -34,11 +35,12 @@ public partial class _20261222231001_RenameStageRegulationPlacementAwardRulesToF
         migrationBuilder.Sql(
             """
             UPDATE stages
-            SET stage_regulation = (stage_regulation::jsonb - 'PlacementAwardRules')
+            SET stage_regulation = (stage_regulation::jsonb - 'FinalRankingRules')
                 || jsonb_build_object(
                     'PlacementAwardRules',
                     stage_regulation::jsonb -> 'FinalRankingRules')
-            WHERE stage_regulation::jsonb ? 'FinalRankingRules'
+            WHERE stage_regulation IS NOT NULL
+              AND stage_regulation::jsonb ? 'FinalRankingRules'
               AND NOT (stage_regulation::jsonb ? 'PlacementAwardRules');
             """);
     }

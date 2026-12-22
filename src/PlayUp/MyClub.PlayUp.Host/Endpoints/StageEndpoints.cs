@@ -482,7 +482,7 @@ internal static class StageEndpoints
                                 var pairKey = path.SourcePairKey.Trim();
                                 return string.IsNullOrEmpty(pairKey)
                                     ? throw new ApplicationFailureException(
-                                        "Placement award path requires SourcePairKey.",
+                                        "Final ranking path requires SourcePairKey.",
                                         ApplicationErrorCodes.InvalidStructureIntent)
                                     : new FinalRankingPathSpec(pairKey, path.Outcome, path.Rank);
                             })

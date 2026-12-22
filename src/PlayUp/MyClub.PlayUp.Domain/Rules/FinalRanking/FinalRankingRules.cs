@@ -26,21 +26,21 @@ public sealed record FinalRankingRules
         if (paths.Count == 0)
         {
             throw new DomainException(
-                "Placement award rules require at least one path.",
+                "Final ranking rules require at least one path.",
                 RulesErrorCodes.FinalRankingRulesInvalid);
         }
 
         if (paths.Select(p => (p.SourcePairKey, p.Outcome)).Distinct().Count() != paths.Count)
         {
             throw new DomainException(
-                "Placement award (source, outcome) pairs must be unique.",
+                "Final ranking (source, outcome) pairs must be unique.",
                 RulesErrorCodes.FinalRankingRulesInvalid);
         }
 
         if (paths.Select(p => p.Rank).Distinct().Count() != paths.Count)
         {
             throw new DomainException(
-                "Placement award ranks must be unique.",
+                "Final ranking ranks must be unique.",
                 RulesErrorCodes.FinalRankingRulesInvalid);
         }
 

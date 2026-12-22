@@ -18,7 +18,7 @@ using Xunit;
 namespace MyClub.PlayUp.Application.Tests.Reads;
 
 /// <summary>
-/// Placement-award reference scenarios — FinalRankingRules → ResolveFinalRankings → CompetitionOutcome.
+/// Final-ranking reference scenarios — FinalRankingRules → ResolveFinalRankings → CompetitionOutcome.
 /// Proves amateur placement / consolation shapes without Host or SPA.
 /// Groups → slots (qualification/progression) are out of scope here; awards are the seam under test.
 /// </summary>
