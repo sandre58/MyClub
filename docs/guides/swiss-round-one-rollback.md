@@ -33,26 +33,12 @@ Cup and Groups rows are left as they are. Swiss bye history, matches, and matchd
 
 Draw rows with kind `2` are deleted by Up. Down does not put them back. That kind is not part of `main`; those rows only appear on databases written by an unmerged branch.
 
-## What this branch loses
+## Phases without a team count
 
-On this branch alone, Down does not drop anything an organizer typed in. Team count, cases, and pairs are filled again from the phases that already exist (round-1 matches, or the same place count as today when round 1 does not exist yet). Placements and draws created after the later switch to case-based round 1 are not kept. That later switch is not in this branch.
+The column is added by the migration and is not backfilled. A Swiss phase that has a round count and no team count, whether it predates the column or went through Down then Up, has no cases: rebuild its structure to set the team count.
 
-## When the fill runs
+Read-only check for such phases:
 
-The column is added by the migration. The fill runs in the Host process after the application is built and before it listens. If the fill throws, the process exits and does not accept traffic. EF Core design-time commands skip the fill; they only change the schema.
-
-A phase whose team count cannot be stored (no occupying entries, or a count below 2) stays without `swiss_team_count`. Qualification paths are counted in the log and are not written onto cases.
-
-## Read-only inventory
-
-The same pass also counts data it does not rewrite. A non-root Swiss phase that still has no team count stays without cases: the pass does not invent N when it cannot read one. The log field `nonRootWithoutTeamCount` is that remainder.
-
-The pass also reports, without writing:
-
-- `directAssignmentsWithoutOccupant` — a direct assignment whose case has no occupant. That case is empty for start.
-- `runningCompositionSlotGaps` — a non-root Swiss phase already in progress whose composition does not match the occupants of its cases (including a composition of N + 1).
-- `swissSlotPaths` — qualification or progression paths that already target a Swiss case.
-- `orphanCupSlotPaths` — paths that target a Cup case which does not exist.
-- `progressionRelations` — progression paths whose destination is a Swiss phase, including paths that do not name a case.
-
-These counts are the inventory to read before a deployment. The pass does not clear assignments, rewrite composition, or move paths. A root Swiss whose composition exceeds its round-1 cases is tracked separately (`rootEntriesExceedRoundOne`), not in `runningCompositionSlotGaps`.
+```sql
+select id from stages where swiss_round_count is not null and swiss_team_count is null;
+```

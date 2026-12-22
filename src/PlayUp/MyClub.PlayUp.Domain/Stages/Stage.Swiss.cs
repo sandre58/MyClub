@@ -107,19 +107,6 @@ public sealed partial class Stage
         InstallSwissEntryRoundCore(teamCount, occupants, fixtureLinks);
     }
 
-    /// <summary>
-    /// Fills the entry round on a Swiss phase that already exists, in any status.
-    /// Startup repair only. Organizer edits use <see cref="InstallSwissEntryRound"/>.
-    /// </summary>
-    /// <param name="teamCount">Team count N.</param>
-    /// <param name="occupants">Case key to entry. Omitted keys stay empty. Null leaves every occupant untouched.</param>
-    /// <param name="fixtureLinks">Fixtures to bind to pair keys. Null leaves fixture keys untouched.</param>
-    internal void InstallSwissEntryRoundForExistingPhase(
-        int teamCount,
-        IReadOnlyDictionary<string, EntryId>? occupants,
-        IReadOnlyList<SwissEntryRoundFixtureLink>? fixtureLinks) =>
-        InstallSwissEntryRoundCore(teamCount, occupants, fixtureLinks);
-
     private void InstallSwissEntryRoundCore(
         int teamCount,
         IReadOnlyDictionary<string, EntryId>? occupants,

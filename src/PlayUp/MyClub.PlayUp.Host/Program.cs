@@ -109,12 +109,6 @@ try
     app.MapStageEndpoints();
     app.MapMatchEndpoints();
 
-    // Reprise finishes before Kestrel listens. A failure exits the process and does not open traffic.
-    if (!SwissRoundOneRepriseStartup.IsEfDesignTime())
-    {
-        await SwissRoundOneRepriseStartup.ApplyAsync(app.Services).ConfigureAwait(false);
-    }
-
     await app.RunAsync().ConfigureAwait(false);
 }
 catch (Exception exception) when (exception is not HostAbortedException)
