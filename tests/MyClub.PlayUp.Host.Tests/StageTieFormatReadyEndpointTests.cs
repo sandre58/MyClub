@@ -236,6 +236,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
+            new StageDraws(stage.Id),
             [],
             [],
             _clock,

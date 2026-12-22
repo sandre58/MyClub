@@ -217,6 +217,7 @@ public static class StructureViewAssembler
     /// </summary>
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Stages loaded for <see cref="Competition.StageIds"/> (same order).</param>
+    /// <param name="drawsByStage">Draws keyed by stage.</param>
     /// <param name="sheetMemberRefs">
     /// Optional sheet member references. When provided, declared members get
     /// <see cref="DeclaredMemberDto.ReferencedOnMatchSheet"/> without loading full matches.
@@ -232,6 +233,7 @@ public static class StructureViewAssembler
     public static StructureViewDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IReadOnlyList<MatchSheetMemberRef>? sheetMemberRefs = null,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage = null,
@@ -248,6 +250,7 @@ public static class StructureViewAssembler
         var stageHubs = BuildStageHubSummaries(
             competition,
             stages,
+            drawsByStage,
             matchSummariesByStage,
             resolutionByStage,
             penaltiesByStage);
@@ -296,6 +299,7 @@ public static class StructureViewAssembler
         var hubNextStep = StructureHubNextStepResolver.Decide(
             competition,
             stages,
+            drawsByStage,
             view,
             matchSummariesByStage);
 
@@ -305,11 +309,12 @@ public static class StructureViewAssembler
     private static List<StructureStageHubSummaryDto> BuildStageHubSummaries(
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>>? precomputedResolution,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
-        var analysis = CompetitionFlowAnalyzer.Analyze(competition, stages);
+        var analysis = CompetitionFlowAnalyzer.Analyze(competition, stages, drawsByStage);
         var flowIssuesByStage = analysis.Feed
             .Concat(analysis.Topology)
             .Concat(analysis.Capacity)
@@ -329,6 +334,7 @@ public static class StructureViewAssembler
                                 ?? ResolutionFreshnessDetector.Evaluate(
                                     competition,
                                     stages,
+                                    drawsByStage,
                                     matchSummariesByStage,
                                     penaltiesByStage);
         var ordered = new List<StructureStageHubSummaryDto>(competition.StageIds.Count);
@@ -345,6 +351,7 @@ public static class StructureViewAssembler
                 BuildStageHubSummary(
                     competition,
                     stage,
+                    drawsByStage,
                     stages,
                     flowIssues ?? [],
                     matchSummariesByStage,
@@ -358,6 +365,7 @@ public static class StructureViewAssembler
     private static StructureStageHubSummaryDto BuildStageHubSummary(
         Competition competition,
         Stage stage,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<string> flowIssues,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
@@ -391,6 +399,7 @@ public static class StructureViewAssembler
             : CupTreeReadSupport.AssembleCupTreeRounds(
                 competition,
                 stage,
+                drawsByStage.For(stage.Id),
                 competitionStages,
                 matchSummariesByStage,
                 penaltiesByStage);
@@ -454,7 +463,7 @@ public static class StructureViewAssembler
         var composition = BuildEntrySetProjection(competition, stage.CompositionEntries);
         var affectation = BuildEntrySetProjection(competition, stage.AffectationAuthoring);
         var compositionCapacity = ResolvePlaces(competition, stage, competitionStages);
-        var drawExecutionBadge = ResolveDrawExecutionBadge(stage, draw is not null);
+        var drawExecutionBadge = ResolveDrawExecutionBadge(stage, drawsByStage.For(stage.Id), draw is not null);
         IReadOnlyList<MatchSummaryRow> summaries = [];
         if (matchSummariesByStage is not null
             && matchSummariesByStage.TryGetValue(stage.Id, out var loadedSummaries))
@@ -465,6 +474,7 @@ public static class StructureViewAssembler
         var structureIssues = BuildStructureIssues(
             competition,
             stage,
+            drawsByStage.For(stage.Id),
             competitionStages,
             penaltiesByStage,
             flowIssues,
@@ -475,12 +485,14 @@ public static class StructureViewAssembler
         var inboundComposition = StructureInboundCompositionAssembler.Assemble(
             competition,
             stage,
+            drawsByStage.For(stage.Id),
             competitionStages,
             penaltiesByStage,
             matchSummariesByStage);
         var materialize = StructureMaterializeAssembler.Assemble(
             competition,
             stage,
+            drawsByStage.For(stage.Id),
             competitionStages,
             summaries,
             penaltiesByStage,
@@ -491,6 +503,7 @@ public static class StructureViewAssembler
                 competition,
                 stage,
                 competitionStages,
+                drawsByStage,
                 structureIssues,
                 summaries,
                 formatKind,
@@ -515,6 +528,7 @@ public static class StructureViewAssembler
         var schematicOccupiedPlaceCount = ResolveSchematicOccupiedPlaceCount(
             competition,
             stage,
+            drawsByStage.For(stage.Id),
             competitionStages,
             penaltiesByStage,
             compositionCapacity,
@@ -526,6 +540,7 @@ public static class StructureViewAssembler
             phaseRosterPresentation = PhaseRosterPresentationClassifier.Classify(
                 competition,
                 stage,
+                drawsByStage.For(stage.Id),
                 competitionStages,
                 penaltiesByStage,
                 matchSummariesByStage);
@@ -537,6 +552,7 @@ public static class StructureViewAssembler
             new StructureMatchProductionPresentationAssembler.Input(
                 competition,
                 stage,
+                drawsByStage.For(stage.Id),
                 competitionStages,
                 formatKind,
                 materialize,
@@ -606,7 +622,7 @@ public static class StructureViewAssembler
             drawConstraints,
             MapDefaultsBinding(stage),
             confrontationSegments,
-            BuildStageActions(competition, stage, competitionStages, penaltiesByStage),
+            BuildStageActions(competition, stage, drawsByStage.For(stage.Id), competitionStages, penaltiesByStage),
             qualificationIntents,
             progressionIntents,
             structureIssues,
@@ -653,6 +669,7 @@ public static class StructureViewAssembler
             DrawCreateLaunch = StructureDrawCreateLaunchGate.Evaluate(
                 competition,
                 stage,
+                drawsByStage.For(stage.Id),
                 competitionStages,
                 summary,
                 drawExecutionBadge,
@@ -664,6 +681,7 @@ public static class StructureViewAssembler
     private static int? ResolveSchematicOccupiedPlaceCount(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         int? placesN,
@@ -681,6 +699,7 @@ public static class StructureViewAssembler
 
         var schematic = StageSchematicAssembler.Assemble(
             stage,
+            draws,
             competition,
             competitionStages,
             penaltiesByStage,
@@ -693,8 +712,9 @@ public static class StructureViewAssembler
     /// </summary>
     internal static StructureDrawExecutionBadge? GetDrawExecutionBadge(
         Stage stage,
+        StageDraws draws,
         bool hasDrawRules) =>
-        ResolveDrawExecutionBadge(stage, hasDrawRules);
+        ResolveDrawExecutionBadge(stage, draws, hasDrawRules);
 
     internal static int? GetCompositionCapacity(
         Competition competition,
@@ -707,6 +727,7 @@ public static class StructureViewAssembler
 
     private static StructureDrawExecutionBadge? ResolveDrawExecutionBadge(
         Stage stage,
+        StageDraws draws,
         bool hasDrawRules)
     {
         if (!hasDrawRules)
@@ -715,9 +736,9 @@ public static class StructureViewAssembler
         }
 
         Draw? active = null;
-        for (var i = stage.Draws.Count - 1; i >= 0; i--)
+        for (var i = draws.Draws.Count - 1; i >= 0; i--)
         {
-            var candidate = stage.Draws[i];
+            var candidate = draws.Draws[i];
             if (candidate.Status == DrawStatus.Cancelled) continue;
             active = candidate;
             break;
@@ -828,6 +849,7 @@ public static class StructureViewAssembler
     private static List<string> BuildStageActions(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
@@ -836,12 +858,12 @@ public static class StructureViewAssembler
         var capabilities = stage.Capabilities;
         if (capabilities.CanEditStructure)
         {
-            return BuildDraftStageActions(competition, stage, competitionStages, penaltiesByStage, attachedMatches);
+            return BuildDraftStageActions(competition, stage, draws, competitionStages, penaltiesByStage, attachedMatches);
         }
 
         if (capabilities.CanEditOperationalAuthoring)
         {
-            return BuildReadyStageActions(competition, stage, competitionStages, penaltiesByStage, attachedMatches);
+            return BuildReadyStageActions(competition, stage, draws, competitionStages, penaltiesByStage, attachedMatches);
         }
 
         if (capabilities.CanRenameDisplayName)
@@ -856,6 +878,7 @@ public static class StructureViewAssembler
     private static List<string> BuildDraftStageActions(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         int attachedMatches)
@@ -864,7 +887,7 @@ public static class StructureViewAssembler
         {
             return StructureStageLifecycleAssembler.IsOrphanPhase(stage, competitionStages)
                 ? [ActionRenameStage]
-                : BuildOperationalAuthoringActions(competition, stage, competitionStages, penaltiesByStage, attachedMatches);
+                : BuildOperationalAuthoringActions(competition, stage, draws, competitionStages, penaltiesByStage, attachedMatches);
         }
 
         var actions = new List<string> { ActionRenameStage, ActionReplaceMatchRules, ActionBindToCompetition };
@@ -957,10 +980,11 @@ public static class StructureViewAssembler
     private static List<string> BuildReadyStageActions(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         int attachedMatches) =>
-        BuildOperationalAuthoringActions(competition, stage, competitionStages, penaltiesByStage, attachedMatches);
+        BuildOperationalAuthoringActions(competition, stage, draws, competitionStages, penaltiesByStage, attachedMatches);
 
     /// <summary>
     /// Rename plus the Ready operational authoring set.
@@ -969,13 +993,14 @@ public static class StructureViewAssembler
     private static List<string> BuildOperationalAuthoringActions(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         int attachedMatches)
     {
         var actions = new List<string> { ActionRenameStage };
         if (attachedMatches > 0
-            && !CupCanonicalEntryRoundStartGate.BlocksStart(competition, stage, competitionStages, penaltiesByStage))
+            && !CupCanonicalEntryRoundStartGate.BlocksStart(competition, stage, draws, competitionStages, penaltiesByStage))
         {
             if (StructureSkeleton.InferFormat(stage) != StructureFormatKind.Groups) return actions;
             actions.Add(ActionAssignEntryToGroup);
@@ -1054,6 +1079,7 @@ public static class StructureViewAssembler
     private static IReadOnlyList<string> BuildStructureIssues(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IReadOnlyList<string> flowIssues,
@@ -1177,6 +1203,7 @@ public static class StructureViewAssembler
             issues,
             competition,
             stage,
+            draws,
             competitionStages,
             hasDrawRules,
             drawExecutionBadge,

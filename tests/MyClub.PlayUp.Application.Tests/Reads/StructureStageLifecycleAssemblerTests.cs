@@ -29,7 +29,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     {
         var situation = TestCompetition.Create("Lifecycle Draft", _clock)
             .WithStructure(StructureIntent.Championship("League"));
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle.Should().NotBeNull();
@@ -45,12 +45,12 @@ public sealed class StructureStageLifecycleAssemblerTests
             .WithTeams("A", "B", "C", "D")
             .WithStructure(StructureIntent.Groups(2, 2, "Poules"));
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.StructureIssues.Should().Contain(CompetitionFlowAnalyzer.SlotFeedMissing);
         hub.Lifecycle!.Transition.Enabled.Should().BeTrue();
-        PrepareStage.Execute(situation.PrimaryStage!, situation.Stages, _clock);
+        PrepareStage.Execute(situation.PrimaryStage!, situation.Stages.DrawsByStage(), situation.Stages, _clock);
         situation.PrimaryStage!.Status.Should().Be(StageStatus.Ready);
     }
 
@@ -67,7 +67,7 @@ public sealed class StructureStageLifecycleAssemblerTests
             stage.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
         }
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.StructureIssues.Should().Contain(CompetitionFlowAnalyzer.SlotFeedMissing);
@@ -81,7 +81,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         var situation = TestCompetition.Create("Lifecycle Ready", _clock)
             .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage();
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionStartStage);
@@ -97,7 +97,7 @@ public sealed class StructureStageLifecycleAssemblerTests
             .WithTeams("A", "B", "C", "D")
             .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage();
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Enabled.Should().BeFalse();
@@ -121,7 +121,7 @@ public sealed class StructureStageLifecycleAssemblerTests
 
         stage.Status.Should().Be(StageStatus.Ready);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle.Should().NotBeNull();
@@ -156,7 +156,7 @@ public sealed class StructureStageLifecycleAssemblerTests
 
         stage.Status.Should().Be(StageStatus.Ready);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle.Should().NotBeNull();
@@ -185,7 +185,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     {
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Scheduled);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionCompleteStage);
@@ -202,7 +202,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     {
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Finished);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionCompleteStage);
@@ -217,7 +217,7 @@ public sealed class StructureStageLifecycleAssemblerTests
             .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage()
             .StartPrimaryStage();
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Enabled.Should().BeTrue();
@@ -245,7 +245,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionPrepareStage);
@@ -267,7 +267,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionStartStage);
@@ -297,7 +297,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         competition.Start(_clock);
         competition.Suspend(_clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionPrepareStage);
@@ -323,7 +323,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         competition.Start(_clock);
         competition.Suspend(_clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionStartStage);
@@ -354,6 +354,7 @@ public sealed class StructureStageLifecycleAssemblerTests
 
         ReplaceStageQualificationRules.Execute(
             groups,
+            groups.DrawsOf(),
             [
                 new QualificationIntentSpec(
                     Guid.NewGuid(),
@@ -369,13 +370,13 @@ public sealed class StructureStageLifecycleAssemblerTests
 
         quarter.CompositionEntries.Should().BeEmpty();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var qfHub = view.Stages.Single(h => h.StageId == quarter.Id.Value);
 
         qfHub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionPrepareStage);
         qfHub.Lifecycle.Transition.Enabled.Should().BeTrue();
 
-        PrepareStage.Execute(quarter, situation.Stages, _clock);
+        PrepareStage.Execute(quarter, situation.Stages.DrawsByStage(), situation.Stages, _clock);
         quarter.Status.Should().Be(StageStatus.Ready);
     }
 
@@ -397,7 +398,7 @@ public sealed class StructureStageLifecycleAssemblerTests
             "Quarts de finale",
             slotKeys);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var cleanHub = view.Stages.Single(h => h.StageId == clean.Id.Value);
         var qfHub = view.Stages.Single(h => h.StageId == qf.Id.Value);
 
@@ -408,6 +409,7 @@ public sealed class StructureStageLifecycleAssemblerTests
 
         ReplaceStageQualificationRules.Execute(
             clean,
+            clean.DrawsOf(),
             [
                 new QualificationIntentSpec(
                     Guid.NewGuid(),
@@ -422,6 +424,7 @@ public sealed class StructureStageLifecycleAssemblerTests
             [clean]);
         ReplaceStageQualificationRules.Execute(
             qf,
+            qf.DrawsOf(),
             [
                 new QualificationIntentSpec(
                     Guid.NewGuid(),
@@ -435,7 +438,7 @@ public sealed class StructureStageLifecycleAssemblerTests
             _clock,
             [qf]);
 
-        view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         cleanHub = view.Stages.Single(h => h.StageId == clean.Id.Value);
         qfHub = view.Stages.Single(h => h.StageId == qf.Id.Value);
 
@@ -470,7 +473,7 @@ public sealed class StructureStageLifecycleAssemblerTests
             .PrepareCompetition()
             .StartCompetition();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var sfHub = view.Stages.Single(h => h.StageId == semi.Id.Value);
 
         sfHub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionPrepareStage);
@@ -483,7 +486,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     {
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Scheduled);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.CancelStartTransition.Should().NotBeNull();
@@ -497,7 +500,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     {
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Finished);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.CancelStartTransition.Should().NotBeNull();
@@ -511,7 +514,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     {
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Scheduled);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.RevertTransition.Should().NotBeNull();
@@ -525,7 +528,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Scheduled);
         match.Start(_clock);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.RevertTransition!.Code.Should().Be(OverviewAssembler.ActionSuspendStage);
@@ -540,7 +543,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Scheduled);
         stage.Suspend(_clock);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.RevertTransition!.Code.Should().Be(OverviewAssembler.ActionResumeStage);
@@ -553,7 +556,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Scheduled);
         stage.Suspend(_clock);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.CancelStartTransition.Should().NotBeNull();
@@ -566,7 +569,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         var situation = TestCompetition.Create("Revert draft", _clock)
             .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage();
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.RevertTransition.Should().NotBeNull();
@@ -603,10 +606,10 @@ public sealed class StructureStageLifecycleAssemblerTests
             ]),
             _clock);
 
-        var act = () => PrepareStage.Execute(source, [source], _clock);
+        var act = () => PrepareStage.Execute(source, new[] { source }.DrawsByStage(), [source], _clock);
         act.Should().Throw<ApplicationFailureException>();
 
-        var view = StructureViewAssembler.Assemble(competition, [source], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [source], new[] { source }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionPrepareStage);
@@ -623,7 +626,7 @@ public sealed class StructureStageLifecycleAssemblerTests
             .WithStructure(StructureIntent.Cup(4));
         situation.PreparePrimaryStage();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionStartStage);
@@ -649,7 +652,7 @@ public sealed class StructureStageLifecycleAssemblerTests
 
         stage.Status.Should().Be(StageStatus.Ready);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle.Should().NotBeNull();
@@ -690,7 +693,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         var stage = Stage.Create(competition.Id, new StageName("MD"), SampleRegulations.Standard(), _clock);
         stage.AddMatchday(1, _clock);
         competition.AddStage(stage.Id, _clock);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         StartStage.Execute(stage, _clock, []);
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         if (status != MatchStatus.Finished) return (competition, stage, match);

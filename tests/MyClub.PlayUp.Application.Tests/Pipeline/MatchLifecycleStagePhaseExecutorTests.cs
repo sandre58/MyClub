@@ -192,7 +192,7 @@ public sealed class MatchLifecycleStagePhaseExecutorTests
         Stage stage,
         Competition competition)
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());

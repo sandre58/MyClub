@@ -22,6 +22,7 @@ public static class GenerateDrawResolution
     /// Generates a resolution for a Draft draw and records the outcome on the Stage.
     /// </summary>
     /// <param name="stage">Stage that owns the Draw.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="drawId">Draw identity.</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="competitionStages">
@@ -36,6 +37,7 @@ public static class GenerateDrawResolution
     /// <returns>The generation result (also recorded on the Draw; soft violations not persisted).</returns>
     public static DrawGenerationResult Execute(
         Stage stage,
+        StageDraws draws,
         DrawId drawId,
         IClock clock,
         IReadOnlyList<Stage> competitionStages,
@@ -51,7 +53,7 @@ public static class GenerateDrawResolution
         ArgumentNullException.ThrowIfNull(competitionStages);
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw");
 
-        var draw = stage.GetDraw(drawId);
+        var draw = draws.GetDraw(drawId);
         EnsureDraftMutable(draw);
 
         if (draw.Inputs is null)
@@ -61,7 +63,7 @@ public static class GenerateDrawResolution
                 ApplicationErrorCodes.DrawGenerationFailure);
         }
 
-        slotTargets = NarrowPartialSlotTargets(stage, draw, slotTargets, competitionStages);
+        slotTargets = NarrowPartialSlotTargets(stage, draws, draw, slotTargets, competitionStages);
         EnsureSlotTargetsExistOnStage(stage, draw.Kind, slotTargets);
         EnsureGroupTargetsExistOnStage(stage, draw.Kind, groupTargets);
 
@@ -90,11 +92,11 @@ public static class GenerateDrawResolution
 
         if (result.IsNoSolution)
         {
-            stage.MarkDrawNoSolution(drawId, clock);
+            StageDrawService.MarkDrawNoSolution(stage, draws, drawId, clock);
         }
         else
         {
-            stage.RecordDrawResolution(drawId, result.Resolution!, clock);
+            StageDrawService.RecordDrawResolution(stage, draws, drawId, result.Resolution!, clock);
         }
 
         return result;
@@ -106,6 +108,7 @@ public static class GenerateDrawResolution
     /// </summary>
     private static IReadOnlyList<string>? NarrowPartialSlotTargets(
         Stage stage,
+        StageDraws draws,
         Draw draw,
         IReadOnlyList<string>? slotTargets,
         IReadOnlyList<Stage>? competitionStages)
@@ -117,7 +120,7 @@ public static class GenerateDrawResolution
             return slotTargets;
         }
 
-        var scope = SlotPartialDrawPlanner.Compose(stage, competitionStages);
+        var scope = SlotPartialDrawPlanner.Compose(stage, draws, competitionStages);
         if (!SlotPartialDrawPlanner.EntriesMatch(draw.Inputs.Entries, scope.UnplacedEntries))
         {
             return slotTargets;

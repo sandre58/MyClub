@@ -227,9 +227,11 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         var stage = allStages.OrderBy(s => s.Id.Value).First();
 
         var matchRows = await BuildMatchSummariesAsync(matches, stage.Id);
+        var drawsByStage = await scope.LoadDrawsAsync(allStages);
         var view = StructureViewAssembler.Assemble(
             competition,
             allStages,
+            drawsByStage,
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = matchRows });
         var hub = view.Stages.Single(s => s.StageId == stage.Id.Value);
@@ -259,9 +261,11 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         var stageMatches = await matches.ListByStageForUpdateAsync(stage.Id);
 
         var matchRows = await BuildMatchSummariesAsync(matches, stage.Id);
+        var drawsByStage = await scope.LoadDrawsAsync(allStages);
         var view = StructureViewAssembler.Assemble(
             competition,
             allStages,
+            drawsByStage,
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = matchRows });
         var hub = view.Stages.Single(s => s.StageId == stage.Id.Value);
@@ -288,9 +292,11 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         var champ = allStages.Single(s => s.Name.Value == "Championnat");
 
         var matchRows = await BuildMatchSummariesAsync(matches, champ.Id);
+        var drawsByStage = await scope.LoadDrawsAsync(allStages);
         var view = StructureViewAssembler.Assemble(
             competition,
             allStages,
+            drawsByStage,
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [champ.Id] = matchRows });
         var hub = view.Stages.Single(s => s.StageId == champ.Id.Value);

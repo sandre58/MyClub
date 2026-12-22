@@ -23,6 +23,7 @@ public static class AssignEntryToGroup
     /// </summary>
     public static void Execute(
         Stage stage,
+        StageDraws draws,
         Competition competition,
         GroupId groupId,
         EntryId entryId,
@@ -39,6 +40,7 @@ public static class AssignEntryToGroup
         {
             var refusal = ManualGroupSeatRules.EvaluateAssign(
                 stage,
+                draws,
                 competitionStages,
                 group,
                 entryId,

@@ -13,7 +13,7 @@ using MyClub.PlayUp.Infrastructure.Persistence.Converters;
 namespace MyClub.PlayUp.Infrastructure.Persistence.Configurations;
 
 /// <summary>
-/// EF Core mapping for Stage-owned Draw entities.
+/// EF Core mapping for Draw entities owned by <see cref="StageDraws"/>.
 /// </summary>
 internal sealed class DrawConfiguration : IEntityTypeConfiguration<Draw>
 {

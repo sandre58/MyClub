@@ -38,10 +38,10 @@ public sealed class MaterializeCupB2ProofTests
         var entries = Enumerable.Range(0, 2)
             .Select(i => competition.AddEntry(TeamId.New(), $"T{i}", _clock).Id)
             .ToArray();
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring(entries, _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
-        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputs.ForSlot(entries), [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
+        ConfigureDrawInputs.Execute(stage, stage.DrawsOf(), draw.Id, DrawInputs.ForSlot(entries), [stage]);
         stage.RecordDrawResolution(
             draw.Id,
             DrawResolution.ResolvedSlots(
@@ -50,15 +50,15 @@ public sealed class MaterializeCupB2ProofTests
                 new SlotDrawPlacement(entries[1], "SF-B")
             ]),
             _clock);
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         stage.SeedEntryRoundBracketPairs();
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         var beforeA = stage.FindSlot("SF-A")!.EntryId;
         var beforeB = stage.FindSlot("SF-B")!.EntryId;
 
-        var result = MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var result = MaterializeCupFromOccupiedSlots.Execute(competition, stage, stage.DrawsOf(), ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         result.CreatedMatches.Should().ContainSingle();
         stage.FindSlot("SF-A")!.EntryId.Should().Be(beforeA);
@@ -72,6 +72,7 @@ public sealed class MaterializeCupB2ProofTests
         var view = StructureViewAssembler.Assemble(
             competition,
             [source, destination],
+            new[] { source, destination }.DrawsByStage(),
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: summaries);
         var hub = view.Stages.Single(stage => stage.StageId == destination.Id.Value);
@@ -81,6 +82,7 @@ public sealed class MaterializeCupB2ProofTests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             destination,
+            destination.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -105,6 +107,7 @@ public sealed class MaterializeCupB2ProofTests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             destination,
+            destination.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -147,6 +150,7 @@ public sealed class MaterializeCupB2ProofTests
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
             cup,
+            cup.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -199,7 +203,7 @@ public sealed class MaterializeCupB2ProofTests
         ApplyQualification.Execute(league, standing, [league, cup], new Dictionary<StageId, StageStandingPenalties>(), _clock);
         cup.Prepare(_clock);
 
-        MaterializeCupFromOccupiedSlots.Execute(competition, cup, ["P1"], [], _clock, [league, cup], new Dictionary<StageId, StageStandingPenalties>())
+        MaterializeCupFromOccupiedSlots.Execute(competition, cup, cup.DrawsOf(), ["P1"], [], _clock, [league, cup], new Dictionary<StageId, StageStandingPenalties>())
             .CreatedMatches.Should().ContainSingle();
     }
 
@@ -217,6 +221,7 @@ public sealed class MaterializeCupB2ProofTests
         MaterializeCupFromOccupiedSlots.Execute(
                 competition,
                 destination,
+                destination.DrawsOf(),
                 ["P1"],
                 [],
                 _clock,
@@ -262,9 +267,9 @@ public sealed class MaterializeCupB2ProofTests
         ApplyProgressionOutcome.Execute(qf, fixture.Id, [match], [qf, sf], _clock);
         sf.ApplyResolvedEntry("S1", home, _clock, ResolutionProvenance.NonVerifiee());
         sf.ApplyResolvedEntry("S2", away, _clock, ResolutionProvenance.NonVerifiee());
-        PrepareStage.Execute(sf, [qf, sf], _clock);
+        PrepareStage.Execute(sf, new[] { qf, sf }.DrawsByStage(), [qf, sf], _clock);
 
-        MaterializeCupFromOccupiedSlots.Execute(competition, sf, ["P1"], [], _clock, [qf, sf], new Dictionary<StageId, StageStandingPenalties>())
+        MaterializeCupFromOccupiedSlots.Execute(competition, sf, sf.DrawsOf(), ["P1"], [], _clock, [qf, sf], new Dictionary<StageId, StageStandingPenalties>())
             .CreatedMatches.Should().ContainSingle();
     }
 

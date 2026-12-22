@@ -35,7 +35,7 @@ public sealed class GroupReplaceBatchTests
         stage.AssignEntryToGroup(group.Id, ids[0]);
         stage.AssignEntryToGroup(group.Id, ids[1]);
 
-        ReplaceEntryInGroup.Execute(stage, competition, group.Id, ids[0], ids[2]);
+        ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, group.Id, ids[0], ids[2]);
 
         group.EntryIds.Should().Equal(ids[2], ids[1]);
     }
@@ -51,7 +51,7 @@ public sealed class GroupReplaceBatchTests
         stage.AssignEntryToGroup(group.Id, ids[2]);
         stage.SetPlacesPerGroup(2);
 
-        ReplaceEntryInGroup.Execute(stage, competition, group.Id, ids[2], ids[3]);
+        ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, group.Id, ids[2], ids[3]);
 
         group.EntryIds.Should().Equal(ids[0], ids[1], ids[3]);
     }
@@ -64,6 +64,7 @@ public sealed class GroupReplaceBatchTests
         stage.AssignEntryToGroup(group.Id, ids[0]);
 
         var assign = () => AssignEntryToGroup.Execute(stage,
+            stage.DrawsOf(),
             competition,
             group.Id,
             ids[1],
@@ -71,7 +72,7 @@ public sealed class GroupReplaceBatchTests
         assign.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.GroupSeatReservedByInboundFeed);
 
-        ReplaceEntryInGroup.Execute(stage, competition, group.Id, ids[0], ids[1]);
+        ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, group.Id, ids[0], ids[1]);
         group.EntryIds.Should().Equal(ids[1]);
     }
 
@@ -84,7 +85,7 @@ public sealed class GroupReplaceBatchTests
         stage.ReplaceAffectationAuthoring([.. ids.Take(3)], _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[3]);
 
-        ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[3], ids[0]);
+        ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids[3], ids[0]);
 
         stage.Groups[0].EntryIds.Should().Equal(ids[0]);
     }
@@ -95,7 +96,7 @@ public sealed class GroupReplaceBatchTests
         var (competition, stage, ids) = Groups(2, 1);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
 
-        ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[0]);
+        ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids[0], ids[0]);
 
         stage.Groups[0].EntryIds.Should().Equal(ids[0]);
     }
@@ -108,7 +109,7 @@ public sealed class GroupReplaceBatchTests
         stage.Prepare(_clock);
         stage.Start(_clock, []);
 
-        var act = () => ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
+        var act = () => ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids[0], ids[1]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.Groups[0].EntryIds.Should().Equal(ids[0]);
@@ -119,26 +120,28 @@ public sealed class GroupReplaceBatchTests
     {
         var (competition, stage, ids) = Groups(2, 4);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
-        var draft = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
+        var draft = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draft.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draft.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]).IsResolved.Should().BeTrue();
 
-        var blocked = () => ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
+        var blocked = () => ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids[0], ids[1]);
         blocked.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
 
-        PublishDraw.Execute(stage, draft.Id, _clock);
-        var published = () => ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draft.Id, _clock);
+        var published = () => ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids[0], ids[1]);
         published.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
         stage.Groups[0].EntryIds.Should().Equal(ids[0]);
@@ -153,6 +156,7 @@ public sealed class GroupReplaceBatchTests
 
         var clearSide = () => ReplaceEntryInGroup.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             outgoing.GroupId,
             outgoing.EntryId,
@@ -168,6 +172,7 @@ public sealed class GroupReplaceBatchTests
         stage.AssignEntryToGroup(outgoing.GroupId, extra);
         var assignSide = () => ReplaceEntryInGroup.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             outgoing.GroupId,
             extra,
@@ -188,6 +193,7 @@ public sealed class GroupReplaceBatchTests
 
         var outgoing = () => ReplaceEntryInGroup.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             stage.Groups[0].Id,
             ids[0],
@@ -202,6 +208,7 @@ public sealed class GroupReplaceBatchTests
         otherStage.WriteGroupResolutionProvenance(otherStage.Groups[1].Id, otherIds[1], provenance);
         var incoming = () => ReplaceEntryInGroup.Execute(
             otherStage,
+            otherStage.DrawsOf(),
             otherCompetition,
             otherStage.Groups[0].Id,
             otherIds[0],
@@ -222,6 +229,7 @@ public sealed class GroupReplaceBatchTests
 
         var act = () => ReplaceEntryInGroup.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             stage.Groups[0].Id,
             ids[0],
@@ -245,6 +253,7 @@ public sealed class GroupReplaceBatchTests
 
         var missing = () => ReplaceEntryInGroup.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             stage.Groups[0].Id,
             ids[0],
@@ -254,6 +263,7 @@ public sealed class GroupReplaceBatchTests
 
         var duplicate = () => ReplaceEntryInGroup.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             stage.Groups[0].Id,
             ids[0],
@@ -267,7 +277,7 @@ public sealed class GroupReplaceBatchTests
     {
         var (competition, stage, ids) = Groups(2, 2);
 
-        var act = () => ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
+        var act = () => ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids[0], ids[1]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.EntryNotFound);
     }
@@ -277,9 +287,9 @@ public sealed class GroupReplaceBatchTests
     {
         var (competition, stage, ids) = Groups(2, 3);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
-        ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
+        ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids[0], ids[1]);
 
-        ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
+        ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids[0], ids[1]);
 
         stage.Groups[0].EntryIds.Should().Equal(ids[1]);
     }
@@ -289,11 +299,11 @@ public sealed class GroupReplaceBatchTests
     {
         var (competition, stage, ids) = Groups(2, 3);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
-        ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
+        ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids[0], ids[1]);
         stage.Prepare(_clock);
         stage.Start(_clock, []);
 
-        var replay = () => ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
+        var replay = () => ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids[0], ids[1]);
 
         replay.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.Groups[0].EntryIds.Should().Equal(ids[1]);
@@ -304,22 +314,24 @@ public sealed class GroupReplaceBatchTests
     {
         var (competition, stage, ids) = Groups(2, 4);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
-        ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
-        var draft = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids[0], ids[1]);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
+        var draft = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draft.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draft.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]).IsResolved.Should().BeTrue();
 
-        var replay = () => ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
+        var replay = () => ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids[0], ids[1]);
 
         replay.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
@@ -334,6 +346,7 @@ public sealed class GroupReplaceBatchTests
 
         AssignEntriesToGroup.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             stage.Groups[0].Id,
             [ids[2], ids[0], ids[1]],
@@ -347,7 +360,7 @@ public sealed class GroupReplaceBatchTests
     {
         var (competition, stage, ids) = Groups(2, 3);
 
-        var act = () => AssignEntriesToGroup.Execute(stage, competition, stage.Groups[0].Id, ids, [stage]);
+        var act = () => AssignEntriesToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids, [stage]);
         var error = act.Should().Throw<GroupPlacementRejectedException>().Which;
         error.Code.Should().Be(StageErrorCodes.GroupFull);
         error.EntryId.Should().Be(ids[2]);
@@ -361,6 +374,7 @@ public sealed class GroupReplaceBatchTests
 
         var act = () => AssignEntriesToGroup.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             stage.Groups[0].Id,
             ids,
@@ -378,6 +392,7 @@ public sealed class GroupReplaceBatchTests
 
         AssignEntriesToGroup.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             stage.Groups[0].Id,
             ids,
@@ -391,7 +406,7 @@ public sealed class GroupReplaceBatchTests
     {
         var (competition, stage, ids) = Groups(2, 1);
 
-        AssignEntriesToGroup.Execute(stage, competition, stage.Groups[0].Id, ids, [stage]);
+        AssignEntriesToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids, [stage]);
 
         stage.Groups[0].Capacity.Should().Be(2);
         stage.Groups[0].EntryIds.Should().Equal(ids);
@@ -406,7 +421,7 @@ public sealed class GroupReplaceBatchTests
 
         stage.Prepare(_clock);
         stage.Start(_clock, []);
-        var running = () => AssignEntriesToGroup.Execute(stage, competition, stage.Groups[0].Id, ids, [stage]);
+        var running = () => AssignEntriesToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids, [stage]);
         running.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.Groups[0].EntryIds.Should().BeEmpty();
     }
@@ -416,7 +431,7 @@ public sealed class GroupReplaceBatchTests
     {
         var (competition, stage, ids) = Groups(2, 2);
 
-        var act = () => AssignEntriesToGroup.Execute(stage, competition, GroupId.New(), ids, [stage]);
+        var act = () => AssignEntriesToGroup.Execute(stage, stage.DrawsOf(), competition, GroupId.New(), ids, [stage]);
         var error = act.Should().Throw<DomainException>().Which;
         error.Should().BeOfType<DomainException>();
         error.Code.Should().Be(StageErrorCodes.GroupNotFound);
@@ -431,7 +446,7 @@ public sealed class GroupReplaceBatchTests
         var open = Seat(stage, competition, stage.Groups[0].Id, 1, [stage]);
         open.CanClear.Should().BeTrue();
 
-        ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
+        ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids[0], ids[1]);
         stage.Groups[0].EntryIds.Should().Equal(ids[1]);
 
         var match = Attach(competition, stage, ids[1], ids[2]);
@@ -440,6 +455,7 @@ public sealed class GroupReplaceBatchTests
         locked.CanClear.Should().BeFalse();
         var refused = () => ReplaceEntryInGroup.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             stage.Groups[1].Id,
             ids[0],
@@ -462,6 +478,7 @@ public sealed class GroupReplaceBatchTests
             : [new MatchSummaryRow(match.Id, stage.Id, match.Status, match.HomeEntryId, match.AwayEntryId, null)];
         var schematic = StageSchematicAssembler.Assemble(
             stage,
+            stage.DrawsOf(),
             competition,
             competitionStages,
             new Dictionary<StageId, StageStandingPenalties>(),
@@ -506,22 +523,24 @@ public sealed class GroupReplaceBatchTests
         var competition = CreateCompetition.Execute("Applied", _clock);
         var ids = Entries(competition, 4);
         var stage = Skeleton(competition, 2);
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         return (competition, stage, stage.GetDraw(draw.Id));
     }
 
@@ -536,7 +555,7 @@ public sealed class GroupReplaceBatchTests
     }
 
     private Stage Skeleton(Competition competition, int places) =>
-        ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, places), _clock, []).Stage;
+        ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, places), _clock, [], TestStageDraws.Empty).Stage;
 
     private EntryId[] Entries(Competition competition, int count) =>
         [.. Enumerable.Range(0, count).Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)];

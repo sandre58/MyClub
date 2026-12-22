@@ -38,8 +38,9 @@ public sealed class PublishDrawEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
         stage.Should().NotBeNull();
-        stage.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Published);
-        stage.GetDraw(seed.DrawId).Resolution.State.Should().Be(DrawResolutionState.Resolved);
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        stageDraws.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Published);
+        stageDraws.GetDraw(seed.DrawId).Resolution.State.Should().Be(DrawResolutionState.Resolved);
     }
 
     [IntegrationFact]
@@ -72,7 +73,8 @@ public sealed class PublishDrawEndpointTests(HostPostgresFixture fixture)
 
         using var scope = factory.Services.CreateScope();
         var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
-        stage!.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Draft);
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        stageDraws.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Draft);
     }
 
     private static Uri PublishUri(StageId stageId, DrawId drawId) =>
@@ -107,11 +109,14 @@ public sealed class PublishDrawEndpointTests(HostPostgresFixture fixture)
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
         stage.AddSlot("A");
         var entry = EntryId.New();
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entry]));
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entry]));
         if (resolved)
         {
-            stage.RecordDrawResolution(
+            StageDrawService.RecordDrawResolution(
+                stage,
+                draws,
                 draw.Id,
                 DrawResolution.ResolvedSlots([new SlotDrawPlacement(entry, "A")]),
                 _clock);
@@ -119,6 +124,7 @@ public sealed class PublishDrawEndpointTests(HostPostgresFixture fixture)
 
         competition.AddStage(stage.Id, _clock);
         stages.Add(stage);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new DrawSeed(stage.Id, draw.Id);

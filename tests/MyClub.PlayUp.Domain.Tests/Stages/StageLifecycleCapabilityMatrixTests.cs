@@ -180,9 +180,10 @@ public sealed class StageLifecycleCapabilityMatrixTests
             () => structure.Stage.ReplaceMatchRules(structure.Stage.Regulation.MatchRules, _clock),
             caps.CanEditStructure ? null : StageErrorCodes.StructureLocked);
 
+        var authoring = Build(topology, status).Stage;
         Expect(
             "operational-authoring",
-            () => Build(topology, status).Stage.CreateDraw(DrawResolutionKind.Slot, _clock),
+            () => StageDrawService.CreateDraw(authoring, new StageDraws(authoring.Id), DrawResolutionKind.Slot, _clock),
             caps.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked);
 
         Expect(

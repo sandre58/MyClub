@@ -23,6 +23,7 @@ public static class StructureInboundCompositionAssembler
     public static StructureInboundCompositionDto? Assemble(
         Competition competition,
         Stage destination,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage = null)
@@ -44,6 +45,7 @@ public static class StructureInboundCompositionAssembler
 
         var schematic = StageSchematicAssembler.Assemble(
             destination,
+            draws,
             competition,
             competitionStages,
             penaltiesByStage,
@@ -57,22 +59,23 @@ public static class StructureInboundCompositionAssembler
             if (source.Regulation.QualificationRules is { } qualification)
             {
                 rules.AddRange(from path in qualification.Paths
-                    where path.Destination.StageId.Equals(destination.Id)
-                    let feedKey = $"q-{source.Id.Value}-{path.Order}"
-                    let volume = StructurePopulationVolume.QualificationPathVolume(path)
-                    select BuildRule(
-                        feedKey,
-                        source.Id.Value,
-                        volume,
-                        path,
-                        null,
-                        destination,
-                        source,
-                        entriesById,
-                        matchSummariesByStage,
-                        schematic,
-                        competitionStages,
-                        penaltiesByStage));
+                               where path.Destination.StageId.Equals(destination.Id)
+                               let feedKey = $"q-{source.Id.Value}-{path.Order}"
+                               let volume = StructurePopulationVolume.QualificationPathVolume(path)
+                               select BuildRule(
+                                   feedKey,
+                                   source.Id.Value,
+                                   volume,
+                                   path,
+                                   null,
+                                   destination,
+                                   draws,
+                                   source,
+                                   entriesById,
+                                   matchSummariesByStage,
+                                   schematic,
+                                   competitionStages,
+                                   penaltiesByStage));
             }
 
             if (source.Regulation.ProgressionRules is not { } progression)
@@ -81,21 +84,22 @@ public static class StructureInboundCompositionAssembler
             }
 
             rules.AddRange(from path in progression.Paths
-                where path.Destination.StageId.Equals(destination.Id)
-                let feedKey = $"p-{source.Id.Value}-{path.SourcePairKey}-{path.Outcome}"
-                select BuildRule(
-                    feedKey,
-                    source.Id.Value,
-                    1,
-                    null,
-                    path,
-                    destination,
-                    source,
-                    entriesById,
-                    matchSummariesByStage,
-                    schematic,
-                    competitionStages,
-                    penaltiesByStage));
+                           where path.Destination.StageId.Equals(destination.Id)
+                           let feedKey = $"p-{source.Id.Value}-{path.SourcePairKey}-{path.Outcome}"
+                           select BuildRule(
+                               feedKey,
+                               source.Id.Value,
+                               1,
+                               null,
+                               path,
+                               destination,
+                               draws,
+                               source,
+                               entriesById,
+                               matchSummariesByStage,
+                               schematic,
+                               competitionStages,
+                               penaltiesByStage));
         }
 
         rules.Sort(static (a, b) => string.CompareOrdinal(a.FeedKey, b.FeedKey));
@@ -114,6 +118,7 @@ public static class StructureInboundCompositionAssembler
         QualificationPath? qualPath,
         ProgressionPath? progPath,
         Stage destination,
+        StageDraws draws,
         Stage sourceStage,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entriesById,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
@@ -129,6 +134,7 @@ public static class StructureInboundCompositionAssembler
                 qualPath,
                 progPath,
                 destination,
+                draws,
                 sourceStage,
                 entriesById,
                 matchSummariesByStage,
@@ -157,6 +163,7 @@ public static class StructureInboundCompositionAssembler
         QualificationPath? qualPath,
         ProgressionPath? progPath,
         Stage destination,
+        StageDraws draws,
         Stage sourceStage,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entriesById,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
@@ -194,6 +201,7 @@ public static class StructureInboundCompositionAssembler
 
         var placed = InboundFeedSeatResolver.IsInboundSeatPlaced(
             destination,
+            draws,
             sourceStage,
             qualPath,
             progPath,

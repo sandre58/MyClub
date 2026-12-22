@@ -25,7 +25,8 @@ public sealed class AddStageRoundCupTreeTests
             null,
             StructureIntent.CupTree(4, 2, false),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
 
         var act = () => AddStageRound.Execute(stage, competition, "Extra", null, _clock);
 
@@ -37,7 +38,7 @@ public sealed class AddStageRoundCupTreeTests
     public void AddStageRound_unchanged_on_mono_round_cup_without_shape()
     {
         var competition = CreateCompetition.Execute("Mono", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
 
         var round = AddStageRound.Execute(stage, competition, "Tour 2", null, _clock);
 

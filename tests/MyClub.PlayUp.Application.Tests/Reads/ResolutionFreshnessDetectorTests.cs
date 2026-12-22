@@ -53,7 +53,7 @@ public sealed class ResolutionFreshnessDetectorTests
             pair => pair.Stage.Id,
             pair => StageStartReadinessGuard.ToSummaryRows(pair.Matches));
         return new Dictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>>(
-            ResolutionFreshnessDetector.Evaluate(competition, stages, summaries, new Dictionary<StageId, StageStandingPenalties>()));
+            ResolutionFreshnessDetector.Evaluate(competition, stages, stages.DrawsByStage(), summaries, new Dictionary<StageId, StageStandingPenalties>()));
     }
 
     private static IReadOnlyList<(Guid EntryId, string? Path, string? Fingerprint)> Snapshot(Stage stage) =>
@@ -279,6 +279,7 @@ public sealed class ResolutionFreshnessDetectorTests
         NeedsAttentionAssembler.Assemble(
                 competition,
                 [league, terminal],
+                new[] { league, terminal }.DrawsByStage(),
                 new Dictionary<StageId, IReadOnlyList<Match>> { [league.Id] = matches },
                 new Dictionary<StageId, StageStandingPenalties>())
             .Items.Should().NotContain(item =>
@@ -291,24 +292,26 @@ public sealed class ResolutionFreshnessDetectorTests
     {
         var competition = CreateCompetition.Execute("Draw pop", _clock);
         var entries = AddTeams(competition, 2);
-        var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []).Stage;
-        ReplaceStageDrawRules.Execute(cup, new DrawRules(DrawMode.Random), _clock);
+        var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty).Stage;
+        ReplaceStageDrawRules.Execute(cup, cup.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         cup.ReplaceAffectationAuthoring(entries, _clock);
-        var draw = CreateDraw.Execute(cup, DrawResolutionKind.Slot, _clock, [cup]);
+        var draw = CreateDraw.Execute(cup, cup.DrawsOf(), DrawResolutionKind.Slot, _clock, [cup]);
         ConfigureDrawInputs.Execute(
             cup,
+            cup.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(cup, DrawResolutionKind.Slot),
             [cup]);
         GenerateDrawResolution.Execute(
             cup,
+            cup.DrawsOf(),
             draw.Id,
             _clock,
             [cup],
             [.. cup.Slots.Select(slot => slot.SlotKey)],
             randomSource: new SeededRandomSource(1));
-        PublishDraw.Execute(cup, draw.Id, _clock);
-        ApplyDraw.Execute(cup, draw.Id, _clock);
+        PublishDraw.Execute(cup, cup.DrawsOf(), draw.Id, _clock);
+        ApplyDraw.Execute(cup, cup.DrawsOf(), draw.Id, _clock);
 
         Evaluate(competition, [cup])
             .Where(occupant => occupant.ProvenanceKind == ResolutionProvenanceKind.Tirage)
@@ -468,6 +471,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [source, destination],
+            new[] { source, destination }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [source.Id] = [match] },
             new Dictionary<StageId, StageStandingPenalties>());
         attention.Items.Should().Contain(item =>
@@ -479,6 +483,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var view = StructureViewAssembler.Assemble(
             competition,
             [source, destination],
+            new[] { source, destination }.DrawsByStage(),
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
             {
@@ -612,11 +617,11 @@ public sealed class ResolutionFreshnessDetectorTests
     {
         var competition = CreateCompetition.Execute("Draw missing inputs", _clock);
         var entry = AddEntry.Execute(competition, "Seul", _clock).Id;
-        var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []).Stage;
-        ReplaceStageDrawRules.Execute(cup, new DrawRules(DrawMode.Random), _clock);
+        var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty).Stage;
+        ReplaceStageDrawRules.Execute(cup, cup.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         cup.AddResolvedPopulationEntry(entry, _clock, ResolutionProvenance.NonVerifiee());
         cup.AssignEntryToSlot(cup.Slots[0].SlotKey, entry, CompetitionInboundFeeds.For(cup, [cup]), _clock);
-        var draw = CreateDraw.Execute(cup, DrawResolutionKind.Slot, _clock, [cup]);
+        var draw = CreateDraw.Execute(cup, cup.DrawsOf(), DrawResolutionKind.Slot, _clock, [cup]);
         cup.WriteSlotResolutionProvenance(
             cup.Slots[0].SlotKey,
             ResolutionProvenance.Tirage(draw.Id, cup.Slots[0].SlotKey, entry));
@@ -641,6 +646,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var view = StructureViewAssembler.Assemble(
             competition,
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
             {
@@ -764,6 +770,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var loaded = ResolutionFreshnessDetector.Evaluate(
             competition,
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
             {
                 [league.Id] = StageStartReadinessGuard.ToSummaryRows(matches),
@@ -773,7 +780,7 @@ public sealed class ResolutionFreshnessDetectorTests
         loaded.SelectMany(pair => pair.Value).Should().Contain(occupant =>
             occupant.SlotKey == "Champ" && occupant.Releasable);
 
-        ResolutionFreshnessDetector.Evaluate(competition, [league, terminal], null, new Dictionary<StageId, StageStandingPenalties>())
+        ResolutionFreshnessDetector.Evaluate(competition, [league, terminal], new[] { league, terminal }.DrawsByStage(), null, new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
             .Should().Contain(occupant => occupant.SlotKey == "Champ" && !occupant.Releasable);
     }

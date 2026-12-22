@@ -60,13 +60,14 @@ public sealed class PublishAndApplyGroupReloadTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>()
             .GetByIdForUpdateAsync(seed.StageId) ?? throw new InvalidOperationException("Stage missing.");
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
         stage.Groups.SelectMany(group => group.EntryIds).Should().NotContain(seed.Outsider);
         foreach (var placement in seed.Resolution)
         {
             stage.GetGroup(placement.GroupId).EntryIds.Should().Contain(placement.EntryId);
         }
 
-        DrawAppliedState.IsApplied(stage.GetDraw(seed.DrawId), stage).Should().BeTrue();
+        DrawAppliedState.IsApplied(stageDraws.GetDraw(seed.DrawId), stage).Should().BeTrue();
     }
 
     private async Task<Seed> SeedResolvedGroupDrawWithOutsiderAsync(PlayUpWebApplicationFactory factory)
@@ -85,22 +86,27 @@ public sealed class PublishAndApplyGroupReloadTests(HostPostgresFixture fixture)
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            new Dictionary<StageId, StageDraws>()).Stage;
+        var draws = new StageDraws(stage.Id);
         ReplaceStageDrawRules.Execute(
             stage,
+            draws,
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            draws,
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            draws,
             draw.Id,
             _clock,
             [stage],
@@ -112,6 +118,7 @@ public sealed class PublishAndApplyGroupReloadTests(HostPostgresFixture fixture)
 
         competitions.Add(competition);
         stages.Add(stage);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new Seed(stage.Id, draw.Id, outsider, [.. draw.Resolution.GroupResults]);

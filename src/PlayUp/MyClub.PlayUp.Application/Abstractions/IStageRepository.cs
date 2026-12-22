@@ -122,6 +122,41 @@ public interface IStageRepository
     void AddSchedule(StageSchedule schedule);
 
     /// <summary>
+    /// Loads the draws of a stage for update, or <see langword="null"/> when the stage has none.
+    /// Returns the tracked instance when the draws are already tracked by the current unit of work.
+    /// </summary>
+    /// <param name="stageId">The stage identity.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The tracked draws, or <see langword="null"/>.</returns>
+    Task<StageDraws?> FindDrawsForUpdateAsync(StageId stageId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Loads tracked draws keyed by stage identity. Stages without draws are absent.
+    /// </summary>
+    /// <param name="stageIds">Stage identities.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>Draws by stage identity.</returns>
+    Task<IReadOnlyDictionary<StageId, StageDraws>> GetDrawsForUpdateAsync(
+        IReadOnlyCollection<StageId> stageIds,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Loads read-only draws keyed by stage identity. Stages without draws are absent.
+    /// </summary>
+    /// <param name="stageIds">Stage identities.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>Draws by stage identity.</returns>
+    Task<IReadOnlyDictionary<StageId, StageDraws>> GetDrawsReadOnlyAsync(
+        IReadOnlyCollection<StageId> stageIds,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Adds the draws of a stage to the current unit of work.
+    /// </summary>
+    /// <param name="draws">The draws to add.</param>
+    void AddDraws(StageDraws draws);
+
+    /// <summary>
     /// Loads the standing penalties of a stage for update, or <see langword="null"/> when the stage has none.
     /// Returns the tracked instance when it is already tracked by the current unit of work.
     /// </summary>

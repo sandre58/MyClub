@@ -84,7 +84,7 @@ public sealed class StageDrawDisplayGoldenTests
         var (competition, stage, entries) = Cup(2);
         stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = ResolvePartial(stage);
-        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
+        var overview = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
         var active = overview.Draws.Single(item => item.Id == draw.Id.Value);
 
         return new
@@ -101,11 +101,12 @@ public sealed class StageDrawDisplayGoldenTests
 
     private Draw ResolvePartial(Stage stage)
     {
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
-        var inputs = DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Partial);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
+        var inputs = DrawInputsFactory.CreatePartial(stage, stage.DrawsOf(), [stage], DrawResolutionKind.Slot);
+        ConfigureDrawInputs.Execute(stage, stage.DrawsOf(), draw.Id, inputs, [stage], DrawInputsIntent.Partial);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -120,8 +121,8 @@ public sealed class StageDrawDisplayGoldenTests
         var entries = Enumerable.Range(0, slots)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(slots), _clock, []).Stage;
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(slots), _clock, [], TestStageDraws.Empty).Stage;
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring(entries, _clock);
         return (competition, stage, entries);
     }

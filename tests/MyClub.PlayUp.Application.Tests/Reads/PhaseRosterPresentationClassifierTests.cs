@@ -33,12 +33,13 @@ public sealed class PhaseRosterPresentationClassifierTests
     {
         var (competition, _, champ, stages) = BuildQualFormChampReadyPartial();
 
-        PhaseRosterPresentationClassifier.Classify(competition, champ, stages, new Dictionary<StageId, StageStandingPenalties>())
+        PhaseRosterPresentationClassifier.Classify(competition, champ, champ.DrawsOf(), stages, new Dictionary<StageId, StageStandingPenalties>())
             .Should()
             .Be(PhaseRosterPresentationKind.AwaitingInboundQualification);
 
         StageStartReadinessGuard.TryGetDisabledReasonCode(
                 champ,
+                champ.DrawsOf(),
                 competition,
                 [],
                 stages,
@@ -51,8 +52,8 @@ public sealed class PhaseRosterPresentationClassifierTests
     public void R_B_source_running_without_determined_qualification_is_awaiting_inbound_qualification()
     {
         var (competition, groups, champ, stages) = BuildQualFormChampReadyPartial();
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, groups, stages, _clock);
-        var materialized = MaterializeMatches.Execute(competition, groups, [], _clock, [groups]);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, groups, stages.DrawsByStage(), stages, _clock);
+        var materialized = MaterializeMatches.Execute(competition, groups, groups.DrawsOf(), [], _clock, [groups]);
         StartStage.Execute(groups, _clock, []);
         groups.Status.Should().Be(StageStatus.Running);
 
@@ -61,7 +62,7 @@ public sealed class PhaseRosterPresentationClassifierTests
             [groups.Id] = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches)
         };
 
-        PhaseRosterPresentationClassifier.Classify(competition, champ, stages, new Dictionary<StageId, StageStandingPenalties>(), summaries)
+        PhaseRosterPresentationClassifier.Classify(competition, champ, champ.DrawsOf(), stages, new Dictionary<StageId, StageStandingPenalties>(), summaries)
             .Should()
             .Be(PhaseRosterPresentationKind.AwaitingInboundQualification);
     }
@@ -70,8 +71,8 @@ public sealed class PhaseRosterPresentationClassifierTests
     public void R_C_qual_producible_but_not_consumed_is_composition_incomplete()
     {
         var (competition, groups, champ, stages) = BuildQualFormChampReadyPartial();
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, groups, stages, _clock);
-        var materialized = MaterializeMatches.Execute(competition, groups, [], _clock, [groups]);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, groups, stages.DrawsByStage(), stages, _clock);
+        var materialized = MaterializeMatches.Execute(competition, groups, groups.DrawsOf(), [], _clock, [groups]);
         foreach (var match in materialized.CreatedMatches)
         {
             match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
@@ -83,7 +84,7 @@ public sealed class PhaseRosterPresentationClassifierTests
             [groups.Id] = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches)
         };
 
-        PhaseRosterPresentationClassifier.Classify(competition, champ, stages, new Dictionary<StageId, StageStandingPenalties>(), summaries)
+        PhaseRosterPresentationClassifier.Classify(competition, champ, champ.DrawsOf(), stages, new Dictionary<StageId, StageStandingPenalties>(), summaries)
             .Should()
             .Be(PhaseRosterPresentationKind.CompositionIncomplete);
     }
@@ -95,7 +96,7 @@ public sealed class PhaseRosterPresentationClassifierTests
         ReplaceEachGroupTop1Form(groups, standings.GroupA, standings.GroupB, champ.Id);
         ApplyQualification.Execute(groups, null, standings.StandingsByGroup, stages, new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
-        PhaseRosterPresentationClassifier.Classify(competition, champ, stages, new Dictionary<StageId, StageStandingPenalties>())
+        PhaseRosterPresentationClassifier.Classify(competition, champ, champ.DrawsOf(), stages, new Dictionary<StageId, StageStandingPenalties>())
             .Should()
             .Be(PhaseRosterPresentationKind.Complete);
     }
@@ -112,7 +113,7 @@ public sealed class PhaseRosterPresentationClassifierTests
             FormPathResolutionKey.FromQualification(groups.Id, pathA),
             conflictingEntry);
 
-        PhaseRosterPresentationClassifier.Classify(competition, champ, stages, new Dictionary<StageId, StageStandingPenalties>())
+        PhaseRosterPresentationClassifier.Classify(competition, champ, champ.DrawsOf(), stages, new Dictionary<StageId, StageStandingPenalties>())
             .Should()
             .Be(PhaseRosterPresentationKind.CompositionIncomplete);
     }
@@ -128,7 +129,7 @@ public sealed class PhaseRosterPresentationClassifierTests
             .Id;
         WithdrawEntry.Execute(competition, withdrawn, stages, [], _clock);
 
-        PhaseRosterPresentationClassifier.Classify(competition, champ, stages, new Dictionary<StageId, StageStandingPenalties>())
+        PhaseRosterPresentationClassifier.Classify(competition, champ, champ.DrawsOf(), stages, new Dictionary<StageId, StageStandingPenalties>())
             .Should()
             .Be(PhaseRosterPresentationKind.CompositionIncomplete);
     }
@@ -188,6 +189,7 @@ public sealed class PhaseRosterPresentationClassifierTests
 
         ReplaceStageQualificationRules.Execute(
             groups,
+            groups.DrawsOf(),
             [
                 new QualificationIntentSpec(
                     Guid.NewGuid(),
@@ -202,7 +204,7 @@ public sealed class PhaseRosterPresentationClassifierTests
             [groups]);
 
         var stages = new List<Stage> { groups, champ };
-        PrepareStage.Execute(champ, stages, _clock);
+        PrepareStage.Execute(champ, stages.DrawsByStage(), stages, _clock);
         champ.Status.Should().Be(StageStatus.Ready);
 
         return (competition, groups, champ, stages);

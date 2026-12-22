@@ -20,6 +20,7 @@ public static class ClearEntryFromGroup
     /// </summary>
     public static void Execute(
         Stage stage,
+        StageDraws draws,
         Competition competition,
         GroupId groupId,
         EntryId entryId)
@@ -28,7 +29,7 @@ public static class ClearEntryFromGroup
         ArgumentNullException.ThrowIfNull(competition);
 
         _ = competition.GetEntry(entryId);
-        if (ManualGroupSeatRules.EvaluateClear(stage, groupId, entryId) is { } refusal)
+        if (ManualGroupSeatRules.EvaluateClear(stage, draws, groupId, entryId) is { } refusal)
         {
             ManualGroupSeatRules.ThrowClear(stage, groupId, entryId, refusal);
         }

@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.Tests.Common;
 using Xunit;
 
@@ -43,7 +44,7 @@ public sealed class DematerializeChampionshipPostgresPersistenceTests(PostgresFi
             competitionId = competition.Id;
             competitions.Add(competition);
 
-            var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+            var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], new Dictionary<StageId, StageDraws>());
             stageId = configured.Stage.Id;
             stages.Add(configured.Stage);
             await unitOfWork.SaveChangesAsync();
@@ -51,11 +52,13 @@ public sealed class DematerializeChampionshipPostgresPersistenceTests(PostgresFi
             StageLifecycleTestSupport.EnsureReadyForMaterialize(
                 competition,
                 configured.Stage,
+                new Dictionary<StageId, StageDraws>(),
                 [configured.Stage],
                 _clock);
             var materialized = MaterializeMatches.Execute(
                 competition,
                 configured.Stage,
+                new StageDraws(configured.Stage.Id),
                 [],
                 _clock,
                 [configured.Stage]);

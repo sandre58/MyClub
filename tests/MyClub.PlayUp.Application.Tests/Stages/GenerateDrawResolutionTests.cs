@@ -34,6 +34,7 @@ public sealed class GenerateDrawResolutionTests
 
         var result = GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -56,8 +57,8 @@ public sealed class GenerateDrawResolutionTests
         var draw1 = PrepareSlotDraw(stage1, entries, targets);
         var draw2 = PrepareSlotDraw(stage2, entries, targets);
 
-        var r1 = GenerateDrawResolution.Execute(stage1, draw1.Id, _clock, [stage1], targets, seed: 123);
-        var r2 = GenerateDrawResolution.Execute(stage2, draw2.Id, _clock, [stage2], targets, seed: 123);
+        var r1 = GenerateDrawResolution.Execute(stage1, stage1.DrawsOf(), draw1.Id, _clock, [stage1], targets, seed: 123);
+        var r2 = GenerateDrawResolution.Execute(stage2, stage2.DrawsOf(), draw2.Id, _clock, [stage2], targets, seed: 123);
 
         r1.Resolution!.SlotResults.Select(s => (s.SlotKey, s.EntryId.Value))
             .Should().Equal(r2.Resolution!.SlotResults.Select(s => (s.SlotKey, s.EntryId.Value)));
@@ -77,7 +78,7 @@ public sealed class GenerateDrawResolutionTests
             _clock);
         stage.PublishDraw(draw.Id, _clock);
 
-        var act = () => GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], ["A"], seed: 1);
+        var act = () => GenerateDrawResolution.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [stage], ["A"], seed: 1);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawGenerationFailure);
@@ -95,6 +96,7 @@ public sealed class GenerateDrawResolutionTests
         // Targets exist on Stage but coverage is wrong → Domain Invalid (not Application preflight).
         var act = () => GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -115,6 +117,7 @@ public sealed class GenerateDrawResolutionTests
 
         var act = () => GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -149,6 +152,7 @@ public sealed class GenerateDrawResolutionTests
 
         var result = GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -174,6 +178,7 @@ public sealed class GenerateDrawResolutionTests
 
         var result = GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -199,6 +204,7 @@ public sealed class GenerateDrawResolutionTests
 
         var act = () => GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -224,6 +230,7 @@ public sealed class GenerateDrawResolutionTests
 
         var act = () => GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -245,6 +252,7 @@ public sealed class GenerateDrawResolutionTests
 
         var act = () => GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -270,6 +278,7 @@ public sealed class GenerateDrawResolutionTests
 
         var generated = GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -280,7 +289,7 @@ public sealed class GenerateDrawResolutionTests
         DrawTestPoolSync.EnsureEffectivePool(stage, entries, _clock);
         stage.PublishDraw(draw.Id, _clock);
 
-        var applied = ApplyDraw.Execute(stage, draw.Id, _clock);
+        var applied = ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         applied.CreatedMatches.Should().BeEmpty();
         groupA.EntryIds.Should().HaveCount(2);
@@ -313,6 +322,7 @@ public sealed class GenerateDrawResolutionTests
 
         var result = GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -354,6 +364,7 @@ public sealed class GenerateDrawResolutionTests
 
         var result = GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -388,6 +399,7 @@ public sealed class GenerateDrawResolutionTests
 
         var result = GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],

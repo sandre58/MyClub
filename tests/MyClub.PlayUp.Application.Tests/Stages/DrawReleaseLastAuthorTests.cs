@@ -22,7 +22,7 @@ public sealed class DrawReleaseLastAuthorTests
     private readonly CompetitionId _competitionId = CompetitionId.New();
 
     private static DrawActionContext Context(Stage stage) =>
-        DrawActionEvaluator.ForCommand(stage, null);
+        DrawActionEvaluator.ForCommand(stage, stage.DrawsOf(), null);
 
     private static DrawActionsAssessment Evaluate(Stage stage, Draw draw) =>
         DrawActionEvaluator.Evaluate(Context(stage), draw);
@@ -35,16 +35,16 @@ public sealed class DrawReleaseLastAuthorTests
     {
         var stage = CreateStage(kind);
         var first = CreatePublishApplyCancel(kind, stage, "S1", "S2", "S3");
-        ReleaseDrawAlignedPlacements.Execute(stage, first.Id, _clock);
+        ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), first.Id, _clock);
         CreatePublishApply(kind, stage, "S1", "S2", "S3", first);
 
         var release = Evaluate(stage, first).Release;
         release.ReleasableCount.Should().Be(0);
         release.State.Should().Be(StageDrawActionState.Blocked);
         release.BlockCode.Should().Be(ApplicationErrorCodes.DrawReleaseFailure);
-        DrawActionEvaluator.ReleaseCandidateDrawId(Context(stage), stage).Should().BeNull();
+        DrawActionEvaluator.ReleaseCandidateDrawId(Context(stage)).Should().BeNull();
 
-        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, first.Id, _clock);
+        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), first.Id, _clock);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawReleaseFailure);
     }
@@ -61,15 +61,15 @@ public sealed class DrawReleaseLastAuthorTests
 
         var d1 = ResolveSlotDraw(stage, [new SlotDrawPlacement(e1, "S1"), new SlotDrawPlacement(e2, "S2")]);
         stage.PublishDraw(d1.Id, _clock);
-        ApplyDraw.Execute(stage, d1.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), d1.Id, _clock);
         stage.CancelDraw(d1.Id, _clock);
 
         var d2 = ResolveSlotDraw(stage, [new SlotDrawPlacement(e1, "S1"), new SlotDrawPlacement(e2, "S2")]);
         stage.PublishDraw(d2.Id, _clock);
-        ApplyDraw.Execute(stage, d2.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), d2.Id, _clock);
         stage.CancelDraw(d2.Id, _clock);
 
-        var result = ReleaseDrawAlignedPlacements.Execute(stage, d1.Id, _clock);
+        var result = ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), d1.Id, _clock);
         result.ReleasedCount.Should().Be(0);
         result.SkippedCount.Should().Be(2);
         stage.FindSlot("S1")!.EntryId.Should().Be(e1);
@@ -88,7 +88,7 @@ public sealed class DrawReleaseLastAuthorTests
 
         var d1 = ResolveSlotDraw(stage, [new SlotDrawPlacement(e1, "S1"), new SlotDrawPlacement(e2, "S2")]);
         stage.PublishDraw(d1.Id, _clock);
-        ApplyDraw.Execute(stage, d1.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), d1.Id, _clock);
         stage.CancelDraw(d1.Id, _clock);
 
         var d2 = ResolveSlotDraw(stage, [new SlotDrawPlacement(e1, "S1"), new SlotDrawPlacement(e3, "S2")]);
@@ -119,7 +119,7 @@ public sealed class DrawReleaseLastAuthorTests
             DrawResolution.ResolvedGroups([new GroupDrawPlacement(e1, groupA.Id)]),
             _clock);
         stage.PublishDraw(d1.Id, _clock);
-        ApplyDraw.Execute(stage, d1.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), d1.Id, _clock);
         stage.CancelDraw(d1.Id, _clock);
 
         var d2 = stage.CreateDraw(DrawResolutionKind.Group, _clock);
@@ -129,7 +129,7 @@ public sealed class DrawReleaseLastAuthorTests
             DrawResolution.ResolvedGroups([new GroupDrawPlacement(e2, groupB.Id)]),
             _clock);
         stage.PublishDraw(d2.Id, _clock);
-        ApplyDraw.Execute(stage, d2.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), d2.Id, _clock);
         stage.CancelDraw(d2.Id, _clock);
 
         stage.AssignEntryToGroup(groupB.Id, other);
@@ -137,14 +137,14 @@ public sealed class DrawReleaseLastAuthorTests
         var match = Match.Create(_competitionId, stage.Id, e2, other, _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
-        var context = DrawActionEvaluator.ForCommand(stage, [match]);
+        var context = DrawActionEvaluator.ForCommand(stage, stage.DrawsOf(), [match]);
         DrawActionEvaluator.Evaluate(context, d1).Release.ReleasableCount.Should().Be(1);
         DrawActionEvaluator.Evaluate(context, d1).Release.State.Should().Be(StageDrawActionState.Available);
         DrawActionEvaluator.Evaluate(context, d2).Release.ReleasableCount.Should().Be(1);
         DrawActionEvaluator.Evaluate(context, d2).Release.State.Should().Be(StageDrawActionState.Blocked);
         DrawActionEvaluator.Evaluate(context, d2).Release.BlockCode.Should()
             .Be(StageErrorCodes.MaterializedOpponentConflict);
-        DrawActionEvaluator.ReleaseCandidateDrawId(context, stage).Should().BeNull();
+        DrawActionEvaluator.ReleaseCandidateDrawId(context).Should().BeNull();
     }
 
     [Fact]
@@ -160,11 +160,11 @@ public sealed class DrawReleaseLastAuthorTests
             stage,
             [new SlotDrawPlacement(kept, "S1"), new SlotDrawPlacement(released, "S2")]);
         stage.PublishDraw(draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         stage.CancelDraw(draw.Id, _clock);
         stage.AssignEntryToSlot("S1", kept, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var count = Evaluate(stage, draw).Release.ReleasableCount;
-        var result = ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
+        var result = ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         result.ReleasedCount.Should().Be(count);
     }
 
@@ -222,7 +222,7 @@ public sealed class DrawReleaseLastAuthorTests
             };
             var draw = ResolveSlotDraw(stage, placements);
             stage.PublishDraw(draw.Id, _clock);
-            ApplyDraw.Execute(stage, draw.Id, _clock);
+            ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
             return draw;
         }
 
@@ -260,7 +260,7 @@ public sealed class DrawReleaseLastAuthorTests
             ]),
             _clock);
         stage.PublishDraw(drawG.Id, _clock);
-        ApplyDraw.Execute(stage, drawG.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), drawG.Id, _clock);
         return drawG;
     }
 

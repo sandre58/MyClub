@@ -108,7 +108,8 @@ public sealed class MatchProductionPresentationFrontendFixturesTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         var stage = configured.Stage;
         stage.ReplaceAffectationAuthoring([e1.Id, e2.Id, e3.Id, e4.Id], _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
@@ -126,6 +127,7 @@ public sealed class MatchProductionPresentationFrontendFixturesTests
         var hub = StructureViewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
             {
@@ -149,6 +151,7 @@ public sealed class MatchProductionPresentationFrontendFixturesTests
         MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
+            stage.DrawsOf(),
             [],
             [],
             _clock,
@@ -156,7 +159,7 @@ public sealed class MatchProductionPresentationFrontendFixturesTests
             new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages[0];
+        var hub = StructureViewAssembler.Assemble(situation.Competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages[0];
         return hub.MatchProductionPresentation
                ?? throw new InvalidOperationException("Expected match production presentation.");
     }

@@ -35,7 +35,7 @@ public sealed class UseCaseExecutorTests
     public async Task PrepareStageAsync_loads_executes_and_saves_onceAsync()
     {
         var scenario = CreateDraftChampionshipOnCompetition();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -82,7 +82,7 @@ public sealed class UseCaseExecutorTests
     public async Task PrepareStageAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var stageId = StageId.New();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -104,10 +104,10 @@ public sealed class UseCaseExecutorTests
     public async Task PrepareStageAsync_when_domain_rejects_does_not_saveAsync()
     {
         var scenario = CreateDraftChampionshipOnCompetition();
-        PrepareStage.Execute(scenario.Stage, [scenario.Stage], _clock);
+        PrepareStage.Execute(scenario.Stage, new[] { scenario.Stage }.DrawsByStage(), [scenario.Stage], _clock);
         scenario.Stage.Status.Should().Be(StageStatus.Ready);
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -150,17 +150,19 @@ public sealed class UseCaseExecutorTests
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             scenario.Competition,
             scenario.Stage,
+            new[] { scenario.Stage }.DrawsByStage(),
             [scenario.Stage],
             _clock);
         var materialized = MaterializeMatches.Execute(
             scenario.Competition,
             scenario.Stage,
+            scenario.Stage.DrawsOf(),
             [],
             _clock,
             [scenario.Stage]);
         scenario.Stage.Status.Should().Be(StageStatus.Ready);
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -198,7 +200,7 @@ public sealed class UseCaseExecutorTests
     public async Task StartStageAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var stageId = StageId.New();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -221,7 +223,7 @@ public sealed class UseCaseExecutorTests
     {
         var scenario = CreateDraftChampionshipOnCompetition();
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -255,7 +257,7 @@ public sealed class UseCaseExecutorTests
     public async Task CompleteStageAsync_loads_matches_completes_and_saves_onceAsync()
     {
         var (competition, stage) = CreateDraftChampionshipOnCompetition();
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         StartStage.Execute(stage, _clock, []);
         stage.Status.Should().Be(StageStatus.Running);
 
@@ -265,7 +267,7 @@ public sealed class UseCaseExecutorTests
         match.Start(_clock);
         match.Finish(new DomainMatchResult(ResultType.Played, new DomainScore(1, 0)), _clock);
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -303,13 +305,13 @@ public sealed class UseCaseExecutorTests
     public async Task CompleteStageAsync_when_open_match_throws_and_does_not_saveAsync()
     {
         var (competition, stage) = CreateDraftChampionshipOnCompetition();
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         StartStage.Execute(stage, _clock, []);
         var home = competition.AddEntry(TeamId.New(), "H", _clock);
         var away = competition.AddEntry(TeamId.New(), "A", _clock);
         var match = DomainMatch.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -342,7 +344,7 @@ public sealed class UseCaseExecutorTests
     public async Task CompleteStageAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var stageId = StageId.New();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -408,7 +410,7 @@ public sealed class UseCaseExecutorTests
             _clock,
             [quarter]);
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -460,7 +462,7 @@ public sealed class UseCaseExecutorTests
     public async Task ApplyProgressionOutcomeAsync_loads_multi_ar_executes_and_saves_onceAsync()
     {
         var scenario = CreateCupProgressionScenario();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -526,7 +528,7 @@ public sealed class UseCaseExecutorTests
     public async Task ApplyProgressionOutcomeAsync_when_match_missing_does_not_saveAsync()
     {
         var scenario = CreateCupProgressionScenario();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -566,7 +568,7 @@ public sealed class UseCaseExecutorTests
     public async Task PublishDrawAsync_loads_publishes_and_saves_onceAsync()
     {
         var (competition, stage, drawId) = CreateReadyToPublishSlotDraw();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -601,7 +603,7 @@ public sealed class UseCaseExecutorTests
     public async Task PublishAndApplyDrawAsync_publishes_then_applies_and_saves_twiceAsync()
     {
         var (competition, stage, drawId) = CreateReadyToPublishSlotDraw();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -641,7 +643,7 @@ public sealed class UseCaseExecutorTests
     public async Task PublishAndApplyDrawAsync_when_apply_fails_keeps_publish_savedAsync()
     {
         var (competition, stage, drawId) = CreateReadyToPublishSlotDraw();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -685,7 +687,7 @@ public sealed class UseCaseExecutorTests
     public async Task PublishDrawAsync_when_stage_missing_does_not_saveAsync()
     {
         var stageId = StageId.New();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -716,7 +718,7 @@ public sealed class UseCaseExecutorTests
         var draw = scenario.Stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         scenario.Stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([EntryId.New()]));
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -747,7 +749,7 @@ public sealed class UseCaseExecutorTests
     {
         var (competition, stage, drawId) = CreateReadyToPublishSlotDraw();
         stage.PublishDraw(drawId, _clock);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -782,7 +784,7 @@ public sealed class UseCaseExecutorTests
     public async Task CancelDrawAsync_when_stage_missing_does_not_saveAsync()
     {
         var stageId = StageId.New();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -812,7 +814,7 @@ public sealed class UseCaseExecutorTests
         var competition = CreateOpenCompetition();
         var stage = CreateRunningStageForMatchOps(competition.Id);
         var match = DomainMatch.Create(competition.Id, stage.Id, EntryId.New(), EntryId.New(), _clock);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -843,7 +845,7 @@ public sealed class UseCaseExecutorTests
     public async Task StartMatchAsync_when_missing_does_not_saveAsync()
     {
         var matchId = MatchId.New();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -869,7 +871,7 @@ public sealed class UseCaseExecutorTests
         var match = DomainMatch.Create(competition.Id, stage.Id, EntryId.New(), EntryId.New(), _clock);
         match.Start(_clock);
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -906,7 +908,7 @@ public sealed class UseCaseExecutorTests
         match.Start(_clock);
         var result = new DomainMatchResult(ResultType.Played, new DomainScore(2, 1));
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -942,7 +944,7 @@ public sealed class UseCaseExecutorTests
     {
         var matchId = MatchId.New();
         var result = new DomainMatchResult(ResultType.Played, new DomainScore(1, 0));
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -969,7 +971,7 @@ public sealed class UseCaseExecutorTests
         match.Cancel(_clock);
         var result = new DomainMatchResult(ResultType.Played, new DomainScore(1, 0));
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -1004,7 +1006,7 @@ public sealed class UseCaseExecutorTests
     {
         var competition = CreateClosedCompetition(closedStatus);
         var match = DomainMatch.Create(competition.Id, StageId.New(), EntryId.New(), EntryId.New(), _clock);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -1037,7 +1039,7 @@ public sealed class UseCaseExecutorTests
         match.Start(_clock);
         var result = new DomainMatchResult(ResultType.Played, new DomainScore(1, 0));
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -1073,7 +1075,7 @@ public sealed class UseCaseExecutorTests
         var competition = CreateCompetitionAt(openStatus);
         var stage = CreateRunningStageForMatchOps(competition.Id);
         var match = DomainMatch.Create(competition.Id, stage.Id, EntryId.New(), EntryId.New(), _clock);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -1104,7 +1106,7 @@ public sealed class UseCaseExecutorTests
     public async Task ApplyDrawAsync_slot_applies_and_saves_onceAsync()
     {
         var scenario = CreatePublishedSlotDraw();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -1135,7 +1137,7 @@ public sealed class UseCaseExecutorTests
     public async Task ApplyDrawAsync_when_stage_missing_does_not_saveAsync()
     {
         var stageId = StageId.New();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -1168,7 +1170,7 @@ public sealed class UseCaseExecutorTests
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([EntryId.New()]));
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -1207,7 +1209,7 @@ public sealed class UseCaseExecutorTests
             match.Finish(new DomainMatchResult(ResultType.Played, new DomainScore(1, 0)), _clock);
         }
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -1254,7 +1256,7 @@ public sealed class UseCaseExecutorTests
     public async Task GenerateNextRoundAsync_when_stage_missing_does_not_saveAsync()
     {
         var stageId = StageId.New();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -1289,7 +1291,7 @@ public sealed class UseCaseExecutorTests
         competition.AddStage(stage.Id, _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -1334,7 +1336,7 @@ public sealed class UseCaseExecutorTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -1389,7 +1391,7 @@ public sealed class UseCaseExecutorTests
     public async Task ApplyScheduleAsync_when_stage_missing_does_not_saveAsync()
     {
         var stageId = StageId.New();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -1558,7 +1560,7 @@ public sealed class UseCaseExecutorTests
         stage.Prepare(_clock);
         competition.Prepare(_clock);
         SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
-        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, stage.DrawsOf(), _clock, [stage]);
         competition.Start(_clock);
         stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(roundOne));
         return (competition, stage, roundOne);

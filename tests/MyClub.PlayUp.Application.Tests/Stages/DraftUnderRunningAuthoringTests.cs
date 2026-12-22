@@ -73,7 +73,7 @@ public sealed class DraftUnderRunningAuthoringTests
         quarter.Status.Should().Be(StageStatus.Running);
         semi.Status.Should().Be(StageStatus.Draft);
 
-        var hub = StructureViewAssembler.Assemble(competition, [quarter, semi], new Dictionary<StageId, StageStandingPenalties>()).Stages
+        var hub = StructureViewAssembler.Assemble(competition, [quarter, semi], new[] { quarter, semi }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages
             .Single(stage => stage.StageId == semi.Id.Value);
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionPrepareStage);
@@ -97,13 +97,14 @@ public sealed class DraftUnderRunningAuthoringTests
 
         var replaceDraw = () => ReplaceStageDrawRules.Execute(
             semi,
+            semi.DrawsOf(),
             competition,
             new DrawRules(DrawMode.Random),
             _clock);
         replaceDraw.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
 
-        ReplaceStageProgressionRules.Execute(semi, (IReadOnlyList<ProgressionPathSpec>?)null, _clock, CompetitionInboundFeeds.CompetitionOwning(_clock, [semi]), [semi]);
+        ReplaceStageProgressionRules.Execute(semi, (IReadOnlyList<ProgressionPathSpec>?)null, _clock, CompetitionInboundFeeds.CompetitionOwning(_clock, [semi]), [semi], new[] { semi }.DrawsByStage());
         semi.Status.Should().Be(StageStatus.Draft);
         semi.Rounds.Should().ContainSingle();
     }
@@ -126,7 +127,7 @@ public sealed class DraftUnderRunningAuthoringTests
         groups.Status.Should().Be(StageStatus.Completed);
         finale.Status.Should().Be(StageStatus.Draft);
 
-        var hub = StructureViewAssembler.Assemble(competition, [groups, finale], new Dictionary<StageId, StageStandingPenalties>()).Stages
+        var hub = StructureViewAssembler.Assemble(competition, [groups, finale], new[] { groups, finale }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages
             .Single(stage => stage.StageId == finale.Id.Value);
 
         hub.Actions.Should().BeEquivalentTo(StructureViewAssembler.ActionRenameStage,
@@ -144,6 +145,7 @@ public sealed class DraftUnderRunningAuthoringTests
 
         ReplaceStageQualificationRules.Execute(
             finale,
+            finale.DrawsOf(),
             (IReadOnlyList<QualificationIntentSpec>?)null,
             _clock,
             [finale]);
@@ -160,7 +162,7 @@ public sealed class DraftUnderRunningAuthoringTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.Status.Should().Be(StageStatus.Draft);
         hub.Actions.Should().Equal(StructureViewAssembler.ActionRenameStage);
@@ -210,7 +212,7 @@ public sealed class DraftUnderRunningAuthoringTests
         quarter.Start(_clock, []);
         GoLive(competition, liveStatus);
 
-        var view = StructureViewAssembler.Assemble(competition, [quarter, semi], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [quarter, semi], new[] { quarter, semi }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(stage => stage.StageId == semi.Id.Value);
 
         view.Actions.Should().NotContain(StructureViewAssembler.ActionConfigureStructure);
@@ -242,7 +244,7 @@ public sealed class DraftUnderRunningAuthoringTests
         groups.Complete(_clock);
         GoLive(competition, liveStatus);
 
-        var view = StructureViewAssembler.Assemble(competition, [groups, finale], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [groups, finale], new[] { groups, finale }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(stage => stage.StageId == finale.Id.Value);
 
         view.Actions.Should().NotContain(StructureViewAssembler.ActionConfigureStructure);
@@ -267,7 +269,7 @@ public sealed class DraftUnderRunningAuthoringTests
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Seule"), _clock);
         GoLive(competition, liveStatus);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         view.Actions.Should().NotContain(StructureViewAssembler.ActionConfigureStructure);
@@ -330,7 +332,7 @@ public sealed class DraftUnderRunningAuthoringTests
 
         Action[] denied =
         [
-            () => ReplaceStageDrawRules.Execute(draft, competition, new DrawRules(DrawMode.Random), _clock),
+            () => ReplaceStageDrawRules.Execute(draft, draft.DrawsOf(), competition, new DrawRules(DrawMode.Random), _clock),
             () => AddStageSlot.Execute(draft, competition, "EXTRA"),
             () => AddStageRound.Execute(draft, competition, "Extra", null, _clock),
             () => AddStageGroup.Execute(draft, competition, "C", _clock),
@@ -338,6 +340,7 @@ public sealed class DraftUnderRunningAuthoringTests
             () => RebuildStageStructure.Execute(
                 competition,
                 draft,
+                draft.DrawsOf(),
                 StructureIntent.Championship("Rebuild"),
                 _clock,
                 [draft]),
@@ -357,7 +360,8 @@ public sealed class DraftUnderRunningAuthoringTests
                 draft,
                 StructureIntent.Championship("Configure"),
                 _clock,
-                [draft])
+                [draft],
+                new[] { draft }.DrawsByStage())
         ];
 
         foreach (var act in denied)

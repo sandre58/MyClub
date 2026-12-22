@@ -51,6 +51,7 @@ internal static class CupShapedMultiTreeGaugeAssertions
 
         CupCreatableRoundRead.CountRemainingMatchSlotsOnCreatableRound(
                 stage,
+                stage.DrawsOf(),
                 competition,
                 [stage],
                 stage.Status is not StageStatus.Completed,

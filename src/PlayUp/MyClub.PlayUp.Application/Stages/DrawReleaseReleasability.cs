@@ -10,19 +10,20 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
-/// Single indexed pass over <see cref="Stage.Draws"/> (list order, Draft skipped) mapping each
+/// Single indexed pass over <see cref="StageDraws.Draws"/> (list order, Draft skipped) mapping each
 /// drawn target to the last cancelled-or-published draw that still aligns on that target.
 /// </summary>
 internal static class DrawReleaseReleasability
 {
-    internal static LastDrawnAuthorIndex BuildIndex(Stage stage)
+    internal static LastDrawnAuthorIndex BuildIndex(Stage stage, StageDraws draws)
     {
         ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(draws);
 
         var slotAuthors = new Dictionary<string, DrawId>(StringComparer.Ordinal);
         var groupAuthors = new Dictionary<GroupTarget, DrawId>();
 
-        foreach (var draw in stage.Draws)
+        foreach (var draw in draws.Draws)
         {
             if (draw.Status == DrawStatus.Draft
                 || draw.Resolution.State != DrawResolutionState.Resolved)

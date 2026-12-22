@@ -33,7 +33,7 @@ public sealed class ApplyDrawTests
         var draw = stage.GetDraw(drawId);
         DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage).Should().BeTrue();
 
-        var act = () => ApplyDraw.Execute(stage, drawId, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), drawId, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
@@ -46,7 +46,7 @@ public sealed class ApplyDrawTests
     {
         var stage = CreateStage();
 
-        var act = () => ApplyDraw.Execute(stage, DrawId.New(), _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), DrawId.New(), _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawNotFound);
     }
@@ -65,7 +65,7 @@ public sealed class ApplyDrawTests
             _clock);
         stage.ClearDomainEvents();
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawApplyFailure);
@@ -82,7 +82,7 @@ public sealed class ApplyDrawTests
         stage.CancelDraw(draw.Id, _clock);
         stage.ClearDomainEvents();
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawApplyFailure);
@@ -100,7 +100,7 @@ public sealed class ApplyDrawTests
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([EntryId.New()]));
         stage.ClearDomainEvents();
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawApplyFailure);
@@ -119,7 +119,7 @@ public sealed class ApplyDrawTests
         stage.MarkDrawNoSolution(draw.Id, _clock);
         stage.ClearDomainEvents();
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawApplyFailure);
@@ -135,7 +135,7 @@ public sealed class ApplyDrawTests
         var stage = CreateStage();
         var (draw, entry) = PublishSlotDraw(stage, "A");
 
-        var result = ApplyDraw.Execute(stage, draw.Id, _clock);
+        var result = ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         result.SlotInstructions.Should().ContainSingle();
         result.SlotInstructions[0].EntryId.Should().Be(entry);
@@ -150,10 +150,10 @@ public sealed class ApplyDrawTests
     {
         var stage = CreateStage();
         var (draw, entry) = PublishSlotDraw(stage, "A");
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         stage.ClearDomainEvents();
 
-        var result = ApplyDraw.Execute(stage, draw.Id, _clock);
+        var result = ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         result.SlotInstructions.Should().ContainSingle();
         stage.FindSlot("A")!.EntryId.Should().Be(entry);
@@ -170,7 +170,7 @@ public sealed class ApplyDrawTests
         stage.Start(_clock, []);
         stage.ClearDomainEvents();
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
@@ -189,7 +189,7 @@ public sealed class ApplyDrawTests
         stage.Suspend(_clock);
         stage.ClearDomainEvents();
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
@@ -208,7 +208,7 @@ public sealed class ApplyDrawTests
         stage.Complete(_clock);
         stage.ClearDomainEvents();
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
@@ -227,7 +227,7 @@ public sealed class ApplyDrawTests
         stage.ApplyResolvedEntry("A", other, _clock, ResolutionProvenance.NonVerifiee());
         stage.ClearDomainEvents();
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawApplyFailure);
@@ -251,7 +251,7 @@ public sealed class ApplyDrawTests
         stage.AddSlot("A");
         stage.ClearDomainEvents();
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawApplyFailure);
@@ -269,7 +269,7 @@ public sealed class ApplyDrawTests
         stage.AssignEntryToSlot("A", direct, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.ClearDomainEvents();
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawApplyFailure);
@@ -300,7 +300,7 @@ public sealed class ApplyDrawTests
         stage.ApplyResolvedEntry("B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         stage.ClearDomainEvents();
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawApplyFailure);
@@ -316,7 +316,7 @@ public sealed class ApplyDrawTests
         var entry = EntryId.New();
         var draw = PublishGroupDraw(stage, entry, group.Id);
 
-        var result = ApplyDraw.Execute(stage, draw.Id, _clock);
+        var result = ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         result.SlotInstructions.Should().BeEmpty();
         result.CreatedMatches.Should().BeEmpty();
@@ -332,9 +332,9 @@ public sealed class ApplyDrawTests
         var group = stage.AddGroup("A", _clock);
         var entry = EntryId.New();
         var draw = PublishGroupDraw(stage, entry, group.Id);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
-        var result = ApplyDraw.Execute(stage, draw.Id, _clock);
+        var result = ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         result.SlotInstructions.Should().BeEmpty();
         group.EntryIds.Should().ContainSingle().Which.Should().Be(entry);
@@ -350,7 +350,7 @@ public sealed class ApplyDrawTests
         var draw = PublishGroupDraw(stage, entry, groupA.Id);
         stage.AssignEntryToGroup(groupB.Id, entry);
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
@@ -376,7 +376,7 @@ public sealed class ApplyDrawTests
 
         var draw = PublishGroupDraw(stage, entryA, groupA.Id);
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock, [match]);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [match]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
@@ -402,7 +402,7 @@ public sealed class ApplyDrawTests
 
         var draw = PublishGroupDraw(stage, entryC, group.Id);
 
-        var result = ApplyDraw.Execute(stage, draw.Id, _clock, [match]);
+        var result = ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [match]);
 
         result.SlotInstructions.Should().BeEmpty();
         group.EntryIds.Should().Contain(entryA);
@@ -422,7 +422,7 @@ public sealed class ApplyDrawTests
         var draw = PublishGroupDraw(stage, drawn, groupA.Id);
         stage.AssignEntryToGroup(groupB.Id, drawn);
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
@@ -447,7 +447,7 @@ public sealed class ApplyDrawTests
         stage.PublishDraw(draw.Id, _clock);
         stage.ClearDomainEvents();
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawApplyFailure);
@@ -471,7 +471,7 @@ public sealed class ApplyDrawTests
         stage.Start(_clock, []);
         stage.ClearDomainEvents();
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
@@ -497,7 +497,7 @@ public sealed class ApplyDrawTests
         stage.Suspend(_clock);
         stage.ClearDomainEvents();
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
@@ -519,7 +519,7 @@ public sealed class ApplyDrawTests
         stage.AddMatchday(1, _clock);
         stage.Prepare(_clock);
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
@@ -545,7 +545,7 @@ public sealed class ApplyDrawTests
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.Prepare(_clock);
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock, [match]);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [match]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
@@ -565,9 +565,11 @@ public sealed class ApplyDrawTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
@@ -577,19 +579,21 @@ public sealed class ApplyDrawTests
 
     private Draw PublishGroupDrawOnStage(Stage stage)
     {
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(g => g.Id)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         return draw;
     }
 
@@ -635,10 +639,10 @@ public sealed class ApplyDrawTests
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot(entries));
         var slotTargets = stage.PlaceableSlotKeys;
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
+        GenerateDrawResolution.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [stage], slotTargets).IsResolved.Should().BeTrue();
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
-        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+        var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().NotThrow();
         stage.FindSlot("T2-S1")!.EntryId.Should().Be(entries[0]);

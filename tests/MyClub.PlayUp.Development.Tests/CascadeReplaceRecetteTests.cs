@@ -46,7 +46,7 @@ public sealed class CascadeReplaceRecetteTests(DevelopmentPostgresFixture fixtur
                 matchList.AddRange(await matches.ListByStageForUpdateAsync(stageId));
             }
 
-            CascadeReplaceRecetteChecks.Check(competition, stageList, matchList);
+            CascadeReplaceRecetteChecks.Check(competition, stageList, await scope.LoadDrawsAsync(stageList), matchList);
         }
     }
 }

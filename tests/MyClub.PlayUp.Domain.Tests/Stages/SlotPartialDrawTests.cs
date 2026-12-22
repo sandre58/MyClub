@@ -210,10 +210,13 @@ public sealed class SlotPartialDrawTests
     {
         var stage = CreateMultiRoundTree(false);
         var entries = AddPopulation(stage, 8);
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot(entries));
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot(entries));
 
-        var act = () => stage.RecordDrawResolution(
+        var act = () => StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             draw.Id,
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(entries[0], "T2-S1")]),
             _clock);

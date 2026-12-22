@@ -72,6 +72,7 @@ public sealed class CascadeReplaceTests
             final.Id,
             SlotTarget(final, "F-A"),
             stages,
+            stages.DrawsByStage(),
             loaded,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -86,6 +87,7 @@ public sealed class CascadeReplaceTests
             final.Id,
             SlotTarget(final, "F-A"),
             stages,
+            stages.DrawsByStage(),
             loaded,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -128,6 +130,7 @@ public sealed class CascadeReplaceTests
             cup.Id,
             SlotTarget(cup, "F-A"),
             [league, cup],
+            new[] { league, cup }.DrawsByStage(),
             [.. matches, match],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -153,6 +156,7 @@ public sealed class CascadeReplaceTests
             final.Id,
             SlotTarget(final, "F-A"),
             stages,
+            stages.DrawsByStage(),
             loaded,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -169,6 +173,7 @@ public sealed class CascadeReplaceTests
             final.Id,
             SlotTarget(final, "F-A"),
             stages,
+            stages.DrawsByStage(),
             loaded,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -207,6 +212,7 @@ public sealed class CascadeReplaceTests
             cup.Id,
             SlotTarget(cup, "Champ"),
             [league, cup],
+            new[] { league, cup }.DrawsByStage(),
             loaded,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -215,6 +221,7 @@ public sealed class CascadeReplaceTests
             cup.Id,
             SlotTarget(cup, "Champ"),
             [league, cup],
+            new[] { league, cup }.DrawsByStage(),
             loaded,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -258,6 +265,7 @@ public sealed class CascadeReplaceTests
             cup.Id,
             SlotTarget(cup, "Champ"),
             [league, cup],
+            new[] { league, cup }.DrawsByStage(),
             loaded,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -292,6 +300,7 @@ public sealed class CascadeReplaceTests
             cup.Id,
             SlotTarget(cup, "Champ"),
             [league, cup],
+            new[] { league, cup }.DrawsByStage(),
             loaded,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -380,6 +389,7 @@ public sealed class CascadeReplaceTests
                 null,
                 middleGroup.Id.Value),
             stages,
+            stages.DrawsByStage(),
             [groupMatch],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -396,6 +406,7 @@ public sealed class CascadeReplaceTests
                 null,
                 middleGroup.Id.Value),
             stages,
+            stages.DrawsByStage(),
             [groupMatch],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -465,6 +476,7 @@ public sealed class CascadeReplaceTests
                 null,
                 middleGroup.Id.Value),
             [groups, middle],
+            new[] { groups, middle }.DrawsByStage(),
             [groupMatch],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -493,6 +505,7 @@ public sealed class CascadeReplaceTests
             cup.Id,
             SlotTarget(cup, "Champ"),
             [league, cup],
+            new[] { league, cup }.DrawsByStage(),
             loaded,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -501,6 +514,7 @@ public sealed class CascadeReplaceTests
             cup.Id,
             SlotTarget(cup, "Champ"),
             [league, cup],
+            new[] { league, cup }.DrawsByStage(),
             loaded,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -520,7 +534,7 @@ public sealed class CascadeReplaceTests
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
         ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         terminal.AddMatchday(1, _clock);
-        PrepareStage.Execute(terminal, [league, terminal], _clock);
+        PrepareStage.Execute(terminal, new[] { league, terminal }.DrawsByStage(), [league, terminal], _clock);
         terminal.Start(_clock, []);
         terminal.Complete(_clock);
         SetScore(matches, entries[0], entries[1], 0, 2);
@@ -530,6 +544,7 @@ public sealed class CascadeReplaceTests
             terminal.Id,
             SlotTarget(terminal, "Champ"),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             matches,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -555,6 +570,7 @@ public sealed class CascadeReplaceTests
                 "Direct",
                 null),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             matches,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -592,6 +608,7 @@ public sealed class CascadeReplaceTests
                 null,
                 null),
             [alpha, beta],
+            new[] { alpha, beta }.DrawsByStage(),
             [.. alphaMatches, .. betaMatches],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -612,6 +629,7 @@ public sealed class CascadeReplaceTests
             terminal.Id,
             SlotTarget(terminal, "Champ"),
             stages,
+            stages.DrawsByStage(),
             matches,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());

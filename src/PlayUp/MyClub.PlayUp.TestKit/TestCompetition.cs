@@ -28,6 +28,8 @@ public sealed class TestCompetition
     private static readonly DateTimeOffset DefaultEpoch =
         new(2026, 8, 16, 12, 0, 0, TimeSpan.Zero);
 
+    private readonly Dictionary<StageId, StageDraws> _draws = [];
+
     private readonly List<Match> _matches = [];
 
     private readonly List<Stage> _stages = [];
@@ -51,6 +53,9 @@ public sealed class TestCompetition
 
     /// <summary>Gets tracked stages (primary and additional) for consumer persist.</summary>
     public IReadOnlyList<Stage> Stages => _stages;
+
+    /// <summary>Gets tracked draws, keyed by stage, for consumer persist.</summary>
+    public IReadOnlyDictionary<StageId, StageDraws> DrawsByStage => _draws;
 
     /// <summary>Gets tracked matches for consumer persist.</summary>
     public IReadOnlyList<Match> Matches => _matches;
@@ -176,7 +181,7 @@ public sealed class TestCompetition
             : seed is not null
                 ? new List<Stage> { seed }
                 : [];
-        var result = ConfigureStructure.Execute(Competition, seed, intent, Clock, competitionStages);
+        var result = ConfigureStructure.Execute(Competition, seed, intent, Clock, competitionStages, _draws);
         PrimaryStage = result.Stage;
         TrackStage(result.Stage);
         return this;
@@ -290,7 +295,7 @@ public sealed class TestCompetition
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(intents);
-        ReplaceStageQualificationRules.Execute(stage, intents, Clock, Stages);
+        ReplaceStageQualificationRules.Execute(stage, _draws.For(stage.Id), intents, Clock, Stages);
         return this;
     }
 
@@ -304,7 +309,7 @@ public sealed class TestCompetition
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(paths);
-        ReplaceStageProgressionRules.Execute(stage, paths, Clock, Competition, Stages);
+        ReplaceStageProgressionRules.Execute(stage, paths, Clock, Competition, Stages, _draws);
         return this;
     }
 
@@ -340,11 +345,19 @@ public sealed class TestCompetition
             stage.ReplaceAffectationAuthoring([.. pool], Clock);
         }
 
+        if (!_draws.TryGetValue(stage.Id, out var draws))
+        {
+            draws = new StageDraws(stage.Id);
+            _draws.Add(stage.Id, draws);
+        }
+
         var draw = drawId is { } id
-            ? stage.CreateDraw(DrawResolutionKind.Slot, id, Clock)
-            : stage.CreateDraw(DrawResolutionKind.Slot, Clock);
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([.. pool]));
-        stage.RecordDrawResolution(
+            ? StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, id, Clock)
+            : StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, Clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([.. pool]));
+        StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             draw.Id,
             DrawResolution.ResolvedSlots(
                 [.. pool.Select((entryId, index) => new SlotDrawPlacement(entryId, slotKeys[index]))]),
@@ -374,7 +387,7 @@ public sealed class TestCompetition
     /// <returns>This situation.</returns>
     public TestCompetition PreparePrimaryStage()
     {
-        StageLifecycleTestSupport.EnsureReadyForMaterialize(Competition, EnsurePrimaryStage(), Stages, Clock);
+        StageLifecycleTestSupport.EnsureReadyForMaterialize(Competition, EnsurePrimaryStage(), _draws, Stages, Clock);
         return this;
     }
 
@@ -435,7 +448,7 @@ public sealed class TestCompetition
     public Stage PreparePrimaryStageForMaterialization()
     {
         var stage = EnsurePrimaryStage();
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(Competition, stage, _stages, Clock);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(Competition, stage, _draws, _stages, Clock);
         return stage;
     }
 

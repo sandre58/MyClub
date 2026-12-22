@@ -22,6 +22,7 @@ internal static class StructureProgressionImpactGate
         Stage upstream,
         ProgressionRules? afterRules,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match>? upstreamMatches,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? destinationMatchesByStage)
     {
@@ -68,6 +69,7 @@ internal static class StructureProgressionImpactGate
                 pathBefore,
                 upstream,
                 destination,
+                drawsByStage.For(destination.Id),
                 competitionStages,
                 participants,
                 summaries);

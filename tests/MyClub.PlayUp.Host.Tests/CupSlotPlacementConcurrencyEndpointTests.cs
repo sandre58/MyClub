@@ -227,7 +227,8 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
 
         outcomes.Should().OnlyContain(outcome => (int)outcome.Status < 500);
         var stage = await ReloadStageAsync(factory, seed.StageId);
-        var draw = stage.GetDraw(seed.DrawId!.Value);
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        var draw = stageDraws.GetDraw(seed.DrawId!.Value);
         if (DrawAppliedState.IsApplied(draw, stage))
         {
             foreach (var placed in draw.Resolution.SlotResults)
@@ -390,6 +391,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         var created = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            new StageDraws(stage.Id),
             pairKeys: null,
             existingMatches: [],
             _clock,
@@ -410,18 +412,19 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
             AddEntry.Execute(competition, $"D{index}", _clock);
         }
 
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
         stage.ReplaceAffectationAuthoring(entries, _clock);
-        ReplaceStageDrawRules.Execute(stage, competition, new DrawRules(DrawMode.Random), _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
-        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot), [stage]);
+        var draws = new StageDraws(stage.Id);
+        ReplaceStageDrawRules.Execute(stage, draws, competition, new DrawRules(DrawMode.Random), _clock);
+        var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Slot, _clock, [stage]);
+        ConfigureDrawInputs.Execute(stage, draws, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot), [stage]);
         var slotTargets = stage.Slots.Select(slot => slot.SlotKey).ToArray();
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
+        GenerateDrawResolution.Execute(stage, draws, draw.Id, _clock, [stage], slotTargets).IsResolved.Should().BeTrue();
+        PublishDraw.Execute(stage, draws, draw.Id, _clock);
         var placed = draw.Resolution.SlotResults[0];
         var conflicting = entries.First(id => !id.Equals(placed.EntryId));
-        await SaveAsync(factory, competition, stage, matches: null);
+        await SaveAsync(factory, competition, stage, matches: null, draws: draws);
         return new CupSeed(
             competition.Id,
             stage.Id,
@@ -438,7 +441,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         var entries = Enumerable.Range(0, 7)
             .Select(index => AddEntry.Execute(competition, $"G{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
         stage.ReplaceAffectationAuthoring(entries, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, entries[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, entries[1]);
@@ -463,7 +466,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
             AddEntry.Execute(competition, $"C{index}", _clock);
         }
 
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
         var entries = competition.Entries.Select(entry => entry.Id.Value).ToArray();
         stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(entry => entry.Id)], _clock);
         return (competition, stage, entries);
@@ -521,7 +524,8 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         PlayUpWebApplicationFactory factory,
         Competition competition,
         Stage stage,
-        IReadOnlyList<Match>? matches)
+        IReadOnlyList<Match>? matches,
+        StageDraws? draws = null)
     {
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -536,6 +540,11 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
             {
                 matchRepository.Add(match);
             }
+        }
+
+        if (draws is not null)
+        {
+            stages.AddDraws(draws);
         }
 
         await unitOfWork.SaveChangesAsync();

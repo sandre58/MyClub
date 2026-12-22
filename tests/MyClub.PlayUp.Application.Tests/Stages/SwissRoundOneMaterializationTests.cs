@@ -31,6 +31,7 @@ public sealed class SwissRoundOneMaterializationTests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -54,6 +55,7 @@ public sealed class SwissRoundOneMaterializationTests
         var materialize = StructureMaterializeAssembler.Assemble(
             competition,
             stage,
+            stage.DrawsOf(),
             stages,
             [],
             new Dictionary<StageId, StageStandingPenalties>())!;
@@ -75,6 +77,7 @@ public sealed class SwissRoundOneMaterializationTests
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -98,6 +101,7 @@ public sealed class SwissRoundOneMaterializationTests
         var first = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -108,6 +112,7 @@ public sealed class SwissRoundOneMaterializationTests
         var second = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P2"],
             [],
             _clock,
@@ -130,7 +135,7 @@ public sealed class SwissRoundOneMaterializationTests
         var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
         stage.SetSwissSettings(new SwissSettings(3, teamCount));
         stage.ReplaceAffectationAuthoring(entries, _clock);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         return (competition, stage, entries);
     }
 }

@@ -176,19 +176,19 @@ public sealed class SwissRoundOneRepriseTests
             var stage = built.Stage;
             var stages = built.Stages;
             var summaries = StageStartReadinessGuard.ToSummaryRows(built.Matches);
-            var structure = StructureViewAssembler.Assemble(built.Competition, stages, new Dictionary<StageId, StageStandingPenalties>());
+            var structure = StructureViewAssembler.Assemble(built.Competition, stages, stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
             var hub = structure.Stages.Single(item => item.StageId == stage.Id.Value);
-            var overview = StageOverviewAssembler.Assemble(stage, built.Competition, stages);
-            var schematic = StageSchematicAssembler.Assemble(stage, built.Competition, stages, new Dictionary<StageId, StageStandingPenalties>());
+            var overview = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), built.Competition, stages);
+            var schematic = StageSchematicAssembler.Assemble(stage, stage.DrawsOf(), built.Competition, stages, new Dictionary<StageId, StageStandingPenalties>());
             var preview = SwissNextRoundPreviewAssembler.AssemblePreview(built.Competition, stage, built.Matches, stages, new Dictionary<StageId, StageStandingPenalties>());
-            var flow = CompetitionFlowAnalyzer.Analyze(built.Competition, stages);
+            var flow = CompetitionFlowAnalyzer.Analyze(built.Competition, stages, stages.DrawsByStage());
             var consultation = ConsultationAssembler.Assemble(
                 built.Competition,
                 stages,
                 new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = built.Matches },
                 new Dictionary<StageId, StageSchedule>(),
                 new Dictionary<StageId, StageStandingPenalties>());
-            var freshness = ResolutionFreshnessDetector.Evaluate(built.Competition, stages, matchSummariesByStage: null, new Dictionary<StageId, StageStandingPenalties>());
+            var freshness = ResolutionFreshnessDetector.Evaluate(built.Competition, stages, stages.DrawsByStage(), matchSummariesByStage: null, new Dictionary<StageId, StageStandingPenalties>());
             return new Projection(
                 StructureSkeleton.InferFormat(stage),
                 schematic.Cases.Count,
@@ -201,9 +201,9 @@ public sealed class SwissRoundOneRepriseTests
                 [.. preview.BlockerCodes],
                 preview.Pairs.Count,
                 preview.PreviewFingerprint,
-                StageStartReadinessGuard.TryGetDisabledReasonCode(stage, built.Competition, summaries, stages, new Dictionary<StageId, StageStandingPenalties>()),
-                StageDrawDisplay.MetricsForStage(stage, stages) is null,
-                StageDrawBracketLaunchClassifier.TryClassify(stage, stages) is null,
+                StageStartReadinessGuard.TryGetDisabledReasonCode(stage, stage.DrawsOf(), built.Competition, summaries, stages, new Dictionary<StageId, StageStandingPenalties>()),
+                StageDrawDisplay.MetricsForStage(stage, stage.DrawsOf(), stages) is null,
+                StageDrawBracketLaunchClassifier.TryClassify(stage, stage.DrawsOf(), stages) is null,
                 flow.Feed.Count,
                 flow.Capacity.Count,
                 consultation.Structure.Stages.Single(item => item.StageId == stage.Id.Value).Slots.Count,

@@ -26,6 +26,7 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     private readonly bool _reverseListOrder;
     private readonly Dictionary<StageId, Stage> _stages = [];
     private readonly Dictionary<StageId, StageSchedule> _schedules = [];
+    private readonly Dictionary<StageId, StageDraws> _draws = [];
     private readonly Dictionary<StageId, StageStandingPenalties> _standingPenalties = [];
     private bool _stageOrMatchTracked;
 
@@ -41,6 +42,8 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     public IReadOnlyCollection<Stage> AllStages => _stages.Values;
 
     public IReadOnlyCollection<StageSchedule> AllSchedules => _schedules.Values;
+
+    public IReadOnlyDictionary<StageId, StageDraws> DrawsByStage => _draws;
 
     public IReadOnlyCollection<Match> Matches => _matches.Values;
 
@@ -139,6 +142,26 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
             stageIds.Distinct().Where(_schedules.ContainsKey).ToDictionary(id => id, id => _schedules[id]));
 
     public void AddSchedule(StageSchedule schedule) => _schedules[schedule.Id] = schedule;
+
+    public Task<StageDraws?> FindDrawsForUpdateAsync(StageId stageId, CancellationToken cancellationToken = default) =>
+        Track(_draws.GetValueOrDefault(stageId));
+
+    public Task<IReadOnlyDictionary<StageId, StageDraws>> GetDrawsForUpdateAsync(
+        IReadOnlyCollection<StageId> stageIds,
+        CancellationToken cancellationToken = default)
+    {
+        _stageOrMatchTracked = true;
+        return Task.FromResult<IReadOnlyDictionary<StageId, StageDraws>>(
+            stageIds.Distinct().Where(_draws.ContainsKey).ToDictionary(id => id, id => _draws[id]));
+    }
+
+    public Task<IReadOnlyDictionary<StageId, StageDraws>> GetDrawsReadOnlyAsync(
+        IReadOnlyCollection<StageId> stageIds,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyDictionary<StageId, StageDraws>>(
+            stageIds.Distinct().Where(_draws.ContainsKey).ToDictionary(id => id, id => _draws[id]));
+
+    public void AddDraws(StageDraws draws) => _draws[draws.Id] = draws;
 
     public Task<StageStandingPenalties?> FindStandingPenaltiesForUpdateAsync(
         StageId stageId,

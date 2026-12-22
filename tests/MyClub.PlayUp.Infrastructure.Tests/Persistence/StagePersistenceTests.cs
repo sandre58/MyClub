@@ -298,7 +298,7 @@ public sealed class StagePersistenceTests
                 .Which.Should().Be(new DirectAssignment("W1", entryA));
             loaded.AffectationAuthoring.Should().ContainSingle().Which.EntryId.Should().Be(entryA);
             loaded.CompositionEntries.Should().ContainSingle().Which.EntryId.Should().Be(entryA);
-            loaded.Draws.Should().BeEmpty();
+            (await new StageRepository(context).FindDrawsForUpdateAsync(loaded.Id)).Should().BeNull();
             var loadedPenalties = await new StageRepository(context).FindStandingPenaltiesForUpdateAsync(loaded.Id);
             (loadedPenalties?.Penalties ?? Array.Empty<Penalty>()).Should().BeEmpty();
             (await new StageRepository(context).FindScheduleForUpdateAsync(loaded.Id)).Should().BeNull();
@@ -347,7 +347,7 @@ public sealed class StagePersistenceTests
         await using var context = PlayUpInMemory.CreateContext();
         var entity = context.Model.FindEntityType(typeof(Stage));
         entity.Should().NotBeNull();
-        entity.FindNavigation(nameof(Stage.Draws)).Should().NotBeNull();
+        context.Model.FindEntityType(typeof(StageDraws))!.FindNavigation(nameof(StageDraws.Draws)).Should().NotBeNull();
         context.Model.FindEntityType(typeof(StageStandingPenalties))!.FindNavigation(nameof(StageStandingPenalties.Penalties)).Should().NotBeNull();
         context.Model.FindEntityType(typeof(StageSchedule))!.FindNavigation(nameof(StageSchedule.Placements)).Should().NotBeNull();
         entity.FindNavigation(nameof(Stage.SwissByeHistory)).Should().NotBeNull();

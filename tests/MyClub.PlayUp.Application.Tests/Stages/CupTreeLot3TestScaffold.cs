@@ -37,7 +37,8 @@ internal static class CupTreeLot3TestScaffold
             null,
             StructureIntent.CupTree(firstRoundConfrontations, roundCount, thirdPlace),
             clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         var stage = configured.Stage;
         stage.ReplaceRegulation(
             stage.Regulation.WithTieFormat(SampleRegulations.KnockoutTieDecidable()),
@@ -120,6 +121,7 @@ internal static class CupTreeLot3TestScaffold
                 MaterializeCupFromOccupiedSlots.Execute(
                     competition,
                     stage,
+                    stage.DrawsOf(),
                     [pairKey],
                     matches,
                     clock,
@@ -252,7 +254,8 @@ internal static class CupTreeLot3TestScaffold
             ],
             clock,
             CompetitionInboundFeeds.CompetitionOwning(clock, [cup, peer]),
-            [cup, peer]);
+            [cup, peer],
+            new[] { cup, peer }.DrawsByStage());
     }
 
     public static Round RequireRound(Stage stage, int cupTreeRoundNumber) =>
@@ -267,7 +270,7 @@ internal static class CupTreeLot3TestScaffold
         filter ??= assessment =>
             assessment.SourcePathId.StartsWith("C|", StringComparison.Ordinal)
             && assessment.SlotKey?.StartsWith('T', StringComparison.Ordinal) == true;
-        return ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches), new Dictionary<StageId, StageStandingPenalties>())
+        return ResolutionFreshnessDetector.Inspect(competition, stages, stages.DrawsByStage(), Summaries(matches), new Dictionary<StageId, StageStandingPenalties>())
             .First(assessment =>
                 assessment is { State: StructureResolutionFreshness.Perime, SlotKey: not null }
                 && filter(assessment));
@@ -291,6 +294,7 @@ internal static class CupTreeLot3TestScaffold
             MaterializeCupFromOccupiedSlots.Execute(
                 competition,
                 stage,
+                stage.DrawsOf(),
                 null,
                 [],
                 clock,

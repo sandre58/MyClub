@@ -24,7 +24,7 @@ public sealed class UseCaseExecutorGenerateScheduleLimitsTests
     [Fact]
     public async Task GenerateScheduleAsync_rejects_static_limits_before_stage_or_match_loadAsync()
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());

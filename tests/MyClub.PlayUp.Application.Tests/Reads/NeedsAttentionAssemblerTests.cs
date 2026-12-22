@@ -48,6 +48,7 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -68,6 +69,7 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             ctx.Competition,
             [ctx.Stage, ctx.Downstream],
+            new[] { ctx.Stage, ctx.Downstream }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -84,6 +86,7 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             ctx.Competition,
             [ctx.Stage, ctx.Downstream],
+            new[] { ctx.Stage, ctx.Downstream }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -103,6 +106,7 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -119,6 +123,7 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [],
+            TestStageDraws.Empty,
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -143,6 +148,7 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [],
+            TestStageDraws.Empty,
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -163,6 +169,7 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -180,6 +187,7 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [source, champ],
+            new[] { source, champ }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [source.Id] = matches },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -199,6 +207,7 @@ public sealed class NeedsAttentionAssemblerTests
         attention = NeedsAttentionAssembler.Assemble(
             competition,
             [source, champ],
+            new[] { source, champ }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [source.Id] = matches },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -220,6 +229,7 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [league.Id] = matches },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -245,6 +255,7 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [league.Id] = matches },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -276,6 +287,7 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [league.Id] = matches },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -323,6 +335,7 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [cup, groups],
+            new[] { cup, groups }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [cup.Id] = [match] },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -337,6 +350,7 @@ public sealed class NeedsAttentionAssemblerTests
         attention = NeedsAttentionAssembler.Assemble(
             competition,
             [cup, groups],
+            new[] { cup, groups }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [cup.Id] = [match] },
             new Dictionary<StageId, StageStandingPenalties>());
 

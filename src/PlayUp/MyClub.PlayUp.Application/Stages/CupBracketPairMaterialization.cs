@@ -89,6 +89,7 @@ internal static class CupBracketPairMaterialization
 
     internal static bool IsEligibleForMaterialization(
         Stage stage,
+        StageDraws draws,
         BracketPair pair,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
@@ -100,6 +101,7 @@ internal static class CupBracketPairMaterialization
                   new CupPairEvaluationInput(
                       competition,
                       stage,
+                      draws,
                       pair,
                       competitionStages,
                       context?.MatchSummariesByStage,

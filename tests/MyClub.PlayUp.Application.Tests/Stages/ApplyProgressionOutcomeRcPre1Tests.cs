@@ -53,7 +53,8 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
             ],
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, [source, destination]),
-            [source, destination]);
+            [source, destination],
+            new[] { source, destination }.DrawsByStage());
 
         var snapshotPaths = source.Regulation.ProgressionRules!.Paths.ToArray();
         var snapshotIntents = source.Regulation.ProgressionRules.Intents.ToArray();
@@ -67,6 +68,7 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             source,
+            source.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -124,7 +126,8 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
             ],
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, [source, destination]),
-            [source, destination]);
+            [source, destination],
+            new[] { source, destination }.DrawsByStage());
 
         var match = Match.Create(competition.Id, source.Id, EntryId.New(), EntryId.New(), _clock);
         source.AttachMatch(orphan.Id, match.Id, 1, _clock);
@@ -178,6 +181,7 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             source,
+            source.DrawsOf(),
             ["P2"],
             [],
             _clock,

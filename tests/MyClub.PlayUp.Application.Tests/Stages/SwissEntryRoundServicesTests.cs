@@ -40,16 +40,16 @@ public sealed class SwissEntryRoundServicesTests
         var materializeGate = () => CupCanonicalBracketTopologyGate.EnsureBeforeMaterialize(stage);
         materializeGate.Should().NotThrow();
 
-        CupCanonicalEntryRoundStartGate.BlocksStart(competition, stage, stages, new Dictionary<StageId, StageStandingPenalties>()).Should().BeTrue();
-        var measure = () => CupEntryRoundPairPlacementGauge.TryMeasure(competition, stage, stages, new Dictionary<StageId, StageStandingPenalties>());
+        CupCanonicalEntryRoundStartGate.BlocksStart(competition, stage, stage.DrawsOf(), stages, new Dictionary<StageId, StageStandingPenalties>()).Should().BeTrue();
+        var measure = () => CupEntryRoundPairPlacementGauge.TryMeasure(competition, stage, stage.DrawsOf(), stages, new Dictionary<StageId, StageStandingPenalties>());
         measure.Should().NotThrow();
 
         var pair = stage.BracketPairs[0];
         var evaluation = CupPairEvaluation.Evaluate(
-            new CupPairEvaluationInput(competition, stage, pair, stages, null, true, new Dictionary<StageId, StageStandingPenalties>()));
+            new CupPairEvaluationInput(competition, stage, stage.DrawsOf(), pair, stages, null, true, new Dictionary<StageId, StageStandingPenalties>()));
         evaluation.MaterializeBlockReasons.Should().NotBeNull();
 
-        var scope = SlotPartialDrawPlanner.Compose(stage, stages);
+        var scope = SlotPartialDrawPlanner.Compose(stage, stage.DrawsOf(), stages);
         scope.VacantSlotKeys.Should().Contain(orphan);
         var drawable = () => SlotPartialDrawPlanner.EnsureDrawable(scope);
         drawable.Should().Throw<ApplicationFailureException>();

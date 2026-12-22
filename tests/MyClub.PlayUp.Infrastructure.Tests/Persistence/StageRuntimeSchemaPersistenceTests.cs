@@ -113,6 +113,36 @@ public sealed class StageRuntimeSchemaPersistenceTests(PostgresFixture fixture)
         stageStandingPenaltiesFk.Should().ContainSingle();
         stageStandingPenaltiesFk[0].DeleteType.Should().Be('c'); // cascade
 
+        var stageDrawsFk = await context.Database
+            .SqlQueryRaw<FkRow>(
+                """
+                SELECT c.confdeltype AS "DeleteType"
+                FROM pg_constraint c
+                JOIN pg_class t ON t.oid = c.conrelid
+                WHERE t.relname = 'stage_draws'
+                  AND c.contype = 'f'
+                  AND c.conname = 'FK_stage_draws_stages_stage_id'
+                """)
+            .ToListAsync();
+
+        stageDrawsFk.Should().ContainSingle();
+        stageDrawsFk[0].DeleteType.Should().Be('c'); // cascade
+
+        var drawsStageDrawsFk = await context.Database
+            .SqlQueryRaw<FkRow>(
+                """
+                SELECT c.confdeltype AS "DeleteType"
+                FROM pg_constraint c
+                JOIN pg_class t ON t.oid = c.conrelid
+                WHERE t.relname = 'draws'
+                  AND c.contype = 'f'
+                  AND c.conname = 'FK_draws_stage_draws_stage_id'
+                """)
+            .ToListAsync();
+
+        drawsStageDrawsFk.Should().ContainSingle();
+        drawsStageDrawsFk[0].DeleteType.Should().Be('c'); // cascade
+
         var penaltyStageFk = await context.Database
             .SqlQueryRaw<FkRow>(
                 """

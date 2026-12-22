@@ -50,12 +50,14 @@ public static class ResolutionFreshnessDetector
     /// </summary>
     /// <param name="competition">Owning competition (active entries for overall standings).</param>
     /// <param name="stages">Competition stages, including destinations that store provenance.</param>
+    /// <param name="drawsByStage">Draws keyed by stage.</param>
     /// <param name="matchSummariesByStage">Match rows already loaded for the Structure overview.</param>
     /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Occupants keyed by destination stage id.</returns>
     public static IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> Evaluate(
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
@@ -65,8 +67,9 @@ public static class ResolutionFreshnessDetector
         return Project(
             competition,
             stages,
+            drawsByStage,
             matchSummariesByStage,
-            Analyze(competition, stages, matchSummariesByStage, penaltiesByStage));
+            Analyze(competition, stages, drawsByStage, matchSummariesByStage, penaltiesByStage));
     }
 
     /// <summary>
@@ -75,17 +78,19 @@ public static class ResolutionFreshnessDetector
     public static IReadOnlyList<ResolutionOccupantAssessment> Inspect(
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
-        return [.. Analyze(competition, stages, matchSummariesByStage, penaltiesByStage).Select(occupant => occupant.ToAssessment())];
+        return [.. Analyze(competition, stages, drawsByStage, matchSummariesByStage, penaltiesByStage).Select(occupant => occupant.ToAssessment())];
     }
 
     private static List<WorkingOccupant> Analyze(
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
@@ -104,7 +109,7 @@ public static class ResolutionFreshnessDetector
         {
             try
             {
-                Assess(occupant, byId, standings, outcomes);
+                Assess(occupant, byId, drawsByStage, standings, outcomes);
             }
             catch (Exception ex) when (ex is DomainException or ApplicationFailureException)
             {
@@ -172,6 +177,7 @@ public static class ResolutionFreshnessDetector
     private static void Assess(
         WorkingOccupant occupant,
         Dictionary<Guid, Stage> stagesById,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         StandingCache standings,
         OutcomeCache outcomes)
     {
@@ -192,7 +198,7 @@ public static class ResolutionFreshnessDetector
                 AssessProgression(occupant, stagesById, outcomes);
                 return;
             case ResolutionProvenanceKind.Tirage:
-                AssessDraw(occupant, stagesById);
+                AssessDraw(occupant, stagesById, drawsByStage);
                 return;
             default:
                 MarkIndeterminate(occupant, StructureResolutionIndeterminacyCause.Autre);
@@ -466,7 +472,7 @@ public static class ResolutionFreshnessDetector
         MarkStale(occupant, StructureResolutionStalenessCause.ResultatAmont);
     }
 
-    private static void AssessDraw(WorkingOccupant occupant, Dictionary<Guid, Stage> stagesById)
+    private static void AssessDraw(WorkingOccupant occupant, Dictionary<Guid, Stage> stagesById, IReadOnlyDictionary<StageId, StageDraws> drawsByStage)
     {
         if (!TryReadPrefixedId(occupant.SourcePathId, 'T', out var drawId)
             || !stagesById.TryGetValue(occupant.StageId, out var stage))
@@ -475,7 +481,7 @@ public static class ResolutionFreshnessDetector
             return;
         }
 
-        var draw = stage.Draws.FirstOrDefault(candidate => candidate.Id.Value == drawId);
+        var draw = drawsByStage.For(stage.Id).Draws.FirstOrDefault(candidate => candidate.Id.Value == drawId);
         if (draw?.Inputs is null)
         {
             MarkIndeterminate(occupant, StructureResolutionIndeterminacyCause.SourceAbsente);
@@ -532,6 +538,7 @@ public static class ResolutionFreshnessDetector
     private static Dictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> Project(
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         List<WorkingOccupant> occupants)
     {
@@ -575,6 +582,7 @@ public static class ResolutionFreshnessDetector
                                 QualificationPathOf(source, occupant),
                                 occupant.ToAssessment(),
                                 stage,
+                                stage is null ? null : drawsByStage.For(stage.Id),
                                 matches);
                             return occupant.ToDto(verdict.Releasable, verdict.Definitive, stage);
                         })
@@ -621,6 +629,7 @@ public static class ResolutionFreshnessDetector
                             QualificationPathOf(source, occupant),
                             occupant.ToAssessment(),
                             stage,
+                            stage is null ? null : drawsByStage.For(stage.Id),
                             matches);
                         return occupant.ToDto(verdict.Releasable, verdict.Definitive, stage);
                     })

@@ -25,7 +25,7 @@ public sealed class LocaleStructureTests
     public void Rebuild_reports_impact_and_replaces_skeleton_same_kind()
     {
         var competition = CreateCompetition.Execute("Rebuild", _clock);
-        var first = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var first = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         first.StageCreated.Should().BeTrue();
 
         // Pre-Materialize seed.
@@ -36,7 +36,8 @@ public sealed class LocaleStructureTests
             first.Stage,
             StructureIntent.Championship("Saison"),
             _clock,
-            [first.Stage]);
+            [first.Stage],
+            new[] { first.Stage }.DrawsByStage());
 
         rebuilt.StageCreated.Should().BeFalse();
         rebuilt.RebuildImpact.Should().NotBeNull();
@@ -49,7 +50,7 @@ public sealed class LocaleStructureTests
     public void AddMatchday_and_Rename_are_locale()
     {
         var competition = CreateCompetition.Execute("Locale", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
 
         RenameStage.Execute(configured.Stage, "Saison");
         configured.Stage.Name.Value.Should().Be("Saison");
@@ -82,7 +83,8 @@ public sealed class LocaleStructureTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
 
         AddStageGroup.Execute(configured.Stage, competition, null, _clock);
         configured.Stage.Groups.Should().HaveCount(3);
@@ -98,7 +100,7 @@ public sealed class LocaleStructureTests
     public void ReplaceSwissSettings_updates_K()
     {
         var competition = CreateCompetition.Execute("SwissLocale", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, [], TestStageDraws.Empty);
 
         ReplaceStageSwissSettings.Execute(configured.Stage, competition, 5);
         configured.Stage.SwissSettings!.RoundCount.Should().Be(5);

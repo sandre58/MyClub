@@ -21,6 +21,7 @@ public static class StageOverviewAssembler
     /// Maps stage structure, slots, and draws into a product overview (no Domain mutation).
     /// </summary>
     /// <param name="stage">Loaded stage (with relations).</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="competition">Owning competition for entry display names.</param>
     /// <param name="competitionStages">Competition stages for inbound feed classification.</param>
     /// <param name="participantSnapshots">Participant rows for Group Draft release coherence. Empty when not needed.</param>
@@ -28,6 +29,7 @@ public static class StageOverviewAssembler
     /// <returns>The assembled overview.</returns>
     public static StageOverviewDto Assemble(
         Stage stage,
+        StageDraws draws,
         Competition competition,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<MatchParticipantSnapshot>? participantSnapshots = null,
@@ -38,6 +40,7 @@ public static class StageOverviewAssembler
         ArgumentNullException.ThrowIfNull(competitionStages);
         var actionContext = new DrawActionContext(
             stage,
+            draws,
             competitionStages,
             participantSnapshots ?? [],
             hasAttachedMatches ?? StructureSkeleton.CountAttachedMatches(stage) > 0);
@@ -64,12 +67,13 @@ public static class StageOverviewAssembler
                 PlaceableWire(stage, slot.SlotKey)))
             .ToArray();
 
-        var slotDrawDisplayMetrics = StageDrawDisplay.MetricsForStage(stage, competitionStages);
+        var slotDrawDisplayMetrics = StageDrawDisplay.MetricsForStage(stage, draws, competitionStages);
 
-        var draws = stage.Draws
+        var drawDtos = draws.Draws
             .Select(draw => MapDraw(
                 draw,
                 stage,
+                draws,
                 entries,
                 actionContext,
                 competition.Status,
@@ -97,7 +101,7 @@ public static class StageOverviewAssembler
             .ToArray();
 
         var drawBracketLaunchFacts =
-            StageDrawBracketLaunchClassifier.TryClassify(stage, competitionStages);
+            StageDrawBracketLaunchClassifier.TryClassify(stage, draws, competitionStages);
 
         return new StageOverviewDto(
             stage.Id.Value,
@@ -106,11 +110,11 @@ public static class StageOverviewAssembler
             stage.Status,
             rounds,
             slots,
-            draws,
+            drawDtos,
             bracketPairs,
             groups,
             drawBracketLaunchFacts,
-            DrawActionEvaluator.ReleaseCandidateDrawId(actionContext, stage),
+            DrawActionEvaluator.ReleaseCandidateDrawId(actionContext),
             slotDrawDisplayMetrics);
     }
 
@@ -128,6 +132,7 @@ public static class StageOverviewAssembler
     private static StageDrawDto MapDraw(
         Draw draw,
         Stage stage,
+        StageDraws draws,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries,
         DrawActionContext actionContext,
         CompetitionStatus competitionStatus,
@@ -138,6 +143,7 @@ public static class StageOverviewAssembler
         var display = StageDrawDisplay.Project(
             draw,
             stage,
+            draws,
             actionContext.CompetitionStages,
             entries,
             slotDrawDisplayMetrics);

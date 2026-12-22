@@ -53,11 +53,13 @@ public sealed class CupEntryRoundSlotMatchSyncIntegrationFactsTests(DevelopmentP
             var matches = services.GetRequiredService<IMatchRepository>();
             var stage = (await stages.GetByIdForUpdateAsync(seed.StageId))!;
             var stageMatches = await matches.ListByStageForUpdateAsync(seed.StageId);
+            var draws = await stages.FindDrawsForUpdateAsync(seed.StageId) ?? new StageDraws(seed.StageId);
 
             foreach (var placement in seed.Placements)
             {
                 AssignEntryToSlot.Execute(
                     stage,
+                    draws,
                     placement.SlotKey,
                     placement.EntryId,
                     null,
@@ -82,9 +84,10 @@ public sealed class CupEntryRoundSlotMatchSyncIntegrationFactsTests(DevelopmentP
             var matches = services.GetRequiredService<IMatchRepository>();
             var stage = (await stages.GetByIdForUpdateAsync(seed.StageId))!;
             var stageMatches = await matches.ListByStageForUpdateAsync(seed.StageId);
+            var draws = await stages.FindDrawsForUpdateAsync(seed.StageId) ?? new StageDraws(seed.StageId);
             var first = seed.Placements[0];
 
-            ClearSlotAssignment.Execute(stage, first.SlotKey, first.EntryId, _clock, stageMatches)
+            ClearSlotAssignment.Execute(stage, draws, first.SlotKey, first.EntryId, _clock, stageMatches)
                 .Should().BeTrue();
             await unitOfWork.SaveChangesAsync();
         }
@@ -114,7 +117,7 @@ public sealed class CupEntryRoundSlotMatchSyncIntegrationFactsTests(DevelopmentP
         var competition = situation.Competition;
         var stage = situation.RequirePrimaryStage();
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, entries, _clock, [stage]);
+        ReplaceStageAffectationAuthoring.Execute(stage, new StageDraws(stage.Id), competition, entries, _clock, [stage]);
         var firstPair = stage.BracketPairs[0];
         stage.ApplyResolvedEntry(firstPair.SlotAKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
         stage.ApplyResolvedEntry(firstPair.SlotBKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
@@ -123,6 +126,7 @@ public sealed class CupEntryRoundSlotMatchSyncIntegrationFactsTests(DevelopmentP
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            new StageDraws(stage.Id),
             null,
             [],
             _clock,

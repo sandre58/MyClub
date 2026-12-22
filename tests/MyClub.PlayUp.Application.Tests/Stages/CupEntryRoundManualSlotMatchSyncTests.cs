@@ -138,7 +138,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
 
         var vacant = seed.DeferredPairSlotKeys[0];
         var entry = seed.DeferredPairEntries[0];
-        ClearSlotAssignment.Execute(seed.Stage, vacant, entry, _clock, matches).Should().BeTrue();
+        ClearSlotAssignment.Execute(seed.Stage, seed.Stage.DrawsOf(), vacant, entry, _clock, matches).Should().BeTrue();
 
         seed.Stage.FindSlot(vacant)!.EntryId.Should().BeNull();
         var fixture = DeferredFixtureForMatch(seed.Stage, seed.DeferredMatch);
@@ -159,10 +159,10 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var (stage, _, allMatches, deferredPairSlotKeys, iReadOnlyList) = SeedPartiallyMaterializedEntryRound(CupShapeKind.BracketSize);
         var vacant = deferredPairSlotKeys[0];
         var entry = iReadOnlyList[0];
-        AssignEntryToSlot.Execute(stage, vacant, entry, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, allMatches);
+        AssignEntryToSlot.Execute(stage, stage.DrawsOf(), vacant, entry, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, allMatches);
 
         var token = CascadeReplaceVersion.Compute([stage], allMatches);
-        ClearSlotAssignment.Execute(stage, vacant, entry, _clock, allMatches).Should().BeTrue();
+        ClearSlotAssignment.Execute(stage, stage.DrawsOf(), vacant, entry, _clock, allMatches).Should().BeTrue();
 
         CascadeReplaceVersion.Compute([stage], allMatches).Should().NotBe(token);
     }
@@ -173,7 +173,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var (stage, entryA, match) = SeedMaterializedCupPairWithDirectAssignment();
         match.Start(_clock);
 
-        var act = () => ClearSlotAssignment.Execute(stage, "S1", entryA, _clock, [match]);
+        var act = () => ClearSlotAssignment.Execute(stage, stage.DrawsOf(), "S1", entryA, _clock, [match]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(MatchErrorCodes.ParticipantImmutable);
@@ -186,7 +186,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var (stage, entryA, match) = SeedMaterializedCupPairWithDirectAssignment();
         match.Cancel(_clock);
 
-        var act = () => ClearSlotAssignment.Execute(stage, "S1", entryA, _clock, [match]);
+        var act = () => ClearSlotAssignment.Execute(stage, stage.DrawsOf(), "S1", entryA, _clock, [match]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch);
@@ -203,7 +203,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             match => match.Id,
             match => (match.HomeEntryId, match.AwayEntryId));
 
-        ClearSlotAssignment.Execute(seed.Stage, slot, entry, _clock, seed.AllMatches).Should().BeFalse();
+        ClearSlotAssignment.Execute(seed.Stage, seed.Stage.DrawsOf(), slot, entry, _clock, seed.AllMatches).Should().BeFalse();
 
         foreach (var match in seed.AllMatches)
         {
@@ -225,6 +225,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var entry = seed.DeferredPairEntries[0];
         var act = () => AssignEntryToSlot.Execute(
             seed.Stage,
+            seed.Stage.DrawsOf(),
             roundTwoSlot,
             entry,
             null,
@@ -250,7 +251,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
 
         var slot = seed.DeferredPairSlotKeys[0];
         var entry = seed.DeferredPairEntries[0];
-        var act = () => ClearSlotAssignment.Execute(seed.Stage, slot, entry, _clock, matches);
+        var act = () => ClearSlotAssignment.Execute(seed.Stage, seed.Stage.DrawsOf(), slot, entry, _clock, matches);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(MatchErrorCodes.ParticipantImmutable);
@@ -270,7 +271,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
 
         var slot = seed.DeferredPairSlotKeys[0];
         var entry = seed.DeferredPairEntries[0];
-        var act = () => ClearSlotAssignment.Execute(seed.Stage, slot, entry, _clock, matches);
+        var act = () => ClearSlotAssignment.Execute(seed.Stage, seed.Stage.DrawsOf(), slot, entry, _clock, matches);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch);
@@ -290,6 +291,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var entry = iReadOnlyList[0];
         var act = () => AssignEntryToSlot.Execute(
             stage,
+            stage.DrawsOf(),
             slot,
             entry,
             null,
@@ -320,7 +322,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
 
         var slot = seed.DeferredPairSlotKeys[0];
         var entry = seed.DeferredPairEntries[0];
-        var act = () => ClearSlotAssignment.Execute(seed.Stage, slot, entry, _clock, matches);
+        var act = () => ClearSlotAssignment.Execute(seed.Stage, seed.Stage.DrawsOf(), slot, entry, _clock, matches);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(MatchErrorCodes.ParticipantImmutable);
@@ -337,14 +339,15 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var entries = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, entries, _clock, [stage]);
+        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
         stage.ApplyResolvedEntry("SF1-A", entries[0], _clock, ResolutionProvenance.NonVerifiee());
         stage.ApplyResolvedEntry("SF1-B", entries[1], _clock, ResolutionProvenance.NonVerifiee());
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -359,22 +362,22 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var leg2 = matches.Single(match =>
             fixture.Attachments.Any(a => a.LegIndex == 2 && a.MatchId.Equals(match.Id)));
 
-        AssignEntryToSlot.Execute(stage, "SF2-A", entries[2], null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, matches);
+        AssignEntryToSlot.Execute(stage, stage.DrawsOf(), "SF2-A", entries[2], null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, matches);
 
         leg1.HomeEntryId.Should().Be(entries[2]);
         leg1.AwayEntryId.Should().BeNull();
         leg2.HomeEntryId.Should().BeNull();
         leg2.AwayEntryId.Should().Be(entries[2]);
 
-        ClearSlotAssignment.Execute(stage, "SF2-A", entries[2], _clock, matches).Should().BeTrue();
+        ClearSlotAssignment.Execute(stage, stage.DrawsOf(), "SF2-A", entries[2], _clock, matches).Should().BeTrue();
 
         leg1.HomeEntryId.Should().BeNull();
         leg1.AwayEntryId.Should().BeNull();
         leg2.HomeEntryId.Should().BeNull();
         leg2.AwayEntryId.Should().BeNull();
 
-        AssignEntryToSlot.Execute(stage, "SF2-A", entries[2], null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, matches);
-        AssignEntryToSlot.Execute(stage, "SF2-B", entries[3], null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, matches);
+        AssignEntryToSlot.Execute(stage, stage.DrawsOf(), "SF2-A", entries[2], null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, matches);
+        AssignEntryToSlot.Execute(stage, stage.DrawsOf(), "SF2-B", entries[3], null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, matches);
 
         leg1.HomeEntryId.Should().Be(entries[2]);
         leg1.AwayEntryId.Should().Be(entries[3]);
@@ -388,6 +391,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var manual = SeedDeferredSemiFinalPair();
         AssignEntryToSlot.Execute(
             manual.Stage,
+            manual.Stage.DrawsOf(),
             manual.SlotA,
             manual.EntryA,
             null,
@@ -397,6 +401,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             manual.Matches);
         AssignEntryToSlot.Execute(
             manual.Stage,
+            manual.Stage.DrawsOf(),
             manual.SlotB,
             manual.EntryB,
             null,
@@ -406,9 +411,10 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             manual.Matches);
 
         var draw = SeedDeferredSemiFinalPair();
-        var drawEntity = CreateDraw.Execute(draw.Stage, DrawResolutionKind.Slot, _clock, [draw.Stage]);
+        var drawEntity = CreateDraw.Execute(draw.Stage, draw.Stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [draw.Stage]);
         ConfigureDrawInputs.Execute(
             draw.Stage,
+            draw.Stage.DrawsOf(),
             drawEntity.Id,
             DrawInputs.ForSlot([draw.EntryA, draw.EntryB]),
             [draw.Stage]);
@@ -418,8 +424,8 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             new SlotDrawPlacement(draw.EntryB, draw.SlotB)
         };
         draw.Stage.RecordDrawResolution(drawEntity.Id, DrawResolution.ResolvedSlots(placements), _clock);
-        PublishDraw.Execute(draw.Stage, drawEntity.Id, _clock);
-        ApplyDraw.Execute(draw.Stage, drawEntity.Id, _clock, draw.Matches);
+        PublishDraw.Execute(draw.Stage, draw.Stage.DrawsOf(), drawEntity.Id, _clock);
+        ApplyDraw.Execute(draw.Stage, draw.Stage.DrawsOf(), drawEntity.Id, _clock, draw.Matches);
 
         manual.DeferredMatch.HomeEntryId.Should().Be(manual.EntryA);
         manual.DeferredMatch.AwayEntryId.Should().Be(manual.EntryB);
@@ -469,6 +475,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
 
         var act = () => AssignEntryToSlot.Execute(
             seed.Stage,
+            seed.Stage.DrawsOf(),
             roundTwoSlot,
             entry,
             null,
@@ -505,7 +512,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var competition = situation.Competition;
         var stage = situation.RequirePrimaryStage();
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, entries, _clock, [stage]);
+        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
         var firstPair = stage.BracketPairs[0];
         stage.ApplyResolvedEntry(firstPair.SlotAKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
         stage.ApplyResolvedEntry(firstPair.SlotBKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
@@ -514,6 +521,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -540,7 +548,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var competition = situation.Competition;
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(e => e.Id).ToArray();
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, entries, _clock, [stage]);
+        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
         var entryPairs = stage.CupShape is not null
             ? CupTreeRoundPairs.EntryRoundPairs(stage)
             : stage.BracketPairs;
@@ -552,6 +560,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -575,6 +584,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         {
             AssignEntryToSlot.Execute(
                 seed.Stage,
+                seed.Stage.DrawsOf(),
                 seed.DeferredPairSlotKeys[index],
                 seed.DeferredPairEntries[index],
                 null,
@@ -594,6 +604,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var entryC = competition.AddEntry(TeamId.New(), "Team C", _clock);
         ReplaceStageAffectationAuthoring.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             [entryA.Id, entryB.Id, entryC.Id],
             _clock,
@@ -626,15 +637,16 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var entries = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, entries, _clock, [stage]);
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         stage.ApplyResolvedEntry("SF1-A", entries[0], _clock, ResolutionProvenance.NonVerifiee());
         stage.ApplyResolvedEntry("SF1-B", entries[1], _clock, ResolutionProvenance.NonVerifiee());
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,

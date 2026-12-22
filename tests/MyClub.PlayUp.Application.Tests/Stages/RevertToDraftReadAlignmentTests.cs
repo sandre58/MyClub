@@ -58,6 +58,7 @@ public sealed class RevertToDraftReadAlignmentTests
         var view = StructureViewAssembler.Assemble(
             situation.Competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: summaries);
         var revert = view.Stages.Single().Lifecycle!.RevertTransition;
@@ -77,9 +78,10 @@ public sealed class RevertToDraftReadAlignmentTests
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             situation.Competition,
             stage,
+            situation.Stages.DrawsByStage(),
             situation.Stages,
             _clock);
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, stage.DrawsOf(), [], _clock, situation.Stages);
 
         var act = () => RevertToDraft.Execute(stage, materialized.CreatedMatches, _clock);
         act.Should().Throw<ApplicationFailureException>();
@@ -91,6 +93,7 @@ public sealed class RevertToDraftReadAlignmentTests
         var view = StructureViewAssembler.Assemble(
             situation.Competition,
             situation.Stages,
+            situation.Stages.DrawsByStage(),
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: summaries);
         var revert = view.Stages.Single().Lifecycle!.RevertTransition;

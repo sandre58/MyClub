@@ -160,7 +160,7 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
     public async Task AddStageGroupAsync_saves_once_under_stage_competition_lockAsync()
     {
         var competition = CreateCompetition.Execute("Groups", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, [], TestStageDraws.Empty).Stage;
         var scenario = new StageScenario(competition, stage);
         var (stages, matches, competitions, unitOfWork) = CreateRepositories(scenario);
         SetupStageEnvelope(stages, unitOfWork, scenario);
@@ -208,7 +208,7 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
     public async Task RenameStageAsync_when_completed_refuses_without_saveAsync()
     {
         var scenario = CreateDraftChampionship();
-        PrepareStage.Execute(scenario.Stage, [scenario.Stage], _clock);
+        PrepareStage.Execute(scenario.Stage, new[] { scenario.Stage }.DrawsByStage(), [scenario.Stage], _clock);
         StartStage.Execute(scenario.Stage, _clock, []);
         CompleteStage.Execute(scenario.Stage, [], _clock);
         var (stages, matches, competitions, unitOfWork) = CreateRepositories(scenario);
@@ -396,7 +396,7 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
         Mock<ICompetitionRepository> Competitions,
         Mock<IUnitOfWork> UnitOfWork) CreateRepositories(StageScenario? scenario = null)
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -433,7 +433,7 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
     private StageScenario CreateDraftCupStage()
     {
         var competition = CreateCompetition.Execute("Cup add", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
         return new StageScenario(competition, stage);
     }
 
@@ -452,10 +452,11 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
             scenario.Stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
         }
 
-        PrepareStage.Execute(scenario.Stage, [scenario.Stage], _clock);
+        PrepareStage.Execute(scenario.Stage, new[] { scenario.Stage }.DrawsByStage(), [scenario.Stage], _clock);
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             scenario.Competition,
             scenario.Stage,
+            scenario.Stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -469,7 +470,7 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
     private StageScenario CreateDraftChampionship()
     {
         var competition = CreateCompetition.Execute("Champ add", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("Main"), _clock, [])
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("Main"), _clock, [], TestStageDraws.Empty)
             .Stage;
         return new StageScenario(competition, stage);
     }

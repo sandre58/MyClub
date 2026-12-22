@@ -24,6 +24,7 @@ public static class ReplaceEntryInGroup
     /// does nothing: the wanted state is already there.
     /// </summary>
     /// <param name="stage">Phase that owns the group.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="competition">Competition that owns the replacement.</param>
     /// <param name="groupId">Target group.</param>
     /// <param name="currentEntryId">Occupant named by the route.</param>
@@ -31,6 +32,7 @@ public static class ReplaceEntryInGroup
     /// <param name="stageMatches">Matches attached on the phase. Empty when none.</param>
     public static void Execute(
         Stage stage,
+        StageDraws draws,
         Competition competition,
         GroupId groupId,
         EntryId currentEntryId,
@@ -44,6 +46,7 @@ public static class ReplaceEntryInGroup
         var snapshots = MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []);
         if (ManualGroupSeatRules.EvaluateReplace(
                 stage,
+                draws,
                 groupId,
                 currentEntryId,
                 replacementEntryId,

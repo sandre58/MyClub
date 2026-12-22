@@ -38,6 +38,7 @@ public sealed class StageMaterializeGuardTests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -85,7 +86,7 @@ public sealed class StageMaterializeGuardTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
 
-        var act = () => MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
+        var act = () => MaterializeMatches.Execute(situation.Competition, stage, stage.DrawsOf(), [], _clock, situation.Stages);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }

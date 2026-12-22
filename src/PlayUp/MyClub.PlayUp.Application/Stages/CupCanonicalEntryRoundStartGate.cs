@@ -38,6 +38,7 @@ internal static class CupCanonicalEntryRoundStartGate
     internal static bool BlocksStart(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
@@ -48,6 +49,7 @@ internal static class CupCanonicalEntryRoundStartGate
         if (CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundDisplayProgress(
                 competition,
                 stage,
+                draws,
                 competitionStages,
                 penaltiesByStage,
                 out var canonicalPairCount,
@@ -68,6 +70,7 @@ internal static class CupCanonicalEntryRoundStartGate
         var explicitMeasure = CupEntryRoundPairPlacementGauge.TryMeasure(
             competition,
             stage,
+            draws,
             competitionStages,
             penaltiesByStage);
         return explicitMeasure is { Capacity: > 0 } && explicitMeasure.Value.Filled < explicitMeasure.Value.Capacity;
@@ -88,6 +91,7 @@ internal static class CupCanonicalEntryRoundStartGate
     internal static bool TryGetCanonicalEntryRoundProgress(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         out int canonicalPairCount,
@@ -95,6 +99,7 @@ internal static class CupCanonicalEntryRoundStartGate
         CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundProgress(
             competition,
             stage,
+            draws,
             competitionStages,
             penaltiesByStage,
             out canonicalPairCount,

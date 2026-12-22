@@ -38,7 +38,7 @@ public sealed class CupUniformParityLot6Tests
 
         CupCreatableRoundRead.TryResolveCreatableRound(stage).Should().NotBeNull();
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.Materialize!.CreatableRoundRemainingMatchSlots.Should().BeGreaterThan(0);
         hub.MatchProductionPresentation!.PrimaryGauge.Capacity.Should()
             .BeGreaterThan(hub.MatchProductionPresentation.PrimaryGauge.Current);
@@ -53,7 +53,7 @@ public sealed class CupUniformParityLot6Tests
                 var (competition, stage) = CreateCupForm(form, 8);
                 SeedEntrySlots(competition, stage, 8);
                 stage.Prepare(_clock);
-                var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+                var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
                 return hub.MatchProductionPresentation!.PrimaryGauge;
             })
             .ToArray();
@@ -81,6 +81,7 @@ public sealed class CupUniformParityLot6Tests
 
         StageStartReadinessGuard.TryGetDisabledReasonCode(
                 stage,
+                stage.DrawsOf(),
                 competition,
                 [],
                 [stage],
@@ -107,6 +108,7 @@ public sealed class CupUniformParityLot6Tests
         CupEntryRoundStartRules.HasIncompletePlacement(stage).Should().BeFalse();
         StageStartReadinessGuard.TryGetDisabledReasonCode(
                 stage,
+                stage.DrawsOf(),
                 competition,
                 summaries,
                 [stage],
@@ -153,6 +155,7 @@ public sealed class CupUniformParityLot6Tests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             [],
             [],
             _clock,
@@ -203,7 +206,8 @@ public sealed class CupUniformParityLot6Tests
             null,
             StructureIntent.CupTree(teamCount / 2, 1, false),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         return (competition, stage);
     }
 
@@ -220,7 +224,8 @@ public sealed class CupUniformParityLot6Tests
             null,
             StructureIntent.CupTree(4, 3, true),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         return (competition, stage);
     }
 

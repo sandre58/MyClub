@@ -182,6 +182,7 @@ public sealed class ResolutionDefinitivenessTests
             path,
             occupant,
             destination,
+            destination.DrawsOf(),
             []);
 
         verdict.Definitive.Should()
@@ -237,6 +238,7 @@ public sealed class ResolutionDefinitivenessTests
             Path("Overall", destination.Id),
             Occupant(destination, StructureResolutionIndeterminacyCause.SelectionVide, null, source!.Id.Value),
             destination,
+            destination.DrawsOf(),
             []);
 
         verdict.Definitive.Should().BeFalse();
@@ -260,6 +262,7 @@ public sealed class ResolutionDefinitivenessTests
                 ResolutionSourceAbsence.StageNotLoaded,
                 missing),
             destination,
+            destination.DrawsOf(),
             []);
 
         verdict.Definitive.Should().BeTrue();
@@ -279,6 +282,7 @@ public sealed class ResolutionDefinitivenessTests
                 ResolutionSourceAbsence.Unreadable,
                 null),
             destination,
+            destination.DrawsOf(),
             []);
         verdict.Definitive.Should().BeFalse();
     }
@@ -292,6 +296,7 @@ public sealed class ResolutionDefinitivenessTests
         var occupants = ResolutionFreshnessDetector.Evaluate(
             competition,
             [terminal],
+            new[] { terminal }.DrawsByStage(),
             Summaries(league),
             new Dictionary<StageId, StageStandingPenalties>());
         var place = occupants.SelectMany(pair => pair.Value).Single(occupant => occupant.SlotKey == "Champ");
@@ -299,7 +304,7 @@ public sealed class ResolutionDefinitivenessTests
         place.Definitive.Should().BeFalse();
         competition.StageIds.Should().Contain(id => id.Equals(league.Id));
 
-        var inspected = ResolutionFreshnessDetector.Inspect(competition, [terminal], Summaries(league), new Dictionary<StageId, StageStandingPenalties>())
+        var inspected = ResolutionFreshnessDetector.Inspect(competition, [terminal], new[] { terminal }.DrawsByStage(), Summaries(league), new Dictionary<StageId, StageStandingPenalties>())
             .Single(occupant => occupant.SlotKey == "Champ");
         inspected.SourceAbsence.Should().Be(ResolutionSourceAbsence.StageNotLoaded);
         inspected.ParsedSourceStageId.Should().Be(league.Id.Value);
@@ -311,11 +316,11 @@ public sealed class ResolutionDefinitivenessTests
         var (competition, league, terminal, _, _) = QualifiedSlot(9);
         competition.RemoveStage(league.Id, Clock);
 
-        var place = ResolutionFreshnessDetector.Evaluate(competition, [terminal], Summaries(league), new Dictionary<StageId, StageStandingPenalties>())
+        var place = ResolutionFreshnessDetector.Evaluate(competition, [terminal], new[] { terminal }.DrawsByStage(), Summaries(league), new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
             .Single(occupant => occupant.SlotKey == "Champ");
         place.Definitive.Should().BeTrue();
-        ResolutionFreshnessDetector.Inspect(competition, [terminal], Summaries(league), new Dictionary<StageId, StageStandingPenalties>())
+        ResolutionFreshnessDetector.Inspect(competition, [terminal], new[] { terminal }.DrawsByStage(), Summaries(league), new Dictionary<StageId, StageStandingPenalties>())
             .Single(occupant => occupant.SlotKey == "Champ")
             .SourceAbsence.Should().Be(ResolutionSourceAbsence.StageNotLoaded);
     }
@@ -395,10 +400,10 @@ public sealed class ResolutionDefinitivenessTests
         Move(league, StageStatus.Completed);
         var stages = new List<Stage> { league, terminal };
         var summaries = Summaries(league, match);
-        var dto = ResolutionFreshnessDetector.Evaluate(competition, stages, summaries, new Dictionary<StageId, StageStandingPenalties>())
+        var dto = ResolutionFreshnessDetector.Evaluate(competition, stages, stages.DrawsByStage(), summaries, new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
             .Single(occupant => occupant.SlotKey == "Champ");
-        var assessment = ResolutionFreshnessDetector.Inspect(competition, stages, summaries, new Dictionary<StageId, StageStandingPenalties>())
+        var assessment = ResolutionFreshnessDetector.Inspect(competition, stages, stages.DrawsByStage(), summaries, new Dictionary<StageId, StageStandingPenalties>())
             .Single(occupant => occupant.SlotKey == "Champ");
         var path = league.Regulation.QualificationRules!.Paths.Single();
         var verdict = ResolutionDefinitiveness.Evaluate(
@@ -407,6 +412,7 @@ public sealed class ResolutionDefinitivenessTests
             path,
             assessment,
             terminal,
+            terminal.DrawsOf(),
             []);
 
         dto.Definitive.Should().BeTrue();
@@ -426,7 +432,7 @@ public sealed class ResolutionDefinitivenessTests
             null,
             source!.Id.Value);
         var loaded = ResolutionDefinitiveness.Evaluate(
-            competition, source, Path("Group", destination.Id), occupant, destination, []);
+            competition, source, Path("Group", destination.Id), occupant, destination, destination.DrawsOf(), []);
         var subject = new ResolutionReleaseSubject(
             occupant.Target,
             occupant.EntryId,
@@ -435,11 +441,11 @@ public sealed class ResolutionDefinitivenessTests
             occupant.IndeterminacyCause,
             occupant.SlotKey,
             occupant.GroupId);
-        loaded.Releasable.Should().Be(ResolutionReleaseRules.Refusal(destination, subject, []) is null);
-        loaded.RefusalCode.Should().Be(ResolutionReleaseRules.Refusal(destination, subject, []));
+        loaded.Releasable.Should().Be(ResolutionReleaseRules.Refusal(destination, destination.DrawsOf(), subject, []) is null);
+        loaded.RefusalCode.Should().Be(ResolutionReleaseRules.Refusal(destination, destination.DrawsOf(), subject, []));
 
         var unloaded = ResolutionDefinitiveness.Evaluate(
-            competition, source, Path("Group", destination.Id), occupant, destination, null);
+            competition, source, Path("Group", destination.Id), occupant, destination, destination.DrawsOf(), null);
         unloaded.Releasable.Should().BeFalse();
         unloaded.RefusalCode.Should().BeNull();
         unloaded.Definitive.Should().Be(loaded.Definitive);
@@ -458,6 +464,7 @@ public sealed class ResolutionDefinitivenessTests
             Path(scope, destination.Id),
             Occupant(destination, cause, null, source!.Id.Value),
             destination,
+            destination.DrawsOf(),
             []).Definitive;
     }
 
@@ -474,7 +481,7 @@ public sealed class ResolutionDefinitivenessTests
             [source.Id] = [.. matches.Select(Row)],
             [destination.Id] = []
         };
-        var place = ResolutionFreshnessDetector.Evaluate(competition, [source, destination], summaries, new Dictionary<StageId, StageStandingPenalties>())
+        var place = ResolutionFreshnessDetector.Evaluate(competition, [source, destination], new[] { source, destination }.DrawsByStage(), summaries, new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
             .Single(occupant => occupant.SlotKey == "Jouer");
         place.IndeterminacyCause.Should().Be(cause);

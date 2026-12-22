@@ -36,6 +36,7 @@ internal static class CupEntryRoundResolvedTeamGauge
     internal static int CountResolvedEntryRoundTeams(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage = null)
@@ -52,6 +53,7 @@ internal static class CupEntryRoundResolvedTeamGauge
 
         var schematic = StageSchematicAssembler.Assemble(
             stage,
+            draws,
             competition,
             competitionStages,
             penaltiesByStage,
@@ -80,7 +82,7 @@ internal static class CupEntryRoundResolvedTeamGauge
 
         var slotKey = place.FormPosition.SlotKey;
         return (!string.IsNullOrEmpty(slotKey) && stage.FindSlot(slotKey)?.EntryId is not null) || (place.FeedOrigin is
-                { Kind: FeedKind.Direct, ConfiguredEntryId: { } directId }
+        { Kind: FeedKind.Direct, ConfiguredEntryId: { } directId }
             && directId != Guid.Empty);
     }
 
@@ -89,6 +91,7 @@ internal static class CupEntryRoundResolvedTeamGauge
         var fromSlots = CountResolvedEntryRoundTeams(
             input.Competition,
             input.Stage,
+            input.Draws,
             input.CompetitionStages,
             input.PenaltiesByStage,
             input.MatchSummariesByStage);

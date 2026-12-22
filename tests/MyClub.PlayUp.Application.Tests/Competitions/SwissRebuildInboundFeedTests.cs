@@ -28,7 +28,8 @@ public sealed class SwissRebuildInboundFeedTests
                 null,
                 StructureIntent.Swiss(3, 4, "Swiss"),
                 _clock,
-                [])
+                [],
+                TestStageDraws.Empty)
             .Stage;
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Cup"), _clock);
         swiss.Slots.Should().NotBeEmpty();
@@ -48,12 +49,13 @@ public sealed class SwissRebuildInboundFeedTests
         RebuildStageStructure.Execute(
             competition,
             swiss,
+            swiss.DrawsOf(),
             StructureIntent.Swiss(3, 4, "Swiss"),
             _clock,
             [source, swiss]);
 
         source.Regulation.ProgressionRules.Should().BeNull();
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(swiss, [source, swiss]);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(swiss, swiss.DrawsOf(), [source, swiss]);
         snapshot.InboundProgression.Should().BeEmpty();
     }
 }

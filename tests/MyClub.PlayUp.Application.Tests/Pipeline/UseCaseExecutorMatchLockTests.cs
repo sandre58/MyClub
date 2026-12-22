@@ -75,7 +75,7 @@ public sealed class UseCaseExecutorMatchLockTests
     {
         var matchId = MatchId.New();
         var matchRepo = new Mock<IMatchRepository>(MockBehavior.Strict);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -155,7 +155,7 @@ public sealed class UseCaseExecutorMatchLockTests
             Match = DomainMatch.Create(Competition.Id, Stage.Id, home.Id, away.Id, clock);
             PrepareMatchState(clock);
 
-            Stages = new Mock<IStageRepository>(MockBehavior.Strict);
+            Stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
             Matches = new Mock<IMatchRepository>(MockBehavior.Strict);
             Competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
             UnitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);

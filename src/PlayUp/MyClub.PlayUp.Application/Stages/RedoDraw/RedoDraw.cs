@@ -34,6 +34,7 @@ public static class RedoDraw
     /// Redoes <paramref name="drawId" /> on <paramref name="stage" />.
     /// </summary>
     /// <param name="stage">Stage that owns the draw.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="drawId">Applied draw to redo.</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="competitionStages">All competition stages (Rerun launch-vacancy guard, feed resolution).</param>
@@ -42,6 +43,7 @@ public static class RedoDraw
     /// <returns>The new draw's identity and generation outcome.</returns>
     public static RedoDrawResult Execute(
         Stage stage,
+        StageDraws draws,
         DrawId drawId,
         IClock clock,
         IReadOnlyList<Stage> competitionStages,
@@ -52,9 +54,9 @@ public static class RedoDraw
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(competitionStages);
 
-        var draw = stage.GetDraw(drawId);
+        var draw = draws.GetDraw(drawId);
         var redo = DrawActionEvaluator.Evaluate(
-            DrawActionEvaluator.ForRedo(stage, competitionStages, stageMatches),
+            DrawActionEvaluator.ForRedo(stage, draws, competitionStages, stageMatches),
             draw).Redo;
         if (redo.State != StageDrawActionState.Available)
         {
@@ -90,10 +92,10 @@ public static class RedoDraw
                 ? RedoAlignedRelease.AlignedSlotKeys(stage, draw)
                 : null;
 
-        CancelDraw.Execute(stage, drawId, clock);
+        CancelDraw.Execute(stage, draws, drawId, clock);
         RedoAlignedRelease.Execute(stage, draw, clock, stageMatches);
 
-        var created = CreateDraw.Execute(stage, kind, clock, competitionStages, stageMatches);
+        var created = CreateDraw.Execute(stage, draws, kind, clock, competitionStages, stageMatches);
         var usePartialCupRedo = SlotCupRedoPath.UsesPartialVoieP(draw);
         var inputs = groupDecision is not null
             ? DrawInputs.ForGroup(
@@ -101,7 +103,7 @@ public static class RedoDraw
                 potMembership: new PotMembership(groupDecision.Pots!),
                 fixedPlacements: groupDecision.FixedGroups)
             : usePartialCupRedo
-                ? DrawInputsFactory.CreatePartial(stage, competitionStages, DrawResolutionKind.Slot)
+                ? DrawInputsFactory.CreatePartial(stage, draws, competitionStages, DrawResolutionKind.Slot)
                 : DrawInputsFactory.CreateRerun(stage, draw);
         var inputsIntent = groupDecision is not null
             ? DrawInputsIntent.Default
@@ -110,6 +112,7 @@ public static class RedoDraw
                 : DrawInputsIntent.Rerun;
         ConfigureDrawInputs.Execute(
             stage,
+            draws,
             created.Id,
             inputs,
             competitionStages,
@@ -126,6 +129,7 @@ public static class RedoDraw
 
         var generation = GenerateDrawResolution.Execute(
             stage,
+            draws,
             created.Id,
             clock,
             competitionStages,

@@ -30,6 +30,7 @@ public static class MaterializeMatches
     /// </summary>
     /// <param name="competition">Owning competition (entries).</param>
     /// <param name="stage">Primary stage.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="existingMatches">Matches already loaded for the stage (idempotence).</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="competitionStages">Competition stages.</param>
@@ -37,6 +38,7 @@ public static class MaterializeMatches
     public static MaterializeMatchesResult Execute(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Match> existingMatches,
         IClock clock,
         IReadOnlyList<Stage> competitionStages)
@@ -55,7 +57,7 @@ public static class MaterializeMatches
         }
 
         EnsureMutable(competition, stage);
-        StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage);
+        StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage, draws);
 
         var format = StructureSkeleton.InferFormat(stage)
                      ?? throw new ApplicationFailureException(

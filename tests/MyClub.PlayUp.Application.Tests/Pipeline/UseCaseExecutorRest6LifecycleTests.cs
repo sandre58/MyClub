@@ -141,7 +141,7 @@ public sealed class UseCaseExecutorRest6LifecycleTests
     public async Task AddEntryAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
     {
         var missingId = CompetitionId.New();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -202,7 +202,7 @@ public sealed class UseCaseExecutorRest6LifecycleTests
                 .ReturnsAsync((Competition?)null);
         }
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 

@@ -42,7 +42,7 @@ public sealed class StructurePlaceOccupancyIssuesTests
             [.. competition.Entries.Select(entry => entry.Id)],
             _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [groups], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [groups], new[] { groups }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.CompositionEntryCount.Should().Be(8);
@@ -73,7 +73,7 @@ public sealed class StructurePlaceOccupancyIssuesTests
             _clock);
         groups.CreateDraw(DrawResolutionKind.Group, _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [groups], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [groups], new[] { groups }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.InProgress);

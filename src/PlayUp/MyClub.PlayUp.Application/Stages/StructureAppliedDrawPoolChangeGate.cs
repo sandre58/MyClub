@@ -15,7 +15,7 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </summary>
 internal static class StructureAppliedDrawPoolChangeGate
 {
-    internal static void EnsurePoolChangeAllowed(Stage stage, IReadOnlyList<EntryId> proposedEntryIds)
+    internal static void EnsurePoolChangeAllowed(Stage stage, StageDraws draws, IReadOnlyList<EntryId> proposedEntryIds)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(proposedEntryIds);
@@ -27,7 +27,7 @@ internal static class StructureAppliedDrawPoolChangeGate
             return;
         }
 
-        if (stage.Draws.Any(draw => draw.Status != DrawStatus.Cancelled && DrawAppliedState.IsApplied(draw, stage)))
+        if (draws.Draws.Any(draw => draw.Status != DrawStatus.Cancelled && DrawAppliedState.IsApplied(draw, stage)))
         {
             throw new ApplicationFailureException(
                 "Affectation pool cannot change while an applied draw is on this stage.",

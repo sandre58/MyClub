@@ -19,6 +19,7 @@ public static class ConfigureDrawInputs
     /// Configures draw inputs (resets resolution to NotResolved).
     /// </summary>
     /// <param name="stage">Owning stage.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="drawId">Draw identity.</param>
     /// <param name="inputs">Concrete inputs.</param>
     /// <param name="competitionStages">Required for Rerun and Partial feed classification.</param>
@@ -32,6 +33,7 @@ public static class ConfigureDrawInputs
     /// </param>
     public static void Execute(
         Stage stage,
+        StageDraws draws,
         DrawId drawId,
         DrawInputs inputs,
         IReadOnlyList<Stage> competitionStages,
@@ -44,7 +46,7 @@ public static class ConfigureDrawInputs
         ArgumentNullException.ThrowIfNull(competitionStages);
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw");
 
-        var draw = stage.GetDraw(drawId);
+        var draw = draws.GetDraw(drawId);
         if (draw.Status != DrawStatus.Draft)
         {
             throw new ApplicationFailureException(
@@ -59,12 +61,13 @@ public static class ConfigureDrawInputs
             case DrawInputsIntent.Rerun:
                 StageDrawRerunLaunchGuard.Ensure(
                     stage,
+                    draws,
                     competitionStages,
                     draw.Kind,
                     rerunLaunchVacantSlotKeys);
                 break;
             case DrawInputsIntent.Partial:
-                EnsurePartialSlotInputs(stage, draw, inputs, competitionStages);
+                EnsurePartialSlotInputs(stage, draws, draw, inputs, competitionStages);
                 break;
         }
 
@@ -79,11 +82,12 @@ public static class ConfigureDrawInputs
                 fixedPlacements: configureIntent == DrawInputsIntent.Default ? decision.FixedGroups : []);
         }
 
-        stage.ConfigureDrawInputs(drawId, inputs, configureIntent);
+        StageDrawService.ConfigureDrawInputs(stage, draws, drawId, inputs, configureIntent);
     }
 
     private static void EnsurePartialSlotInputs(
         Stage stage,
+        StageDraws draws,
         Draw draw,
         DrawInputs inputs,
         IReadOnlyList<Stage> competitionStages)
@@ -103,7 +107,7 @@ public static class ConfigureDrawInputs
                 ApplicationErrorCodes.DrawGenerationFailure);
         }
 
-        var scope = SlotPartialDrawPlanner.Compose(stage, competitionStages);
+        var scope = SlotPartialDrawPlanner.Compose(stage, draws, competitionStages);
         SlotPartialDrawPlanner.EnsureDrawable(scope);
         if (!SlotPartialDrawPlanner.EntriesMatch(inputs.Entries, scope.UnplacedEntries))
         {
