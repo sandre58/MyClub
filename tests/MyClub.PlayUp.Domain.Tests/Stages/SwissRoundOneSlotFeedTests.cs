@@ -188,7 +188,7 @@ public sealed class SwissRoundOneSlotFeedTests
         act.Should().Throw<DomainException>()
             .Which.Should().Match<DomainException>(ex =>
                 ex.Code == StageErrorCodes.SwissRoundOnePlayed
-                && ex.Message.Contains("correction impossible : tour 1 joué"));
+                && ex.Message.Contains("round 1 has been played", StringComparison.Ordinal));
         stage.FindSlot("S1")!.EntryId.Should().Be(home);
         stage.FindSlot("S2")!.EntryId.Should().Be(away);
         stage.FindSlot("S3")!.EntryId.Should().Be(exempt);
