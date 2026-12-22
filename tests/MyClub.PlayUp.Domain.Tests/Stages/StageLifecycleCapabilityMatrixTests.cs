@@ -380,7 +380,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
             caps.CanEditPenalties ? null : StageErrorCodes.PenaltiesLocked);
         Expect(
             "resolution",
-            () => Build(topology, status).Stage.AddResolvedPopulationEntry(EntryId.New(), _clock),
+            () => Build(topology, status).Stage.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee()),
             caps.CanEditResolution ? null : StageErrorCodes.ResolutionLocked);
     }
 
@@ -573,7 +573,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
         stage.SeedEntryRoundBracketPairs();
         foreach (var slot in stage.Slots)
         {
-            stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock);
+            stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         }
 
         var pair = stage.BracketPairs[0];
@@ -587,7 +587,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
         CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(2, 2, false), _clock, [stage]);
         foreach (var slot in stage.Slots)
         {
-            stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock);
+            stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         }
 
         var round = stage.Rounds.Single(item => item.CupTreeRoundNumber == 1);

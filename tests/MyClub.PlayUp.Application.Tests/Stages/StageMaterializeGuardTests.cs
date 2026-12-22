@@ -31,7 +31,7 @@ public sealed class StageMaterializeGuardTests
         stage.ReplaceAffectationAuthoring(entries, _clock);
         for (var i = 0; i < entries.Length; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock);
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
         }
 
         stage.Prepare(_clock);
@@ -65,8 +65,8 @@ public sealed class StageMaterializeGuardTests
         stage.SeedEntryRoundBracketPairs();
         var home = EntryId.New();
         var away = EntryId.New();
-        stage.ApplyResolvedEntry("SF1-A", home, _clock);
-        stage.ApplyResolvedEntry("SF1-B", away, _clock);
+        stage.ApplyResolvedEntry("SF1-A", home, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", away, _clock, ResolutionProvenance.NonVerifiee());
         stage.Prepare(_clock);
         stage.Start(_clock, []);
         stage.CupShape.Should().BeNull();

@@ -95,8 +95,8 @@ public sealed class DrawConsumptionMatStartTests
             _clock);
         PublishDraw.Execute(stage, draw.Id, _clock);
         stage.SeedEntryRoundBracketPairs();
-        stage.ApplyResolvedEntry("SF1-A", ids[0], _clock);
-        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("SF1-A", ids[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         PrepareStage.Execute(stage, [stage], _clock);
         stage.ReplaceAffectationAuthoring([ids[0]], _clock);
 

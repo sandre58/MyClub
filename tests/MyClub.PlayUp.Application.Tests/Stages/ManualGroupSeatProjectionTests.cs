@@ -95,8 +95,7 @@ public sealed class ManualGroupSeatProjectionTests
             stage,
             competition,
             stage.Groups[0].Id,
-            entryId,
-            [match]);
+            entryId);
         clear.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.GroupClearLockedByStageMatches);
     }
@@ -253,8 +252,7 @@ public sealed class ManualGroupSeatProjectionTests
             stage,
             competition,
             stage.Groups[0].Id,
-            ids[4],
-            [match]);
+            ids[4]);
         clear.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.GroupClearLockedByStageMatches);
     }
@@ -297,8 +295,7 @@ public sealed class ManualGroupSeatProjectionTests
             stage,
             competition,
             stage.Groups[0].Id,
-            ids[3],
-            [match]);
+            ids[3]);
         clear.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.GroupClearLockedByStageMatches);
     }

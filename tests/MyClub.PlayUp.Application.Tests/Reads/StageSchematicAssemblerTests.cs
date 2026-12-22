@@ -78,7 +78,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AddSlot("SF1-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "SF1-A", "SF1-B")]);
         stage.ReplaceAffectationAuthoring([alpha.Id], _clock);
-        stage.AssignEntryToSlot("SF1-A", alpha.Id, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("SF1-A", alpha.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "SF1-A", "SF1-B", "P1");
 
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
@@ -510,8 +510,8 @@ public sealed class StageSchematicAssemblerTests
         stage.ReplaceAffectationAuthoring(
             [competition.Entries[0].Id, competition.Entries[1].Id],
             _clock);
-        stage.AssignEntryToSlot("S1", competition.Entries[0].Id, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.AssignEntryToSlot("S2", competition.Entries[1].Id, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("S1", competition.Entries[0].Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S2", competition.Entries[1].Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
 
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
 
@@ -532,8 +532,8 @@ public sealed class StageSchematicAssemblerTests
         var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
         stage.SetSwissSettings(new SwissSettings(3, 4));
         stage.ReplaceAffectationAuthoring([alpha.Id, beta.Id], _clock);
-        stage.AssignEntryToSlot("S1", alpha.Id, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.AssignEntryToSlot("S2", beta.Id, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("S1", alpha.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S2", beta.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
 
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
 
@@ -658,8 +658,8 @@ public sealed class StageSchematicAssemblerTests
         competition.AddStage(destination.Id, _clock);
 
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF1-A", "QF1-B", "P1");
-        source.ApplyResolvedEntry("QF1-A", home.Id, _clock);
-        source.ApplyResolvedEntry("QF1-B", away.Id, _clock);
+        source.ApplyResolvedEntry("QF1-A", home.Id, _clock, ResolutionProvenance.NonVerifiee());
+        source.ApplyResolvedEntry("QF1-B", away.Id, _clock, ResolutionProvenance.NonVerifiee());
         var match = Match.Create(competition.Id, source.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);

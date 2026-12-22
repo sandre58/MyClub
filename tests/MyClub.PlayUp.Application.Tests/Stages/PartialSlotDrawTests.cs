@@ -49,7 +49,7 @@ public sealed class PartialSlotDrawTests
     {
         var (stage, entries) = Cup(4);
         var occupiedKey = stage.Slots[0].SlotKey;
-        stage.AssignEntryToSlot(occupiedKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot(occupiedKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot);
         ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Partial);
@@ -101,8 +101,8 @@ public sealed class PartialSlotDrawTests
         var (stage, entries) = Cup(4);
         var manualKey = stage.Slots[0].SlotKey;
         var previousKey = stage.Slots[1].SlotKey;
-        stage.AssignEntryToSlot(manualKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]));
-        stage.ApplyResolvedEntry(previousKey, entries[1], _clock);
+        stage.AssignEntryToSlot(manualKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.ApplyResolvedEntry(previousKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
 
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot);
@@ -144,7 +144,7 @@ public sealed class PartialSlotDrawTests
     {
         var (stage, entries) = Cup(2);
         var occupiedKey = stage.Slots[0].SlotKey;
-        stage.AssignEntryToSlot(occupiedKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot(occupiedKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot);
         ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Partial);
@@ -173,8 +173,8 @@ public sealed class PartialSlotDrawTests
     public void Partial_refuses_no_free_slot_not_enough_teams_and_too_many_teams()
     {
         var full = Cup(2);
-        full.Stage.ApplyResolvedEntry(full.Stage.Slots[0].SlotKey, full.Entries[0], _clock);
-        full.Stage.ApplyResolvedEntry(full.Stage.Slots[1].SlotKey, full.Entries[1], _clock);
+        full.Stage.ApplyResolvedEntry(full.Stage.Slots[0].SlotKey, full.Entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        full.Stage.ApplyResolvedEntry(full.Stage.Slots[1].SlotKey, full.Entries[1], _clock, ResolutionProvenance.NonVerifiee());
         ActPartial(full.Stage).Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawNoFreeSlot);
         full.Stage.Slots.Should().OnlyContain(slot => slot.EntryId != null);
@@ -183,12 +183,13 @@ public sealed class PartialSlotDrawTests
         shortPool.Stage.ApplyResolvedEntry(
             shortPool.Stage.Slots[0].SlotKey,
             shortPool.Entries[0],
-            _clock);
+            _clock,
+            ResolutionProvenance.NonVerifiee());
         ActPartial(shortPool.Stage).Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawNotEnoughTeams);
 
         var extra = Cup(2, 3);
-        extra.Stage.ApplyResolvedEntry(extra.Stage.Slots[0].SlotKey, extra.Entries[0], _clock);
+        extra.Stage.ApplyResolvedEntry(extra.Stage.Slots[0].SlotKey, extra.Entries[0], _clock, ResolutionProvenance.NonVerifiee());
         ActPartial(extra.Stage).Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawTooManyTeams);
         extra.Stage.FindSlot(extra.Stage.Slots[1].SlotKey)!.EntryId.Should().BeNull();
@@ -200,7 +201,7 @@ public sealed class PartialSlotDrawTests
         var (stage, entries) = Cup(2);
         var occupiedKey = stage.Slots[0].SlotKey;
         var freeKey = stage.Slots[1].SlotKey;
-        stage.ApplyResolvedEntry(occupiedKey, entries[0], _clock);
+        stage.ApplyResolvedEntry(occupiedKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entries[0]]));
         stage.RecordDrawResolution(
@@ -259,9 +260,9 @@ public sealed class PartialSlotDrawTests
     public void Partial_redo_perimeter_after_releasing_both_slots_detects_too_many_unplaced_teams()
     {
         var (stage, entries) = Cup(2);
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock);
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock);
-        stage.AddResolvedPopulationEntry(EntryId.New(), _clock);
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         var aligned = new HashSet<string>(
             [stage.Slots[0].SlotKey, stage.Slots[1].SlotKey],

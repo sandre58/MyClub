@@ -131,7 +131,7 @@ public sealed class DrawInputsFactoryTests
         stage.ReplaceAffectationAuthoring([a, b], _clock);
 
         var slotKey = stage.Slots[0].SlotKey;
-        stage.ApplyResolvedEntry(slotKey, a, _clock);
+        stage.ApplyResolvedEntry(slotKey, a, _clock, ResolutionProvenance.NonVerifiee());
 
         var inputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot);
 

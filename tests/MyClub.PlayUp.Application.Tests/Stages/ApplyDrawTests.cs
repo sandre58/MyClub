@@ -224,7 +224,7 @@ public sealed class ApplyDrawTests
         var stage = CreateStage();
         var (draw, entry) = PublishSlotDraw(stage, "A");
         var other = EntryId.New();
-        stage.ApplyResolvedEntry("A", other, _clock);
+        stage.ApplyResolvedEntry("A", other, _clock, ResolutionProvenance.NonVerifiee());
         stage.ClearDomainEvents();
 
         var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
@@ -266,7 +266,7 @@ public sealed class ApplyDrawTests
         var (draw, entry) = PublishSlotDraw(stage, "A");
         var direct = EntryId.New();
         stage.ReplaceAffectationAuthoring([direct], _clock);
-        stage.AssignEntryToSlot("A", direct, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("A", direct, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.ClearDomainEvents();
 
         var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
@@ -297,7 +297,7 @@ public sealed class ApplyDrawTests
             ]),
             _clock);
         stage.PublishDraw(draw.Id, _clock);
-        stage.ApplyResolvedEntry("B", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         stage.ClearDomainEvents();
 
         var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
@@ -631,7 +631,7 @@ public sealed class ApplyDrawTests
         CompetitionInboundFeeds.MaterializeCupTree(stage, CupShape.Create(4, 3, false), _clock, [stage]);
         var entries = Enumerable.Range(0, 8).Select(_ => EntryId.New()).ToArray();
         stage.ReplaceAffectationAuthoring(entries, _clock);
-        stage.ApplyResolvedEntry("T2-S1", entries[0], _clock);
+        stage.ApplyResolvedEntry("T2-S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot(entries));
         var slotTargets = stage.PlaceableSlotKeys;

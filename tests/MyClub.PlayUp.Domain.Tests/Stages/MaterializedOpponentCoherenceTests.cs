@@ -22,8 +22,8 @@ public sealed class MaterializedOpponentCoherenceTests
     {
         var (stage, entryA, entryB, _) = CreateMaterializedCupPair(false);
 
-        stage.ApplyResolvedEntry("S1", entryA, _clock);
-        stage.ApplyResolvedEntry("S2", entryB, _clock);
+        stage.ApplyResolvedEntry("S1", entryA, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", entryB, _clock, ResolutionProvenance.NonVerifiee());
 
         stage.FindSlot("S1")!.EntryId.Should().Be(entryA);
         stage.FindSlot("S2")!.EntryId.Should().Be(entryB);
@@ -35,7 +35,7 @@ public sealed class MaterializedOpponentCoherenceTests
         var (stage, entryA, entryB, snapshots) = CreateMaterializedCupPair(true);
         var other = EntryId.New();
 
-        var act = () => stage.ApplyResolvedEntry("S1", other, _clock, snapshots);
+        var act = () => stage.ApplyResolvedEntry("S1", other, _clock, ResolutionProvenance.NonVerifiee(), snapshots);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);
@@ -50,7 +50,7 @@ public sealed class MaterializedOpponentCoherenceTests
         stage.AddSlot("S3");
         stage.AddSlot("S4");
 
-        var act = () => stage.ApplyResolvedEntry("S3", entryA, _clock, snapshots);
+        var act = () => stage.ApplyResolvedEntry("S3", entryA, _clock, ResolutionProvenance.NonVerifiee(), snapshots);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
@@ -63,7 +63,7 @@ public sealed class MaterializedOpponentCoherenceTests
     {
         var (stage, entryA, _, snapshots) = CreateMaterializedCupPair(true);
 
-        stage.ApplyResolvedEntry("S1", entryA, _clock, snapshots);
+        stage.ApplyResolvedEntry("S1", entryA, _clock, ResolutionProvenance.NonVerifiee(), snapshots);
 
         stage.FindSlot("S1")!.EntryId.Should().Be(entryA);
     }
@@ -83,9 +83,9 @@ public sealed class MaterializedOpponentCoherenceTests
     [Fact]
     public void Groups_remove_entry_on_attached_match_is_refused()
     {
-        var (stage, entryA, entryB, groupId, snapshots) = CreateMaterializedGroupsPair();
+        var (stage, entryA, entryB, groupId, _) = CreateMaterializedGroupsPair();
 
-        var act = () => stage.RemoveEntryFromGroup(groupId, entryA, snapshots);
+        var act = () => stage.RemoveEntryFromGroup(groupId, entryA);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.GroupClearLockedByStageMatches);
@@ -96,14 +96,14 @@ public sealed class MaterializedOpponentCoherenceTests
     [Fact]
     public void Groups_add_entry_after_materialize_is_allowed_on_the_shared_assign_path()
     {
-        var (stage, _, _, groupId, snapshots) = CreateMaterializedGroupsPair();
+        var (stage, _, _, groupId, _) = CreateMaterializedGroupsPair();
         var entryC = EntryId.New();
 
         stage.AssignEntryToGroup(groupId, entryC);
 
         stage.FindGroup(groupId)!.EntryIds.Should().Contain(entryC);
 
-        var act = () => stage.RemoveEntryFromGroup(groupId, entryC, snapshots);
+        var act = () => stage.RemoveEntryFromGroup(groupId, entryC);
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.GroupClearLockedByStageMatches);
     }
@@ -111,11 +111,11 @@ public sealed class MaterializedOpponentCoherenceTests
     [Fact]
     public void Groups_remove_entry_absent_from_matches_is_refused_when_the_stage_has_a_match()
     {
-        var (stage, entryA, entryB, groupId, snapshots) = CreateMaterializedGroupsPair();
+        var (stage, entryA, entryB, groupId, _) = CreateMaterializedGroupsPair();
         var entryC = EntryId.New();
         stage.AssignEntryToGroup(groupId, entryC);
 
-        var act = () => stage.RemoveEntryFromGroup(groupId, entryC, snapshots);
+        var act = () => stage.RemoveEntryFromGroup(groupId, entryC);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.GroupClearLockedByStageMatches);
@@ -127,10 +127,10 @@ public sealed class MaterializedOpponentCoherenceTests
     [Fact]
     public void Groups_move_entry_on_attached_match_is_refused()
     {
-        var (stage, entryA, entryB, groupId, snapshots) = CreateMaterializedGroupsPair();
+        var (stage, entryA, entryB, groupId, _) = CreateMaterializedGroupsPair();
         var otherGroup = stage.AddGroup("B", _clock);
 
-        var act = () => stage.RemoveEntryFromGroup(groupId, entryA, snapshots);
+        var act = () => stage.RemoveEntryFromGroup(groupId, entryA);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.GroupClearLockedByStageMatches);
@@ -155,8 +155,8 @@ public sealed class MaterializedOpponentCoherenceTests
 
         var entryA = EntryId.New();
         var entryB = EntryId.New();
-        stage.ApplyResolvedEntry("S1", entryA, _clock);
-        stage.ApplyResolvedEntry("S2", entryB, _clock);
+        stage.ApplyResolvedEntry("S1", entryA, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", entryB, _clock, ResolutionProvenance.NonVerifiee());
 
         if (!attachMatches)
         {

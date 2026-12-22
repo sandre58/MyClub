@@ -76,6 +76,7 @@ public static class ClearSlotAssignment
         var before = slot.EntryId;
         stage.ClearSlotAssignment(
             slotKey,
+            clock,
             MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []));
         return stage.FindSlot(slot.SlotKey)!.EntryId != before;
     }

@@ -57,7 +57,7 @@ public sealed class CupEntryRoundConfrontationCountHubTests
         stage.ReplaceAffectationAuthoring(entries, _clock);
         for (var index = 0; index < 8; index++)
         {
-            stage.ApplyResolvedEntry($"S{index + 1}", entries[index], _clock);
+            stage.ApplyResolvedEntry($"S{index + 1}", entries[index], _clock, ResolutionProvenance.NonVerifiee());
         }
 
         var pair = stage.BracketPairs[0];
@@ -270,8 +270,8 @@ public sealed class CupEntryRoundConfrontationCountHubTests
         var entryIndex = 0;
         foreach (var pair in CupEntryRoundStartRules.ResolveEntryRoundPairs(stage))
         {
-            stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], _clock);
-            stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], _clock);
+            stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], _clock, ResolutionProvenance.NonVerifiee());
         }
 
         PrepareStage.Execute(stage, [stage], _clock);

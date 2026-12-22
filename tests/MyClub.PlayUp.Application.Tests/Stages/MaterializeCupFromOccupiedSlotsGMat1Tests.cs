@@ -44,8 +44,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
             stage,
             new ProgressionRules(
@@ -93,8 +93,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
 
         PrepareStage.Execute(stage, [stage], _clock);
 
@@ -123,8 +123,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         stage.ReplaceBracketPairs([new BracketPair("P2", "SF2-A", "SF2-B")]);
         var home = EntryId.New();
         var away = EntryId.New();
-        stage.ApplyResolvedEntry("SF2-A", home, _clock);
-        stage.ApplyResolvedEntry("SF2-B", away, _clock);
+        stage.ApplyResolvedEntry("SF2-A", home, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF2-B", away, _clock, ResolutionProvenance.NonVerifiee());
 
         CompetitionFlowAnalyzer.AnalyzeExecution([stage]).Should().BeEmpty();
 
@@ -168,8 +168,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
             stage,
             new ProgressionRules(

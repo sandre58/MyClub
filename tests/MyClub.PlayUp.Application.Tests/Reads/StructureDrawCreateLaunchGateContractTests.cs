@@ -66,7 +66,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring([e1.Id, e2.Id], _clock);
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, e1.Id, _clock);
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, e1.Id, _clock, ResolutionProvenance.NonVerifiee());
 
         var facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             stage,
@@ -87,7 +87,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
     public void Slot_launch_does_not_count_direct_assignment_as_a_free_place()
     {
         var (competition, stage) = CupWithPopulation(2, 2);
-        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var scope = SlotPartialDrawPlanner.Compose(stage, [stage]);
         scope.VacantSlotKeys.Should().Equal(stage.Slots[1].SlotKey);
         scope.UnplacedEntries.Should().ContainSingle(entry =>
@@ -101,8 +101,8 @@ public sealed class StructureDrawCreateLaunchGateContractTests
     public void Slot_launch_refuses_when_no_place_is_free()
     {
         var (competition, stage) = CupWithPopulation(2, 2);
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, _clock);
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, stage.CompositionEntries[1].EntryId, _clock);
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, stage.CompositionEntries[1].EntryId, _clock, ResolutionProvenance.NonVerifiee());
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
 
@@ -121,7 +121,8 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             stage.ApplyResolvedEntry(
                 stage.Slots[index].SlotKey,
                 stage.CompositionEntries[index].EntryId,
-                _clock);
+                _clock,
+                ResolutionProvenance.NonVerifiee());
         }
 
         stage.RemoveCompositionEntryIfPresent(withdrawnEntry, _clock);
@@ -161,7 +162,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
     public void Slot_launch_refuses_when_unplaced_teams_do_not_fill_free_places()
     {
         var (competition, stage) = CupWithPopulation(4, 2);
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, _clock);
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, _clock, ResolutionProvenance.NonVerifiee());
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
 

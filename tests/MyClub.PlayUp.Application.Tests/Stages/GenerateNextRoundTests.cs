@@ -85,7 +85,7 @@ public sealed class GenerateNextRoundTests
     public void Execute_odd_participants_records_bye_without_fixture()
     {
         var (competition, stage) = CreateReadySwiss(3, 2);
-        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
 
         var created = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
 
@@ -179,7 +179,7 @@ public sealed class GenerateNextRoundTests
         int roundCount)
     {
         var (competition, stage) = CreateReadySwiss(participantCount, roundCount);
-        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
         var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
         stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(roundOne));
         competition.Start(_clock);

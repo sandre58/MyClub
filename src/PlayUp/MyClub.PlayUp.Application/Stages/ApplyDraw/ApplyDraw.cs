@@ -65,7 +65,7 @@ public static class ApplyDraw
                 ApplySlot(stage, draw, clock, snapshots, stageMatches),
                 []),
             DrawResolutionKind.Group => new ApplyDrawResult(
-                ApplyGroup(stage, draw, snapshots, stageMatches),
+                ApplyGroup(stage, draw, stageMatches),
                 []),
             _ => throw new ApplicationFailureException(
                 $"ApplyDraw does not support draw kind '{draw.Kind}'.",
@@ -196,7 +196,6 @@ public static class ApplyDraw
     private static IReadOnlyList<SlotAssignmentInstruction> ApplyGroup(
         Stage stage,
         Draw draw,
-        IReadOnlyList<MatchParticipantSnapshot> snapshots,
         IReadOnlyList<Match>? stageMatches)
     {
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw apply");
@@ -233,7 +232,7 @@ public static class ApplyDraw
                     $"Group draw apply cannot move entry '{placement.EntryId}' from group '{owningGroup.Id}' to '{placement.GroupId}'. The resolution is obsolete for consumption.");
             }
 
-            stage.AssignEntryToGroup(placement.GroupId, placement.EntryId, snapshots);
+            stage.AssignEntryToGroup(placement.GroupId, placement.EntryId);
         }
 
         return [];

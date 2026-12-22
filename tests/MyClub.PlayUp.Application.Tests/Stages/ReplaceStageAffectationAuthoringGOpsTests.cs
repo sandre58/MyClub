@@ -60,8 +60,8 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
         var a = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         var b = competition.AddEntry(TeamId.New(), "B", _clock).Id;
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         PrepareStage.Execute(stage, [stage], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(
@@ -164,7 +164,7 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
 
         foreach (var entryId in entries.Take(2))
         {
-            downstream.AddResolvedPopulationEntry(entryId, _clock);
+            downstream.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.NonVerifiee());
         }
 
         return (competition, upstream, downstream, [upstream, downstream], entries);

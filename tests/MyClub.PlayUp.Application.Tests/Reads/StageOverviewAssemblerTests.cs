@@ -104,7 +104,7 @@ public sealed class StageOverviewAssemblerTests
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
-        stage.AssignEntryToSlot("SF1-A", home.Id, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("SF1-A", home.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([home.Id, away.Id]));
         stage.RecordDrawResolution(
@@ -180,10 +180,10 @@ public sealed class StageOverviewAssemblerTests
         stage.AddSlot("SF2-A");
         stage.AddSlot("SF2-B");
         stage.SeedEntryRoundBracketPairs();
-        stage.ApplyResolvedEntry("SF1-A", a.Id, _clock);
-        stage.ApplyResolvedEntry("SF1-B", b.Id, _clock);
-        stage.ApplyResolvedEntry("SF2-A", c.Id, _clock);
-        stage.ApplyResolvedEntry("SF2-B", d.Id, _clock);
+        stage.ApplyResolvedEntry("SF1-A", a.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", b.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF2-A", c.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF2-B", d.Id, _clock, ResolutionProvenance.NonVerifiee());
         stage.Prepare(_clock);
 
         MaterializeCupFromOccupiedSlots.Execute(

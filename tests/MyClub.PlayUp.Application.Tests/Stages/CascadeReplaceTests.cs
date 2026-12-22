@@ -186,8 +186,8 @@ public sealed class CascadeReplaceTests
         var round = cup.AddRound("Final", new TieFormat(TieFormat.TwoLegs, true), _clock);
         cup.ReplaceBracketPairs([new BracketPair("P1", "Champ", "Finalist")]);
         var fixture = cup.AddFixture(round.Id, _clock, "Champ", "Finalist", "P1");
-        cup.AddResolvedPopulationEntry(opponent, _clock);
-        cup.AssignEntryToSlot("Finalist", opponent, CompetitionInboundFeeds.For(cup, [cup]));
+        cup.AddResolvedPopulationEntry(opponent, _clock, ResolutionProvenance.NonVerifiee());
+        cup.AssignEntryToSlot("Finalist", opponent, CompetitionInboundFeeds.For(cup, [cup]), _clock);
         var leg1 = Match.Create(competition.Id, cup.Id, applied, opponent, _clock);
         var leg2 = Match.Create(competition.Id, cup.Id, opponent, applied, _clock);
         cup.AttachMatch(fixture.Id, leg1.Id, 1, _clock);
@@ -522,8 +522,8 @@ public sealed class CascadeReplaceTests
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
         terminal.AddSlot("Direct");
-        terminal.AddResolvedPopulationEntry(entries[1], _clock);
-        terminal.AssignEntryToSlot("Direct", entries[1], CompetitionInboundFeeds.For(terminal, [terminal]));
+        terminal.AddResolvedPopulationEntry(entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        terminal.AssignEntryToSlot("Direct", entries[1], CompetitionInboundFeeds.For(terminal, [terminal]), _clock);
 
         var act = () => CascadeReplace.Execute(
             competition,
@@ -687,8 +687,8 @@ public sealed class CascadeReplaceTests
 
     private void Direct(Stage stage, string slot, EntryId entry)
     {
-        stage.AddResolvedPopulationEntry(entry, _clock);
-        stage.AssignEntryToSlot(slot, entry, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AddResolvedPopulationEntry(entry, _clock, ResolutionProvenance.NonVerifiee());
+        stage.AssignEntryToSlot(slot, entry, CompetitionInboundFeeds.For(stage, [stage]), _clock);
     }
 
     private Fixture CupRound(Stage stage, string slotA, string slotB)

@@ -6,7 +6,6 @@
 
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
-using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Stages;
@@ -23,8 +22,7 @@ public static class ClearEntryFromGroup
         Stage stage,
         Competition competition,
         GroupId groupId,
-        EntryId entryId,
-        IReadOnlyList<Match>? stageMatches = null)
+        EntryId entryId)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
@@ -35,9 +33,6 @@ public static class ClearEntryFromGroup
             ManualGroupSeatRules.ThrowClear(stage, groupId, entryId, refusal);
         }
 
-        stage.RemoveEntryFromGroup(
-            groupId,
-            entryId,
-            MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []));
+        stage.RemoveEntryFromGroup(groupId, entryId);
     }
 }

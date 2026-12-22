@@ -167,7 +167,7 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
         var stage = (await stages.GetByIdForUpdateAsync(stageId))!;
         var competition = (await competitions.GetByIdForUpdateAsync(stage.CompetitionId))!;
         var competitionStages = await stages.GetByIdsForUpdateAsync(competition.StageIds);
-        SwissCaseRoundOne.PlaceComposition(stage, competitionStages);
+        SwissCaseRoundOne.PlaceComposition(stage, competitionStages, _clock);
         var created = SwissCaseRoundOne.Materialize(competition, stage, _clock, competitionStages);
         foreach (var match in created)
         {

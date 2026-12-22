@@ -187,8 +187,8 @@ public sealed class PipelineCompositionTests
         var pool = qf.CompositionEntries.Select(e => e.EntryId).ToArray();
         pool.Should().HaveCount(2);
         qf.FindSlot("QF1-A")!.EntryId.Should().BeNull();
-        qf.AssignEntryToSlot("QF1-A", pool[0], CompetitionInboundFeeds.For(qf, [qf]));
-        qf.AssignEntryToSlot("QF1-B", pool[1], CompetitionInboundFeeds.For(qf, [qf]));
+        qf.AssignEntryToSlot("QF1-A", pool[0], CompetitionInboundFeeds.For(qf, [qf]), _clock);
+        qf.AssignEntryToSlot("QF1-B", pool[1], CompetitionInboundFeeds.For(qf, [qf]), _clock);
 
         var home = pool[0];
         var away = pool[1];

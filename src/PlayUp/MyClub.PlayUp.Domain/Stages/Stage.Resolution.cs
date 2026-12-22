@@ -218,13 +218,6 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Adds a resolved population entry without provenance (legacy test/helper path — prefer the overload with
-    /// provenance).
-    /// </summary>
-    public void AddResolvedPopulationEntry(EntryId entryId, IClock clock) =>
-        AddResolvedPopulationEntry(entryId, clock, ResolutionProvenance.NonVerifiee());
-
-    /// <summary>
     /// Records ForForm Apply provenance (path → entry). Upserts by fingerprint — idempotent rejeu.
     /// Does not address RosterPlace. Allowed under the same mutability as population resolution.
     /// </summary>
@@ -455,6 +448,7 @@ public sealed partial class Stage
     /// <param name="slotKey">Target slot key.</param>
     /// <param name="entryId">Entry identity.</param>
     /// <param name="inboundFeeds">Verified inbound feeds targeting this stage.</param>
+    /// <param name="clock">The clock used for domain events.</param>
     /// <param name="materializedParticipants">
     /// Participant snapshots of matches attached on this stage (empty when none). Required for Cup opponent coherence.
     /// </param>
@@ -462,8 +456,10 @@ public sealed partial class Stage
         SlotKey slotKey,
         EntryId entryId,
         InboundFeeds inboundFeeds,
+        IClock clock,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
     {
+        ArgumentNullException.ThrowIfNull(clock);
         EnsureInboundFeedsBoundToThisStage(inboundFeeds);
         if (EvaluateSlotAssign(slotKey, entryId, inboundFeeds) is { } refusal)
         {
@@ -490,7 +486,7 @@ public sealed partial class Stage
             _directAssignments.Add(assignment);
         }
 
-        slot.SetEntry(entryId, ResolutionProvenance.Directe(key, entryId));
+        WriteSlotOccupant(slot, entryId, ResolutionProvenance.Directe(key, entryId), clock);
         InvalidateLookupCaches();
         TryRecordSwissRoundOneBye();
     }
@@ -589,13 +585,16 @@ public sealed partial class Stage
     /// Clears a direct assignment and the slot's resolved entry.
     /// </summary>
     /// <param name="slotKey">Target slot key.</param>
+    /// <param name="clock">The clock used for domain events.</param>
     /// <param name="materializedParticipants">
     /// Participant snapshots of matches attached on this stage (empty when none). Required for Cup opponent coherence.
     /// </param>
     public void ClearSlotAssignment(
         SlotKey slotKey,
+        IClock clock,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
     {
+        ArgumentNullException.ThrowIfNull(clock);
         if (EvaluateSlotClear(slotKey) is { } refusal)
         {
             refusal.Throw();
@@ -619,7 +618,7 @@ public sealed partial class Stage
             materializedParticipants ?? []);
 
         _directAssignments.RemoveAt(index);
-        slot.ClearEntry();
+        WriteSlotOccupant(slot, entryId: null, provenance: null, clock);
         InvalidateLookupCaches();
     }
 
@@ -665,7 +664,7 @@ public sealed partial class Stage
 
         if (slot.EntryId is { } current && current.Equals(entryId))
         {
-            slot.SetEntry(entryId, provenance);
+            WriteSlotOccupant(slot, entryId, provenance, clock);
             InvalidateLookupCaches();
             TryRecordSwissRoundOneBye();
             return;
@@ -685,9 +684,7 @@ public sealed partial class Stage
             proposed,
             materializedParticipants ?? []);
 
-        var previousEntryId = slot.EntryId;
-        slot.SetEntry(entryId, provenance);
-        Raise(new StageSlotOccupantChanged(Id, key, previousEntryId, entryId, clock));
+        WriteSlotOccupant(slot, entryId, provenance, clock);
         InvalidateLookupCaches();
         TryRecordSwissRoundOneBye();
     }
@@ -750,28 +747,10 @@ public sealed partial class Stage
             _directAssignments[directIndex] = new DirectAssignment(key, entryId);
         }
 
-        var previousEntryId = slot.EntryId;
-        slot.SetEntry(entryId, written);
-        Raise(new StageSlotOccupantChanged(Id, key, previousEntryId, entryId, clock));
+        WriteSlotOccupant(slot, entryId, written, clock);
         InvalidateLookupCaches();
         TryRecordSwissRoundOneBye();
     }
-
-    /// <summary>
-    /// Resolves a slot occupant without provenance (legacy test/helper path — prefer the overload with provenance).
-    /// </summary>
-    public void ApplyResolvedEntry(
-        SlotKey slotKey,
-        EntryId entryId,
-        IClock clock,
-        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants) =>
-        ApplyResolvedEntry(slotKey, entryId, clock, ResolutionProvenance.NonVerifiee(), materializedParticipants);
-
-    /// <summary>
-    /// Resolves a slot occupant without provenance (legacy test/helper path — prefer the overload with provenance).
-    /// </summary>
-    public void ApplyResolvedEntry(SlotKey slotKey, EntryId entryId, IClock clock) =>
-        ApplyResolvedEntry(slotKey, entryId, clock, ResolutionProvenance.NonVerifiee());
 
     /// <summary>
     /// Resolves group membership dynamically (Groups A1 Placement) under resolution mutability.
@@ -785,17 +764,12 @@ public sealed partial class Stage
     /// <param name="groupId">Target group identity.</param>
     /// <param name="entryId">Resolved entry identity.</param>
     /// <param name="provenance">Resolution provenance witness for this Apply.</param>
-    /// <param name="materializedParticipants">
-    /// Accepted for callers that already hold match snapshots. An add does not rewrite an existing determination.
-    /// </param>
     public void ApplyResolvedGroupEntry(
         GroupId groupId,
         EntryId entryId,
-        ResolutionProvenance provenance,
-        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
+        ResolutionProvenance provenance)
     {
         ArgumentNullException.ThrowIfNull(provenance);
-        _ = materializedParticipants;
         EnsureResolutionMutable();
 
         var group = FindGroup(groupId)
@@ -888,15 +862,6 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Resolves group membership without provenance (legacy test/helper path — prefer the overload with provenance).
-    /// </summary>
-    public void ApplyResolvedGroupEntry(
-        GroupId groupId,
-        EntryId entryId,
-        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null) =>
-        ApplyResolvedGroupEntry(groupId, entryId, ResolutionProvenance.NonVerifiee(), materializedParticipants);
-
-    /// <summary>
     /// Clears a dynamically resolved slot occupant without affecting <see cref="DirectAssignment"/>.
     /// </summary>
     /// <remarks>
@@ -939,10 +904,46 @@ public sealed partial class Stage
             proposed,
             materializedParticipants ?? []);
 
-        var previousEntryId = slot.EntryId;
-        slot.ClearEntry();
-        Raise(new StageSlotOccupantChanged(Id, key, previousEntryId, null, clock));
+        WriteSlotOccupant(slot, entryId: null, provenance: null, clock);
         InvalidateLookupCaches();
+    }
+
+    /// <summary>
+    /// Writes or clears a slot occupant. Raises <see cref="StageSlotOccupantChanged"/> only when the occupant changes.
+    /// A same-occupant write may still refresh provenance.
+    /// </summary>
+    private void WriteSlotOccupant(
+        Slot slot,
+        EntryId? entryId,
+        ResolutionProvenance? provenance,
+        IClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+
+        var previousEntryId = slot.EntryId;
+        var occupantUnchanged = previousEntryId is null
+            ? entryId is null
+            : entryId is { } next && previousEntryId.Value.Equals(next);
+        if (occupantUnchanged)
+        {
+            if (entryId is { } same && provenance is not null)
+            {
+                slot.SetEntry(same, provenance);
+            }
+
+            return;
+        }
+
+        if (entryId is { } occupant)
+        {
+            slot.SetEntry(occupant, provenance);
+        }
+        else
+        {
+            slot.ClearEntry();
+        }
+
+        Raise(new StageSlotOccupantChanged(Id, slot.SlotKey, previousEntryId, entryId, clock));
     }
 
     /// <summary>

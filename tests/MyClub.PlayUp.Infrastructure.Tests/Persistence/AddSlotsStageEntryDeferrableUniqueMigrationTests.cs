@@ -155,8 +155,8 @@ public sealed class AddSlotsStageEntryDeferrableUniqueMigrationTests : IAsyncLif
         var stage = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
         stage.AddSlot("A");
         stage.AddSlot("B");
-        stage.AddResolvedPopulationEntry(entryId, _clock);
-        stage.ApplyResolvedEntry("A", entryId, _clock);
+        stage.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("A", entryId, _clock, ResolutionProvenance.NonVerifiee());
         competition.AddStage(stage.Id, _clock);
         competitions.Add(competition);
         stages.Add(stage);
@@ -164,7 +164,7 @@ public sealed class AddSlotsStageEntryDeferrableUniqueMigrationTests : IAsyncLif
 
         var stageId = stage.Id;
         var reloaded = await stages.GetByIdForUpdateAsync(stageId).ConfigureAwait(false);
-        var act = () => reloaded!.ApplyResolvedEntry("B", entryId, _clock);
+        var act = () => reloaded!.ApplyResolvedEntry("B", entryId, _clock, ResolutionProvenance.NonVerifiee());
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
 
         var verify = await stages.GetByIdForUpdateAsync(stageId).ConfigureAwait(false);
@@ -240,8 +240,8 @@ public sealed class AddSlotsStageEntryDeferrableUniqueMigrationTests : IAsyncLif
         var entryId = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         var stage = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
         stage.AddSlot("DUP-A");
-        stage.AddResolvedPopulationEntry(entryId, _clock);
-        stage.ApplyResolvedEntry("DUP-A", entryId, _clock);
+        stage.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("DUP-A", entryId, _clock, ResolutionProvenance.NonVerifiee());
         competition.AddStage(stage.Id, _clock);
         competitions.Add(competition);
         stages.Add(stage);

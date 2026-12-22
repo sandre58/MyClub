@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
 using MyClub.PlayUp.TestKit;
 using Xunit;
@@ -393,7 +394,7 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
         for (var i = 0; i < slotCount; i++)
         {
             var key = $"S{i + 1}";
-            stage.ApplyResolvedEntry(key, entries[i].Id, clock);
+            stage.ApplyResolvedEntry(key, entries[i].Id, clock, ResolutionProvenance.NonVerifiee());
             occupants[key] = entries[i].Id;
         }
 

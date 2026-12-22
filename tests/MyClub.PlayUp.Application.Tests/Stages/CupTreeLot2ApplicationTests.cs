@@ -813,7 +813,7 @@ public sealed class CupTreeLot2ApplicationTests
         var (fixture, _) = PlayAndApplyIntraPhase(competition, stage, "P1", 2, 0);
         stage.ClearDomainEvents();
         var occupant = EntryId.New();
-        stage.ApplyResolvedEntry("T2-S1", occupant, _clock);
+        stage.ApplyResolvedEntry("T2-S1", occupant, _clock, ResolutionProvenance.NonVerifiee());
         stage.ClearDomainEvents();
 
         var fixtureMatches = MatchesForFixture(fixture);
@@ -857,9 +857,9 @@ public sealed class CupTreeLot2ApplicationTests
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         var entry = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         stage.ReplaceAffectationAuthoring([entry], _clock);
-        stage.AssignEntryToSlot("S1", entry, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("S1", entry, CompetitionInboundFeeds.For(stage, [stage]), _clock);
 
-        var act = () => stage.AssignEntryToSlot("S2", entry, CompetitionInboundFeeds.For(stage, [stage]));
+        var act = () => stage.AssignEntryToSlot("S2", entry, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
     }
 
@@ -992,7 +992,7 @@ public sealed class CupTreeLot2ApplicationTests
         var (competition, stage) = ConfigureCupTree(4, 2, false);
         FillEntryRoundSlots(competition, stage, 4);
         var winner = stage.FindSlot("S1")!.EntryId!.Value;
-        stage.ApplyResolvedEntry("T2-S1", winner, _clock);
+        stage.ApplyResolvedEntry("T2-S1", winner, _clock, ResolutionProvenance.NonVerifiee());
         stage.FindSlot("S1")!.EntryId.Should().Be(winner);
         stage.FindSlot("T2-S1")!.EntryId.Should().Be(winner);
     }
@@ -1069,7 +1069,7 @@ public sealed class CupTreeLot2ApplicationTests
         stage.ReplaceAffectationAuthoring(entries, _clock);
         for (var i = 0; i < slotCount - skipLastSlots; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock);
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
         }
     }
 

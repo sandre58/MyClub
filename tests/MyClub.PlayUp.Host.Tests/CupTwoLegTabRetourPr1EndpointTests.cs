@@ -587,10 +587,10 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         stage.AddSlot("B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
         var fixture = stage.AddFixture(stage.Rounds[0].Id, Clock, "A", "B", "P1");
-        stage.AddResolvedPopulationEntry(home.Id, Clock);
-        stage.AddResolvedPopulationEntry(away.Id, Clock);
-        stage.AssignEntryToSlot("A", home.Id, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.AssignEntryToSlot("B", away.Id, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AddResolvedPopulationEntry(home.Id, Clock, ResolutionProvenance.NonVerifiee());
+        stage.AddResolvedPopulationEntry(away.Id, Clock, ResolutionProvenance.NonVerifiee());
+        stage.AssignEntryToSlot("A", home.Id, CompetitionInboundFeeds.For(stage, [stage]), Clock);
+        stage.AssignEntryToSlot("B", away.Id, CompetitionInboundFeeds.For(stage, [stage]), Clock);
         var first = Match.Create(competition.Id, stage.Id, home.Id, away.Id, Clock);
         var second = Match.Create(competition.Id, stage.Id, away.Id, home.Id, Clock);
         stage.AttachMatch(fixture.Id, first.Id, legIndex: 1, Clock);

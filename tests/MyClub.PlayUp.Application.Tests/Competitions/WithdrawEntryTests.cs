@@ -85,8 +85,8 @@ public sealed class WithdrawEntryTests
             _clock,
             []).Stage;
         stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
-        stage.AssignEntryToSlot("S1", home.Id, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.AssignEntryToSlot("S2", away.Id, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("S1", home.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S2", away.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         PrepareStage.Execute(stage, [stage], _clock);
         var created = MaterializeCupFromOccupiedSlots.Execute(
             competition,
@@ -143,7 +143,7 @@ public sealed class WithdrawEntryTests
             .ToArray();
         for (var index = 0; index < entries.Length; index++)
         {
-            stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], CompetitionInboundFeeds.For(stage, [stage]));
+            stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         }
 
         stage.Prepare(_clock);

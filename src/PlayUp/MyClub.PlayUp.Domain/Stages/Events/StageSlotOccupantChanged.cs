@@ -9,7 +9,7 @@ using MyClub.PlayUp.Domain.Common;
 namespace MyClub.PlayUp.Domain.Stages.Events;
 
 /// <summary>
-/// Raised when a slot's resolved occupant changes via dynamic resolution (not DirectAssignment).
+/// Raised when a slot occupant changes. Same-occupant writes and vacant clears do not raise this event.
 /// </summary>
 public sealed record StageSlotOccupantChanged : DomainEvent
 {

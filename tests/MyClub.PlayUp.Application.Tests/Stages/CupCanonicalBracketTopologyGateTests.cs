@@ -30,8 +30,8 @@ public sealed class CupCanonicalBracketTopologyGateTests
 
         var home = EntryId.New();
         var away = EntryId.New();
-        stage.ApplyResolvedEntry("S1", home, _clock);
-        stage.ApplyResolvedEntry("S2", away, _clock);
+        stage.ApplyResolvedEntry("S1", home, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", away, _clock, ResolutionProvenance.NonVerifiee());
 
         var result = MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage]);
 
@@ -50,8 +50,8 @@ public sealed class CupCanonicalBracketTopologyGateTests
         stage.AddSlot("F-A");
         stage.AddSlot("F-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "F-A", "F-B")]);
-        stage.ApplyResolvedEntry("F-A", EntryId.New(), _clock);
-        stage.ApplyResolvedEntry("F-B", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("F-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("F-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         stage.Prepare(_clock);
 
         var result = MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage]);

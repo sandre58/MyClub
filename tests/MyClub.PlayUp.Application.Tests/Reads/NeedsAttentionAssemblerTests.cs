@@ -77,7 +77,7 @@ public sealed class NeedsAttentionAssemblerTests
     public void Assemble_detects_progression_conflict_when_slot_has_other_entry()
     {
         var ctx = CreateFinishedKnockoutWithProgression();
-        ctx.Downstream.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
+        ctx.Downstream.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         var attention = NeedsAttentionAssembler.Assemble(
             ctx.Competition,
@@ -181,7 +181,7 @@ public sealed class NeedsAttentionAssemblerTests
         qualificationPending.Should().HaveCount(2);
         qualificationPending.Should().OnlyContain(item => item.TargetType == "Form");
 
-        champ.AddResolvedPopulationEntry(tops[0], _clock);
+        champ.AddResolvedPopulationEntry(tops[0], _clock, ResolutionProvenance.NonVerifiee());
         champ.RecordFormPathResolution(
             FormPathResolutionKey.FromQualification(
                 source.Id,
@@ -229,8 +229,8 @@ public sealed class NeedsAttentionAssemblerTests
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
         ApplyOverall(league, terminal, entries, matches, 1, "Champ");
-        terminal.AddResolvedPopulationEntry(entries[1], _clock);
-        terminal.AssignEntryToSlot("Champ", entries[1], CompetitionInboundFeeds.For(terminal, [terminal]));
+        terminal.AddResolvedPopulationEntry(entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        terminal.AssignEntryToSlot("Champ", entries[1], CompetitionInboundFeeds.For(terminal, [terminal]), _clock);
 
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
@@ -291,8 +291,8 @@ public sealed class NeedsAttentionAssemblerTests
         competition.AddStage(groups.Id, _clock);
 
         var fixture = cup.AddFixture(cup.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
-        cup.ApplyResolvedEntry("KO-A", home.Id, _clock);
-        cup.ApplyResolvedEntry("KO-B", away.Id, _clock);
+        cup.ApplyResolvedEntry("KO-A", home.Id, _clock, ResolutionProvenance.NonVerifiee());
+        cup.ApplyResolvedEntry("KO-B", away.Id, _clock, ResolutionProvenance.NonVerifiee());
         var match = Match.Create(competition.Id, cup.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
@@ -318,8 +318,8 @@ public sealed class NeedsAttentionAssemblerTests
             .Should()
             .ContainSingle(item => item.TargetType == "Group");
 
-        groups.AddResolvedPopulationEntry(home.Id, _clock);
-        groups.ApplyResolvedGroupEntry(groupA.Id, home.Id);
+        groups.AddResolvedPopulationEntry(home.Id, _clock, ResolutionProvenance.NonVerifiee());
+        groups.ApplyResolvedGroupEntry(groupA.Id, home.Id, ResolutionProvenance.NonVerifiee());
 
         attention = NeedsAttentionAssembler.Assemble(
             competition,
@@ -348,8 +348,8 @@ public sealed class NeedsAttentionAssemblerTests
         competition.AddStage(downstream.Id, _clock);
 
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
-        stage.ApplyResolvedEntry("KO-A", home.Id, _clock);
-        stage.ApplyResolvedEntry("KO-B", away.Id, _clock);
+        stage.ApplyResolvedEntry("KO-A", home.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("KO-B", away.Id, _clock, ResolutionProvenance.NonVerifiee());
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);

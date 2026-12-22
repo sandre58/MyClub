@@ -106,8 +106,8 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
             .ToArray();
         ReplaceStageAffectationAuthoring.Execute(stage, competition, entries, _clock, [stage]);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
-        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock);
-        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock);
+        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock, ResolutionProvenance.NonVerifiee());
         PrepareStage.Execute(stage, [stage], _clock);
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
@@ -176,8 +176,8 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
         ReplaceStageAffectationAuthoring.Execute(stage, competition, entries, _clock, [stage]);
-        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock);
-        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock);
+        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock, ResolutionProvenance.NonVerifiee());
         stage.Prepare(_clock);
 
         var result = MaterializeCupFromOccupiedSlots.Execute(
@@ -221,8 +221,8 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
         var entryIndex = 0;
         foreach (var pair in stage.BracketPairs)
         {
-            stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], _clock);
-            stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], _clock);
+            stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], _clock, ResolutionProvenance.NonVerifiee());
             _ = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         }
 

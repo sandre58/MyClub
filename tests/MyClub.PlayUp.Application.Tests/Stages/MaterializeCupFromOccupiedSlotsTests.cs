@@ -28,8 +28,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var stage = CreateSemiStage(competition.Id);
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ApplyResolvedEntry("SF1-A", a, _clock);
-        stage.ApplyResolvedEntry("SF1-B", b, _clock);
+        stage.ApplyResolvedEntry("SF1-A", a, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", b, _clock, ResolutionProvenance.NonVerifiee());
 
         EnsureCupMaterializeReady(stage);
         var result = MaterializeCupFromOccupiedSlots.Execute(
@@ -61,8 +61,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             new TieFormat(TieFormat.TwoLegs, true));
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ApplyResolvedEntry("SF1-A", a, _clock);
-        stage.ApplyResolvedEntry("SF1-B", b, _clock);
+        stage.ApplyResolvedEntry("SF1-A", a, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", b, _clock, ResolutionProvenance.NonVerifiee());
 
         EnsureCupMaterializeReady(stage);
         var result = MaterializeCupFromOccupiedSlots.Execute(
@@ -88,8 +88,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
     {
         var competition = CreateCompetition.Execute("Cup-C2-Selection", _clock);
         var stage = CreateSemiStage(competition.Id);
-        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
-        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         EnsureCupMaterializeReady(stage);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
@@ -110,8 +110,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
     {
         var competition = CreateCompetition.Execute("Cup-C2-Keys", _clock);
         var stage = CreateSemiStage(competition.Id);
-        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
-        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         EnsureCupMaterializeReady(stage);
 
         var result = MaterializeCupFromOccupiedSlots.Execute(
@@ -132,8 +132,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
     {
         var competition = CreateCompetition.Execute("Cup-C2-Partial-Eligible", _clock);
         var stage = CreateSemiStage(competition.Id);
-        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
-        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         // P2 slots are still vacant: a cup pair may be planned before both sides are known.
         EnsureCupMaterializeReady(stage);
@@ -159,7 +159,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var competition = CreateCompetition.Execute("Cup-C2-Same", _clock);
         var stage = CreateSemiStage(competition.Id);
         var same = EntryId.New();
-        stage.ApplyResolvedEntry("SF1-B", same, _clock);
+        stage.ApplyResolvedEntry("SF1-B", same, _clock, ResolutionProvenance.NonVerifiee());
         stage.FindSlot("SF1-A")!.EntryId.Should().BeNull();
         stage.FindSlot("SF1-B")!.EntryId.Should().Be(same);
 
@@ -183,10 +183,10 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var stage = CreateSemiStage(competition.Id);
         _ = stage.AddFixture(stage.Rounds[0].Id, _clock, "SF1-A", "SF1-B", "P1");
         _ = stage.AddFixture(stage.Rounds[0].Id, _clock, "SF2-A", "SF2-B", "P2");
-        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
-        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
-        stage.ApplyResolvedEntry("SF2-A", EntryId.New(), _clock);
-        stage.ApplyResolvedEntry("SF2-B", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF2-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF2-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         EnsureCupMaterializeReady(stage);
         var result = MaterializeCupFromOccupiedSlots.Execute(
@@ -211,10 +211,10 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var stage = CreateSemiStage(competition.Id);
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ApplyResolvedEntry("SF1-A", a, _clock);
-        stage.ApplyResolvedEntry("SF1-B", b, _clock);
-        stage.ApplyResolvedEntry("SF2-A", EntryId.New(), _clock);
-        stage.ApplyResolvedEntry("SF2-B", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("SF1-A", a, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", b, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF2-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF2-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         EnsureCupMaterializeReady(stage);
         MaterializeCupFromOccupiedSlots.Execute(competition, stage, null, [], _clock, [stage], planEntireRound: true);
@@ -238,8 +238,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
     {
         var competition = CreateCompetition.Execute("Cup-C2-Explicit-Fail", _clock);
         var stage = CreateSemiStage(competition.Id);
-        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
-        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         EnsureCupMaterializeReady(stage);
         MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage]);
@@ -264,8 +264,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             new TieFormat(TieFormat.TwoLegs, true));
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ApplyResolvedEntry("SF1-A", a, _clock);
-        stage.ApplyResolvedEntry("SF1-B", b, _clock);
+        stage.ApplyResolvedEntry("SF1-A", a, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", b, _clock, ResolutionProvenance.NonVerifiee());
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "SF1-A", "SF1-B", "P1");
         var leg1 = Match.Create(competition.Id, stage.Id, a, b, _clock);
         stage.AttachMatch(fixture.Id, leg1.Id, 1, _clock);
@@ -289,7 +289,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var competition = CreateCompetition.Execute("Cup-C2-Empty", _clock);
         var stage = CreateSemiStage(competition.Id);
         var home = EntryId.New();
-        stage.ApplyResolvedEntry("SF1-A", home, _clock);
+        stage.ApplyResolvedEntry("SF1-A", home, _clock, ResolutionProvenance.NonVerifiee());
 
         EnsureCupMaterializeReady(stage);
         var result = MaterializeCupFromOccupiedSlots.Execute(
@@ -310,8 +310,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
     {
         var competition = CreateCompetition.Execute("Cup-C2-Unknown", _clock);
         var stage = CreateSemiStage(competition.Id);
-        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
-        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         EnsureCupMaterializeReady(stage);
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
@@ -335,10 +335,10 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var b = EntryId.New();
         var c = EntryId.New();
         var d = EntryId.New();
-        stage.ApplyResolvedEntry("SF1-A", a, _clock);
-        stage.ApplyResolvedEntry("SF1-B", b, _clock);
-        stage.ApplyResolvedEntry("SF2-A", c, _clock);
-        stage.ApplyResolvedEntry("SF2-B", d, _clock);
+        stage.ApplyResolvedEntry("SF1-A", a, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", b, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF2-A", c, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF2-B", d, _clock, ResolutionProvenance.NonVerifiee());
         EnsureCupMaterializeReady(stage);
         var semiMaterialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
@@ -375,8 +375,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var stage = CreateSemiStage(competition.Id);
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ApplyResolvedEntry("SF1-A", a, _clock);
-        stage.ApplyResolvedEntry("SF1-B", b, _clock);
+        stage.ApplyResolvedEntry("SF1-A", a, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", b, _clock, ResolutionProvenance.NonVerifiee());
 
         EnsureCupMaterializeReady(stage);
         var result = MaterializeCupFromOccupiedSlots.Execute(
@@ -403,8 +403,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         competition.Suspend(_clock);
 
         var stage = CreateSemiStage(competition.Id);
-        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
-        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
+        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         EnsureCupMaterializeReady(stage);
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
@@ -431,8 +431,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         qf.AddSlot("QF1-A");
         qf.AddSlot("QF1-B");
         qf.ReplaceBracketPairs([new BracketPair("P1", "QF1-A", "QF1-B")]);
-        qf.ApplyResolvedEntry("QF1-A", home, _clock);
-        qf.ApplyResolvedEntry("QF1-B", away, _clock);
+        qf.ApplyResolvedEntry("QF1-A", home, _clock, ResolutionProvenance.NonVerifiee());
+        qf.ApplyResolvedEntry("QF1-B", away, _clock, ResolutionProvenance.NonVerifiee());
         var qfFixture = qf.AddFixture(qfRound.Id, _clock, "QF1-A", "QF1-B", "P1");
         var qfMatch = Match.Create(competition.Id, qf.Id, home, away, _clock);
         qf.AttachMatch(qfFixture.Id, qfMatch.Id, 1, _clock);
@@ -456,8 +456,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         sf.CompositionEntries.Select(e => e.EntryId).Should().BeEquivalentTo([home, away]);
         sf.FindSlot("SF1-A")!.EntryId.Should().BeNull();
         sf.FindSlot("SF1-B")!.EntryId.Should().BeNull();
-        sf.ApplyResolvedEntry("SF1-A", home, _clock);
-        sf.ApplyResolvedEntry("SF1-B", away, _clock);
+        sf.ApplyResolvedEntry("SF1-A", home, _clock, ResolutionProvenance.NonVerifiee());
+        sf.ApplyResolvedEntry("SF1-B", away, _clock, ResolutionProvenance.NonVerifiee());
 
         EnsureCupMaterializeReady(sf);
         var result = MaterializeCupFromOccupiedSlots.Execute(

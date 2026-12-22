@@ -46,7 +46,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
 
         var entryB = EntryId.New();
         stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
-        stage.ApplyResolvedEntry("S1", entryB, _clock);
+        stage.ApplyResolvedEntry("S1", entryB, _clock, ResolutionProvenance.NonVerifiee());
         stage.ClearDomainEvents();
 
         var result = ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
@@ -66,7 +66,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
 
         var entryB = EntryId.New();
         stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
-        stage.AssignEntryToSlot("S1", entryB, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("S1", entryB, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var directs = stage.DirectAssignments.ToArray();
         stage.ClearDomainEvents();
 

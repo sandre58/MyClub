@@ -214,8 +214,7 @@ public static class ApplyQualification
                 destination.ApplyResolvedGroupEntry(
                     path.Destination.GroupId!.Value,
                     instruction.EntryId,
-                    provenance,
-                    destinationSnapshots);
+                    provenance);
             }
             else if (path.Destination.TargetsSlot)
             {

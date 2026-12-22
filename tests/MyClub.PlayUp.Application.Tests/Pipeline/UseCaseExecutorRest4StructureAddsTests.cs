@@ -446,7 +446,7 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
         scenario.Stage.ReplaceAffectationAuthoring(entries, _clock);
         for (var i = 0; i < entries.Length; i++)
         {
-            scenario.Stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock);
+            scenario.Stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
         }
 
         PrepareStage.Execute(scenario.Stage, [scenario.Stage], _clock);

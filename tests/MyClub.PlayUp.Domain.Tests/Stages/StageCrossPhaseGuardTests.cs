@@ -63,7 +63,7 @@ public sealed class StageCrossPhaseGuardTests
         var entry = EntryId.New();
         downstream.ReplaceAffectationAuthoring([entry], _clock);
 
-        var act = () => downstream.AssignEntryToSlot("SF1-A", entry, CompetitionStructureFixture.For(downstream, [source, downstream]));
+        var act = () => downstream.AssignEntryToSlot("SF1-A", entry, CompetitionStructureFixture.For(downstream, [source, downstream]), _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
     }

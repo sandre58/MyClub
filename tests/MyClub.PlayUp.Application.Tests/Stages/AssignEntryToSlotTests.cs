@@ -50,8 +50,8 @@ public sealed class AssignEntryToSlotTests
         var (competition, stage, first, second) = SeedCupWithTwoEntries();
         var slotA = stage.Slots[0].SlotKey;
         var slotB = stage.Slots[1].SlotKey;
-        stage.ApplyResolvedEntry(slotA, first, _clock);
-        stage.ApplyResolvedEntry(slotB, second, _clock);
+        stage.ApplyResolvedEntry(slotA, first, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(slotB, second, _clock, ResolutionProvenance.NonVerifiee());
         StartCupFromOccupiedSlots(competition, stage);
 
         var act = () => AssignEntryToSlot.Execute(stage, slotA, second, first, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
@@ -67,7 +67,7 @@ public sealed class AssignEntryToSlotTests
         var slotA = stage.Slots[0].SlotKey;
         var slotB = stage.Slots[1].SlotKey;
         AssignEntryToSlot.Execute(stage, slotA, first, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
-        stage.ApplyResolvedEntry(slotB, second, _clock);
+        stage.ApplyResolvedEntry(slotB, second, _clock, ResolutionProvenance.NonVerifiee());
         StartCupFromOccupiedSlots(competition, stage);
 
         var act = () => ClearSlotAssignment.Execute(stage, slotA, first, _clock);
@@ -103,7 +103,7 @@ public sealed class AssignEntryToSlotTests
     public void Clear_is_noop_when_no_direct_assignment()
     {
         var (stage, _) = SeedCupWithPopulation();
-        stage.ApplyResolvedEntry("S1", stage.CompositionEntries[0].EntryId, _clock);
+        stage.ApplyResolvedEntry("S1", stage.CompositionEntries[0].EntryId, _clock, ResolutionProvenance.NonVerifiee());
 
         var occupant = stage.FindSlot("S1")!.EntryId;
         ClearSlotAssignment.Execute(stage, "S1", occupant, _clock).Should().BeFalse();
@@ -130,7 +130,7 @@ public sealed class AssignEntryToSlotTests
     public void Clear_unresolves_materialized_side_then_frees_slot()
     {
         var (stage, entryA, entryB, match) = SeedMaterializedCupPair();
-        stage.AssignEntryToSlot("S1", entryA, CompetitionInboundFeeds.For(stage, [stage]), MaterializedParticipantSnapshots.FromMatches([match]));
+        stage.AssignEntryToSlot("S1", entryA, CompetitionInboundFeeds.For(stage, [stage]), _clock, MaterializedParticipantSnapshots.FromMatches([match]));
 
         ClearSlotAssignment.Execute(stage, "S1", entryA, _clock, [match]).Should().BeTrue();
 
@@ -307,8 +307,8 @@ public sealed class AssignEntryToSlotTests
 
         stage.SeedEntryRoundBracketPairs();
         var round = stage.AddRound("Tour", _clock);
-        stage.ApplyResolvedEntry("S1", entryA.Id, _clock);
-        stage.ApplyResolvedEntry("S2", entryB.Id, _clock);
+        stage.ApplyResolvedEntry("S1", entryA.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", entryB.Id, _clock, ResolutionProvenance.NonVerifiee());
 
         var fixture = stage.AddFixture(round.Id, _clock, "S1", "S2", "P1");
         var match = Match.Create(competition.Id, stage.Id, entryA.Id, entryB.Id, _clock);

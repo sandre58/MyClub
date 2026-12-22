@@ -174,8 +174,8 @@ public sealed class ReleaseResolutionTests
         var direct = Stage.Create(competition.Id, new StageName("Direct"), SampleRegulations.Standard(), _clock);
         direct.AddSlot("Fixe");
         competition.AddStage(direct.Id, _clock);
-        direct.AddResolvedPopulationEntry(entries[1], _clock);
-        direct.AssignEntryToSlot("Fixe", entries[1], CompetitionInboundFeeds.For(direct, [direct]));
+        direct.AddResolvedPopulationEntry(entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        direct.AssignEntryToSlot("Fixe", entries[1], CompetitionInboundFeeds.For(direct, [direct]), _clock);
         var held = () => ReleaseResolution.Plan(
             competition,
             direct.Id,
@@ -882,7 +882,7 @@ public sealed class ReleaseResolutionTests
             ResolutionPathIdentifier.ForDrawSlot(groupDraw.Id, "A"),
             "seed");
         grouped.AddResolvedPopulationEntry(entries[1], _clock, drawn);
-        grouped.ApplyResolvedGroupEntry(group.Id, entries[1], drawn);
+        grouped.ApplyResolvedGroupEntry(group.Id, entries[1], ResolutionProvenance.NonVerifiee());
         var before = ResolutionFreshnessDetector.Inspect(competition, [league, grouped], Summaries(league, match))
             .Where(occupant => occupant.Kind == ResolutionProvenanceKind.Tirage)
             .Select(occupant => (occupant.Target, occupant.EntryId, occupant.State))
@@ -1043,7 +1043,7 @@ public sealed class ReleaseResolutionTests
             ResolutionPathIdentifier.ForQualification(league.Id, path),
             "seed");
         terminal.AddResolvedPopulationEntry(entries[0], _clock, provenance);
-        terminal.AddResolvedPopulationEntry(entries[1], _clock);
+        terminal.AddResolvedPopulationEntry(entries[1], _clock, ResolutionProvenance.NonVerifiee());
         terminal.ApplyResolvedGroupEntry(group.Id, entries[0], provenance);
         terminal.ApplyResolvedGroupEntry(
             group.Id,
@@ -1164,10 +1164,10 @@ public sealed class ReleaseResolutionTests
         source.AddSlot("B");
         source.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
         competition.AddStage(source.Id, _clock);
-        source.AddResolvedPopulationEntry(winner, _clock);
-        source.AddResolvedPopulationEntry(other, _clock);
-        source.AssignEntryToSlot("A", winner, CompetitionInboundFeeds.For(source, [source]));
-        source.AssignEntryToSlot("B", other, CompetitionInboundFeeds.For(source, [source]));
+        source.AddResolvedPopulationEntry(winner, _clock, ResolutionProvenance.NonVerifiee());
+        source.AddResolvedPopulationEntry(other, _clock, ResolutionProvenance.NonVerifiee());
+        source.AssignEntryToSlot("A", winner, CompetitionInboundFeeds.For(source, [source]), _clock);
+        source.AssignEntryToSlot("B", other, CompetitionInboundFeeds.For(source, [source]), _clock);
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "A", "B", "P1");
         var match = Match.Create(competition.Id, source.Id, winner, other, _clock);
         source.AttachMatch(fixture.Id, match.Id, 1, _clock);

@@ -12,6 +12,7 @@ using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Development.Tests.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -76,7 +77,7 @@ public sealed class ApplyProgressionSqlCeilingTests(LockMeasurePostgresFixture f
         stage.ReplaceAffectationAuthoring(entryIds, clock);
         for (var index = 0; index < 8; index++)
         {
-            stage.ApplyResolvedEntry($"S{index + 1}", entryIds[index], clock);
+            stage.ApplyResolvedEntry($"S{index + 1}", entryIds[index], clock, ResolutionProvenance.NonVerifiee());
         }
 
         await unitOfWork.SaveChangesAsync();

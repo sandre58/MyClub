@@ -38,7 +38,7 @@ public sealed class RedoDrawTests
     public void Redo_partial_blocked_when_latecomer_has_no_free_slot()
     {
         var stage = CreateStageWithSlots(2, 2, out var draw, true);
-        stage.AddResolvedPopulationEntry(EntryId.New(), _clock);
+        stage.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         draw = stage.Draws.Single();
 
         var aligned = BuildAlignedSlotKeys(stage, draw);
@@ -61,7 +61,7 @@ public sealed class RedoDrawTests
         draw = stage.Draws.Single();
         stage.AddSlot("S3");
         var late = EntryId.New();
-        stage.AddResolvedPopulationEntry(late, _clock);
+        stage.AddResolvedPopulationEntry(late, _clock, ResolutionProvenance.NonVerifiee());
 
         var result = RedoDraw.Execute(stage, draw.Id, _clock, [stage]);
 
@@ -96,7 +96,7 @@ public sealed class RedoDrawTests
         var entries = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
         var manualKey = stage.Slots[1].SlotKey;
         var drawnKey = stage.Slots[0].SlotKey;
-        stage.AssignEntryToSlot(manualKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot(manualKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ApplyPartialDrawPipelineToFillSlots(stage, draw, 2);
 
@@ -122,7 +122,7 @@ public sealed class RedoDrawTests
         var entries = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
         var manualKey = stage.Slots[1].SlotKey;
         var drawnKey = stage.Slots[0].SlotKey;
-        stage.AssignEntryToSlot(manualKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot(manualKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var scope = SlotPartialDrawPlanner.Compose(stage, [stage]);
         SlotPartialDrawPlanner.EnsureDrawable(scope);
@@ -167,7 +167,7 @@ public sealed class RedoDrawTests
                 {
                     var stage = CreateStageWithSlots(2, 2, out _);
                     var entries = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
-                    stage.AssignEntryToSlot(stage.Slots[1].SlotKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]));
+                    stage.AssignEntryToSlot(stage.Slots[1].SlotKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]), _clock);
                     var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
                     ApplyPartialDrawPipelineToFillSlots(stage, draw, 11);
                     AssertRedoCommandMatchesEvaluator(stage, draw.Id, [stage], null);
@@ -178,7 +178,7 @@ public sealed class RedoDrawTests
                 {
                     var stage = CreateStageWithSlots(2, 2, out _);
                     var entries = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
-                    stage.AssignEntryToSlot(stage.Slots[1].SlotKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]));
+                    stage.AssignEntryToSlot(stage.Slots[1].SlotKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]), _clock);
                     var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
                     var scope = SlotPartialDrawPlanner.Compose(stage, [stage]);
                     var pool = scope.UnplacedEntries;
@@ -256,7 +256,7 @@ public sealed class RedoDrawTests
                     PublishDraw.Execute(stage, draw.Id, _clock);
                     ApplyDraw.Execute(stage, draw.Id, _clock);
                     var fixedSlot = stage.GetDraw(draw.Id).Inputs!.FixedSlots[0];
-                    stage.AssignEntryToSlot(fixedSlot.SlotKey, fixedSlot.EntryId, CompetitionInboundFeeds.For(stage, [stage]));
+                    stage.AssignEntryToSlot(fixedSlot.SlotKey, fixedSlot.EntryId, CompetitionInboundFeeds.For(stage, [stage]), _clock);
                     AssertRedoCommandMatchesEvaluator(
                         stage,
                         draw.Id,
@@ -300,7 +300,7 @@ public sealed class RedoDrawTests
         var fixedSlots = stage.GetDraw(draw.Id).Inputs!.FixedSlots;
         fixedSlots.Count.Should().BeGreaterThan(0);
         var fixedSlot = fixedSlots[0];
-        stage.AssignEntryToSlot(fixedSlot.SlotKey, fixedSlot.EntryId, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot(fixedSlot.SlotKey, fixedSlot.EntryId, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.DirectAssignments.Should().ContainSingle();
 
         AssertBlocked(
@@ -553,7 +553,7 @@ public sealed class RedoDrawTests
     {
         var stage = CreateStageWithSlots(2, 2, out _);
         var entries = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
-        stage.AssignEntryToSlot(stage.Slots[1].SlotKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot(stage.Slots[1].SlotKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ApplyPartialDrawPipelineToFillSlots(stage, draw, 3);
 
@@ -571,10 +571,10 @@ public sealed class RedoDrawTests
         var stage = CreateStageWithSlots(2, 2, out _);
         var entries = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
         var manualKey = stage.Slots[1].SlotKey;
-        stage.AssignEntryToSlot(manualKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot(manualKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ApplyPartialDrawPipelineToFillSlots(stage, draw, 4);
-        stage.ClearSlotAssignment(manualKey);
+        stage.ClearSlotAssignment(manualKey, _clock);
 
         var result = RedoDraw.Execute(stage, draw.Id, _clock, [stage]);
 
@@ -609,7 +609,7 @@ public sealed class RedoDrawTests
         var daEntry = EntryId.New();
         var drawnEntry = EntryId.New();
         stage.ReplaceAffectationAuthoring([daEntry, drawnEntry], _clock);
-        stage.AssignEntryToSlot("S1", daEntry, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("S1", daEntry, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ApplyPartialDrawPipelineToFillSlots(stage, draw, 1);
 
@@ -632,7 +632,7 @@ public sealed class RedoDrawTests
         var stage = CreateStageWithSlots(2, 2, out _);
         var entries = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
         var vacantKey = stage.Slots[0].SlotKey;
-        stage.AssignEntryToSlot(stage.Slots[1].SlotKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot(stage.Slots[1].SlotKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ApplyPartialDrawPipelineToFillSlots(stage, draw, 6);
 

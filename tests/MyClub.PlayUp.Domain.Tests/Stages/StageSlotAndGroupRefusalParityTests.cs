@@ -42,10 +42,10 @@ public sealed class StageSlotAndGroupRefusalParityTests
         command.Should().Be(query);
     }
 
-    private static void AssertSlotAssignParity(Stage stage, string slotKey, EntryId entryId, InboundFeeds feeds)
+    private void AssertSlotAssignParity(Stage stage, string slotKey, EntryId entryId, InboundFeeds feeds)
     {
         var query = stage.EvaluateSlotAssign(slotKey, entryId, feeds)?.Code;
-        var command = Capture(() => stage.AssignEntryToSlot(slotKey, entryId, feeds));
+        var command = Capture(() => stage.AssignEntryToSlot(slotKey, entryId, feeds, _clock));
         command.Should().Be(query);
     }
 
@@ -218,7 +218,7 @@ public sealed class StageSlotAndGroupRefusalParityTests
             var outsider = EntryId.New();
             stage.ReplaceAffectationAuthoring([occupant, challenger], _clock);
             var feeds = CompetitionStructureFixture.For(stage, [stage]);
-            stage.AssignEntryToSlot("S1", occupant, feeds);
+            stage.AssignEntryToSlot("S1", occupant, feeds, _clock);
             MoveSlotStage(stage, status, topology);
 
             AssertSlotAssignParity(stage, "S1", occupant, feeds);
@@ -267,11 +267,11 @@ public sealed class StageSlotAndGroupRefusalParityTests
         var entry = EntryId.New();
         stage.ReplaceAffectationAuthoring([entry], _clock);
         var feeds = CompetitionStructureFixture.For(stage, [stage]);
-        stage.AssignEntryToSlot("S1", entry, feeds);
+        stage.AssignEntryToSlot("S1", entry, feeds, _clock);
         MoveSlotStage(stage, status, "cup");
 
         var query = stage.EvaluateSlotClear("S1")?.Code;
-        var command = Capture(() => stage.ClearSlotAssignment("S1"));
+        var command = Capture(() => stage.ClearSlotAssignment("S1", _clock));
         command.Should().Be(query);
         if (status == StageStatus.Running)
         {
@@ -422,7 +422,7 @@ public sealed class StageSlotAndGroupRefusalParityTests
                 continue;
             }
 
-            stage.AssignEntryToSlot(slotKey, extras[index], feeds);
+            stage.AssignEntryToSlot(slotKey, extras[index], feeds, _clock);
             index++;
         }
     }

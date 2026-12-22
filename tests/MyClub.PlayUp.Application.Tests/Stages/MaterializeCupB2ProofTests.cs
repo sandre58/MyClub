@@ -137,8 +137,8 @@ public sealed class MaterializeCupB2ProofTests
                     PathDestination.ForSlot(cup.Id, "S1"))
             ]),
             _clock);
-        cup.ApplyResolvedEntry("S1", competition.AddEntry(TeamId.New(), "A", _clock).Id, _clock);
-        cup.ApplyResolvedEntry("S2", competition.AddEntry(TeamId.New(), "B", _clock).Id, _clock);
+        cup.ApplyResolvedEntry("S1", competition.AddEntry(TeamId.New(), "A", _clock).Id, _clock, ResolutionProvenance.NonVerifiee());
+        cup.ApplyResolvedEntry("S2", competition.AddEntry(TeamId.New(), "B", _clock).Id, _clock, ResolutionProvenance.NonVerifiee());
         cup.Prepare(_clock);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
@@ -204,10 +204,10 @@ public sealed class MaterializeCupB2ProofTests
         var (competition, source, destination, summaries) = BuildProjectedSemiFinalPair();
         var menton = competition.Entries.First(entry => entry.DisplayName == "FC Menton").Id;
         var hyeres = competition.Entries.First(entry => entry.DisplayName == "ES Hyères").Id;
-        destination.ApplyResolvedEntry("S1", hyeres, _clock);
-        destination.ApplyResolvedEntry("S2", menton, _clock);
-        destination.AddResolvedPopulationEntry(hyeres, _clock);
-        destination.AddResolvedPopulationEntry(menton, _clock);
+        destination.ApplyResolvedEntry("S1", hyeres, _clock, ResolutionProvenance.NonVerifiee());
+        destination.ApplyResolvedEntry("S2", menton, _clock, ResolutionProvenance.NonVerifiee());
+        destination.AddResolvedPopulationEntry(hyeres, _clock, ResolutionProvenance.NonVerifiee());
+        destination.AddResolvedPopulationEntry(menton, _clock, ResolutionProvenance.NonVerifiee());
 
         MaterializeCupFromOccupiedSlots.Execute(
                 competition,
@@ -232,8 +232,8 @@ public sealed class MaterializeCupB2ProofTests
         qf.AddSlot("A");
         qf.AddSlot("B");
         qf.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
-        qf.ApplyResolvedEntry("A", home, _clock);
-        qf.ApplyResolvedEntry("B", away, _clock);
+        qf.ApplyResolvedEntry("A", home, _clock, ResolutionProvenance.NonVerifiee());
+        qf.ApplyResolvedEntry("B", away, _clock, ResolutionProvenance.NonVerifiee());
         var fixture = qf.AddFixture(qfRound.Id, _clock, "A", "B", "P1");
         var match = Match.Create(competition.Id, qf.Id, home, away, _clock);
         qf.AttachMatch(fixture.Id, match.Id, 1, _clock);
@@ -254,8 +254,8 @@ public sealed class MaterializeCupB2ProofTests
             _clock,
             [qf]);
         ApplyProgressionOutcome.Execute(qf, fixture.Id, [match], [qf, sf], _clock);
-        sf.ApplyResolvedEntry("S1", home, _clock);
-        sf.ApplyResolvedEntry("S2", away, _clock);
+        sf.ApplyResolvedEntry("S1", home, _clock, ResolutionProvenance.NonVerifiee());
+        sf.ApplyResolvedEntry("S2", away, _clock, ResolutionProvenance.NonVerifiee());
         PrepareStage.Execute(sf, [qf, sf], _clock);
 
         MaterializeCupFromOccupiedSlots.Execute(competition, sf, ["P1"], [], _clock, [qf, sf])
@@ -297,16 +297,16 @@ public sealed class MaterializeCupB2ProofTests
         competition.AddStage(destination.Id, _clock);
 
         var fixtureP1 = source.AddFixture(source.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
-        source.ApplyResolvedEntry("KO-A", menton.Id, _clock);
-        source.ApplyResolvedEntry("KO-B", fillerA.Id, _clock);
+        source.ApplyResolvedEntry("KO-A", menton.Id, _clock, ResolutionProvenance.NonVerifiee());
+        source.ApplyResolvedEntry("KO-B", fillerA.Id, _clock, ResolutionProvenance.NonVerifiee());
         var matchP1 = Match.Create(competition.Id, source.Id, menton.Id, fillerA.Id, _clock);
         matchP1.Start(_clock);
         matchP1.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
         source.AttachMatch(fixtureP1.Id, matchP1.Id, 1, _clock);
 
         var fixtureP2 = source.AddFixture(source.Rounds[0].Id, _clock, "KO-C", "KO-D", "P2");
-        source.ApplyResolvedEntry("KO-C", hyeres.Id, _clock);
-        source.ApplyResolvedEntry("KO-D", fillerB.Id, _clock);
+        source.ApplyResolvedEntry("KO-C", hyeres.Id, _clock, ResolutionProvenance.NonVerifiee());
+        source.ApplyResolvedEntry("KO-D", fillerB.Id, _clock, ResolutionProvenance.NonVerifiee());
         var matchP2 = Match.Create(competition.Id, source.Id, hyeres.Id, fillerB.Id, _clock);
         matchP2.Start(_clock);
         matchP2.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);

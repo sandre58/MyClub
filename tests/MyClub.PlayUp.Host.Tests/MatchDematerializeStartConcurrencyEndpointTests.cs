@@ -141,7 +141,7 @@ public sealed class MatchDematerializeStartConcurrencyEndpointTests(HostPostgres
         stage.SetSwissSettings(new SwissSettings(3, 4), competition.Regulation.EntryRules);
         competition.AddStage(stage.Id, _clock);
         StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
-        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
         var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
         var matchRepository = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         foreach (var match in roundOne)

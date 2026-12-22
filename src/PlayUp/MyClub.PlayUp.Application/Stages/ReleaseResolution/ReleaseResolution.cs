@@ -165,7 +165,7 @@ public static class ReleaseResolution
                 if (stage.DirectAssignments.Any(assignment =>
                         string.Equals(assignment.SlotKey, occupied, StringComparison.Ordinal)))
                 {
-                    stage.ClearSlotAssignment(occupied, snapshots);
+                    stage.ClearSlotAssignment(occupied, clock, snapshots);
                 }
                 else
                 {

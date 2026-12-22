@@ -150,7 +150,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         var drawn = EntryId.New();
         var manual = EntryId.New();
         stage.ReplaceAffectationAuthoring([drawn, manual], _clock);
-        stage.AssignEntryToSlot("S2", manual, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("S2", manual, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
@@ -341,7 +341,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
             stage.AddSlot("S3");
             var directEntry = EntryId.New();
             stage.ReplaceAffectationAuthoring([entryA, entryB, directEntry], _clock);
-            stage.AssignEntryToSlot("S3", directEntry, CompetitionInboundFeeds.For(stage, [stage]));
+            stage.AssignEntryToSlot("S3", directEntry, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         }
 
         competition.AddStage(stage.Id, _clock);

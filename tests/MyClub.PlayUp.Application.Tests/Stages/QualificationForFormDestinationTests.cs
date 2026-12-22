@@ -95,7 +95,7 @@ public sealed class QualificationForFormDestinationTests
 
         var pathA = source.Regulation.QualificationRules!.Paths
             .Single(p => p.Source.GroupId!.Equals(groupA.Id));
-        champ.AddResolvedPopulationEntry(tops[0], _clock);
+        champ.AddResolvedPopulationEntry(tops[0], _clock, ResolutionProvenance.NonVerifiee());
         champ.RecordFormPathResolution(
             FormPathResolutionKey.FromQualification(source.Id, pathA),
             tops[0]);

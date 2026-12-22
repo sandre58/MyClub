@@ -85,7 +85,7 @@ public sealed class SwissNextRoundPlanningTests
     public void Evaluate_ready_after_round_one_omits_awaiting_results_blocker()
     {
         var (competition, stage) = CreateReadySwiss(4, 3);
-        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
         var round1 = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
         stage.Status.Should().Be(StageStatus.Ready);
 
@@ -358,7 +358,7 @@ public sealed class SwissNextRoundPlanningTests
         var (competition, stage) = CreateSwissStage(participantCount, roundCount, true);
         stage.Prepare(_clock);
         competition.Prepare(_clock);
-        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
         var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
         competition.Start(_clock);
         stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(roundOne));
