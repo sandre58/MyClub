@@ -32,6 +32,9 @@ public sealed class UseCaseExecutorStructureTests
             .ReturnsAsync(competition);
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        stages
             .Setup(repository => repository.Add(It.IsAny<Stage>()))
             .Callback<Stage>(stage => addedStage = stage);
         stages
@@ -99,6 +102,9 @@ public sealed class UseCaseExecutorStructureTests
             .Setup(repository => repository.GetByIdForUpdateAsync(competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(competition);
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         matches
             .Setup(repository => repository.ListSheetMemberRefsByCompetitionReadOnlyAsync(

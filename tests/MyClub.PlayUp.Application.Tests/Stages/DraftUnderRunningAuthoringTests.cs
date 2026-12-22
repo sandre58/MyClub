@@ -73,7 +73,7 @@ public sealed class DraftUnderRunningAuthoringTests
         quarter.Status.Should().Be(StageStatus.Running);
         semi.Status.Should().Be(StageStatus.Draft);
 
-        var hub = StructureViewAssembler.Assemble(competition, [quarter, semi]).Stages
+        var hub = StructureViewAssembler.Assemble(competition, [quarter, semi], new Dictionary<StageId, StageStandingPenalties>()).Stages
             .Single(stage => stage.StageId == semi.Id.Value);
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionPrepareStage);
@@ -126,7 +126,7 @@ public sealed class DraftUnderRunningAuthoringTests
         groups.Status.Should().Be(StageStatus.Completed);
         finale.Status.Should().Be(StageStatus.Draft);
 
-        var hub = StructureViewAssembler.Assemble(competition, [groups, finale]).Stages
+        var hub = StructureViewAssembler.Assemble(competition, [groups, finale], new Dictionary<StageId, StageStandingPenalties>()).Stages
             .Single(stage => stage.StageId == finale.Id.Value);
 
         hub.Actions.Should().BeEquivalentTo(StructureViewAssembler.ActionRenameStage,
@@ -160,7 +160,7 @@ public sealed class DraftUnderRunningAuthoringTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.Status.Should().Be(StageStatus.Draft);
         hub.Actions.Should().Equal(StructureViewAssembler.ActionRenameStage);
@@ -210,7 +210,7 @@ public sealed class DraftUnderRunningAuthoringTests
         quarter.Start(_clock, []);
         GoLive(competition, liveStatus);
 
-        var view = StructureViewAssembler.Assemble(competition, [quarter, semi]);
+        var view = StructureViewAssembler.Assemble(competition, [quarter, semi], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(stage => stage.StageId == semi.Id.Value);
 
         view.Actions.Should().NotContain(StructureViewAssembler.ActionConfigureStructure);
@@ -242,7 +242,7 @@ public sealed class DraftUnderRunningAuthoringTests
         groups.Complete(_clock);
         GoLive(competition, liveStatus);
 
-        var view = StructureViewAssembler.Assemble(competition, [groups, finale]);
+        var view = StructureViewAssembler.Assemble(competition, [groups, finale], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(stage => stage.StageId == finale.Id.Value);
 
         view.Actions.Should().NotContain(StructureViewAssembler.ActionConfigureStructure);
@@ -267,7 +267,7 @@ public sealed class DraftUnderRunningAuthoringTests
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Seule"), _clock);
         GoLive(competition, liveStatus);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage]);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         view.Actions.Should().NotContain(StructureViewAssembler.ActionConfigureStructure);

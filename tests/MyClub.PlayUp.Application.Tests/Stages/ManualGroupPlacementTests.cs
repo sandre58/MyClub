@@ -224,7 +224,7 @@ public sealed class ManualGroupPlacementTests
             StructureIntent.Groups(2, 2),
             _clock,
             []).Stage;
-        var draft = StructureViewAssembler.Assemble(competition, [groups]).Stages.Single();
+        var draft = StructureViewAssembler.Assemble(competition, [groups], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         draft.Actions.Should().Contain(StructureViewAssembler.ActionAssignEntryToGroup);
         draft.Actions.Should().Contain(StructureViewAssembler.ActionClearEntryFromGroup);
         draft.Actions.Should().Contain(StructureViewAssembler.ActionReplaceEntryInGroup);
@@ -235,7 +235,7 @@ public sealed class ManualGroupPlacementTests
             .ToArray();
         groups.ReplaceAffectationAuthoring(ids, _clock);
         groups.Prepare(_clock);
-        var ready = StructureViewAssembler.Assemble(competition, [groups]).Stages.Single();
+        var ready = StructureViewAssembler.Assemble(competition, [groups], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         ready.Actions.Should().Contain(StructureViewAssembler.ActionAssignEntryToGroup);
         ready.Actions.Should().Contain(StructureViewAssembler.ActionClearEntryFromGroup);
         ready.Actions.Should().Contain(StructureViewAssembler.ActionReplaceEntryInGroup);
@@ -259,14 +259,14 @@ public sealed class ManualGroupPlacementTests
         var produced = Match.Create(producingCompetition.Id, producing.Id, producingIds[0], producingIds[1], _clock);
         producing.AttachMatch(producingFixture.Id, produced.Id, 1, _clock);
         producing.Prepare(_clock);
-        var readyWithMatches = StructureViewAssembler.Assemble(producingCompetition, [producing]).Stages.Single();
+        var readyWithMatches = StructureViewAssembler.Assemble(producingCompetition, [producing], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         readyWithMatches.Actions.Should().Contain(StructureViewAssembler.ActionAssignEntryToGroup);
         readyWithMatches.Actions.Should().Contain(StructureViewAssembler.ActionClearEntryFromGroup);
         readyWithMatches.Actions.Should().Contain(StructureViewAssembler.ActionReplaceEntryInGroup);
         readyWithMatches.Actions.Should().Contain(StructureViewAssembler.ActionAssignEntriesToGroup);
 
         producing.Start(_clock, []);
-        var running = StructureViewAssembler.Assemble(producingCompetition, [producing]).Stages.Single();
+        var running = StructureViewAssembler.Assemble(producingCompetition, [producing], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         running.Actions.Should().NotContain(StructureViewAssembler.ActionAssignEntryToGroup);
         running.Actions.Should().NotContain(StructureViewAssembler.ActionClearEntryFromGroup);
         running.Actions.Should().NotContain(StructureViewAssembler.ActionReplaceEntryInGroup);
@@ -275,7 +275,7 @@ public sealed class ManualGroupPlacementTests
         var championship = CreateCompetition.Execute("Champ", _clock);
         var champStage = ConfigureStructure.Execute(championship, null, StructureIntent.Championship(), _clock, [])
             .Stage;
-        var champ = StructureViewAssembler.Assemble(championship, [champStage]).Stages.Single();
+        var champ = StructureViewAssembler.Assemble(championship, [champStage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         champ.Actions.Should().NotContain(StructureViewAssembler.ActionAssignEntryToGroup);
         champ.Actions.Should().NotContain(StructureViewAssembler.ActionClearEntryFromGroup);
         champ.Actions.Should().NotContain(StructureViewAssembler.ActionReplaceEntryInGroup);
@@ -283,7 +283,7 @@ public sealed class ManualGroupPlacementTests
 
         var cupCompetition = CreateCompetition.Execute("Cup", _clock);
         var cupStage = ConfigureStructure.Execute(cupCompetition, null, StructureIntent.Cup(4), _clock, []).Stage;
-        var cup = StructureViewAssembler.Assemble(cupCompetition, [cupStage]).Stages.Single();
+        var cup = StructureViewAssembler.Assemble(cupCompetition, [cupStage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         cup.Actions.Should().NotContain(StructureViewAssembler.ActionAssignEntryToGroup);
         cup.Actions.Should().NotContain(StructureViewAssembler.ActionClearEntryFromGroup);
         cup.Actions.Should().NotContain(StructureViewAssembler.ActionReplaceEntryInGroup);

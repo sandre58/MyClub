@@ -397,6 +397,9 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
         Mock<IUnitOfWork> UnitOfWork) CreateRepositories(StageScenario? scenario = null)
     {
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
@@ -457,6 +460,7 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
             [],
             _clock,
             [scenario.Stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         StartStage.ExecuteForLoadedMatches(scenario.Stage, _clock, materialized.CreatedMatches);
         return scenario;

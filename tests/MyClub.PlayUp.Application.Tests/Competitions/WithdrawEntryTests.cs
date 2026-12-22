@@ -67,7 +67,8 @@ public sealed class WithdrawEntryTests
             stage,
             competition,
             StageStartReadinessGuard.ToSummaryRows(matches),
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
         stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(matches));
         stage.Status.Should().Be(StageStatus.Running);
     }
@@ -95,6 +96,7 @@ public sealed class WithdrawEntryTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -107,7 +109,8 @@ public sealed class WithdrawEntryTests
             stage,
             competition,
             StageStartReadinessGuard.ToSummaryRows(created.CreatedMatches),
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
         stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(created.CreatedMatches));
         stage.Status.Should().Be(StageStatus.Running);
     }
@@ -154,6 +157,7 @@ public sealed class WithdrawEntryTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         competition.Prepare(_clock);
         competition.Start(_clock);

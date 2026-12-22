@@ -44,7 +44,7 @@ public sealed class DeferredCupParticipantTests
         cup.SeedEntryRoundBracketPairs();
         PrepareStage.Execute(cup, [league, cup], _clock);
 
-        var created = MaterializeCupFromOccupiedSlots.Execute(competition, cup, ["P1"], [], _clock, [league, cup]);
+        var created = MaterializeCupFromOccupiedSlots.Execute(competition, cup, ["P1"], [], _clock, [league, cup], new Dictionary<StageId, StageStandingPenalties>());
         var match = created.CreatedMatches.Should().ContainSingle().Subject;
         match.HomeEntryId.Should().BeNull();
         match.AwayEntryId.Should().BeNull();
@@ -52,7 +52,8 @@ public sealed class DeferredCupParticipantTests
         var standing = CalculateStanding.Execute(
             [home, away],
             [played],
-            competition.Regulation.StandingRules);
+            competition.Regulation.StandingRules,
+            []);
         var stages = new[] { league, cup };
         league.ReplaceQualificationRules(
             new QualificationRules([PathTo(1, 1, cup, "SF-A")]),
@@ -64,6 +65,7 @@ public sealed class DeferredCupParticipantTests
             new Dictionary<GroupId, Standing>(),
             null,
             stages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             _clock,
             [match]);
         first.Should().NotThrow();
@@ -85,6 +87,7 @@ public sealed class DeferredCupParticipantTests
             new Dictionary<GroupId, Standing>(),
             null,
             stages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             _clock,
             [match]);
         second.Should().NotThrow();

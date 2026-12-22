@@ -126,6 +126,7 @@ public sealed class MatchProductionPresentationFrontendFixturesTests
         var hub = StructureViewAssembler.Assemble(
             competition,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
             {
                 [stage.Id] = [Summary(match)]
@@ -152,9 +153,10 @@ public sealed class MatchProductionPresentationFrontendFixturesTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, [stage]).Stages[0];
+        var hub = StructureViewAssembler.Assemble(situation.Competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages[0];
         return hub.MatchProductionPresentation
                ?? throw new InvalidOperationException("Expected match production presentation.");
     }

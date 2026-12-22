@@ -568,10 +568,10 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             ?? throw new InvalidOperationException("Standing rules are required.");
         var standings = new Dictionary<GroupId, Standing>
         {
-            [source.Groups[0].Id] = CalculateStanding.Execute(source.Groups[0].EntryIds, matches, rules),
-            [source.Groups[1].Id] = CalculateStanding.Execute(source.Groups[1].EntryIds, matches, rules)
+            [source.Groups[0].Id] = CalculateStanding.Execute(source.Groups[0].EntryIds, matches, rules, []),
+            [source.Groups[1].Id] = CalculateStanding.Execute(source.Groups[1].EntryIds, matches, rules, [])
         };
-        ApplyQualification.Execute(source, overallStanding: null, standings, [source, destination], _clock);
+        ApplyQualification.Execute(source, overallStanding: null, standings, [source, destination], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();

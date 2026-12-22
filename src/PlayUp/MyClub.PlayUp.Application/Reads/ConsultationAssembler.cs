@@ -44,12 +44,14 @@ public static class ConsultationAssembler
     /// <param name="stages">Competition stages (canonical order preferred).</param>
     /// <param name="matchesByStage">Matches keyed by stage.</param>
     /// <param name="schedulesByStage">Calendar schedules keyed by stage identity (placements source).</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Consultation view DTO.</returns>
     public static ConsultationViewDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage,
-        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
@@ -62,7 +64,7 @@ public static class ConsultationAssembler
         var entries = EntryDisplayNames.ToEntries(competition);
 
         var results = AssembleResults(competition, stages, matchesByStage, schedulesByStage);
-        var standings = AssembleStandings(competition, stages, matchesByStage, names, formatKind);
+        var standings = AssembleStandings(competition, stages, matchesByStage, names, formatKind, penaltiesByStage);
         var structure = AssembleStructure(stages, entries, formatKind);
 
         return new ConsultationViewDto(
@@ -84,12 +86,14 @@ public static class ConsultationAssembler
     /// <param name="stages">Competition stages (canonical order preferred).</param>
     /// <param name="matchesByStage">Summary rows keyed by stage.</param>
     /// <param name="schedulesByStage">Calendar schedules keyed by stage identity (placements source).</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Consultation view DTO.</returns>
     public static ConsultationViewDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
-        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
@@ -102,7 +106,7 @@ public static class ConsultationAssembler
         var entries = EntryDisplayNames.ToEntries(competition);
 
         var results = AssembleResults(competition, stages, matchesByStage, schedulesByStage);
-        var standings = AssembleStandings(competition, stages, matchesByStage, names, formatKind);
+        var standings = AssembleStandings(competition, stages, matchesByStage, names, formatKind, penaltiesByStage);
         var structure = AssembleStructure(stages, entries, formatKind);
 
         return new ConsultationViewDto(
@@ -124,7 +128,8 @@ public static class ConsultationAssembler
     public static ConsultationStandingsSectionDto ProjectStandings(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
@@ -133,7 +138,7 @@ public static class ConsultationAssembler
         var primary = ResolvePrimaryStage(competition, stages);
         var formatKind = primary is null ? null : StructureSkeleton.InferFormat(primary);
         var names = EntryDisplayNames.ToMap(competition);
-        return AssembleStandings(competition, stages, matchesByStage, names, formatKind);
+        return AssembleStandings(competition, stages, matchesByStage, names, formatKind, penaltiesByStage);
     }
 
     /// <summary>
@@ -143,12 +148,13 @@ public static class ConsultationAssembler
     public static ConsultationStandingsSectionDto ProjectStandingsForStage(
         Competition competition,
         Stage stage,
-        IReadOnlyList<Match> matches)
+        IReadOnlyList<Match> matches,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(matches);
-        return ProjectStandingsForStage(competition, stage, StageStartReadinessGuard.ToSummaryRows(matches));
+        return ProjectStandingsForStage(competition, stage, StageStartReadinessGuard.ToSummaryRows(matches), penaltiesByStage);
     }
 
     /// <summary>
@@ -157,7 +163,8 @@ public static class ConsultationAssembler
     public static ConsultationStandingsSectionDto ProjectStandingsForStage(
         Competition competition,
         Stage stage,
-        IReadOnlyList<MatchSummaryRow> matches)
+        IReadOnlyList<MatchSummaryRow> matches,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
@@ -181,7 +188,7 @@ public static class ConsultationAssembler
         }
 
         var names = EntryDisplayNames.ToMap(competition);
-        var penalties = CalculateStanding.ToStandingPenalties(stage.Penalties);
+        var penalties = CalculateStanding.ToStandingPenalties(penaltiesByStage, stage.Id);
         var tables = new List<ConsultationStandingTableDto>();
 
         if (format is StructureFormatKind.Championship or StructureFormatKind.Swiss)
@@ -192,7 +199,7 @@ public static class ConsultationAssembler
                 return new ConsultationStandingsSectionDto(false, NotApplicableNoStructure, []);
             }
 
-            var standing = CalculateStanding.Execute(participants, matches, rules, MatchFilter.All, penalties);
+            var standing = CalculateStanding.Execute(participants, matches, rules, penalties, MatchFilter.All);
             tables.Add(new ConsultationStandingTableDto(
                 ScopeOverall,
                 stage.Id.Value,
@@ -205,7 +212,7 @@ public static class ConsultationAssembler
         {
             tables.AddRange(from @group in stage.Groups
                 where @group.EntryIds.Count > 0
-                let standing = CalculateStanding.Execute(@group.EntryIds, matches, rules, MatchFilter.All, penalties)
+                let standing = CalculateStanding.Execute(@group.EntryIds, matches, rules, penalties, MatchFilter.All)
                 select new ConsultationStandingTableDto(
                     ScopeGroup,
                     stage.Id.Value,
@@ -331,7 +338,8 @@ public static class ConsultationAssembler
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
         IReadOnlyDictionary<EntryId, string> names,
-        StructureFormatKind? primaryFormat)
+        StructureFormatKind? primaryFormat,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         switch (primaryFormat)
         {
@@ -372,12 +380,12 @@ public static class ConsultationAssembler
             }
 
             var rows = matchesByStage.TryGetValue(stage.Id, out var list) ? list : [];
-            var penalties = CalculateStanding.ToStandingPenalties(stage.Penalties);
+            var penalties = CalculateStanding.ToStandingPenalties(penaltiesByStage, stage.Id);
 
             if (format is StructureFormatKind.Championship or StructureFormatKind.Swiss)
             {
                 var participants = ResolveOverallParticipants(competition, rows);
-                var standing = CalculateStanding.Execute(participants, rows, rules, MatchFilter.All, penalties);
+                var standing = CalculateStanding.Execute(participants, rows, rules, penalties, MatchFilter.All);
                 tables.Add(new ConsultationStandingTableDto(
                     ScopeOverall,
                     stage.Id.Value,
@@ -390,7 +398,7 @@ public static class ConsultationAssembler
             {
                 tables.AddRange(from @group in stage.Groups
                     where @group.EntryIds.Count > 0
-                    let standing = CalculateStanding.Execute(@group.EntryIds, rows, rules, MatchFilter.All, penalties)
+                    let standing = CalculateStanding.Execute(@group.EntryIds, rows, rules, penalties, MatchFilter.All)
                     select new ConsultationStandingTableDto(
                         ScopeGroup,
                         stage.Id.Value,
@@ -411,7 +419,8 @@ public static class ConsultationAssembler
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage,
         IReadOnlyDictionary<EntryId, string> names,
-        StructureFormatKind? primaryFormat)
+        StructureFormatKind? primaryFormat,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         switch (primaryFormat)
         {
@@ -452,12 +461,12 @@ public static class ConsultationAssembler
             }
 
             var matches = matchesByStage.TryGetValue(stage.Id, out var list) ? list : [];
-            var penalties = CalculateStanding.ToStandingPenalties(stage.Penalties);
+            var penalties = CalculateStanding.ToStandingPenalties(penaltiesByStage, stage.Id);
 
             if (format is StructureFormatKind.Championship or StructureFormatKind.Swiss)
             {
                 var participants = ResolveOverallParticipants(competition, matches);
-                var standing = CalculateStanding.Execute(participants, matches, rules, MatchFilter.All, penalties);
+                var standing = CalculateStanding.Execute(participants, matches, rules, penalties, MatchFilter.All);
                 tables.Add(new ConsultationStandingTableDto(
                     ScopeOverall,
                     stage.Id.Value,
@@ -471,7 +480,7 @@ public static class ConsultationAssembler
                 tables.AddRange(from @group in stage.Groups
                     where @group.EntryIds.Count > 0
                     let standing =
-                        CalculateStanding.Execute(@group.EntryIds, matches, rules, MatchFilter.All, penalties)
+                        CalculateStanding.Execute(@group.EntryIds, matches, rules, penalties, MatchFilter.All)
                     select new ConsultationStandingTableDto(
                         ScopeGroup,
                         stage.Id.Value,

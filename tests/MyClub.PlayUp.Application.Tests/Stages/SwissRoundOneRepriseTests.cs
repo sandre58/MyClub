@@ -176,18 +176,19 @@ public sealed class SwissRoundOneRepriseTests
             var stage = built.Stage;
             var stages = built.Stages;
             var summaries = StageStartReadinessGuard.ToSummaryRows(built.Matches);
-            var structure = StructureViewAssembler.Assemble(built.Competition, stages);
+            var structure = StructureViewAssembler.Assemble(built.Competition, stages, new Dictionary<StageId, StageStandingPenalties>());
             var hub = structure.Stages.Single(item => item.StageId == stage.Id.Value);
             var overview = StageOverviewAssembler.Assemble(stage, built.Competition, stages);
-            var schematic = StageSchematicAssembler.Assemble(stage, built.Competition, stages);
-            var preview = SwissNextRoundPreviewAssembler.AssemblePreview(built.Competition, stage, built.Matches, stages);
+            var schematic = StageSchematicAssembler.Assemble(stage, built.Competition, stages, new Dictionary<StageId, StageStandingPenalties>());
+            var preview = SwissNextRoundPreviewAssembler.AssemblePreview(built.Competition, stage, built.Matches, stages, new Dictionary<StageId, StageStandingPenalties>());
             var flow = CompetitionFlowAnalyzer.Analyze(built.Competition, stages);
             var consultation = ConsultationAssembler.Assemble(
                 built.Competition,
                 stages,
                 new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = built.Matches },
-                new Dictionary<StageId, StageSchedule>());
-            var freshness = ResolutionFreshnessDetector.Evaluate(built.Competition, stages, matchSummariesByStage: null);
+                new Dictionary<StageId, StageSchedule>(),
+                new Dictionary<StageId, StageStandingPenalties>());
+            var freshness = ResolutionFreshnessDetector.Evaluate(built.Competition, stages, matchSummariesByStage: null, new Dictionary<StageId, StageStandingPenalties>());
             return new Projection(
                 StructureSkeleton.InferFormat(stage),
                 schematic.Cases.Count,
@@ -200,7 +201,7 @@ public sealed class SwissRoundOneRepriseTests
                 [.. preview.BlockerCodes],
                 preview.Pairs.Count,
                 preview.PreviewFingerprint,
-                StageStartReadinessGuard.TryGetDisabledReasonCode(stage, built.Competition, summaries, stages),
+                StageStartReadinessGuard.TryGetDisabledReasonCode(stage, built.Competition, summaries, stages, new Dictionary<StageId, StageStandingPenalties>()),
                 StageDrawDisplay.MetricsForStage(stage, stages) is null,
                 StageDrawBracketLaunchClassifier.TryClassify(stage, stages) is null,
                 flow.Feed.Count,
@@ -410,7 +411,7 @@ public sealed class SwissRoundOneRepriseTests
         IReadOnlyList<Match> existing)
     {
         var participants = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
-        var pairing = SwissNextRoundPlanning.BuildPairing(competition, stage, existing, participants);
+        var pairing = SwissNextRoundPlanning.BuildPairing(competition, stage, existing, participants, new Dictionary<StageId, StageStandingPenalties>());
         var nextNumber = stage.Matchdays.Count == 0
             ? 1
             : stage.Matchdays.Max(item => item.Number) + 1;

@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 using DomainMatch = MyClub.PlayUp.Domain.Matches.Match;
 
@@ -36,6 +37,12 @@ public sealed class UseCaseExecutorMatchDisappearedDuringLockTests
         var matchId = match.Id;
 
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+
+        stages
+
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         var matchRepo = new Mock<IMatchRepository>(MockBehavior.Strict);
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);

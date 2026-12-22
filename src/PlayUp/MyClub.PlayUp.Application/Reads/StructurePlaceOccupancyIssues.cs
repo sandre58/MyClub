@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Competitions;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -45,7 +46,8 @@ internal static class StructurePlaceOccupancyIssues
         IReadOnlyList<Stage> competitionStages,
         bool hasDrawRules,
         StructureDrawExecutionBadge? drawExecutionBadge,
-        int? placesN)
+        int? placesN,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(issues);
         ArgumentNullException.ThrowIfNull(competition);
@@ -81,6 +83,7 @@ internal static class StructurePlaceOccupancyIssues
             stage,
             competition,
             competitionStages,
+            penaltiesByStage,
             includeGroupSeatModes: false);
         var occupied = CountOccupiedPlaces(schematic, format.Value);
         if (occupied >= placesN.Value)

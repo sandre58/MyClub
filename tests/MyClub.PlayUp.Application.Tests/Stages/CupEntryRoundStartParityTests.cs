@@ -112,6 +112,7 @@ public sealed class CupEntryRoundStartParityTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         var snapshots = materialized.CreatedMatches
             .Select(match => new MatchParticipantSnapshot(
@@ -156,6 +157,7 @@ public sealed class CupEntryRoundStartParityTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         var snapshots = materialized.CreatedMatches
             .Select(match => new MatchParticipantSnapshot(
@@ -200,6 +202,7 @@ public sealed class CupEntryRoundStartParityTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         var snapshots = materialized.CreatedMatches
             .Select(match => new MatchParticipantSnapshot(
@@ -255,7 +258,8 @@ public sealed class CupEntryRoundStartParityTests
                 stage,
                 situation.Competition,
                 summaries,
-                situation.Stages)
+                situation.Stages,
+                new Dictionary<StageId, StageStandingPenalties>())
             .Should()
             .NotBe(StageStartReadinessGuard.DisabledIncompleteEntryRound);
     }
@@ -272,7 +276,8 @@ public sealed class CupEntryRoundStartParityTests
             stage,
             situation.Competition,
             summaries,
-            situation.Stages);
+            situation.Stages,
+            new Dictionary<StageId, StageStandingPenalties>());
         actGuard.Should().NotThrow();
 
         executeStart();
@@ -290,7 +295,8 @@ public sealed class CupEntryRoundStartParityTests
             stage,
             situation.Competition,
             summaries,
-            situation.Stages);
+            situation.Stages,
+            new Dictionary<StageId, StageStandingPenalties>());
         actGuard.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedUnmaterialized);
 
@@ -321,7 +327,8 @@ public sealed class CupEntryRoundStartParityTests
             stage,
             situation.Competition,
             summaries,
-            situation.Stages);
+            situation.Stages,
+            new Dictionary<StageId, StageStandingPenalties>());
         actGuard.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
     }

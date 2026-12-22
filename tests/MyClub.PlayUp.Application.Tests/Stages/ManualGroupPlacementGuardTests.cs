@@ -112,14 +112,16 @@ public sealed class ManualGroupPlacementGuardTests
             [source.Groups[0].Id] = CalculateStanding.Execute(
                 source.Groups[0].EntryIds,
                 matches,
-                source.Regulation.StandingRules.OrThrow()),
+                source.Regulation.StandingRules.OrThrow(),
+                []),
             [source.Groups[1].Id] = CalculateStanding.Execute(
                 source.Groups[1].EntryIds,
                 matches,
-                source.Regulation.StandingRules.OrThrow())
+                source.Regulation.StandingRules.OrThrow(),
+                [])
         };
 
-        ApplyQualification.Execute(source, null, standings, stages, _clock);
+        ApplyQualification.Execute(source, null, standings, stages, new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         destination.Groups[0].EntryIds.Should().Contain(sourceIds[0]);
         destination.Groups[0].EntryIds.Should().Contain(sourceIds[2]);
@@ -257,14 +259,16 @@ public sealed class ManualGroupPlacementGuardTests
             [source.Groups[0].Id] = CalculateStanding.Execute(
                 source.Groups[0].EntryIds,
                 matches,
-                source.Regulation.StandingRules.OrThrow()),
+                source.Regulation.StandingRules.OrThrow(),
+                []),
             [source.Groups[1].Id] = CalculateStanding.Execute(
                 source.Groups[1].EntryIds,
                 matches,
-                source.Regulation.StandingRules.OrThrow())
+                source.Regulation.StandingRules.OrThrow(),
+                [])
         };
 
-        ApplyQualification.Execute(source, null, standings, stages, _clock);
+        ApplyQualification.Execute(source, null, standings, stages, new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         var seat = Project(destination, competition, stages, destination.Groups[0].Id, 3);
         seat.Entry.Should().BeNull();
@@ -409,7 +413,7 @@ public sealed class ManualGroupPlacementGuardTests
         int index)
     {
         _ = _clock;
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, stages);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, stages, new Dictionary<StageId, StageStandingPenalties>());
         return schematic.Cases.Single(item =>
             item.FormPosition.GroupId == groupId.Value && item.FormPosition.Index == index);
     }

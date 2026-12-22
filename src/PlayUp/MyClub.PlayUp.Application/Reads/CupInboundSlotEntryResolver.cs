@@ -21,7 +21,8 @@ internal static class CupInboundSlotEntryResolver
         Stage destination,
         SlotKey slotKey,
         IReadOnlyList<Stage> competitionStages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(destination);
         ArgumentNullException.ThrowIfNull(competitionStages);
@@ -46,7 +47,8 @@ internal static class CupInboundSlotEntryResolver
                         path,
                         destination,
                         source,
-                        matchSummariesByStage);
+                        matchSummariesByStage,
+                        penaltiesByStage);
                     if (resolved is not null)
                     {
                         return resolved;

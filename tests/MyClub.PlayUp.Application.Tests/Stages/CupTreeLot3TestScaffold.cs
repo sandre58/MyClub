@@ -123,7 +123,8 @@ internal static class CupTreeLot3TestScaffold
                     [pairKey],
                     matches,
                     clock,
-                    competitionStages));
+                    competitionStages,
+                    new Dictionary<StageId, StageStandingPenalties>()));
             legMatches = materialized.CreatedMatches;
         }
         else
@@ -266,7 +267,7 @@ internal static class CupTreeLot3TestScaffold
         filter ??= assessment =>
             assessment.SourcePathId.StartsWith("C|", StringComparison.Ordinal)
             && assessment.SlotKey?.StartsWith('T', StringComparison.Ordinal) == true;
-        return ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches))
+        return ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches), new Dictionary<StageId, StageStandingPenalties>())
             .First(assessment =>
                 assessment is { State: StructureResolutionFreshness.Perime, SlotKey: not null }
                 && filter(assessment));
@@ -294,6 +295,7 @@ internal static class CupTreeLot3TestScaffold
                 [],
                 clock,
                 competitionStages,
+                new Dictionary<StageId, StageStandingPenalties>(),
                 planEntireRound: true));
 
     public static void PlayAllBracketPairsThroughRound(

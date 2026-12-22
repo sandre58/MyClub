@@ -128,6 +128,12 @@ public sealed class UseCaseExecutorCompletionTests
             .ReturnsAsync(competition);
 
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+
+        stages
+
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         if (stage is not null)
         {
             stages

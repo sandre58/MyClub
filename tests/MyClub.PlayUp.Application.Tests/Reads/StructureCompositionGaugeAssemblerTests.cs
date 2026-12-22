@@ -35,7 +35,7 @@ public sealed class StructureCompositionGaugeAssemblerTests
         var withdrawn = situation.Competition.Entries.OrderBy(e => e.Id.Value).First().Id;
         WithdrawEntry.Execute(situation.Competition, withdrawn, situation.Stages, [], _clock);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.CompositionEntryCount.Should().Be(7);
@@ -58,12 +58,12 @@ public sealed class StructureCompositionGaugeAssemblerTests
         competition.AddStage(champ.Id, _clock);
         ReplaceEachGroupTop1Form(source, groupA.Id, groupB.Id, champ.Id);
 
-        ApplyQualification.Execute(source, null, standings, [source, champ], _clock);
+        ApplyQualification.Execute(source, null, standings, [source, champ], new Dictionary<StageId, StageStandingPenalties>(), _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
         WithdrawEntry.Execute(competition, tops[0], [source, champ], [], _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [source, champ]);
+        var view = StructureViewAssembler.Assemble(competition, [source, champ], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(s => s.StageId == champ.Id.Value);
 
         hub.InboundComposition.Should().NotBeNull();

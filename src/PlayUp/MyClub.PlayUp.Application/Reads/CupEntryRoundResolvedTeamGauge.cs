@@ -37,6 +37,7 @@ internal static class CupEntryRoundResolvedTeamGauge
         Competition competition,
         Stage stage,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage = null)
     {
         ArgumentNullException.ThrowIfNull(competition);
@@ -53,6 +54,7 @@ internal static class CupEntryRoundResolvedTeamGauge
             stage,
             competition,
             competitionStages,
+            penaltiesByStage,
             destinationRows,
             matchSummariesByStage);
         var cupSlots = schematic.Cases
@@ -88,6 +90,7 @@ internal static class CupEntryRoundResolvedTeamGauge
             input.Competition,
             input.Stage,
             input.CompetitionStages,
+            input.PenaltiesByStage,
             input.MatchSummariesByStage);
 
         if (input.InboundComposition is not { ConfiguredVolume: > 0 } inbound)

@@ -63,12 +63,14 @@ public sealed partial class UseCaseExecutor
         CancellationToken cancellationToken = default)
     {
         var bundle = await LoadAttentionReadBundleAsync(competitionId, cancellationToken).ConfigureAwait(false);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(bundle.Competition, cancellationToken).ConfigureAwait(false);
         var attention = NeedsAttentionAssembler.Assemble(
             bundle.Competition,
             bundle.Stages,
-            bundle.MatchesByStage);
+            bundle.MatchesByStage,
+            penaltiesByStage);
         var analysis = bundle.Competition.Status is CompetitionStatus.Running or CompetitionStatus.Suspended
-            ? CompletionAnalyzer.Analyze(bundle.Competition, bundle.Stages, bundle.MatchesByStage)
+            ? CompletionAnalyzer.Analyze(bundle.Competition, bundle.Stages, bundle.MatchesByStage, penaltiesByStage)
             : null;
 
         return WorkspaceSummaryAssembler.Assemble(bundle.Competition, attention.Count, analysis);
@@ -85,7 +87,8 @@ public sealed partial class UseCaseExecutor
         CancellationToken cancellationToken = default)
     {
         var bundle = await LoadAttentionReadBundleAsync(competitionId, cancellationToken).ConfigureAwait(false);
-        return NeedsAttentionAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.MatchesByStage);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(bundle.Competition, cancellationToken).ConfigureAwait(false);
+        return NeedsAttentionAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.MatchesByStage, penaltiesByStage);
     }
 
     /// <summary>
@@ -105,7 +108,8 @@ public sealed partial class UseCaseExecutor
         var schedulesByStage = await stages
             .GetSchedulesReadOnlyAsync(bundle.Competition.StageIds, cancellationToken)
             .ConfigureAwait(false);
-        return OverviewAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.MatchesByStage, schedulesByStage);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(bundle.Competition, cancellationToken).ConfigureAwait(false);
+        return OverviewAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.MatchesByStage, schedulesByStage, penaltiesByStage);
     }
 
     /// <summary>
@@ -122,7 +126,8 @@ public sealed partial class UseCaseExecutor
         var schedulesByStage = await stages
             .GetSchedulesReadOnlyAsync(bundle.Competition.StageIds, cancellationToken)
             .ConfigureAwait(false);
-        return ConsultationAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.MatchesByStage, schedulesByStage);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(bundle.Competition, cancellationToken).ConfigureAwait(false);
+        return ConsultationAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.MatchesByStage, schedulesByStage, penaltiesByStage);
     }
 
     /// <summary>
@@ -355,10 +360,12 @@ public sealed partial class UseCaseExecutor
                 .ConfigureAwait(false);
 
         matchSummariesByStage.TryGetValue(stageId, out var matchRows);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
         return StageSchematicAssembler.Assemble(
             stage,
             competition,
             competitionStages,
+            penaltiesByStage,
             matchRows ?? [],
             matchSummariesByStage);
     }

@@ -110,7 +110,7 @@ public sealed class CupEntryRoundConfrontationCountHubTests
         competition.AddStage(stage.Id, _clock);
         InstallQuarterToSemiAsFirstRounds(stage);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.CupEntryRoundConfrontationCount.Should().Be(2);
         stage.Rounds[0].Name.Should().Be("QF");
@@ -127,7 +127,7 @@ public sealed class CupEntryRoundConfrontationCountHubTests
         stage.AddFixture(quarter.Id, _clock, "QF-G", "QF-H", "Q4");
         stage.AddFixture(semi.Id, _clock, "SF-C", "SF-D", "S2");
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.CupEntryRoundConfrontationCount.Should().Be(4);
     }
@@ -140,7 +140,7 @@ public sealed class CupEntryRoundConfrontationCountHubTests
         competition.AddStage(stage.Id, _clock);
         InstallFourQuarterToSemiAsFirstRounds(stage, quarterFixtures: 1, includeSecondSemiPair: false);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.CupEntryRoundConfrontationCount.Should().Be(4);
     }
@@ -253,7 +253,7 @@ public sealed class CupEntryRoundConfrontationCountHubTests
         var competition = CreateCompetition.Execute("three-pairs", _clock);
         competition.AddStage(stage.Id, _clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.CupEntryRoundConfrontationCount.Should().Be(3);
     }
@@ -282,6 +282,7 @@ public sealed class CupEntryRoundConfrontationCountHubTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
 
         var hub = Assemble(situation);
@@ -318,7 +319,7 @@ public sealed class CupEntryRoundConfrontationCountHubTests
     private static StructureStageHubSummaryDto Assemble(TestCompetition situation)
     {
         var stage = situation.RequirePrimaryStage();
-        return StructureViewAssembler.Assemble(situation.Competition, [stage]).Stages.Single();
+        return StructureViewAssembler.Assemble(situation.Competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
     }
 
     private void InstallQuarterToSemiAsFirstRounds(Stage cup)

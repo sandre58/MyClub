@@ -420,6 +420,9 @@ public sealed class UseCaseExecutorCupSlotLockTests
             .Setup(repository => repository.GetSchedulesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageSchedule>());
         stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        stages
             .Setup(repository => repository.AddSchedule(It.IsAny<StageSchedule>()));
         return stages;
     }

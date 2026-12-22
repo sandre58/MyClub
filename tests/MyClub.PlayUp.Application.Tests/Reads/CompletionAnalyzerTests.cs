@@ -29,7 +29,8 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         analysis.IsSportivelyComplete.Should().BeTrue();
         analysis.CanCompleteNormally.Should().BeTrue();
@@ -44,7 +45,8 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         analysis.IsSportivelyComplete.Should().BeFalse();
         analysis.CanCompleteNormally.Should().BeFalse();
@@ -60,7 +62,8 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         analysis.Reasons.Should().ContainSingle(reason => reason.Code == CompletionAnalyzer.ReasonLiveMatches);
     }
@@ -74,7 +77,8 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         analysis.Reasons.Should().ContainSingle(reason => reason.Code == CompletionAnalyzer.ReasonPostponedMatches);
     }
@@ -88,7 +92,8 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         analysis.IsSportivelyComplete.Should().BeTrue();
         analysis.CanCompleteNormally.Should().BeTrue();
@@ -102,7 +107,8 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage, ctx.Downstream],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         analysis.IsSportivelyComplete.Should().BeFalse();
         analysis.Reasons.Should().Contain(reason =>
@@ -125,7 +131,8 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             competition,
             [stage],
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         analysis.Reasons.Should().Contain(reason =>
             reason.Code == NeedsAttentionAssembler.SourceDrawNoSolution);
@@ -140,7 +147,8 @@ public sealed class CompletionAnalyzerTests
         _ = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         ctx.Competition.Status.Should().Be(before);
         ctx.Match.Status.Should().Be(MatchStatus.Scheduled);
@@ -160,7 +168,8 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             competition,
             [stage],
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         analysis.IsSportivelyComplete.Should().BeTrue();
         analysis.CanCompleteNormally.Should().BeTrue();

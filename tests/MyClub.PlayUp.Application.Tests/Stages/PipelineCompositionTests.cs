@@ -136,7 +136,8 @@ public sealed class PipelineCompositionTests
             ["P1"],
             [],
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
         materialized.CreatedMatches.Should().ContainSingle();
         var match = materialized.CreatedMatches[0];
         var fixture = stage.Rounds[0].Fixtures.Should().ContainSingle().Subject;
@@ -165,7 +166,8 @@ public sealed class PipelineCompositionTests
         var standing = CalculateStanding.Execute(
             entries,
             [rr],
-            league.Regulation.StandingRules.OrThrow());
+            league.Regulation.StandingRules.OrThrow(),
+            []);
 
         league.ReplaceQualificationRules(
             new QualificationRules(
@@ -182,7 +184,7 @@ public sealed class PipelineCompositionTests
                     PathDestination.ForPopulation(qf.Id))
             ]),
             _clock);
-        ApplyQualification.Execute(league, standing, [league, qf], _clock);
+        ApplyQualification.Execute(league, standing, [league, qf], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         var pool = qf.CompositionEntries.Select(e => e.EntryId).ToArray();
         pool.Should().HaveCount(2);
@@ -252,7 +254,8 @@ public sealed class PipelineCompositionTests
         var standing = CalculateStanding.Execute(
             [a, b, c, d],
             [m1, m2],
-            groups.Regulation.StandingRules.OrThrow());
+            groups.Regulation.StandingRules.OrThrow(),
+            []);
         groups.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -263,7 +266,7 @@ public sealed class PipelineCompositionTests
                     PathDestination.ForPopulation(terminal.Id))
             ]),
             _clock);
-        ApplyQualification.Execute(groups, standing, [groups, terminal], _clock);
+        ApplyQualification.Execute(groups, standing, [groups, terminal], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         terminal.CompositionEntries.Should().NotBeEmpty();
         terminal.FindSlot("Champ")!.EntryId.Should().BeNull();
@@ -313,7 +316,8 @@ public sealed class PipelineCompositionTests
             ["P1", "P2"],
             [],
             _clock,
-            [qf]);
+            [qf],
+            new Dictionary<StageId, StageStandingPenalties>());
         var m1 = materialized.CreatedMatches[0];
         var m2 = materialized.CreatedMatches[1];
         var fxQf1 = qf.Rounds[0].Fixtures[0];

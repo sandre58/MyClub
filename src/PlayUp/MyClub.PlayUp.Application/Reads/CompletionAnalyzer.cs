@@ -37,12 +37,14 @@ public static class CompletionAnalyzer
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Competition stages.</param>
     /// <param name="matchesByStage">Full matches keyed by stage (command / Overview paths).</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Derived completion analysis.</returns>
     public static CompletionAnalysis Analyze(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage) =>
-        Analyze(competition, stages, MatchAttentionSlice.FromMatchesByStage(matchesByStage));
+        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage) =>
+        Analyze(competition, stages, MatchAttentionSlice.FromMatchesByStage(matchesByStage), penaltiesByStage);
 
     /// <summary>
     /// Analyzes sporting completeness from projected match summary rows.
@@ -50,12 +52,14 @@ public static class CompletionAnalyzer
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Competition stages.</param>
     /// <param name="matchesByStage">Summary rows keyed by stage.</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Derived completion analysis.</returns>
     public static CompletionAnalysis Analyze(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage) =>
-        Analyze(competition, stages, MatchAttentionSlice.FromSummaryRows(matchesByStage));
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage) =>
+        Analyze(competition, stages, MatchAttentionSlice.FromSummaryRows(matchesByStage), penaltiesByStage);
 
     /// <summary>
     /// Analyzes sporting completeness from projected match slices (status-only for unresolved matches).
@@ -63,11 +67,13 @@ public static class CompletionAnalyzer
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Competition stages.</param>
     /// <param name="matchesByStage">Attention slices keyed by stage.</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Derived completion analysis.</returns>
     public static CompletionAnalysis Analyze(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>> matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
@@ -76,7 +82,7 @@ public static class CompletionAnalyzer
         var reasons = new List<CompletionReasonDto>();
         CollectUnresolvedMatchReasons(matchesByStage, reasons);
 
-        var attention = NeedsAttentionAssembler.Assemble(competition, stages, matchesByStage);
+        var attention = NeedsAttentionAssembler.Assemble(competition, stages, matchesByStage, penaltiesByStage);
         foreach (var item in attention.Items)
         {
             if (item.Severity != NeedsAttentionAssembler.SeverityBlocking)

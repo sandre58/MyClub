@@ -32,7 +32,7 @@ public sealed class QualificationDrawOrchestrationTests
         var knockout = CreateSlotStage(competitionId, "KO", ["SF1-A", "SF1-B", "SF2-A", "SF2-B"]);
         var entries = CreateEntries(4);
         var matches = BuildRoundRobin(league, entries);
-        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules.OrThrow());
+        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules.OrThrow(), []);
 
         league.ReplaceQualificationRules(
             new QualificationRules(
@@ -44,7 +44,7 @@ public sealed class QualificationDrawOrchestrationTests
             ]),
             _clock);
 
-        ApplyQualification.Execute(league, standing, [league, qualified], _clock);
+        ApplyQualification.Execute(league, standing, [league, qualified], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         qualified.CompositionEntries.Should().HaveCount(4);
         qualified.FindSlot("Q1")!.EntryId.Should().BeNull();

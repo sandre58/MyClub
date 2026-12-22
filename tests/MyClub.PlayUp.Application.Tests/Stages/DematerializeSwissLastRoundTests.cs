@@ -32,7 +32,7 @@ public sealed class DematerializeSwissLastRoundTests
         Track(round1);
 
         var allMatches = round1.ToList();
-        var round2 = GenerateNextRound.Execute(competition, stage, allMatches, _clock, [stage]);
+        var round2 = GenerateNextRound.Execute(competition, stage, allMatches, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
         Track(round2.CreatedMatches);
         allMatches.AddRange(round2.CreatedMatches);
 
@@ -95,7 +95,7 @@ public sealed class DematerializeSwissLastRoundTests
         var (competition, stage, round1) = CreateRunningWithRoundOne(4, 2);
         FinishAll(round1);
         Track(round1);
-        var round2 = GenerateNextRound.Execute(competition, stage, round1, _clock, [stage]);
+        var round2 = GenerateNextRound.Execute(competition, stage, round1, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
         Track(round2.CreatedMatches);
         round2.CreatedMatches[0].Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
 

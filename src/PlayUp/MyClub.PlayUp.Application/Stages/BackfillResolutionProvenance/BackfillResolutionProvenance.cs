@@ -25,11 +25,13 @@ public static class BackfillResolutionProvenance
     /// </summary>
     /// <param name="competition">Owning competition (active entries for standings).</param>
     /// <param name="competitionStages">All competition stages, already loaded for update.</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <param name="matchesByStage">Optional matches per stage for Qual/Prog replay.</param>
     /// <returns>Aggregate counters for the run.</returns>
     public static BackfillResolutionProvenanceReport Execute(
         Competition competition,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage = null)
     {
         ArgumentNullException.ThrowIfNull(competition);
@@ -44,19 +46,22 @@ public static class BackfillResolutionProvenance
                 stage,
                 competitionStages,
                 matchesByStage,
-                tracker);
+                tracker,
+                penaltiesByStage);
             BackfillCompositionEntries(
                 competition,
                 stage,
                 competitionStages,
                 matchesByStage,
-                tracker);
+                tracker,
+                penaltiesByStage);
             BackfillGroupMembers(
                 competition,
                 stage,
                 competitionStages,
                 matchesByStage,
-                tracker);
+                tracker,
+                penaltiesByStage);
         }
 
         return new BackfillResolutionProvenanceReport(
@@ -90,7 +95,8 @@ public static class BackfillResolutionProvenance
         Stage stage,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage,
-        Tracker tracker)
+        Tracker tracker,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, competitionStages);
         foreach (var slot in stage.Slots.ToArray())
@@ -116,7 +122,8 @@ public static class BackfillResolutionProvenance
                 resolution,
                 competitionStages,
                 matchesByStage,
-                tracker);
+                tracker,
+                penaltiesByStage);
             tracker.WriteSlot(stage, slot.SlotKey, provenance);
         }
     }
@@ -129,7 +136,8 @@ public static class BackfillResolutionProvenance
         SlotFeedResolution resolution,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage,
-        Tracker tracker) =>
+        Tracker tracker,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage) =>
         resolution.Status switch
         {
             FeedResolutionStatus.Unique => ResolveUniqueFeedProvenance(
@@ -140,7 +148,8 @@ public static class BackfillResolutionProvenance
                 resolution.Source!,
                 competitionStages,
                 matchesByStage,
-                tracker),
+                tracker,
+                penaltiesByStage),
             FeedResolutionStatus.Missing
                 or FeedResolutionStatus.MultipleFeeds
                 or FeedResolutionStatus.InvalidFeed => ResolutionProvenance.NonVerifiee(),
@@ -155,7 +164,8 @@ public static class BackfillResolutionProvenance
         UniqueFeedSource source,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage,
-        Tracker tracker) =>
+        Tracker tracker,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage) =>
         source.Kind switch
         {
             FeedKind.Direct => ResolveDirectFeedProvenance(slotKey, occupant, source.Direct!.ConfiguredEntryId),
@@ -167,7 +177,8 @@ public static class BackfillResolutionProvenance
                 source.Qualification!,
                 competitionStages,
                 matchesByStage,
-                tracker),
+                tracker,
+                penaltiesByStage),
             FeedKind.Progression => ResolveProgressionSlotProvenance(slotKey,
                 occupant,
                 source.Progression!,
@@ -214,13 +225,14 @@ public static class BackfillResolutionProvenance
         QualificationFeedRef feed,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage,
-        Tracker tracker)
+        Tracker tracker,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var source = ResolveCanonicalStage(feed.SourceStageId, competitionStages);
         var path = FindQualificationPath(source, feed.PathOrder);
         return path is null || !string.Equals(path.Destination.SlotKey, slotKey.Value, StringComparison.Ordinal)
             ? ResolutionProvenance.NonVerifiee()
-            : TryBuildQualificationProvenance(competition, source, path, occupant, matchesByStage, tracker);
+            : TryBuildQualificationProvenance(competition, source, path, occupant, matchesByStage, tracker, penaltiesByStage);
     }
 
     private static ResolutionProvenance ResolveProgressionSlotProvenance(SlotKey slotKey,
@@ -242,7 +254,8 @@ public static class BackfillResolutionProvenance
         Stage destination,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage,
-        Tracker tracker)
+        Tracker tracker,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         foreach (var row in destination.CompositionEntries.ToArray())
         {
@@ -252,7 +265,8 @@ public static class BackfillResolutionProvenance
                 row.EntryId,
                 competitionStages,
                 matchesByStage,
-                tracker);
+                tracker,
+                penaltiesByStage);
             tracker.WriteComposition(destination, row.EntryId, provenance);
         }
     }
@@ -263,7 +277,8 @@ public static class BackfillResolutionProvenance
         EntryId entryId,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage,
-        Tracker tracker)
+        Tracker tracker,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         foreach (var source in competitionStages)
         {
@@ -299,7 +314,8 @@ public static class BackfillResolutionProvenance
                         path,
                         entryId,
                         matchesByStage,
-                        tracker);
+                        tracker,
+                        penaltiesByStage);
                     if (candidate.Kind != ResolutionProvenanceKind.NonVerifiee)
                     {
                         return candidate;
@@ -352,7 +368,8 @@ public static class BackfillResolutionProvenance
         Stage destination,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage,
-        Tracker tracker)
+        Tracker tracker,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         foreach (var group in destination.Groups.ToArray())
         {
@@ -365,7 +382,8 @@ public static class BackfillResolutionProvenance
                     entryId,
                     competitionStages,
                     matchesByStage,
-                    tracker);
+                    tracker,
+                    penaltiesByStage);
                 tracker.WriteGroup(destination, group.Id, entryId, provenance);
             }
         }
@@ -378,7 +396,8 @@ public static class BackfillResolutionProvenance
         EntryId entryId,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage,
-        Tracker tracker)
+        Tracker tracker,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         foreach (var source in competitionStages)
         {
@@ -399,7 +418,8 @@ public static class BackfillResolutionProvenance
                         path,
                         entryId,
                         matchesByStage,
-                        tracker);
+                        tracker,
+                        penaltiesByStage);
                     if (candidate.Kind != ResolutionProvenanceKind.NonVerifiee)
                     {
                         return candidate;
@@ -443,7 +463,8 @@ public static class BackfillResolutionProvenance
         QualificationPath path,
         EntryId expectedOccupant,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage,
-        Tracker tracker)
+        Tracker tracker,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (matchesByStage is null
             || !matchesByStage.TryGetValue(source.Id, out var matches))
@@ -454,8 +475,8 @@ public static class BackfillResolutionProvenance
         Standing standing;
         try
         {
-            var (overall, groups) = QualificationStandingFactory.Build(competition, source, matches);
-            standing = ResolveQualificationStanding(source, path, overall, groups, matches);
+            var (overall, groups) = QualificationStandingFactory.Build(competition, source, matches, penaltiesByStage);
+            standing = ResolveQualificationStanding(source, path, overall, groups, matches, penaltiesByStage);
         }
         catch (Exception ex) when (ex is ApplicationFailureException or DomainException)
         {
@@ -542,7 +563,8 @@ public static class BackfillResolutionProvenance
         QualificationPath path,
         Standing? overallStanding,
         IReadOnlyDictionary<GroupId, Standing> groupStandings,
-        IReadOnlyList<Match> matches)
+        IReadOnlyList<Match> matches,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (path.Source.Scope == RankingScope.AcrossGroups)
         {
@@ -560,7 +582,7 @@ public static class BackfillResolutionProvenance
                 position,
                 matches,
                 rules,
-                CalculateStanding.ToStandingPenalties(sourceStage.Penalties));
+                CalculateStanding.ToStandingPenalties(penaltiesByStage, sourceStage.Id));
         }
 
         if (!IsGroupScoped(path))

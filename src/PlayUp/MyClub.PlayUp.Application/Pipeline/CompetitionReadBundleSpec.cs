@@ -22,7 +22,6 @@ public sealed record CompetitionReadBundleSpec(
         new StageReadCapabilities(
             StageLoadProfile.Structure,
             true,
-            true,
             true),
         MatchLoadProfile.AttentionSlice);
 

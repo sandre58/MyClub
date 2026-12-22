@@ -30,7 +30,8 @@ public sealed class CrossGroupStandingAssemblerTests
             standings,
             3,
             matches,
-            stage.Regulation.StandingRules.OrThrow());
+            stage.Regulation.StandingRules.OrThrow(),
+            []);
 
         derived.Rows.Should().HaveCount(2);
         derived.Rows.Select(r => r.EntryId).Should().BeEquivalentTo(thirds);
@@ -65,7 +66,8 @@ public sealed class CrossGroupStandingAssemblerTests
             standings,
             3,
             [],
-            stage.Regulation.StandingRules.OrThrow());
+            stage.Regulation.StandingRules.OrThrow(),
+            []);
 
         derived.Rows.Should().ContainSingle();
         derived.EntryAt(1).Should().Be(b3);
@@ -92,7 +94,8 @@ public sealed class CrossGroupStandingAssemblerTests
             standings,
             1,
             [],
-            stage.Regulation.StandingRules.OrThrow());
+            stage.Regulation.StandingRules.OrThrow(),
+            []);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.QualificationCandidateDuplicate);
@@ -114,7 +117,8 @@ public sealed class CrossGroupStandingAssemblerTests
             standings,
             3,
             [],
-            stage.Regulation.StandingRules.OrThrow());
+            stage.Regulation.StandingRules.OrThrow(),
+            []);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.QualificationCandidatesEmpty);
@@ -133,7 +137,8 @@ public sealed class CrossGroupStandingAssemblerTests
             new Dictionary<GroupId, Standing>(),
             3,
             [],
-            stage.Regulation.StandingRules.OrThrow());
+            stage.Regulation.StandingRules.OrThrow(),
+            []);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.QualificationStandingMissing);
@@ -149,7 +154,8 @@ public sealed class CrossGroupStandingAssemblerTests
             standings,
             3,
             matches,
-            stage.Regulation.StandingRules.OrThrow());
+            stage.Regulation.StandingRules.OrThrow(),
+            []);
 
         foreach (var third in thirds)
         {
@@ -171,11 +177,13 @@ public sealed class CrossGroupStandingAssemblerTests
             standings,
             3,
             matches,
-            stage.Regulation.StandingRules.OrThrow());
+            stage.Regulation.StandingRules.OrThrow(),
+            []);
         var leader = without.EntryAt(1)!.Value;
         var other = thirds.Single(t => !t.Equals(leader));
         var leaderPoints = without.Find(leader)!.Points;
-        stage.AddPenalty(leader, leaderPoints, _clock);
+        var penalties = new StageStandingPenalties(stage.Id);
+        penalties.AddPenalty(stage.Capabilities, leader, leaderPoints, _clock);
 
         var withPenalty = CrossGroupStandingAssembler.Build(
             stage.Groups,
@@ -183,7 +191,9 @@ public sealed class CrossGroupStandingAssemblerTests
             3,
             matches,
             stage.Regulation.StandingRules.OrThrow(),
-            CalculateStanding.ToStandingPenalties(stage.Penalties));
+            CalculateStanding.ToStandingPenalties(
+                new Dictionary<StageId, StageStandingPenalties> { [stage.Id] = penalties },
+                stage.Id));
 
         withPenalty.EntryAt(1).Should().Be(other);
         withPenalty.Find(leader)!.Points.Should().Be(0);
@@ -234,9 +244,9 @@ public sealed class CrossGroupStandingAssemblerTests
         ];
 
         var standingA = CalculateStanding.Execute(
-            entriesA, matches, stage.Regulation.StandingRules.OrThrow());
+            entriesA, matches, stage.Regulation.StandingRules.OrThrow(), []);
         var standingB = CalculateStanding.Execute(
-            entriesB, matches, stage.Regulation.StandingRules.OrThrow());
+            entriesB, matches, stage.Regulation.StandingRules.OrThrow(), []);
 
         var thirds = new[] { standingA.EntryAt(3)!.Value, standingB.EntryAt(3)!.Value };
         var standings = new Dictionary<GroupId, Standing> { [groupA.Id] = standingA, [groupB.Id] = standingB };

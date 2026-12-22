@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Stages;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -98,8 +99,9 @@ internal static class CupCreatableRoundRead
         Competition competition,
         IReadOnlyList<Stage> competitionStages,
         bool phaseMutable,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         CupBracketPairMaterialization.ResolutionContext? pairContext = null) =>
-        (from pair in scope.Pairs where !CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext) where CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, pairContext) let evaluation = CupPairEvaluation.Evaluate(new CupPairEvaluationInput(competition, stage, pair, competitionStages, pairContext?.MatchSummariesByStage, phaseMutable)) where evaluation.EligibleForMaterialize select CupBracketPairMaterialization.ExpectedLegs(stage, pair) into legs select StructureMatchProductionCapacity.ConfrontationsToMatchSlots(1, legs)).Sum();
+        (from pair in scope.Pairs where !CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext) where CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, pairContext) let evaluation = CupPairEvaluation.Evaluate(new CupPairEvaluationInput(competition, stage, pair, competitionStages, pairContext?.MatchSummariesByStage, phaseMutable, penaltiesByStage)) where evaluation.EligibleForMaterialize select CupBracketPairMaterialization.ExpectedLegs(stage, pair) into legs select StructureMatchProductionCapacity.ConfrontationsToMatchSlots(1, legs)).Sum();
 
     /// <summary>
     /// Match slots left on the primary creatable round, plus third place when its gate is open
@@ -110,6 +112,7 @@ internal static class CupCreatableRoundRead
         Competition competition,
         IReadOnlyList<Stage> competitionStages,
         bool phaseMutable,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         CupBracketPairMaterialization.ResolutionContext? pairContext)
     {
         if (TryResolveCreatableRound(stage, pairContext) is not { } primary)
@@ -124,6 +127,7 @@ internal static class CupCreatableRoundRead
             competition,
             competitionStages,
             phaseMutable,
+            penaltiesByStage,
             pairContext);
     }
 

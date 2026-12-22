@@ -187,7 +187,8 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             var league = await stages.GetByIdForUpdateAsync(new StageId(seeded.LeagueId));
-            league!.RemovePenalty(league.Penalties[0].Id, _clock);
+            var penalties = await stages.FindStandingPenaltiesForUpdateAsync(new StageId(seeded.LeagueId));
+            penalties!.RemovePenalty(league!.Capabilities, penalties.Penalties[0].Id, _clock);
             await unitOfWork.SaveChangesAsync();
         }
 
@@ -353,8 +354,9 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
             "seed");
         terminal.AddResolvedPopulationEntry(entries[0], _clock, provenance);
         terminal.ApplyResolvedEntry("Champ", entries[0], _clock, provenance);
-        league.AddPenalty(entries[0], pointsDeducted: 1, _clock);
-        await PersistAsync(factory, competition, [league, terminal], [match]);
+        var penalties = new StageStandingPenalties(league.Id);
+        penalties.AddPenalty(league.Capabilities, entries[0], 1, _clock);
+        await PersistAsync(factory, competition, [league, terminal], [match], [penalties]);
         return new Seed(
             competition.Id.Value,
             terminal.Id.Value,
@@ -421,7 +423,8 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
     private static async Task PersistAsync(PlayUpWebApplicationFactory factory,
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyList<Match> matches)
+        IReadOnlyList<Match> matches,
+        IReadOnlyList<StageStandingPenalties>? penalties = null)
     {
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -432,6 +435,11 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
         foreach (var stage in stages)
         {
             stageRepository.Add(stage);
+        }
+
+        foreach (var standingPenalties in penalties ?? [])
+        {
+            stageRepository.AddStandingPenalties(standingPenalties);
         }
 
         foreach (var match in matches)

@@ -70,7 +70,8 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
             ["P1"],
             [],
             _clock,
-            [source]);
+            [source],
+            new Dictionary<StageId, StageStandingPenalties>());
         var fixture = source.FindFixtureByBracketPairKey("P1")!;
         fixture.BracketPairKey.Should().Be("P1");
         var match = materialized.CreatedMatches.Should().ContainSingle().Subject;
@@ -180,7 +181,8 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
             ["P2"],
             [],
             _clock,
-            [source]);
+            [source],
+            new Dictionary<StageId, StageStandingPenalties>());
         var fixture = source.FindFixtureByBracketPairKey("P2")!;
         var match = materialized.CreatedMatches.Should().ContainSingle().Subject;
         match.Start(_clock);

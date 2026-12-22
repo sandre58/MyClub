@@ -6,6 +6,7 @@
 
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence;
@@ -55,7 +56,8 @@ public sealed class PlayUpDbContextTests
                 "draws",
                 "penalties",
                 "match_placements",
-                "stage_schedules");
+                "stage_schedules",
+                "stage_standing_penalties");
         context.Database.ProviderName.Should().Be("Npgsql.EntityFrameworkCore.PostgreSQL");
 
         var stageRefs = context.Model.GetEntityTypes()
@@ -82,7 +84,7 @@ public sealed class PlayUpDbContextTests
         var stage = context.Model.FindEntityType(typeof(Stage));
         stage.Should().NotBeNull();
         stage.FindNavigation(nameof(Stage.Draws)).Should().NotBeNull();
-        stage.FindNavigation(nameof(Stage.Penalties)).Should().NotBeNull();
+        context.Model.FindEntityType(typeof(StageStandingPenalties))!.FindNavigation(nameof(StageStandingPenalties.Penalties)).Should().NotBeNull();
         context.Model.FindEntityType(typeof(StageSchedule))!.FindNavigation(nameof(StageSchedule.Placements)).Should().NotBeNull();
         stage.FindNavigation(nameof(Stage.DomainEvents)).Should().BeNull();
 

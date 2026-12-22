@@ -394,6 +394,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
             existingMatches: [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>(),
             planEntireRound: true).CreatedMatches;
         created.Should().NotBeEmpty();

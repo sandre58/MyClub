@@ -9,7 +9,9 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -33,7 +35,7 @@ public sealed class StructureCompositionEntryPotsTests
             new DrawRules(DrawMode.Random, potRules: new PotRules(4)),
             _clock);
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.CompositionEntryPots.Should().NotBeNull();
         hub.CompositionEntryPots!.Select(row => row.EntryId).Should().Equal(ids.Select(id => id.Value));
@@ -75,11 +77,11 @@ public sealed class StructureCompositionEntryPotsTests
             new DrawRules(DrawMode.Random, potRules: new PotRules(3)),
             _clock);
 
-        StructureViewAssembler.Assemble(cup.Competition, cup.Stages).Stages.Single()
+        StructureViewAssembler.Assemble(cup.Competition, cup.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single()
             .CompositionEntryPots.Should().BeNull();
-        StructureViewAssembler.Assemble(plain.Competition, plain.Stages).Stages.Single()
+        StructureViewAssembler.Assemble(plain.Competition, plain.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single()
             .CompositionEntryPots.Should().BeNull();
-        StructureViewAssembler.Assemble(indivisible.Competition, indivisible.Stages).Stages.Single()
+        StructureViewAssembler.Assemble(indivisible.Competition, indivisible.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single()
             .CompositionEntryPots.Should().BeNull();
     }
 }

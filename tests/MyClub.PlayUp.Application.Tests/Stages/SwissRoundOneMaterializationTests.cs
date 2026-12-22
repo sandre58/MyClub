@@ -35,6 +35,7 @@ public sealed class SwissRoundOneMaterializationTests
             [],
             _clock,
             stages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
 
         result.CreatedMatches.Should().HaveCount(1);
@@ -54,7 +55,8 @@ public sealed class SwissRoundOneMaterializationTests
             competition,
             stage,
             stages,
-            [])!;
+            [],
+            new Dictionary<StageId, StageStandingPenalties>())!;
 
         materialize.CommandEnabled.Should().BeFalse();
         materialize.EligibleCount.Should().Be(0);
@@ -76,7 +78,8 @@ public sealed class SwissRoundOneMaterializationTests
             ["P1"],
             [],
             _clock,
-            stages);
+            stages,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SwissPairIncomplete);
@@ -98,7 +101,8 @@ public sealed class SwissRoundOneMaterializationTests
             ["P1"],
             [],
             _clock,
-            stages);
+            stages,
+            new Dictionary<StageId, StageStandingPenalties>());
         first.CreatedMatches.Should().HaveCount(1);
 
         var second = MaterializeCupFromOccupiedSlots.Execute(
@@ -107,7 +111,8 @@ public sealed class SwissRoundOneMaterializationTests
             ["P2"],
             [],
             _clock,
-            stages);
+            stages,
+            new Dictionary<StageId, StageStandingPenalties>());
         second.CreatedMatches.Should().HaveCount(1);
 
         stage.Matchdays.Single().Fixtures.Should().HaveCount(2);

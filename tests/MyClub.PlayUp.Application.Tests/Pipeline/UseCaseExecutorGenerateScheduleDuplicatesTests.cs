@@ -25,6 +25,9 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
     public async Task GenerateScheduleAsync_rejects_duplicate_resource_ids_before_stage_or_match_loadAsync()
     {
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var executor = CreateExecutor(stages, matches);
         var resourceId = Guid.CreateVersion7();
@@ -55,6 +58,9 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
     public async Task GenerateScheduleAsync_rejects_duplicate_target_ids_before_stage_or_match_loadAsync()
     {
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var executor = CreateExecutor(stages, matches);
         var matchId = Guid.CreateVersion7();
@@ -85,6 +91,9 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
     public async Task GenerateScheduleAsync_reports_duplicates_before_placement_limitsAsync()
     {
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var executor = CreateExecutor(stages, matches);
         var resourceId = Guid.CreateVersion7();
@@ -108,6 +117,9 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
     public async Task GenerateScheduleAsync_ignores_null_target_list_when_checking_duplicatesAsync()
     {
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         stages
             .Setup(repository => repository.GetByIdForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()))

@@ -292,13 +292,14 @@ public sealed class ResolutionDefinitivenessTests
         var occupants = ResolutionFreshnessDetector.Evaluate(
             competition,
             [terminal],
-            Summaries(league));
+            Summaries(league),
+            new Dictionary<StageId, StageStandingPenalties>());
         var place = occupants.SelectMany(pair => pair.Value).Single(occupant => occupant.SlotKey == "Champ");
         place.IndeterminacyCause.Should().Be(StructureResolutionIndeterminacyCause.SourceAbsente);
         place.Definitive.Should().BeFalse();
         competition.StageIds.Should().Contain(id => id.Equals(league.Id));
 
-        var inspected = ResolutionFreshnessDetector.Inspect(competition, [terminal], Summaries(league))
+        var inspected = ResolutionFreshnessDetector.Inspect(competition, [terminal], Summaries(league), new Dictionary<StageId, StageStandingPenalties>())
             .Single(occupant => occupant.SlotKey == "Champ");
         inspected.SourceAbsence.Should().Be(ResolutionSourceAbsence.StageNotLoaded);
         inspected.ParsedSourceStageId.Should().Be(league.Id.Value);
@@ -310,11 +311,11 @@ public sealed class ResolutionDefinitivenessTests
         var (competition, league, terminal, _, _) = QualifiedSlot(9);
         competition.RemoveStage(league.Id, Clock);
 
-        var place = ResolutionFreshnessDetector.Evaluate(competition, [terminal], Summaries(league))
+        var place = ResolutionFreshnessDetector.Evaluate(competition, [terminal], Summaries(league), new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
             .Single(occupant => occupant.SlotKey == "Champ");
         place.Definitive.Should().BeTrue();
-        ResolutionFreshnessDetector.Inspect(competition, [terminal], Summaries(league))
+        ResolutionFreshnessDetector.Inspect(competition, [terminal], Summaries(league), new Dictionary<StageId, StageStandingPenalties>())
             .Single(occupant => occupant.SlotKey == "Champ")
             .SourceAbsence.Should().Be(ResolutionSourceAbsence.StageNotLoaded);
     }
@@ -394,10 +395,10 @@ public sealed class ResolutionDefinitivenessTests
         Move(league, StageStatus.Completed);
         var stages = new List<Stage> { league, terminal };
         var summaries = Summaries(league, match);
-        var dto = ResolutionFreshnessDetector.Evaluate(competition, stages, summaries)
+        var dto = ResolutionFreshnessDetector.Evaluate(competition, stages, summaries, new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
             .Single(occupant => occupant.SlotKey == "Champ");
-        var assessment = ResolutionFreshnessDetector.Inspect(competition, stages, summaries)
+        var assessment = ResolutionFreshnessDetector.Inspect(competition, stages, summaries, new Dictionary<StageId, StageStandingPenalties>())
             .Single(occupant => occupant.SlotKey == "Champ");
         var path = league.Regulation.QualificationRules!.Paths.Single();
         var verdict = ResolutionDefinitiveness.Evaluate(
@@ -473,7 +474,7 @@ public sealed class ResolutionDefinitivenessTests
             [source.Id] = [.. matches.Select(Row)],
             [destination.Id] = []
         };
-        var place = ResolutionFreshnessDetector.Evaluate(competition, [source, destination], summaries)
+        var place = ResolutionFreshnessDetector.Evaluate(competition, [source, destination], summaries, new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
             .Single(occupant => occupant.SlotKey == "Jouer");
         place.IndeterminacyCause.Should().Be(cause);

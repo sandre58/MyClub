@@ -9,6 +9,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
@@ -39,13 +40,13 @@ public sealed class SwissEntryRoundServicesTests
         var materializeGate = () => CupCanonicalBracketTopologyGate.EnsureBeforeMaterialize(stage);
         materializeGate.Should().NotThrow();
 
-        CupCanonicalEntryRoundStartGate.BlocksStart(stage, stages, competition).Should().BeTrue();
-        var measure = () => CupEntryRoundPairPlacementGauge.TryMeasure(competition, stage, stages);
+        CupCanonicalEntryRoundStartGate.BlocksStart(competition, stage, stages, new Dictionary<StageId, StageStandingPenalties>()).Should().BeTrue();
+        var measure = () => CupEntryRoundPairPlacementGauge.TryMeasure(competition, stage, stages, new Dictionary<StageId, StageStandingPenalties>());
         measure.Should().NotThrow();
 
         var pair = stage.BracketPairs[0];
         var evaluation = CupPairEvaluation.Evaluate(
-            new CupPairEvaluationInput(competition, stage, pair, stages, null, true));
+            new CupPairEvaluationInput(competition, stage, pair, stages, null, true, new Dictionary<StageId, StageStandingPenalties>()));
         evaluation.MaterializeBlockReasons.Should().NotBeNull();
 
         var scope = SlotPartialDrawPlanner.Compose(stage, stages);

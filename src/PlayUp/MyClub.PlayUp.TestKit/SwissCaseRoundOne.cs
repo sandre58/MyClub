@@ -70,6 +70,7 @@ public static class SwissCaseRoundOne
             [],
             clock,
             competitionStages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true).CreatedMatches;
     }
 }

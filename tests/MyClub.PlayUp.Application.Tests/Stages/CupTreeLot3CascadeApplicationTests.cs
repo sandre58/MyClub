@@ -47,7 +47,8 @@ public sealed class CupTreeLot3CascadeApplicationTests
         var assessments = ResolutionFreshnessDetector.Inspect(
             competition,
             [stage],
-            CupTreeLot3TestScaffold.Summaries(_matches));
+            CupTreeLot3TestScaffold.Summaries(_matches),
+            new Dictionary<StageId, StageStandingPenalties>());
         assessments.Should().Contain(assessment =>
             assessment.SlotKey == "T2-S1"
             && assessment.State == StructureResolutionFreshness.Perime
@@ -83,11 +84,11 @@ public sealed class CupTreeLot3CascadeApplicationTests
         var matches = _matches.ToList();
         var tokenBefore = CascadeReplaceVersion.Compute(stages, matches);
 
-        var planned = CascadeReplace.Plan(competition, stage.Id, target, stages, matches, _clock);
+        var planned = CascadeReplace.Plan(competition, stage.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         planned.PlayedMatches.Should().Contain(row => row.MatchId == semiMatch.Id.Value);
         planned.PlayedMatches.Should().Contain(row => row.MatchId == finalMatch.Id.Value);
 
-        CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock);
+        CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         semiMatch.Status.Should().Be(MatchStatus.Scheduled);
         semiMatch.Result.Should().BeNull();
@@ -98,7 +99,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
         planned.VersionToken.Should().Be(tokenBefore);
 
         var replay =
-            ResolutionFreshnessDetector.Inspect(competition, stages, CupTreeLot3TestScaffold.Summaries(matches));
+            ResolutionFreshnessDetector.Inspect(competition, stages, CupTreeLot3TestScaffold.Summaries(matches), new Dictionary<StageId, StageStandingPenalties>());
         replay.Should().Contain(assessment =>
             assessment.SlotKey == "T2-S1" && assessment.State == StructureResolutionFreshness.AJour);
     }
@@ -121,7 +122,8 @@ public sealed class CupTreeLot3CascadeApplicationTests
         var assessments = ResolutionFreshnessDetector.Inspect(
             competition,
             [stage],
-            CupTreeLot3TestScaffold.Summaries(_matches));
+            CupTreeLot3TestScaffold.Summaries(_matches),
+            new Dictionary<StageId, StageStandingPenalties>());
         var indeterminateFinalSide = assessments.Single(assessment =>
             assessment is { SlotKey: "T3-S1", State: StructureResolutionFreshness.Indetermine, IndeterminacyCause: StructureResolutionIndeterminacyCause.MatchNonJoue });
         var releaseTarget = new ResolutionReleaseTarget(
@@ -136,7 +138,8 @@ public sealed class CupTreeLot3CascadeApplicationTests
             releaseTarget,
             [stage],
             _matches,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseBlockedByPlayedMatch);
         stage.FindSlot("T3-S1")!.EntryId.Should().NotBeNull();
@@ -170,7 +173,8 @@ public sealed class CupTreeLot3CascadeApplicationTests
                 null),
             [stage],
             _matches,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         foreach (var (key, entry) in round1Before)
         {
@@ -204,7 +208,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
 
         CupTreeLot3TestScaffold.Track(
             _matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["PF-P1", "T4-P1"], _matches, _clock, [stage]));
+            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["PF-P1", "T4-P1"], _matches, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
             competition, stage, "PF-P1", _clock, _matches, [stage], 2, 1);
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
@@ -221,13 +225,13 @@ public sealed class CupTreeLot3CascadeApplicationTests
         var stages = new List<Stage> { stage };
         var matches = _matches.ToList();
         var summaries = CupTreeLot3TestScaffold.Summaries(matches);
-        ResolutionFreshnessDetector.Inspect(competition, stages, summaries)
+        ResolutionFreshnessDetector.Inspect(competition, stages, summaries, new Dictionary<StageId, StageStandingPenalties>())
             .Should()
             .Contain(assessment =>
                 assessment.SlotKey != null
                 && assessment.SlotKey.StartsWith("PF-S", StringComparison.Ordinal)
                 && assessment.State == StructureResolutionFreshness.Perime);
-        ResolutionFreshnessDetector.Inspect(competition, stages, summaries)
+        ResolutionFreshnessDetector.Inspect(competition, stages, summaries, new Dictionary<StageId, StageStandingPenalties>())
             .Should()
             .Contain(assessment =>
                 assessment.SlotKey != null
@@ -242,12 +246,12 @@ public sealed class CupTreeLot3CascadeApplicationTests
                           && (key.StartsWith("PF-", StringComparison.Ordinal)
                               || key.StartsWith("T4-", StringComparison.Ordinal)));
         var target = CupTreeLot3TestScaffold.TargetForAssessment(staleFinal);
-        var planned = CascadeReplace.Plan(competition, stage.Id, target, stages, matches, _clock);
+        var planned = CascadeReplace.Plan(competition, stage.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         planned.PlayedMatches.Should().NotBeEmpty();
         planned.PlayedMatches.Should().Contain(row => row.MatchId == pfMatch.Id.Value);
         planned.PlayedMatches.Should().Contain(row => row.MatchId == finalMatch.Id.Value);
 
-        CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock);
+        CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         semiMatch.Result.Should().NotBeNull("semi score was corrected before cascade");
         pfMatch.Result.Should().BeNull();
@@ -285,7 +289,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
             "T2-S1",
             null);
         var tokenBefore = CascadeReplaceVersion.Compute(stages, matches);
-        var planned = CascadeReplace.Plan(competition, cup.Id, target, stages, matches, _clock);
+        var planned = CascadeReplace.Plan(competition, cup.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         planned.VersionToken.Should().Be(tokenBefore);
 
         var t2Before = cup.FindSlot("T2-S1")!.EntryId;
@@ -294,7 +298,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
             .Select(slot => slot.EntryId)
             .ToArray();
 
-        CascadeReplace.Execute(competition, cup.Id, target, stages, matches, _clock);
+        CascadeReplace.Execute(competition, cup.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         cup.FindSlot("T2-S1")!.EntryId.Should().NotBe(t2Before);
         cup.Slots
@@ -333,7 +337,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
         var target = CupTreeLot3TestScaffold.TargetForAssessment(stale);
         var tokenBefore = CascadeReplaceVersion.Compute(stages, matches);
 
-        CascadeReplace.Execute(competition, peer.Id, target, stages, matches, _clock);
+        CascadeReplace.Execute(competition, peer.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         peer.FindSlot(stale.SlotKey)!.EntryId.Should().NotBe(peerOccupantBefore);
         CascadeReplaceVersion.Compute(stages, matches).Should().NotBe(tokenBefore);
@@ -356,7 +360,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
 
         CupTreeLot3TestScaffold.Track(
             _matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1", "P2", "P3", "P4"], [], _clock, [stage]));
+            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1", "P2", "P3", "P4"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
             competition,
             stage,
@@ -382,7 +386,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
             competition, stage, "P2", _clock, _matches, [stage], 2, 0);
         CupTreeLot3TestScaffold.Track(
             _matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage]));
+            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
             competition, stage, "T2-P1", _clock, _matches, [stage], 1, 0);
 
@@ -405,7 +409,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
         var matches = _matches.ToList();
         var tokenBefore = CascadeReplaceVersion.Compute(stages, matches);
 
-        CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock);
+        CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         CascadeReplaceVersion.Compute(stages, matches).Should().NotBe(tokenBefore);
         stage.FindSlot("T2-S1")!.EntryId.Should().NotBeNull();
@@ -423,7 +427,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
             competition, stage, "P2", _clock, _matches, [stage], 1, 0);
         CupTreeLot3TestScaffold.Track(
             _matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage]));
+            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
         var finalFixture = stage.FindFixtureByBracketPairKey("T2-P1")!;
         var finalMatch = CupTreeLot3TestScaffold.MatchForFixture(stage, _matches, finalFixture);
         finalMatch.Start(_clock);
@@ -438,8 +442,8 @@ public sealed class CupTreeLot3CascadeApplicationTests
             "T2-S1",
             null);
 
-        var actPlan = () => CascadeReplace.Plan(competition, stage.Id, target, [stage], _matches, _clock);
-        var actExecute = () => CascadeReplace.Execute(competition, stage.Id, target, [stage], _matches, _clock);
+        var actPlan = () => CascadeReplace.Plan(competition, stage.Id, target, [stage], _matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+        var actExecute = () => CascadeReplace.Execute(competition, stage.Id, target, [stage], _matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         actPlan.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.CascadeReplaceLiveBlocked);
@@ -459,7 +463,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
             competition, stage, "P2", _clock, _matches, [stage], 1, 0);
         CupTreeLot3TestScaffold.Track(
             _matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage]));
+            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
             competition, stage, "T2-P1", _clock, _matches, [stage], 2, 1);
         StartStage.ExecuteForLoadedMatches(stage, _clock, _matches);
@@ -475,7 +479,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
             "T2-S1",
             null);
 
-        var act = () => CascadeReplace.Execute(competition, stage.Id, target, [stage], _matches, _clock);
+        var act = () => CascadeReplace.Execute(competition, stage.Id, target, [stage], _matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.CascadeReplaceCompleted);
     }
@@ -495,10 +499,11 @@ public sealed class CupTreeLot3CascadeApplicationTests
                 [],
                 _clock,
                 [stage],
+                new Dictionary<StageId, StageStandingPenalties>(),
                 planEntireRound: true));
         CupTreeLot3TestScaffold.Track(
             _matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage]));
+            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
             competition, stage, "P1", _clock, _matches, [stage], 2, 0);
         var quarterFixture = stage.FindFixtureByBracketPairKey("P1")!;
@@ -516,8 +521,8 @@ public sealed class CupTreeLot3CascadeApplicationTests
             "T2-S1",
             null);
 
-        var planned = ReleaseResolution.Plan(competition, stage.Id, releaseTarget, [stage], _matches, _clock);
-        var result = ReleaseResolution.Execute(competition, stage.Id, releaseTarget, [stage], _matches, _clock);
+        var planned = ReleaseResolution.Plan(competition, stage.Id, releaseTarget, [stage], _matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+        var result = ReleaseResolution.Execute(competition, stage.Id, releaseTarget, [stage], _matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         result.VersionToken.Should().Be(planned.VersionToken);
         result.DetachedMatches.Should().ContainSingle();
@@ -540,6 +545,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
                 [],
                 _clock,
                 [stage],
+                new Dictionary<StageId, StageStandingPenalties>(),
                 planEntireRound: true));
         CupTreeLot3TestScaffold.Track(
             _matches,
@@ -550,6 +556,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
                 _matches,
                 _clock,
                 [stage],
+                new Dictionary<StageId, StageStandingPenalties>(),
                 planEntireRound: true));
         foreach (var pairKey in new[] { "P1", "P2", "P3", "P4" })
         {
@@ -570,7 +577,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
         var stages = new List<Stage> { stage };
         var summaries = CupTreeLot3TestScaffold.Summaries(_matches);
         var releasable = ResolutionFreshnessDetector
-            .Evaluate(competition, stages, summaries)[stage.Id.Value]
+            .Evaluate(competition, stages, summaries, new Dictionary<StageId, StageStandingPenalties>())[stage.Id.Value]
             .Where(occupant =>
                 occupant.SourcePathId.StartsWith("C|", StringComparison.Ordinal)
                 && occupant is { SlotKey: "T2-S1" or "T2-S2", Releasable: true })
@@ -583,7 +590,8 @@ public sealed class CupTreeLot3CascadeApplicationTests
             stage.Id,
             stages,
             _matches,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
         var primary = planned.Releases.Where(row => !row.SideEffect).Select(row => row.SlotKey).ToArray();
         if (primary.Length >= 2)
         {
@@ -608,7 +616,8 @@ public sealed class CupTreeLot3CascadeApplicationTests
                 places,
                 stages,
                 _matches,
-                _clock);
+                _clock,
+                new Dictionary<StageId, StageStandingPenalties>());
         }
         else
         {
@@ -619,7 +628,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
                     occupant.EntryId,
                     occupant.SlotKey,
                     null);
-                ReleaseResolution.Execute(competition, stage.Id, releaseTarget, stages, _matches, _clock);
+                ReleaseResolution.Execute(competition, stage.Id, releaseTarget, stages, _matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
             }
         }
 
@@ -639,7 +648,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
             competition, stage, "P2", _clock, _matches, [stage], 1, 0);
         CupTreeLot3TestScaffold.Track(
             _matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage]));
+            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
             competition, stage, "T2-P1", _clock, _matches, [stage], 3, 1);
 
@@ -655,7 +664,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
         var stages = new List<Stage> { stage };
         var matches = _matches.ToList();
 
-        var planned = CascadeReplace.Plan(competition, stage.Id, target, stages, matches, _clock);
+        var planned = CascadeReplace.Plan(competition, stage.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         var noise = Match.Create(
             competition.Id,
             stage.Id,
@@ -666,14 +675,15 @@ public sealed class CupTreeLot3CascadeApplicationTests
         CascadeReplaceVersion.Compute(stages, matches)
             .Should()
             .NotBe(planned.VersionToken, "preview token documents conflict when matches move after Plan");
-        var refreshed = CascadeReplace.Plan(competition, stage.Id, target, stages, matches, _clock);
+        var refreshed = CascadeReplace.Plan(competition, stage.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         var executed = CascadeReplace.Execute(
             competition,
             stage.Id,
             target,
             stages,
             matches,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         executed.VersionToken.Should().Be(refreshed.VersionToken);
         executed.PlayedMatches.Should().BeEquivalentTo(refreshed.PlayedMatches);
@@ -703,7 +713,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
         var stages = new List<Stage> { stage };
         var matches = _matches.ToList();
 
-        CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock);
+        CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         var finalFixture = stage.FindFixtureByBracketPairKey("T3-P1")!;
         var finalMatch = CupTreeLot3TestScaffold.MatchForFixture(stage, matches, finalFixture);

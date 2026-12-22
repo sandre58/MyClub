@@ -133,9 +133,10 @@ public sealed class BackfillResolutionProvenanceTests
         var standing = CalculateStanding.Execute(
             [.. competition.Entries.Select(entry => entry.Id)],
             matches,
-            league.Regulation.StandingRules.OrThrow());
+            league.Regulation.StandingRules.OrThrow(),
+            []);
 
-        ApplyQualification.Execute(league, standing, [league, terminal], _clock);
+        ApplyQualification.Execute(league, standing, [league, terminal], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         var before = terminal.FindSlot("Champ")!.ResolutionProvenance;
         before.Should().NotBeNull();
@@ -161,7 +162,7 @@ public sealed class BackfillResolutionProvenanceTests
                 .ToDictionary(group => group.Key, group => (IReadOnlyList<Match>)[.. group]);
         }
 
-        return BackfillResolutionProvenance.Execute(competition, stages, byStage);
+        return BackfillResolutionProvenance.Execute(competition, stages, new Dictionary<StageId, StageStandingPenalties>(), byStage);
     }
 
     private (Competition Competition, Stage Terminal) CreateTerminalWithDirectSlot(string slotKey)
@@ -201,7 +202,7 @@ public sealed class BackfillResolutionProvenanceTests
             }
         }
 
-        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules.OrThrow());
+        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules.OrThrow(), []);
         var winner = standing.EntryAt(1)!.Value;
 
         league.ReplaceQualificationRules(

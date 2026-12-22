@@ -12,6 +12,7 @@ using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -57,6 +58,7 @@ public sealed class RevertToDraftReadAlignmentTests
         var view = StructureViewAssembler.Assemble(
             situation.Competition,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: summaries);
         var revert = view.Stages.Single().Lifecycle!.RevertTransition;
 
@@ -89,6 +91,7 @@ public sealed class RevertToDraftReadAlignmentTests
         var view = StructureViewAssembler.Assemble(
             situation.Competition,
             situation.Stages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: summaries);
         var revert = view.Stages.Single().Lifecycle!.RevertTransition;
 

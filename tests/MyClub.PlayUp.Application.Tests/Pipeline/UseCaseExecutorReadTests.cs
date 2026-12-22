@@ -223,8 +223,7 @@ public sealed class UseCaseExecutorReadTests
                 It.Is<StageReadCapabilities>(capabilities =>
                     capabilities.Profile == StageLoadProfile.Structure
                     && capabilities.IncludeDraws
-                    && capabilities.IncludeSlots
-                    && !capabilities.IncludePenalties),
+                    && capabilities.IncludeSlots),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync([source, target]);
         matches
@@ -294,8 +293,7 @@ public sealed class UseCaseExecutorReadTests
                 It.Is<StageReadCapabilities>(capabilities =>
                     capabilities.Profile == StageLoadProfile.Structure
                     && capabilities.IncludeDraws
-                    && capabilities.IncludeSlots
-                    && !capabilities.IncludePenalties),
+                    && capabilities.IncludeSlots),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync([source, target]);
 
@@ -332,6 +330,9 @@ public sealed class UseCaseExecutorReadTests
         stages
             .Setup(repository => repository.GetSchedulesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageSchedule>());
+        stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         stages
             .Setup(repository => repository.AddSchedule(It.IsAny<StageSchedule>()));
         return stages;

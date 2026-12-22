@@ -79,6 +79,7 @@ public sealed class CupC2ImpasseRecetteProtocolTests(DevelopmentPostgresFixture 
             matches,
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         materializeSecond.CreatedMatches.Should().HaveCount(3);
         foreach (var created in materializeSecond.CreatedMatches)
@@ -131,6 +132,7 @@ public sealed class CupC2ImpasseRecetteProtocolTests(DevelopmentPostgresFixture 
         var view = StructureViewAssembler.Assemble(
             competition,
             stages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = rows });
         return view.Stages.Single(s => s.StageId == stage.Id.Value);
     }

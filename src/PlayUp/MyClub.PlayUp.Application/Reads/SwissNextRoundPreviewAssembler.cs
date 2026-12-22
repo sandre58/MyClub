@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Stages;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
@@ -34,14 +35,15 @@ public static class SwissNextRoundPreviewAssembler
         Competition competition,
         Stage stage,
         IReadOnlyList<Match> existingMatches,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(existingMatches);
         ArgumentNullException.ThrowIfNull(competitionStages);
 
-        var evaluation = SwissNextRoundPlanning.Evaluate(competition, stage, existingMatches, competitionStages);
+        var evaluation = SwissNextRoundPlanning.Evaluate(competition, stage, existingMatches, competitionStages, penaltiesByStage);
         if (!evaluation.Ready)
         {
             return new SwissNextRoundPreviewDto(
@@ -60,7 +62,8 @@ public static class SwissNextRoundPreviewAssembler
             competition,
             stage,
             existingMatches,
-            participants);
+            participants,
+            penaltiesByStage);
 
         var names = EntryDisplayNames.ToMap(competition);
         var pairs = pairing.Pairings

@@ -156,13 +156,14 @@ public sealed class StructurePrepareAttributionTests
                     situation.Competition.Entries.Count,
                     0,
                     null,
-                    null))
+                    null,
+                    new Dictionary<StageId, StageStandingPenalties>()))
             .Should().BeFalse();
     }
 
     private static StructureStageHubSummaryDto AssembleHub(Competition competition, Stage stage)
     {
-        var view = StructureViewAssembler.Assemble(competition, [stage]);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         return view.Stages.Single();
     }
 

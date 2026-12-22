@@ -20,7 +20,8 @@ internal static class StructureMaterializeAttributionGate
     internal static void EnsureCupStage(
         Stage stage,
         IReadOnlyList<string>? pairKeys,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competitionStages);
@@ -39,7 +40,7 @@ internal static class StructureMaterializeAttributionGate
         var requestEmpty = pairKeys is null || pairKeys.Count == 0;
         if (requestEmpty)
         {
-            var eligibleKeys = MaterializeCupFromOccupiedSlots.CollectEligiblePairKeys(stage, competitionStages);
+            var eligibleKeys = MaterializeCupFromOccupiedSlots.CollectEligiblePairKeys(stage, competitionStages, penaltiesByStage);
             if (!eligibleKeys.Any(unreachableKeys.Contains))
             {
                 return;

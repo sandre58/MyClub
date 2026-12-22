@@ -531,6 +531,7 @@ internal static class StructureMatchProductionPresentationAssembler
                 input.Competition,
                 input.Stage,
                 input.CompetitionStages,
+                input.PenaltiesByStage,
                 out var canonicalPairs,
                 out var incompletePairs)
             && canonicalPairs > 0)
@@ -541,7 +542,8 @@ internal static class StructureMatchProductionPresentationAssembler
         if (CupEntryRoundPairPlacementGauge.TryMeasure(
                 input.Competition,
                 input.Stage,
-                input.CompetitionStages) is { } placement)
+                input.CompetitionStages,
+                input.PenaltiesByStage) is { } placement)
         {
             return placement;
         }
@@ -705,6 +707,7 @@ internal static class StructureMatchProductionPresentationAssembler
         bool HasDrawRules,
         StructureDrawExecutionBadge? DrawExecutionBadge,
         StructureInboundCompositionDto? InboundComposition,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> PenaltiesByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? MatchSummariesByStage = null);
 
     private enum MaterializePresentationKind

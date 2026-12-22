@@ -38,13 +38,13 @@ public sealed class SwissReadyNMinusOneTests
         ChampionshipSwissPhasePlaces.IsRosterComplete(competition, swiss, stages).Should().BeTrue();
         ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, swiss).Should().HaveCount(3);
 
-        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, swiss, [], stages);
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, swiss, [], stages, new Dictionary<StageId, StageStandingPenalties>());
         preview.Ready.Should().BeFalse();
         preview.Pairs.Should().BeEmpty();
         preview.PreviewFingerprint.Should().BeNull();
         preview.BlockerCodes.Should().Contain(SwissGenerateNextRoundBlockers.RoundOneRequiresCaseMaterialization);
 
-        var act = () => GenerateNextRound.Execute(competition, swiss, [], _clock, stages);
+        var act = () => GenerateNextRound.Execute(competition, swiss, [], _clock, stages, new Dictionary<StageId, StageStandingPenalties>());
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
         swiss.Matchdays.Should().BeEmpty();
@@ -84,9 +84,9 @@ public sealed class SwissReadyNMinusOneTests
             match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         }
 
-        var standing = CalculateStanding.Execute(entries, leagueMatches, league.Regulation.StandingRules!);
+        var standing = CalculateStanding.Execute(entries, leagueMatches, league.Regulation.StandingRules!, []);
         var stages = new[] { league, swiss };
-        ApplyQualification.Execute(league, standing, stages, _clock);
+        ApplyQualification.Execute(league, standing, stages, new Dictionary<StageId, StageStandingPenalties>(), _clock);
         swiss.CompositionEntries.Should().HaveCount(4);
 
         PrepareStage.Execute(swiss, stages, _clock);

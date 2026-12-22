@@ -56,7 +56,8 @@ internal static class StageConfrontationMaterializationState
         Competition competition,
         Stage stage,
         IReadOnlyList<MatchSummaryRow> matchSummaries,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
@@ -76,7 +77,7 @@ internal static class StageConfrontationMaterializationState
                 competitionStages,
                 matchSummaries),
             StructureFormatKind.Groups => CountGroupsEligible(competition, stage, matchSummaries),
-            StructureFormatKind.Cup => CountCupEligible(competition, stage, competitionStages, matchSummaries),
+            StructureFormatKind.Cup => CountCupEligible(competition, stage, competitionStages, matchSummaries, penaltiesByStage),
             StructureFormatKind.Swiss => CountSwissEligible(stage),
             null => 0,
             _ => 0
@@ -207,7 +208,8 @@ internal static class StageConfrontationMaterializationState
         Competition competition,
         Stage stage,
         IReadOnlyList<Stage> competitionStages,
-        IReadOnlyList<MatchSummaryRow> matchSummaries)
+        IReadOnlyList<MatchSummaryRow> matchSummaries,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (stage.BracketPairs.Count == 0)
         {
@@ -225,7 +227,8 @@ internal static class StageConfrontationMaterializationState
             stage,
             pair,
             competitionStages,
-            new CupBracketPairMaterialization.ResolutionContext(competitionStages, summariesByStage),
+            penaltiesByStage,
+            new CupBracketPairMaterialization.ResolutionContext(competitionStages, summariesByStage, penaltiesByStage),
             competition));
     }
 

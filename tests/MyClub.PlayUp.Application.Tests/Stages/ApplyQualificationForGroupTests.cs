@@ -64,6 +64,7 @@ public sealed class ApplyQualificationForGroupTests
             null,
             new Dictionary<GroupId, Standing> { [groupA.Id] = standingA, [groupB.Id] = standingB },
             [source, dest],
+            new Dictionary<StageId, StageStandingPenalties>(),
             _clock);
 
         applied.Should().HaveCount(2);

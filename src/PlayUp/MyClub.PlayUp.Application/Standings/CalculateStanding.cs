@@ -8,15 +8,15 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Standings;
-using PenaltyEntity = MyClub.PlayUp.Domain.Stages.Penalty;
 
 namespace MyClub.PlayUp.Application.Standings;
 
 /// <summary>
 /// Application helper: assemble finished matches and calculate a standing view.
 /// Deduction of penalty points is performed only by <see cref="StandingCalculator"/> —
-/// Host/Application must supply stage penalties and must not subtract points themselves.
+/// Host/Application must supply stage penalties (<c>penaltiesByStage</c>) and must not subtract points themselves.
 /// </summary>
 public static class CalculateStanding
 {
@@ -26,21 +26,22 @@ public static class CalculateStanding
     /// <param name="participants">Ranking universe entries.</param>
     /// <param name="matches">Already-loaded matches (non-finished ignored).</param>
     /// <param name="rules">Standing rules.</param>
-    /// <param name="filter">Match filter (default all).</param>
     /// <param name="penalties">
-    /// Optional standing penalty snapshots (typically mapped from <c>Stage.Penalties</c>).
+    /// Standing penalty snapshots of the ranked stage (see <see cref="ToStandingPenalties(IReadOnlyDictionary{StageId, StageStandingPenalties}, StageId)"/>).
     /// </param>
+    /// <param name="filter">Match filter (default all).</param>
     /// <returns>Calculated standing view.</returns>
     public static Standing Execute(
         IReadOnlyList<EntryId> participants,
         IEnumerable<Match> matches,
         StandingRules rules,
-        MatchFilter filter = MatchFilter.All,
-        IReadOnlyList<StandingPenalty>? penalties = null)
+        IReadOnlyList<StandingPenalty> penalties,
+        MatchFilter filter = MatchFilter.All)
     {
         ArgumentNullException.ThrowIfNull(participants);
         ArgumentNullException.ThrowIfNull(matches);
         ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(penalties);
 
         var snapshots = StandingMatchAssembler.Assemble(matches);
         return StandingCalculator.Calculate(participants, snapshots, rules, filter, penalties);
@@ -53,12 +54,13 @@ public static class CalculateStanding
         IReadOnlyList<EntryId> participants,
         IEnumerable<MatchAttentionSlice> matches,
         StandingRules rules,
-        MatchFilter filter = MatchFilter.All,
-        IReadOnlyList<StandingPenalty>? penalties = null)
+        IReadOnlyList<StandingPenalty> penalties,
+        MatchFilter filter = MatchFilter.All)
     {
         ArgumentNullException.ThrowIfNull(participants);
         ArgumentNullException.ThrowIfNull(matches);
         ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(penalties);
 
         var snapshots = StandingMatchAssembler.Assemble(matches);
         return StandingCalculator.Calculate(participants, snapshots, rules, filter, penalties);
@@ -71,12 +73,13 @@ public static class CalculateStanding
         IReadOnlyList<EntryId> participants,
         IEnumerable<MatchSummaryRow> matches,
         StandingRules rules,
-        MatchFilter filter = MatchFilter.All,
-        IReadOnlyList<StandingPenalty>? penalties = null)
+        IReadOnlyList<StandingPenalty> penalties,
+        MatchFilter filter = MatchFilter.All)
     {
         ArgumentNullException.ThrowIfNull(participants);
         ArgumentNullException.ThrowIfNull(matches);
         ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(penalties);
 
         var snapshots = StandingMatchAssembler.Assemble(matches);
         return StandingCalculator.Calculate(participants, snapshots, rules, filter, penalties);
@@ -85,9 +88,13 @@ public static class CalculateStanding
     /// <summary>
     /// Maps stage penalty entities to calculation snapshots (pure mapping; no deduction).
     /// </summary>
-    public static IReadOnlyList<StandingPenalty> ToStandingPenalties(IEnumerable<PenaltyEntity> penalties)
+    public static IReadOnlyList<StandingPenalty> ToStandingPenalties(
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
+        StageId stageId)
     {
-        ArgumentNullException.ThrowIfNull(penalties);
-        return [.. penalties.Select(p => new StandingPenalty(p.EntryId, p.PointsDeducted))];
+        ArgumentNullException.ThrowIfNull(penaltiesByStage);
+        return penaltiesByStage.TryGetValue(stageId, out var penalties)
+            ? [.. penalties.Penalties.Select(p => new StandingPenalty(p.EntryId, p.PointsDeducted))]
+            : [];
     }
 }

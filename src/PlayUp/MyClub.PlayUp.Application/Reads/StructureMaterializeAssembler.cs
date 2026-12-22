@@ -29,6 +29,7 @@ internal static class StructureMaterializeAssembler
         Stage stage,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<MatchSummaryRow> matchSummaries,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         StructureInboundCompositionDto? inboundComposition = null,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage = null)
     {
@@ -55,12 +56,14 @@ internal static class StructureMaterializeAssembler
                 stage,
                 competitionStages,
                 inboundComposition,
-                matchSummariesByStage),
+                matchSummariesByStage,
+                penaltiesByStage),
             StructureFormatKind.Swiss => AssembleSwiss(
                 competition,
                 stage,
                 competitionStages,
-                matchSummariesByStage),
+                matchSummariesByStage,
+                penaltiesByStage),
             null => null,
             _ => null
         };
@@ -192,13 +195,15 @@ internal static class StructureMaterializeAssembler
         Stage stage,
         IReadOnlyList<Stage> competitionStages,
         StructureInboundCompositionDto? inboundComposition,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var names = EntryDisplayNames.ToMap(competition);
         var mutable = IsCupMutable(competition, stage);
         var pairContext = new CupBracketPairMaterialization.ResolutionContext(
             competitionStages,
-            matchSummariesByStage);
+            matchSummariesByStage,
+            penaltiesByStage);
         var rows = new List<StructureMaterializeConfrontationDto>(stage.BracketPairs.Count);
         foreach (var pair in stage.BracketPairs.OrderBy(item => item.PairKey, BracketPairKeyComparer.Comparer))
         {
@@ -209,7 +214,8 @@ internal static class StructureMaterializeAssembler
                     pair,
                     competitionStages,
                     matchSummariesByStage,
-                    mutable));
+                    mutable,
+                    penaltiesByStage));
             var eligible = eligibleForMaterialize
                            && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(
                                stage,
@@ -241,11 +247,13 @@ internal static class StructureMaterializeAssembler
             competition,
             competitionStages,
             mutable,
+            penaltiesByStage,
             pairContext);
         var hasCanonicalEntryRound = CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundDisplayProgress(
             competition,
             stage,
             competitionStages,
+            penaltiesByStage,
             out var canonicalEntryPairCount,
             out var undeterminedCanonicalEntryPairCount);
         var canonicalCount = hasCanonicalEntryRound ? canonicalEntryPairCount : 0;
@@ -272,7 +280,8 @@ internal static class StructureMaterializeAssembler
         Competition competition,
         Stage stage,
         IReadOnlyList<Stage> competitionStages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (stage.SwissSettings?.TeamCount is null)
         {
@@ -293,14 +302,15 @@ internal static class StructureMaterializeAssembler
                           or CompetitionStatus.Archived);
         var pairContext = new CupBracketPairMaterialization.ResolutionContext(
             competitionStages,
-            matchSummariesByStage);
+            matchSummariesByStage,
+            penaltiesByStage);
         var names = EntryDisplayNames.ToMap(competition);
         List<StructureMaterializeConfrontationDto> rows =
         [
             with(stage.BracketPairs.Count),
             .. from pair in stage.BracketPairs.OrderBy(item => item.PairKey, BracketPairKeyComparer.Comparer)
             let evaluation =
-                CupPairEvaluation.Evaluate(new CupPairEvaluationInput(competition, stage, pair, competitionStages, matchSummariesByStage, mutable))
+                CupPairEvaluation.Evaluate(new CupPairEvaluationInput(competition, stage, pair, competitionStages, matchSummariesByStage, mutable, penaltiesByStage))
             let complete = SwissRoundOneMaterialization.IsCompletePair(stage, pair)
             let eligible = mutable && SwissRoundOneMaterialization.IsEligible(stage, pair, pairContext)
             select new StructureMaterializeConfrontationDto(pair.PairKey,

@@ -27,7 +27,8 @@ internal static class CupBracketPairMaterialization
                 stage,
                 slotKey,
                 context.Value.CompetitionStages,
-                context.Value.MatchSummariesByStage));
+                context.Value.MatchSummariesByStage,
+                context.Value.PenaltiesByStage));
 
     internal static bool TryResolvePairEntries(
         Stage stage,
@@ -90,6 +91,7 @@ internal static class CupBracketPairMaterialization
         Stage stage,
         BracketPair pair,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         ResolutionContext? context = null,
         Competition? competition = null,
         bool phaseMutable = true) =>
@@ -101,7 +103,8 @@ internal static class CupBracketPairMaterialization
                       pair,
                       competitionStages,
                       context?.MatchSummariesByStage,
-                      phaseMutable)).EligibleForMaterialize
+                      phaseMutable,
+                      penaltiesByStage)).EligibleForMaterialize
               && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, context)
             : IsPairPersistedDistinct(stage, pair)
               && !IsConfrontationMaterialized(stage, pair, context)
@@ -119,5 +122,6 @@ internal static class CupBracketPairMaterialization
 
     internal readonly record struct ResolutionContext(
         IReadOnlyList<Stage> CompetitionStages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? MatchSummariesByStage);
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? MatchSummariesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> PenaltiesByStage);
 }
