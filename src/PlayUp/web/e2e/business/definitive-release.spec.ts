@@ -1,15 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-import {
-  createDefinitiveSelectionCompetition,
-  playUpApiBase,
-} from './hostSeed';
+import { createDefinitiveSelectionCompetition } from './hostSeed';
 
 /**
  * Host + PostgreSQL — grouped release of a place that can no longer be confirmed.
  * The competition is created by this test.
  */
-test('Structure — libération groupée d’une sélection vide puis placement manuel', async ({
+test('Structure — libération groupée d’une sélection vide', async ({
   page,
   request,
 }) => {
@@ -59,24 +56,7 @@ test('Structure — libération groupée d’une sélection vide puis placement 
   await expect(page.getByText('Non résolue')).toBeVisible();
   await expect(page.getByText('4e du classement')).toBeVisible();
 
-  const restored = await request.put(
-    `${playUpApiBase()}/stages/${seeded.destinationId}/affectation`,
-    { data: { entryIds: seeded.cupEntryIds } },
-  );
-  if (!restored.ok()) {
-    throw new Error(
-      `PUT affectation failed (${restored.status()}): ${await restored.text()}`,
-    );
-  }
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Structure' })).toBeVisible();
-  await page.getByRole('button', { name: 'Placer manuellement' }).click();
-  await page.getByRole('menuitem', { name: /S4/ }).click();
-  const manual = page.getByRole('dialog', {
-    name: /Placement — .* — S4/,
-  });
-  await manual.getByRole('radio', { name: 'Ouest' }).click();
-  await manual.getByRole('button', { name: 'Enregistrer' }).click();
-  await expect(manual).toHaveCount(0);
-  await expect(page.getByText('Ouest').first()).toBeVisible();
+  const slot = page.locator('[data-slot-key="S4"]');
+  await expect(slot).toContainText('4e du classement');
+  await expect(slot).not.toHaveClass(/schematic-slot--interactive/);
 });

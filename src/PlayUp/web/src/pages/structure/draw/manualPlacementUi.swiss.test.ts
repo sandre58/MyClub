@@ -39,16 +39,16 @@ describe('Swiss manual placement sealing', () => {
     ).toBe('qualProg');
   });
 
-  it('keeps the Cup exception for a completed or missing source', () => {
+  it('seals a Cup qualification feed even when the source is completed or missing', () => {
     const place = swissCase('S4', 'Qualification');
     expect(
       resolveManualPlaceMode(place, [
         { stageId: 'source', status: 'Completed' },
       ]),
-    ).toBe('editable');
+    ).toBe('qualProg');
     expect(
       resolveManualPlaceMode(place, [{ stageId: 'other', status: 'Running' }]),
-    ).toBe('editable');
+    ).toBe('qualProg');
     expect(
       resolveManualPlaceMode(
         place,

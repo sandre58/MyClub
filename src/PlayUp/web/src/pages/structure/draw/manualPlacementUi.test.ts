@@ -72,7 +72,7 @@ describe('resolveManualPlaceMode', () => {
     ).toBe('draw');
   });
 
-  it('opens a completed or deleted qualification source', () => {
+  it('keeps a qualification feed reserved after the source is completed or missing', () => {
     const place = cupCase('S4', {
       feedOrigin: { kind: 'Qualification', sourceStageId: 'league' },
     });
@@ -80,10 +80,10 @@ describe('resolveManualPlaceMode', () => {
       resolveManualPlaceMode(place, [
         { stageId: 'league', status: 'Completed' },
       ]),
-    ).toBe('editable');
+    ).toBe('qualProg');
     expect(
       resolveManualPlaceMode(place, [{ stageId: 'cup', status: 'Running' }]),
-    ).toBe('editable');
+    ).toBe('qualProg');
     expect(
       resolveManualPlaceMode(place, [{ stageId: 'league', status: 'Running' }]),
     ).toBe('qualProg');

@@ -10,35 +10,16 @@ import { placeChromeLabel } from './structurePlaceLabel';
 /** How a Cup place responds to manual placement. */
 export type ManualPlaceMode = 'editable' | 'qualProg' | 'draw' | 'unavailable';
 
-/** Enough of a phase to decide whether its path may be overwritten. */
+/** Enough of a phase for callers that still pass the loaded stage list. */
 export type ManualPlacementStage = {
   stageId: string;
   status?: string | null;
 };
 
-/**
- * A qualification or progression path may be overwritten only when its source
- * is definitive: completed, or absent from the loaded phase list (deleted).
- * Omitting the list keeps the path reserved, including for a partial read.
- */
-export function sourceAllowsManualOverwrite(
-  sourceStageId: string | null | undefined,
-  stages: readonly ManualPlacementStage[] | undefined,
-): boolean {
-  if (!sourceStageId || !stages) {
-    return false;
-  }
-  const source = stages.find((stage) => stage.stageId === sourceStageId);
-  if (!source) {
-    return true;
-  }
-  return source.status === 'Completed';
-}
-
 export function resolveManualPlaceMode(
   place: SchematicCase,
-  stages?: readonly ManualPlacementStage[],
-  formatKind?: string | null,
+  _stages?: readonly ManualPlacementStage[],
+  _formatKind?: string | null,
 ): ManualPlaceMode {
   if (place.formPosition.kind !== 'CupSlot' || !place.formPosition.slotKey) {
     return 'unavailable';
@@ -49,12 +30,7 @@ export function resolveManualPlaceMode(
 
   const feed = place.feedOrigin?.kind as SchematicFeedKind | undefined;
   if (feed === 'Qualification' || feed === 'Progression') {
-    if (formatKind === 'Swiss') {
-      return 'qualProg';
-    }
-    return sourceAllowsManualOverwrite(place.feedOrigin?.sourceStageId, stages)
-      ? 'editable'
-      : 'qualProg';
+    return 'qualProg';
   }
   if (feed === 'Draw') {
     return 'draw';

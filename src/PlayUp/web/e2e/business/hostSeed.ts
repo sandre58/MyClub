@@ -1012,7 +1012,7 @@ export type DefinitiveSelectionCompetition = {
  * afterwards, so that place is an empty selection on a completed source.
  * A group ranking does not shrink when a team withdraws, and an empty
  * selection cannot be applied, so the path is overall and the destination
- * is a cup slot — the place manual placement can fill.
+ * is a cup slot reserved by that qualification feed.
  */
 export async function createDefinitiveSelectionCompetition(
   request: APIRequestContext,
