@@ -4,8 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Domain.Common;
-
 namespace MyClub.PlayUp.Domain.Stages;
 
 /// <summary>
@@ -24,7 +22,7 @@ public static class SwissEntryRoundMaterializer
         var slotKeys = Enumerable.Range(1, teamCount).Select(SwissEntryRound.SlotKey).ToArray();
         var pairedSlotKeys = slotKeys.Take(SwissEntryRound.PairCount(teamCount) * 2).ToArray();
         var pairs = pairedSlotKeys.Length == 0
-            ? Array.Empty<BracketPair>()
+            ? []
             : BracketPair.CreateEntryRoundPairs(pairedSlotKeys);
         return new SwissEntryRoundTopology(slotKeys, pairs);
     }

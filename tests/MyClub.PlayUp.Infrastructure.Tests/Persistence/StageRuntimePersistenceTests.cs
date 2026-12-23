@@ -140,7 +140,7 @@ public sealed class StageRuntimePersistenceTests
             loaded.Should().NotBeNull();
             var loadedPenalties = await new StageRepository(context).FindStandingPenaltiesForUpdateAsync(stageId);
             loadedPenalties.Should().NotBeNull();
-            var penalty = loadedPenalties!.Penalties.Should().ContainSingle().Subject;
+            var penalty = loadedPenalties.Penalties.Should().ContainSingle().Subject;
             penalty.Id.Should().Be(keptId);
             penalty.EntryId.Should().Be(entryId);
             penalty.PointsDeducted.Should().Be(3);
@@ -244,7 +244,7 @@ public sealed class StageRuntimePersistenceTests
             loaded.Should().NotBeNull();
             var loadedSchedule = await new StageRepository(context).FindScheduleForUpdateAsync(stageId);
             loadedSchedule.Should().NotBeNull();
-            loadedSchedule!.Placements.Should().ContainSingle()
+            loadedSchedule.Placements.Should().ContainSingle()
                 .Which.Should().Be(new MatchPlacement(matchId, start, resourceId));
         }
     }

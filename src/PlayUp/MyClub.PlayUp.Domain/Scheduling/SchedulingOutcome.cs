@@ -29,5 +29,5 @@ public enum SchedulingOutcome
     /// <summary>
     /// The search budget ran out before a schedule was found or ruled out; nothing is known about feasibility.
     /// </summary>
-    SearchLimitReached,
+    SearchLimitReached
 }

@@ -50,7 +50,7 @@ public sealed class SwissRoundOneSlotFeedTests
         var stage = CreateSwiss(4);
         var entry = EntryId.New();
         stage.ReplaceManualEntries([entry], _clock);
-        stage.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(stage, stage), _clock);
         stage.FindSlot("S1")!.ClearEntry();
 
         stage.DirectAssignments.Should().ContainSingle(assignment => assignment.SlotKey == "S1");
@@ -69,8 +69,8 @@ public sealed class SwissRoundOneSlotFeedTests
         var home = EntryId.New();
         var away = EntryId.New();
         stage.ReplaceManualEntries([home, away], _clock);
-        stage.AssignEntryToSlot("S1", home, CompetitionStructureFixture.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("S2", away, CompetitionStructureFixture.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S1", home, CompetitionStructureFixture.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("S2", away, CompetitionStructureFixture.For(stage, stage), _clock);
         stage.FindSlot("S1")!.ClearEntry();
 
         CupEntryRoundStartRules.IsPairPlacementComplete(stage, stage.BracketPairs.Single()).Should().BeTrue();
@@ -101,8 +101,8 @@ public sealed class SwissRoundOneSlotFeedTests
         var qualification = FeedByQualification(swiss, "S1");
         var progression = FeedByProgression(swiss, "S2");
 
-        var qual = () => swiss.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(swiss, [swiss, qualification]), _clock);
-        var prog = () => swiss.AssignEntryToSlot("S2", entry, CompetitionStructureFixture.For(swiss, [swiss, progression]), _clock);
+        var qual = () => swiss.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(swiss, swiss, qualification), _clock);
+        var prog = () => swiss.AssignEntryToSlot("S2", entry, CompetitionStructureFixture.For(swiss, swiss, progression), _clock);
 
         qual.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
         prog.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
@@ -122,7 +122,7 @@ public sealed class SwissRoundOneSlotFeedTests
         cup.ReplaceManualEntries([entry], _clock);
         var source = FeedByQualification(cup, "S1");
 
-        var act = () => cup.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(cup, [cup, source]), _clock);
+        var act = () => cup.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(cup, cup, source), _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
         cup.FindSlot("S1")!.EntryId.Should().BeNull();
@@ -139,7 +139,7 @@ public sealed class SwissRoundOneSlotFeedTests
         var draw = DrawId.New();
         stage.ApplyResolvedEntry("S1", drawn, _clock, ResolutionProvenance.Draw(draw, "S1", drawn));
         stage.ReplaceManualEntries([manual], _clock);
-        stage.AssignEntryToSlot("S2", manual, CompetitionStructureFixture.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S2", manual, CompetitionStructureFixture.For(stage, stage), _clock);
 
         stage.ReplaceSlotOccupantKeepingPosition(
             "S1",

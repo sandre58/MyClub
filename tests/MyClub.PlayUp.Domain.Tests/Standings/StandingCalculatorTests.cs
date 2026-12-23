@@ -543,11 +543,11 @@ public sealed class StandingCalculatorTests
     private StandingMatch[] RecursiveCascadeMatches() =>
     [
         // D uniquely first; A/B/C stay tied. Among A/B/C, C is first; A/B stay tied until B beats A.
-        new StandingMatch(_a, _b, 0, 1),
-        new StandingMatch(_a, _c, 2, 1),
-        new StandingMatch(_a, _d, 1, 2),
-        new StandingMatch(_b, _c, 1, 2),
-        new StandingMatch(_b, _d, 1, 2),
-        new StandingMatch(_c, _d, 0, 1)
+        new(_a, _b, 0, 1),
+        new(_a, _c, 2, 1),
+        new(_a, _d, 1, 2),
+        new(_b, _c, 1, 2),
+        new(_b, _d, 1, 2),
+        new(_c, _d, 0, 1)
     ];
 }

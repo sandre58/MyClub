@@ -104,7 +104,7 @@ public sealed class StageOverviewAssemblerTests
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         stage.ReplaceManualEntries([home.Id, away.Id], _clock);
-        stage.AssignEntryToSlot("SF1-A", home.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("SF1-A", home.Id, CompetitionInboundFeeds.For(stage, stage), _clock);
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([home.Id, away.Id]));
         stage.RecordDrawResolution(

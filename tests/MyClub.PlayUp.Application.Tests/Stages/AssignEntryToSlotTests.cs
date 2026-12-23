@@ -130,7 +130,7 @@ public sealed class AssignEntryToSlotTests
     public void Clear_unresolves_materialized_side_then_frees_slot()
     {
         var (stage, entryA, entryB, match) = SeedMaterializedCupPair();
-        stage.AssignEntryToSlot("S1", entryA, CompetitionInboundFeeds.For(stage, [stage]), _clock, MaterializedParticipantSnapshots.FromMatches([match]));
+        stage.AssignEntryToSlot("S1", entryA, CompetitionInboundFeeds.For(stage, stage), _clock, MaterializedParticipantSnapshots.FromMatches([match]));
 
         ClearSlotAssignment.Execute(stage, stage.DrawsOf(), "S1", entryA, _clock, [match]).Should().BeTrue();
 

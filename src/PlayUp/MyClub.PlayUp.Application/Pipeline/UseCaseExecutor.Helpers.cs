@@ -441,18 +441,16 @@ public sealed partial class UseCaseExecutor
 
     private async Task<IReadOnlyDictionary<StageId, StageStandingPenalties>> LoadStandingPenaltiesAsync(
         Competition competition,
-        CancellationToken cancellationToken)
-    {
-        return await stages.GetStandingPenaltiesReadOnlyAsync(competition.StageIds, cancellationToken)
+        CancellationToken cancellationToken) =>
+        await stages.GetStandingPenaltiesReadOnlyAsync(competition.StageIds, cancellationToken)
             .ConfigureAwait(false);
-    }
 
     private async Task<StageSchedule?> LoadStageScheduleReadOnlyAsync(
         StageId stageId,
         CancellationToken cancellationToken)
     {
         var schedules = await stages.GetSchedulesReadOnlyAsync([stageId], cancellationToken).ConfigureAwait(false);
-        return schedules.TryGetValue(stageId, out var schedule) ? schedule : null;
+        return schedules.GetValueOrDefault(stageId);
     }
 
     private async Task<IReadOnlyList<MatchPlacement>> LoadStagePlacementsReadOnlyAsync(
@@ -504,14 +502,11 @@ public sealed partial class UseCaseExecutor
 
         var loaded = await stages.GetByIdsForUpdateAsync(competition.StageIds, cancellationToken)
             .ConfigureAwait(false);
-        if (loaded.Count != competition.StageIds.Count)
-        {
-            throw new ApplicationFailureException(
+        return loaded.Count != competition.StageIds.Count
+            ? throw new ApplicationFailureException(
                 "One or more competition stages were not found.",
-                ApplicationErrorCodes.StageNotFound);
-        }
-
-        return [.. loaded];
+                ApplicationErrorCodes.StageNotFound)
+            : [.. loaded];
     }
 
     private async Task<List<Stage>> LoadCompetitionStagesReadOnlyAsync(

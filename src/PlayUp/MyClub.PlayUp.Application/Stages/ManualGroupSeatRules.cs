@@ -142,35 +142,16 @@ internal static class ManualGroupSeatRules
             return null;
         }
 
-        if (StructureAppliedDrawGroupPlacementGate.ClearWouldBreakAppliedDraw(stage, draws, groupId, currentEntryId) || StructureAppliedDrawGroupPlacementGate.AssignWouldBreakAppliedDraw(
-                stage,
-                draws,
-                groupId,
-                replacementEntryId))
-        {
-            return ApplicationErrorCodes.AppliedDrawGroupPlacementProtected;
-        }
-
-        return domain?.Code;
+        return StructureAppliedDrawGroupPlacementGate.ClearWouldBreakAppliedDraw(stage, draws, groupId, currentEntryId) || StructureAppliedDrawGroupPlacementGate.AssignWouldBreakAppliedDraw( stage, draws, groupId, replacementEntryId) ? ApplicationErrorCodes.AppliedDrawGroupPlacementProtected : (domain?.Code);
     }
 
     internal static string? EvaluateClear(Stage stage, StageDraws draws, GroupId groupId, EntryId entryId)
     {
         ArgumentNullException.ThrowIfNull(stage);
         var domain = stage.EvaluateGroupClear(groupId, entryId);
-        if (domain?.Code == StageErrorCodes.StructureLocked)
-        {
-            return domain.Code;
-        }
-
-        if (HasActiveUnappliedGroupDraw(stage, draws))
-        {
-            return ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw;
-        }
-
-        return StructureAppliedDrawGroupPlacementGate.ClearWouldBreakAppliedDraw(stage, draws, groupId, entryId)
-            ? ApplicationErrorCodes.AppliedDrawGroupPlacementProtected
-            : domain?.Code;
+        return domain?.Code == StageErrorCodes.StructureLocked
+            ? domain.Code
+            : HasActiveUnappliedGroupDraw(stage, draws) ? ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw : StructureAppliedDrawGroupPlacementGate.ClearWouldBreakAppliedDraw(stage, draws, groupId, entryId) ? ApplicationErrorCodes.AppliedDrawGroupPlacementProtected : domain?.Code;
     }
 
     internal static Assessment Project(

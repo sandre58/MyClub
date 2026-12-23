@@ -14,7 +14,6 @@ using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Standings;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Host.Contracts;
 using Xunit;

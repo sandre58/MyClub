@@ -10,7 +10,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
-using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence;
@@ -163,7 +162,7 @@ public sealed class OutboxPostgresTests(PostgresFixture fixture)
         await fail.Should().ThrowAsync<OperationCanceledException>();
         context.ChangeTracker.Entries().Should().BeEmpty();
 
-        var retry = async () => await context.SaveChangesAsync();
+        var retry = async () => await context.SaveChangesAsync(cancellation.Token);
         await retry.Should().ThrowAsync<InvalidOperationException>().WithMessage("*cannot write after a failed*");
     }
 
@@ -179,7 +178,7 @@ public sealed class OutboxPostgresTests(PostgresFixture fixture)
 
         using var scope = provider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
-        var unitOfWork = (IUnitOfWork)context;
+        IUnitOfWork unitOfWork = context;
         var competition = Competition.Create(new CompetitionName("Outbox Commit"), SampleRegulations.Standard(), _clock);
 
         var act = async () => await unitOfWork.ExecuteExclusiveAsync(
@@ -253,7 +252,7 @@ public sealed class OutboxPostgresTests(PostgresFixture fixture)
             {
                 RetentionDays = 30,
                 BatchSize = 2,
-                ConsumerWatermark = beforePosition,
+                ConsumerWatermark = beforePosition
             });
         await purge.PurgeExpiredAsync(now);
 

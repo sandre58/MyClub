@@ -284,18 +284,7 @@ public static partial class ScheduleGenerator
             schedulable.Add(assignment.MatchId);
         }
 
-        foreach (var precedence in request.Precedences)
-        {
-            var known = matchIds.Contains(precedence.PredecessorMatchId) && matchIds.Contains(precedence.SuccessorMatchId);
-            if (known && (!schedulable.Contains(precedence.PredecessorMatchId) || !schedulable.Contains(precedence.SuccessorMatchId)))
-            {
-                errors.Add(Err(
-                    SchedulingErrorCodes.PrecedenceEndpointUnschedulable,
-                    "Precedence endpoints must belong to Fixed ∪ Targets.",
-                    precedence.PredecessorMatchId.ToString(),
-                    precedence.SuccessorMatchId.ToString()));
-            }
-        }
+        errors.AddRange(from precedence in request.Precedences let known = matchIds.Contains(precedence.PredecessorMatchId) && matchIds.Contains(precedence.SuccessorMatchId) where known && (!schedulable.Contains(precedence.PredecessorMatchId) || !schedulable.Contains(precedence.SuccessorMatchId)) select Err(SchedulingErrorCodes.PrecedenceEndpointUnschedulable, "Precedence endpoints must belong to Fixed ∪ Targets.", precedence.PredecessorMatchId.ToString(), precedence.SuccessorMatchId.ToString()));
 
         errors.AddRange(from sameStart in request.SameStarts where matchIds.Contains(sameStart.MatchA) && matchIds.Contains(sameStart.MatchB) && (!schedulable.Contains(sameStart.MatchA) || !schedulable.Contains(sameStart.MatchB)) select Err(SchedulingErrorCodes.SameStartEndpointUnschedulable, "SameStart endpoints must belong to Fixed ∪ Targets.", sameStart.MatchA.ToString(), sameStart.MatchB.ToString()));
 
@@ -303,7 +292,10 @@ public static partial class ScheduleGenerator
 
         if (TryFindPrecedenceCycle(request.Precedences, out var cycle))
         {
-            errors.Add(Err(SchedulingErrorCodes.PrecedenceCycle, "Precedence graph contains a cycle.", cycle.Select(id => id.ToString()).ToArray()));
+            errors.Add(Err(
+                SchedulingErrorCodes.PrecedenceCycle,
+                "Precedence graph contains a cycle.",
+                [.. cycle.Select(id => id.ToString())]));
         }
 
         return errors.Count == 0;
@@ -438,14 +430,10 @@ public static partial class ScheduleGenerator
         var path = new List<MatchId>();
         var visiting = new HashSet<MatchId>();
         var visited = new HashSet<MatchId>();
-        foreach (var root in adjacency.Keys)
+        foreach (var found in adjacency.Keys.Select(root => FindCycleFrom(root, adjacency, path, visiting, visited)).OfType<MatchId[]>())
         {
-            var found = FindCycleFrom(root, adjacency, path, visiting, visited);
-            if (found is not null)
-            {
-                cycle = found;
-                return true;
-            }
+            cycle = found;
+            return true;
         }
 
         cycle = [];
@@ -473,13 +461,9 @@ public static partial class ScheduleGenerator
         path.Add(node);
         if (adjacency.TryGetValue(node, out var next))
         {
-            foreach (var successor in next)
+            foreach (var found in next.Select(successor => FindCycleFrom(successor, adjacency, path, visiting, visited)).OfType<MatchId[]>())
             {
-                var found = FindCycleFrom(successor, adjacency, path, visiting, visited);
-                if (found is not null)
-                {
-                    return found;
-                }
+                return found;
             }
         }
 
@@ -565,7 +549,7 @@ public static partial class ScheduleGenerator
 
     private static string[] DuplicateIds<T>(IEnumerable<T> ids)
         where T : notnull =>
-        ids.GroupBy(id => id).Where(g => g.Count() > 1).Select(g => g.Key.ToString() ?? string.Empty).ToArray();
+        [.. ids.GroupBy(id => id).Where(g => g.Count() > 1).Select(g => g.Key.ToString() ?? string.Empty)];
 
     /// <summary>
     /// Whether two targets share the same scheduling domain inputs for interchangeability grouping.

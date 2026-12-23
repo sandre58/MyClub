@@ -21,7 +21,7 @@ public sealed class SlotPartialDrawTests
     {
         var stage = CreateCup(4);
         var entries = AddPopulation(stage, 4);
-        stage.AssignEntryToSlot("S1", entries[0], CompetitionStructureFixture.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S1", entries[0], CompetitionStructureFixture.For(stage, stage), _clock);
         stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.Unverified());
 
         var scope = SlotPartialDraw.Compose(stage, EmptySnapshot(stage));

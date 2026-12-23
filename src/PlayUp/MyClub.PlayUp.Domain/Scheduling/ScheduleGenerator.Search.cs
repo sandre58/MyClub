@@ -19,14 +19,14 @@ public static partial class ScheduleGenerator
     {
         Placed,
         Exhausted,
-        LimitReached,
+        LimitReached
     }
 
     private enum CapacityCheck
     {
         Sufficient,
         Insufficient,
-        LimitReached,
+        LimitReached
     }
 
     /// <summary>
@@ -343,11 +343,9 @@ public static partial class ScheduleGenerator
                 {
                     for (var j = i + 1; j < entryMatches.Count; j++)
                     {
-                        if (linked.Add((entryMatches[i], entryMatches[j])))
-                        {
-                            Link(_separationsByMatch, entryMatches[i], new MatchSeparation(entryMatches[j], _gap));
-                            Link(_separationsByMatch, entryMatches[j], new MatchSeparation(entryMatches[i], _gap));
-                        }
+                        if (!linked.Add((entryMatches[i], entryMatches[j]))) continue;
+                        Link(_separationsByMatch, entryMatches[i], new MatchSeparation(entryMatches[j], _gap));
+                        Link(_separationsByMatch, entryMatches[j], new MatchSeparation(entryMatches[i], _gap));
                     }
                 }
             }
@@ -369,13 +367,8 @@ public static partial class ScheduleGenerator
                     return StepResult.Exhausted;
                 }
 
-                foreach (var position in positions)
+                foreach (var position in positions.Where(position => position >= _cursor[level]))
                 {
-                    if (position < _cursor[level])
-                    {
-                        continue;
-                    }
-
                     _cursor[level] = position + 1;
                     var result = TryPlace(level, position, domain[position], root, setBound: false);
                     if (result != StepResult.Exhausted)
@@ -432,13 +425,11 @@ public static partial class ScheduleGenerator
         private bool Step()
         {
             _steps++;
-            if (_steps >= _nextCancellationCheck)
-            {
-                _cancellationToken.ThrowIfCancellationRequested();
-                _nextCancellationCheck = _steps + CancellationCheckInterval;
-            }
+            if (_steps < _nextCancellationCheck) return _maxSteps is not { } max || _steps <= max;
+            _cancellationToken.ThrowIfCancellationRequested();
+            _nextCancellationCheck = _steps + CancellationCheckInterval;
 
-            return _maxSteps is not { } max || _steps <= max;
+            return _maxSteps is not { } max1 || _steps <= max1;
         }
 
         private bool IsFeasible(int level, Candidate candidate)
@@ -470,15 +461,13 @@ public static partial class ScheduleGenerator
                 }
             }
 
-            if (_separationsByMatch.TryGetValue(matchId, out var separations))
+            if (!_separationsByMatch.TryGetValue(matchId, out var separations)) return true;
+            foreach (var link in separations)
             {
-                foreach (var link in separations)
+                if (_occupations.TryGetValue(link.OtherMatchId, out var other)
+                    && !RespectsSeparation(candidate.Start, end, other.Start, other.End, link.Separation))
                 {
-                    if (_occupations.TryGetValue(link.OtherMatchId, out var other)
-                        && !RespectsSeparation(candidate.Start, end, other.Start, other.End, link.Separation))
-                    {
-                        return false;
-                    }
+                    return false;
                 }
             }
 
@@ -497,12 +486,7 @@ public static partial class ScheduleGenerator
             }
 
             var next = LowerBound(timeline, start);
-            if (next < timeline.Count && end + _gap > timeline[next].Start)
-            {
-                return false;
-            }
-
-            return next == 0 || timeline[next - 1].End + _gap <= start;
+            return (next >= timeline.Count || end + _gap <= timeline[next].Start) && (next == 0 || timeline[next - 1].End + _gap <= start);
         }
 
         private CapacityCheck CheckGroupCapacity()
@@ -521,22 +505,7 @@ public static partial class ScheduleGenerator
                 }
             }
 
-            foreach (var groups in _classGroups)
-            {
-                var needed = groups.Sum(group => _groupRemaining[group]);
-                if (needed < 2)
-                {
-                    continue;
-                }
-
-                var check = CheckCapacity(groups[0], 0, needed);
-                if (check != CapacityCheck.Sufficient)
-                {
-                    return check;
-                }
-            }
-
-            return CapacityCheck.Sufficient;
+            return (from groups in _classGroups let needed = groups.Sum(@group => _groupRemaining[@group]) where needed >= 2 select CheckCapacity(groups[0], 0, needed)).FirstOrDefault(check => check != CapacityCheck.Sufficient);
         }
 
         /// <summary>
@@ -621,11 +590,9 @@ public static partial class ScheduleGenerator
                 _componentBound[effect.Root] = effect.PreviousBound;
             }
 
-            if (effect.Group >= 0)
-            {
-                _groupLastPosition[effect.Group] = effect.PreviousGroupPosition;
-                _groupRemaining[effect.Group]++;
-            }
+            if (effect.Group < 0) return;
+            _groupLastPosition[effect.Group] = effect.PreviousGroupPosition;
+            _groupRemaining[effect.Group]++;
         }
 
         private void AddOccupation(MatchId matchId, Occupation occupation)

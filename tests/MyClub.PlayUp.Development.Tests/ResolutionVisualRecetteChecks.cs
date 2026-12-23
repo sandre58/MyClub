@@ -138,9 +138,9 @@ internal static class ResolutionVisualRecetteChecks
         schematic.FormatKind.Should().Be(StructureFormatKind.Cup);
         foreach (var slotKey in slotKeys)
         {
-            schematic.Cases.Should().Contain(place =>
-                place.FormPosition.Kind == StageSchematicAssembler.FormKindCupSlot
-                && place.FormPosition.SlotKey == slotKey);
+            schematic.Cases.Should().Contain(schematicCaseDto =>
+                schematicCaseDto.FormPosition.Kind == StageSchematicAssembler.FormKindCupSlot
+                && schematicCaseDto.FormPosition.SlotKey == slotKey);
         }
     }
 }

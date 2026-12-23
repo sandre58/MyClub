@@ -47,7 +47,7 @@ public sealed class GenerateScheduleLimitsTests
         { 4, 90, 7 },
         { 5, 0, 7 },
         { 5, 1441, 7 },
-        { 60, 90, 367 },
+        { 60, 90, 367 }
     };
 
     [Theory]

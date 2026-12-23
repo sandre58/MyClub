@@ -139,19 +139,7 @@ internal static class DrawActionEvaluator
             return ApplicationErrorCodes.DrawReleaseRequiresCancelled;
         }
 
-        if (draw.Resolution.State != DrawResolutionState.Resolved ||
-            PublishedAppliedBlocksRelease(context.Stage, context.Draws, draw, treatAsCancelled))
-        {
-            return ApplicationErrorCodes.DrawReleaseFailure;
-        }
-
-        return context.Stage.Status is not (StageStatus.Draft or StageStatus.Ready)
-            ? StageErrorCodes.StructureLocked
-            : draw.Kind == DrawResolutionKind.Group
-              && context.Stage.Status == StageStatus.Ready
-              && context.HasAttachedMatches
-                ? ApplicationErrorCodes.DrawReleaseBlockedByAttachedMatches
-                : CoherenceBlock(context, draw);
+        return draw.Resolution.State != DrawResolutionState.Resolved || PublishedAppliedBlocksRelease(context.Stage, context.Draws, draw, treatAsCancelled) ? ApplicationErrorCodes.DrawReleaseFailure : context.Stage.Status is not (StageStatus.Draft or StageStatus.Ready) ? StageErrorCodes.StructureLocked : draw.Kind == DrawResolutionKind.Group && context.Stage.Status == StageStatus.Ready && context.HasAttachedMatches ? ApplicationErrorCodes.DrawReleaseBlockedByAttachedMatches : CoherenceBlock(context, draw);
     }
 
     private static DrawActionAssessment EvaluateApply(DrawActionContext context, Draw draw)
@@ -172,17 +160,7 @@ internal static class DrawActionEvaluator
             return ApplicationErrorCodes.DrawKindNotSupported;
         }
 
-        if (draw.Status != DrawStatus.Published
-            || draw.Resolution.State != DrawResolutionState.Resolved
-            || draw.Resolution.ResolvedKind != draw.Kind
-            || draw.Inputs is null)
-        {
-            return ApplicationErrorCodes.DrawApplyFailure;
-        }
-
-        return StructureOperationalExitEditGuard.DenialCode(context.Stage, context.HasAttachedMatches) ?? (PlacementBlock(context.Stage, draw) ?? (DrawConsumptionConformance.IsObsoleteForConsumption(draw, context.Stage)
-            ? ApplicationErrorCodes.DrawObsoleteForConsumption
-            : null));
+        return draw.Status != DrawStatus.Published || draw.Resolution.State != DrawResolutionState.Resolved || draw.Resolution.ResolvedKind != draw.Kind || draw.Inputs is null ? ApplicationErrorCodes.DrawApplyFailure : StructureOperationalExitEditGuard.DenialCode(context.Stage, context.HasAttachedMatches) ?? (PlacementBlock(context.Stage, draw) ?? (DrawConsumptionConformance.IsObsoleteForConsumption(draw, context.Stage) ? ApplicationErrorCodes.DrawObsoleteForConsumption : null));
     }
 
     private static DrawActionAssessment EvaluatePublishAndApply(DrawActionContext context, Draw draw)
@@ -194,18 +172,7 @@ internal static class DrawActionEvaluator
             return DrawActionAssessment.Hidden;
         }
 
-        if (draw.Inputs is null)
-        {
-            return DrawActionAssessment.Block(StageErrorCodes.DrawInvalidTransition);
-        }
-
-        return StructureOperationalExitEditGuard.DenialCode(context.Stage, context.HasAttachedMatches) is { } denial
-            ? DrawActionAssessment.Block(denial)
-            : PlacementBlock(context.Stage, draw) is { } placement
-                ? DrawActionAssessment.Block(placement)
-                : DrawConsumptionConformance.ResolutionEntriesDiverge(draw, context.Stage)
-                    ? DrawActionAssessment.Block(ApplicationErrorCodes.DrawObsoleteForConsumption)
-                    : DrawActionAssessment.Available;
+        return draw.Inputs is null ? DrawActionAssessment.Block(StageErrorCodes.DrawInvalidTransition) : StructureOperationalExitEditGuard.DenialCode(context.Stage, context.HasAttachedMatches) is { } denial ? DrawActionAssessment.Block(denial) : PlacementBlock(context.Stage, draw) is { } placement ? DrawActionAssessment.Block(placement) : DrawConsumptionConformance.ResolutionEntriesDiverge(draw, context.Stage) ? DrawActionAssessment.Block(ApplicationErrorCodes.DrawObsoleteForConsumption) : DrawActionAssessment.Available;
     }
 
     private static DrawActionAssessment EvaluateRedo(DrawActionContext context, Draw draw)

@@ -650,7 +650,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     public Fixture? FindFixtureByBracketPairKey(PairKey pairKey)
     {
         var key = PairKey.Create(pairKey).Value;
-        return FixtureByBracketPairKey.TryGetValue(key, out var fixture) ? fixture : null;
+        return FixtureByBracketPairKey.GetValueOrDefault(key);
     }
 
     /// <summary>
@@ -1502,13 +1502,8 @@ public sealed partial class Stage : AggregateRoot<StageId>
             return null;
         }
 
-        foreach (var slot in _slots)
+        foreach (var slot in _slots.Where(slot => !string.Equals(slot.SlotKey, target.SlotKey, StringComparison.Ordinal)))
         {
-            if (string.Equals(slot.SlotKey, target.SlotKey, StringComparison.Ordinal))
-            {
-                continue;
-            }
-
             if (slot.EntryId is { } occupant
                 && occupant.Equals(entryId)
                 && SharesEntryUniquenessGroup(slot, target.SlotKey))
@@ -1523,11 +1518,9 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// <summary>
     /// Whether <paramref name="entryId" /> already occupies another placeable slot in the same uniqueness group.
     /// </summary>
-    internal bool IsEntryOccupiedOnAnotherPlaceableSlot(EntryId entryId, SlotKey targetSlotKey)
-    {
-        return FindConflictingSlotOccupant(entryId, targetSlotKey.Value) is { } conflict
-               && IsPlaceableSlot(conflict.SlotKey);
-    }
+    internal bool IsEntryOccupiedOnAnotherPlaceableSlot(EntryId entryId, SlotKey targetSlotKey) =>
+        FindConflictingSlotOccupant(entryId, targetSlotKey.Value) is { } conflict
+        && IsPlaceableSlot(conflict.SlotKey);
 
     private bool IsFixturePlayable(Fixture fixture)
     {

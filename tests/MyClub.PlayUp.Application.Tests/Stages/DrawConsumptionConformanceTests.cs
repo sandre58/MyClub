@@ -104,7 +104,7 @@ public sealed class DrawConsumptionConformanceTests
             _clock);
         PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
-        stage.RemoveSlot("SF1-A", CompetitionInboundFeeds.For(stage, [stage]));
+        stage.RemoveSlot("SF1-A", CompetitionInboundFeeds.For(stage, stage));
 
         DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage).Should().BeTrue();
     }

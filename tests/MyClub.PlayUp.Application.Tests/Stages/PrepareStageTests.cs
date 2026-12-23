@@ -47,8 +47,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         target.ReplaceManualEntries([a, b], _clock);
-        target.AssignEntryToSlot("SF1-A", a, CompetitionInboundFeeds.For(target, [target]), _clock);
-        target.AssignEntryToSlot("SF1-B", b, CompetitionInboundFeeds.For(target, [target]), _clock);
+        target.AssignEntryToSlot("SF1-A", a, CompetitionInboundFeeds.For(target, target), _clock);
+        target.AssignEntryToSlot("SF1-B", b, CompetitionInboundFeeds.For(target, target), _clock);
 
         var resolutions = PrepareStage.Execute(target, new[] { target }.DrawsByStage(), [target], _clock);
 
@@ -83,7 +83,7 @@ public sealed class PrepareStageTests
         target.AddSlot("SF1-A");
         var directEntry = EntryId.New();
         target.ReplaceManualEntries([directEntry], _clock);
-        target.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(target, [target]), _clock);
+        target.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(target, target), _clock);
         var drawEntry = EntryId.New();
         var draw = target.CreateDraw(DrawResolutionKind.Slot, _clock);
         target.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([drawEntry]));
@@ -120,8 +120,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceManualEntries([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, stage), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
             stage,
             new ProgressionRules(
@@ -166,8 +166,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceManualEntries([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, stage), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
             stage,
             new ProgressionRules(
@@ -207,8 +207,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceManualEntries([a, b], _clock);
-        stage.AssignEntryToSlot("F-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("F-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("F-A", a, CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("F-B", b, CompetitionInboundFeeds.For(stage, stage), _clock);
         stage.ReplaceFinalRankingRules(
             new FinalRankingRules(
             [
@@ -238,8 +238,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceManualEntries([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, stage), _clock);
 
         CompetitionFlowAnalyzer.AnalyzeExecution([stage]).Should().BeEmpty();
 
@@ -274,8 +274,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceManualEntries([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, stage), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
             stage,
             new ProgressionRules(
@@ -439,8 +439,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         final.ReplaceManualEntries([a, b], _clock);
-        final.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(final, [final]), _clock);
-        final.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(final, [final]), _clock);
+        final.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(final, final), _clock);
+        final.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(final, final), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
             final,
             new ProgressionRules(
@@ -508,8 +508,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         source.ReplaceManualEntries([a, b], _clock);
-        source.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(source, [source]), _clock);
-        source.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(source, [source]), _clock);
+        source.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(source, source), _clock);
+        source.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(source, source), _clock);
         semi.AddRound("SF", _clock);
         semi.AddSlot("SF1-A");
         CompetitionInboundFeeds.ReplaceProgressionRules(
@@ -578,7 +578,7 @@ public sealed class PrepareStageTests
             ]),
             _clock,
             [source, downstream]);
-        var act = () => downstream.RemoveSlot("SF1-A", CompetitionInboundFeeds.For(downstream, [source, downstream]));
+        var act = () => downstream.RemoveSlot("SF1-A", CompetitionInboundFeeds.For(downstream, source, downstream));
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.SlotReferenced);

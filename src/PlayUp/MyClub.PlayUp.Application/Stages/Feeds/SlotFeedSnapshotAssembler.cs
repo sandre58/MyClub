@@ -69,12 +69,7 @@ public static class SlotFeedSnapshotAssembler
         }
 
         var slotKeys = target.Slots.Select(s => s.SlotKey).ToArray();
-        var feeds = new List<SlotFeed>();
-
-        foreach (var assignment in target.DirectAssignments)
-        {
-            feeds.Add(new SlotFeed(SlotKey.Create(assignment.SlotKey), new DirectFeedSource(assignment.EntryId)));
-        }
+        var feeds = target.DirectAssignments.Select(assignment => new SlotFeed(SlotKey.Create(assignment.SlotKey), new DirectFeedSource(assignment.EntryId))).ToList();
 
         foreach (var stage in competitionStages)
         {
@@ -93,7 +88,7 @@ public static class SlotFeedSnapshotAssembler
                     EnsureSlotExists(target, path.Destination.SlotKey!, stage.Id, "Qualification");
                     feeds.Add(
                         new SlotFeed(
-                            SlotKey.Create(path.Destination.SlotKey!),
+                            SlotKey.Create(path.Destination.SlotKey),
                             new QualificationFeedSource(stage.Id, path.Order)));
                 }
             }
@@ -121,15 +116,12 @@ public static class SlotFeedSnapshotAssembler
                 EnsureSlotExists(target, path.Destination.SlotKey!, stage.Id, "Progression");
                 feeds.Add(
                     new SlotFeed(
-                        SlotKey.Create(path.Destination.SlotKey!),
+                        SlotKey.Create(path.Destination.SlotKey),
                         new ProgressionFeedSource(stage.Id, path.SourcePairKey, path.Outcome)));
             }
         }
 
-        foreach (var drawFeed in BuildDrawFeeds(targetDraws, excludePublishedDrawId))
-        {
-            feeds.Add(drawFeed);
-        }
+        feeds.AddRange(BuildDrawFeeds(targetDraws, excludePublishedDrawId));
 
         return new SlotFeedSnapshot(target.Id, slotKeys, feeds);
     }
@@ -138,28 +130,8 @@ public static class SlotFeedSnapshotAssembler
     /// Draw → SlotResolution (Published) → DrawFeedSource → WhoFeeds.
     /// Draft / Cancelled / NoSolution draws do not contribute feeds (Prepare before Publish → Missing).
     /// </summary>
-    private static IEnumerable<SlotFeed> BuildDrawFeeds(StageDraws draws, DrawId? excludePublishedDrawId)
-    {
-        foreach (var draw in draws.Draws)
-        {
-            if (excludePublishedDrawId is not null && draw.Id.Equals(excludePublishedDrawId))
-            {
-                continue;
-            }
-
-            if (draw.Status != DrawStatus.Published
-                || draw.Kind != DrawResolutionKind.Slot
-                || draw.Resolution.State != DrawResolutionState.Resolved)
-            {
-                continue;
-            }
-
-            foreach (var placement in draw.Resolution.SlotResults)
-            {
-                yield return new SlotFeed(SlotKey.Create(placement.SlotKey), new DrawFeedSource(draw.Id));
-            }
-        }
-    }
+    private static IEnumerable<SlotFeed> BuildDrawFeeds(StageDraws draws, DrawId? excludePublishedDrawId) =>
+        from draw in draws.Draws where excludePublishedDrawId is null || !draw.Id.Equals(excludePublishedDrawId) where draw is { Status: DrawStatus.Published, Kind: DrawResolutionKind.Slot, Resolution.State: DrawResolutionState.Resolved } from placement in draw.Resolution.SlotResults select new SlotFeed(SlotKey.Create(placement.SlotKey), new DrawFeedSource(draw.Id));
 
     private static void EnsureSlotExists(
         Stage target,

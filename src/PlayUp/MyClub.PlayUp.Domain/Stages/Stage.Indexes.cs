@@ -11,13 +11,11 @@ namespace MyClub.PlayUp.Domain.Stages;
 public sealed partial class Stage
 {
     private int _lookupGeneration;
-    private Dictionary<string, Slot>? _slotsByKey;
     private int _slotsByKeyGeneration = -1;
     private Dictionary<string, EntryId?>? _slotOccupantsByKey;
     private int _slotOccupantsByKeyGeneration = -1;
     private EntryRoundShape? _cachedEntryRoundShape;
     private int _entryRoundShapeGeneration = -1;
-    private Dictionary<string, Fixture>? _fixtureByBracketPairKey;
     private int _fixtureByBracketPairKeyGeneration = -1;
     private HashSet<MatchId>? _attachedMatchIds;
     private int _attachedMatchIdsGeneration = -1;
@@ -31,9 +29,9 @@ public sealed partial class Stage
     {
         get
         {
-            if (_slotsByKey is not null && _slotsByKeyGeneration == _lookupGeneration)
+            if (field is not null && _slotsByKeyGeneration == _lookupGeneration)
             {
-                return _slotsByKey;
+                return field;
             }
 
             var map = new Dictionary<string, Slot>(_slots.Count, StringComparer.Ordinal);
@@ -42,7 +40,7 @@ public sealed partial class Stage
                 map[slot.SlotKey] = slot;
             }
 
-            _slotsByKey = map;
+            field = map;
             _slotsByKeyGeneration = _lookupGeneration;
             return map;
         }
@@ -91,9 +89,9 @@ public sealed partial class Stage
     {
         get
         {
-            if (_fixtureByBracketPairKey is not null && _fixtureByBracketPairKeyGeneration == _lookupGeneration)
+            if (field is not null && _fixtureByBracketPairKeyGeneration == _lookupGeneration)
             {
-                return _fixtureByBracketPairKey;
+                return field;
             }
 
             var map = new Dictionary<string, Fixture>(StringComparer.Ordinal);
@@ -107,7 +105,7 @@ public sealed partial class Stage
                 map.TryAdd(key, fixture);
             }
 
-            _fixtureByBracketPairKey = map;
+            field = map;
             _fixtureByBracketPairKeyGeneration = _lookupGeneration;
             return map;
         }

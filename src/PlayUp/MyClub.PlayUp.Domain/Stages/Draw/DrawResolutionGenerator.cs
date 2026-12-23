@@ -171,12 +171,9 @@ public static class DrawResolutionGenerator
             throw Invalid("Group generation requires target group identities.");
         }
 
-        if (request.GroupTargets.Distinct().Count() != request.GroupTargets.Count)
-        {
-            throw Invalid("Group targets must be unique.");
-        }
-
-        return request.GroupTargets;
+        return request.GroupTargets.Distinct().Count() != request.GroupTargets.Count
+            ? throw Invalid("Group targets must be unique.")
+            : request.GroupTargets;
     }
 
     private static void ValidateGroupDrawablePool(
@@ -213,14 +210,11 @@ public static class DrawResolutionGenerator
 
         var numberOfPots = request.NumberOfPots.Value;
         var maxCapacity = capacities.Max();
-        if (numberOfPots != maxCapacity)
-        {
-            throw Invalid(
+        return numberOfPots != maxCapacity
+            ? throw Invalid(
                 "Group generation requires NumberOfPots to equal the largest group capacity.",
-                StageErrorCodes.DrawPotCountNotEqualCapacity);
-        }
-
-        return numberOfPots;
+                StageErrorCodes.DrawPotCountNotEqualCapacity)
+            : numberOfPots;
     }
 
     private static IReadOnlyDictionary<EntryId, int> ValidatePotMembershipForPool(
@@ -246,12 +240,9 @@ public static class DrawResolutionGenerator
             }
         }
 
-        if (pots.Keys.Any(entryId => !request.Entries.Contains(entryId)))
-        {
-            throw Invalid("PotMembership contains an entry outside the pool.");
-        }
-
-        return pots;
+        return pots.Keys.Any(entryId => !request.Entries.Contains(entryId))
+            ? throw Invalid("PotMembership contains an entry outside the pool.")
+            : pots;
     }
 
     private static void ValidatePotSizesAgainstDrawableGroups(
@@ -588,56 +579,24 @@ public static class DrawResolutionGenerator
     private static long ComputeGroupSearchNodeBudget(int drawableEntryCount, int groupCount) =>
         Math.Max(1, (long)drawableEntryCount * drawableEntryCount * groupCount * groupCount * 128);
 
-    private sealed class GroupDrawState
+    private sealed class GroupDrawState(
+        List<EntryId> remaining,
+        List<GroupDrawPlacement> placements,
+        Dictionary<GroupId, HashSet<int>> occupiedPots,
+        Dictionary<GroupId, int> counts,
+        Dictionary<GroupId, Dictionary<AssociationId, int>> associationCounts,
+        IReadOnlyDictionary<EntryId, int> pots,
+        IReadOnlyDictionary<EntryId, AssociationId>? associationMap,
+        int? maxSameAssociation,
+        IReadOnlyDictionary<GroupId, int> capacities,
+        IReadOnlyDictionary<GroupId, int> drawableCapacities,
+        IReadOnlyDictionary<GroupId, int> reserved,
+        IReadOnlyList<GroupId> groupTargets,
+        IRandomSource random,
+        long nodeBudget)
     {
-        private readonly List<EntryId> _remaining;
-        private readonly List<GroupDrawPlacement> _placements;
-        private readonly Dictionary<GroupId, HashSet<int>> _occupiedPots;
-        private readonly Dictionary<GroupId, int> _counts;
-        private readonly Dictionary<GroupId, Dictionary<AssociationId, int>> _associationCounts;
-        private readonly IReadOnlyDictionary<EntryId, int> _pots;
-        private readonly IReadOnlyDictionary<EntryId, AssociationId>? _associationMap;
-        private readonly int? _maxSameAssociation;
-        private readonly IReadOnlyDictionary<GroupId, int> _capacities;
-        private readonly IReadOnlyDictionary<GroupId, int> _drawableCapacities;
-        private readonly IReadOnlyDictionary<GroupId, int> _reserved;
-        private readonly IReadOnlyList<GroupId> _groupTargets;
-        private readonly IRandomSource _random;
-
         private int _remainingIndex;
-        private long _nodesRemaining;
-
-        public GroupDrawState(
-            List<EntryId> remaining,
-            List<GroupDrawPlacement> placements,
-            Dictionary<GroupId, HashSet<int>> occupiedPots,
-            Dictionary<GroupId, int> counts,
-            Dictionary<GroupId, Dictionary<AssociationId, int>> associationCounts,
-            IReadOnlyDictionary<EntryId, int> pots,
-            IReadOnlyDictionary<EntryId, AssociationId>? associationMap,
-            int? maxSameAssociation,
-            IReadOnlyDictionary<GroupId, int> capacities,
-            IReadOnlyDictionary<GroupId, int> drawableCapacities,
-            IReadOnlyDictionary<GroupId, int> reserved,
-            IReadOnlyList<GroupId> groupTargets,
-            IRandomSource random,
-            long nodeBudget)
-        {
-            _remaining = remaining;
-            _placements = placements;
-            _occupiedPots = occupiedPots;
-            _counts = counts;
-            _associationCounts = associationCounts;
-            _pots = pots;
-            _associationMap = associationMap;
-            _maxSameAssociation = maxSameAssociation;
-            _capacities = capacities;
-            _drawableCapacities = drawableCapacities;
-            _reserved = reserved;
-            _groupTargets = groupTargets;
-            _random = random;
-            _nodesRemaining = nodeBudget;
-        }
+        private long _nodesRemaining = nodeBudget;
 
         public bool TryAssignAll() => TryAssignFromIndex();
 
@@ -648,33 +607,33 @@ public static class DrawResolutionGenerator
                 return false;
             }
 
-            if (_remainingIndex >= _remaining.Count)
+            if (_remainingIndex >= remaining.Count)
             {
                 return true;
             }
 
-            var entry = _remaining[_remainingIndex];
-            var pot = _pots[entry];
-            var associationId = _associationMap?[entry];
+            var entry = remaining[_remainingIndex];
+            var pot = pots[entry];
+            var associationId = associationMap?[entry];
             var candidates = Shuffle(
                 [
-                    .. _groupTargets
+                    .. groupTargets
                         .Where(g =>
-                            _drawableCapacities[g] >= pot
-                            && _counts[g] + _reserved[g] < _capacities[g]
-                            && !_occupiedPots[g].Contains(pot)
-                            && IsAssociationAllowed(_associationCounts[g], associationId, _maxSameAssociation))
+                            drawableCapacities[g] >= pot
+                            && counts[g] + reserved[g] < capacities[g]
+                            && !occupiedPots[g].Contains(pot)
+                            && IsAssociationAllowed(associationCounts[g], associationId, maxSameAssociation))
                 ],
-                _random);
+                random);
 
             foreach (var groupId in candidates)
             {
-                _placements.Add(new GroupDrawPlacement(entry, groupId));
-                _occupiedPots[groupId].Add(pot);
-                _counts[groupId]++;
+                placements.Add(new GroupDrawPlacement(entry, groupId));
+                occupiedPots[groupId].Add(pot);
+                counts[groupId]++;
                 if (associationId is { } assoc)
                 {
-                    IncrementAssociation(_associationCounts[groupId], assoc);
+                    IncrementAssociation(associationCounts[groupId], assoc);
                 }
 
                 _remainingIndex++;
@@ -684,14 +643,14 @@ public static class DrawResolutionGenerator
                 }
 
                 _remainingIndex--;
-                _counts[groupId]--;
-                _occupiedPots[groupId].Remove(pot);
+                counts[groupId]--;
+                occupiedPots[groupId].Remove(pot);
                 if (associationId is { } assocToRemove)
                 {
-                    DecrementAssociation(_associationCounts[groupId], assocToRemove);
+                    DecrementAssociation(associationCounts[groupId], assocToRemove);
                 }
 
-                _placements.RemoveAt(_placements.Count - 1);
+                placements.RemoveAt(placements.Count - 1);
             }
 
             return false;

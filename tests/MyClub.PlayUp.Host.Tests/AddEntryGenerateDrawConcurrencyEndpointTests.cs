@@ -60,7 +60,7 @@ public sealed class AddEntryGenerateDrawConcurrencyEndpointTests(HostPostgresFix
                 generateResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
                 using var scope = factory.Services.CreateScope();
-                var stage = await scope.ServiceProvider
+                await scope.ServiceProvider
                     .GetRequiredService<IStageRepository>()
                     .GetByIdForUpdateAsync(seed.StageId);
                 var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
@@ -104,7 +104,7 @@ public sealed class AddEntryGenerateDrawConcurrencyEndpointTests(HostPostgresFix
                 view!.Participants.Entries.Should().Contain(entry => entry.DisplayName == ExtraEntryDisplayName);
 
                 using var scope = factory.Services.CreateScope();
-                var stage = await scope.ServiceProvider
+                await scope.ServiceProvider
                     .GetRequiredService<IStageRepository>()
                     .GetByIdForUpdateAsync(seed.StageId);
                 var stageDraws = await factory.LoadDrawsAsync(seed.StageId);

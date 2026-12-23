@@ -13,23 +13,18 @@ namespace MyClub.PlayUp.Domain.Matches;
 /// </summary>
 internal static class MatchSheetPolicy
 {
-    internal static MatchSheetOperations AllowedOperations(MatchStatus status, bool hasObservedLive)
-    {
-        if (!Enum.IsDefined(status))
-        {
-            throw new ArgumentOutOfRangeException(nameof(status), status, null);
-        }
-
-        return status switch
-        {
-            MatchStatus.Scheduled or MatchStatus.Postponed => ScheduledOrPostponed,
-            MatchStatus.Live => Live,
-            MatchStatus.Finished when !hasObservedLive => FinishedWithoutObservedLive,
-            MatchStatus.Finished => FinishedWithObservedLive,
-            MatchStatus.Cancelled => MatchSheetOperations.None,
-            _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
-        };
-    }
+    internal static MatchSheetOperations AllowedOperations(MatchStatus status, bool hasObservedLive) =>
+        !Enum.IsDefined(status)
+            ? throw new ArgumentOutOfRangeException(nameof(status), status, null)
+            : status switch
+            {
+                MatchStatus.Scheduled or MatchStatus.Postponed => ScheduledOrPostponed,
+                MatchStatus.Live => Live,
+                MatchStatus.Finished when !hasObservedLive => FinishedWithoutObservedLive,
+                MatchStatus.Finished => FinishedWithObservedLive,
+                MatchStatus.Cancelled => MatchSheetOperations.None,
+                _ => throw new ArgumentOutOfRangeException(nameof(status), status, null)
+            };
 
     internal static void EnsureCompositionMutable(MatchStatus status, bool hasObservedLive)
     {
@@ -149,5 +144,5 @@ internal enum MatchSheetOperations
     SubstitutionCreateOrRemove = 1 << 3,
     SubstitutionCorrect = 1 << 4,
     DisciplinaryEventCreateOrRemove = 1 << 5,
-    DisciplinaryEventCorrect = 1 << 6,
+    DisciplinaryEventCorrect = 1 << 6
 }

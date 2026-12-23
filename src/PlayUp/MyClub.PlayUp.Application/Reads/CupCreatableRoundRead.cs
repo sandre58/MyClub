@@ -150,16 +150,7 @@ internal static class CupCreatableRoundRead
 
         var thirdPlacePairs = PairsInCupRound(stage, CupShape.ThirdPlaceRoundNumber);
         var finalPairs = PairsInCupRound(stage, shape.RoundCount);
-        if (thirdPlacePairs.Count == 0 || finalPairs.Count == 0)
-        {
-            return primary;
-        }
-
-        return primary.CupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber
-            ? MergeScopePairs(primary.CupTreeRoundNumber, finalPairs, thirdPlacePairs)
-            : primary.CupTreeRoundNumber != shape.RoundCount
-                ? primary
-                : MergeScopePairs(primary.CupTreeRoundNumber, primary.Pairs, thirdPlacePairs);
+        return thirdPlacePairs.Count == 0 || finalPairs.Count == 0 ? primary : primary.CupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber ? MergeScopePairs(primary.CupTreeRoundNumber, finalPairs, thirdPlacePairs) : primary.CupTreeRoundNumber != shape.RoundCount ? primary : MergeScopePairs(primary.CupTreeRoundNumber, primary.Pairs, thirdPlacePairs);
     }
 
     private static Scope MergeScopePairs(

@@ -277,8 +277,8 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceManualEntries([a, b], _clock);
-        stage.AssignEntryToSlot("F-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("F-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("F-A", a, CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("F-B", b, CompetitionInboundFeeds.For(stage, stage), _clock);
         stage.Prepare(_clock);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, new StageDraws(stage.Id), ["FINAL"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());

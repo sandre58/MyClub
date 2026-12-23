@@ -180,14 +180,7 @@ internal static class MatchResultStaticFactoryScanner
             return symbol.Name;
         }
 
-        if (symbol.ContainingType.Name == nameof(ConfrontationTiePenaltyShootoutFactory)
-            && symbol.ContainingNamespace?.ToDisplayString() == "MyClub.PlayUp.Domain.Stages"
-            && symbol.Name == ConfrontationTieCreateMethod)
-        {
-            return $"{nameof(ConfrontationTiePenaltyShootoutFactory)}.{ConfrontationTieCreateMethod}";
-        }
-
-        return null;
+        return symbol.ContainingType.Name == nameof(ConfrontationTiePenaltyShootoutFactory) && symbol.ContainingNamespace?.ToDisplayString() == "MyClub.PlayUp.Domain.Stages" && symbol.Name == ConfrontationTieCreateMethod ? $"{nameof(ConfrontationTiePenaltyShootoutFactory)}.{ConfrontationTieCreateMethod}" : null;
     }
 
     private static IMethodSymbol? ResolveMethodSymbol(SemanticModel model, SyntaxNode node) =>
@@ -212,13 +205,9 @@ internal static class MatchResultStaticFactoryScanner
             return false;
         }
 
-        if (model.GetDeclaredSymbol(methodDecl) is not IMethodSymbol methodSymbol
-            || GetTrackedKey(methodSymbol) is null)
-        {
-            return false;
-        }
-
-        return methodDecl.DescendantNodesAndSelf().Contains(node);
+        return model.GetDeclaredSymbol(methodDecl) is { } methodSymbol
+            && GetTrackedKey(methodSymbol) is not null
+            && methodDecl.DescendantNodesAndSelf().Contains(node);
     }
 
     private static ImmutableArray<MetadataReference> BuildMetadataReferences(string repoRoot)

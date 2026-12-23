@@ -56,7 +56,7 @@ public static class StageLifecycleTransitions
             [StageStatus.Running, StageStatus.Suspended],
             StageStatus.Ready,
             StageErrorCodes.RevertToReadyNotAllowed,
-            "Stage cannot revert to Ready from '{0}'."),
+            "Stage cannot revert to Ready from '{0}'.")
     ];
 
     /// <summary>
@@ -114,11 +114,9 @@ public static class StageLifecycleTransitions
     {
         foreach (var candidate in Definitions)
         {
-            if (candidate.Transition == transition)
-            {
-                definition = candidate;
-                return true;
-            }
+            if (candidate.Transition != transition) continue;
+            definition = candidate;
+            return true;
         }
 
         definition = default;

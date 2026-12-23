@@ -867,12 +867,7 @@ public static class StructureViewAssembler
             return BuildReadyStageActions(competition, stage, draws, competitionStages, penaltiesByStage, attachedMatches);
         }
 
-        if (capabilities.CanRenameDisplayName)
-        {
-            return BuildExploitationStageActions(stage);
-        }
-
-        return [];
+        return capabilities.CanRenameDisplayName ? BuildExploitationStageActions(stage) : [];
     }
 
     /// <summary>Draft — full form while the competition is still in construction; operational mirror once it is live.</summary>

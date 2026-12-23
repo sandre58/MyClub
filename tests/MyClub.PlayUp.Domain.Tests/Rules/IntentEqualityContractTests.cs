@@ -23,7 +23,7 @@ public sealed class IntentEqualityContractTests
         nameof(QualificationIntent.TargetsPopulation),
         nameof(QualificationIntent.TargetsForm),
         nameof(QualificationIntent.TargetsSlot),
-        nameof(QualificationIntent.TargetsGroup),
+        nameof(QualificationIntent.TargetsGroup)
     ];
 
     private static readonly string[] ProgressionComputedPropertyNames =
@@ -31,7 +31,7 @@ public sealed class IntentEqualityContractTests
         nameof(ProgressionIntent.TargetsPopulation),
         nameof(ProgressionIntent.TargetsForm),
         nameof(ProgressionIntent.TargetsSlot),
-        nameof(ProgressionIntent.TargetsGroup),
+        nameof(ProgressionIntent.TargetsGroup)
     ];
 
     public static IEnumerable<object[]> QualificationIntentInequalityCases()
@@ -393,8 +393,7 @@ public sealed class IntentEqualityContractTests
         var excluded = excludedNames.ToHashSet(StringComparer.Ordinal);
         return intentType
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(property => property.GetMethod?.IsStatic != true)
-            .Where(property => !excluded.Contains(property.Name))
+            .Where(property => property.GetMethod?.IsStatic != true && !excluded.Contains(property.Name))
             .Select(property => property.Name)
             .ToHashSet(StringComparer.Ordinal);
     }

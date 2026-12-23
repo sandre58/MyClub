@@ -17,16 +17,17 @@ namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;
 
 public sealed class OutboxEventContractTests
 {
-    private static readonly HashSet<string> ExcludedEventFields = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> ExcludedEventFields =
+    [
+        with(StringComparer.Ordinal),
         "CompetitionCreated.Name",
         "CompetitionRenamed.Name",
         "CompetitionPresentationUpdated.ShortName",
         "StageCreated.Name",
         "CompetitionEntryRenamed.DisplayName",
         "CompetitionDeclaredMemberRenamed.DisplayName",
-        "StagePenaltyAdded.Reason",
-    };
+        "StagePenaltyAdded.Reason"
+    ];
 
     [Fact]
     public void Registry_maps_every_domain_event_to_a_unique_v1_name()
@@ -115,59 +116,53 @@ public sealed class OutboxEventContractTests
 
     private static object? DummyEventArgument(Type type, IClock clock)
     {
-        if (type == typeof(IClock))
+        while (true)
         {
-            return clock;
-        }
+            if (type == typeof(IClock))
+            {
+                return clock;
+            }
 
-        if (type == typeof(string))
-        {
-            return "A";
-        }
+            if (type == typeof(string))
+            {
+                return "A";
+            }
 
-        if (type == typeof(Score))
-        {
-            return new Score(1, 0);
-        }
+            if (type == typeof(Score))
+            {
+                return new Score(1, 0);
+            }
 
-        if (type == typeof(RunningScore))
-        {
-            return new RunningScore(1, 0);
-        }
+            if (type == typeof(RunningScore))
+            {
+                return new RunningScore(1, 0);
+            }
 
-        if (type == typeof(MatchResult))
-        {
-            return new MatchResult(ResultType.Played, new Score(1, 0));
-        }
+            if (type == typeof(MatchResult))
+            {
+                return new MatchResult(ResultType.Played, new Score(1, 0));
+            }
 
-        if (type == typeof(IReadOnlyList<StageId>))
-        {
-            return new[] { StageId.New() };
-        }
+            if (type == typeof(IReadOnlyList<StageId>))
+            {
+                return new[] { StageId.New() };
+            }
 
-        if (type == typeof(Guid) || type == typeof(Guid?))
-        {
-            return Guid.CreateVersion7();
-        }
+            if (type == typeof(Guid) || type == typeof(Guid?))
+            {
+                return Guid.CreateVersion7();
+            }
 
-        var newFactory = type.GetMethod("New", BindingFlags.Public | BindingFlags.Static, Type.EmptyTypes);
-        if (newFactory is not null)
-        {
-            return newFactory.Invoke(null, null);
-        }
+            var newFactory = type.GetMethod("New", BindingFlags.Public | BindingFlags.Static, Type.EmptyTypes);
+            if (newFactory is not null)
+            {
+                return newFactory.Invoke(null, null);
+            }
 
-        var underlying = Nullable.GetUnderlyingType(type);
-        if (underlying is not null)
-        {
-            return DummyEventArgument(underlying, clock);
+            var underlying = Nullable.GetUnderlyingType(type);
+            if (underlying is null) return type.IsEnum ? Enum.GetValues(type).GetValue(0) : DummyValue(type);
+            type = underlying;
         }
-
-        if (type.IsEnum)
-        {
-            return Enum.GetValues(type).GetValue(0);
-        }
-
-        return DummyValue(type);
     }
 
     private static object?[] CreateDummyArguments(Type payloadType)
@@ -213,12 +208,9 @@ public sealed class OutboxEventContractTests
             return new OutboxMatchResultV1("Played", new OutboxScoreV1(1, 0), false, null, false);
         }
 
-        if (!type.IsValueType || Nullable.GetUnderlyingType(type) is not null)
-        {
-            return null;
-        }
-
-        throw new InvalidOperationException($"No dummy value for {type.FullName}.");
+        return !type.IsValueType || Nullable.GetUnderlyingType(type) is not null
+            ? null
+            : throw new InvalidOperationException($"No dummy value for {type.FullName}.");
     }
 
     private sealed record UnmappedDomainEvent : IDomainEvent

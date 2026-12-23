@@ -11,7 +11,6 @@ using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Tests.Common;
 using Xunit;
@@ -35,7 +34,7 @@ public sealed class CompetitionSplitQueryPersistenceTests(PostgresFixture fixtur
         var competitionId = await SeedTwoEntriesWithMembersAsync();
         var commands = new CommandRecorder();
 
-        using var provider = new ServiceCollection()
+        await using var provider = new ServiceCollection()
             .AddPlayUpInfrastructure(fixture.ConnectionString, options => options.AddInterceptors(commands))
             .BuildServiceProvider();
         using var scope = provider.CreateScope();
@@ -60,7 +59,7 @@ public sealed class CompetitionSplitQueryPersistenceTests(PostgresFixture fixtur
         var competitionId = await SeedTwoEntriesWithMembersAsync();
         var commands = new CommandRecorder();
 
-        using var provider = new ServiceCollection()
+        await using var provider = new ServiceCollection()
             .AddPlayUpInfrastructure(fixture.ConnectionString, options => options.AddInterceptors(commands))
             .BuildServiceProvider();
         using var scope = provider.CreateScope();

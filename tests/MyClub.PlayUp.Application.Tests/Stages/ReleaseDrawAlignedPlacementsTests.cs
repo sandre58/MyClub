@@ -66,7 +66,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
 
         var entryB = EntryId.New();
         stage.ReplaceManualEntries([entryA, entryB], _clock);
-        stage.AssignEntryToSlot("S1", entryB, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S1", entryB, CompetitionInboundFeeds.For(stage, stage), _clock);
         var directs = stage.DirectAssignments.ToArray();
         stage.ClearDomainEvents();
 

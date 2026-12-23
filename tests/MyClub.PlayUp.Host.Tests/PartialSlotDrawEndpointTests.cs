@@ -135,7 +135,7 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
         ReplaceStageDrawRules.Execute(stage, new StageDraws(stage.Id), competition, new DrawRules(DrawMode.Random), _clock);
         for (var index = 0; index < occupyFirst; index++)
         {
-            stage.AssignEntryToSlot($"S{index + 1}", entries[index], CompetitionInboundFeeds.For(stage, [stage]), _clock);
+            stage.AssignEntryToSlot($"S{index + 1}", entries[index], CompetitionInboundFeeds.For(stage, stage), _clock);
         }
 
         competition.AddStage(stage.Id, _clock);

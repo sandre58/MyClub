@@ -154,8 +154,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceManualEntries([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, stage), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
             stage,
             new ProgressionRules(
@@ -212,8 +212,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceManualEntries([a, b], _clock);
-        stage.AssignEntryToSlot("F-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("F-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("F-A", a, CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("F-B", b, CompetitionInboundFeeds.For(stage, stage), _clock);
         return (competition, stage);
     }
 

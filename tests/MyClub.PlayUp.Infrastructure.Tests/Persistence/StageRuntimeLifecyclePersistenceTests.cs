@@ -159,7 +159,7 @@ public sealed class StageRuntimeLifecyclePersistenceTests(PostgresFixture fixtur
             loaded.Should().NotBeNull();
             var loadedPenalties = await stages.FindStandingPenaltiesForUpdateAsync(stageId);
             loadedPenalties.Should().NotBeNull();
-            loadedPenalties!.Penalties.Should().ContainSingle();
+            loadedPenalties.Penalties.Should().ContainSingle();
             loadedPenalties.RemovePenalty(loaded.Capabilities, loadedPenalties.Penalties[0].Id, _clock);
             await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
         }
@@ -170,7 +170,7 @@ public sealed class StageRuntimeLifecyclePersistenceTests(PostgresFixture fixtur
             var reloaded = await stages.GetByIdForUpdateAsync(stageId);
             reloaded.Should().NotBeNull();
             var reloadedPenalties = await stages.FindStandingPenaltiesForUpdateAsync(stageId);
-            (reloadedPenalties?.Penalties ?? Array.Empty<Penalty>()).Should().BeEmpty();
+            (reloadedPenalties?.Penalties ?? []).Should().BeEmpty();
         }
     }
 
@@ -213,7 +213,7 @@ public sealed class StageRuntimeLifecyclePersistenceTests(PostgresFixture fixtur
             var loadedSchedule = await scope.ServiceProvider.GetRequiredService<IStageRepository>()
                 .FindScheduleForUpdateAsync(stageId);
             loadedSchedule.Should().NotBeNull();
-            loadedSchedule!.Placements.Should().ContainSingle()
+            loadedSchedule.Placements.Should().ContainSingle()
                 .Which.Should().Be(new MatchPlacement(matchId, start, resourceId));
         }
     }

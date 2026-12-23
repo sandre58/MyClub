@@ -58,17 +58,15 @@ public sealed class MatchSheetPolicyTests
             { MatchStatus.Finished, false, FinishedNoLiveFlags },
             { MatchStatus.Finished, true, FinishedObservedLiveFlags },
             { MatchStatus.Cancelled, false, (int)MatchSheetOperations.None },
-            { MatchStatus.Cancelled, true, (int)MatchSheetOperations.None },
+            { MatchStatus.Cancelled, true, (int)MatchSheetOperations.None }
         };
 
     [Theory]
     [MemberData(nameof(AllowedMatrix))]
-    public void AllowedOperations_returns_expected_flags(MatchStatus status, bool hasObservedLive, int expected)
-    {
+    public void AllowedOperations_returns_expected_flags(MatchStatus status, bool hasObservedLive, int expected) =>
         MatchSheetPolicy.AllowedOperations(status, hasObservedLive)
             .Should()
             .Be((MatchSheetOperations)expected);
-    }
 
     [Fact]
     public void AllowedOperations_throws_for_out_of_range_status()

@@ -31,5 +31,5 @@ public enum StageTransition
     RevertToDraft = 5,
 
     /// <summary>Running or Suspended to Ready.</summary>
-    RevertToReady = 6,
+    RevertToReady = 6
 }

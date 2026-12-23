@@ -356,7 +356,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         (await client.PostAsync(InputsUri(seed.StageId, drawId), null)).EnsureSuccessStatusCode();
         (await client.PostAsync(GenerateUri(seed.StageId, drawId), null)).EnsureSuccessStatusCode();
         (await client.PostAsync(GenerateUri(seed.StageId, drawId), null)).EnsureSuccessStatusCode();
-        var afterRerun = await ReloadAsync(factory, seed.StageId);
+        await ReloadAsync(factory, seed.StageId);
         var afterRerunDraws = await factory.LoadDrawsAsync(seed.StageId);
         afterRerunDraws.Draws.Should().ContainSingle().Which.Id.Value.Should().Be(drawId);
         afterRerunDraws.Draws.Single().Status.Should().Be(DrawStatus.Draft);
@@ -367,7 +367,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
 
         using var redo = await client.PostAsync(RedoUri(seed.StageId, drawId), null);
         redo.EnsureSuccessStatusCode();
-        var afterRedo = await ReloadAsync(factory, seed.StageId);
+        await ReloadAsync(factory, seed.StageId);
         var afterRedoDraws = await factory.LoadDrawsAsync(seed.StageId);
         afterRedoDraws.Draws.Should().Contain(draw => draw.Status == DrawStatus.Cancelled);
         afterRedoDraws.Draws.Should().Contain(draw => draw.Status == DrawStatus.Draft);

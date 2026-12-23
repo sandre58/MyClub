@@ -16,13 +16,16 @@ namespace MyClub.PlayUp.Host.Tests;
 /// </summary>
 internal static class HostDrawsLoader
 {
-    public static Task<StageDraws> LoadDrawsAsync(this PlayUpWebApplicationFactory factory, Guid stageId) =>
-        factory.LoadDrawsAsync(new StageId(stageId));
-
-    public static async Task<StageDraws> LoadDrawsAsync(this PlayUpWebApplicationFactory factory, StageId stageId)
+    extension(PlayUpWebApplicationFactory factory)
     {
-        using var scope = factory.Services.CreateScope();
-        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
-        return await stages.FindDrawsForUpdateAsync(stageId) ?? new StageDraws(stageId);
+        public Task<StageDraws> LoadDrawsAsync(Guid stageId) =>
+            factory.LoadDrawsAsync(new StageId(stageId));
+
+        public async Task<StageDraws> LoadDrawsAsync(StageId stageId)
+        {
+            using var scope = factory.Services.CreateScope();
+            var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+            return await stages.FindDrawsForUpdateAsync(stageId) ?? new StageDraws(stageId);
+        }
     }
 }

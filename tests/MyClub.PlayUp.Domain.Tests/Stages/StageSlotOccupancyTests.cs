@@ -85,7 +85,7 @@ public sealed class StageSlotOccupancyTests
         destination.ReplaceManualEntries([entry], _clock);
         var source = FeedByQualification(destination, "S1");
         CompleteSource(source, [destination, source]);
-        var feeds = CompetitionStructureFixture.For(destination, [destination, source]);
+        var feeds = CompetitionStructureFixture.For(destination, destination, source);
 
         destination.EvaluateSlotAssign("S1", entry, feeds).Should().BeNull();
         destination.AssignEntryToSlot("S1", entry, feeds, _clock);

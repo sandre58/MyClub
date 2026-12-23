@@ -63,7 +63,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
         StageTransition.Complete => status is StageStatus.Running or StageStatus.Suspended,
         StageTransition.RevertToDraft => status == StageStatus.Ready,
         StageTransition.RevertToReady => status is StageStatus.Running or StageStatus.Suspended,
-        _ => throw new ArgumentOutOfRangeException(nameof(transition), transition, null),
+        _ => throw new ArgumentOutOfRangeException(nameof(transition), transition, null)
     };
 
     private static StageStatus TransitionTarget(StageTransition transition) => transition switch
@@ -74,14 +74,14 @@ public sealed class StageLifecycleCapabilityMatrixTests
         StageTransition.Complete => StageStatus.Completed,
         StageTransition.RevertToDraft => StageStatus.Draft,
         StageTransition.RevertToReady => StageStatus.Ready,
-        _ => throw new ArgumentOutOfRangeException(nameof(transition), transition, null),
+        _ => throw new ArgumentOutOfRangeException(nameof(transition), transition, null)
     };
 
     private static string TransitionRefusal(StageTransition transition) => transition switch
     {
         StageTransition.Complete => StageErrorCodes.CompletionNotAllowed,
         StageTransition.RevertToReady => StageErrorCodes.RevertToReadyNotAllowed,
-        _ => StageErrorCodes.InvalidTransition,
+        _ => StageErrorCodes.InvalidTransition
     };
 
     private static void Expect(string operation, Action act, string? refusalCode)
@@ -289,7 +289,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
             var addMatchday = Build(topology, status);
             var nextNumber = addMatchday.Stage.Matchdays.Max(matchday => matchday.Number) + 1;
             var roundCount = addMatchday.Stage.SwissSettings?.RoundCount ?? int.MaxValue;
-            string? addMatchdayRefusal = !caps.CanProduceMatches
+            var addMatchdayRefusal = !caps.CanProduceMatches
                 ? productionRefusal
                 : nextNumber <= roundCount
                     ? null
@@ -420,7 +420,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
     private void AssertSwiss(Topology topology, StageStatus status, StageCapabilities caps)
     {
         var bye = Build(topology, status);
-        string? byeRefusal = topology == Topology.Swiss
+        var byeRefusal = topology == Topology.Swiss
             ? caps.CanRecordSwissBye ? null : StageErrorCodes.SwissByeLocked
             : status == StageStatus.Completed
                 ? StageErrorCodes.SwissByeLocked
@@ -450,7 +450,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
             "clear-cup-shape",
             clear.Stage.ClearCupShape,
             caps.CanEditStructure ? null : StageErrorCodes.StructureLocked);
-        clear.Stage.HasCupShape.Should().Be(caps.CanEditStructure ? false : hadShape);
+        clear.Stage.HasCupShape.Should().Be(!caps.CanEditStructure && hadShape);
 
         Expect(
             "append-bracket-pair",
@@ -468,11 +468,9 @@ public sealed class StageLifecycleCapabilityMatrixTests
             "install-swiss-entry-round",
             () => install.Stage.InstallSwissEntryRound(2, null, null),
             caps.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked);
-        if (caps.CanEditOperationalAuthoring)
-        {
-            install.Stage.SwissSettings!.TeamCount.Should().Be(2);
-            install.Stage.Status.Should().Be(status);
-        }
+        if (!caps.CanEditOperationalAuthoring) return;
+        install.Stage.SwissSettings!.TeamCount.Should().Be(2);
+        install.Stage.Status.Should().Be(status);
     }
 
     private QualificationResolutionApplyWitness AppliedWitness(Stage source)
@@ -546,7 +544,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
         Topology.OneRoundCup => Advance(BuildOneRoundCup(), status),
         Topology.MultiRoundCup => Advance(BuildMultiRoundCup(), status),
         Topology.Swiss => Advance(BuildSwiss(), status),
-        _ => throw new ArgumentOutOfRangeException(nameof(topology), topology, null),
+        _ => throw new ArgumentOutOfRangeException(nameof(topology), topology, null)
     };
 
     private Specimen BuildChampionship(StageStatus status)
@@ -625,19 +623,17 @@ public sealed class StageLifecycleCapabilityMatrixTests
         }
 
         stage.Start(_clock, []);
-        if (status == StageStatus.Running)
+        switch (status)
         {
-            return specimen;
+            case StageStatus.Running:
+                return specimen;
+            case StageStatus.Suspended:
+                stage.Suspend(_clock);
+                return specimen;
+            default:
+                stage.Complete(_clock);
+                return specimen;
         }
-
-        if (status == StageStatus.Suspended)
-        {
-            stage.Suspend(_clock);
-            return specimen;
-        }
-
-        stage.Complete(_clock);
-        return specimen;
     }
 
     private sealed record Specimen(
@@ -660,6 +656,6 @@ public sealed class StageLifecycleCapabilityMatrixTests
         MultiRoundCup,
 
         /// <summary>Swiss settings, no cup shape.</summary>
-        Swiss,
+        Swiss
     }
 }

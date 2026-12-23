@@ -155,7 +155,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         var drawn = EntryId.New();
         var manual = EntryId.New();
         stage.ReplaceManualEntries([drawn, manual], _clock);
-        stage.AssignEntryToSlot("S2", manual, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S2", manual, CompetitionInboundFeeds.For(stage, stage), _clock);
         var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
@@ -191,7 +191,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.DrawNoFreeSlot);
 
         using var scope = factory.Services.CreateScope();
-        var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
+        await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
         var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
         stageDraws.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Published);
     }
@@ -354,7 +354,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
             stage.AddSlot("S3");
             var directEntry = EntryId.New();
             stage.ReplaceManualEntries([entryA, entryB, directEntry], _clock);
-            stage.AssignEntryToSlot("S3", directEntry, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+            stage.AssignEntryToSlot("S3", directEntry, CompetitionInboundFeeds.For(stage, stage), _clock);
         }
 
         competition.AddStage(stage.Id, _clock);

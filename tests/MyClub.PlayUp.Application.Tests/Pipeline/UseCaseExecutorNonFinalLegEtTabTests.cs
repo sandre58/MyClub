@@ -155,8 +155,8 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "A", "B", "P1");
         stage.AddResolvedPopulationEntry(home, _clock, ResolutionProvenance.Unverified());
         stage.AddResolvedPopulationEntry(away, _clock, ResolutionProvenance.Unverified());
-        stage.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(stage, stage), _clock);
         var first = DomainMatch.Create(competition.Id, stage.Id, home, away, _clock);
         var second = DomainMatch.Create(competition.Id, stage.Id, away, home, _clock);
         stage.AttachMatch(fixture.Id, first.Id, 1, _clock);

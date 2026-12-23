@@ -273,7 +273,7 @@ public sealed class StagePersistenceTests
 
             stage.AddSlot("W1");
             stage.ReplaceManualEntries([entryA], _clock);
-            stage.AssignEntryToSlot("W1", entryA, CompetitionStructureFixture.For(stage, [stage]), _clock);
+            stage.AssignEntryToSlot("W1", entryA, CompetitionStructureFixture.For(stage, stage), _clock);
 
             stageId = stage.Id;
             groupId = group.Id;
@@ -301,7 +301,7 @@ public sealed class StagePersistenceTests
             loaded.CompositionEntries.Should().ContainSingle().Which.EntryId.Should().Be(entryA);
             (await new StageRepository(context).FindDrawsForUpdateAsync(loaded.Id)).Should().BeNull();
             var loadedPenalties = await new StageRepository(context).FindStandingPenaltiesForUpdateAsync(loaded.Id);
-            (loadedPenalties?.Penalties ?? Array.Empty<Penalty>()).Should().BeEmpty();
+            (loadedPenalties?.Penalties ?? []).Should().BeEmpty();
             (await new StageRepository(context).FindScheduleForUpdateAsync(loaded.Id)).Should().BeNull();
         }
     }

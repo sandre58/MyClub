@@ -210,7 +210,7 @@ public sealed class StructurePrepareAttributionTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceManualEntries([a, b], _clock);
-        stage.AssignEntryToSlot(slotA, a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot(slotB, b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot(slotA, a, CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot(slotB, b, CompetitionInboundFeeds.For(stage, stage), _clock);
     }
 }

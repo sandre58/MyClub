@@ -207,12 +207,9 @@ internal static class StageStartReadinessGuard
             return (format == StructureFormatKind.Groups && GroupsPlacementReadiness.BlocksProduction(stage)) || StageConfrontationMaterializationState.CountEligibleUnmaterialized(competition, stage, draws, matchSummaries, competitionStages, penaltiesByStage) > 0 || CupReadyEntryRoundMatchProductionIncomplete(stage) ? DisabledUnmaterializedConfrontations : format switch { StructureFormatKind.Championship when !ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, competitionStages) => DisabledPhaseRosterIncomplete, _ => null };
         }
 
-        if (CupEntryRoundStartRules.FirstEmptySwissCase(stage) is not null)
-        {
-            return DisabledIncompleteEntryRound;
-        }
-
-        return StageConfrontationMaterializationState.CountEligibleUnmaterialized(competition, stage, draws, matchSummaries, competitionStages, penaltiesByStage) > 0 ? DisabledUnmaterializedConfrontations : !SwissRoundOneRoster.CompositionMatchesSlotOccupants(stage, competitionStages) ? ApplicationErrorCodes.SwissCompositionSlotMismatch : null;
+        return CupEntryRoundStartRules.FirstEmptySwissCase(stage) is not null
+            ? DisabledIncompleteEntryRound
+            : StageConfrontationMaterializationState.CountEligibleUnmaterialized(competition, stage, draws, matchSummaries, competitionStages, penaltiesByStage) > 0 ? DisabledUnmaterializedConfrontations : !SwissRoundOneRoster.CompositionMatchesSlotOccupants(stage, competitionStages) ? ApplicationErrorCodes.SwissCompositionSlotMismatch : null;
     }
 
     private static bool BracketPairPlacementStarted(Stage stage, BracketPair pair)

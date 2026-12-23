@@ -97,7 +97,7 @@ public sealed class StandingRulesTests
     {
         var points = StandardPoints();
         var criteria = new[] { RankingCriterion.Points, RankingCriterion.HeadToHead };
-        var singlePass = new StandingRules(points, criteria, HeadToHeadMode.SinglePass);
+        var singlePass = new StandingRules(points, criteria);
         var recursive = new StandingRules(points, criteria, HeadToHeadMode.Recursive);
 
         singlePass.Should().NotBe(recursive);

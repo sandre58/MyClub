@@ -236,7 +236,7 @@ internal static class StructureSkeleton
         {
             throw new ApplicationFailureException(
                 ex.Message,
-                ex.Code ?? RulesErrorCodes.EntryRulesInvalid);
+                ex.Code);
         }
     }
 
@@ -333,12 +333,9 @@ internal static class StructureSkeleton
             ? competitionStages
             : [stage, .. competitionStages];
         var complete = competition.StageIds.All(stageId => loaded.Any(candidate => candidate.Id.Equals(stageId)));
-        if (complete || stage.Slots.Count > 0)
-        {
-            return CompetitionStructure.Create(competition, loaded);
-        }
-
-        return CompetitionStructure.FromLoadedStages(loaded);
+        return complete || stage.Slots.Count > 0
+            ? CompetitionStructure.Create(competition, loaded)
+            : CompetitionStructure.FromLoadedStages(loaded);
     }
 
     private static void BuildSwiss(Stage stage, StageDraws draws, StructureIntent intent, EntryRules entryRules, IClock clock)

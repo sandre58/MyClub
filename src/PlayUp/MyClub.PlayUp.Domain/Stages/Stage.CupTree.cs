@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Domain.Stages;
 
@@ -130,14 +129,11 @@ public sealed partial class Stage
         EnsureNoAttachedMatchesForCupShapeEdit();
         _ = CupTreeMaterializer.Plan(shape);
 
-        foreach (var slot in _slots)
+        foreach (var slot in _slots.Where(slot => IsSlotReferencedByFixture(slot.SlotKey)))
         {
-            if (IsSlotReferencedByFixture(slot.SlotKey))
-            {
-                throw new DomainException(
-                    $"Slot '{slot.SlotKey}' is still referenced.",
-                    StageErrorCodes.SlotReferenced);
-            }
+            throw new DomainException(
+                $"Slot '{slot.SlotKey}' is still referenced.",
+                StageErrorCodes.SlotReferenced);
         }
     }
 

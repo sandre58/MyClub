@@ -389,13 +389,11 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
 
         foreach (var stage in stages)
         {
-            if (StageOrderedCollectionsAccessor.GetSlots(stage).Count > 0)
-            {
-                var slots = StageOrderedCollectionsAccessor.GetSlots(stage)
-                    .OrderBy(slot => slot.SlotKey, StringComparer.Ordinal)
-                    .ToList();
-                StageOrderedCollectionsAccessor.ReorderSlots(stage, slots);
-            }
+            if (StageOrderedCollectionsAccessor.GetSlots(stage).Count == 0) continue;
+            var slots = StageOrderedCollectionsAccessor.GetSlots(stage)
+                .OrderBy(slot => slot.SlotKey, StringComparer.Ordinal)
+                .ToList();
+            StageOrderedCollectionsAccessor.ReorderSlots(stage, slots);
         }
     }
 
@@ -430,12 +428,7 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
         CancellationToken cancellationToken = default)
     {
         var tracked = context.Set<StageSchedule>().Local.FirstOrDefault(candidate => candidate.Id.Equals(stageId));
-        if (tracked is not null)
-        {
-            return tracked;
-        }
-
-        return await context.Set<StageSchedule>()
+        return tracked ?? await context.Set<StageSchedule>()
             .SingleOrDefaultAsync(candidate => candidate.Id == stageId, cancellationToken)
             .ConfigureAwait(false);
     }
@@ -467,7 +460,7 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
             }
         }
 
-        if (missing.Count > 0)
+        if (missing.Count == 0) return result;
         {
             var rows = await context.Set<StageSchedule>()
                 .Where(candidate => missing.Contains(candidate.Id))
@@ -516,12 +509,7 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
         CancellationToken cancellationToken = default)
     {
         var tracked = context.Set<StageDraws>().Local.FirstOrDefault(candidate => candidate.Id.Equals(stageId));
-        if (tracked is not null)
-        {
-            return tracked;
-        }
-
-        return await context.Set<StageDraws>()
+        return tracked ?? await context.Set<StageDraws>()
             .Include(candidate => candidate.Draws.OrderBy(draw => EF.Property<int>(draw, "SortOrder")))
             .SingleOrDefaultAsync(candidate => candidate.Id == stageId, cancellationToken)
             .ConfigureAwait(false);
@@ -554,18 +542,16 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
             }
         }
 
-        if (missing.Count > 0)
-        {
-            var rows = await context.Set<StageDraws>()
-                .Include(candidate => candidate.Draws.OrderBy(draw => EF.Property<int>(draw, "SortOrder")))
-                .Where(candidate => missing.Contains(candidate.Id))
-                .ToListAsync(cancellationToken)
-                .ConfigureAwait(false);
+        if (missing.Count == 0) return result;
+        var rows = await context.Set<StageDraws>()
+            .Include(candidate => candidate.Draws.OrderBy(draw => EF.Property<int>(draw, "SortOrder")))
+            .Where(candidate => missing.Contains(candidate.Id))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
 
-            foreach (var row in rows)
-            {
-                result[row.Id] = row;
-            }
+        foreach (var row in rows)
+        {
+            result[row.Id] = row;
         }
 
         return result;
@@ -605,12 +591,7 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
         CancellationToken cancellationToken = default)
     {
         var tracked = context.Set<StageStandingPenalties>().Local.FirstOrDefault(candidate => candidate.Id.Equals(stageId));
-        if (tracked is not null)
-        {
-            return tracked;
-        }
-
-        return await context.Set<StageStandingPenalties>()
+        return tracked ?? await context.Set<StageStandingPenalties>()
             .Include(candidate => candidate.Penalties.OrderBy(penalty => EF.Property<int>(penalty, "SortOrder")))
             .SingleOrDefaultAsync(candidate => candidate.Id == stageId, cancellationToken)
             .ConfigureAwait(false);

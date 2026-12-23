@@ -562,7 +562,7 @@ public sealed class ApplyProgressionOutcomeTests
         var destination = CreateKnockoutStage(competitionId, "SF", ["SF1-A", "SF1-B"]);
         var directEntry = EntryId.New();
         destination.ReplaceManualEntries([directEntry], _clock);
-        destination.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(destination, [destination]), _clock);
+        destination.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(destination, destination), _clock);
         var home = EntryId.New();
         var away = EntryId.New();
         var (fixtureId, match) = AttachFinishedMatch(source, home, away, 2, 1);

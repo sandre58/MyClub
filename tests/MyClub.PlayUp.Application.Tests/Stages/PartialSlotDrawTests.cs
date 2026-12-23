@@ -50,7 +50,7 @@ public sealed class PartialSlotDrawTests
     {
         var (stage, entries) = Cup(4);
         var occupiedKey = stage.Slots[0].SlotKey;
-        stage.AssignEntryToSlot(occupiedKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot(occupiedKey, entries[0], CompetitionInboundFeeds.For(stage, stage), _clock);
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreatePartial(stage, stage.DrawsOf(), [stage], DrawResolutionKind.Slot);
         ConfigureDrawInputs.Execute(stage, stage.DrawsOf(), draw.Id, inputs, [stage], DrawInputsIntent.Partial);
@@ -104,7 +104,7 @@ public sealed class PartialSlotDrawTests
         var (stage, entries) = Cup(4);
         var manualKey = stage.Slots[0].SlotKey;
         var previousKey = stage.Slots[1].SlotKey;
-        stage.AssignEntryToSlot(manualKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot(manualKey, entries[0], CompetitionInboundFeeds.For(stage, stage), _clock);
         stage.ApplyResolvedEntry(previousKey, entries[1], _clock, ResolutionProvenance.Unverified());
 
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
@@ -148,7 +148,7 @@ public sealed class PartialSlotDrawTests
     {
         var (stage, entries) = Cup(2);
         var occupiedKey = stage.Slots[0].SlotKey;
-        stage.AssignEntryToSlot(occupiedKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot(occupiedKey, entries[0], CompetitionInboundFeeds.For(stage, stage), _clock);
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreatePartial(stage, stage.DrawsOf(), [stage], DrawResolutionKind.Slot);
         ConfigureDrawInputs.Execute(stage, stage.DrawsOf(), draw.Id, inputs, [stage], DrawInputsIntent.Partial);

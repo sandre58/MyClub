@@ -640,22 +640,7 @@ public sealed partial class Stage
                 ManualClearRefusalMessage(StageErrorCodes.EntryNotFound, groupId, entryId));
         }
 
-        if (_groupResolutionProvenances.Any(row =>
-                row.GroupId.Equals(groupId)
-                && row.EntryId.Equals(entryId)
-                && row.ProvenanceKind is ResolutionProvenanceKind.Qualification
-                    or ResolutionProvenanceKind.Progression))
-        {
-            return new StageRefusal(
-                StageErrorCodes.GroupPlacementResolutionLocked,
-                ManualClearRefusalMessage(StageErrorCodes.GroupPlacementResolutionLocked, groupId, entryId));
-        }
-
-        return StageHasAttachedMatch()
-            ? new StageRefusal(
-                StageErrorCodes.GroupClearLockedByStageMatches,
-                ManualClearRefusalMessage(StageErrorCodes.GroupClearLockedByStageMatches, groupId, entryId))
-            : null;
+        return _groupResolutionProvenances.Any(row => row.GroupId.Equals(groupId) && row.EntryId.Equals(entryId) && row.ProvenanceKind is ResolutionProvenanceKind.Qualification or ResolutionProvenanceKind.Progression) ? new StageRefusal( StageErrorCodes.GroupPlacementResolutionLocked, ManualClearRefusalMessage(StageErrorCodes.GroupPlacementResolutionLocked, groupId, entryId)) : StageHasAttachedMatch() ? new StageRefusal( StageErrorCodes.GroupClearLockedByStageMatches, ManualClearRefusalMessage(StageErrorCodes.GroupClearLockedByStageMatches, groupId, entryId)) : null;
     }
 
     /// <summary>
@@ -702,15 +687,7 @@ public sealed partial class Stage
             return incoming;
         }
 
-        if (group?.Contains(replacementEntryId) == true
-            && !replacementEntryId.Equals(currentEntryId))
-        {
-            return new StageRefusal(
-                StageErrorCodes.DuplicateEntry,
-                $"Entry '{replacementEntryId}' is already assigned to this group.");
-        }
-
-        return null;
+        return group?.Contains(replacementEntryId) == true && !replacementEntryId.Equals(currentEntryId) ? new StageRefusal( StageErrorCodes.DuplicateEntry, $"Entry '{replacementEntryId}' is already assigned to this group.") : null;
     }
 
     /// <summary>

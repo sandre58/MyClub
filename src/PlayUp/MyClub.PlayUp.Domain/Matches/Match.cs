@@ -7,7 +7,6 @@
 using System.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches.Events;
-using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Domain.Matches;
 

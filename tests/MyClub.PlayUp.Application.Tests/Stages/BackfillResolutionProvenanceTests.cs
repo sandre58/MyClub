@@ -172,7 +172,7 @@ public sealed class BackfillResolutionProvenanceTests
         terminal.AddSlot(slotKey);
         var entryId = competition.AddEntry(TeamId.New(), "Team", _clock).Id;
         terminal.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.Unverified());
-        terminal.AssignEntryToSlot(slotKey, entryId, CompetitionInboundFeeds.For(terminal, [terminal]), _clock);
+        terminal.AssignEntryToSlot(slotKey, entryId, CompetitionInboundFeeds.For(terminal, terminal), _clock);
         return (competition, terminal);
     }
 

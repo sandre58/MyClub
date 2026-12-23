@@ -144,7 +144,7 @@ public sealed class ScheduleGeneratorSearchBudgetTests
         result.IsInvalidRequest.Should().BeTrue();
     }
 
-    public static TheoryData<long> NonPositiveSearchBudgetSteps => new() { 0L, -1L };
+    public static TheoryData<long> NonPositiveSearchBudgetSteps => [0L, -1L];
 
     [Theory]
     [MemberData(nameof(NonPositiveSearchBudgetSteps))]
@@ -319,11 +319,21 @@ public sealed class ScheduleGeneratorSearchBudgetTests
         var targets = Enumerable.Range(0, targetCount).Select(_ => MatchId.New()).ToArray();
         var matches = targets.Select(id => Match(id, durationMinutes: 90)).ToList();
         var existing = Schedule.Empty;
-        if (fixedMatch is { } placed)
+        if (fixedMatch is not { } placed)
         {
-            matches.Add(Match(placed.Id, durationMinutes: 90));
-            existing = ScheduleOf(Assignment(placed.Id, placed.Resource, placed.Start));
+            return new SchedulingRequest(
+                HorizonMinutes(WeekMinutes),
+                Granularity(5),
+                "UTC",
+                matches,
+                [.. resources.Select(id => Resource(id, H0, availabilityMinutes))],
+                existing,
+                targets,
+                searchBudget: budget);
         }
+
+        matches.Add(Match(placed.Id, durationMinutes: 90));
+        existing = ScheduleOf(Assignment(placed.Id, placed.Resource, placed.Start));
 
         return new SchedulingRequest(
             HorizonMinutes(WeekMinutes),
@@ -380,20 +390,10 @@ public sealed class ScheduleGeneratorSearchBudgetTests
                 durationMinutes: random.Next(3) == 0 ? durations[random.Next(durations.Length)] : sharedDuration,
                 allowedStartWindows: random.Next(6) == 0 ? [Window(H0.AddMinutes(random.Next(2) * 30), horizonMinutes / 2)] : null,
                 allowedResourceIds: random.Next(6) == 0 ? [resources[random.Next(resources.Length)]] : null,
-                imposedStart: RandomImposedStart(),
-                home: withParticipants ? RandomParticipant() : null,
-                away: withParticipants ? RandomParticipant() : null))
+                imposedStart: randomImposedStart(),
+                home: withParticipants ? randomParticipant() : null,
+                away: withParticipants ? randomParticipant() : null))
             .ToList();
-
-        ScheduledParticipantRef RandomParticipant() =>
-            random.Next(4) == 0
-                ? ScheduledParticipantRef.UnknownStructural()
-                : ScheduledParticipantRef.Known(entries[random.Next(entries.Length)]);
-
-        DateTimeOffset? RandomImposedStart() =>
-            random.Next(8) == 0
-                ? H0.AddMinutes(random.Next(horizonMinutes / 30) * 30).ToOffset(offsets[random.Next(offsets.Length)])
-                : null;
 
         // Fixed matches: at most one per resource, so they never conflict with each other.
         var assignments = new List<ScheduleAssignment>();
@@ -402,7 +402,7 @@ public sealed class ScheduleGeneratorSearchBudgetTests
         {
             var fixedId = MatchId.New();
             fixedIds.Add(fixedId);
-            matches.Add(Match(fixedId, durationMinutes: 30, home: withParticipants ? RandomParticipant() : null));
+            matches.Add(Match(fixedId, durationMinutes: 30, home: withParticipants ? randomParticipant() : null));
             assignments.Add(Assignment(fixedId, resource, H0.AddMinutes(random.Next(horizonMinutes / 30) * 15)));
         }
 
@@ -430,7 +430,7 @@ public sealed class ScheduleGeneratorSearchBudgetTests
 
         return new SchedulingRequest(
             HorizonMinutes(horizonMinutes),
-            Granularity(30),
+            Granularity(),
             "UTC",
             matches,
             [.. resources.Select(id => Resource(id, H0, horizonMinutes))],
@@ -441,6 +441,16 @@ public sealed class ScheduleGeneratorSearchBudgetTests
             sameStarts,
             separations,
             budget);
+
+        DateTimeOffset? randomImposedStart() =>
+            random.Next(8) == 0
+                ? H0.AddMinutes(random.Next(horizonMinutes / 30) * 30).ToOffset(offsets[random.Next(offsets.Length)])
+                : null;
+
+        ScheduledParticipantRef randomParticipant() =>
+            random.Next(4) == 0
+                ? ScheduledParticipantRef.UnknownStructural()
+                : ScheduledParticipantRef.Known(entries[random.Next(entries.Length)]);
     }
 
     private static void AddRandomConstraint(

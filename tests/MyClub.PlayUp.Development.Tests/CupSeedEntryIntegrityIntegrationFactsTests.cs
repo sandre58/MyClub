@@ -37,12 +37,7 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
             ];
         }
 
-        if (stage.BracketPairs.Count > 0)
-        {
-            return [.. stage.BracketPairs];
-        }
-
-        return [];
+        return stage.BracketPairs.Count > 0 ? [.. stage.BracketPairs] : [];
     }
 
     private static int CountEmptyEntrySlots(Stage stage) =>

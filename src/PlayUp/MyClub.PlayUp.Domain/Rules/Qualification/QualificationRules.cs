@@ -84,14 +84,11 @@ public sealed record QualificationRules
                 RulesErrorCodes.QualificationIntentInvalid);
         }
 
-        if (paths.Select(p => p.Order).Distinct().Count() != paths.Count)
-        {
-            throw new DomainException(
+        return paths.Select(p => p.Order).Distinct().Count() != paths.Count
+            ? throw new DomainException(
                 "Qualification path orders must be unique.",
-                RulesErrorCodes.QualificationPathInvalid);
-        }
-
-        return new QualificationRules(intents, paths);
+                RulesErrorCodes.QualificationPathInvalid)
+            : new QualificationRules(intents, paths);
     }
 
     /// <summary>

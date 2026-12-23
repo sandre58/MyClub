@@ -56,7 +56,7 @@ public sealed class CancelGenerateDrawConcurrencyEndpointTests(HostPostgresFixtu
                     .Be(ApplicationErrorCodes.DrawGenerationFailure);
 
                 using var scope = factory.Services.CreateScope();
-                var stage = await scope.ServiceProvider
+                await scope.ServiceProvider
                     .GetRequiredService<IStageRepository>()
                     .GetByIdForUpdateAsync(seed.StageId);
                 var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
@@ -91,7 +91,7 @@ public sealed class CancelGenerateDrawConcurrencyEndpointTests(HostPostgresFixtu
                 cancelResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
                 using var scope = factory.Services.CreateScope();
-                var stage = await scope.ServiceProvider
+                await scope.ServiceProvider
                     .GetRequiredService<IStageRepository>()
                     .GetByIdForUpdateAsync(seed.StageId);
                 var stageDraws = await factory.LoadDrawsAsync(seed.StageId);

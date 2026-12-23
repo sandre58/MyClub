@@ -40,8 +40,8 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceManualEntries([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, stage), _clock);
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(
@@ -59,7 +59,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
         var act = () => ReplaceStageQualificationRules.Execute(
             stage,
             stage.DrawsOf(),
-            (IReadOnlyList<QualificationIntentSpec>?)null,
+            null,
             _clock,
             [stage],
             attached);
@@ -119,7 +119,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
         var act = () => ReplaceStageQualificationRules.Execute(
             upstream,
             upstream.DrawsOf(),
-            (IReadOnlyList<QualificationIntentSpec>?)null,
+            null,
             _clock,
             stages,
             []);
@@ -140,7 +140,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
         var act = () => ReplaceStageQualificationRules.Execute(
             upstream,
             upstream.DrawsOf(),
-            (IReadOnlyList<QualificationIntentSpec>?)null,
+            null,
             _clock,
             stages,
             []);

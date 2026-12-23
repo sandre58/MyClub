@@ -250,7 +250,7 @@ public sealed class NeedsAttentionAssemblerTests
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
         ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         terminal.AddResolvedPopulationEntry(entries[1], _clock, ResolutionProvenance.Unverified());
-        terminal.AssignEntryToSlot("Champ", entries[1], CompetitionInboundFeeds.For(terminal, [terminal]), _clock);
+        terminal.AssignEntryToSlot("Champ", entries[1], CompetitionInboundFeeds.For(terminal, terminal), _clock);
 
         var attention = NeedsAttentionAssembler.Assemble(
             competition,

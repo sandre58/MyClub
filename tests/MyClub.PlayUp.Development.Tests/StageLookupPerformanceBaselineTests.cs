@@ -38,7 +38,7 @@ public sealed class StageLookupPerformanceBaselineTests(ITestOutputHelper output
     [Fact]
     public void Baseline_apply_match_placements_on_380_attached_matches_stays_sub_quadratic()
     {
-        var (stage, placements, matchIds, resourceId) = BuildStageWithAttachedMatches(AttachedMatchCount);
+        var (stage, placements, matchIds, _) = BuildStageWithAttachedMatches(AttachedMatchCount);
         matchIds.Should().HaveCount(AttachedMatchCount);
 
         var measured = new List<TimeSpan>(MeasuredCallCount);

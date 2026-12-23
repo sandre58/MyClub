@@ -204,18 +204,16 @@ public sealed class QualificationResolutionApplyWitnessTests
         }
 
         stage.Start(_clock, []);
-        if (status == StageStatus.Running)
+        switch (status)
         {
-            return stage;
+            case StageStatus.Running:
+                return stage;
+            case StageStatus.Suspended:
+                stage.Suspend(_clock);
+                return stage;
+            default:
+                stage.Complete(_clock);
+                return stage;
         }
-
-        if (status == StageStatus.Suspended)
-        {
-            stage.Suspend(_clock);
-            return stage;
-        }
-
-        stage.Complete(_clock);
-        return stage;
     }
 }

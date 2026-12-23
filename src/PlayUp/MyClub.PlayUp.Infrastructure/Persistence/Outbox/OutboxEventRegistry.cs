@@ -96,7 +96,7 @@ internal static class OutboxEventRegistry
         [typeof(StageSlotOccupantChanged)] = "playup.stage.slot-occupant-changed.v1",
         [typeof(StageStandingRulesReplaced)] = "playup.stage.standing-rules-replaced.v1",
         [typeof(StageStarted)] = "playup.stage.started.v1",
-        [typeof(StageSuspended)] = "playup.stage.suspended.v1",
+        [typeof(StageSuspended)] = "playup.stage.suspended.v1"
         };
 
     internal static IReadOnlySet<string> ExcludedFreeTextFields { get; } =
@@ -105,7 +105,7 @@ internal static class OutboxEventRegistry
             "Name",
             "ShortName",
             "DisplayName",
-            "Reason",
+            "Reason"
         };
 
     internal static (string EventType, object Payload) Map(IDomainEvent domainEvent)
@@ -192,7 +192,7 @@ internal static class OutboxEventRegistry
             StageStarted e => ("playup.stage.started.v1", new StageStartedV1(e.StageId.Value.ToString())),
             StageSuspended e => ("playup.stage.suspended.v1", new StageSuspendedV1(e.StageId.Value.ToString())),
             _ => throw new InvalidOperationException(
-                $"No outbox v1 mapping exists for domain event '{domainEvent.GetType().FullName}'."),
+                $"No outbox v1 mapping exists for domain event '{domainEvent.GetType().FullName}'.")
         };
     }
 }

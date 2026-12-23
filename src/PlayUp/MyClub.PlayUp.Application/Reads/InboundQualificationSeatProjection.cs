@@ -96,8 +96,7 @@ internal static class InboundQualificationSeatProjection
             participants,
             matches,
             RequireStandingRules(source),
-            CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id),
-            StandingVenueFilter.All);
+            CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id));
     }
 
     private static Dictionary<GroupId, Standing> BuildGroups(
@@ -113,8 +112,7 @@ internal static class InboundQualificationSeatProjection
                 group.EntryIds,
                 matches,
                 rules,
-                CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id),
-                StandingVenueFilter.All);
+                CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id));
         }
 
         return result;

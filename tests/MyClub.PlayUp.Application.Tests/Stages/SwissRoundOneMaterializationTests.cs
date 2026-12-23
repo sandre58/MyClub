@@ -24,8 +24,8 @@ public sealed class SwissRoundOneMaterializationTests
     public void Plan_entire_round_creates_matches_for_complete_pairs_only()
     {
         var (competition, stage, entries) = CreateReadySwiss(8);
-        stage.AssignEntryToSlot("S1", entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("S2", entries[1], CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S1", entries[0], CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("S2", entries[1], CompetitionInboundFeeds.For(stage, stage), _clock);
         var stages = new[] { stage };
 
         var result = MaterializeCupFromOccupiedSlots.Execute(
@@ -48,8 +48,8 @@ public sealed class SwissRoundOneMaterializationTests
     public void Hub_command_disabled_when_two_singleton_slots_in_different_pairs()
     {
         var (competition, stage, entries) = CreateReadySwiss(8);
-        stage.AssignEntryToSlot("S1", entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("S3", entries[1], CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S1", entries[0], CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("S3", entries[1], CompetitionInboundFeeds.For(stage, stage), _clock);
         var stages = new[] { stage };
 
         var materialize = StructureMaterializeAssembler.Assemble(
@@ -71,7 +71,7 @@ public sealed class SwissRoundOneMaterializationTests
     public void Explicit_pair_keys_refuse_incomplete_pair_with_swiss_code()
     {
         var (competition, stage, entries) = CreateReadySwiss(4);
-        stage.AssignEntryToSlot("S1", entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S1", entries[0], CompetitionInboundFeeds.For(stage, stage), _clock);
         var stages = new[] { stage };
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
@@ -92,10 +92,10 @@ public sealed class SwissRoundOneMaterializationTests
     public void Two_step_materialization_allows_start_when_all_pairs_complete()
     {
         var (competition, stage, entries) = CreateReadySwiss(4);
-        stage.AssignEntryToSlot("S1", entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("S2", entries[1], CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("S3", entries[2], CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("S4", entries[3], CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S1", entries[0], CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("S2", entries[1], CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("S3", entries[2], CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("S4", entries[3], CompetitionInboundFeeds.For(stage, stage), _clock);
         var stages = new[] { stage };
 
         var first = MaterializeCupFromOccupiedSlots.Execute(

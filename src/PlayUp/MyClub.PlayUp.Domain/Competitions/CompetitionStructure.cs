@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Domain.Competitions;
@@ -37,14 +36,11 @@ public sealed partial class CompetitionStructure
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
 
-        foreach (var stageId in competition.StageIds)
+        if (competition.StageIds.Any(stageId => stages.All(stage => !stage.Id.Equals(stageId))))
         {
-            if (stages.All(stage => !stage.Id.Equals(stageId)))
-            {
-                throw new DomainException(
-                    "Competition stage context is incomplete.",
-                    StageErrorCodes.CompetitionContextIncomplete);
-            }
+            throw new DomainException(
+                "Competition stage context is incomplete.",
+                StageErrorCodes.CompetitionContextIncomplete);
         }
 
         return new CompetitionStructure(stages);

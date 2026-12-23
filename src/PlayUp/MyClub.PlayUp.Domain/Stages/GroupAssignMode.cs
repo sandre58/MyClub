@@ -21,5 +21,5 @@ public enum GroupAssignMode
     /// Draw apply. The draw pool is already validated; composition and group-match
     /// checks are not repeated.
     /// </summary>
-    Draw,
+    Draw
 }

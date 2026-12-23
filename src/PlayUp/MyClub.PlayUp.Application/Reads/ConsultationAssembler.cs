@@ -199,7 +199,7 @@ public static class ConsultationAssembler
                 return new ConsultationStandingsSectionDto(false, NotApplicableNoStructure, []);
             }
 
-            var standing = CalculateStanding.Execute(participants, matches, rules, penalties, StandingVenueFilter.All);
+            var standing = CalculateStanding.Execute(participants, matches, rules, penalties);
             tables.Add(new ConsultationStandingTableDto(
                 ScopeOverall,
                 stage.Id.Value,
@@ -212,7 +212,7 @@ public static class ConsultationAssembler
         {
             tables.AddRange(from @group in stage.Groups
                 where @group.EntryIds.Count > 0
-                let standing = CalculateStanding.Execute(@group.EntryIds, matches, rules, penalties, StandingVenueFilter.All)
+                let standing = CalculateStanding.Execute(@group.EntryIds, matches, rules, penalties)
                 select new ConsultationStandingTableDto(
                     ScopeGroup,
                     stage.Id.Value,
@@ -261,7 +261,7 @@ public static class ConsultationAssembler
             var matches = matchesByStage.TryGetValue(stage.Id, out var list) ? list : [];
             var summaries = MatchReadAssembler.AssembleSummaries(
                 stage,
-                schedulesByStage.TryGetValue(stage.Id, out var stageSchedule) ? stageSchedule : null,
+                schedulesByStage.GetValueOrDefault(stage.Id),
                 competition,
                 matches);
 
@@ -303,7 +303,7 @@ public static class ConsultationAssembler
             var rows = matchesByStage.TryGetValue(stage.Id, out var list) ? list : [];
             var summaries = MatchReadAssembler.AssembleSummaries(
                 stage,
-                schedulesByStage.TryGetValue(stage.Id, out var stageSchedule) ? stageSchedule : null,
+                schedulesByStage.GetValueOrDefault(stage.Id),
                 competition,
                 rows);
 
@@ -385,7 +385,7 @@ public static class ConsultationAssembler
             if (format is StructureFormatKind.Championship or StructureFormatKind.Swiss)
             {
                 var participants = ResolveOverallParticipants(competition, rows);
-                var standing = CalculateStanding.Execute(participants, rows, rules, penalties, StandingVenueFilter.All);
+                var standing = CalculateStanding.Execute(participants, rows, rules, penalties);
                 tables.Add(new ConsultationStandingTableDto(
                     ScopeOverall,
                     stage.Id.Value,
@@ -398,7 +398,7 @@ public static class ConsultationAssembler
             {
                 tables.AddRange(from @group in stage.Groups
                     where @group.EntryIds.Count > 0
-                    let standing = CalculateStanding.Execute(@group.EntryIds, rows, rules, penalties, StandingVenueFilter.All)
+                    let standing = CalculateStanding.Execute(@group.EntryIds, rows, rules, penalties)
                     select new ConsultationStandingTableDto(
                         ScopeGroup,
                         stage.Id.Value,
@@ -466,7 +466,7 @@ public static class ConsultationAssembler
             if (format is StructureFormatKind.Championship or StructureFormatKind.Swiss)
             {
                 var participants = ResolveOverallParticipants(competition, matches);
-                var standing = CalculateStanding.Execute(participants, matches, rules, penalties, StandingVenueFilter.All);
+                var standing = CalculateStanding.Execute(participants, matches, rules, penalties);
                 tables.Add(new ConsultationStandingTableDto(
                     ScopeOverall,
                     stage.Id.Value,
@@ -480,7 +480,7 @@ public static class ConsultationAssembler
                 tables.AddRange(from @group in stage.Groups
                     where @group.EntryIds.Count > 0
                     let standing =
-                        CalculateStanding.Execute(@group.EntryIds, matches, rules, penalties, StandingVenueFilter.All)
+                        CalculateStanding.Execute(@group.EntryIds, matches, rules, penalties)
                     select new ConsultationStandingTableDto(
                         ScopeGroup,
                         stage.Id.Value,

@@ -289,7 +289,7 @@ public sealed class StructureMaterializeAssemblerTests
         destination.AddFixture(destinationRound.Id, _clock, "SF1-A", "SF1-B", "P1");
         var direct = EntryId.New();
         destination.ReplaceManualEntries([direct], _clock);
-        destination.AssignEntryToSlot("SF1-A", direct, CompetitionInboundFeeds.For(destination, [destination]), _clock);
+        destination.AssignEntryToSlot("SF1-A", direct, CompetitionInboundFeeds.For(destination, destination), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
             source,
             new ProgressionRules(

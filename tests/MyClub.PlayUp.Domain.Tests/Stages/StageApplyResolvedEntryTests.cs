@@ -90,7 +90,7 @@ public sealed class StageApplyResolvedEntryTests
         var stage = CreateCupWithSlots("A");
         var directEntry = EntryId.New();
         stage.ReplaceManualEntries([directEntry], _clock);
-        stage.AssignEntryToSlot("A", directEntry, CompetitionStructureFixture.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("A", directEntry, CompetitionStructureFixture.For(stage, stage), _clock);
         var directSnapshot = stage.DirectAssignments.ToArray();
 
         var act = () => stage.ApplyResolvedEntry("A", EntryId.New(), _clock, ResolutionProvenance.Unverified());

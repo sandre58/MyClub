@@ -16,5 +16,5 @@ public enum RuleKind
     Qualification,
 
     /// <summary>Progression rules (fixture outcome routing).</summary>
-    Progression,
+    Progression
 }

@@ -88,7 +88,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
     public void Slot_launch_does_not_count_direct_assignment_as_a_free_place()
     {
         var (competition, stage) = CupWithPopulation(2, 2);
-        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, CompetitionInboundFeeds.For(stage, stage), _clock);
         var scope = SlotPartialDrawPlanner.Compose(stage, stage.DrawsOf(), [stage]);
         scope.VacantSlotKeys.Should().Equal(stage.Slots[1].SlotKey);
         scope.UnplacedEntries.Should().ContainSingle(entry =>

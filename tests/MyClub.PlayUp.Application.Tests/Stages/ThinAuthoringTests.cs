@@ -67,7 +67,7 @@ public sealed class ThinAuthoringTests
                     sf.Id)
             ],
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [qf]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, qf),
             [qf],
             new[] { qf }.DrawsByStage());
 
@@ -109,7 +109,7 @@ public sealed class ThinAuthoringTests
         ReplaceStageQualificationRules.Execute(
             groups,
             groups.DrawsOf(),
-            (IReadOnlyList<QualificationIntentSpec>?)null,
+            null,
             _clock,
             [groups, ko]);
         groups.Regulation.QualificationRules.Should().BeNull();
@@ -257,7 +257,7 @@ public sealed class ThinAuthoringTests
                     "A")
             ],
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [stage]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stage),
             [stage],
             new[] { stage }.DrawsByStage());
 

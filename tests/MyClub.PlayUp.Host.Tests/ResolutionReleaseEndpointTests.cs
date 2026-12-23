@@ -129,7 +129,7 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
     {
         var (competition, league, terminal, entries, match) = Build(position: null);
         terminal.AddResolvedPopulationEntry(entries[1], _clock, ResolutionProvenance.Unverified());
-        terminal.AssignEntryToSlot("Champ", entries[1], CompetitionInboundFeeds.For(terminal, [terminal]), _clock);
+        terminal.AssignEntryToSlot("Champ", entries[1], CompetitionInboundFeeds.For(terminal, terminal), _clock);
         await PersistAsync(factory, competition, [league, terminal], [match]);
         return new Seed(competition.Id.Value, terminal.Id.Value, entries[1].Value, "Champ", null, StructureResolutionOccupantTarget.Slot, match.Id.Value);
     }
