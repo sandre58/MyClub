@@ -195,7 +195,7 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
         var confirm = await ConfirmAsync(client, seeded, body!.VersionToken);
         confirm.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await confirm.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
-            .Should().Be(ApplicationErrorCodes.ResolutionReleaseNotIndeterminate);
+            .Should().Be(ApplicationErrorCodes.ResolutionReleaseConflict);
         (await ReadOccupantsAsync(client, seeded.CompetitionId)).Should().Contain(occupant =>
             occupant.SlotKey == "Champ" && occupant.EntryId == seeded.EntryId);
     }

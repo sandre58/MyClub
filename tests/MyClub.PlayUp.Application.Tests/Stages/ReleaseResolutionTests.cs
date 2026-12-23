@@ -12,6 +12,7 @@ using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Stages.CascadeReplace;
 using MyClub.PlayUp.Application.Stages.ReleaseResolution;
 using MyClub.PlayUp.Application.Standings;
+using MyClub.PlayUp.Application.Tests;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -216,8 +217,8 @@ public sealed class ReleaseResolutionTests
             ]),
             _clock);
 
-        var token = CascadeReplaceVersion.Compute(stages, matches);
-        token.Should().Be(preview.VersionToken);
+        var token = CascadeReplaceVersion.Compute(stages, matches, stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
+        token.Should().NotBe(preview.VersionToken);
         var act = () => ReleaseResolution.Execute(competition, terminal.Id, target, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseNotIndeterminate);
@@ -1064,13 +1065,13 @@ public sealed class ReleaseResolutionTests
         var preview = ReleaseResolution.Plan(competition, terminal.Id, target, stages, stages.DrawsByStage(), matches, _clock, penaltiesByStage);
 
         penalties.RemovePenalty(league.Capabilities, penalty.Id, _clock);
-        var token = CascadeReplaceVersion.Compute(stages, matches);
+        var token = CascadeReplaceVersion.Compute(stages, matches, stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
 
         var act = () => ReleaseResolution.Execute(
             competition, terminal.Id, target, stages, stages.DrawsByStage(), matches, _clock, penaltiesByStage);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseNotIndeterminate);
-        token.Should().Be(preview.VersionToken);
+        token.Should().NotBe(preview.VersionToken);
         terminal.FindSlot("Champ")!.EntryId.Should().Be(entries[0]);
     }
 
