@@ -254,7 +254,7 @@ public static class ResolutionFreshnessDetector
 
         var standing = standingRead.Standing!;
 
-        RememberDependencies(occupant, source.Id.Value, standing.Rows.Select(row => row.EntryId.Value));
+        RememberDependencies(occupant, source.Id.Value, standingRead.ConsultedEntries);
         var storedEntry = new EntryId(occupant.EntryId);
         if (standing.Find(storedEntry) is not null
             && string.Equals(
@@ -681,7 +681,7 @@ public static class ResolutionFreshnessDetector
             return;
         }
 
-        RememberDependencies(occupant, source.Id.Value, standing.Rows.Select(row => row.EntryId.Value));
+        RememberDependencies(occupant, source.Id.Value, standingRead.ConsultedEntries);
         occupant.RememberPath(ResolutionPathIdentifier.ForQualification(source.Id, match));
         var selection = PathOccupantSelector.SelectQualification(match, standing);
         if (selection is { Status: PathOccupantSelectionStatus.Resolved, EntryId: { } selected })
@@ -1033,6 +1033,8 @@ public static class ResolutionFreshnessDetector
     {
         public static StandingRead Invalid => new(null);
 
+        public IReadOnlyList<Guid> ConsultedEntries { get; init; } = [];
+
         public bool ConfigurationInvalid => Standing is null;
     }
 
@@ -1045,23 +1047,19 @@ public static class ResolutionFreshnessDetector
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> summaries,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
-        private readonly Dictionary<(Guid StageId, int Position), Standing?> _across = [];
-
-        private readonly Dictionary<Guid, (Standing? Overall, IReadOnlyDictionary<GroupId, Standing> Groups)?> _built =
-            [];
+        private readonly Dictionary<Guid, PhaseStandings?> _built = [];
 
         public StandingRead Resolve(Stage source, QualificationPath path)
         {
             try
             {
-                var built = Built(source);
-                if (built is null)
-                {
-                    return StandingRead.Invalid;
-                }
-
-                var standing = ResolveStanding(source, path, built.Value);
-                return standing is null ? StandingRead.Invalid : new StandingRead(standing);
+                var standings = Built(source);
+                return standings is null
+                    ? StandingRead.Invalid
+                    : new StandingRead(standings.Resolve(path))
+                    {
+                        ConsultedEntries = [.. standings.ConsultedEntries(path).Select(entryId => entryId.Value)]
+                    };
             }
             catch (Exception ex) when (ex is DomainException or ApplicationFailureException)
             {
@@ -1069,7 +1067,7 @@ public static class ResolutionFreshnessDetector
             }
         }
 
-        private (Standing? Overall, IReadOnlyDictionary<GroupId, Standing> Groups)? Built(Stage source)
+        private PhaseStandings? Built(Stage source)
         {
             if (_built.TryGetValue(source.Id.Value, out var cached))
             {
@@ -1079,67 +1077,12 @@ public static class ResolutionFreshnessDetector
             try
             {
                 var rows = summaries.TryGetValue(source.Id, out var found) ? found : [];
-                var built = QualificationStandingFactory.Build(competition, source, rows, penaltiesByStage);
-                _built[source.Id.Value] = built;
-                return built;
+                return _built[source.Id.Value] = PhaseStandings.From(competition, source, rows, penaltiesByStage);
             }
             catch (Exception ex) when (ex is DomainException or ApplicationFailureException)
             {
-                _built[source.Id.Value] = null;
-                return null;
+                return _built[source.Id.Value] = null;
             }
-        }
-
-        private Standing? ResolveStanding(
-            Stage source,
-            QualificationPath path,
-            (Standing? Overall, IReadOnlyDictionary<GroupId, Standing> Groups) built)
-        {
-            if (path.Source.Scope == RankingScope.AcrossGroups)
-            {
-                var position = path.Source.AcrossGroupsPosition
-                               ?? throw new ApplicationFailureException(
-                                   "Across-groups qualification path is missing a position.",
-                                   ApplicationErrorCodes.QualificationCandidatesEmpty);
-                var key = (source.Id.Value, position);
-                if (_across.TryGetValue(key, out var cached))
-                {
-                    return cached;
-                }
-
-                var rules = source.Regulation.StandingRules
-                            ?? throw new ApplicationFailureException(
-                                "Standing rules are required for across-groups qualification.",
-                                ApplicationErrorCodes.StandingRulesRequired);
-                var rows = summaries.TryGetValue(source.Id, out var found) ? found : [];
-                var derived = CrossGroupStandingAssembler.BuildFromSummaryRows(
-                    source.Groups,
-                    built.Groups,
-                    position,
-                    rows,
-                    rules,
-                    CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id));
-                _across[key] = derived;
-                return derived;
-            }
-
-            if (path.Source.GroupId is null && path.Source.Scope != RankingScope.Group)
-            {
-                return built.Overall
-                       ?? throw new ApplicationFailureException(
-                           "No overall standing was provided for an overall qualification path.",
-                           ApplicationErrorCodes.QualificationStandingMissing);
-            }
-
-            var groupId = path.Source.GroupId
-                          ?? throw new ApplicationFailureException(
-                              "Group-scoped qualification path is missing a group identity.",
-                              ApplicationErrorCodes.QualificationGroupNotFound);
-            return source.FindGroup(groupId) is null || !built.Groups.TryGetValue(groupId, out var groupStanding)
-                ? throw new ApplicationFailureException(
-                    $"No standing was provided for qualification group '{groupId}'.",
-                    ApplicationErrorCodes.QualificationStandingMissing)
-                : groupStanding;
         }
     }
 

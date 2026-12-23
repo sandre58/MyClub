@@ -79,6 +79,7 @@ public static class ApplyQualification
     /// <param name="destinationMatches">
     /// Matches on destination stages for determination coherence (may include all competition stages).
     /// </param>
+    /// <param name="vacatedPathOrders">Paths left without an eligible team by withdrawals; they are skipped.</param>
     public static IReadOnlyList<QualificationInstruction> Execute(
         Stage sourceStage,
         Standing? overallStanding,
@@ -87,7 +88,8 @@ public static class ApplyQualification
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IClock clock,
-        IReadOnlyList<Match>? destinationMatches = null)
+        IReadOnlyList<Match>? destinationMatches = null,
+        IReadOnlySet<int>? vacatedPathOrders = null)
     {
         ArgumentNullException.ThrowIfNull(sourceStage);
         ArgumentNullException.ThrowIfNull(groupStandings);
@@ -108,6 +110,11 @@ public static class ApplyQualification
         for (var i = 0; i < paths.Length; i++)
         {
             var path = paths[i];
+            if (vacatedPathOrders?.Contains(path.Order) == true)
+            {
+                continue;
+            }
+
             var standing = ResolveStanding(
                 canonicalSource,
                 path,
@@ -120,7 +127,7 @@ public static class ApplyQualification
         }
 
         var applied = new List<QualificationInstruction>(outcomes.Length);
-        foreach (var (path, _, instruction) in outcomes)
+        foreach (var (path, _, instruction) in outcomes.Where(outcome => outcome.Path is not null))
         {
             var destination = ResolveCanonicalStage(path.Destination.StageId, competitionStages);
             if (destination.Id.Equals(canonicalSource.Id))
@@ -171,7 +178,7 @@ public static class ApplyQualification
                     instruction.EntryId));
         }
 
-        foreach (var (path, standing, instruction) in outcomes)
+        foreach (var (path, standing, instruction) in outcomes.Where(outcome => outcome.Path is not null))
         {
             if (instruction is null)
             {
