@@ -85,10 +85,22 @@ public static class CompletionAnalyzer
         ArgumentNullException.ThrowIfNull(stages);
         ArgumentNullException.ThrowIfNull(matchesByStage);
 
+        return Analyze(
+            competition,
+            matchesByStage,
+            NeedsAttentionAssembler.Assemble(competition, stages, drawsByStage, matchesByStage, penaltiesByStage));
+    }
+
+    /// <summary>
+    /// Analyzes sporting completeness from Needs Attention already built for the same matches.
+    /// </summary>
+    internal static CompletionAnalysis Analyze(
+        Competition competition,
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>> matchesByStage,
+        NeedsAttentionDto attention)
+    {
         var reasons = new List<CompletionReasonDto>();
         CollectUnresolvedMatchReasons(matchesByStage, reasons);
-
-        var attention = NeedsAttentionAssembler.Assemble(competition, stages, drawsByStage, matchesByStage, penaltiesByStage);
         foreach (var item in attention.Items)
         {
             if (item.Severity != NeedsAttentionAssembler.SeverityBlocking)

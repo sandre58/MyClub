@@ -177,12 +177,49 @@ public sealed class UseCaseExecutorMatchLockTests
                     _inside[0].Should().BeTrue();
                     return Task.FromResult<Stage?>(Stage);
                 });
+            Stages
+                .Setup(repository => repository.GetStatusReadOnlyAsync(Stage.Id, It.IsAny<CancellationToken>()))
+                .Returns(() =>
+                {
+                    _inside[0].Should().BeTrue();
+                    return Task.FromResult<StageStatus?>(Stage.Status);
+                });
             Competitions
                 .Setup(repository => repository.GetByIdForUpdateAsync(Competition.Id, It.IsAny<CancellationToken>()))
                 .Returns(() =>
                 {
                     _inside[0].Should().BeTrue();
                     return Task.FromResult<Competition?>(Competition);
+                });
+            Competitions
+                .Setup(repository => repository.GetStatusReadOnlyAsync(Competition.Id, It.IsAny<CancellationToken>()))
+                .Returns(() =>
+                {
+                    _inside[0].Should().BeTrue();
+                    return Task.FromResult<CompetitionStatus?>(Competition.Status);
+                });
+            Competitions
+                .Setup(repository => repository.GetDisciplinaryRulesReadOnlyAsync(
+                    Competition.Id,
+                    It.IsAny<CancellationToken>()))
+                .Returns(() =>
+                {
+                    _inside[0].Should().BeTrue();
+                    return Task.FromResult<DisciplinaryRules?>(Competition.Regulation.DisciplinaryRules);
+                });
+            Competitions
+                .Setup(repository => repository.GetMatchSheetEntryReadOnlyAsync(
+                    Competition.Id,
+                    It.IsAny<EntryId>(),
+                    It.IsAny<CancellationToken>()))
+                .Returns((CompetitionId _, EntryId entryId, CancellationToken _) =>
+                {
+                    _inside[0].Should().BeTrue();
+                    var entry = Competition.GetEntry(entryId);
+                    return Task.FromResult<MatchSheetEntry?>(new MatchSheetEntry(
+                        entry.Id,
+                        entry.Status,
+                        [.. entry.DeclaredMembers.Select(member => new MatchSheetEntryMember(member.Id, member.Role))]));
                 });
             UnitOfWork
                 .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))

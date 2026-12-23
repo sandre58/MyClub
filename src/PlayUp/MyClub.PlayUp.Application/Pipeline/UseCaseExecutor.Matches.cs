@@ -6,6 +6,7 @@
 
 using MyClub.PlayUp.Application.Matches;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
@@ -34,7 +35,7 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var match = await RequireMatchForOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
                 StartMatch.Execute(match, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 competitionId = match.CompetitionId.Value;
@@ -191,11 +192,17 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var (match, competition) = await RequireMatchWithCompetitionForOperationAsync(matchId, innerToken)
-                    .ConfigureAwait(false);
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var entryId = AddDeclaredParticipation.ResolveEntryId(match, side, compositionStatus);
+                var entry = await competitions
+                                .GetMatchSheetEntryReadOnlyAsync(match.CompetitionId, entryId, innerToken)
+                                .ConfigureAwait(false)
+                            ?? throw new DomainException(
+                                $"Entry '{entryId}' was not found.",
+                                CompetitionErrorCodes.EntryNotFound);
                 AddDeclaredParticipation.Execute(
                     match,
-                    competition,
+                    entry,
                     memberId,
                     side,
                     compositionStatus,
@@ -216,7 +223,7 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var match = await RequireMatchForOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
                 RemoveDeclaredParticipation.Execute(match, memberId, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -234,7 +241,7 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var match = await RequireMatchForOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
                 ChangeDeclaredParticipationCompositionStatus.Execute(match, memberId, compositionStatus, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -252,7 +259,7 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var match = await RequireMatchForOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
                 SetDeclaredParticipationJerseyNumber.Execute(match, memberId, jerseyNumber, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -270,7 +277,7 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var match = await RequireMatchForOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
                 SetRunningScore.Execute(match, homeGoals, awayGoals, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -289,7 +296,7 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var match = await RequireMatchForOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
                 RecordGoal.Execute(match, scorerMemberId, creditedSide, clock, assisterMemberId);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -309,7 +316,7 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var match = await RequireMatchForOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
                 CorrectRecordedGoal.Execute(match, goalId, scorerMemberId, creditedSide, clock, assisterMemberId);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -326,7 +333,7 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var match = await RequireMatchForOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
                 RemoveRecordedGoal.Execute(match, goalId, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -345,7 +352,7 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var match = await RequireMatchForOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
                 RecordSubstitution.Execute(match, outMemberId, inMemberId, side, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -365,7 +372,7 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var match = await RequireMatchForOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
                 CorrectRecordedSubstitution.Execute(match, substitutionId, outMemberId, inMemberId, side, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -382,7 +389,7 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var match = await RequireMatchForOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
                 RemoveRecordedSubstitution.Execute(match, substitutionId, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -400,9 +407,10 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var (match, competition) = await RequireMatchWithCompetitionForOperationAsync(matchId, innerToken)
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var rules = await RequireDisciplinaryRulesAsync(match.CompetitionId, innerToken)
                     .ConfigureAwait(false);
-                RecordDisciplinaryEvent.Execute(match, competition, memberId, type, clock);
+                RecordDisciplinaryEvent.Execute(match, rules, memberId, type, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken);
@@ -420,11 +428,12 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var (match, competition) = await RequireMatchWithCompetitionForOperationAsync(matchId, innerToken)
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var rules = await RequireDisciplinaryRulesAsync(match.CompetitionId, innerToken)
                     .ConfigureAwait(false);
                 CorrectRecordedDisciplinaryEvent.Execute(
                     match,
-                    competition,
+                    rules,
                     disciplinaryEventId,
                     memberId,
                     type,
@@ -444,7 +453,7 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var match = await RequireMatchForOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
                 RemoveRecordedDisciplinaryEvent.Execute(match, disciplinaryEventId, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },

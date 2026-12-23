@@ -6,6 +6,7 @@
 
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Abstractions;
@@ -30,6 +31,26 @@ public interface ICompetitionRepository
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The competition snapshot, or <see langword="null" />.</returns>
     Task<Competition?> GetByIdReadOnlyAsync(CompetitionId id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Projects the competition status without loading the aggregate, or <see langword="null"/> when not found.
+    /// </summary>
+    Task<CompetitionStatus?> GetStatusReadOnlyAsync(CompetitionId id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Projects the disciplinary rules without loading entries, or <see langword="null"/> when not found.
+    /// </summary>
+    Task<DisciplinaryRules?> GetDisciplinaryRulesReadOnlyAsync(
+        CompetitionId id,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Projects one entry and its declared members, or <see langword="null"/> when the competition has no such entry.
+    /// </summary>
+    Task<MatchSheetEntry?> GetMatchSheetEntryReadOnlyAsync(
+        CompetitionId id,
+        EntryId entryId,
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Lists every competition with its entries, without stage hydration.

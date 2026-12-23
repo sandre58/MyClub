@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
@@ -194,13 +195,15 @@ public sealed partial class UseCaseExecutor
                                 $"Stage '{stageId}' was not found.",
                                 ApplicationErrorCodes.StageNotFound);
 
-                await EnsureCompetitionAllowsLifecycleMutationAsync(stage.CompetitionId, innerToken)
+                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
+                EnsureCompetitionAllowsLifecycleMutation(competition);
 
                 var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
                 ApplyDraw.Execute(stage, draws, drawId, clock, stageMatches);
+                WithdrawnEntryForfeit.SettlePlacedMatches(competition, [stage], stageMatches, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 competitionId = stage.CompetitionId.Value;
             },

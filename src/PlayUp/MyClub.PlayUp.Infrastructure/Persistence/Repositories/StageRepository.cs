@@ -104,6 +104,22 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
     }
 
     /// <inheritdoc />
+    public async Task<StageStatus?> GetStatusReadOnlyAsync(
+        StageId id,
+        CancellationToken cancellationToken = default)
+    {
+        // Projection: materializing the Stage entity would auto-include owned collections.
+        var row = await context.Set<Stage>()
+            .AsNoTracking()
+            .Where(stage => stage.Id == id)
+            .Select(stage => new { stage.Status })
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return row?.Status;
+    }
+
+    /// <inheritdoc />
     public Task<IReadOnlyList<Stage>> GetByIdsReadOnlyAsync(
         IReadOnlyList<StageId> ids,
         StageLoadProfile profile,

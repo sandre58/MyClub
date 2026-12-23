@@ -10,6 +10,7 @@ using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Scheduling;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -83,6 +84,16 @@ public sealed partial class UseCaseExecutor
         }
     }
 
+    private static void EnsureStatusAllowsMatchOperation(CompetitionStatus status)
+    {
+        if (status is CompetitionStatus.Completed or CompetitionStatus.Archived)
+        {
+            throw new ApplicationFailureException(
+                $"Match operations are not allowed when competition is '{status}'.",
+                ApplicationErrorCodes.MatchOperationNotAllowed);
+        }
+    }
+
     private static ScheduledParticipantRef ToSchedulingParticipant(EntryId? entryId) =>
         entryId is { } known
             ? ScheduledParticipantRef.Known(known)
@@ -142,12 +153,7 @@ public sealed partial class UseCaseExecutor
                 $"Competition '{competitionId}' was not found.",
                 ApplicationErrorCodes.CompetitionNotFound);
 
-        if (competition.Status is CompetitionStatus.Completed or CompetitionStatus.Archived)
-        {
-            throw new ApplicationFailureException(
-                $"Match operations are not allowed when competition is '{competition.Status}'.",
-                ApplicationErrorCodes.MatchOperationNotAllowed);
-        }
+        EnsureStatusAllowsMatchOperation(competition.Status);
     }
 
     private async Task<(Match Match, Stage Stage)> RequireMatchAndStageForOperationAsync(
@@ -170,15 +176,10 @@ public sealed partial class UseCaseExecutor
         return (match, stage);
     }
 
-    private async Task<Match> RequireMatchForOperationAsync(
-        MatchId matchId,
-        CancellationToken cancellationToken)
-    {
-        var (match, _) = await RequireMatchAndStageForOperationAsync(matchId, cancellationToken).ConfigureAwait(false);
-        return match;
-    }
-
-    private async Task<(Match Match, Competition Competition)> RequireMatchWithCompetitionForOperationAsync(
+    /// <summary>
+    /// Loads a match for a match-sheet command. The competition and the stage are only checked for their status.
+    /// </summary>
+    private async Task<Match> RequireMatchForSheetOperationAsync(
         MatchId matchId,
         CancellationToken cancellationToken)
     {
@@ -187,26 +188,29 @@ public sealed partial class UseCaseExecutor
                         $"Match '{matchId}' was not found.",
                         ApplicationErrorCodes.MatchNotFound);
 
-        var competition = await competitions.GetByIdForUpdateAsync(match.CompetitionId, cancellationToken)
-                              .ConfigureAwait(false)
+        var competitionStatus = await competitions
+                                    .GetStatusReadOnlyAsync(match.CompetitionId, cancellationToken)
+                                    .ConfigureAwait(false)
+                                ?? throw new ApplicationFailureException(
+                                    $"Competition '{match.CompetitionId}' was not found.",
+                                    ApplicationErrorCodes.CompetitionNotFound);
+        EnsureStatusAllowsMatchOperation(competitionStatus);
+
+        var stageStatus = await stages.GetStatusReadOnlyAsync(match.StageId, cancellationToken).ConfigureAwait(false)
                           ?? throw new ApplicationFailureException(
-                              $"Competition '{match.CompetitionId}' was not found.",
-                              ApplicationErrorCodes.CompetitionNotFound);
-
-        if (competition.Status is CompetitionStatus.Completed or CompetitionStatus.Archived)
-        {
-            throw new ApplicationFailureException(
-                $"Match operations are not allowed when competition is '{competition.Status}'.",
-                ApplicationErrorCodes.MatchOperationNotAllowed);
-        }
-
-        var stage = await stages.GetByIdForUpdateAsync(match.StageId, cancellationToken).ConfigureAwait(false)
-                    ?? throw new ApplicationFailureException(
-                        $"Stage '{match.StageId}' was not found.",
-                        ApplicationErrorCodes.StageNotFound);
-        StagePhaseExploitationGuard.EnsureSportiveExploitation(stage);
-        return (match, competition);
+                              $"Stage '{match.StageId}' was not found.",
+                              ApplicationErrorCodes.StageNotFound);
+        StagePhaseExploitationGuard.EnsureSportiveExploitation(stageStatus);
+        return match;
     }
+
+    private async Task<DisciplinaryRules> RequireDisciplinaryRulesAsync(
+        CompetitionId competitionId,
+        CancellationToken cancellationToken) =>
+        await competitions.GetDisciplinaryRulesReadOnlyAsync(competitionId, cancellationToken).ConfigureAwait(false)
+        ?? throw new ApplicationFailureException(
+            $"Competition '{competitionId}' was not found.",
+            ApplicationErrorCodes.CompetitionNotFound);
 
     private async Task EnsureCompetitionAllowsLifecycleMutationAsync(
         CompetitionId competitionId,
