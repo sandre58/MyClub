@@ -45,10 +45,10 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
         exception.Which.Reasons.Should().ContainSingle().Which.Should().Contain(resourceId.ToString());
 
         matches.Verify(
-            repository => repository.ListByStageForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()),
+            repository => repository.ListByStageIdsReadOnlyAsync(It.IsAny<IReadOnlyList<StageId>>(), It.IsAny<CancellationToken>()),
             Times.Never);
         stages.Verify(
-            repository => repository.GetByIdForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()),
+            repository => repository.GetByIdReadOnlyAsync(It.IsAny<StageId>(), It.IsAny<StageLoadProfile>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 
@@ -77,10 +77,10 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
         exception.Which.Reasons.Should().ContainSingle().Which.Should().Contain(matchId.ToString());
 
         matches.Verify(
-            repository => repository.ListByStageForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()),
+            repository => repository.ListByStageIdsReadOnlyAsync(It.IsAny<IReadOnlyList<StageId>>(), It.IsAny<CancellationToken>()),
             Times.Never);
         stages.Verify(
-            repository => repository.GetByIdForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()),
+            repository => repository.GetByIdReadOnlyAsync(It.IsAny<StageId>(), It.IsAny<StageLoadProfile>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 
@@ -118,7 +118,7 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         stages
-            .Setup(repository => repository.GetByIdForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()))
+            .Setup(repository => repository.GetByIdReadOnlyAsync(It.IsAny<StageId>(), StageLoadProfile.Full, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Stage?)null);
         var executor = CreateExecutor(stages, matches);
 
@@ -135,7 +135,7 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
         var exception = await act.Should().ThrowAsync<ApplicationFailureException>();
         exception.Which.Code.Should().NotBe(ApplicationErrorCodes.ScheduleRequestDuplicateId);
         stages.Verify(
-            repository => repository.GetByIdForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()),
+            repository => repository.GetByIdReadOnlyAsync(It.IsAny<StageId>(), StageLoadProfile.Full, It.IsAny<CancellationToken>()),
             Times.Once);
     }
 

@@ -7,12 +7,14 @@
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Matches;
 
 /// <summary>
-/// Refuses match results that record extra time or a penalty shootout on a non-final confrontation leg.
+/// Refuses match results that record extra time or a penalty shootout where the confrontation tie format
+/// does not allow them, including on non-final legs of a multi-leg tie.
 /// </summary>
 internal static class NonFinalLegEtTabEntryGuard
 {
@@ -49,6 +51,33 @@ internal static class NonFinalLegEtTabEntryGuard
             throw new DomainException(
                 $"Extra time or penalty shootout is not allowed on non-final leg {legIndex}.",
                 ApplicationErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
+        }
+
+        EnsureAllowedByTieFormat(ResolveEffectiveTieFormat(stage, fixture), result);
+    }
+
+    private static TieFormat ResolveEffectiveTieFormat(Stage stage, Fixture fixture)
+    {
+        var round = stage.Rounds.FirstOrDefault(r => r.Fixtures.Any(f => f.Id.Equals(fixture.Id)));
+        return round is null
+            ? Stage.ResolveEffectiveDefault(stage.Regulation)
+            : Stage.ResolveEffectiveTieFormat(round, stage.Regulation);
+    }
+
+    private static void EnsureAllowedByTieFormat(TieFormat tieFormat, MatchResult result)
+    {
+        if (result.ExtraTimePlayed && tieFormat.ExtraTimeRule is null)
+        {
+            throw new DomainException(
+                "Extra time was played but the effective tie format does not allow extra time.",
+                ApplicationErrorCodes.ExtraTimeNotAllowedByTieFormat);
+        }
+
+        if (result.PenaltyShootoutScore is not null && tieFormat.PenaltyShootoutRule is null)
+        {
+            throw new DomainException(
+                "A penalty shootout was recorded but the effective tie format does not allow a shootout.",
+                ApplicationErrorCodes.PenaltyShootoutNotAllowedByTieFormat);
         }
     }
 }

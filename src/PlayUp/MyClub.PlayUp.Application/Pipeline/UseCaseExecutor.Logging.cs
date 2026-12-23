@@ -84,13 +84,12 @@ public sealed partial class UseCaseExecutor
     [LoggerMessage(
         EventId = 1021,
         Level = LogLevel.Information,
-        Message = "Draw applied {StageId} {DrawId} {CompetitionId} {CreatedMatchCount}")]
+        Message = "Draw applied {StageId} {DrawId} {CompetitionId}")]
     private static partial void LogDrawApplied(
         ILogger logger,
         Guid stageId,
         Guid drawId,
-        Guid competitionId,
-        int createdMatchCount);
+        Guid competitionId);
 
     [LoggerMessage(
         EventId = 1024,

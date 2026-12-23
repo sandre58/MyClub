@@ -792,6 +792,16 @@ public static class ApplicationErrorCodes
     public const string ExtraTimeOrShootoutOnNonFinalLeg = "Match.ExtraTimeOrShootoutOnNonFinalLeg";
 
     /// <summary>
+    /// Gets the code when extra time is recorded but the effective tie format does not allow it.
+    /// </summary>
+    public const string ExtraTimeNotAllowedByTieFormat = "Match.ExtraTimeNotAllowedByTieFormat";
+
+    /// <summary>
+    /// Gets the code when a penalty shootout is recorded but the effective tie format does not allow it.
+    /// </summary>
+    public const string PenaltyShootoutNotAllowedByTieFormat = "Match.PenaltyShootoutNotAllowedByTieFormat";
+
+    /// <summary>
     /// Gets the code when a standing is requested without its ranking rules.
     /// </summary>
     public const string StandingRulesRequired = "Standing.RulesRequired";

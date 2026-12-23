@@ -379,11 +379,8 @@ public sealed partial class UseCaseExecutor
                 var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 var stageMatches =
                     await matches.ListByStageForUpdateAsync(sourceStageId, innerToken).ConfigureAwait(false);
-                var (overall, groupStandings) = QualificationStandingFactory.Build(
-                    competition,
-                    canonicalSource,
-                    stageMatches,
-                    penaltiesByStage);
+                var standings = PhaseStandings.From(competition, canonicalSource, stageMatches, penaltiesByStage);
+                var (overall, groupStandings) = standings.ForQualification();
 
                 var destinationStageIds = competitionStages
                     .Select(stage => stage.Id)
@@ -403,7 +400,8 @@ public sealed partial class UseCaseExecutor
                     competitionStages,
                     penaltiesByStage,
                     clock,
-                    destinationMatches);
+                    destinationMatches,
+                    standings.VacatedPathOrders());
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -1058,27 +1056,35 @@ public sealed partial class UseCaseExecutor
         StageId stageId,
         CancellationToken cancellationToken = default)
     {
-        SwissNextRoundPreviewDto? preview = null;
-        await ExecuteOnStageCompetitionAsync(
-            stageId,
-            async innerToken =>
-            {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
-                var existing = await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
-                var competitionStages =
-                    await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
-                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
-                preview = SwissNextRoundPreviewAssembler.AssemblePreview(
-                    competition,
-                    stage,
-                    existing,
-                    competitionStages,
-                    penaltiesByStage);
-            },
+        var competitionId = await stages.GetCompetitionIdReadOnlyAsync(stageId, cancellationToken)
+                                .ConfigureAwait(false)
+                            ?? throw new ApplicationFailureException(
+                                $"Stage '{stageId}' was not found.",
+                                ApplicationErrorCodes.StageNotFound);
+        var competition = await competitions.GetByIdReadOnlyAsync(competitionId, cancellationToken)
+                              .ConfigureAwait(false)
+                          ?? throw new ApplicationFailureException(
+                              $"Competition '{competitionId}' was not found.",
+                              ApplicationErrorCodes.CompetitionNotFound);
+        var stage = await stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Full, cancellationToken)
+                        .ConfigureAwait(false)
+                    ?? throw new ApplicationFailureException(
+                        $"Stage '{stageId}' was not found.",
+                        ApplicationErrorCodes.StageNotFound);
+        var existingByStage = await matches.ListByStageIdsReadOnlyAsync([stageId], cancellationToken)
+            .ConfigureAwait(false);
+        var existing = existingByStage.GetValueOrDefault(stageId) ?? [];
+        var competitionStages = await LoadCompetitionStagesReadOnlyAsync(
+            competition,
+            StageReadCapabilities.FromProfile(StageLoadProfile.Full),
             cancellationToken).ConfigureAwait(false);
-        return preview ?? throw new InvalidOperationException("Swiss next round preview did not run.");
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
+        return SwissNextRoundPreviewAssembler.AssemblePreview(
+            competition,
+            stage,
+            existing,
+            competitionStages,
+            penaltiesByStage);
     }
 
     /// <summary>
@@ -1124,9 +1130,15 @@ public sealed partial class UseCaseExecutor
                 staticLimitViolations);
         }
 
-        var stage = await RequireStageAsync(stageId, cancellationToken).ConfigureAwait(false);
+        var stage = await stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Full, cancellationToken)
+                        .ConfigureAwait(false)
+                    ?? throw new ApplicationFailureException(
+                        $"Stage '{stageId}' was not found.",
+                        ApplicationErrorCodes.StageNotFound);
         StagePhaseExploitationGuard.EnsureScheduleExploitation(stage);
-        var loadedMatches = await matches.ListByStageForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false);
+        var loadedMatchesByStage = await matches.ListByStageIdsReadOnlyAsync([stageId], cancellationToken)
+            .ConfigureAwait(false);
+        var loadedMatches = loadedMatchesByStage.GetValueOrDefault(stageId) ?? [];
         var targets = ResolveScheduleTargets(stage, loadedMatches, targetMatchIds);
         var placementLimitViolations = ScheduleGenerationLimits.CheckCandidatePlacementLimits(
             horizonStart,
