@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -87,27 +88,40 @@ public static class CascadeReplace
         IClock clock,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
-        var order = Order(competition, originStageId, target, stages, drawsByStage, matches, penaltiesByStage);
+        var layers = Order(competition, originStageId, target, stages, drawsByStage, matches, penaltiesByStage);
         var played = new List<CascadePlayedMatch>();
         var replacements = new List<CascadeReplacement>();
         var touchedStages = new HashSet<Guid>();
-        foreach (var node in order)
+        foreach (var layer in layers)
         {
-            var playedBefore = played.Count;
-            Apply(node, competition, stages, drawsByStage, matches, clock, played, replacements, penaltiesByStage);
-            touchedStages.Add(node.StageId);
-            var stage = stages.First(candidate => candidate.Id.Value == node.StageId);
-            var newlyInvalidated = played
-                .Skip(playedBefore)
-                .Where(row => row.StageId == node.StageId)
-                .Select(row => CascadeReplaceTreeDownstream.BracketPairKeyForMatch(stage, row.MatchId))
-                .OfType<string>();
-            CascadeReplaceTreeDownstream.PropagateFromInvalidatedPairs(
-                stage,
-                newlyInvalidated,
-                matches,
-                clock,
-                played);
+            var assessments = ResolutionFreshnessDetector.Inspect(competition, stages, drawsByStage, Summaries(matches), penaltiesByStage);
+            foreach (var stage in stages)
+            {
+                var nodes = layer
+                    .Where(node => node.StageId == stage.Id.Value)
+                    .OrderBy(node => node.SourcePathId, StringComparer.Ordinal)
+                    .ToList();
+                if (nodes.Count == 0)
+                {
+                    continue;
+                }
+
+                var playedBefore = played.Count;
+                Apply(stage, nodes, assessments, matches, clock, played, replacements);
+                touchedStages.Add(stage.Id.Value);
+                var newlyInvalidated = played
+                    .Skip(playedBefore)
+                    .Where(row => row.StageId == stage.Id.Value)
+                    .Select(row => CascadeReplaceTreeDownstream.BracketPairKeyForMatch(stage, row.MatchId))
+                    .OfType<string>();
+                CascadeReplaceTreeDownstream.PropagateFromInvalidatedPairs(
+                    stage,
+                    newlyInvalidated,
+                    matches,
+                    clock,
+                    played);
+            }
+
             CascadeReplaceDownstreamRelease.ReleaseIndeterminateSlots(
                 competition,
                 touchedStages,
@@ -118,6 +132,7 @@ public static class CascadeReplace
                 penaltiesByStage);
         }
 
+        WithdrawnEntryForfeit.SettlePlacedMatches(competition, stages, matches, clock);
         return (played, replacements);
     }
 
@@ -198,7 +213,7 @@ public static class CascadeReplace
         ArgumentNullException.ThrowIfNull(clock);
     }
 
-    private static List<ResolutionNode> Order(
+    private static List<List<ResolutionNode>> Order(
         Competition competition,
         StageId originStageId,
         CascadeReplaceTarget target,
@@ -273,172 +288,357 @@ public static class CascadeReplace
             }
         }
 
-        return Topological(closure, forward);
+        return Layers(closure, forward);
     }
 
+    // Writes every replacement of one stage as a whole: matches first, then the composition.
     private static void Apply(
-        ResolutionNode node,
-        Competition competition,
-        IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
+        Stage stage,
+        IReadOnlyList<ResolutionNode> nodes,
+        IReadOnlyList<ResolutionOccupantAssessment> assessments,
         IReadOnlyList<Match> matches,
         IClock clock,
         List<CascadePlayedMatch> played,
-        List<CascadeReplacement> replacements,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+        List<CascadeReplacement> replacements)
     {
-        var assessments = ResolutionFreshnessDetector.Inspect(competition, stages, drawsByStage, Summaries(matches), penaltiesByStage);
-        var members = assessments
-            .Where(assessment =>
-                assessment.StageId == node.StageId
-                && assessment.SourcePathId == node.SourcePathId
-                && assessment.Kind is ResolutionProvenanceKind.Qualification or ResolutionProvenanceKind.Progression)
-            .ToList();
-        if (members.Count == 0)
+        var paths = ResolvePaths(stage, nodes, assessments);
+        if (paths.Count == 0)
         {
             return;
         }
 
-        var replay = members.FirstOrDefault(member =>
-            member.ReplayEntryId is not null && member.ReplayFingerprint is not null);
-        if (replay?.ReplayEntryId is not { } replayId || replay.ReplayFingerprint is not { } fingerprint)
+        var moves = new Dictionary<EntryId, EntryId>();
+        foreach (var path in paths)
         {
-            if (node.IsOrigin)
+            foreach (var previous in path.Previous.Where(previous => !previous.Equals(path.Next)))
             {
-                throw Fail(
-                    "The selection is indeterminate and cannot be replaced.",
-                    ApplicationErrorCodes.CascadeReplaceIndeterminate);
+                moves.TryAdd(previous, path.Next);
             }
-
-            return;
         }
 
-        var stage = stages.First(candidate => candidate.Id.Value == node.StageId);
-        var next = new EntryId(replayId);
-        var stageMatches = matches.Where(match => match.StageId.Equals(stage.Id)).ToArray();
-        var provenance = new ResolutionProvenance(replay.Kind, replay.SourcePathId, fingerprint);
-        var slot = members.FirstOrDefault(member =>
-            member is { Target: StructureResolutionOccupantTarget.Slot, SlotKey: not null });
-        var group = members.FirstOrDefault(member =>
-            member is { Target: StructureResolutionOccupantTarget.Group, GroupId: not null });
+        var previousEntries = paths.SelectMany(path => path.Previous).Distinct().ToList();
+        var nextEntries = paths.Select(path => path.Next).ToHashSet();
+        var departures = previousEntries.Where(previous => !nextEntries.Contains(previous)).ToList();
+        var arrivals = nextEntries.Where(next => !previousEntries.Contains(next)).ToHashSet();
+        EnsureNotClaimedElsewhere(stage, paths, assessments, arrivals);
 
-        if (slot?.SlotKey is { } slotKey)
+        var slots = SlotWrites(stage, paths, departures, moves, arrivals);
+        var groups = GroupWrites(paths);
+        var alignment = new CascadeMatchAlignment(stage, matches);
+        foreach (var write in slots)
         {
-            CascadeMatchAlignment.AlignSlot(stage, slotKey, next, stageMatches, clock, played);
+            alignment.TargetSlot(write.SlotKey, write.EntryId);
         }
 
-        if (group is not null)
-        {
-            CascadeMatchAlignment.AlignEntry(stage, new EntryId(group.EntryId), next, stageMatches, clock, played);
-        }
+        TargetGroupMatches(stage, groups, alignment);
 
-        var snapshots = MaterializedParticipantSnapshots.FromMatches(stageMatches);
-        stage.AddResolvedPopulationEntry(next, clock, provenance);
+        var placedAfter = PlacedAfter(stage, slots, groups);
+        var leaving = departures.Where(previous => !placedAfter.Contains(previous)).ToList();
+        EnsureNoMatchesOfHandAddedTeam(stage, paths, leaving, alignment);
+        TargetPopulationMatches(stage, leaving, moves, arrivals, alignment);
+        alignment.Apply(clock, played);
 
-        if (slot?.SlotKey is { } key)
+        var slotsBefore = stage.Slots.ToDictionary(slot => slot.SlotKey, slot => slot.EntryId, StringComparer.Ordinal);
+        stage.ApplyResolvedReplacements(
+            new ResolvedReplacementBatch(
+                [.. paths.Select(path => (path.Next, path.Provenance))],
+                slots,
+                groups,
+                moves,
+                departures),
+            clock,
+            MaterializedParticipantSnapshots.FromMatches(matches.Where(match => match.StageId.Equals(stage.Id))));
+
+        foreach (var write in slots)
         {
-            var before = stage.FindSlot(key)?.EntryId;
-            stage.ApplyResolvedEntry(key, next, clock, provenance, snapshots);
-            if (before is { } previous && !previous.Equals(next))
+            if (slotsBefore[write.SlotKey] is { } previous && !previous.Equals(write.EntryId))
             {
                 replacements.Add(new CascadeReplacement(
                     stage.Id.Value,
                     StructureResolutionOccupantTarget.Slot,
-                    key,
+                    write.SlotKey,
                     null,
                     previous.Value,
-                    next.Value));
+                    write.EntryId.Value));
             }
         }
 
-        if (stage.IsSwiss)
-        {
-            foreach (var previousId in members.Select(member => member.EntryId).Distinct())
-            {
-                if (previousId == next.Value)
-                {
-                    continue;
-                }
+        replacements.AddRange(groups
+            .Where(write => !write.PreviousEntryId.Equals(write.EntryId))
+            .Select(write => new CascadeReplacement(
+                stage.Id.Value,
+                StructureResolutionOccupantTarget.Group,
+                null,
+                write.GroupId.Value,
+                write.PreviousEntryId.Value,
+                write.EntryId.Value)));
 
-                var previous = new EntryId(previousId);
-                var occupied = stage.Slots.FirstOrDefault(candidate =>
-                    candidate.EntryId is { } occupant && occupant.Equals(previous));
-                if (occupied is null)
-                {
-                    continue;
-                }
-
-                if (slot?.SlotKey is { } targeted
-                    && string.Equals(targeted, occupied.SlotKey, StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                stage.ReplaceSlotOccupantKeepingPosition(
-                    occupied.SlotKey,
-                    next,
-                    clock,
-                    provenance,
-                    snapshots);
-                replacements.Add(new CascadeReplacement(
-                    stage.Id.Value,
-                    StructureResolutionOccupantTarget.Slot,
-                    occupied.SlotKey,
-                    null,
-                    previous.Value,
-                    next.Value));
-            }
-        }
-
-        if (group?.GroupId is { } groupValue)
-        {
-            var groupId = new GroupId(groupValue);
-            var previous = new EntryId(group.EntryId);
-            if (!previous.Equals(next))
-            {
-                stage.RemoveResolvedGroupEntry(groupId, previous, snapshots);
-            }
-
-            stage.ApplyResolvedGroupEntry(groupId, next, provenance);
-            if (!previous.Equals(next))
-            {
-                replacements.Add(new CascadeReplacement(
-                    stage.Id.Value,
-                    StructureResolutionOccupantTarget.Group,
-                    null,
-                    groupValue,
-                    previous.Value,
-                    next.Value));
-            }
-        }
-
-        foreach (var previousId in members.Select(member => member.EntryId).Distinct())
-        {
-            if (previousId == next.Value)
-            {
-                continue;
-            }
-
-            var previous = new EntryId(previousId);
-            foreach (var form in stage.FormPathResolutions.Where(row => row.EntryId.Equals(previous)).ToArray())
-            {
-                stage.RecordFormPathResolution(form.PathFingerprint, next);
-            }
-
-            if (Referenced(stage, previous))
-            {
-                continue;
-            }
-
-            stage.RemoveResolvedPopulationEntry(previous, clock, snapshots);
-            replacements.Add(new CascadeReplacement(
+        replacements.AddRange(departures
+            .Where(previous => !Referenced(stage, previous))
+            .Select(previous => new CascadeReplacement(
                 stage.Id.Value,
                 StructureResolutionOccupantTarget.Population,
                 null,
                 null,
                 previous.Value,
-                next.Value));
+                Successor(previous, moves, arrivals).Value)));
+    }
+
+    private static List<PathReplacement> ResolvePaths(
+        Stage stage,
+        IReadOnlyList<ResolutionNode> nodes,
+        IReadOnlyList<ResolutionOccupantAssessment> assessments)
+    {
+        var paths = new List<PathReplacement>(nodes.Count);
+        foreach (var node in nodes)
+        {
+            var members = assessments
+                .Where(assessment =>
+                    assessment.StageId == stage.Id.Value
+                    && assessment.SourcePathId == node.SourcePathId
+                    && assessment.Kind is ResolutionProvenanceKind.Qualification or ResolutionProvenanceKind.Progression)
+                .ToList();
+            if (members.Count == 0)
+            {
+                continue;
+            }
+
+            var replay = members.FirstOrDefault(member =>
+                member.ReplayEntryId is not null && member.ReplayFingerprint is not null);
+            if (replay?.ReplayEntryId is not { } replayId || replay.ReplayFingerprint is not { } fingerprint)
+            {
+                if (node.IsOrigin)
+                {
+                    throw Fail(
+                        "The selection is indeterminate and cannot be replaced.",
+                        ApplicationErrorCodes.CascadeReplaceIndeterminate);
+                }
+
+                continue;
+            }
+
+            paths.Add(new PathReplacement(
+                new EntryId(replayId),
+                new ResolutionProvenance(replay.Kind, replay.SourcePathId, fingerprint),
+                [.. members.Select(member => new EntryId(member.EntryId)).Distinct()],
+                members.FirstOrDefault(member =>
+                    member is { Target: StructureResolutionOccupantTarget.Slot, SlotKey: not null }),
+                members.FirstOrDefault(member =>
+                    member is { Target: StructureResolutionOccupantTarget.Group, GroupId: not null })));
         }
+
+        return paths;
+    }
+
+    // A team added to the phase by hand stays in it, so nothing says whether its matches follow it or the path.
+    private static void EnsureNoMatchesOfHandAddedTeam(
+        Stage stage,
+        IReadOnlyList<PathReplacement> paths,
+        IReadOnlyList<EntryId> leaving,
+        CascadeMatchAlignment alignment)
+    {
+        if (stage.IsSwiss)
+        {
+            return;
+        }
+
+        var fromPopulation = paths
+            .Where(path => path.Slot is null && path.Group is null)
+            .SelectMany(path => path.Previous)
+            .ToHashSet();
+        if (leaving.Any(previous =>
+                fromPopulation.Contains(previous)
+                && stage.ManualEntries.Any(entry => entry.EntryId.Equals(previous))
+                && alignment.HasMatchFor(previous)))
+        {
+            throw Fail(
+                "A team that would leave was also added to the phase by hand and has matches.",
+                ApplicationErrorCodes.CascadeReplaceDirectAssignment);
+        }
+    }
+
+    // Cases and groups refuse a duplicate on their own. Two population paths would silently share one entry,
+    // so one without a readable successor that still holds an arriving team blocks the replacement.
+    private static void EnsureNotClaimedElsewhere(
+        Stage stage,
+        IReadOnlyList<PathReplacement> paths,
+        IReadOnlyList<ResolutionOccupantAssessment> assessments,
+        HashSet<EntryId> arrivals)
+    {
+        var incoming = paths
+            .Where(path => path.Slot is null && path.Group is null && arrivals.Contains(path.Next))
+            .Select(path => path.Next)
+            .ToHashSet();
+        var placedPaths = assessments
+            .Where(assessment =>
+                assessment.StageId == stage.Id.Value
+                && assessment.Target != StructureResolutionOccupantTarget.Population)
+            .Select(assessment => assessment.SourcePathId)
+            .ToHashSet(StringComparer.Ordinal);
+        if (assessments.Any(assessment =>
+                assessment.StageId == stage.Id.Value
+                && assessment.Kind is ResolutionProvenanceKind.Qualification or ResolutionProvenanceKind.Progression
+                && (assessment.State == StructureResolutionFreshness.Indetermine
+                    || (assessment.State == StructureResolutionFreshness.Perime && assessment.ReplayEntryId is null))
+                && !placedPaths.Contains(assessment.SourcePathId)
+                && incoming.Contains(new EntryId(assessment.EntryId))))
+        {
+            throw Fail(
+                "A linked selection has no readable successor and cannot be replaced.",
+                ApplicationErrorCodes.CascadeReplaceIndeterminate);
+        }
+    }
+
+    private static List<ResolvedSlotReplacement> SlotWrites(
+        Stage stage,
+        IReadOnlyList<PathReplacement> paths,
+        IReadOnlyList<EntryId> departures,
+        Dictionary<EntryId, EntryId> moves,
+        HashSet<EntryId> arrivals)
+    {
+        var writes = paths
+            .Where(path => path.Slot?.SlotKey is not null)
+            .Select(path => new ResolvedSlotReplacement(path.Slot!.SlotKey!, path.Next, path.Provenance, false))
+            .ToList();
+        if (!stage.IsSwiss)
+        {
+            return writes;
+        }
+
+        // A Swiss team that leaves hands its case, filled by hand or by draw, to its successor.
+        // A team that only changes rank keeps its case.
+        var targeted = writes.Select(write => write.SlotKey).ToHashSet(StringComparer.Ordinal);
+        foreach (var previous in departures)
+        {
+            var occupied = stage.Slots.FirstOrDefault(slot => Nullable.Equals(slot.EntryId, previous));
+            if (occupied is null || !targeted.Add(occupied.SlotKey))
+            {
+                continue;
+            }
+
+            var next = Successor(previous, moves, arrivals);
+            var provenance = paths.First(path => path.Next.Equals(next)).Provenance;
+            writes.Add(new ResolvedSlotReplacement(occupied.SlotKey, next, provenance, true));
+        }
+
+        return writes;
+    }
+
+    private static List<ResolvedGroupReplacement> GroupWrites(IReadOnlyList<PathReplacement> paths) =>
+    [
+        .. paths
+            .Where(path => path.Group?.GroupId is not null)
+            .Select(path => new ResolvedGroupReplacement(
+                new GroupId(path.Group!.GroupId!.Value),
+                new EntryId(path.Group.EntryId),
+                path.Next,
+                path.Provenance))
+    ];
+
+    // Membership is compared per group: two paths exchanging places inside one group change no match.
+    private static void TargetGroupMatches(
+        Stage stage,
+        IReadOnlyList<ResolvedGroupReplacement> writes,
+        CascadeMatchAlignment alignment)
+    {
+        foreach (var batch in writes.GroupBy(write => write.GroupId))
+        {
+            var group = stage.Groups.FirstOrDefault(candidate => candidate.Id.Equals(batch.Key));
+            if (group is null)
+            {
+                continue;
+            }
+
+            var members = group.EntryIds.ToHashSet();
+            var moves = new Dictionary<EntryId, EntryId>();
+            foreach (var write in batch.Where(write => !write.PreviousEntryId.Equals(write.EntryId)))
+            {
+                moves.TryAdd(write.PreviousEntryId, write.EntryId);
+            }
+
+            var incoming = batch.Select(write => write.EntryId).ToHashSet();
+            var arrivals = incoming.Where(entry => !members.Contains(entry)).ToHashSet();
+            var successors = moves.Keys
+                .Where(previous => !incoming.Contains(previous))
+                .ToDictionary(previous => previous, previous => Successor(previous, moves, arrivals));
+            alignment.TargetSuccessors(
+                successors,
+                match => (match.HomeEntryId is not { } home || members.Contains(home))
+                         && (match.AwayEntryId is not { } away || members.Contains(away)));
+        }
+    }
+
+    // Swiss pairings are produced round by round: the domain refuses the change instead of rewriting them.
+    private static void TargetPopulationMatches(
+        Stage stage,
+        IReadOnlyList<EntryId> leaving,
+        Dictionary<EntryId, EntryId> moves,
+        HashSet<EntryId> arrivals,
+        CascadeMatchAlignment alignment)
+    {
+        if (stage.IsSwiss)
+        {
+            return;
+        }
+
+        var successors = new Dictionary<EntryId, EntryId>();
+        foreach (var previous in leaving.Where(alignment.HasMatchFor))
+        {
+            var next = Successor(previous, moves, arrivals);
+            if (!arrivals.Contains(next) || stage.CompositionEntries.Any(entry => entry.EntryId.Equals(next)))
+            {
+                throw new DomainException(
+                    $"Entry '{next}' is already in the phase and cannot take over the matches of '{previous}'.",
+                    StageErrorCodes.DuplicateEntry);
+            }
+
+            successors.Add(previous, next);
+        }
+
+        alignment.TargetSuccessors(successors, _ => true);
+    }
+
+    // Follows the paths from a leaving team until one that brings a team in.
+    private static EntryId Successor(
+        EntryId previous,
+        Dictionary<EntryId, EntryId> moves,
+        HashSet<EntryId> arrivals)
+    {
+        var current = previous;
+        var visited = new HashSet<EntryId>();
+        while (visited.Add(current) && moves.TryGetValue(current, out var next))
+        {
+            current = next;
+            if (arrivals.Contains(current))
+            {
+                break;
+            }
+        }
+
+        return current;
+    }
+
+    private static HashSet<EntryId> PlacedAfter(
+        Stage stage,
+        IReadOnlyList<ResolvedSlotReplacement> slots,
+        IReadOnlyList<ResolvedGroupReplacement> groups)
+    {
+        var occupants = MaterializedOpponentCoherenceValidator.CopySlotOccupants(stage);
+        foreach (var write in slots)
+        {
+            occupants[write.SlotKey] = write.EntryId;
+        }
+
+        var placed = occupants.Values.OfType<EntryId>().ToHashSet();
+        foreach (var group in stage.Groups)
+        {
+            var removed = groups.Where(write => write.GroupId.Equals(group.Id)).Select(write => write.PreviousEntryId);
+            placed.UnionWith(group.EntryIds.Except(removed));
+        }
+
+        placed.UnionWith(groups.Select(write => write.EntryId));
+        placed.UnionWith(stage.DirectAssignments.Select(assignment => assignment.EntryId));
+        return placed;
     }
 
     internal static bool Referenced(Stage stage, EntryId entryId) =>
@@ -569,7 +769,11 @@ public static class CascadeReplace
         while (queue.Count > 0)
         {
             var current = queue.Dequeue();
-            foreach (var next in forward[current].Concat(reverse[current]))
+
+            // Stale paths of one stage that exchange teams cannot be replaced one at a time.
+            foreach (var next in forward[current]
+                         .Concat(reverse[current])
+                         .Concat(nodes.Where(node => node.StageId == current.StageId && node.SharesTeamWith(current))))
             {
                 if (!stale.Contains(next) || !set.Add(next))
                 {
@@ -605,7 +809,8 @@ public static class CascadeReplace
         }
     }
 
-    private static List<ResolutionNode> Topological(
+    // Each layer only depends on the layers before it.
+    private static List<List<ResolutionNode>> Layers(
         IReadOnlyList<ResolutionNode> closure,
         Dictionary<ResolutionNode, List<ResolutionNode>> forward)
     {
@@ -619,23 +824,24 @@ public static class CascadeReplace
             }
         }
 
-        var queue = new Queue<ResolutionNode>(incoming.Where(pair => pair.Value == 0).Select(pair => pair.Key));
-        var ordered = new List<ResolutionNode>(closure.Count);
-        while (queue.Count > 0)
+        var layers = new List<List<ResolutionNode>>();
+        var current = closure.Where(node => incoming[node] == 0).ToList();
+        while (current.Count > 0)
         {
-            var node = queue.Dequeue();
-            ordered.Add(node);
-            foreach (var next in forward[node].Where(inSet.Contains))
+            layers.Add(current);
+            var following = new List<ResolutionNode>();
+            foreach (var next in current.SelectMany(node => forward[node]).Where(inSet.Contains))
             {
-                incoming[next]--;
-                if (incoming[next] == 0)
+                if (--incoming[next] == 0)
                 {
-                    queue.Enqueue(next);
+                    following.Add(next);
                 }
             }
+
+            current = following;
         }
 
-        return ordered;
+        return layers;
     }
 
     private static Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> Summaries(IReadOnlyList<Match> matches) =>
@@ -657,6 +863,13 @@ public static class CascadeReplace
     private static ApplicationFailureException Fail(string message, string code) =>
         new(message, code);
 
+    private sealed record PathReplacement(
+        EntryId Next,
+        ResolutionProvenance Provenance,
+        IReadOnlyList<EntryId> Previous,
+        ResolutionOccupantAssessment? Slot,
+        ResolutionOccupantAssessment? Group);
+
     private sealed class ResolutionNode(
         Guid stageId,
         string sourcePathId,
@@ -673,6 +886,15 @@ public static class CascadeReplace
         public bool Stale => Members.Any(member => member.State == StructureResolutionFreshness.Perime);
 
         public Guid EntryId => Members[0].EntryId;
+
+        public bool SharesTeamWith(ResolutionNode other) => Teams.Overlaps(other.Teams);
+
+        // Teams the path holds today and the one it would supply.
+        private HashSet<Guid> Teams { get; } =
+        [
+            .. members.Select(member => member.EntryId),
+            .. members.Where(member => member.ReplayEntryId is not null).Select(member => member.ReplayEntryId!.Value)
+        ];
 
         public HashSet<Guid> DependsOnStageIds { get; } =
         [
