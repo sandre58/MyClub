@@ -21,7 +21,7 @@ namespace MyClub.PlayUp.Application.Tests.Stages;
 /// <summary>
 /// Draft phase under a Running or Suspended competition: operational authoring stays open on a
 /// downstream phase, extras outside that Ready operational set are denied on the application path,
-/// and an orphan phase is rename-only.
+/// including when no other phase is in play.
 /// </summary>
 public sealed class DraftUnderRunningAuthoringTests
 {
@@ -77,8 +77,6 @@ public sealed class DraftUnderRunningAuthoringTests
             .Single(stage => stage.StageId == semi.Id.Value);
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionPrepareStage);
-        hub.Lifecycle.Transition.DisabledReasonCode.Should()
-            .NotBe(StructureStageLifecycleAssembler.DisabledConstructionFrozen);
         hub.Actions.Should().BeEquivalentTo(
             StructureViewAssembler.ActionRenameStage,
             StructureViewAssembler.ActionReplaceProgressionRules,
@@ -153,7 +151,7 @@ public sealed class DraftUnderRunningAuthoringTests
     }
 
     [Fact]
-    public void Orphan_Draft_under_Running_competition_is_rename_only()
+    public void Lone_Draft_under_Running_competition_keeps_operational_actions()
     {
         var competition = CreateCompetition.Execute("orphan", _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
@@ -165,10 +163,13 @@ public sealed class DraftUnderRunningAuthoringTests
         var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.Status.Should().Be(StageStatus.Draft);
-        hub.Actions.Should().Equal(StructureViewAssembler.ActionRenameStage);
-        hub.Lifecycle!.Transition.Enabled.Should().BeFalse();
-        hub.Lifecycle.Transition.DisabledReasonCode.Should()
-            .Be(StructureStageLifecycleAssembler.DisabledConstructionFrozen);
+        hub.Actions.Should().Contain(
+        [
+            StructureViewAssembler.ActionRenameStage,
+            StructureViewAssembler.ActionReplaceManualEntries
+        ]);
+        hub.Actions.Should().NotIntersectWith(DraftExtrasOutsideReadyOps);
+        hub.Lifecycle!.Transition.Enabled.Should().BeTrue();
 
         var addMatchday = () => AddStageMatchday.Execute(stage, competition, 2, _clock);
         addMatchday.Should().Throw<ApplicationFailureException>()
@@ -261,7 +262,7 @@ public sealed class DraftUnderRunningAuthoringTests
     [Theory]
     [InlineData(CompetitionStatus.Running)]
     [InlineData(CompetitionStatus.Suspended)]
-    public void Orphan_Draft_is_rename_only_while_competition_is_live(CompetitionStatus liveStatus)
+    public void Lone_Draft_keeps_operational_actions_while_competition_is_live(CompetitionStatus liveStatus)
     {
         var competition = CreateCompetition.Execute($"orphan-{liveStatus}", _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
@@ -274,11 +275,13 @@ public sealed class DraftUnderRunningAuthoringTests
 
         view.Actions.Should().NotContain(StructureViewAssembler.ActionConfigureStructure);
         hub.Status.Should().Be(StageStatus.Draft);
-        hub.Actions.Should().Equal(StructureViewAssembler.ActionRenameStage);
+        hub.Actions.Should().Contain(
+        [
+            StructureViewAssembler.ActionRenameStage,
+            StructureViewAssembler.ActionReplaceManualEntries
+        ]);
         hub.Actions.Should().NotIntersectWith(DraftExtrasOutsideReadyOps);
-        hub.Lifecycle!.Transition.Enabled.Should().BeFalse();
-        hub.Lifecycle.Transition.DisabledReasonCode.Should()
-            .Be(StructureStageLifecycleAssembler.DisabledConstructionFrozen);
+        hub.Lifecycle!.Transition.Enabled.Should().BeTrue();
 
         AssertDraftExtrasDenied(competition, stage, [stage]);
     }

@@ -632,6 +632,16 @@ public static class ApplicationErrorCodes
     public const string StartBlockedGroupsNotReady = "Application.StartBlockedGroupsNotReady";
 
     /// <summary>
+    /// Gets the code when Start is refused because the first cup round is not playable.
+    /// </summary>
+    public const string StartBlockedInitialRoundNotPlayable = "Application.StartBlockedInitialRoundNotPlayable";
+
+    /// <summary>
+    /// Gets the code when Prepare is refused because a structure connection is invalid.
+    /// </summary>
+    public const string StructureGraphInvalid = "Application.StructureGraphInvalid";
+
+    /// <summary>
     /// Gets the code when materialization is refused because a slot occupant conflicts with the configured feed.
     /// </summary>
     public const string MaterializationOccupantConflict = "Application.MaterializationOccupantConflict";

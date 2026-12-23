@@ -61,6 +61,7 @@ public sealed partial class UseCaseExecutor
                 // Prefer the tracked instance from the competition list (same identity as StageIds load).
                 var target = competitionStages.First(candidate => candidate.Id.Equals(stageId));
                 var drawsByStage = await stages.GetDrawsForUpdateAsync(competition.StageIds, innerToken).ConfigureAwait(false);
+                PrepareStage.EnsureReady(competition, target, drawsByStage, competitionStages);
                 PrepareStage.Execute(target, drawsByStage, competitionStages, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 competitionId = stage.CompetitionId.Value;
