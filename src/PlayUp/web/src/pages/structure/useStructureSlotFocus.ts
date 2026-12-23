@@ -43,11 +43,10 @@ export function useStructureSlotFocus(
         return;
       }
 
-      const shouldConsumeDeepLink =
-        Boolean(slotKey) && !consumedOnceRef.current;
-      if (shouldConsumeDeepLink) {
+      if (slotKey && !consumedOnceRef.current) {
         consumedOnceRef.current = true;
-        visualSlotRef.current = slotKey!;
+        visualSlotRef.current = slotKey;
+        onConsumedRef.current?.();
       }
 
       slot.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -57,10 +56,6 @@ export function useStructureSlotFocus(
         '.structure-freshness-badge__action:not(:disabled)',
       );
       action?.focus({ preventScroll: true });
-
-      if (shouldConsumeDeepLink) {
-        queueMicrotask(() => onConsumedRef.current?.());
-      }
 
       if (timer !== undefined) {
         window.clearTimeout(timer);
