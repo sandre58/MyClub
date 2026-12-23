@@ -83,6 +83,9 @@ internal static class StageOrderedCollectionsAccessor
     internal static void ReorderDraws(StageDraws draws, IEnumerable<Draw> ordered) =>
         ReorderInPlace(GetDraws(draws), ordered);
 
+    internal static void ReplaceDraws(StageDraws draws, IEnumerable<Draw> ordered) =>
+        Replace(GetDraws(draws), ordered);
+
     internal static void ReorderPenalties(StageStandingPenalties penalties, IEnumerable<Penalty> ordered) =>
         ReorderInPlace(GetPenalties(penalties), ordered);
 

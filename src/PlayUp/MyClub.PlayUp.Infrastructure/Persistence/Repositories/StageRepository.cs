@@ -586,13 +586,23 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
         var ids = stageIds.Distinct().ToArray();
         var rows = await context.Set<StageDraws>()
             .AsNoTracking()
-            .Include(candidate => candidate.Draws)
             .Where(candidate => ids.Contains(candidate.Id))
+            .Select(stageDraws => new
+            {
+                StageDraws = stageDraws,
+                OrderedDraws = stageDraws.Draws
+                    .OrderBy(draw => EF.Property<int>(draw, "SortOrder"))
+                    .ToList(),
+            })
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        await ApplyDrawSortOrderAsync(rows, cancellationToken).ConfigureAwait(false);
-        return rows.ToDictionary(row => row.Id);
+        foreach (var row in rows)
+        {
+            StageOrderedCollectionsAccessor.ReplaceDraws(row.StageDraws, row.OrderedDraws);
+        }
+
+        return rows.ToDictionary(row => row.StageDraws.Id, row => row.StageDraws);
     }
 
     /// <inheritdoc />
@@ -661,6 +671,11 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
             return;
         }
 
+        if (!stageDrawsCollection.Any(stageDraws => StageOrderedCollectionsAccessor.GetDraws(stageDraws).Count > 1))
+        {
+            return;
+        }
+
         var drawIds = stageDrawsCollection
             .SelectMany(StageOrderedCollectionsAccessor.GetDraws)
             .Select(draw => draw.Id)
@@ -697,6 +712,11 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
         CancellationToken cancellationToken)
     {
         if (penaltiesCollection.Count == 0)
+        {
+            return;
+        }
+
+        if (!penaltiesCollection.Any(penalties => StageOrderedCollectionsAccessor.GetPenalties(penalties).Count > 1))
         {
             return;
         }
