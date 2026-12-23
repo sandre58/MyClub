@@ -41,6 +41,9 @@ public sealed class ApplicationErrorCategoryTests
     [InlineData(ApplicationErrorCodes.CupTreeRebuildRequiresShape, ApplicationErrorCategory.Conflict)]
     [InlineData(ApplicationErrorCodes.ProgressionPathNotFound, ApplicationErrorCategory.Conflict)]
     [InlineData(ApplicationErrorCodes.QualificationGroupNotFound, ApplicationErrorCategory.Conflict)]
+    [InlineData(ApplicationErrorCodes.EntryRulesOutOfRange, ApplicationErrorCategory.Invalid)]
+    [InlineData(ApplicationErrorCodes.CupShapeNotApplicable, ApplicationErrorCategory.Conflict)]
+    [InlineData(ApplicationErrorCodes.ProgressionRequiresRound, ApplicationErrorCategory.Conflict)]
     public void Refusals_split_by_nature_keep_their_category(string code, ApplicationErrorCategory category) =>
         new ApplicationFailureException("detail", code).Category.Should().Be(category);
 

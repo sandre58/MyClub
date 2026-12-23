@@ -25,8 +25,7 @@ public static class AssignEntriesToGroup
     /// Places <paramref name="entryIds" /> after the current members, in list order.
     /// An entry already in the group is skipped and does not consume a place.
     /// Lifecycle is checked first. The lot is then refused, with no membership change, when
-    /// the target group's capacity is below 2, or when any new entry would pass the free
-    /// places left after unresolved inbound feeds. An unknown group carries no entry identity.
+    /// any new entry would pass the free places left after unresolved inbound feeds. An unknown group carries no entry identity.
     /// </summary>
     /// <param name="stage">Phase that owns the group.</param>
     /// <param name="draws">Draws of the stage.</param>
@@ -68,13 +67,6 @@ public static class AssignEntriesToGroup
             throw new DomainException(
                 $"Group '{groupId}' was not found.",
                 StageErrorCodes.GroupNotFound);
-        }
-
-        if (group.Capacity < 2)
-        {
-            throw new ApplicationFailureException(
-                "A group lot requires a group capacity of at least 2.",
-                ApplicationErrorCodes.InvalidStructureIntent);
         }
 
         var projected = group.EntryIds.Count;
