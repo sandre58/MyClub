@@ -39,6 +39,13 @@ internal static class InboundQualificationSeatProjection
             return null;
         }
 
+        // An empty slot can never be satisfied: no need to rank anyone.
+        if (path.Destination is { TargetsForm: false, TargetsPopulation: false, TargetsGroup: false }
+            && destination.FindSlot(path.Destination.SlotKey)?.EntryId is null)
+        {
+            return null;
+        }
+
         var matches = rows.Select(ToAttentionSlice).ToArray();
 
         // Witness missing on older data: the full table is what an earlier apply selected from.
