@@ -859,6 +859,13 @@ public static class StructureViewAssembler
         var attachedMatches = CountAttachedMatches(stage);
 
         var capabilities = stage.Capabilities;
+        if (!competition.Capabilities.CanOperate)
+        {
+            return competition.Capabilities.CanRenameStage && capabilities.CanRenameDisplayName
+                ? [ActionRenameStage]
+                : [];
+        }
+
         if (capabilities.CanEditStructure)
         {
             return BuildDraftStageActions(competition, stage, draws, competitionStages, penaltiesByStage, attachedMatches);

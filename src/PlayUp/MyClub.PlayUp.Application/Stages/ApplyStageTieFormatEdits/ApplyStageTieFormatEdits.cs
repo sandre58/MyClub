@@ -35,7 +35,6 @@ public static class ApplyStageTieFormatEdits
         ArgumentNullException.ThrowIfNull(stageMatches);
         ArgumentNullException.ThrowIfNull(clock);
 
-        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition);
         StageTieFormatMatchGuard.EnsureReadyWithoutAttachedMatches(stage, stageMatches);
 
         foreach (var edit in roundEdits)
@@ -55,6 +54,7 @@ public static class ApplyStageTieFormatEdits
         }
 
         stage.EnsureTieFormatMutationAllowed(replaceDefault, defaultTieFormat, roundEditMap);
+        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stageAccepts: true);
 
         if (replaceDefault)
         {

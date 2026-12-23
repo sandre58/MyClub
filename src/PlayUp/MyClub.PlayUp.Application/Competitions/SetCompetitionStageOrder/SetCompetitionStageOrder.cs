@@ -34,10 +34,7 @@ public static class SetCompetitionStageOrder
         ArgumentNullException.ThrowIfNull(orderedStageIds);
         ArgumentNullException.ThrowIfNull(clock);
 
-        if (competition.Status is CompetitionStatus.Running
-            or CompetitionStatus.Suspended
-            or CompetitionStatus.Completed
-            or CompetitionStatus.Archived)
+        if (!competition.Capabilities.CanChangeStructure)
         {
             throw new ApplicationFailureException(
                 $"Stage order cannot change while competition status is '{competition.Status}'.",

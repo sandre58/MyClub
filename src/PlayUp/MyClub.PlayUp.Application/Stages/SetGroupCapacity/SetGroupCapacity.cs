@@ -40,7 +40,7 @@ public static class SetGroupCapacity
                 ApplicationErrorCodes.StageNotInCompetition);
         }
 
-        if (competition.Status is CompetitionStatus.Completed or CompetitionStatus.Archived)
+        if (!competition.Capabilities.CanOperate)
         {
             throw new ApplicationFailureException(
                 $"Lifecycle mutations are not allowed when competition is '{competition.Status}'.",

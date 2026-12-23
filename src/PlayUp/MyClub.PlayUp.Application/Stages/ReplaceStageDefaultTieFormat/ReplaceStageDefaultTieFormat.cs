@@ -32,8 +32,9 @@ public static class ReplaceStageDefaultTieFormat
         ArgumentNullException.ThrowIfNull(stageMatches);
         ArgumentNullException.ThrowIfNull(clock);
 
-        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition);
         StageTieFormatMatchGuard.EnsureReadyWithoutAttachedMatches(stage, stageMatches);
+        stage.EnsureTieFormatMutationAllowed(true, tieFormat, new Dictionary<RoundId, TieFormat?>());
+        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stageAccepts: true);
         stage.ReplaceDefaultTieFormat(tieFormat, clock);
     }
 }

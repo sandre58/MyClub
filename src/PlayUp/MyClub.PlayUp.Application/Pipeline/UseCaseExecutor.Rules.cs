@@ -70,6 +70,7 @@ public sealed partial class UseCaseExecutor
                 StructureOperationalExitEditGuard.EnsureStatusAllowsExitEditWithoutMatches(stage, "Progression rules");
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
+                CompetitionStageGuard.EnsureStagesWritable(competition);
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
@@ -108,6 +109,7 @@ public sealed partial class UseCaseExecutor
                 StructureOperationalExitEditGuard.EnsureStatusAllowsExitEditWithoutMatches(stage, "Progression rules");
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
+                CompetitionStageGuard.EnsureStagesWritable(competition);
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
@@ -179,6 +181,7 @@ public sealed partial class UseCaseExecutor
             StructureOperationalExitEditGuard.EnsureStatusAllowsExitEditWithoutMatches(stage, "Qualification rules");
         }
 
+        CompetitionStageGuard.EnsureStagesWritable(competition);
         var stageMatches = await matches.ListByStageForUpdateAsync(stage.Id, cancellationToken)
             .ConfigureAwait(false);
         return (competitionStages, stageMatches);
@@ -222,6 +225,10 @@ public sealed partial class UseCaseExecutor
             async innerToken =>
             {
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
+                StructureOperationalExitEditGuard.EnsureStatusAllowsExitEditWithoutMatches(stage, "Placement award rules");
+                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
+                    .ConfigureAwait(false);
+                CompetitionStageGuard.EnsureStagesWritable(competition);
                 ReplaceStageFinalRankingRules.Execute(stage, paths, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },

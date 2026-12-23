@@ -35,10 +35,7 @@ public static class RemoveCompetitionStage
         ArgumentNullException.ThrowIfNull(peerStages);
         ArgumentNullException.ThrowIfNull(clock);
 
-        if (competition.Status is CompetitionStatus.Running
-            or CompetitionStatus.Suspended
-            or CompetitionStatus.Completed
-            or CompetitionStatus.Archived)
+        if (!competition.Capabilities.CanChangeStructure)
         {
             throw new ApplicationFailureException(
                 $"Stages cannot be removed while competition status is '{competition.Status}'.",
