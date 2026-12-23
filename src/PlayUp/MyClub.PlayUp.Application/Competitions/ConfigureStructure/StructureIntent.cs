@@ -240,7 +240,10 @@ public sealed class StructureIntent
         }
         catch (DomainException ex)
         {
-            throw new ApplicationFailureException(ex.Message, RulesErrorCodes.EntryRulesInvalid);
+            throw new ApplicationFailureException(
+                ex.Message,
+                RulesErrorCodes.EntryRulesInvalid,
+                ApplicationErrorCategory.Conflict);
         }
 
         return new StructureIntent(
@@ -304,7 +307,10 @@ public sealed class StructureIntent
             }
             catch (DomainException ex)
             {
-                throw new ApplicationFailureException(ex.Message, RulesErrorCodes.EntryRulesInvalid);
+                throw new ApplicationFailureException(
+                    ex.Message,
+                    RulesErrorCodes.EntryRulesInvalid,
+                    ApplicationErrorCategory.Conflict);
             }
         }
 
@@ -342,11 +348,13 @@ public sealed class StructureIntent
             : teamCount is < SwissEntryRound.MinimumTeamCount or > EntryRules.MaxMaximumTeams
                 ? throw new ApplicationFailureException(
                     $"Swiss team count must be between {SwissEntryRound.MinimumTeamCount} and {EntryRules.MaxMaximumTeams}.",
-                    RulesErrorCodes.EntryRulesInvalid)
+                    RulesErrorCodes.EntryRulesInvalid,
+                    ApplicationErrorCategory.Conflict)
                 : competitionMaximumTeams is { } maximum && teamCount > maximum
                     ? throw new ApplicationFailureException(
                         $"Swiss team count {teamCount} exceeds competition maximum teams {maximum}.",
-                        RulesErrorCodes.EntryRulesInvalid)
+                        RulesErrorCodes.EntryRulesInvalid,
+                        ApplicationErrorCategory.Conflict)
                     : new StructureIntent(
                         StructureFormatKind.Swiss,
                         NormalizeStageName(stageName, "Swiss"),

@@ -132,14 +132,14 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
         using var insert = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/stages/insert",
             new InsertCompetitionStageRequest("Championship", "Late", only.StageId, "After"));
-        insert.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        insert.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode((await insert.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))!)
             .Should().Be(ApplicationErrorCodes.StructureNotMutable);
 
         using var reorder = await client.PutAsJsonAsync(
             $"/competitions/{competitionId}/stages/order",
             new SetCompetitionStageOrderRequest([only.StageId]));
-        reorder.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        reorder.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode((await reorder.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))!)
             .Should().Be(ApplicationErrorCodes.StructureNotMutable);
 

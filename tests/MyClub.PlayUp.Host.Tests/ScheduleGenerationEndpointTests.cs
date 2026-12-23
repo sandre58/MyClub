@@ -206,7 +206,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task Regeneration_for_some_matches_is_blocked_by_placements_of_the_others_with_400Async()
+    public async Task Regeneration_for_some_matches_is_blocked_by_placements_of_the_others_with_409Async()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
@@ -229,7 +229,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 TargetMatchIds: someTargets,
                 MatchDurationMinutes: 90));
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         problem.Should().NotBeNull();
         GetProblemCode(problem).Should().Be(ApplicationErrorCodes.ScheduleBlockedByExistingPlacement);
@@ -237,7 +237,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task Apply_with_overlapping_matches_returns_400_with_reasons_and_saves_nothingAsync()
+    public async Task Apply_with_overlapping_matches_returns_409_with_reasons_and_saves_nothingAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
@@ -250,7 +250,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
             $"/stages/{stageId}/schedule/apply",
             new ApplyScheduleRequest(edited, [.. edited.Select(a => a.MatchId)]));
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetProblemCode(problem!).Should().Be(ApplicationErrorCodes.ScheduleApplyConflict);
         GetProblemReasons(problem!).Should().NotBeEmpty();

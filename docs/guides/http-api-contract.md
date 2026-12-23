@@ -360,7 +360,7 @@ Application `StartStage`: Domain `Ready → Running`.
 | :--- | :--- |
 | **204** | Started successfully |
 | **404** | Stage or competition not found |
-| **400** | Start readiness (`Application.StartBlockedUnmaterialized`) |
+| **409** | Start readiness (`Application.StartBlockedUnmaterialized`) |
 | **409** | Not Ready, initial KO not playable, or `Application.CompetitionClosed` (`Stage.NotReady`, `Stage.InvalidTransition`, …) |
 
 #### `POST /stages/{stageId}/complete` → 204 No Content
@@ -383,7 +383,7 @@ Application `RevertToDraft`: Domain `Ready → Draft` when no matches are attach
 | :--- | :--- |
 | **204** | Reverted successfully |
 | **404** | Stage or competition not found |
-| **400** | Matches attached (`Application.RevertToDraftBlocked`) |
+| **409** | Matches attached (`Application.RevertToDraftBlocked`) |
 | **409** | Invalid transition or `Application.CompetitionClosed` |
 
 #### `POST /stages/{stageId}/revert-to-ready` → 204 No Content
@@ -394,7 +394,7 @@ Application `RevertToReady`: Domain `Running` \| `Suspended` → `Ready` when no
 | :--- | :--- |
 | **204** | Reverted successfully |
 | **404** | Stage or competition not found |
-| **400** | Match engaged (`Application.RevertToReadyBlocked`) |
+| **409** | Match engaged (`Application.RevertToReadyBlocked`) |
 | **409** | Invalid transition or `Application.CompetitionClosed` |
 
 ### `POST /competitions/{competitionId}/structure` → 200 `ConfigureStructureResponse`
@@ -443,7 +443,7 @@ Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears 
 | **200** | Skeleton created or rebuilt |
 | **400** | Invalid cup tree parameters (`Application.InvalidStructureIntent`) |
 | **400** | Rebuild of a cup tree stage with `bracketSize` only (`Application.CupTreeRebuildRequiresShape`) |
-| **400** | Matches attached or lifecycle blocks structure mutation (`Application.StructureNotMutable`, etc.) |
+| **409** | Matches attached or lifecycle blocks structure mutation (`Application.StructureNotMutable`, etc.) |
 
 Mono-round cups keep `{ "format": "Cup", "bracketSize": 8 }` with **one** round and **no** persisted `cup_shape`.
 
@@ -665,12 +665,12 @@ Replaces or clears the **stage default** TieFormat (`clear: true` clears).
 }
 ```
 
-**Draft** when the competition is not Running or Suspended; a Draft phase under a Running or Suspended competition → **400** `Application.StructureNotMutable`. **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
+**Draft** when the competition is not Running or Suspended; a Draft phase under a Running or Suspended competition → **409** `Application.StructureNotMutable`. **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
 
 | Phase | Edit | HTTP | Effect |
 |---|---|---|---|
 | Draft, competition not Running/Suspended | any | **204** | persisted; stays Draft |
-| Draft, competition Running or Suspended | any | **400** `Application.StructureNotMutable` | unchanged |
+| Draft, competition Running or Suspended | any | **409** `Application.StructureNotMutable` | unchanged |
 | Ready, no matches | no effective change | **204** | persisted; stays Ready; no `StageRevertedToDraft` |
 | Ready, no matches | effective change | **409** `Stage.StructureLocked` | unchanged |
 | Ready, with matches | any (including no-effect) | **409** `Application.TieFormatFrozenByMatches` | unchanged |
@@ -678,7 +678,7 @@ Replaces or clears the **stage default** TieFormat (`clear: true` clears).
 
 #### `PUT /stages/{stageId}/rounds/{roundId}/tie-format` → 204 No Content
 
-Replaces or clears a **Round** TieFormat (same body shape as stage default). **Draft** when the competition is not Running or Suspended; a Draft phase under a Running or Suspended competition → **400** `Application.StructureNotMutable`. **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
+Replaces or clears a **Round** TieFormat (same body shape as stage default). **Draft** when the competition is not Running or Suspended; a Draft phase under a Running or Suspended competition → **409** `Application.StructureNotMutable`. **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
 
 #### `PUT /stages/{stageId}/tie-format-edits` → 204 No Content
 
@@ -702,7 +702,7 @@ When `replaceDefault` is `true`, `default` is required (otherwise **400** `Appli
 | Phase | Edit | HTTP | Effect |
 |---|---|---|---|
 | Draft, competition not Running/Suspended | any | **204** | persisted; stays Draft |
-| Draft, competition Running or Suspended | any | **400** `Application.StructureNotMutable` | unchanged |
+| Draft, competition Running or Suspended | any | **409** `Application.StructureNotMutable` | unchanged |
 | Ready, no matches | no effective change | **204** | persisted; stays Ready; no `StageRevertedToDraft` |
 | Ready, no matches | effective change | **409** `Stage.StructureLocked` | unchanged |
 | Ready, with matches | any (including no-effect) | **409** `Application.TieFormatFrozenByMatches` | unchanged |
@@ -1223,7 +1223,7 @@ Contributor copy for a manual origin, when a tooltip is shown: “Display origin
 
 ### `POST /stages/{stageId}/draws/{drawId}/release-aligned-placements` → `ReleaseDrawAlignedPlacementsDto`
 
-Decision D — explicit liberate: clears occupants that still exactly match this draw’s resolution. Slot: `SlotResults` (`EntryId` match, no DirectAssignment). Group: `GroupResults` when the entry is still in that group, via the draw removal path (Draft or Ready). Does **not** cancel the draw, does **not** replace divergent occupants, and does **not** revert Ready to Draft. The draw must be Cancelled; otherwise `Application.DrawReleaseRequiresCancelled` (409), including when the draw is also not Resolved. A Cancelled draw that is not Resolved, or a published draw still applied on the stage → `DrawReleaseFailure` (400). Group release on a Ready stage with attached matches → `Application.DrawReleaseBlockedByAttachedMatches` (409). Slot and Group release on Running, Suspended, and Completed → `Stage.StructureLocked` (409). Draft Group release keeps the per-entry opponent coherence check (`Stage.MaterializedOpponentConflict`).
+Decision D — explicit liberate: clears occupants that still exactly match this draw’s resolution. Slot: `SlotResults` (`EntryId` match, no DirectAssignment). Group: `GroupResults` when the entry is still in that group, via the draw removal path (Draft or Ready). Does **not** cancel the draw, does **not** replace divergent occupants, and does **not** revert Ready to Draft. The draw must be Cancelled; otherwise `Application.DrawReleaseRequiresCancelled` (409), including when the draw is also not Resolved. A Cancelled draw that is not Resolved, or a published draw still applied on the stage → `DrawReleaseFailure` (409). Group release on a Ready stage with attached matches → `Application.DrawReleaseBlockedByAttachedMatches` (409). Slot and Group release on Running, Suspended, and Completed → `Stage.StructureLocked` (409). Draft Group release keeps the per-entry opponent coherence check (`Stage.MaterializedOpponentConflict`).
 
 ```json
 {
@@ -1261,7 +1261,7 @@ The command rejects any `Redo` state other than `Available`, not just `Blocked`:
 | Cup Default + `FixedSlots`: target slots not vacant once this draw's own placements are excluded | `Application.DrawLaunchGridNotVacant` |
 | Groups: the shared launch rule, with this draw's drawn teams (resolution minus fixed groups) treated as vacant, refuses before Cancel. Nothing is saved. Typical codes: `Application.DrawGroupShapeInvalid`, `Application.DrawGroupSeatsReservedByInboundFeed`, `Application.DrawFixedPotConflict`, `Application.DrawFixedOutsideComposition`, `Application.DrawFixedExceedsCapacity`, `Application.DrawPotsMissing` | same code |
 
-The upfront check runs with the full competition stage list (same as the stage read model when the repository loads every phase). Apply, Release, and Cancel keep the single-stage evaluator; only Redo and the read projection pass every phase. When the upfront check is `Available`, a mid-sequence failure (for example applying a preview after a new direct assignment on a targeted slot) still rolls back the whole command; publish-and-apply on such a stale preview returns **400** `Application.DrawApplyFailure` with nothing applied.
+The upfront check runs with the full competition stage list (same as the stage read model when the repository loads every phase). Apply, Release, and Cancel keep the single-stage evaluator; only Redo and the read projection pass every phase. When the upfront check is `Available`, a mid-sequence failure (for example applying a preview after a new direct assignment on a targeted slot) still rolls back the whole command; publish-and-apply on such a stale preview returns **409** `Application.DrawApplyFailure` with nothing applied.
 
 ```json
 {
@@ -1295,7 +1295,7 @@ The sporting order is a constraint: a leg starts after the previous leg ends; a 
 
 Repeated ids are rejected before any load as **400** `Application.ScheduleRequestDuplicateId` (a `ProblemDetails` error, not a 200 `InvalidRequest`). This covers a repeated id in `resourceIds`, and a repeated id in a non-empty `targetMatchIds`. `extensions.reasons` lists one entry per repeated id. The check runs before the stage lookup, so a request with duplicates and an unknown stage returns **400**, not **404**.
 
-Current stage placements are taken into account as follows: placements of the target matches are ignored (apply replaces them); placements that do not overlap the horizon are ignored; a placement that overlaps the horizon is kept as a fixed occupation only when it lies fully inside the horizon and on a requested resource. Any other overlapping placement blocks the request with **400** `Application.ScheduleBlockedByExistingPlacement`, with one `reasons` entry per blocking placement, so that a proposal never double-books a resource already used by the stage. The `Scheduling.FixedOutsideHorizon` and `Scheduling.ExistingAssignmentResourceUnknown` codes are therefore not produced by this endpoint.
+Current stage placements are taken into account as follows: placements of the target matches are ignored (apply replaces them); placements that do not overlap the horizon are ignored; a placement that overlaps the horizon is kept as a fixed occupation only when it lies fully inside the horizon and on a requested resource. Any other overlapping placement blocks the request with **409** `Application.ScheduleBlockedByExistingPlacement`, with one `reasons` entry per blocking placement, so that a proposal never double-books a resource already used by the stage. The `Scheduling.FixedOutsideHorizon` and `Scheduling.ExistingAssignmentResourceUnknown` codes are therefore not produced by this endpoint.
 
 The `Scheduling.DuplicateTargetMatch` and `Scheduling.DuplicateResourceContext` codes below are no longer produced by this endpoint for those inputs. They remain as domain codes for callers of the domain generator.
 
@@ -1349,15 +1349,15 @@ The `Scheduling.DuplicateTargetMatch` and `Scheduling.DuplicateResourceContext` 
 
 Body: `{ assignments: [{ matchId, start, resourceId }], targetMatchIds, matchDurationMinutes? }`. Only the targets are written. `matchDurationMinutes` (1–1440, default 90) is used to check overlaps and is not stored; send the value used to generate.
 
-The calendar that would result is checked. **400** `Application.ScheduleApplyConflict`, with one `reasons` entry per conflict and nothing saved, when a changed placement: belongs to a match that is not `Scheduled` or `Postponed`; overlaps another match on the same resource or for the same participant; or breaks the sporting order described above. Conflicts between placements that the request leaves unchanged are not reported. Placements of cancelled matches are ignored.
+The calendar that would result is checked. **409** `Application.ScheduleApplyConflict`, with one `reasons` entry per conflict and nothing saved, when a changed placement: belongs to a match that is not `Scheduled` or `Postponed`; overlaps another match on the same resource or for the same participant; or breaks the sporting order described above. Conflicts between placements that the request leaves unchanged are not reported. Placements of cancelled matches are ignored.
 
 ## Error contract (`ProblemDetails`)
 
 | HTTP | When |
 | :--- | :--- |
-| **404** | Missing resource — `ApplicationFailureException` with `Application.StageNotFound`, `Application.CompetitionNotFound`, or `Application.MatchNotFound` |
-| **409** | Business conflict / closed competition / Domain rule — specific Application codes below, or any `DomainException` (`extensions.code` = Domain code) |
-| **400** | Other `ApplicationFailureException` codes (invalid request / preconditions) |
+| **404** | Missing resource — `ApplicationFailureException` in the `NotFound` category, or a `DomainException` whose code ends with `NotFound` |
+| **409** | The current state refuses the request — `ApplicationFailureException` in the `Conflict` category, or any other `DomainException` (`extensions.code` = Domain code) |
+| **400** | The request is wrong whatever the current state — `ApplicationFailureException` in the `Invalid` category, or an unreadable request |
 | **500** | Unhandled exception, or mapped server failure (e.g. Media `Media.StorageDeleteFailed`) |
 
 ### Correlation
@@ -1372,46 +1372,51 @@ ProblemDetails extensions:
 - `code` — machine-readable string (SPA maps via `errors` i18n namespace; English `detail` is diagnostic fallback)
 - `reasons` — optional string array (e.g. completion blockers)
 
-### Application codes mapped to 409
+### Application error categories
 
-- `Application.MatchOperationNotAllowed`
-- `Application.ConsequenceOperationNotAllowed`
-- `Application.SlotOccupancyConflict`
-- `Application.CompletionNotAllowed`
-- `Application.StageCompletionBlocked`
-- `Application.CompetitionClosed`
-- `Application.DrawReleaseBlockedByAttachedMatches`
-- `Application.DrawReleaseRequiresCancelled`
-- `Application.DrawRedoRequiresApplied`
-- `Application.DrawLaunchDirectAssignmentPresent`
-- `Application.DrawLaunchGridNotVacant`
-- `Application.DrawGroupSeatsReservedByInboundFeed`
-- `Application.DrawFixedPotConflict`
-- `Application.DrawFixedOutsideComposition`
-- `Application.DrawFixedExceedsCapacity`
-- `Application.DrawGroupShapeInvalid`
-- `Application.DrawPotsMissing`
-- `Application.DrawNoFreeSlot`
-- `Application.DrawNotEnoughTeams`
-- `Application.DrawTooManyTeams`
-- `Application.SwissRoundAlreadyGenerated`
-- `Application.SwissRoundOneRequiresCaseMaterialization`
-- `Application.SwissRoundOneRemovalBlockedRunning`
-- `Application.AppliedDrawGroupPlacementProtected`
-- `Application.GroupSeatReservedByInboundFeed`
-- `Application.GroupMembershipStale`
-- `Application.ManualGroupPlacementBlockedByActiveDraw`
-- `Application.TieFormatFrozenByMatches`
+Every code in `ApplicationErrorCodes` declares one category (`ApplicationErrorCategory`), and the Host derives the status from it. A code that is not listed below is a `Conflict` (409). `title` names the category (`Not found`, `Conflict`, `Invalid request`); clients select their message from `code`.
 
-### Application codes mapped to 404
+Codes thrown as Application failures but declared by the Domain (`Rules.EntryRulesInvalid`, `Match.ParticipantsUnresolved`, cup capacity refusals) are 409.
+
+#### `NotFound` (404)
 
 - `Application.StageNotFound`
 - `Application.CompetitionNotFound`
 - `Application.MatchNotFound`
+- `Application.ProgressionPathNotFound`
+- `Application.QualificationGroupNotFound`
+- `Application.DeclaredMemberNotFound`
+- `Application.CascadeReplaceOccupantNotFound`
+- `Application.ResolutionReleaseOccupantNotFound`
 
-### Other Application codes (400 by default)
+#### `Invalid` (400)
 
-Including (non-exhaustive; see `ApplicationErrorCodes`): `DanglingFeedTarget`, `StageNotInCompetition`, `SlotFeedsInvalid`, `FixtureInvalid`, `TieFormatRequired`, qualification standing codes, `DrawApplyFailure`, `DrawKindNotSupported`, `DrawGenerationFailure`, `DrawReleaseFailure`, `ScheduleGenerationFailure`, `ScheduleGenerationLimitExceeded`, `ScheduleApplyFailure`, `EntryCapacityExceeded`, `InvalidStructureIntent`, `CupBracketNotPowerOfTwo`, `StructureNotMutable`, `MaterializationFailure`, `SwissRoundGenerationFailure`, `InvalidCompletionMode`.
+- `Application.StageNotInCompetition`
+- `Application.TieFormatRequired`
+- `Application.QualificationSourceNotSupported`
+- `Application.DrawKindNotSupported`
+- `Application.ScheduleGenerationFailure`
+- `Application.ScheduleGenerationLimitExceeded`
+- `Application.ScheduleRequestDuplicateId`
+- `Application.ScheduleApplyFailure`
+- `Application.InvalidStructureIntent`
+- `Application.RulesReplaceRequiresListOrClear`
+- `Application.CupBracketNotPowerOfTwo`
+- `Application.CupRoundPlanSelectionRequired`
+- `Application.CupTreeRebuildRequiresShape`
+- `Application.InvalidCompletionMode`
+- `Application.MediaNotFound`
+- `Application.InvalidDeclaredMemberRole`
+- `Application.EmptyEntryLot`
+- `Application.DuplicateEntryLotId`
+- `Application.InvalidSide`
+- `Application.InvalidCompositionStatus`
+- `Application.MatchNotInCompetition`
+- `Application.InvalidDisciplinaryType`
+
+#### Extra extensions
+
+`Application.ReadyConsumerWouldBreak` also returns `consumerStageIds`. A refused group lot entry also returns `entryId`.
 
 Overview from-slots readiness is projected only when an opportunity exists (occupied uncovered slots). It does **not** leave a standing regulation blocker `InsufficientOccupiedSlots` when slots are still empty during early Cup construction.
 

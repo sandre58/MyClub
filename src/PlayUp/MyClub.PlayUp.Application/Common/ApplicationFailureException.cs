@@ -21,6 +21,7 @@ public sealed class ApplicationFailureException : Exception
         : base(message)
     {
         Code = code;
+        Category = ApplicationErrorCategories.Of(code);
         Reasons = reasons ?? [];
     }
 
@@ -34,6 +35,22 @@ public sealed class ApplicationFailureException : Exception
         : base(message, innerException)
     {
         Code = code;
+        Category = ApplicationErrorCategories.Of(code);
+        Reasons = [];
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ApplicationFailureException"/> class for a code
+    /// declared outside <see cref="ApplicationErrorCodes"/>.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    /// <param name="code">Stable machine-readable code.</param>
+    /// <param name="category">Failure category of <paramref name="code" />.</param>
+    public ApplicationFailureException(string message, string code, ApplicationErrorCategory category)
+        : base(message)
+    {
+        Code = code;
+        Category = category;
         Reasons = [];
     }
 
@@ -41,6 +58,11 @@ public sealed class ApplicationFailureException : Exception
     /// Gets the stable failure code.
     /// </summary>
     public string Code { get; }
+
+    /// <summary>
+    /// Gets the failure category.
+    /// </summary>
+    public ApplicationErrorCategory Category { get; }
 
     /// <summary>
     /// Gets optional machine reason codes explaining the failure.

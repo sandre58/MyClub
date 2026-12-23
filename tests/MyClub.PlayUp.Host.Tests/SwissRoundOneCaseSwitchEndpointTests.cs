@@ -125,7 +125,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         using var ready = await client.PutAsJsonAsync(
             $"/stages/{seed.StageId}/structure",
             new RebuildStageStructureRequest("Swiss", SwissRoundCount: 2, SwissTeamCount: 4));
-        ready.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        ready.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(ready)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
 
         (await client.PostAsync($"/competitions/{seed.CompetitionId}/prepare", null)).EnsureSuccessStatusCode();
@@ -133,7 +133,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         using var running = await client.PutAsJsonAsync(
             $"/stages/{seed.StageId}/structure",
             new RebuildStageStructureRequest("Swiss", SwissRoundCount: 2, SwissTeamCount: 4));
-        running.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        running.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(running)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }
 
@@ -201,18 +201,18 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         (await HostStageHttpHelpers.PostPrepareAsync(client, placed.StageId)).EnsureSuccessStatusCode();
         (await MaterializeAsync(client, placed.StageId, planEntireRound: true)).EnsureSuccessStatusCode();
         using var conflict = await AssignAsync(client, placed.StageId, "S1", placed.EntryIds[4], placed.EntryIds[0]);
-        conflict.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        conflict.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(conflict)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
         using var conflictDelete = await client.DeleteAsync(AssignmentUri(placed.StageId, "S1", placed.EntryIds[0]));
-        conflictDelete.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        conflictDelete.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(conflictDelete)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
 
         (await HostStageHttpHelpers.PostStartAsync(client, placed.StageId)).EnsureSuccessStatusCode();
         using var runningPut = await AssignAsync(client, placed.StageId, "S2", placed.EntryIds[4], placed.EntryIds[1]);
-        runningPut.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        runningPut.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(runningPut)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
         using var runningDelete = await client.DeleteAsync(AssignmentUri(placed.StageId, "S2", placed.EntryIds[1]));
-        runningDelete.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        runningDelete.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(runningDelete)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }
 
@@ -252,7 +252,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         await AffectAsync(client, seed.StageId, seed.EntryIds);
 
         using var missing = await client.PostAsJsonAsync(DrawsUri(seed.StageId), new CreateDrawRequest("Slot"));
-        missing.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        missing.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(missing)).Should().Be(ApplicationErrorCodes.DrawRulesRequired);
 
         (await client.PutAsJsonAsync(
@@ -275,7 +275,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
                 new ReplaceStageDrawRulesRequest(false, DrawMode.Random))).StatusCode
             .Should().Be(HttpStatusCode.Conflict);
         using var runningDraw = await client.PostAsJsonAsync(DrawsUri(running.StageId), new CreateDrawRequest("Slot"));
-        runningDraw.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        runningDraw.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(runningDraw)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }
 
@@ -480,14 +480,14 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         (await AssignAsync(client, empty.StageId, "S1", empty.EntryIds[0], null)).EnsureSuccessStatusCode();
         (await HostStageHttpHelpers.PostPrepareAsync(client, empty.StageId)).EnsureSuccessStatusCode();
         using var refused = await MaterializeAsync(client, empty.StageId, ["P1"]);
-        refused.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(refused)).Should().Be(ApplicationErrorCodes.SwissPairIncomplete);
 
         var draft = await CreateSwissAsync(client, "DraftMat", 4, 2, 4);
         await AffectAsync(client, draft.StageId, draft.EntryIds);
         await PlaceAllAsync(client, draft.StageId, draft.EntryIds);
         using var notReady = await MaterializeAsync(client, draft.StageId, planEntireRound: true);
-        notReady.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        notReady.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(notReady)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }
 
@@ -546,14 +546,14 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         await AffectAsync(client, empty.StageId, empty.EntryIds);
         (await HostStageHttpHelpers.PostPrepareAsync(client, empty.StageId)).EnsureSuccessStatusCode();
         using var blocked = await HostStageHttpHelpers.PostStartAsync(client, empty.StageId);
-        blocked.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        blocked.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var blockedProblem = await ReadProblemAsync(blocked);
         HostProblemDetails.ReadExtension(blockedProblem, "code").Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
         blockedProblem.Detail.Should().Contain("S1");
 
         var unmaterialized = await CreatePlacedReadyAsync(client, "StartOpen", 4);
         using var open = await HostStageHttpHelpers.PostStartAsync(client, unmaterialized.StageId);
-        open.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        open.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(open)).Should().Be(ApplicationErrorCodes.StartBlockedUnmaterialized);
 
         (await MaterializeAsync(client, unmaterialized.StageId, planEntireRound: true)).EnsureSuccessStatusCode();

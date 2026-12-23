@@ -23,6 +23,12 @@ public sealed class GroupPlacementRejectedException(string message, string code,
     public string Code { get; } = code;
 
     /// <summary>
+    /// Gets the failure category. A Domain refusal code is a conflict with the group's current state.
+    /// </summary>
+    public ApplicationErrorCategory Category { get; } =
+        ApplicationErrorCategories.Find(code) ?? ApplicationErrorCategory.Conflict;
+
+    /// <summary>
     /// Gets the entry the lot refused.
     /// </summary>
     public EntryId EntryId { get; } = entryId;
