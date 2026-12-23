@@ -264,6 +264,52 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         regenerated.Outcome.Should().Be(SchedulingOutcome.Success);
     }
 
+    [IntegrationFact]
+    public async Task Request_without_resource_returns_400_ScheduleResourceRequiredAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
+
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/schedule/generate",
+            new GenerateScheduleRequest(
+                HorizonStart,
+                HorizonStart.AddDays(7),
+                GranularityMinutes: 5,
+                TimeZoneId: "Europe/Paris",
+                ResourceIds: [],
+                MatchDurationMinutes: 90));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetProblemCode(problem!).Should().Be(ApplicationErrorCodes.ScheduleResourceRequired);
+    }
+
+    [IntegrationFact]
+    public async Task Stage_without_attached_match_returns_409_ScheduleGenerationFailureAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
+        using var dematerialize = await client.PostAsync($"/stages/{stageId}/matches/dematerialize", null);
+        dematerialize.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/schedule/generate",
+            new GenerateScheduleRequest(
+                HorizonStart,
+                HorizonStart.AddDays(7),
+                GranularityMinutes: 5,
+                TimeZoneId: "Europe/Paris",
+                ResourceIds: [Guid.CreateVersion7()],
+                MatchDurationMinutes: 90));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetProblemCode(problem!).Should().Be(ApplicationErrorCodes.ScheduleGenerationFailure);
+    }
+
     private static async Task<ScheduleProposalDto> GenerateAsync(
         HttpClient client,
         Guid stageId,

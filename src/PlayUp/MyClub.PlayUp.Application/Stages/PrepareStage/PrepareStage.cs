@@ -45,7 +45,7 @@ public static class PrepareStage
         {
             throw new ApplicationFailureException(
                 $"Stage '{target.Id}' prepare refused: cup entry bracket shape is invalid.",
-                ApplicationErrorCodes.CupBracketNotPowerOfTwo);
+                ApplicationErrorCodes.CupStageBracketInvalid);
         }
 
         EnsureStructureGraph(competition, target, drawsByStage, competitionStages);
@@ -94,7 +94,7 @@ public static class PrepareStage
         {
             throw new ApplicationFailureException(
                 $"Stage '{target.Id}' prepare refused: cup entry bracket shape is invalid.",
-                ApplicationErrorCodes.CupBracketNotPowerOfTwo);
+                ApplicationErrorCodes.CupStageBracketInvalid);
         }
 
         if (target.IsSwiss)

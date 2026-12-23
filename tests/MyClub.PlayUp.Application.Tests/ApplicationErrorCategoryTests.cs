@@ -32,6 +32,18 @@ public sealed class ApplicationErrorCategoryTests
     public void The_exception_takes_the_category_of_its_code(string code, ApplicationErrorCategory category) =>
         new ApplicationFailureException("detail", code).Category.Should().Be(category);
 
+    [Theory]
+    [InlineData(ApplicationErrorCodes.MaterializationPairKeyInvalid, ApplicationErrorCategory.Invalid)]
+    [InlineData(ApplicationErrorCodes.ScheduleResourceRequired, ApplicationErrorCategory.Invalid)]
+    [InlineData(ApplicationErrorCodes.CupBracketNotPowerOfTwo, ApplicationErrorCategory.Invalid)]
+    [InlineData(ApplicationErrorCodes.CupStageBracketInvalid, ApplicationErrorCategory.Conflict)]
+    [InlineData(ApplicationErrorCodes.ScheduleGenerationFailure, ApplicationErrorCategory.Conflict)]
+    [InlineData(ApplicationErrorCodes.CupTreeRebuildRequiresShape, ApplicationErrorCategory.Conflict)]
+    [InlineData(ApplicationErrorCodes.ProgressionPathNotFound, ApplicationErrorCategory.Conflict)]
+    [InlineData(ApplicationErrorCodes.QualificationGroupNotFound, ApplicationErrorCategory.Conflict)]
+    public void Refusals_split_by_nature_keep_their_category(string code, ApplicationErrorCategory category) =>
+        new ApplicationFailureException("detail", code).Category.Should().Be(category);
+
     [Fact]
     public void A_code_without_category_is_refused()
     {
