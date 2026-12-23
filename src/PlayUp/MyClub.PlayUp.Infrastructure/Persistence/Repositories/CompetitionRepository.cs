@@ -40,6 +40,7 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
         return row?.Status;
     }
 
+    /// <inheritdoc />
     public async Task<DisciplinaryRules?> GetDisciplinaryRulesReadOnlyAsync(
         CompetitionId id,
         CancellationToken cancellationToken = default)
@@ -54,6 +55,7 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
         return row?.Regulation.DisciplinaryRules;
     }
 
+    /// <inheritdoc />
     public async Task<MatchSheetEntry?> GetMatchSheetEntryReadOnlyAsync(
         CompetitionId id,
         EntryId entryId,
@@ -80,6 +82,7 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
                 [.. row.Members.Select(member => new MatchSheetEntryMember(member.Id, member.Role))]);
     }
 
+    /// <inheritdoc />
     public async Task<IReadOnlyList<Competition>> ListAsync(CancellationToken cancellationToken = default)
     {
         // StageIds and entry order are not hydrated.

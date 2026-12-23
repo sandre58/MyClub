@@ -119,6 +119,7 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
         return row?.Status;
     }
 
+    /// <inheritdoc />
     public Task<IReadOnlyList<Stage>> GetByIdsReadOnlyAsync(
         IReadOnlyList<StageId> ids,
         StageLoadProfile profile,
