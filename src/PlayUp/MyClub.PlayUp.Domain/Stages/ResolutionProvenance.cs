@@ -16,12 +16,12 @@ public sealed record ResolutionProvenance
     /// <summary>
     /// Placeholder path id for explicit non-verified provenance.
     /// </summary>
-    public const string NonVerifieePathId = "-";
+    public const string UnverifiedPathId = "-";
 
     /// <summary>
     /// Placeholder fingerprint for explicit non-verified provenance.
     /// </summary>
-    public const string NonVerifieeFingerprint = "-";
+    public const string UnverifiedFingerprint = "-";
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ResolutionProvenance"/> class.
@@ -75,24 +75,24 @@ public sealed record ResolutionProvenance
     /// <summary>
     /// Creates explicit non-verified provenance.
     /// </summary>
-    public static ResolutionProvenance NonVerifiee() =>
-        new(ResolutionProvenanceKind.NonVerifiee, NonVerifieePathId, NonVerifieeFingerprint);
+    public static ResolutionProvenance Unverified() =>
+        new(ResolutionProvenanceKind.Unverified, UnverifiedPathId, UnverifiedFingerprint);
 
     /// <summary>
     /// Creates direct-assignment provenance read from configuration.
     /// </summary>
-    public static ResolutionProvenance Directe(SlotKey slotKey, EntryId entryId) =>
+    public static ResolutionProvenance Direct(SlotKey slotKey, EntryId entryId) =>
         new(
-            ResolutionProvenanceKind.Directe,
+            ResolutionProvenanceKind.Direct,
             ResolutionPathIdentifier.ForDirectSlot(slotKey),
             ResolutionUpstreamFingerprint.ForDirectEntry(entryId));
 
     /// <summary>
     /// Creates draw resolution provenance for a published slot placement.
     /// </summary>
-    public static ResolutionProvenance Tirage(DrawId drawId, SlotKey slotKey, EntryId entryId) =>
+    public static ResolutionProvenance Draw(DrawId drawId, SlotKey slotKey, EntryId entryId) =>
         new(
-            ResolutionProvenanceKind.Tirage,
+            ResolutionProvenanceKind.Draw,
             ResolutionPathIdentifier.ForDrawSlot(drawId, slotKey),
             ResolutionUpstreamFingerprint.ForDrawPlacement(entryId));
 }

@@ -24,7 +24,7 @@ describe('presentedIssueCodes contract (Championship Ready)', () => {
     hasProgressionRules: false,
     progressionPathCount: 0,
     hasTieFormat: false,
-    affectationEntryCount: 4,
+    manualEntryCount: 4,
     compositionCapacity: 4,
     structureIssues: [],
     presentedIssueCodes: ['UnmaterializedConfrontations'],

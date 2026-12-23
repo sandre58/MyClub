@@ -131,7 +131,7 @@ public sealed class MatchRecordedGoalTests
         match.CorrectRecordedGoal(goal.Id, _dupont, Side.Home, _clock, _martin);
 
         match.RecordedGoals.Single().AssisterMemberId.Should().Be(_martin);
-        match.DomainEvents.OfType<MatchRecordedGoalChanged>().Should().ContainSingle();
+        match.DomainEvents.OfType<MatchRecordedGoalCorrected>().Should().ContainSingle();
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public sealed class MatchRecordedGoalTests
 
         match.RecordedGoals.Single().AssisterMemberId.Should().Be(_martin);
         match.Result.Should().Be(official);
-        match.DomainEvents.OfType<MatchRecordedGoalChanged>().Should().ContainSingle();
+        match.DomainEvents.OfType<MatchRecordedGoalCorrected>().Should().ContainSingle();
     }
 
     [Fact]
@@ -261,7 +261,7 @@ public sealed class MatchRecordedGoalTests
 
         match.CorrectRecordedGoal(goal.Id, _dupont, Side.Home, _clock);
 
-        match.DomainEvents.OfType<MatchRecordedGoalChanged>().Should().BeEmpty();
+        match.DomainEvents.OfType<MatchRecordedGoalCorrected>().Should().BeEmpty();
     }
 
     private Match CreateMatchWithSheet()

@@ -587,8 +587,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         stage.AddSlot("B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
         var fixture = stage.AddFixture(stage.Rounds[0].Id, Clock, "A", "B", "P1");
-        stage.AddResolvedPopulationEntry(home.Id, Clock, ResolutionProvenance.NonVerifiee());
-        stage.AddResolvedPopulationEntry(away.Id, Clock, ResolutionProvenance.NonVerifiee());
+        stage.AddResolvedPopulationEntry(home.Id, Clock, ResolutionProvenance.Unverified());
+        stage.AddResolvedPopulationEntry(away.Id, Clock, ResolutionProvenance.Unverified());
         stage.AssignEntryToSlot("A", home.Id, CompetitionInboundFeeds.For(stage, [stage]), Clock);
         stage.AssignEntryToSlot("B", away.Id, CompetitionInboundFeeds.For(stage, [stage]), Clock);
         var first = Match.Create(competition.Id, stage.Id, home.Id, away.Id, Clock);
@@ -792,7 +792,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             progression.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
             using var affectation = await client.PutAsJsonAsync(
-                $"/stages/{seed.SemiStageId}/affectation",
+                $"/stages/{seed.SemiStageId}/manual-entries",
                 new EntryIdsRequest(await ReadActiveEntryIdsAsync(client, seed.CompetitionId)));
             affectation.EnsureSuccessStatusCode();
         }

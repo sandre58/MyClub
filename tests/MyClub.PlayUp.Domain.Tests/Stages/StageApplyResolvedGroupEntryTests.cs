@@ -30,7 +30,7 @@ public sealed class StageApplyResolvedGroupEntryTests
         var group = stage.AddGroup("A", _clock);
         var entryId = EntryId.New();
 
-        stage.ApplyResolvedGroupEntry(group.Id, entryId, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedGroupEntry(group.Id, entryId, ResolutionProvenance.Unverified());
 
         group.EntryIds.Should().ContainSingle().Which.Should().Be(entryId);
     }
@@ -41,9 +41,9 @@ public sealed class StageApplyResolvedGroupEntryTests
         var stage = Stage.Create(_competitionId, new StageName("Poules"), SampleRegulations.Standard(), _clock);
         var group = stage.AddGroup("A", _clock);
         var entryId = EntryId.New();
-        stage.ApplyResolvedGroupEntry(group.Id, entryId, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedGroupEntry(group.Id, entryId, ResolutionProvenance.Unverified());
 
-        stage.ApplyResolvedGroupEntry(group.Id, entryId, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedGroupEntry(group.Id, entryId, ResolutionProvenance.Unverified());
 
         group.EntryIds.Should().ContainSingle().Which.Should().Be(entryId);
     }
@@ -55,9 +55,9 @@ public sealed class StageApplyResolvedGroupEntryTests
         var groupA = stage.AddGroup("A", _clock);
         var groupB = stage.AddGroup("B", _clock);
         var entryId = EntryId.New();
-        stage.ApplyResolvedGroupEntry(groupA.Id, entryId, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedGroupEntry(groupA.Id, entryId, ResolutionProvenance.Unverified());
 
-        var act = () => stage.ApplyResolvedGroupEntry(groupB.Id, entryId, ResolutionProvenance.NonVerifiee());
+        var act = () => stage.ApplyResolvedGroupEntry(groupB.Id, entryId, ResolutionProvenance.Unverified());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
         groupA.EntryIds.Should().ContainSingle().Which.Should().Be(entryId);
@@ -118,7 +118,7 @@ public sealed class StageApplyResolvedGroupEntryTests
         stage.Prepare(_clock);
         stage.Status.Should().Be(StageStatus.Ready);
 
-        stage.ApplyResolvedGroupEntry(group.Id, EntryId.New(), ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedGroupEntry(group.Id, EntryId.New(), ResolutionProvenance.Unverified());
 
         stage.Status.Should().Be(StageStatus.Ready);
     }
@@ -128,7 +128,7 @@ public sealed class StageApplyResolvedGroupEntryTests
     {
         var stage = Stage.Create(_competitionId, new StageName("Poules"), SampleRegulations.Standard(), _clock);
 
-        var act = () => stage.ApplyResolvedGroupEntry(GroupId.New(), EntryId.New(), ResolutionProvenance.NonVerifiee());
+        var act = () => stage.ApplyResolvedGroupEntry(GroupId.New(), EntryId.New(), ResolutionProvenance.Unverified());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.GroupNotFound);
     }

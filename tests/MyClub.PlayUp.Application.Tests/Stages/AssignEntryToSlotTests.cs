@@ -50,8 +50,8 @@ public sealed class AssignEntryToSlotTests
         var (competition, stage, first, second) = SeedCupWithTwoEntries();
         var slotA = stage.Slots[0].SlotKey;
         var slotB = stage.Slots[1].SlotKey;
-        stage.ApplyResolvedEntry(slotA, first, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(slotB, second, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(slotA, first, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(slotB, second, _clock, ResolutionProvenance.Unverified());
         StartCupFromOccupiedSlots(competition, stage);
 
         var act = () => AssignEntryToSlot.Execute(stage, stage.DrawsOf(), slotA, second, first, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
@@ -67,7 +67,7 @@ public sealed class AssignEntryToSlotTests
         var slotA = stage.Slots[0].SlotKey;
         var slotB = stage.Slots[1].SlotKey;
         AssignEntryToSlot.Execute(stage, stage.DrawsOf(), slotA, first, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
-        stage.ApplyResolvedEntry(slotB, second, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(slotB, second, _clock, ResolutionProvenance.Unverified());
         StartCupFromOccupiedSlots(competition, stage);
 
         var act = () => ClearSlotAssignment.Execute(stage, stage.DrawsOf(), slotA, first, _clock);
@@ -103,7 +103,7 @@ public sealed class AssignEntryToSlotTests
     public void Clear_is_noop_when_no_direct_assignment()
     {
         var (stage, _) = SeedCupWithPopulation();
-        stage.ApplyResolvedEntry("S1", stage.CompositionEntries[0].EntryId, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", stage.CompositionEntries[0].EntryId, _clock, ResolutionProvenance.Unverified());
 
         var occupant = stage.FindSlot("S1")!.EntryId;
         ClearSlotAssignment.Execute(stage, stage.DrawsOf(), "S1", occupant, _clock).Should().BeFalse();
@@ -224,7 +224,7 @@ public sealed class AssignEntryToSlotTests
             StructureIntent.Cup(2, "KO"),
             _clock);
         var entry = competition.AddEntry(TeamId.New(), "Team A", _clock);
-        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, [entry.Id], _clock, [stage]);
+        ReplaceStageManualEntries.Execute(stage, stage.DrawsOf(), competition, [entry.Id], _clock, [stage]);
         return (stage, entry.Id);
     }
 
@@ -237,7 +237,7 @@ public sealed class AssignEntryToSlotTests
             _clock);
         var first = competition.AddEntry(TeamId.New(), "Team A", _clock);
         var second = competition.AddEntry(TeamId.New(), "Team B", _clock);
-        ReplaceStageAffectationAuthoring.Execute(
+        ReplaceStageManualEntries.Execute(
             stage,
             stage.DrawsOf(),
             competition,
@@ -273,7 +273,7 @@ public sealed class AssignEntryToSlotTests
 
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
         var entryIds = competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(entryIds, _clock);
+        stage.ReplaceManualEntries(entryIds, _clock);
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
@@ -302,7 +302,7 @@ public sealed class AssignEntryToSlotTests
         var entryA = competition.AddEntry(TeamId.New(), "Team A", _clock);
         var entryB = competition.AddEntry(TeamId.New(), "Team B", _clock);
         var entryC = competition.AddEntry(TeamId.New(), "Team C", _clock);
-        ReplaceStageAffectationAuthoring.Execute(
+        ReplaceStageManualEntries.Execute(
             stage,
             stage.DrawsOf(),
             competition,
@@ -312,8 +312,8 @@ public sealed class AssignEntryToSlotTests
 
         stage.SeedEntryRoundBracketPairs();
         var round = stage.AddRound("Tour", _clock);
-        stage.ApplyResolvedEntry("S1", entryA.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S2", entryB.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entryA.Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S2", entryB.Id, _clock, ResolutionProvenance.Unverified());
 
         var fixture = stage.AddFixture(round.Id, _clock, "S1", "S2", "P1");
         var match = Match.Create(competition.Id, stage.Id, entryA.Id, entryB.Id, _clock);

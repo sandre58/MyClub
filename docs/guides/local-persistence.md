@@ -84,9 +84,9 @@ Five templates today. Capacity demos — not full real calendars. They are built
 | :--- | :------------ |
 | `ligue-1` | Championship, 18 clubs (JSON) — **`DoubleRoundRobin`**, 34 matchdays, PairMirror (`N×(N−1)` = 306). Capacity demo, not a real L1 calendar. Use `:finished` for Standing → `CompetitionOutcome`. |
 | `champions-league` | Groups 8×4 · 32 clubs — **Groups capacity** demo (classic CL group-stage shape). **Not** UEFA League Phase; **not** Swiss; no KO. No competition Outcome (aligned Domain). |
-| `world-cup` | Groups 8×4 → Top2 → R16 population → **Slot Draw** → QF→SF → Final + Bronze played · PlacementAwards ranks 1–4 · **Completed** + `CompetitionOutcome`. `:progress` ignored. |
-| `coupe-de-france` | Cup 32 · R32 **draw** · one single-leg phase per round (32es → Finale) · Winner→Population **intents** · **Slot draws** 16es→…→Finale · PlacementAwards 1–2 · **Completed** + Outcome. `:progress` ignored. |
-| `euro-across-groups` | Groups 6×4 → Top2 + **best 4 thirds** (`AcrossGroups` P=3) → R16 population → Slot Draw → QF→SF→Final · PlacementAwards 1–2 · **Completed** + Outcome. `:progress` ignored. |
+| `world-cup` | Groups 8×4 → Top2 → R16 population → **Slot Draw** → QF→SF → Final + Bronze played · FinalRankings ranks 1–4 · **Completed** + `CompetitionOutcome`. `:progress` ignored. |
+| `coupe-de-france` | Cup 32 · R32 **draw** · one single-leg phase per round (32es → Finale) · Winner→Population **intents** · **Slot draws** 16es→…→Finale · FinalRankings 1–2 · **Completed** + Outcome. `:progress` ignored. |
+| `euro-across-groups` | Groups 6×4 → Top2 + **best 4 thirds** (`AcrossGroups` P=3) → R16 population → Slot Draw → QF→SF→Final · FinalRankings 1–2 · **Completed** + Outcome. `:progress` ignored. |
 
 Team lists live in embedded JSON under `MyClub.PlayUp.Development/Datasets/` (display name, short name, colors, `logoAsset`). Inspired templates also seed:
 
@@ -256,7 +256,7 @@ Generation demos: `--templates ligue-1:finished` (Championship Outcome) · `--te
 
 Reset is refused unless the DB name ends with `_dev`, the host is localhost/loopback, and the environment is not Production. Host has **no** reset/seed capability.
 
-## Unsupported legacy regulation JSON (Progression / PlacementAward)
+## Unsupported legacy regulation JSON (Progression / FinalRanking)
 
 Cup V1 Paths are **PairKey-only** (`SourcePairKey` = `BracketPair.PairKey`). There is **no** application migration, dual-read, or fallback from the former FixtureId-based path identity (`SourceFixtureId`, Guid `"N"` as PairKey).
 

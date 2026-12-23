@@ -35,7 +35,7 @@ export function fixturePresentedIssueCodesFromStructure(
   const places = resolvePlacesN(stage);
   if (places != null && places > 0) {
     const entries =
-      (stage.affectationEntryCount ?? 0) +
+      (stage.manualEntryCount ?? 0) +
       inboundPopulationConfiguredVolume(data, stage.stageId);
     if (entries - places < 0 && !raw.includes('PopulationShortfall')) {
       raw.push('PopulationShortfall');

@@ -18,10 +18,10 @@ public sealed record CupShape(int FirstRoundConfrontations, int RoundCount, bool
     /// </summary>
     public const int ThirdPlaceRoundNumber = 0;
 
-    /// <summary>Gets the minimum confrontations at tour 1.</summary>
+    /// <summary>Gets the minimum confrontations in round 1.</summary>
     public const int MinFirstRoundConfrontations = 1;
 
-    /// <summary>Gets the maximum confrontations at tour 1.</summary>
+    /// <summary>Gets the maximum confrontations in round 1.</summary>
     public const int MaxFirstRoundConfrontations = 128;
 
     /// <summary>Gets entry-round slot count (two places per first-round confrontation).</summary>
@@ -78,7 +78,7 @@ public sealed record CupShape(int FirstRoundConfrontations, int RoundCount, bool
     }
 
     /// <summary>
-    /// Returns whether the petite finale option is structurally allowed for this shape.
+    /// Returns whether the third-place match option is structurally allowed for this shape.
     /// </summary>
     public static bool ThirdPlaceIsAvailable(int firstRoundConfrontations, int roundCount) =>
         roundCount >= 2

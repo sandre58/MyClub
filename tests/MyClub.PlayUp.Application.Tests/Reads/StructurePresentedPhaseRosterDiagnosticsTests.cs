@@ -139,7 +139,7 @@ public sealed class StructurePresentedPhaseRosterDiagnosticsTests
 
         var e1 = competition.AddEntry(TeamId.New(), "Direct0", _clock).Id;
         var e2 = competition.AddEntry(TeamId.New(), "Direct1", _clock).Id;
-        champ.ReplaceAffectationAuthoring([e1, e2], _clock);
+        champ.ReplaceManualEntries([e1, e2], _clock);
 
         ReplaceStageQualificationRules.Execute(
             groups,

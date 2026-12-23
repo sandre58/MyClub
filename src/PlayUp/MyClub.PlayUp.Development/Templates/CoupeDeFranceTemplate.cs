@@ -16,7 +16,7 @@ namespace MyClub.PlayUp.Development.Templates;
 /// <remarks>
 /// Progression Sorties = Winner → Population intents; each downstream Place fill = Slot Draw
 /// (plus R32 Slot draw). Affectation authoring only on R32; R16+ membership via Apply + Draw.
-/// PlacementAwards ranks 1–2; Completed + Outcome.
+/// FinalRankings ranks 1–2; Completed + Outcome.
 /// Mid-bracket from-slots demo = <c>cup-qf-sf</c>. <c>:progress</c> ignored.
 /// </remarks>
 public sealed class CoupeDeFranceTemplate : ICompetitionTemplate
@@ -29,7 +29,7 @@ public sealed class CoupeDeFranceTemplate : ICompetitionTemplate
 
     /// <inheritdoc />
     public string Description =>
-        "Cup 32 (JSON) · R32 slot draw · one single-leg phase per round · Winner→Population · slot draws R16→Final · PlacementAwards 1–2 · Completed. :progress ignored.";
+        "Cup 32 (JSON) · R32 slot draw · one single-leg phase per round · Winner→Population · slot draws R16→Final · FinalRankings 1–2 · Completed. :progress ignored.";
 
     /// <inheritdoc />
     public CompetitionRecipe Recipe { get; } = new()

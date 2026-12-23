@@ -32,7 +32,7 @@ namespace MyClub.PlayUp.Application.Reads;
 /// </param>
 /// <param name="CompetitionOutcome">
 /// Derived final placements when Completed can conclude them for the Result surface.
-/// Sources: PlacementAwardRules + FixtureOutcome, else Championship/Swiss Overall Standing.
+/// Sources: FinalRankingRules + FixtureOutcome, else Championship/Swiss Overall Standing.
 /// Includes Host <c>presentation</c> (<c>Winner</c> | <c>Podium</c>) — Read UX hint, not Domain.
 /// Null when Abandoned / no presentable Result (no unique winner and not a podium case).
 /// </param>
@@ -85,14 +85,14 @@ public sealed record OverviewViewDto(
 /// <c>Winner</c> — hero winner; <c>Podium</c> — Top-3 presentation staging.
 /// </param>
 public sealed record CompetitionOutcomeDto(
-    IReadOnlyList<FinalPlacementDto> Places,
+    IReadOnlyList<FinalRankingDto> Places,
     string Presentation);
 
 /// <summary>One final placement in a <see cref="CompetitionOutcomeDto"/>.</summary>
 /// <param name="Rank">1-based final rank (Standing Position for Championship).</param>
 /// <param name="EntryId">Entry identity.</param>
 /// <param name="DisplayName">Entry display name for SPA.</param>
-public sealed record FinalPlacementDto(int Rank, Guid EntryId, string DisplayName);
+public sealed record FinalRankingDto(int Rank, Guid EntryId, string DisplayName);
 
 /// <summary>
 /// Overview calendar synthesis for Preparation / GeneratedCalendar (not Match hub duplication).

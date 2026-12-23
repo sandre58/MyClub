@@ -305,13 +305,13 @@ export function StructurePhaseCompositionBand({
       (showPlaceAssignmentSection || showCompositionDrawSection) ? (
         <GradientSeparator
           orientation="responsive"
-          className="structure-phase-composition__sep structure-phase-composition__sep--before-affectation"
+          className="structure-phase-composition__sep structure-phase-composition__sep--before-manual-entries"
         />
       ) : null}
 
       {showPlaceAssignmentSection ? (
         <section
-          className="structure-phase-composition__section structure-phase-composition__section--affectation"
+          className="structure-phase-composition__section structure-phase-composition__section--manual-entries"
           aria-labelledby="composition-place-assignment-heading"
         >
           <PanelHead

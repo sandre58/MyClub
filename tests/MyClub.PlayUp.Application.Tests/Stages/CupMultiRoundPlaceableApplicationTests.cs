@@ -109,7 +109,7 @@ public sealed class CupMultiRoundPlaceableApplicationTests
             .WithStructure(StructureIntent.CupTree(4, 3, false));
         var stage = situation.RequirePrimaryStage();
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
 
@@ -128,8 +128,8 @@ public sealed class CupMultiRoundPlaceableApplicationTests
     {
         var (competition, stage) = CupTreeWithTeams(8, true);
         var entries = stage.CompositionEntries.Select(row => row.EntryId).ToArray();
-        stage.ApplyResolvedEntry("T2-S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("PF-S1", entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("T2-S1", entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("PF-S1", entries[1], _clock, ResolutionProvenance.Unverified());
 
         var schematic = StageSchematicAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         schematic.Cases.Should().Contain(place =>
@@ -161,7 +161,7 @@ public sealed class CupMultiRoundPlaceableApplicationTests
             .WithStructure(StructureIntent.CupTree(4, 3, thirdPlace));
         var stage = situation.RequirePrimaryStage();
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
         return (situation.Competition, stage);

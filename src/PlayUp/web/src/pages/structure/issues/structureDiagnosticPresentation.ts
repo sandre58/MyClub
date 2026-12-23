@@ -25,7 +25,7 @@ export type StructureDiagnosticTile =
 /** Correction entry (dialog / action) for a diagnostic. */
 export type StructureDiagnosticCta =
   | 'places'
-  | 'affectation'
+  | 'manualEntries'
   | 'qualification'
   | 'progression'
   | 'sorties'
@@ -91,14 +91,14 @@ const BY_CODE: Record<string, StructureDiagnosticMeta> = {
   NonRootUnfed: {
     family: 'feed',
     tile: 'capacity',
-    cta: 'affectation',
+    cta: 'manualEntries',
     tone: 'progress',
     titleKey: 'graph.issues.NonRootUnfed',
   },
   AwaitingInboundQualification: {
     family: 'feed',
     tile: 'capacity',
-    cta: 'affectation',
+    cta: 'manualEntries',
     tone: 'progress',
     titleKey: 'graph.issues.AwaitingInboundQualification',
   },
@@ -175,7 +175,7 @@ const BY_CODE: Record<string, StructureDiagnosticMeta> = {
   PopulationShortfall: {
     family: 'capacity',
     tile: 'capacity',
-    cta: 'affectation',
+    cta: 'manualEntries',
     tone: 'progress',
     titleKey: 'graph.issues.PopulationShortfall',
   },
@@ -210,7 +210,7 @@ const BY_CODE: Record<string, StructureDiagnosticMeta> = {
   PhaseRosterIncomplete: {
     family: 'capacity',
     tile: 'capacity',
-    cta: 'affectation',
+    cta: 'manualEntries',
     tone: 'attention',
     titleKey: 'graph.issues.PhaseRosterIncomplete',
   },
@@ -224,7 +224,7 @@ const BY_CODE: Record<string, StructureDiagnosticMeta> = {
   SourcePopulationShortfall: {
     family: 'capacity',
     tile: 'capacity',
-    cta: 'affectation',
+    cta: 'manualEntries',
     tone: 'progress',
     titleKey: 'graph.issues.SourcePopulationShortfall',
   },

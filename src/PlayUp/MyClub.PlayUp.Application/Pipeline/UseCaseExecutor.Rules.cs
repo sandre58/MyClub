@@ -213,16 +213,16 @@ public sealed partial class UseCaseExecutor
     /// <summary>
     /// Replaces placement award rules on a stage (null/empty clears). Configuration only — no award resolution.
     /// </summary>
-    public async Task ReplaceStagePlacementAwardRulesAsync(
+    public async Task ReplaceStageFinalRankingRulesAsync(
         StageId stageId,
-        IReadOnlyList<PlacementAwardPathSpec>? paths,
+        IReadOnlyList<FinalRankingPathSpec>? paths,
         CancellationToken cancellationToken = default) =>
         await ExecuteOnStageCompetitionAsync(
             stageId,
             async innerToken =>
             {
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                ReplaceStagePlacementAwardRules.Execute(stage, paths, clock);
+                ReplaceStageFinalRankingRules.Execute(stage, paths, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

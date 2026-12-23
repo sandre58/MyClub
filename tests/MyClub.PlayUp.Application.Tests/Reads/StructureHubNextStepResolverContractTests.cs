@@ -69,7 +69,7 @@ public sealed class StructureHubNextStepResolverContractTests
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.PrimaryStage!;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
         PrepareStage.Execute(stage, situation.Stages.DrawsByStage(), situation.Stages, _clock);
@@ -92,7 +92,7 @@ public sealed class StructureHubNextStepResolverContractTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
         PrepareStage.Execute(stage, situation.Stages.DrawsByStage(), situation.Stages, _clock);
@@ -221,7 +221,7 @@ public sealed class StructureHubNextStepResolverContractTests
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.PrimaryStage!;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
 
@@ -240,7 +240,7 @@ public sealed class StructureHubNextStepResolverContractTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
         PrepareStage.Execute(stage, situation.Stages.DrawsByStage(), situation.Stages, _clock);
@@ -273,7 +273,7 @@ public sealed class StructureHubNextStepResolverContractTests
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.PrimaryStage!;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
         PrepareStage.Execute(stage, situation.Stages.DrawsByStage(), situation.Stages, _clock);
@@ -290,7 +290,7 @@ public sealed class StructureHubNextStepResolverContractTests
         var stage = situation.PrimaryStage!;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         var entry = situation.Competition.Entries[0];
-        stage.ReplaceAffectationAuthoring([entry.Id], _clock);
+        stage.ReplaceManualEntries([entry.Id], _clock);
         stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entry.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.ToLaunch);
@@ -392,7 +392,7 @@ public sealed class StructureHubNextStepResolverContractTests
         competition.AddStage(stageA.Id, _clock);
         foreach (var entry in competition.Entries)
         {
-            stageA.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
+            stageA.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
         }
 
         var stageB = Stage.Create(competition.Id, new StageName(nameB), SampleRegulations.Standard(), _clock);
@@ -400,7 +400,7 @@ public sealed class StructureHubNextStepResolverContractTests
         competition.AddStage(stageB.Id, _clock);
         foreach (var entry in competition.Entries)
         {
-            stageB.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
+            stageB.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
         }
 
         return (competition, [stageA, stageB]);
@@ -420,7 +420,7 @@ public sealed class StructureHubNextStepResolverContractTests
             stageA.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stageA.ReplaceAffectationAuthoring([.. competition.Entries.Select(entry => entry.Id)], _clock);
+        stageA.ReplaceManualEntries([.. competition.Entries.Select(entry => entry.Id)], _clock);
         PrepareStage.Execute(stageA, new[] { stageA }.DrawsByStage(), [stageA], _clock);
         PublishResolvedGroupDraw(stageA);
 
@@ -434,7 +434,7 @@ public sealed class StructureHubNextStepResolverContractTests
             stageB.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stageB.ReplaceAffectationAuthoring([.. competition.Entries.Select(entry => entry.Id)], _clock);
+        stageB.ReplaceManualEntries([.. competition.Entries.Select(entry => entry.Id)], _clock);
         PrepareStage.Execute(stageB, new[] { stageA, stageB }.DrawsByStage(), [stageA, stageB], _clock);
         PublishResolvedGroupDraw(stageB);
 
@@ -455,7 +455,7 @@ public sealed class StructureHubNextStepResolverContractTests
         competition.AddStage(ready.Id, _clock);
         foreach (var entry in competition.Entries)
         {
-            ready.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
+            ready.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
         }
 
         PrepareStage.Execute(ready, new[] { ready }.DrawsByStage(), [ready], _clock);
@@ -465,7 +465,7 @@ public sealed class StructureHubNextStepResolverContractTests
         competition.AddStage(running.Id, _clock);
         foreach (var entry in competition.Entries)
         {
-            running.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
+            running.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
         }
 
         PrepareStage.Execute(running, new[] { ready, running }.DrawsByStage(), [ready, running], _clock);
@@ -487,7 +487,7 @@ public sealed class StructureHubNextStepResolverContractTests
             groups.AssignEntryToGroup(orderedGroups[i / 4].Id, entries[i].Id);
         }
 
-        groups.ReplaceAffectationAuthoring([.. entries.Select(entry => entry.Id)], situation.Clock);
+        groups.ReplaceManualEntries([.. entries.Select(entry => entry.Id)], situation.Clock);
 
         var slotKeys = new[] { "QF1-A", "QF1-B", "QF2-A", "QF2-B" };
         var knockout = situation.AddKnockoutStage("KO", "KO", slotKeys);

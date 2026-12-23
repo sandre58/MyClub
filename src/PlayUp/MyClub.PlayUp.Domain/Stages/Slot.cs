@@ -23,10 +23,10 @@ public sealed class Slot : Entity<string>
 
     internal Slot(string slotKey)
         : base(global::MyClub.PlayUp.Domain.Stages.SlotKey.Create(slotKey).Value) =>
-        EntryUniquenessGroup = CupTreeSlotOccupancyRound.NonCupTreeGroup;
+        EntryUniquenessGroup = CupTreeSlotOccupancyRoundResolver.NonCupTreeGroup;
 
     /// <summary>
-    /// Gets the entry-uniqueness bucket: cup-tree competitive round number, or <see cref="CupTreeSlotOccupancyRound.NonCupTreeGroup"/>.
+    /// Gets the entry-uniqueness bucket: cup-tree competitive round number, or <see cref="CupTreeSlotOccupancyRoundResolver.NonCupTreeGroup"/>.
     /// </summary>
     public int EntryUniquenessGroup { get; private set; }
 

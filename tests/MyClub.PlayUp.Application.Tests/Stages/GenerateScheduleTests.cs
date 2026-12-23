@@ -144,8 +144,8 @@ public sealed class GenerateScheduleTests
             allowedStartWindows,
             null,
             null,
-            MatchParticipantRef.Known(EntryId.New()),
-            MatchParticipantRef.Known(EntryId.New()));
+            ScheduledParticipantRef.Known(EntryId.New()),
+            ScheduledParticipantRef.Known(EntryId.New()));
 
     private static ResourceSchedulingContext ResourceContext(ResourceId resourceId) =>
         new(

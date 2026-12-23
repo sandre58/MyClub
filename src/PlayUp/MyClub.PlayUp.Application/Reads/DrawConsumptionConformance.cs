@@ -130,7 +130,7 @@ public static class DrawConsumptionConformance
 
     private static HashSet<EntryId> EffectiveEntryPool(Stage stage)
     {
-        var affectation = stage.AffectationAuthoring.Select(entry => entry.EntryId).ToHashSet();
+        var affectation = stage.ManualEntries.Select(entry => entry.EntryId).ToHashSet();
         var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToHashSet();
         if (affectation.Count == 0)
         {

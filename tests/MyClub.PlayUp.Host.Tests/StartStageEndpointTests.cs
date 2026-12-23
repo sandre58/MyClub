@@ -163,10 +163,10 @@ public sealed class StartStageEndpointTests(HostPostgresFixture fixture)
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         for (var i = 0; i < entries.Length; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.Unverified());
         }
 
         var pair = stage.BracketPairs[0];

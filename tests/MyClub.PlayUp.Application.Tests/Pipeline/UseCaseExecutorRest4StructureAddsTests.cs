@@ -446,10 +446,10 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
         }
 
         var entries = scenario.Competition.Entries.Select(entry => entry.Id).ToArray();
-        scenario.Stage.ReplaceAffectationAuthoring(entries, _clock);
+        scenario.Stage.ReplaceManualEntries(entries, _clock);
         for (var i = 0; i < entries.Length; i++)
         {
-            scenario.Stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
+            scenario.Stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.Unverified());
         }
 
         PrepareStage.Execute(scenario.Stage, new[] { scenario.Stage }.DrawsByStage(), [scenario.Stage], _clock);

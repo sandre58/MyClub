@@ -80,7 +80,7 @@ public sealed class StandingCalculatorTests
         var rules = Rules(RankingCriterion.Points, RankingCriterion.GoalDifference);
         var matches = new[] { new StandingMatch(_a, _b, 2, 0), new StandingMatch(_b, _a, 3, 0) };
 
-        var standing = StandingCalculator.Calculate([_a, _b], matches, rules, MatchFilter.Home);
+        var standing = StandingCalculator.Calculate([_a, _b], matches, rules, StandingVenueFilter.Home);
 
         standing.Find(_a)!.Played.Should().Be(1);
         standing.Find(_a)!.Points.Should().Be(3);
@@ -96,7 +96,7 @@ public sealed class StandingCalculatorTests
         var rules = Rules(RankingCriterion.Points);
         var matches = new[] { new StandingMatch(_a, _b, 2, 1), new StandingMatch(_b, _a, 0, 0) };
 
-        var standing = StandingCalculator.Calculate([_a, _b], matches, rules, MatchFilter.Away);
+        var standing = StandingCalculator.Calculate([_a, _b], matches, rules, StandingVenueFilter.Away);
 
         standing.Find(_a)!.Played.Should().Be(1);
         standing.Find(_a)!.Points.Should().Be(1);
@@ -117,7 +117,7 @@ public sealed class StandingCalculatorTests
             new StandingMatch(_b, _c, 0, 0)
         };
 
-        var standing = StandingCalculator.Calculate([_a, _b, _c], matches, rules, MatchFilter.Home);
+        var standing = StandingCalculator.Calculate([_a, _b, _c], matches, rules, StandingVenueFilter.Home);
 
         standing.Find(_a)!.Points.Should().Be(4);
         standing.Find(_b)!.Points.Should().Be(4);
@@ -136,7 +136,7 @@ public sealed class StandingCalculatorTests
             new StandingMatch(_c, _b, 0, 0)
         };
 
-        var standing = StandingCalculator.Calculate([_a, _b, _c], matches, rules, MatchFilter.Away);
+        var standing = StandingCalculator.Calculate([_a, _b, _c], matches, rules, StandingVenueFilter.Away);
 
         standing.Find(_a)!.Points.Should().Be(4);
         standing.Find(_b)!.Points.Should().Be(4);
@@ -254,7 +254,7 @@ public sealed class StandingCalculatorTests
             [_a, _b],
             matches,
             rules,
-            MatchFilter.Home,
+            StandingVenueFilter.Home,
             [new StandingPenalty(_a, 3)]);
 
         standing.Find(_a)!.Played.Should().Be(1);

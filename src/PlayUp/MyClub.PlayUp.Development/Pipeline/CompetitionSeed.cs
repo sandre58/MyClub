@@ -685,7 +685,7 @@ public sealed class CompetitionSeed
 
     /// <summary>
     /// Final placement (Attribution) of the current knockout stage: winner and loser of its final pair take
-    /// <paramref name="winnerRank" /> and <paramref name="loserRank" /> (<c>ReplaceStagePlacementAwardRules</c>).
+    /// <paramref name="winnerRank" /> and <paramref name="loserRank" /> (<c>ReplaceStageFinalRankingRules</c>).
     /// </summary>
     /// <param name="winnerRank">Rank awarded to the winner.</param>
     /// <param name="loserRank">Rank awarded to the loser.</param>
@@ -699,11 +699,11 @@ public sealed class CompetitionSeed
         var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
         var finalRound = stage.BracketPairs.Max(pair => pair.RoundNumber);
         var pairKey = stage.BracketPairs.Single(pair => pair.RoundNumber == finalRound && !pair.IsThirdPlace).PairKey;
-        await _useCases.ReplaceStagePlacementAwardRulesAsync(
+        await _useCases.ReplaceStageFinalRankingRulesAsync(
                 stage.Id,
                 [
-                    new PlacementAwardPathSpec(pairKey, ProgressionOutcome.Winner, winnerRank),
-                    new PlacementAwardPathSpec(pairKey, ProgressionOutcome.Loser, loserRank)
+                    new FinalRankingPathSpec(pairKey, ProgressionOutcome.Winner, winnerRank),
+                    new FinalRankingPathSpec(pairKey, ProgressionOutcome.Loser, loserRank)
                 ],
                 cancellationToken)
             .ConfigureAwait(false);
@@ -1493,7 +1493,7 @@ public sealed class CompetitionSeed
 
     /// <summary>
     /// Fills every empty first-round place of the current knockout stage by hand, with the active entries
-    /// not already on one of its places, in registration order (<c>ReplaceStageAffectationAuthoring</c>,
+    /// not already on one of its places, in registration order (<c>ReplaceStageManualEntries</c>,
     /// then <c>AssignEntryToSlot</c>).
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -1512,7 +1512,7 @@ public sealed class CompetitionSeed
             .Take(empty.Length)
         ];
         Tick(TimeSpan.FromMinutes(5));
-        await _useCases.ReplaceStageAffectationAuthoringAsync(stage.Id, entries, cancellationToken)
+        await _useCases.ReplaceStageManualEntriesAsync(stage.Id, entries, cancellationToken)
             .ConfigureAwait(false);
         for (var index = 0; index < entries.Length; index++)
         {
@@ -1722,7 +1722,7 @@ public sealed class CompetitionSeed
     {
         var entryIds = (await ActiveEntryIdsAsync(cancellationToken).ConfigureAwait(false))[registrations];
         Tick(TimeSpan.FromMinutes(5));
-        await _useCases.ReplaceStageAffectationAuthoringAsync(RequireStage(), entryIds, cancellationToken)
+        await _useCases.ReplaceStageManualEntriesAsync(RequireStage(), entryIds, cancellationToken)
             .ConfigureAwait(false);
         return entryIds;
     }

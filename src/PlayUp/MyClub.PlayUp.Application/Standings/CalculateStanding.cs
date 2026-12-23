@@ -36,7 +36,7 @@ public static class CalculateStanding
         IEnumerable<Match> matches,
         StandingRules rules,
         IReadOnlyList<StandingPenalty> penalties,
-        MatchFilter filter = MatchFilter.All)
+        StandingVenueFilter filter = StandingVenueFilter.All)
     {
         ArgumentNullException.ThrowIfNull(participants);
         ArgumentNullException.ThrowIfNull(matches);
@@ -55,7 +55,7 @@ public static class CalculateStanding
         IEnumerable<MatchAttentionSlice> matches,
         StandingRules rules,
         IReadOnlyList<StandingPenalty> penalties,
-        MatchFilter filter = MatchFilter.All)
+        StandingVenueFilter filter = StandingVenueFilter.All)
     {
         ArgumentNullException.ThrowIfNull(participants);
         ArgumentNullException.ThrowIfNull(matches);
@@ -74,7 +74,7 @@ public static class CalculateStanding
         IEnumerable<MatchSummaryRow> matches,
         StandingRules rules,
         IReadOnlyList<StandingPenalty> penalties,
-        MatchFilter filter = MatchFilter.All)
+        StandingVenueFilter filter = StandingVenueFilter.All)
     {
         ArgumentNullException.ThrowIfNull(participants);
         ArgumentNullException.ThrowIfNull(matches);

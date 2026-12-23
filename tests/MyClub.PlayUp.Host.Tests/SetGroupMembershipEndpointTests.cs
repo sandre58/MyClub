@@ -329,7 +329,7 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             _clock,
             [],
             new Dictionary<StageId, StageDraws>()).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var group = stage.Groups[0];
         foreach (var index in members)
         {
@@ -369,7 +369,7 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         foreach (var index in members)
         {
             stage.AssignEntryToGroup(stage.Groups[0].Id, ids[index]);
@@ -402,7 +402,7 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(stage, draws, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group), [stage]);
         GenerateDrawResolution.Execute(

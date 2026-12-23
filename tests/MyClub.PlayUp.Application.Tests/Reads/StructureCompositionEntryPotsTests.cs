@@ -29,7 +29,7 @@ public sealed class StructureCompositionEntryPotsTests
             .WithStructure(StructureIntent.Groups(2, 4));
         var stage = situation.PrimaryStage!;
         var ids = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         ReplaceStageDrawRules.Execute(
             stage,
             stage.DrawsOf(),
@@ -50,7 +50,7 @@ public sealed class StructureCompositionEntryPotsTests
             .WithTeams("A", "B", "C", "D")
             .WithStructure(StructureIntent.Cup(4));
         var cupStage = cup.PrimaryStage!;
-        cupStage.ReplaceAffectationAuthoring(
+        cupStage.ReplaceManualEntries(
             [.. cup.Competition.Entries.Select(entry => entry.Id)],
             _clock);
         ReplaceStageDrawRules.Execute(
@@ -63,7 +63,7 @@ public sealed class StructureCompositionEntryPotsTests
             .WithTeams("A", "B", "C", "D")
             .WithStructure(StructureIntent.Groups(2, 2));
         var plainStage = plain.PrimaryStage!;
-        plainStage.ReplaceAffectationAuthoring(
+        plainStage.ReplaceManualEntries(
             [.. plain.Competition.Entries.Select(entry => entry.Id)],
             _clock);
 
@@ -71,7 +71,7 @@ public sealed class StructureCompositionEntryPotsTests
             .WithTeams("A", "B", "C", "D", "E", "F", "G", "H")
             .WithStructure(StructureIntent.Groups(2, 4));
         var indivisibleStage = indivisible.PrimaryStage!;
-        indivisibleStage.ReplaceAffectationAuthoring(
+        indivisibleStage.ReplaceManualEntries(
             [.. indivisible.Competition.Entries.Select(entry => entry.Id)],
             _clock);
         ReplaceStageDrawRules.Execute(

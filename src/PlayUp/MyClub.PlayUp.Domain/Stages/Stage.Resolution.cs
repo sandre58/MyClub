@@ -31,7 +31,7 @@ public sealed partial class Stage
         var slot = new Slot(key);
         if (CupShape is not null)
         {
-            slot.AssignEntryUniquenessGroup(CupTreeSlotOccupancyRound.ResolveGroup(key));
+            slot.AssignEntryUniquenessGroup(CupTreeSlotOccupancyRoundResolver.ResolveGroup(key));
         }
 
         _slots.Add(slot);
@@ -118,7 +118,7 @@ public sealed partial class Stage
                 _directAssignments.Add(assignment);
             }
 
-            slot.SetEntry(assignment.EntryId, ResolutionProvenance.Directe(assignment.SlotKey, assignment.EntryId));
+            slot.SetEntry(assignment.EntryId, ResolutionProvenance.Direct(assignment.SlotKey, assignment.EntryId));
         }
 
         if (preservedAssignments.Count > 0)
@@ -157,7 +157,7 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Removes one resolved population entry. Affectation authoring is left untouched.
+    /// Removes one resolved population entry. Manual entries are left untouched.
     /// Allowed under the same mutability as dynamic resolution.
     /// </summary>
     /// <param name="entryId">Entry that leaves the population.</param>
@@ -207,7 +207,7 @@ public sealed partial class Stage
             return;
         }
 
-        MaterializedOpponentCoherence.EnsureEntryNotBoundToAttachedMatch(
+        MaterializedOpponentCoherenceValidator.EnsureEntryNotBoundToAttachedMatch(
             this,
             entryId,
             materializedParticipants ?? []);
@@ -255,17 +255,17 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Replaces the Affectation authoring set and syncs runtime membership by diff.
+    /// Replaces the manual entries set and syncs runtime membership by diff.
     /// Never replaces <see cref="CompositionEntries"/> wholesale — Apply-resolved entries remain.
     /// Allowed in Draft or Ready. Duplicates rejected; order preserved.
     /// Caller enforces the production freeze. No downstream-consumer exit guard.
     /// </summary>
-    /// <param name="entryIds">Authoring entry identities (may be empty to clear Affectation).</param>
+    /// <param name="entryIds">Manual entry identities (may be empty to clear manual entries).</param>
     /// <param name="clock">The clock used for domain events.</param>
     /// <param name="materializedParticipants">
     /// Participant snapshots of matches attached on this stage (empty when none). Required when membership shrinks.
     /// </param>
-    public void ReplaceAffectationAuthoring(
+    public void ReplaceManualEntries(
         IReadOnlyList<EntryId> entryIds,
         IClock clock,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
@@ -273,10 +273,10 @@ public sealed partial class Stage
         ArgumentNullException.ThrowIfNull(entryIds);
         ArgumentNullException.ThrowIfNull(clock);
         EnsureOperationalExitRulesMutable();
-        ApplyAffectationAuthoringReplacement(entryIds, clock, materializedParticipants);
+        ApplyManualEntriesReplacement(entryIds, clock, materializedParticipants);
     }
 
-    private void ApplyAffectationAuthoringReplacement(
+    private void ApplyManualEntriesReplacement(
         IReadOnlyList<EntryId> entryIds,
         IClock clock,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants)
@@ -288,20 +288,20 @@ public sealed partial class Stage
             if (!seen.Add(entryId))
             {
                 throw new DomainException(
-                    $"Entry '{entryId}' is duplicated in the Affectation authoring set.",
+                    $"Entry '{entryId}' is duplicated in the manual entries set.",
                     StageErrorCodes.DuplicateEntry);
             }
 
             distinct.Add(entryId);
         }
 
-        if (_affectationAuthoring.Count == distinct.Count
-            && _affectationAuthoring.Select(entry => entry.EntryId).SequenceEqual(distinct))
+        if (_manualEntries.Count == distinct.Count
+            && _manualEntries.Select(entry => entry.EntryId).SequenceEqual(distinct))
         {
             return;
         }
 
-        var previous = _affectationAuthoring.Select(entry => entry.EntryId).ToHashSet();
+        var previous = _manualEntries.Select(entry => entry.EntryId).ToHashSet();
         var next = distinct.ToHashSet();
         var withdrawn = previous.Where(id => !next.Contains(id)).ToList();
         var snapshots = materializedParticipants ?? [];
@@ -310,13 +310,13 @@ public sealed partial class Stage
             EnsureCompositionWithdrawalAllowed(entryId, snapshots);
         }
 
-        _affectationAuthoring.Clear();
+        _manualEntries.Clear();
         foreach (var entryId in distinct)
         {
-            _affectationAuthoring.Add(new CompositionEntry(entryId));
+            _manualEntries.Add(new CompositionEntry(entryId));
         }
 
-        Raise(new StageAffectationAuthoringReplaced(Id, clock));
+        Raise(new StageManualEntriesReplaced(Id, clock));
 
         var compositionChanged = false;
         foreach (var removed in withdrawn)
@@ -347,7 +347,7 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Clears Affectation authoring, runtime membership, and ForForm provenances (Structure rebuild).
+    /// Clears manual entries, runtime membership, and ForForm provenances (Structure rebuild).
     /// Draft/Ready only.
     /// </summary>
     /// <param name="clock">The clock used for domain events.</param>
@@ -358,7 +358,7 @@ public sealed partial class Stage
     {
         ArgumentNullException.ThrowIfNull(clock);
         var grouped = _groups.SelectMany(group => group.EntryIds).Distinct().ToList();
-        if (_affectationAuthoring.Count == 0
+        if (_manualEntries.Count == 0
             && _compositionEntries.Count == 0
             && _formPathResolutions.Count == 0
             && grouped.Count == 0)
@@ -378,15 +378,15 @@ public sealed partial class Stage
             ClearMembershipOnWithdrawal(entryId, snapshots);
         }
 
-        var hadAffectation = _affectationAuthoring.Count > 0;
+        var hadManualEntries = _manualEntries.Count > 0;
         var hadComposition = _compositionEntries.Count > 0;
-        _affectationAuthoring.Clear();
+        _manualEntries.Clear();
         _compositionEntries.Clear();
         _formPathResolutions.Clear();
 
-        if (hadAffectation)
+        if (hadManualEntries)
         {
-            Raise(new StageAffectationAuthoringReplaced(Id, clock));
+            Raise(new StageManualEntriesReplaced(Id, clock));
         }
 
         if (hadComposition)
@@ -396,7 +396,7 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Removes an entry from Affectation authoring and runtime membership when present
+    /// Removes an entry from manual entries and runtime membership when present
     /// (hard-delete of a competition entry). Drops provenances that pointed at that entry.
     /// </summary>
     /// <remarks>
@@ -410,11 +410,11 @@ public sealed partial class Stage
     public void RemoveCompositionEntryIfPresent(EntryId entryId, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        var hadAffectation = _affectationAuthoring.Any(entry => entry.EntryId.Equals(entryId));
+        var hadManualEntries = _manualEntries.Any(entry => entry.EntryId.Equals(entryId));
         var hadEntry = _compositionEntries.Any(entry => entry.EntryId.Equals(entryId));
         var hadResolution = _formPathResolutions.Any(resolution => resolution.EntryId.Equals(entryId));
         var owningGroup = _groups.FirstOrDefault(group => group.Contains(entryId));
-        if (!hadAffectation && !hadEntry && !hadResolution && owningGroup is null)
+        if (!hadManualEntries && !hadEntry && !hadResolution && owningGroup is null)
         {
             return;
         }
@@ -426,10 +426,10 @@ public sealed partial class Stage
         }
 
         _formPathResolutions.RemoveAll(resolution => resolution.EntryId.Equals(entryId));
-        if (hadAffectation)
+        if (hadManualEntries)
         {
-            _affectationAuthoring.RemoveAll(entry => entry.EntryId.Equals(entryId));
-            Raise(new StageAffectationAuthoringReplaced(Id, clock));
+            _manualEntries.RemoveAll(entry => entry.EntryId.Equals(entryId));
+            Raise(new StageManualEntriesReplaced(Id, clock));
         }
 
         if (!hadEntry)
@@ -468,9 +468,9 @@ public sealed partial class Stage
 
         var key = SlotKey.Create(slotKey).Value;
         var slot = FindSlot(key)!;
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(this);
         proposed[key] = entryId;
-        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+        MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(
             this,
             proposed,
             materializedParticipants ?? []);
@@ -486,9 +486,9 @@ public sealed partial class Stage
             _directAssignments.Add(assignment);
         }
 
-        WriteSlotOccupant(slot, entryId, ResolutionProvenance.Directe(key, entryId), clock);
+        WriteSlotOccupant(slot, entryId, ResolutionProvenance.Direct(key, entryId), clock);
         InvalidateLookupCaches();
-        TryRecordSwissRoundOneBye();
+        RecordSwissRoundOneByeIfEligible();
     }
 
     /// <summary>
@@ -610,9 +610,9 @@ public sealed partial class Stage
             return;
         }
 
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(this);
         proposed[key] = null;
-        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+        MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(
             this,
             proposed,
             materializedParticipants ?? []);
@@ -666,7 +666,7 @@ public sealed partial class Stage
         {
             WriteSlotOccupant(slot, entryId, provenance, clock);
             InvalidateLookupCaches();
-            TryRecordSwissRoundOneBye();
+            RecordSwissRoundOneByeIfEligible();
             return;
         }
 
@@ -677,16 +677,16 @@ public sealed partial class Stage
                 StageErrorCodes.DuplicateEntry);
         }
 
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(this);
         proposed[key] = entryId;
-        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+        MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(
             this,
             proposed,
             materializedParticipants ?? []);
 
         WriteSlotOccupant(slot, entryId, provenance, clock);
         InvalidateLookupCaches();
-        TryRecordSwissRoundOneBye();
+        RecordSwissRoundOneByeIfEligible();
     }
 
     /// <summary>
@@ -725,9 +725,9 @@ public sealed partial class Stage
                 StageErrorCodes.DuplicateEntry);
         }
 
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(this);
         proposed[key] = entryId;
-        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+        MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(
             this,
             proposed,
             materializedParticipants ?? []);
@@ -735,10 +735,10 @@ public sealed partial class Stage
         var directIndex = _directAssignments.FindIndex(assignment =>
             string.Equals(assignment.SlotKey, key, StringComparison.Ordinal));
         var written = directIndex >= 0
-            ? ResolutionProvenance.Directe(key, entryId)
-            : slot.ResolutionProvenance is { Kind: ResolutionProvenanceKind.Tirage } draw
+            ? ResolutionProvenance.Direct(key, entryId)
+            : slot.ResolutionProvenance is { Kind: ResolutionProvenanceKind.Draw } draw
                 ? new ResolutionProvenance(
-                    ResolutionProvenanceKind.Tirage,
+                    ResolutionProvenanceKind.Draw,
                     draw.SourcePathId,
                     ResolutionUpstreamFingerprint.ForDrawPlacement(entryId))
                 : provenance;
@@ -749,7 +749,7 @@ public sealed partial class Stage
 
         WriteSlotOccupant(slot, entryId, written, clock);
         InvalidateLookupCaches();
-        TryRecordSwissRoundOneBye();
+        RecordSwissRoundOneByeIfEligible();
     }
 
     /// <summary>
@@ -897,9 +897,9 @@ public sealed partial class Stage
             return;
         }
 
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(this);
         proposed[key] = null;
-        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+        MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(
             this,
             proposed,
             materializedParticipants ?? []);

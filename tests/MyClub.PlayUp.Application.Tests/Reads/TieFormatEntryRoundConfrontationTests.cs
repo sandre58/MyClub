@@ -107,12 +107,12 @@ public sealed class TieFormatEntryRoundConfrontationTests
         stage.AddSlot("SF1-A");
         const string pairKey = "P1";
         stage.ReplaceBracketPairs([new BracketPair(pairKey, "QF-A", "QF-B")]);
-        stage.ApplyResolvedEntry("QF-A", home, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("QF-B", away, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules(
+        stage.ApplyResolvedEntry("QF-A", home, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("QF-B", away, _clock, ResolutionProvenance.Unverified());
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules(
             [
-                new PlacementAwardPath(pairKey, ProgressionOutcome.Winner, 1)
+                new FinalRankingPath(pairKey, ProgressionOutcome.Winner, 1)
             ]),
             _clock);
         if (prepare)

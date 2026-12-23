@@ -131,7 +131,7 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
         }
 
         var entries = Enumerable.Range(0, teams).Select(_ => EntryId.New()).ToArray();
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         ReplaceStageDrawRules.Execute(stage, new StageDraws(stage.Id), competition, new DrawRules(DrawMode.Random), _clock);
         for (var index = 0; index < occupyFirst; index++)
         {

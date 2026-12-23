@@ -70,7 +70,7 @@ public static class BackfillResolutionProvenance
         return new BackfillResolutionProvenanceReport(
             competition.Id,
             tracker.BackfilledExact,
-            tracker.NonVerifiee,
+            tracker.Unverified,
             tracker.Indeterminate,
             tracker.SkippedAlreadyPresent,
             tracker.Categories);
@@ -89,7 +89,7 @@ public static class BackfillResolutionProvenance
             tracker.WriteSlot(
                 stage,
                 assignment.SlotKey,
-                ResolutionProvenance.Directe(assignment.SlotKey, assignment.EntryId));
+                ResolutionProvenance.Direct(assignment.SlotKey, assignment.EntryId));
         }
     }
 
@@ -159,8 +159,8 @@ public static class BackfillResolutionProvenance
                 penaltiesByStage),
             FeedResolutionStatus.Missing
                 or FeedResolutionStatus.MultipleFeeds
-                or FeedResolutionStatus.InvalidFeed => ResolutionProvenance.NonVerifiee(),
-            _ => ResolutionProvenance.NonVerifiee()
+                or FeedResolutionStatus.InvalidFeed => ResolutionProvenance.Unverified(),
+            _ => ResolutionProvenance.Unverified()
         };
 
     private static ResolutionProvenance ResolveUniqueFeedProvenance(
@@ -194,7 +194,7 @@ public static class BackfillResolutionProvenance
                 competitionStages,
                 matchesByStage,
                 tracker),
-            _ => ResolutionProvenance.NonVerifiee()
+            _ => ResolutionProvenance.Unverified()
         };
 
     private static ResolutionProvenance ResolveDirectFeedProvenance(
@@ -202,8 +202,8 @@ public static class BackfillResolutionProvenance
         EntryId occupant,
         EntryId configuredEntryId) =>
         occupant.Equals(configuredEntryId)
-            ? ResolutionProvenance.Directe(slotKey, configuredEntryId)
-            : ResolutionProvenance.NonVerifiee();
+            ? ResolutionProvenance.Direct(slotKey, configuredEntryId)
+            : ResolutionProvenance.Unverified();
 
     private static ResolutionProvenance ResolveDrawFeedProvenance(
         Stage stage,
@@ -217,15 +217,15 @@ public static class BackfillResolutionProvenance
             || draw.Resolution.State != DrawResolutionState.Resolved
             || draw.Kind != DrawResolutionKind.Slot)
         {
-            return ResolutionProvenance.NonVerifiee();
+            return ResolutionProvenance.Unverified();
         }
 
         var placement = draw.Resolution.SlotResults
             .FirstOrDefault(candidate =>
                 string.Equals(candidate.SlotKey, slotKey.Value, StringComparison.Ordinal));
         return placement?.EntryId.Equals(occupant) == true
-            ? ResolutionProvenance.Tirage(drawId, slotKey, occupant)
-            : ResolutionProvenance.NonVerifiee();
+            ? ResolutionProvenance.Draw(drawId, slotKey, occupant)
+            : ResolutionProvenance.Unverified();
     }
 
     private static ResolutionProvenance ResolveQualificationSlotProvenance(
@@ -241,7 +241,7 @@ public static class BackfillResolutionProvenance
         var source = ResolveCanonicalStage(feed.SourceStageId, competitionStages);
         var path = FindQualificationPath(source, feed.PathOrder);
         return path is null || !string.Equals(path.Destination.SlotKey, slotKey.Value, StringComparison.Ordinal)
-            ? ResolutionProvenance.NonVerifiee()
+            ? ResolutionProvenance.Unverified()
             : TryBuildQualificationProvenance(competition, source, path, occupant, matchesByStage, tracker, penaltiesByStage);
     }
 
@@ -255,7 +255,7 @@ public static class BackfillResolutionProvenance
         var source = ResolveCanonicalStage(feed.SourceStageId, competitionStages);
         var path = FindProgressionPath(source, feed.SourcePairKey, feed.Outcome);
         return path is null || !string.Equals(path.Destination.SlotKey, slotKey.Value, StringComparison.Ordinal)
-            ? ResolutionProvenance.NonVerifiee()
+            ? ResolutionProvenance.Unverified()
             : TryBuildProgressionProvenance(source, path, occupant, matchesByStage, tracker);
     }
 
@@ -326,7 +326,7 @@ public static class BackfillResolutionProvenance
                         matchesByStage,
                         tracker,
                         penaltiesByStage);
-                    if (candidate.Kind != ResolutionProvenanceKind.NonVerifiee)
+                    if (candidate.Kind != ResolutionProvenanceKind.Unverified)
                     {
                         return candidate;
                     }
@@ -363,14 +363,14 @@ public static class BackfillResolutionProvenance
                     entryId,
                     matchesByStage,
                     tracker);
-                if (candidate.Kind != ResolutionProvenanceKind.NonVerifiee)
+                if (candidate.Kind != ResolutionProvenanceKind.Unverified)
                 {
                     return candidate;
                 }
             }
         }
 
-        return ResolutionProvenance.NonVerifiee();
+        return ResolutionProvenance.Unverified();
     }
 
     private static void BackfillGroupMembers(
@@ -430,7 +430,7 @@ public static class BackfillResolutionProvenance
                         matchesByStage,
                         tracker,
                         penaltiesByStage);
-                    if (candidate.Kind != ResolutionProvenanceKind.NonVerifiee)
+                    if (candidate.Kind != ResolutionProvenanceKind.Unverified)
                     {
                         return candidate;
                     }
@@ -457,14 +457,14 @@ public static class BackfillResolutionProvenance
                     entryId,
                     matchesByStage,
                     tracker);
-                if (candidate.Kind != ResolutionProvenanceKind.NonVerifiee)
+                if (candidate.Kind != ResolutionProvenanceKind.Unverified)
                 {
                     return candidate;
                 }
             }
         }
 
-        return ResolutionProvenance.NonVerifiee();
+        return ResolutionProvenance.Unverified();
     }
 
     private static ResolutionProvenance TryBuildQualificationProvenance(
@@ -479,7 +479,7 @@ public static class BackfillResolutionProvenance
         if (matchesByStage is null
             || !matchesByStage.TryGetValue(source.Id, out var matches))
         {
-            return ResolutionProvenance.NonVerifiee();
+            return ResolutionProvenance.Unverified();
         }
 
         Standing standing;
@@ -490,17 +490,17 @@ public static class BackfillResolutionProvenance
         }
         catch (Exception ex) when (ex is ApplicationFailureException or DomainException)
         {
-            return ResolutionProvenance.NonVerifiee();
+            return ResolutionProvenance.Unverified();
         }
 
         var selection = PathOccupantSelector.SelectQualification(path, standing);
         if (selection.Status != PathOccupantSelectionStatus.Indeterminate)
         {
-            return selection.Status != PathOccupantSelectionStatus.Resolved || selection.EntryId?.Equals(expectedOccupant) != true ? ResolutionProvenance.NonVerifiee() : ResolutionProvenanceFactory.ForQualificationApply(source.Id, path, standing, selection.EntryId.Value);
+            return selection.Status != PathOccupantSelectionStatus.Resolved || selection.EntryId?.Equals(expectedOccupant) != true ? ResolutionProvenance.Unverified() : ResolutionProvenanceFactory.ForQualificationApply(source.Id, path, standing, selection.EntryId.Value);
         }
 
         tracker.RecordIndeterminate();
-        return ResolutionProvenance.NonVerifiee();
+        return ResolutionProvenance.Unverified();
     }
 
     private static ResolutionProvenance TryBuildProgressionProvenance(
@@ -514,19 +514,19 @@ public static class BackfillResolutionProvenance
             || !matchesByStage.TryGetValue(source.Id, out var matches)
             || !TryResolveFixtureOutcome(source, path, matches, out var outcome))
         {
-            return ResolutionProvenance.NonVerifiee();
+            return ResolutionProvenance.Unverified();
         }
 
         var selection = PathOccupantSelector.SelectProgression(path, outcome);
         if (selection.Status != PathOccupantSelectionStatus.Indeterminate)
         {
             return selection.EntryId?.Equals(expectedOccupant) != true
-                ? ResolutionProvenance.NonVerifiee()
+                ? ResolutionProvenance.Unverified()
                 : ResolutionProvenanceFactory.ForProgressionApply(source.Id, path, outcome);
         }
 
         tracker.RecordIndeterminate();
-        return ResolutionProvenance.NonVerifiee();
+        return ResolutionProvenance.Unverified();
     }
 
     private static bool TryResolveFixtureOutcome(
@@ -645,7 +645,7 @@ public static class BackfillResolutionProvenance
 
         public int BackfilledExact { get; private set; }
 
-        public int NonVerifiee { get; private set; }
+        public int Unverified { get; private set; }
 
         public int Indeterminate { get; private set; }
 
@@ -714,13 +714,13 @@ public static class BackfillResolutionProvenance
         }
 
         private static bool ShouldSkipExisting(ResolutionProvenanceKind? kind) =>
-            kind is not null && kind != ResolutionProvenanceKind.NonVerifiee;
+            kind is not null && kind != ResolutionProvenanceKind.Unverified;
 
         private void Count(ResolutionProvenance provenance)
         {
             switch (provenance.Kind)
             {
-                case ResolutionProvenanceKind.Directe:
+                case ResolutionProvenanceKind.Direct:
                     _directe++;
                     BackfilledExact++;
                     break;
@@ -732,16 +732,16 @@ public static class BackfillResolutionProvenance
                     _progression++;
                     BackfilledExact++;
                     break;
-                case ResolutionProvenanceKind.Tirage:
+                case ResolutionProvenanceKind.Draw:
                     _tirage++;
                     BackfilledExact++;
                     break;
-                case ResolutionProvenanceKind.NonVerifiee:
+                case ResolutionProvenanceKind.Unverified:
                     _nonVerifieeCategory++;
-                    NonVerifiee++;
+                    Unverified++;
                     break;
                 default:
-                    NonVerifiee++;
+                    Unverified++;
                     break;
             }
         }

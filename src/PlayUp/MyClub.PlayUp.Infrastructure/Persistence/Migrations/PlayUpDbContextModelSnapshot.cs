@@ -16,7 +16,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222151944_AddStageDraws";
+    public override string LastMigrationId => "20261222231001_RenameStageRegulationPlacementAwardRulesToFinalRankingRules";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -986,37 +986,6 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                             .HasForeignKey("stage_id");
                     });
 
-                b.OwnsMany("MyClub.PlayUp.Domain.Stages.CompositionEntry", "AffectationAuthoring", b1 =>
-                    {
-                        b1.Property<Guid>("stage_id")
-                            .HasColumnType("uuid");
-
-                        b1.Property<Guid>("EntryId")
-                            .HasColumnType("uuid")
-                            .HasColumnName("entry_id");
-
-                        b1.Property<int?>("ResolutionProvenanceKind")
-                            .HasColumnType("integer")
-                            .HasColumnName("resolution_provenance_kind");
-
-                        b1.Property<string>("ResolutionSourcePathId")
-                            .HasMaxLength(512)
-                            .HasColumnType("character varying(512)")
-                            .HasColumnName("resolution_source_path_id");
-
-                        b1.Property<string>("ResolutionUpstreamFingerprint")
-                            .HasMaxLength(2048)
-                            .HasColumnType("character varying(2048)")
-                            .HasColumnName("resolution_upstream_fingerprint");
-
-                        b1.HasKey("stage_id", "EntryId");
-
-                        b1.ToTable("stage_affectation_entries");
-
-                        b1.WithOwner()
-                            .HasForeignKey("stage_id");
-                    });
-
                 b.OwnsMany("MyClub.PlayUp.Domain.Stages.CompositionEntry", "CompositionEntries", b1 =>
                     {
                         b1.Property<Guid>("stage_id")
@@ -1048,6 +1017,37 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                             .HasForeignKey("stage_id");
                     });
 
+                b.OwnsMany("MyClub.PlayUp.Domain.Stages.CompositionEntry", "ManualEntries", b1 =>
+                    {
+                        b1.Property<Guid>("stage_id")
+                            .HasColumnType("uuid");
+
+                        b1.Property<Guid>("EntryId")
+                            .HasColumnType("uuid")
+                            .HasColumnName("entry_id");
+
+                        b1.Property<int?>("ResolutionProvenanceKind")
+                            .HasColumnType("integer")
+                            .HasColumnName("resolution_provenance_kind");
+
+                        b1.Property<string>("ResolutionSourcePathId")
+                            .HasMaxLength(512)
+                            .HasColumnType("character varying(512)")
+                            .HasColumnName("resolution_source_path_id");
+
+                        b1.Property<string>("ResolutionUpstreamFingerprint")
+                            .HasMaxLength(2048)
+                            .HasColumnType("character varying(2048)")
+                            .HasColumnName("resolution_upstream_fingerprint");
+
+                        b1.HasKey("stage_id", "EntryId");
+
+                        b1.ToTable("stage_manual_entries");
+
+                        b1.WithOwner()
+                            .HasForeignKey("stage_id");
+                    });
+
                 b.OwnsMany("MyClub.PlayUp.Domain.Stages.SwissBye", "SwissByeHistory", b1 =>
                     {
                         b1.Property<Guid>("stage_id")
@@ -1069,8 +1069,6 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                             .HasForeignKey("stage_id");
                     });
 
-                b.Navigation("AffectationAuthoring");
-
                 b.Navigation("BracketPairs");
 
                 b.Navigation("CompositionEntries");
@@ -1080,6 +1078,8 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("FormPathResolutions");
 
                 b.Navigation("GroupResolutionProvenances");
+
+                b.Navigation("ManualEntries");
 
                 b.Navigation("SwissByeHistory");
             });

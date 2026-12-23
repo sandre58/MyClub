@@ -114,7 +114,7 @@ public sealed class CompetitionStructureTests
         feeds.IsFedByQualification("SF1-B").Should().BeFalse();
 
         var entry = EntryId.New();
-        downstream.ReplaceAffectationAuthoring([entry], _clock);
+        downstream.ReplaceManualEntries([entry], _clock);
         downstream.AssignEntryToSlot("SF1-B", entry, feeds, _clock);
         downstream.FindSlot("SF1-B")!.EntryId.Should().Be(entry);
     }
@@ -145,7 +145,7 @@ public sealed class CompetitionStructureTests
 
         feeds.IsFedByProgression("SF1-A").Should().BeTrue();
         var entry = EntryId.New();
-        downstream.ReplaceAffectationAuthoring([entry], _clock);
+        downstream.ReplaceManualEntries([entry], _clock);
         var act = () => downstream.AssignEntryToSlot("SF1-A", entry, feeds, _clock);
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
     }
@@ -199,7 +199,7 @@ public sealed class CompetitionStructureTests
 
         var home = EntryId.New();
         var away = EntryId.New();
-        source.ReplaceAffectationAuthoring([home, away], _clock);
+        source.ReplaceManualEntries([home, away], _clock);
         source.AssignEntryToSlot("KO-A", home, structure.GetInboundFeedsFor(source.Id), _clock);
         source.AssignEntryToSlot("KO-B", away, structure.GetInboundFeedsFor(source.Id), _clock);
         source.Prepare(_clock);

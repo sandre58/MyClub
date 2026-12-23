@@ -30,7 +30,7 @@ public sealed class BackfillResolutionProvenanceTests
 
         report.SkippedAlreadyPresent.Should().BeGreaterThan(0);
         report.BackfilledExact.Should().Be(0);
-        terminal.FindSlot("A")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Directe);
+        terminal.FindSlot("A")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Direct);
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public sealed class BackfillResolutionProvenanceTests
             "Champ",
             winner,
             _clock,
-            ResolutionProvenance.NonVerifiee());
+            ResolutionProvenance.Unverified());
 
         var report = RunBackfill(competition, [league, terminal], matches);
 
@@ -54,12 +54,12 @@ public sealed class BackfillResolutionProvenanceTests
     {
         var (competition, league, terminal, matches, _) = CreateQualificationSlotScenario();
         var foreign = EntryId.New();
-        terminal.ApplyResolvedEntry("Champ", foreign, _clock, ResolutionProvenance.NonVerifiee());
+        terminal.ApplyResolvedEntry("Champ", foreign, _clock, ResolutionProvenance.Unverified());
 
         var report = RunBackfill(competition, [league, terminal], matches);
 
-        report.NonVerifiee.Should().BeGreaterThan(0);
-        terminal.FindSlot("Champ")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.NonVerifiee);
+        report.Unverified.Should().BeGreaterThan(0);
+        terminal.FindSlot("Champ")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Unverified);
     }
 
     [Fact]
@@ -75,8 +75,8 @@ public sealed class BackfillResolutionProvenanceTests
         var terminal = Stage.Create(competition.Id, new StageName("Terminal"), SampleRegulations.Standard(), _clock);
         terminal.AddSlot("SF1-A");
         var entry = competition.AddEntry(TeamId.New(), "A", _clock).Id;
-        terminal.AddResolvedPopulationEntry(entry, _clock, ResolutionProvenance.NonVerifiee());
-        terminal.ApplyResolvedEntry("SF1-A", entry, _clock, ResolutionProvenance.NonVerifiee());
+        terminal.AddResolvedPopulationEntry(entry, _clock, ResolutionProvenance.Unverified());
+        terminal.ApplyResolvedEntry("SF1-A", entry, _clock, ResolutionProvenance.Unverified());
 
         source.ReplaceQualificationRules(
             new QualificationRules(
@@ -102,15 +102,15 @@ public sealed class BackfillResolutionProvenanceTests
 
         var report = RunBackfill(competition, [source, terminal]);
 
-        report.NonVerifiee.Should().BeGreaterThan(0);
-        terminal.FindSlot("SF1-A")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.NonVerifiee);
+        report.Unverified.Should().BeGreaterThan(0);
+        terminal.FindSlot("SF1-A")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Unverified);
     }
 
     [Fact]
     public void Second_run_on_same_state_preserves_provenance_without_rewriting()
     {
         var (competition, league, terminal, matches, winner) = CreateQualificationSlotScenario();
-        terminal.ApplyResolvedEntry("Champ", winner, _clock, ResolutionProvenance.NonVerifiee());
+        terminal.ApplyResolvedEntry("Champ", winner, _clock, ResolutionProvenance.Unverified());
 
         var first = RunBackfill(competition, [league, terminal], matches);
         var provenanceAfterFirst = terminal.FindSlot("Champ")!.ResolutionProvenance;
@@ -171,7 +171,7 @@ public sealed class BackfillResolutionProvenanceTests
         var terminal = Stage.Create(competition.Id, new StageName("Terminal"), SampleRegulations.Standard(), _clock);
         terminal.AddSlot(slotKey);
         var entryId = competition.AddEntry(TeamId.New(), "Team", _clock).Id;
-        terminal.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.NonVerifiee());
+        terminal.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.Unverified());
         terminal.AssignEntryToSlot(slotKey, entryId, CompetitionInboundFeeds.For(terminal, [terminal]), _clock);
         return (competition, terminal);
     }

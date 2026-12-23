@@ -615,8 +615,8 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         stage.AddSlot("B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
         var addFixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "A", "B", "P1");
-        stage.AddResolvedPopulationEntry(home.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.AddResolvedPopulationEntry(away.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.AddResolvedPopulationEntry(home.Id, _clock, ResolutionProvenance.Unverified());
+        stage.AddResolvedPopulationEntry(away.Id, _clock, ResolutionProvenance.Unverified());
         stage.AssignEntryToSlot("A", home.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("B", away.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var first = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
@@ -661,8 +661,8 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         stage.AddSlot("B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
         var addFixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "A", "B", "P1");
-        stage.AddResolvedPopulationEntry(home.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.AddResolvedPopulationEntry(away.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.AddResolvedPopulationEntry(home.Id, _clock, ResolutionProvenance.Unverified());
+        stage.AddResolvedPopulationEntry(away.Id, _clock, ResolutionProvenance.Unverified());
         stage.AssignEntryToSlot("A", home.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("B", away.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var first = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);

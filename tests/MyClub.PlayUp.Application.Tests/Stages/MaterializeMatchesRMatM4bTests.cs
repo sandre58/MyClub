@@ -54,7 +54,7 @@ public sealed class MaterializeMatchesRMatM4BTests
         t.AddGroup("D", _clock);
         t.SetPlacesPerGroup(2);
         t.AddMatchday(1, _clock);
-        t.ReplaceAffectationAuthoring([e1, e2], _clock);
+        t.ReplaceManualEntries([e1, e2], _clock);
         t.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -73,7 +73,7 @@ public sealed class MaterializeMatchesRMatM4BTests
             _clock);
         competition.AddStage(s.Id, _clock);
         s.AddMatchday(1, _clock);
-        s.ReplaceAffectationAuthoring([e1, e2, e3, e4], _clock);
+        s.ReplaceManualEntries([e1, e2, e3, e4], _clock);
 
         var stages = new[] { t, ko, s };
         var capacity = CompetitionFlowAnalyzer.AnalyzeCapacity(stages, 4);
@@ -112,7 +112,7 @@ public sealed class MaterializeMatchesRMatM4BTests
         competition.AddStage(s.Id, _clock);
         var e1 = competition.AddEntry(TeamId.New(), "E1", _clock).Id;
         var e2 = competition.AddEntry(TeamId.New(), "E2", _clock).Id;
-        s.ReplaceAffectationAuthoring([e1, e2], _clock);
+        s.ReplaceManualEntries([e1, e2], _clock);
 
         ReplaceStageQualificationRules.Execute(
             t,

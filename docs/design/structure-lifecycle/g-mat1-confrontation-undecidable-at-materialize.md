@@ -29,7 +29,7 @@
 
 | Step | Predicate | Code anchor |
 |------|-----------|-------------|
-| Necessary | `sourcePairKey` appears on a `ProgressionRules` or `PlacementAwardRules` path on `S` | [`CollectNecessaryConfrontationKeys`](../../../src/PlayUp/MyClub.PlayUp.Application/Reads/CompetitionFlowAnalyzer.cs) |
+| Necessary | `sourcePairKey` appears on a `ProgressionRules` or `FinalRankingRules` path on `S` | [`CollectNecessaryConfrontationKeys`](../../../src/PlayUp/MyClub.PlayUp.Application/Reads/CompetitionFlowAnalyzer.cs) |
 | Addressable | `S` has a `BracketPair` or a `Fixture` with that `BracketPairKey` | [`IsAddressableConfrontation`](../../../src/PlayUp/MyClub.PlayUp.Application/Reads/CompetitionFlowAnalyzer.cs) |
 | Undecidable | `!ResolveEffectiveTieFormat(S, sourcePairKey).CanAlwaysDecideDraw()` | [`ResolveEffectiveTieFormat`](../../../src/PlayUp/MyClub.PlayUp.Application/Reads/CompetitionFlowAnalyzer.cs), [`TieFormat.CanAlwaysDecideDraw`](../../../src/PlayUp/MyClub.PlayUp.Domain/Rules/TieFormat/TieFormat.cs) (V1: requires `PenaltyShootoutRule`) |
 
@@ -128,7 +128,7 @@ This is **not** claiming product allows reaching Ready in this state through nor
 
 | Field | Value |
 |-------|--------|
-| **Graph** | Copy [`PrepareStageTests.Execute_does_not_apply_exec001_when_confrontation_is_ornamental`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/PrepareStageTests.cs): `P1` + occupied slots, **no** `ProgressionRules` / `PlacementAwardRules` on `P1`. |
+| **Graph** | Copy [`PrepareStageTests.Execute_does_not_apply_exec001_when_confrontation_is_ornamental`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/PrepareStageTests.cs): `P1` + occupied slots, **no** `ProgressionRules` / `FinalRankingRules` on `P1`. |
 | **Ready** | `PrepareStage.Execute(stage, [stage], clock)` **or** `stage.Prepare(clock)` (both valid). |
 | **pairKeys** | `["P1"]`. |
 | **Expected** | **Success** — `CreatedMatches` count 1; **no** `ConfrontationUndecidable`. |
@@ -143,7 +143,7 @@ This is **not** claiming product allows reaching Ready in this state through nor
 | Piece | Setup |
 |-------|--------|
 | Stage shape | Same as [`MaterializeCupFromOccupiedSlotsTests.CreateSemiStage`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/MaterializeCupFromOccupiedSlotsTests.cs): round, slots `SF1-A`/`SF1-B`/`SF2-A`/`SF2-B`, `SeedEntryRoundBracketPairs()` → **`P1`**, **`P2`**. |
-| **Necessary, not addressable** | `ReplacePlacementAwardRules` on **`P1`** (rank 1) while both pairs exist, then **`ReplaceBracketPairs`** with **only** `P2` — award path still references **`P1`**, but no `BracketPair` / fixture for `P1`. (Progression on orphan `P1` is rejected by domain `Prepare`; placement award matches [`CompetitionFlowAnalyzerTests`](../../../tests/MyClub.PlayUp.Application.Tests/Reads/CompetitionFlowAnalyzerTests.cs) pattern.) |
+| **Necessary, not addressable** | `ReplaceFinalRankingRules` on **`P1`** (rank 1) while both pairs exist, then **`ReplaceBracketPairs`** with **only** `P2` — award path still references **`P1`**, but no `BracketPair` / fixture for `P1`. (Progression on orphan `P1` is rejected by domain `Prepare`; placement award matches [`CompetitionFlowAnalyzerTests`](../../../tests/MyClub.PlayUp.Application.Tests/Reads/CompetitionFlowAnalyzerTests.cs) pattern.) |
 | **Eligible ornamental path** | Occupied distinct entries on `SF2-A` / `SF2-B` (`ApplyResolvedEntry`). **No** progression/placement on **`P2`**. |
 | **Ready** | `stage.Prepare(clock)` (domain) — `AnalyzeExecution` empty; application `PrepareStage` also requires slot-feed resolution on unused semi slots for this graph. |
 | **Pre-invoke assertions** | `stage.Status` is `Ready`; `CompetitionFlowAnalyzer.AnalyzeExecution([stage])` is **empty**; `IsEligible` for `P2` is true (occupied slots, no fixture on `P2`). |

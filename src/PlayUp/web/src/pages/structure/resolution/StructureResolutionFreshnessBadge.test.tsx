@@ -28,7 +28,7 @@ describe('StructureResolutionFreshnessBadge', () => {
         occupant={{
           target: 'Slot',
           entryId: 'e1',
-          provenanceKind: 'Directe',
+          provenanceKind: 'Direct',
           sourcePathId: 'p1',
           state: 'AJour',
           slotKey: 'A',
@@ -79,7 +79,7 @@ describe('StructureResolutionFreshnessBadge', () => {
           occupant={{
             target: 'Population',
             entryId: 'e2',
-            provenanceKind: 'NonVerifiee',
+            provenanceKind: 'Unverified',
             sourcePathId: 'p2',
             state: 'NonVerifiee',
             cascadeReplaceable: false,
@@ -127,7 +127,7 @@ describe('StructureResolutionFreshnessBadge', () => {
           occupant={{
             target: 'Slot',
             entryId: 'e3',
-            provenanceKind: 'Directe',
+            provenanceKind: 'Direct',
             sourcePathId: 'p3',
             state: 'Perime',
             slotKey: 'B',

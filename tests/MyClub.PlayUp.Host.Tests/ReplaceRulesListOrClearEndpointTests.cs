@@ -62,7 +62,7 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
         var stage = await LoadAsync(factory, stageId);
         stage.Regulation.ProgressionRules.Should().BeNull();
         stage.Regulation.QualificationRules.Should().NotBeNull();
-        stage.Regulation.PlacementAwardRules.Should().NotBeNull();
+        stage.Regulation.FinalRankingRules.Should().NotBeNull();
     }
 
     [IntegrationFact]
@@ -99,7 +99,7 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
         var stage = await LoadAsync(factory, stageId);
         stage.Regulation.QualificationRules.Should().BeNull();
         stage.Regulation.ProgressionRules.Should().NotBeNull();
-        stage.Regulation.PlacementAwardRules.Should().NotBeNull();
+        stage.Regulation.FinalRankingRules.Should().NotBeNull();
     }
 
     [IntegrationFact]
@@ -108,7 +108,7 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var stageId = await SeedStageWithRulesAsync(factory);
         using var client = factory.CreateClient();
-        var uri = RulesUri(stageId, "placement-award-rules");
+        var uri = RulesUri(stageId, "final-ranking-rules");
 
         await AssertRejectedAsync(client, uri, "{}");
         await AssertPlacementUnchangedAsync(factory, stageId);
@@ -130,11 +130,11 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
         var stageId = await SeedStageWithRulesAsync(factory);
         using var client = factory.CreateClient();
 
-        using var response = await PutJsonAsync(client, RulesUri(stageId, "placement-award-rules"), """{"clear":true}""");
+        using var response = await PutJsonAsync(client, RulesUri(stageId, "final-ranking-rules"), """{"clear":true}""");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var stage = await LoadAsync(factory, stageId);
-        stage.Regulation.PlacementAwardRules.Should().BeNull();
+        stage.Regulation.FinalRankingRules.Should().BeNull();
         stage.Regulation.ProgressionRules.Should().NotBeNull();
         stage.Regulation.QualificationRules.Should().NotBeNull();
     }
@@ -172,8 +172,8 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
     private static async Task AssertPlacementUnchangedAsync(PlayUpWebApplicationFactory factory, StageId stageId)
     {
         var stage = await LoadAsync(factory, stageId);
-        stage.Regulation.PlacementAwardRules.Should().NotBeNull();
-        var path = stage.Regulation.PlacementAwardRules!.Paths.Should().ContainSingle().Subject;
+        stage.Regulation.FinalRankingRules.Should().NotBeNull();
+        var path = stage.Regulation.FinalRankingRules!.Paths.Should().ContainSingle().Subject;
         path.SourcePairKey.Should().Be("P1");
         path.Rank.Should().Be(1);
     }
@@ -357,10 +357,10 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
                     PathDestination.ForPopulation(destination.Id))
             ]),
             _clock);
-        source.ReplacePlacementAwardRules(
-            new PlacementAwardRules(
+        source.ReplaceFinalRankingRules(
+            new FinalRankingRules(
             [
-                new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1)
+                new FinalRankingPath("P1", ProgressionOutcome.Winner, 1)
             ]),
             _clock);
 

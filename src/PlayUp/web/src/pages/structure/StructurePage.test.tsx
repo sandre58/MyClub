@@ -429,7 +429,7 @@ describe('StructurePage Structure hub', () => {
         },
         stages: [
           championshipStage({
-            actions: ['ReplaceAffectationAuthoring'],
+            actions: ['ReplaceManualEntries'],
           }),
         ],
         readiness: {
@@ -1071,7 +1071,7 @@ describe('StructurePage Structure hub', () => {
             progressionPathCount: 0,
             hasDrawRules: false,
             compositionCapacity: 8,
-            affectationEntryCount: 8,
+            manualEntryCount: 8,
             actions: ['ReplaceQualificationRules', 'ReplaceDrawRules'],
             qualificationIntents: [
               {
@@ -1481,7 +1481,7 @@ describe('StructurePage Structure hub', () => {
           groupesStage({
             status: 'Running',
             compositionCapacity: 8,
-            affectationEntryCount: 8,
+            manualEntryCount: 8,
             structureIssues: [],
           }),
           groupesStage({
@@ -1490,7 +1490,7 @@ describe('StructurePage Structure hub', () => {
             status: 'Draft',
             formatKind: 'Cup',
             compositionCapacity: 8,
-            affectationEntryCount: 8,
+            manualEntryCount: 8,
             structureIssues: [],
           }),
         ],
@@ -1621,7 +1621,7 @@ describe('StructurePage Structure hub', () => {
           groupesStage({
             status: 'Ready',
             compositionCapacity: 8,
-            affectationEntryCount: 8,
+            manualEntryCount: 8,
             structureIssues: [],
           }),
         ],
@@ -1676,7 +1676,7 @@ describe('StructurePage Structure hub', () => {
           championshipStage({
             structureIssues: [],
             compositionCapacity: 8,
-            affectationEntryCount: 8,
+            manualEntryCount: 8,
           }),
         ],
         readiness: {
@@ -1726,7 +1726,7 @@ describe('StructurePage Structure hub', () => {
         stages: [
           groupesStage({
             compositionCapacity: 8,
-            affectationEntryCount: 8,
+            manualEntryCount: 8,
             structureIssues: [],
           }),
         ],
@@ -1854,13 +1854,13 @@ describe('StructurePage Structure hub', () => {
             actions: [
               'RenameStage',
               'ReplaceProgressionRules',
-              'ReplacePlacementAwardRules',
+              'ReplaceFinalRankingRules',
               'RemoveStage',
             ],
             hasProgressionRules: false,
             progressionPathCount: 0,
-            hasPlacementAwardRules: false,
-            placementAwardCount: 0,
+            hasFinalRankingRules: false,
+            finalRankingCount: 0,
           }),
           cupStage({
             stageId: avalStageId,
@@ -1921,10 +1921,7 @@ describe('StructurePage Structure hub', () => {
         },
         stages: [
           championshipStage({
-            actions: [
-              'ReplaceQualificationRules',
-              'ReplaceAffectationAuthoring',
-            ],
+            actions: ['ReplaceQualificationRules', 'ReplaceManualEntries'],
           }),
         ],
       }),
@@ -1957,8 +1954,8 @@ describe('StructurePage Structure hub', () => {
           cupStage({
             stageId,
             name: 'Finale',
-            actions: ['ReplaceProgressionRules', 'ReplacePlacementAwardRules'],
-            affectationPreviewNames: ['Alpha', 'Beta'],
+            actions: ['ReplaceProgressionRules', 'ReplaceFinalRankingRules'],
+            manualEntryPreviewNames: ['Alpha', 'Beta'],
             progressionIntents: [
               {
                 intentId: 'pi-1',
@@ -1972,7 +1969,7 @@ describe('StructurePage Structure hub', () => {
             ],
             hasProgressionRules: true,
             progressionPathCount: 1,
-            placementAwards: [
+            finalRankings: [
               {
                 rank: 1,
                 outcome: 'Winner',
@@ -1986,8 +1983,8 @@ describe('StructurePage Structure hub', () => {
                 sourceLabel: 'Finale · #1',
               },
             ],
-            hasPlacementAwardRules: true,
-            placementAwardCount: 2,
+            hasFinalRankingRules: true,
+            finalRankingCount: 2,
           }),
           cupStage({
             stageId: avalStageId,
@@ -2083,7 +2080,7 @@ describe('StructurePage Structure hub', () => {
           stages: [
             groupesStage({
               compositionCapacity: 8,
-              affectationEntryCount: 4,
+              manualEntryCount: 4,
               structureIssues: [],
               lifecycle: {
                 transition: {
@@ -2141,7 +2138,7 @@ describe('StructurePage Structure hub', () => {
             championshipStage({
               status: 'Ready',
               compositionCapacity: 8,
-              affectationEntryCount: 0,
+              manualEntryCount: 0,
             }),
           ],
           readiness: {
@@ -2231,7 +2228,7 @@ describe('StructurePage Structure hub', () => {
           stages: [
             groupesStage({
               compositionCapacity: 8,
-              affectationEntryCount: 8,
+              manualEntryCount: 8,
               drawExecutionBadge: 'InProgress',
               structureIssues: ['SlotFeedMissing', 'CycleDetected'],
             }),

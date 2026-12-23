@@ -21,7 +21,7 @@ public sealed class StageResolutionProvenanceTests
     {
         var stage = CreateCupWithSlots("A");
         var entryId = EntryId.New();
-        var provenance = ResolutionProvenance.Directe("A", entryId);
+        var provenance = ResolutionProvenance.Direct("A", entryId);
 
         stage.ApplyResolvedEntry("A", entryId, _clock, provenance);
 
@@ -35,7 +35,7 @@ public sealed class StageResolutionProvenanceTests
     {
         var stage = CreateCupWithSlots("A");
         var entryId = EntryId.New();
-        var provenance = ResolutionProvenance.NonVerifiee();
+        var provenance = ResolutionProvenance.Unverified();
 
         stage.AddResolvedPopulationEntry(entryId, _clock, provenance);
 
@@ -50,7 +50,7 @@ public sealed class StageResolutionProvenanceTests
         var group = stage.AddGroup("A", _clock);
         var entryId = EntryId.New();
         stage.AssignEntryToGroup(group.Id, entryId);
-        var provenance = ResolutionProvenance.NonVerifiee();
+        var provenance = ResolutionProvenance.Unverified();
 
         stage.ApplyResolvedGroupEntry(group.Id, entryId, provenance);
 
@@ -63,13 +63,13 @@ public sealed class StageResolutionProvenanceTests
     {
         var stage = CreateCupWithSlots("A");
         var entryId = EntryId.New();
-        stage.ApplyResolvedEntry("A", entryId, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("A", entryId, _clock, ResolutionProvenance.Unverified());
         stage.ClearDomainEvents();
 
-        stage.WriteSlotResolutionProvenance("A", ResolutionProvenance.Directe("A", entryId));
+        stage.WriteSlotResolutionProvenance("A", ResolutionProvenance.Direct("A", entryId));
 
         stage.FindSlot("A")!.EntryId.Should().Be(entryId);
-        stage.FindSlot("A")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Directe);
+        stage.FindSlot("A")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Direct);
         stage.DomainEvents.Should().BeEmpty();
     }
 
@@ -78,12 +78,12 @@ public sealed class StageResolutionProvenanceTests
     {
         var stage = CreateCupWithSlots("A");
         var entryId = EntryId.New();
-        stage.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.NonVerifiee());
+        stage.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.Unverified());
 
-        stage.WriteCompositionResolutionProvenance(entryId, ResolutionProvenance.Directe("A", entryId));
+        stage.WriteCompositionResolutionProvenance(entryId, ResolutionProvenance.Direct("A", entryId));
 
         stage.CompositionEntries.Should().ContainSingle().Which.EntryId.Should().Be(entryId);
-        stage.CompositionEntries.Single().ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Directe);
+        stage.CompositionEntries.Single().ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Direct);
     }
 
     private static Stage CreateCupWithSlots(params string[] slotKeys)

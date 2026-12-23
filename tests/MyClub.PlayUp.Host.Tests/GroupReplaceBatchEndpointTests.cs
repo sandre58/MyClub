@@ -397,7 +397,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, places), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         foreach (var index in members)
         {
             stage.AssignEntryToGroup(stage.Groups[0].Id, ids[index]);
@@ -420,7 +420,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
             .Select(index => AddEntry.Execute(competition, $"M{index}", _clock).Id)
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 4), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[1].Id, ids[2]);
         stage.AssignEntryToGroup(stage.Groups[1].Id, ids[3]);
@@ -448,7 +448,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         _ = CreateDraw.Execute(stage, draws, DrawResolutionKind.Group, _clock, [stage]);
 

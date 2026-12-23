@@ -64,7 +64,7 @@ public sealed class CrossPhaseGuardPersistenceTests : IAsyncLifetime
             var stageRepository = scope.ServiceProvider.GetRequiredService<IStageRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             var downstream = await stageRepository.GetByIdForUpdateAsync(downstreamId).ConfigureAwait(false);
-            downstream!.ReplaceAffectationAuthoring([entryA, entryB], _clock);
+            downstream!.ReplaceManualEntries([entryA, entryB], _clock);
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
         }
 
@@ -140,7 +140,7 @@ public sealed class CrossPhaseGuardPersistenceTests : IAsyncLifetime
         downstream.AddSlot("SF1-A");
         downstream.AddSlot("SF1-B");
         var entryId = EntryId.New();
-        downstream.ReplaceAffectationAuthoring([entryId], _clock);
+        downstream.ReplaceManualEntries([entryId], _clock);
         competition.AddStage(source.Id, _clock);
         competition.AddStage(downstream.Id, _clock);
 

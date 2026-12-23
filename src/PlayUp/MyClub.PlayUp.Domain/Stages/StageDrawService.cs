@@ -201,7 +201,7 @@ public static class StageDrawService
             instruction.SlotKey,
             instruction.EntryId,
             clock,
-            ResolutionProvenance.Tirage(drawId, instruction.SlotKey, instruction.EntryId),
+            ResolutionProvenance.Draw(drawId, instruction.SlotKey, instruction.EntryId),
             materializedParticipants);
     }
 

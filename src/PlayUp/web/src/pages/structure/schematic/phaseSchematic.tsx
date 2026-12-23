@@ -566,7 +566,7 @@ function buildSchematicCaseTooltip(
   const OriginIcon =
     model.origin?.kind === 'draw'
       ? DrawPendingIcon
-      : model.origin?.kind === 'affectation'
+      : model.origin?.kind === 'manualEntries'
         ? PersonIcon
         : ArrowRightIcon;
 

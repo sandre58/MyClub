@@ -840,9 +840,9 @@ public sealed partial class UseCaseExecutor
             cancellationToken).ConfigureAwait(false);
 
     /// <summary>
-    /// Replaces Affectation authoring on a stage (syncs runtime CompositionEntries by diff).
+    /// Replaces manual entries on a stage (syncs runtime CompositionEntries by diff).
     /// </summary>
-    public async Task ReplaceStageAffectationAuthoringAsync(
+    public async Task ReplaceStageManualEntriesAsync(
         StageId stageId,
         IReadOnlyList<EntryId> entryIds,
         CancellationToken cancellationToken = default) =>
@@ -859,7 +859,7 @@ public sealed partial class UseCaseExecutor
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
                 var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
-                ReplaceStageAffectationAuthoring.Execute(
+                ReplaceStageManualEntries.Execute(
                     stage,
                     draws,
                     competition,

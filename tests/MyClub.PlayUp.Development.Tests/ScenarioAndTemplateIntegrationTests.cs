@@ -340,7 +340,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         var hub = structure.Stages.Should().ContainSingle().Subject;
 
         hub.Status.Should().Be(StageStatus.Running);
-        hub.AffectationEntryCount.Should().Be(8);
+        hub.ManualEntryCount.Should().Be(8);
         hub.CompositionEntryCount.Should().Be(8);
         hub.CompositionCapacity.Should().Be(8);
         hub.CompositionIneligibleCount.Should().Be(1);
@@ -893,8 +893,8 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
 
         var final = loaded[^1];
         final.Status.Should().Be(StageStatus.Completed);
-        final.Regulation.PlacementAwardRules.Should().NotBeNull();
-        final.Regulation.PlacementAwardRules.Paths.Should().HaveCount(2);
+        final.Regulation.FinalRankingRules.Should().NotBeNull();
+        final.Regulation.FinalRankingRules.Paths.Should().HaveCount(2);
 
         var matchesByStage = new Dictionary<StageId, IReadOnlyList<Match>>();
         foreach (var stage in loaded)
@@ -972,8 +972,8 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
 
         var final = loaded[^1];
         final.Status.Should().Be(StageStatus.Completed);
-        final.Regulation.PlacementAwardRules.Should().NotBeNull();
-        final.Regulation.PlacementAwardRules.Paths.Should().HaveCount(2);
+        final.Regulation.FinalRankingRules.Should().NotBeNull();
+        final.Regulation.FinalRankingRules.Paths.Should().HaveCount(2);
 
         var matchesByStage = new Dictionary<StageId, IReadOnlyList<Match>>();
         foreach (var stage in loaded)
@@ -1031,8 +1031,8 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
 
         groups.Groups.Should().HaveCount(8);
         loaded.Should().OnlyContain(stage => stage.Status == StageStatus.Completed);
-        final.Regulation.PlacementAwardRules.Should().NotBeNull();
-        bronze.Regulation.PlacementAwardRules.Should().NotBeNull();
+        final.Regulation.FinalRankingRules.Should().NotBeNull();
+        bronze.Regulation.FinalRankingRules.Should().NotBeNull();
 
         var matchesByStage = new Dictionary<StageId, IReadOnlyList<Match>>();
         foreach (var stage in loaded)

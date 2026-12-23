@@ -30,15 +30,15 @@ public enum ResolutionProvenanceKind
     /// <summary>
     /// Configured direct slot assignment (not an Apply resolution).
     /// </summary>
-    Directe = 3,
+    Direct = 3,
 
     /// <summary>
     /// Occupant placed by a published draw Apply.
     /// </summary>
-    Tirage = 4,
+    Draw = 4,
 
     /// <summary>
     /// Explicit non-reconstructible provenance (historical rattrapage or ambiguous feed).
     /// </summary>
-    NonVerifiee = 5
+    Unverified = 5
 }

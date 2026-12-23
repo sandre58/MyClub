@@ -35,7 +35,7 @@ No orphan top-level sections identified for removal without a product decision o
 
 ## `StructureStageHubSummaryDto` — consumption summary
 
-**Actively used on fiche / dialogs** (non-exhaustive): `lifecycle`, `materialize`, `dematerialize`, `formatKind`, `compositionCapacity`, `compositionPreviewNames`, `compositionEntryIds`, `affectation*`, `inboundComposition`, `qualificationIntents` / `qualificationPaths`, `progressionIntents` / `progressionPaths`, `placementAwards`, `structureIssues`, `structureIssueSemantics`, `drawExecutionBadge`, `defaultsBinding`, `confrontationSegments`, `defaultTieFormat`, topology (`groupCount`, `roundCount`, `matchdayCount`, `slotCount`, `teamCount`, `matchCount`), regulation tokens for strip/digest, `actions`, `directAssignmentCount`, `groupCapacities`, `hasHeterogeneousGroupCapacities`, `swissRoundCount`.
+**Actively used on fiche / dialogs** (non-exhaustive): `lifecycle`, `materialize`, `dematerialize`, `formatKind`, `compositionCapacity`, `compositionPreviewNames`, `compositionEntryIds`, `affectation*`, `inboundComposition`, `qualificationIntents` / `qualificationPaths`, `progressionIntents` / `progressionPaths`, `finalRankings`, `structureIssues`, `structureIssueSemantics`, `drawExecutionBadge`, `defaultsBinding`, `confrontationSegments`, `defaultTieFormat`, topology (`groupCount`, `roundCount`, `matchdayCount`, `slotCount`, `teamCount`, `matchCount`), regulation tokens for strip/digest, `actions`, `directAssignmentCount`, `groupCapacities`, `hasHeterogeneousGroupCapacities`, `swissRoundCount`.
 
 ### Removed in this audit tranche
 
@@ -66,7 +66,7 @@ No orphan top-level sections identified for removal without a product decision o
 | `hasQualificationRules`, `qualificationPathCount` | Hub edge labels, empty states (`StructurePage`) | Keep (counts; not a substitute for edges) |
 | `hasProgressionRules`, `progressionPathCount` | Same | Keep |
 | `hasTieFormat`, `numberOfLegs`, `aggregateScoring`, `hasAwayGoalsRule`, `hasTie*Shootout` | Tie format dialog, digest | Keep |
-| `hasPlacementAwardRules`, `placementAwardCount`, `placementAwards` | Placement award dialog, sorties placement rail | Keep |
+| `hasFinalRankingRules`, `finalRankingCount`, `finalRankings` | Placement award dialog, sorties placement rail | Keep |
 | `formatKind`, `swissRoundCount` | Badges, matchs guidance, schematic | Keep |
 | `forfeitWinnerGoals`, `forfeitLoserGoals` | Match rules dialog | Keep |
 | `numberOfSeeds`, `drawConstraints` | Draw dialog | Keep |

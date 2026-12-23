@@ -325,10 +325,10 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
         var stage = (await stages.GetByIdForUpdateAsync(stageId))!;
         var competition = (await competitions.GetByIdForUpdateAsync(stage.CompetitionId))!;
         var entries = competition.Entries.Take(teamCount).ToArray();
-        stage.ReplaceAffectationAuthoring([.. entries.Select(entry => entry.Id)], clock);
+        stage.ReplaceManualEntries([.. entries.Select(entry => entry.Id)], clock);
         for (var i = 0; i < teamCount; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, clock, ResolutionProvenance.Unverified());
         }
 
         await unitOfWork.SaveChangesAsync();

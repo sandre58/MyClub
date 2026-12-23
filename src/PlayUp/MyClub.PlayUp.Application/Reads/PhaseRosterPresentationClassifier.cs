@@ -244,7 +244,7 @@ public static class PhaseRosterPresentationClassifier
             matches,
             RequireStandingRules(source),
             CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id),
-            MatchFilter.All);
+            StandingVenueFilter.All);
     }
 
     private static Dictionary<GroupId, Standing> BuildGroups(
@@ -261,7 +261,7 @@ public static class PhaseRosterPresentationClassifier
                 matches,
                 rules,
                 CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id),
-                MatchFilter.All);
+                StandingVenueFilter.All);
         }
 
         return result;

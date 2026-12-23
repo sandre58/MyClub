@@ -91,7 +91,7 @@ Tests: `drawUi.test.ts` (`resolveDrawCreateGate`). **Gap:** no dedicated test th
 | Indicator | Authority | Rule | Consumers | Missing / conflict |
 |-----------|-----------|------|-----------|-------------------|
 | Sorties visibility | `outboundGroups`, `canCreateExit`, issues | `showSortiesRail` | Fiche hero out column | — |
-| Attribution visibility | `placementAwards`, `canEditPlacement` | KO/Cup topology | `showAttributionRail` | — |
+| Attribution visibility | `finalRankings`, `canEditPlacement` | KO/Cup topology | `showAttributionRail` | — |
 | Create exit | `data.stages.length >= 2` && (Qual or Prog action) | `canCreateExit` | Sorties edit control | — |
 
 ### Règlement (summary strip)

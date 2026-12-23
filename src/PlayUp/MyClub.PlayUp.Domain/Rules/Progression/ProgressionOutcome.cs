@@ -11,7 +11,7 @@ namespace MyClub.PlayUp.Domain.Rules;
 /// </summary>
 /// <remarks>
 /// Shared selector for <see cref="ProgressionPath"/> (slot routing) and
-/// <see cref="PlacementAwardPath"/> (final rank). The two rule families remain distinct.
+/// <see cref="FinalRankingPath"/> (final rank). The two rule families remain distinct.
 /// </remarks>
 public enum ProgressionOutcome
 {

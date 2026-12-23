@@ -162,7 +162,7 @@ internal static class DrawReleaseReleasability
         var kind = stage.FindSlot(slotKey.Value)?.ResolutionProvenanceKind;
         return kind is ResolutionProvenanceKind.Qualification
             or ResolutionProvenanceKind.Progression
-            or ResolutionProvenanceKind.Directe;
+            or ResolutionProvenanceKind.Direct;
     }
 
     private static bool GroupProvenanceBlocksRelease(Stage stage, GroupId groupId, EntryId entryId) =>
@@ -171,7 +171,7 @@ internal static class DrawReleaseReleasability
             && row.EntryId.Equals(entryId)
             && row.Provenance.Kind is ResolutionProvenanceKind.Qualification
                 or ResolutionProvenanceKind.Progression
-                or ResolutionProvenanceKind.Directe);
+                or ResolutionProvenanceKind.Direct);
 
     private static bool SlotAligned(Stage stage, SlotDrawPlacement placement)
     {

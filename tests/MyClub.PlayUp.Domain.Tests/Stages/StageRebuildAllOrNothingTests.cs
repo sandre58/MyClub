@@ -70,9 +70,9 @@ public sealed class StageRebuildAllOrNothingTests
         var stage = CreateCup();
         CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 2, false), _clock, [stage]);
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         stage.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(stage, [stage]), _clock);
-        stage.ReplaceAffectationAuthoring([], _clock);
+        stage.ReplaceManualEntries([], _clock);
         var before = StageStructuralFingerprint.Capture(stage);
 
         var act = () => CompetitionStructureFixture.ReplaceCupTreeShape(stage, CupShape.Create(4, 3, false), _clock, [stage]);

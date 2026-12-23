@@ -134,8 +134,8 @@ public static class StructureViewAssembler
     /// <summary>Replace or clear DrawRules.</summary>
     public const string ActionReplaceDrawRules = "ReplaceDrawRules";
 
-    /// <summary>Replace Affectation authoring set (manual population producers).</summary>
-    public const string ActionReplaceAffectationAuthoring = "ReplaceAffectationAuthoring";
+    /// <summary>Replace manual entries set (manual population producers).</summary>
+    public const string ActionReplaceManualEntries = "ReplaceManualEntries";
 
     /// <summary>Replace or clear stage default TieFormat.</summary>
     public const string ActionReplaceDefaultTieFormat = "ReplaceDefaultTieFormat";
@@ -143,8 +143,8 @@ public static class StructureViewAssembler
     /// <summary>Replace or clear a Round TieFormat.</summary>
     public const string ActionReplaceRoundTieFormat = "ReplaceRoundTieFormat";
 
-    /// <summary>Replace or clear PlacementAwardRules (final competition ranks).</summary>
-    public const string ActionReplacePlacementAwardRules = "ReplacePlacementAwardRules";
+    /// <summary>Replace or clear FinalRankingRules (final competition ranks).</summary>
+    public const string ActionReplaceFinalRankingRules = "ReplaceFinalRankingRules";
 
     /// <summary>Stage structure issue: qualification destination stage missing from competition.</summary>
     public const string IssueDanglingQualificationTarget = "DanglingQualificationTarget";
@@ -384,7 +384,7 @@ public static class StructureViewAssembler
             regulation.ProgressionRules);
         var qualificationPathCount = regulation.QualificationRules?.Paths.Count ?? 0;
         var progressionPathCount = regulation.ProgressionRules?.Paths.Count ?? 0;
-        var placement = regulation.PlacementAwardRules;
+        var placement = regulation.FinalRankingRules;
         var storedTie = regulation.TieFormat
                         ?? stage.Rounds.Select(round => round.TieFormat).FirstOrDefault(tie => tie is not null);
         var hasTie = storedTie is not null;
@@ -435,7 +435,7 @@ public static class StructureViewAssembler
             hasTiePenaltyShootout = false;
         }
 
-        IReadOnlyList<StructurePlacementAwardDto>? placementAwards = placement?.Paths
+        IReadOnlyList<StructureFinalRankingDto>? finalRankings = placement?.Paths
             .OrderBy(path => path.Rank)
             .Select(path =>
             {
@@ -443,7 +443,7 @@ public static class StructureViewAssembler
                 var matchNumber = fixture is not null
                     ? ConfrontationDisplayOrdinal.TryGetForFixture(stage, fixture.Id)
                     : ConfrontationDisplayOrdinal.TryGetForPairKey(stage, path.SourcePairKey);
-                return new StructurePlacementAwardDto(
+                return new StructureFinalRankingDto(
                     path.Rank,
                     path.Outcome,
                     path.SourcePairKey,
@@ -461,7 +461,7 @@ public static class StructureViewAssembler
 
         var isRootComposition = StructureStageInboundTopology.IsRootComposition(stage, competitionStages);
         var composition = BuildEntrySetProjection(competition, stage.CompositionEntries);
-        var affectation = BuildEntrySetProjection(competition, stage.AffectationAuthoring);
+        var manualEntries = BuildEntrySetProjection(competition, stage.ManualEntries);
         var compositionCapacity = ResolvePlaces(competition, stage, competitionStages);
         var drawExecutionBadge = ResolveDrawExecutionBadge(stage, drawsByStage.For(stage.Id), draw is not null);
         IReadOnlyList<MatchSummaryRow> summaries = [];
@@ -513,7 +513,7 @@ public static class StructureViewAssembler
                 isRootComposition,
                 composition.Count,
                 compositionCapacity,
-                affectation.Count,
+                manualEntries.Count,
                 drawExecutionBadge,
                 materialize,
                 penaltiesByStage));
@@ -613,7 +613,7 @@ public static class StructureViewAssembler
             standing?.RankingCriteria,
             placement is not null,
             placement?.Paths.Count ?? 0,
-            placementAwards,
+            finalRankings,
             formatKind,
             stage.SwissSettings?.RoundCount,
             match.AdministrativeResultPolicy.ForfeitWinnerGoals,
@@ -636,10 +636,10 @@ public static class StructureViewAssembler
             CompositionCapacity: compositionCapacity,
             CompositionPreviewNames: composition.PreviewNames,
             CompositionIneligibleCount: composition.IneligibleCount,
-            AffectationEntryCount: affectation.Count,
-            AffectationEntryIds: affectation.EntryIds,
-            AffectationPreviewNames: affectation.PreviewNames,
-            AffectationIneligibleCount: affectation.IneligibleCount,
+            ManualEntryCount: manualEntries.Count,
+            ManualEntryIds: manualEntries.EntryIds,
+            ManualEntryPreviewNames: manualEntries.PreviewNames,
+            ManualEntryIneligibleCount: manualEntries.IneligibleCount,
             IsRootComposition: isRootComposition,
             GroupCapacities: stage.Groups.Count == 0 ? null : [.. stage.Groups.Select(group => group.Capacity)],
             DefaultTieFormat: MapDefaultTieFormat(regulation.TieFormat),
@@ -901,7 +901,7 @@ public static class StructureViewAssembler
         if (StageClassification.IsNonClassifyingPhase(stage))
         {
             actions.Add(ActionReplaceProgressionRules);
-            actions.Add(ActionReplacePlacementAwardRules);
+            actions.Add(ActionReplaceFinalRankingRules);
         }
 
         if (stage.Regulation.StandingRules is not null
@@ -915,7 +915,7 @@ public static class StructureViewAssembler
             actions.Add(ActionReplaceDrawRules);
         }
 
-        actions.Add(ActionReplaceAffectationAuthoring);
+        actions.Add(ActionReplaceManualEntries);
 
         if (StageNeedsTieFormatAction(stage))
         {
@@ -1027,10 +1027,10 @@ public static class StructureViewAssembler
         if (StageClassification.IsNonClassifyingPhase(stage))
         {
             actions.Add(ActionReplaceProgressionRules);
-            actions.Add(ActionReplacePlacementAwardRules);
+            actions.Add(ActionReplaceFinalRankingRules);
         }
 
-        actions.Add(ActionReplaceAffectationAuthoring);
+        actions.Add(ActionReplaceManualEntries);
 
         var format = StructureSkeleton.InferFormat(stage);
         switch (format)

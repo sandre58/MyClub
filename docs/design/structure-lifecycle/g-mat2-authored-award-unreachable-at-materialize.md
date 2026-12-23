@@ -54,7 +54,7 @@ unreachableKeys(S) = {
 }
 ```
 
-(`CompetitionFlowDiagnostic.SlotKey` carries `PlacementAwardPath.SourcePairKey` for this code.)
+(`CompetitionFlowDiagnostic.SlotKey` carries `FinalRankingPath.SourcePairKey` for this code.)
 
 **Placement “obligatory” for production (v1):** a placement award path exists on `S` for pair key `K` and `K ∈ unreachableKeys(S)`. There is **no** separate “optional award” flag in Domain v1 — scoping is by **which confrontations are being materialized**, not by optional vs mandatory metadata.
 
@@ -108,7 +108,7 @@ Let `eligibleTargets` = bracket pairs that [`MaterializeCupFromOccupiedSlots`](.
 
 | Field | Value |
 |-------|--------|
-| **Graph** | Semi: `SeedEntryRoundBracketPairs` → `P1`,`P2`; `ReplacePlacementAwardRules` on **`P1`**; `ReplaceBracketPairs` **only `P2`**; occupy `SF2-A`/`SF2-B` (mirror G-MAT1 N2 pattern). |
+| **Graph** | Semi: `SeedEntryRoundBracketPairs` → `P1`,`P2`; `ReplaceFinalRankingRules` on **`P1`**; `ReplaceBracketPairs` **only `P2`**; occupy `SF2-A`/`SF2-B` (mirror G-MAT1 N2 pattern). |
 | **Ready** | `stage.Prepare(clock)` |
 | **Pre** | `unreachableKeys` contains `P1`; `AnalyzeExecution` independent |
 | **pairKeys** | `["P2"]` |

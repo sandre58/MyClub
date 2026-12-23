@@ -103,7 +103,7 @@ public sealed class StageOverviewAssemblerTests
         var stage = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
-        stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
+        stage.ReplaceManualEntries([home.Id, away.Id], _clock);
         stage.AssignEntryToSlot("SF1-A", home.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([home.Id, away.Id]));
@@ -180,10 +180,10 @@ public sealed class StageOverviewAssemblerTests
         stage.AddSlot("SF2-A");
         stage.AddSlot("SF2-B");
         stage.SeedEntryRoundBracketPairs();
-        stage.ApplyResolvedEntry("SF1-A", a.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("SF1-B", b.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("SF2-A", c.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("SF2-B", d.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-A", a.Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("SF1-B", b.Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("SF2-A", c.Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("SF2-B", d.Id, _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
 
         MaterializeCupFromOccupiedSlots.Execute(
@@ -222,7 +222,7 @@ public sealed class StageOverviewAssemblerTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
 
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
@@ -245,7 +245,7 @@ public sealed class StageOverviewAssemblerTests
         before.Draws[0].IsObsoleteForConsumption.Should()
             .Be(DrawConsumptionConformance.IsObsoleteForConsumption(domainDraw, stage));
 
-        stage.ReplaceAffectationAuthoring([ids[0], ids[1], ids[2]], _clock);
+        stage.ReplaceManualEntries([ids[0], ids[1], ids[2]], _clock);
 
         var after = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
         after.Draws[0].IsObsoleteForConsumption.Should().BeTrue();
@@ -270,7 +270,7 @@ public sealed class StageOverviewAssemblerTests
             TestStageDraws.Empty).Stage;
         var groupA = stage.Groups[0].Id;
         var groupB = stage.Groups[1].Id;
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [manual.Id, qualified.Id, departed.Id, drawn.Id],
             _clock);
         stage.AssignEntryToGroup(groupA, manual.Id);

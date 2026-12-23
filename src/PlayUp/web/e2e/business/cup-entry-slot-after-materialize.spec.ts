@@ -82,7 +82,7 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
       throw new Error(`No primary stage for competition ${competitionId}`);
     }
 
-    await apiOk(request, 'PUT', `/stages/${stageId}/affectation`, {
+    await apiOk(request, 'PUT', `/stages/${stageId}/manual-entries`, {
       entryIds,
     });
     await apiOk(request, 'PUT', `/stages/${stageId}/slots/S1/assignment`, {

@@ -244,7 +244,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
         ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         terminal.AddSlot("Direct");
-        terminal.AddResolvedPopulationEntry(entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        terminal.AddResolvedPopulationEntry(entries[1], _clock, ResolutionProvenance.Unverified());
         terminal.AssignEntryToSlot("Direct", entries[1], CompetitionInboundFeeds.For(terminal, [terminal]), _clock);
         league.ReplaceQualificationRules(
             new QualificationRules([OverallPath(2, terminal.Id, "Champ")]),
@@ -256,7 +256,7 @@ public sealed class ResolutionFreshnessDetectorTests
             && occupant.State == StructureResolutionFreshness.Perime);
         occupants.Should().Contain(occupant =>
             occupant.SlotKey == "Direct"
-            && occupant.ProvenanceKind == ResolutionProvenanceKind.Directe
+            && occupant.ProvenanceKind == ResolutionProvenanceKind.Direct
             && occupant.State == StructureResolutionFreshness.AJour
             && occupant.StalenessCause == null);
     }
@@ -266,14 +266,14 @@ public sealed class ResolutionFreshnessDetectorTests
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
         terminal.AddSlot("NV");
-        terminal.AddResolvedPopulationEntry(entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        terminal.ApplyResolvedEntry("NV", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        terminal.AddResolvedPopulationEntry(entries[0], _clock, ResolutionProvenance.Unverified());
+        terminal.ApplyResolvedEntry("NV", entries[0], _clock, ResolutionProvenance.Unverified());
 
         Evaluate(competition, [league, terminal], (league, matches))
             .Should().Contain(occupant =>
                 occupant.SlotKey == "NV"
                 && occupant.State == StructureResolutionFreshness.NonVerifiee
-                && occupant.ProvenanceKind == ResolutionProvenanceKind.NonVerifiee
+                && occupant.ProvenanceKind == ResolutionProvenanceKind.Unverified
                 && occupant.IndeterminacyCause == null);
 
         NeedsAttentionAssembler.Assemble(
@@ -294,7 +294,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var entries = AddTeams(competition, 2);
         var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(cup, cup.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        cup.ReplaceAffectationAuthoring(entries, _clock);
+        cup.ReplaceManualEntries(entries, _clock);
         var draw = CreateDraw.Execute(cup, cup.DrawsOf(), DrawResolutionKind.Slot, _clock, [cup]);
         ConfigureDrawInputs.Execute(
             cup,
@@ -314,14 +314,14 @@ public sealed class ResolutionFreshnessDetectorTests
         ApplyDraw.Execute(cup, cup.DrawsOf(), draw.Id, _clock);
 
         Evaluate(competition, [cup])
-            .Where(occupant => occupant.ProvenanceKind == ResolutionProvenanceKind.Tirage)
+            .Where(occupant => occupant.ProvenanceKind == ResolutionProvenanceKind.Draw)
             .Should().NotBeEmpty()
             .And.OnlyContain(occupant => occupant.State == StructureResolutionFreshness.AJour);
 
-        cup.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        cup.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.Unverified());
 
         Evaluate(competition, [cup])
-            .Where(occupant => occupant.ProvenanceKind == ResolutionProvenanceKind.Tirage)
+            .Where(occupant => occupant.ProvenanceKind == ResolutionProvenanceKind.Draw)
             .Should().OnlyContain(occupant =>
                 occupant.State == StructureResolutionFreshness.Perime
                 && occupant.StalenessCause == StructureResolutionStalenessCause.ResultatAmont);
@@ -376,7 +376,7 @@ public sealed class ResolutionFreshnessDetectorTests
             _clock);
         var qualifier = cup.FindSlot("QF-A")!.EntryId!.Value;
 
-        cup.AddResolvedPopulationEntry(entries[2], _clock, ResolutionProvenance.NonVerifiee());
+        cup.AddResolvedPopulationEntry(entries[2], _clock, ResolutionProvenance.Unverified());
         cup.AssignEntryToSlot("QF-B", entries[2], CompetitionInboundFeeds.For(cup, [cup]), _clock);
         var fixture = cup.AddFixture(cup.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
         var cupMatch = Match.Create(competition.Id, cup.Id, qualifier, entries[2], _clock);
@@ -414,7 +414,7 @@ public sealed class ResolutionFreshnessDetectorTests
             && occupant.UpstreamStageId == cup.Id.Value);
         occupants.Should().Contain(occupant =>
             occupant.SlotKey == "QF-B"
-            && occupant.ProvenanceKind == ResolutionProvenanceKind.Directe
+            && occupant.ProvenanceKind == ResolutionProvenanceKind.Direct
             && occupant.State == StructureResolutionFreshness.AJour);
     }
 
@@ -526,7 +526,7 @@ public sealed class ResolutionFreshnessDetectorTests
         destination.AddSlot("Jouer");
         competition.AddStage(destination.Id, _clock);
         var missing = Guid.NewGuid().ToString("N");
-        destination.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
+        destination.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
         destination.ApplyResolvedEntry(
             "Jouer",
             entry.Id,
@@ -619,16 +619,16 @@ public sealed class ResolutionFreshnessDetectorTests
         var entry = AddEntry.Execute(competition, "Seul", _clock).Id;
         var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(cup, cup.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        cup.AddResolvedPopulationEntry(entry, _clock, ResolutionProvenance.NonVerifiee());
+        cup.AddResolvedPopulationEntry(entry, _clock, ResolutionProvenance.Unverified());
         cup.AssignEntryToSlot(cup.Slots[0].SlotKey, entry, CompetitionInboundFeeds.For(cup, [cup]), _clock);
         var draw = CreateDraw.Execute(cup, cup.DrawsOf(), DrawResolutionKind.Slot, _clock, [cup]);
         cup.WriteSlotResolutionProvenance(
             cup.Slots[0].SlotKey,
-            ResolutionProvenance.Tirage(draw.Id, cup.Slots[0].SlotKey, entry));
+            ResolutionProvenance.Draw(draw.Id, cup.Slots[0].SlotKey, entry));
 
         Evaluate(competition, [cup])
             .Should().ContainSingle(occupant =>
-                occupant.ProvenanceKind == ResolutionProvenanceKind.Tirage
+                occupant.ProvenanceKind == ResolutionProvenanceKind.Draw
                 && occupant.State == StructureResolutionFreshness.Indetermine
                 && occupant.IndeterminacyCause == StructureResolutionIndeterminacyCause.SourceAbsente
                 && occupant.UpstreamStageId == null);
@@ -685,8 +685,8 @@ public sealed class ResolutionFreshnessDetectorTests
         source.AddSlot("B");
         source.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
         competition.AddStage(source.Id, _clock);
-        source.AddResolvedPopulationEntry(home, _clock, ResolutionProvenance.NonVerifiee());
-        source.AddResolvedPopulationEntry(away, _clock, ResolutionProvenance.NonVerifiee());
+        source.AddResolvedPopulationEntry(home, _clock, ResolutionProvenance.Unverified());
+        source.AddResolvedPopulationEntry(away, _clock, ResolutionProvenance.Unverified());
         source.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(source, [source]), _clock);
         source.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(source, [source]), _clock);
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "A", "B", "P1");
@@ -734,8 +734,8 @@ public sealed class ResolutionFreshnessDetectorTests
         source.AddSlot("B");
         source.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
         competition.AddStage(source.Id, _clock);
-        source.AddResolvedPopulationEntry(home, _clock, ResolutionProvenance.NonVerifiee());
-        source.AddResolvedPopulationEntry(away, _clock, ResolutionProvenance.NonVerifiee());
+        source.AddResolvedPopulationEntry(home, _clock, ResolutionProvenance.Unverified());
+        source.AddResolvedPopulationEntry(away, _clock, ResolutionProvenance.Unverified());
         source.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(source, [source]), _clock);
         source.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(source, [source]), _clock);
         source.AddFixture(source.Rounds[0].Id, _clock, "A", "B", "P1");
@@ -827,8 +827,8 @@ public sealed class ResolutionFreshnessDetectorTests
         source.AddSlot("B");
         source.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
         competition.AddStage(source.Id, _clock);
-        source.AddResolvedPopulationEntry(home, _clock, ResolutionProvenance.NonVerifiee());
-        source.AddResolvedPopulationEntry(away, _clock, ResolutionProvenance.NonVerifiee());
+        source.AddResolvedPopulationEntry(home, _clock, ResolutionProvenance.Unverified());
+        source.AddResolvedPopulationEntry(away, _clock, ResolutionProvenance.Unverified());
         source.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(source, [source]), _clock);
         source.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(source, [source]), _clock);
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "A", "B", "P1");

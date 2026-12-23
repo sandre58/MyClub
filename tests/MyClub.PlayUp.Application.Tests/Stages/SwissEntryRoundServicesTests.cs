@@ -57,9 +57,9 @@ public sealed class SwissEntryRoundServicesTests
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage).Should().BeFalse();
 
-        var coherent = () => MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+        var coherent = () => MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(
             stage,
-            MaterializedOpponentCoherence.CopySlotOccupants(stage),
+            MaterializedOpponentCoherenceValidator.CopySlotOccupants(stage),
             []);
         coherent.Should().NotThrow();
     }

@@ -73,10 +73,10 @@ public sealed class CupUniformParityLot6Tests
     {
         var (competition, stage) = CreateCupForm(form, 4);
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         var pairs = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
-        stage.ApplyResolvedEntry(pairs[0].SlotAKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(pairs[0].SlotBKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(pairs[0].SlotAKey, entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(pairs[0].SlotBKey, entries[1], _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
 
         StageStartReadinessGuard.TryGetDisabledReasonCode(
@@ -123,14 +123,14 @@ public sealed class CupUniformParityLot6Tests
         var teamCount = form == "multi-tree" ? 8 : 4;
         var (competition, stage) = CreateCupForm(form, teamCount);
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
 
         var pairs = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
         pairs.Should().HaveCountGreaterThan(1);
 
         var first = pairs[0];
-        stage.ApplyResolvedEntry(first.SlotAKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(first.SlotBKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(first.SlotAKey, entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(first.SlotBKey, entries[1], _clock, ResolutionProvenance.Unverified());
 
         if (form == "multi-tree")
         {
@@ -139,15 +139,15 @@ public sealed class CupUniformParityLot6Tests
                 var pair = pairs[index];
                 var home = entries[index * 2];
                 var away = entries[(index * 2) + 1];
-                stage.ApplyResolvedEntry(pair.SlotAKey, home, _clock, ResolutionProvenance.NonVerifiee());
-                stage.ApplyResolvedEntry(pair.SlotBKey, away, _clock, ResolutionProvenance.NonVerifiee());
+                stage.ApplyResolvedEntry(pair.SlotAKey, home, _clock, ResolutionProvenance.Unverified());
+                stage.ApplyResolvedEntry(pair.SlotBKey, away, _clock, ResolutionProvenance.Unverified());
             }
         }
         else
         {
             var second = pairs[1];
-            stage.ApplyResolvedEntry(second.SlotAKey, entries[2], _clock, ResolutionProvenance.NonVerifiee());
-            stage.ApplyResolvedEntry(second.SlotBKey, entries[3], _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(second.SlotAKey, entries[2], _clock, ResolutionProvenance.Unverified());
+            stage.ApplyResolvedEntry(second.SlotBKey, entries[3], _clock, ResolutionProvenance.Unverified());
         }
 
         stage.Prepare(_clock);
@@ -232,10 +232,10 @@ public sealed class CupUniformParityLot6Tests
     private void SeedEntrySlots(Competition competition, Stage stage, int count)
     {
         var entries = competition.Entries.Take(count).Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         for (var i = 0; i < count; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.Unverified());
         }
     }
 }

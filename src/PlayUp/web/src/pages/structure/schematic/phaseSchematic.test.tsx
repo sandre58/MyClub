@@ -848,7 +848,7 @@ describe('PhaseSchematic', () => {
       address: '1·A',
       subject: { kind: 'team', name: 'FC Nice' },
       resolvedTeam: null,
-      origin: { kind: 'affectation', text: 'Affectation manuelle' },
+      origin: { kind: 'manualEntries', text: 'Affectation manuelle' },
       action: null,
       withdrawnTeamRow: null,
       withdrawnNotice: null,
@@ -887,7 +887,7 @@ describe('PhaseSchematic', () => {
       subject: { kind: 'team', name: 'FC Nice' },
       resolvedTeam: null,
       origin: {
-        kind: 'affectation',
+        kind: 'manualEntries',
         text: 'Affectation manuelle · Modifier',
       },
       action: null,
@@ -926,7 +926,7 @@ describe('PhaseSchematic', () => {
       t: (key: string) => key,
     });
     expect(model?.subject?.name).toBe('Advancer');
-    expect(model?.origin?.kind).not.toBe('affectation');
+    expect(model?.origin?.kind).not.toBe('manualEntries');
     expect(model?.action).toBeNull();
   });
 
@@ -960,7 +960,7 @@ describe('PhaseSchematic', () => {
       subject: null,
       resolvedTeam: null,
       origin: {
-        kind: 'affectation',
+        kind: 'manualEntries',
         text: 'Placer une équipe manuellement',
       },
       action: null,
@@ -1892,7 +1892,7 @@ describe('PhaseSchematic', () => {
       ...stale,
       entryId: 'e2',
       slotKey: 'B',
-      provenanceKind: 'NonVerifiee',
+      provenanceKind: 'Unverified',
       state: 'NonVerifiee',
       stalenessCause: null,
       cascadeReplaceable: false,

@@ -165,7 +165,7 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         new($"/stages/{stageId.Value}/draws/{drawId.Value}/apply", UriKind.Relative);
 
     private static Uri AffectationUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/affectation", UriKind.Relative);
+        new($"/stages/{stageId.Value}/manual-entries", UriKind.Relative);
 
     private static Uri MaterializeUri(StageId stageId) =>
         new($"/stages/{stageId.Value}/matches/materialize-from-slots", UriKind.Relative);
@@ -205,7 +205,7 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
 
         var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
@@ -255,7 +255,7 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         stage.SeedEntryRoundBracketPairs();
         var entryA = EntryId.New();
         var entryB = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
+        stage.ReplaceManualEntries([entryA, entryB], _clock);
         var draws = new StageDraws(stage.Id);
         var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
         StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entryA, entryB]));

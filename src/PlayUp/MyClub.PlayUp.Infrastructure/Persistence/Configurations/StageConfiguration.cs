@@ -141,9 +141,9 @@ internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
             .HasField("_directAssignments")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
-        builder.OwnsMany(stage => stage.AffectationAuthoring, ConfigureAffectationAuthoring);
-        builder.Navigation(stage => stage.AffectationAuthoring)
-            .HasField("_affectationAuthoring")
+        builder.OwnsMany(stage => stage.ManualEntries, ConfigureManualEntries);
+        builder.Navigation(stage => stage.ManualEntries)
+            .HasField("_manualEntries")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.OwnsMany(stage => stage.CompositionEntries, ConfigureCompositionEntries);
@@ -259,9 +259,9 @@ internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
             .HasConversion(new GuidTypedIdConverter<EntryId>());
     }
 
-    private static void ConfigureAffectationAuthoring(OwnedNavigationBuilder<Stage, CompositionEntry> entries)
+    private static void ConfigureManualEntries(OwnedNavigationBuilder<Stage, CompositionEntry> entries)
     {
-        entries.ToTable("stage_affectation_entries");
+        entries.ToTable("stage_manual_entries");
         entries.WithOwner().HasForeignKey("stage_id");
         entries.HasKey("stage_id", "EntryId");
 

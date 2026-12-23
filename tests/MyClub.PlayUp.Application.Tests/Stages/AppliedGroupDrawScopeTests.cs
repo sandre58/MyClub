@@ -84,7 +84,7 @@ public sealed class AppliedGroupDrawScopeTests
                     .Select(entry => entry.EntryId)
                     .Append(spare)
                     .ToArray();
-                world.Stage.ReplaceAffectationAuthoring(population, _clock);
+                world.Stage.ReplaceManualEntries(population, _clock);
                 ManualGroupSeatRules.EvaluateReplace(
                         world.Stage,
                         world.Stage.DrawsOf(),
@@ -240,7 +240,7 @@ public sealed class AppliedGroupDrawScopeTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(3)), _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var pots = GroupDrawPots.TryRead(stage)!;
         var pot1 = pots.Where(row => row.Value == 1).Select(row => row.Key).ToArray();
         var pot2Spare = pots.First(row => row.Value == 2 && !row.Key.Equals(pot1[0]) && !row.Key.Equals(pot1[1])).Key;
@@ -265,7 +265,7 @@ public sealed class AppliedGroupDrawScopeTests
             .Select(index => AddEntry.Execute(competition, $"S{index}", _clock).Id)
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         var first = PublishAndApplySlot(stage);
         CancelDraw.Execute(stage, stage.DrawsOf(), first.Id, _clock);
@@ -305,7 +305,7 @@ public sealed class AppliedGroupDrawScopeTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var draw = PublishAndApply(stage, intent);
         return (competition, stage, draw);
     }
@@ -318,7 +318,7 @@ public sealed class AppliedGroupDrawScopeTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var pots = GroupDrawPots.TryRead(stage)!;
         var byPot = pots.GroupBy(row => row.Value)
             .ToDictionary(group => group.Key, group => group.Select(row => row.Key).ToArray());
@@ -337,7 +337,7 @@ public sealed class AppliedGroupDrawScopeTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(3)), _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var pots = GroupDrawPots.TryRead(stage)!;
         var pot1 = pots.First(row => row.Value == 1).Key;
         var pot2 = pots.First(row => row.Value == 2).Key;

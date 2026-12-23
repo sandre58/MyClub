@@ -35,7 +35,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
             [],
             TestStageDraws.Empty).Stage;
         var groups = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
-        groups.ReplaceAffectationAuthoring(entries, _clock);
+        groups.ReplaceManualEntries(entries, _clock);
 
         var exception = Record.Exception(act);
         if (exception is DomainException domain)
@@ -156,7 +156,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
             [],
             TestStageDraws.Empty).Stage;
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Playoff"), _clock);
-        source.ReplaceAffectationAuthoring([home, away], _clock);
+        source.ReplaceManualEntries([home, away], _clock);
         var fixture = source.BracketPairs.Count > 0
             ? source.FindFixtureByBracketPairKey(source.BracketPairs[0].PairKey)
             : null;
@@ -219,7 +219,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
             [],
             TestStageDraws.Empty).Stage;
         var groups = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 4), _clock);
-        groups.ReplaceAffectationAuthoring(entries, _clock);
+        groups.ReplaceManualEntries(entries, _clock);
         var standing = OverallStanding(entries);
         return (groups, cup, standing);
     }

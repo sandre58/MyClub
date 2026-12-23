@@ -133,7 +133,7 @@ public sealed class AddSwissTeamCountMigrationTests : IAsyncLifetime
             var loadedCompetition = await competition.GetByIdForUpdateAsync(swiss.CompetitionId).ConfigureAwait(false);
             var alpha = loadedCompetition!.Entries[0].Id;
             var beta = loadedCompetition.Entries[1].Id;
-            swiss.ReplaceAffectationAuthoring([alpha, beta], _clock);
+            swiss.ReplaceManualEntries([alpha, beta], _clock);
             swiss.InstallSwissEntryRound(
                 2,
                 new Dictionary<string, EntryId> { ["S1"] = alpha, ["S2"] = beta },

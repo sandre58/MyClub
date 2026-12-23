@@ -265,7 +265,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "KO"), _clock);
         var entry = competition.AddEntry(TeamId.New(), "Team A", _clock);
         competition.AddEntry(TeamId.New(), "Team B", _clock);
-        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, [entry.Id], _clock, [stage]);
+        ReplaceStageManualEntries.Execute(stage, stage.DrawsOf(), competition, [entry.Id], _clock, [stage]);
         return (competition, stage, entry.Id);
     }
 
@@ -276,7 +276,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[1]);
         stage.AssignEntryToGroup(stage.Groups[1].Id, ids[2]);
@@ -292,7 +292,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
             .Select(index => AddEntry.Execute(competition, $"C{index}", _clock).Id)
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var assigned = 0;
         foreach (var slot in stage.Slots)
         {

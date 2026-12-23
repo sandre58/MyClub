@@ -6,7 +6,7 @@ import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 
 import type { SchematicFeedOrigin } from '../../../types';
 
-export type SchematicCaseTooltipOriginKind = 'from' | 'draw' | 'affectation';
+export type SchematicCaseTooltipOriginKind = 'from' | 'draw' | 'manualEntries';
 
 export type SchematicCaseTooltipModel = {
   address: string | null;
@@ -137,14 +137,14 @@ export function buildSchematicCaseTooltipModel({
   } else if (canManualPlace) {
     // One provenance line with PersonIcon — filled vs empty copy.
     origin = {
-      kind: 'affectation',
+      kind: 'manualEntries',
       text: teamName
         ? t('structure:fiche.schematicTooltipManualPlaceEdit')
         : t('structure:fiche.schematicTooltipManualPlace'),
     };
   } else if (feed?.kind === 'Direct') {
     origin = {
-      kind: 'affectation',
+      kind: 'manualEntries',
       text: t('structure:fiche.schematicTooltipByAffectation'),
     };
   }

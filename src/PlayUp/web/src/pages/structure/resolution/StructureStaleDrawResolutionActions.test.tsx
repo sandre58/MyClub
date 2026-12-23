@@ -32,7 +32,7 @@ const structureStages: readonly StructureStageHubSummary[] = [
     hasTieFormat: false,
     formatKind: 'Cup',
     compositionCapacity: null,
-    affectationEntryCount: 0,
+    manualEntryCount: 0,
     actions: [],
   },
 ];

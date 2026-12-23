@@ -14,7 +14,7 @@ namespace MyClub.PlayUp.Development.Templates;
 /// World Cup inspired Groups → KO + Bronze (Case 1: Top2 → R16 Draw; then Prog Auto Place).
 /// </summary>
 /// <remarks>
-/// Seed plays Groups→Qual population→Draw→R16, then Prog Auto Place QF→SF→Final+Bronze with PlacementAwards
+/// Seed plays Groups→Qual population→Draw→R16, then Prog Auto Place QF→SF→Final+Bronze with FinalRankings
 /// (ranks 1–4) and Completes so Overview Completed can show <c>CompetitionOutcome</c>.
 /// Groups→R16 product choice = Draw placement (not Auto bracket). KO Auto Place / hybrid Case 7 =
 /// <c>qual-auto-place-mid</c> / <c>qual-hybrid-auto-draw-mid</c>. Mid-bracket from-slots demo = <c>cup-qf-sf</c>.
@@ -30,7 +30,7 @@ public sealed class WorldCupTemplate : ICompetitionTemplate
 
     /// <inheritdoc />
     public string Description =>
-        "Groups 8×4 → Top2 → R16 Slot Draw → Prog Auto Place QF→SF→Final+Bronze · PlacementAwards 1–4 · Completed + Outcome. :progress ignored.";
+        "Groups 8×4 → Top2 → R16 Slot Draw → Prog Auto Place QF→SF→Final+Bronze · FinalRankings 1–4 · Completed + Outcome. :progress ignored.";
 
     /// <inheritdoc />
     public CompetitionRecipe Recipe { get; } = new()

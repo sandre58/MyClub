@@ -142,8 +142,8 @@ public sealed class StageGroupsTests
     {
         var stage = StageWithTwoGroupsAndAMatchOnTheFirst(prepare, out _, out _, out var snapshots);
         var newcomer = EntryId.New();
-        stage.ReplaceAffectationAuthoring(
-            [.. stage.AffectationAuthoring.Select(entry => entry.EntryId), newcomer],
+        stage.ReplaceManualEntries(
+            [.. stage.ManualEntries.Select(entry => entry.EntryId), newcomer],
             _clock);
 
         var act = () => stage.AssignManualEntryToGroup(stage.Groups[0].Id, newcomer, snapshots);
@@ -159,8 +159,8 @@ public sealed class StageGroupsTests
     {
         var stage = StageWithTwoGroupsAndAMatchOnTheFirst(prepare, out var quietGroup, out _, out var snapshots);
         var newcomer = EntryId.New();
-        stage.ReplaceAffectationAuthoring(
-            [.. stage.AffectationAuthoring.Select(entry => entry.EntryId), newcomer],
+        stage.ReplaceManualEntries(
+            [.. stage.ManualEntries.Select(entry => entry.EntryId), newcomer],
             _clock);
 
         stage.AssignManualEntryToGroup(quietGroup.Id, newcomer, snapshots);
@@ -214,7 +214,7 @@ public sealed class StageGroupsTests
         var group = stage.AddGroup("A", _clock);
         var inPool = Enumerable.Range(0, 4).Select(_ => EntryId.New()).ToArray();
         var orphan = EntryId.New();
-        stage.ReplaceAffectationAuthoring(inPool, _clock);
+        stage.ReplaceManualEntries(inPool, _clock);
         stage.AssignEntryToGroup(group.Id, inPool[0]);
         stage.AssignEntryToGroup(group.Id, inPool[1]);
         stage.AssignEntryToGroup(group.Id, inPool[2]);
@@ -416,7 +416,7 @@ public sealed class StageGroupsTests
         var away = EntryId.New();
         entryOnQuietGroup = EntryId.New();
         var partner = EntryId.New();
-        stage.ReplaceAffectationAuthoring([home, away, entryOnQuietGroup, partner], _clock);
+        stage.ReplaceManualEntries([home, away, entryOnQuietGroup, partner], _clock);
         stage.AssignEntryToGroup(noisy.Id, home);
         stage.AssignEntryToGroup(noisy.Id, away);
         stage.AssignEntryToGroup(quietGroup.Id, entryOnQuietGroup);
