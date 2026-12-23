@@ -27,13 +27,12 @@ namespace MyClub.PlayUp.Application.Stages;
 public sealed class PhaseStandings
 {
     private readonly Dictionary<int, Standing> _across = [];
-    private readonly Dictionary<GroupId, Standing> _groups = [];
     private readonly IReadOnlyList<StandingMatch> _matches;
     private readonly IReadOnlyList<StandingPenalty> _penalties;
     private readonly StandingRules _rules;
     private readonly Stage _stage;
+    private readonly PhaseStandingTables _tables;
     private readonly HashSet<EntryId> _withdrawn;
-    private Standing? _overall;
 
     private PhaseStandings(
         Competition? competition,
@@ -50,6 +49,8 @@ public sealed class PhaseStandings
                      ApplicationErrorCodes.StandingRulesRequired);
         _penalties = CalculateStanding.ToStandingPenalties(penaltiesByStage, stage.Id);
         ParticipantIds = ResolveParticipants(stage, matchSides);
+        _tables = ReadScope.Current?.Tables(stage, matches, _rules, _penalties, ParticipantIds)
+                  ?? new PhaseStandingTables(stage, matches, _rules, _penalties, ParticipantIds, null);
         _withdrawn =
         [
             .. (competition?.Entries ?? [])
@@ -149,21 +150,16 @@ public sealed class PhaseStandings
     }
 
     /// <summary>Full ranking of every team of the phase.</summary>
-    public Standing Overall() => _overall ??= Calculate(ParticipantIds);
+    public Standing Overall() => _tables.Overall();
 
     /// <summary>Full ranking of one group.</summary>
     public Standing Group(GroupId groupId)
     {
-        if (_groups.TryGetValue(groupId, out var standing))
-        {
-            return standing;
-        }
-
         var group = _stage.FindGroup(groupId)
                     ?? throw new ApplicationFailureException(
                         $"Qualification path references group '{groupId}' which was not found on stage '{_stage.Id}'.",
                         ApplicationErrorCodes.QualificationGroupNotFound);
-        return _groups[groupId] = Calculate(group.EntryIds);
+        return _tables.Group(group);
     }
 
     /// <summary>The tables the qualification paths of the phase select from.</summary>
@@ -331,7 +327,4 @@ public sealed class PhaseStandings
     }
 
     private Standing Eligible(Standing standing) => standing.Without(_withdrawn);
-
-    private Standing Calculate(IReadOnlyList<EntryId> participants) =>
-        StandingCalculator.Calculate(participants, _matches, _rules, StandingVenueFilter.All, _penalties);
 }

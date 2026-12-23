@@ -242,6 +242,8 @@ public static class StructureViewAssembler
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
 
+        using var scope = ReadScope.Open();
+        scope.CountStructureViewBuild();
         var primary = ResolvePrimaryStage(competition, stages);
         var format = BuildFormatSummary(primary);
         var structure = BuildStructureSummary(primary);
