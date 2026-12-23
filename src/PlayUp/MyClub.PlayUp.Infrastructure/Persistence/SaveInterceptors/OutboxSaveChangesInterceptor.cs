@@ -79,6 +79,18 @@ internal sealed class OutboxSaveChangesInterceptor : SaveChangesInterceptor
         return Task.CompletedTask;
     }
 
+    /// <inheritdoc />
+    public override void SaveChangesCanceled(DbContextEventData eventData) => Fault(eventData.Context);
+
+    /// <inheritdoc />
+    public override Task SaveChangesCanceledAsync(
+        DbContextEventData eventData,
+        CancellationToken cancellationToken = default)
+    {
+        Fault(eventData.Context);
+        return Task.CompletedTask;
+    }
+
     private static Guid? FindTrackedStageCompetitionId(DbContext context, StageId stageId)
     {
         foreach (var entry in context.ChangeTracker.Entries<Stage>())

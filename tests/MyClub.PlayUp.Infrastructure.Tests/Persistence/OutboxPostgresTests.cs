@@ -150,6 +150,24 @@ public sealed class OutboxPostgresTests(PostgresFixture fixture)
     }
 
     [IntegrationFact]
+    public async Task SaveChanges_cancellation_clears_tracker_and_blocks_further_writesAsync()
+    {
+        using var scope = fixture.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
+        var competition = Competition.Create(new CompetitionName("Outbox Cancel"), SampleRegulations.Standard(), _clock);
+        new CompetitionRepository(context).Add(competition);
+
+        using var cancellation = new CancellationTokenSource();
+        await cancellation.CancelAsync();
+        var fail = async () => await context.SaveChangesAsync(acceptAllChangesOnSuccess: true, cancellation.Token);
+        await fail.Should().ThrowAsync<OperationCanceledException>();
+        context.ChangeTracker.Entries().Should().BeEmpty();
+
+        var retry = async () => await context.SaveChangesAsync();
+        await retry.Should().ThrowAsync<InvalidOperationException>().WithMessage("*cannot write after a failed*");
+    }
+
+    [IntegrationFact]
     public async Task Commit_failure_clears_tracker_and_blocks_further_writesAsync()
     {
         var services = new ServiceCollection();
@@ -207,6 +225,45 @@ public sealed class OutboxPostgresTests(PostgresFixture fixture)
         (await context.Set<OutboxMessage>().CountAsync(row => row.OccurredOn < now.AddDays(-30))).Should().Be(0);
         (await context.Set<OutboxMessage>().AnyAsync(row => row.EventId == recentId)).Should().BeTrue();
     }
+
+    [IntegrationFact]
+    public async Task Retention_purge_with_consumer_watermark_keeps_unprocessed_rows_past_the_watermarkAsync()
+    {
+        using var scope = fixture.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
+        var now = new DateTimeOffset(2026, 12, 23, 0, 0, 0, TimeSpan.Zero);
+        var expired = now.AddDays(-40);
+
+        var beforeWatermarkId = Guid.NewGuid();
+        var afterWatermarkId = Guid.NewGuid();
+        var processedPastWatermarkId = Guid.NewGuid();
+        await InsertOutboxRowAsync(context, expired, beforeWatermarkId);
+        await InsertOutboxRowAsync(context, expired, afterWatermarkId);
+        await InsertOutboxRowAsync(context, expired, processedPastWatermarkId);
+
+        var beforePosition = await PositionOfAsync(context, beforeWatermarkId);
+        var afterPosition = await PositionOfAsync(context, afterWatermarkId);
+        afterPosition.Should().BeGreaterThan(beforePosition);
+        await context.Database.ExecuteSqlAsync(
+            $"UPDATE outbox_messages SET processed_at = {now} WHERE event_id = {processedPastWatermarkId}");
+
+        var purge = new OutboxRetentionPurge(
+            context,
+            new PlayUpOutboxRetentionOptions
+            {
+                RetentionDays = 30,
+                BatchSize = 2,
+                ConsumerWatermark = beforePosition,
+            });
+        await purge.PurgeExpiredAsync(now);
+
+        (await context.Set<OutboxMessage>().AnyAsync(row => row.EventId == beforeWatermarkId)).Should().BeFalse();
+        (await context.Set<OutboxMessage>().AnyAsync(row => row.EventId == processedPastWatermarkId)).Should().BeFalse();
+        (await context.Set<OutboxMessage>().AnyAsync(row => row.EventId == afterWatermarkId)).Should().BeTrue();
+    }
+
+    private static Task<long> PositionOfAsync(PlayUpDbContext context, Guid eventId) =>
+        context.Set<OutboxMessage>().Where(row => row.EventId == eventId).Select(row => row.Position).SingleAsync();
 
     private static Task<int> InsertOutboxRowAsync(PlayUpDbContext context, DateTimeOffset occurredOn, Guid eventId) =>
         context.Database.ExecuteSqlAsync(

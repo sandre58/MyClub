@@ -8,7 +8,9 @@ using System.Reflection;
 using System.Text.Json;
 using FluentAssertions;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
+using MyClub.PlayUp.Infrastructure.Tests.Common;
 using Xunit;
 
 namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;
@@ -41,6 +43,14 @@ public sealed class OutboxEventContractTests
         OutboxEventRegistry.EventTypes.Values.Should().OnlyHaveUniqueItems();
         OutboxEventRegistry.EventTypes.Values.Should().OnlyContain(static name =>
             name.StartsWith("playup.", StringComparison.Ordinal) && name.EndsWith(".v1", StringComparison.Ordinal));
+
+        var clock = new FakeClock(new DateTimeOffset(2026, 8, 1, 0, 0, 0, TimeSpan.Zero));
+        foreach (var (eventType, logicalName) in OutboxEventRegistry.EventTypes)
+        {
+            var mapped = OutboxEventRegistry.Map(CreateDomainEvent(eventType, clock));
+            mapped.EventType.Should().Be(logicalName);
+            mapped.Payload.GetType().Name.Should().Be(eventType.Name + "V1");
+        }
     }
 
     [Fact]
@@ -92,6 +102,72 @@ public sealed class OutboxEventContractTests
     {
         var act = () => OutboxEventRegistry.Map(new UnmappedDomainEvent());
         act.Should().Throw<InvalidOperationException>().WithMessage("*No outbox v1 mapping*");
+    }
+
+    private static IDomainEvent CreateDomainEvent(Type eventType, IClock clock)
+    {
+        var constructor = eventType.GetConstructors().Single();
+        var arguments = constructor.GetParameters()
+            .Select(parameter => DummyEventArgument(parameter.ParameterType, clock))
+            .ToArray();
+        return (IDomainEvent)constructor.Invoke(arguments);
+    }
+
+    private static object? DummyEventArgument(Type type, IClock clock)
+    {
+        if (type == typeof(IClock))
+        {
+            return clock;
+        }
+
+        if (type == typeof(string))
+        {
+            return "A";
+        }
+
+        if (type == typeof(Score))
+        {
+            return new Score(1, 0);
+        }
+
+        if (type == typeof(RunningScore))
+        {
+            return new RunningScore(1, 0);
+        }
+
+        if (type == typeof(MatchResult))
+        {
+            return new MatchResult(ResultType.Played, new Score(1, 0));
+        }
+
+        if (type == typeof(IReadOnlyList<StageId>))
+        {
+            return new[] { StageId.New() };
+        }
+
+        if (type == typeof(Guid) || type == typeof(Guid?))
+        {
+            return Guid.CreateVersion7();
+        }
+
+        var newFactory = type.GetMethod("New", BindingFlags.Public | BindingFlags.Static, Type.EmptyTypes);
+        if (newFactory is not null)
+        {
+            return newFactory.Invoke(null, null);
+        }
+
+        var underlying = Nullable.GetUnderlyingType(type);
+        if (underlying is not null)
+        {
+            return DummyEventArgument(underlying, clock);
+        }
+
+        if (type.IsEnum)
+        {
+            return Enum.GetValues(type).GetValue(0);
+        }
+
+        return DummyValue(type);
     }
 
     private static object?[] CreateDummyArguments(Type payloadType)

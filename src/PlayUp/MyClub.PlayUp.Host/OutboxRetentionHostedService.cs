@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 
@@ -15,6 +16,7 @@ namespace MyClub.PlayUp.Host;
 internal sealed partial class OutboxRetentionHostedService(
     IServiceScopeFactory scopeFactory,
     PlayUpOutboxRetentionOptions options,
+    IClock clock,
     ILogger<OutboxRetentionHostedService> logger) : BackgroundService
 {
     [LoggerMessage(Level = LogLevel.Error, Message = "Outbox retention purge failed")]
@@ -48,7 +50,7 @@ internal sealed partial class OutboxRetentionHostedService(
     {
         await using var scope = scopeFactory.CreateAsyncScope();
         var purge = scope.ServiceProvider.GetRequiredService<OutboxRetentionPurge>();
-        var deleted = await purge.PurgeExpiredAsync(DateTimeOffset.UtcNow, cancellationToken).ConfigureAwait(false);
+        var deleted = await purge.PurgeExpiredAsync(clock.UtcNow, cancellationToken).ConfigureAwait(false);
         if (deleted > 0)
         {
             LogPurged(logger, deleted);
