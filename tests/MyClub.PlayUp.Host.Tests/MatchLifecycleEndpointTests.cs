@@ -392,10 +392,54 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
+    public async Task Finish_rejects_extra_time_when_tie_format_forbids_it_returns_409Async()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var matchId = await SeedSingleLegCupLiveAsync(factory);
+        var body = new FinishMatchRequest(
+            ResultType.Played,
+            HomeGoals: 1,
+            AwayGoals: 1,
+            ExtraTimePlayed: true);
+
+        using var client = factory.CreateClient();
+        using var response = await client.PostAsJsonAsync(FinishUri(matchId), body);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        problem.Should().NotBeNull();
+        GetCode(problem!).Should().Be(ApplicationErrorCodes.ExtraTimeNotAllowedByTieFormat);
+    }
+
+    [IntegrationFact]
+    public async Task Correct_rejects_shootout_when_tie_format_forbids_it_returns_409Async()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var matchId = await SeedSingleLegCupFinishedAsync(factory);
+        var body = new FinishMatchRequest(
+            ResultType.Played,
+            HomeGoals: 1,
+            AwayGoals: 1,
+            PenaltyShootoutHomeGoals: 5,
+            PenaltyShootoutAwayGoals: 4);
+
+        using var client = factory.CreateClient();
+        using var response = await client.PutAsJsonAsync(ResultUri(matchId), body, HostJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        problem.Should().NotBeNull();
+        GetCode(problem!).Should().Be(ApplicationErrorCodes.PenaltyShootoutNotAllowedByTieFormat);
+    }
+
+    [IntegrationFact]
     public async Task Finish_allows_extra_time_on_final_cup_legAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
-        var seed = await SeedTwoLegCupFirstLegLiveAsync(factory, startSecondLeg: true);
+        var seed = await SeedTwoLegCupFirstLegLiveAsync(
+            factory,
+            startSecondLeg: true,
+            extraTimeRule: new ExtraTimeRule());
         var body = new FinishMatchRequest(
             ResultType.Played,
             HomeGoals: 0,
@@ -593,9 +637,62 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         return match.Id;
     }
 
+    private async Task<MatchId> SeedSingleLegCupLiveAsync(PlayUpWebApplicationFactory factory)
+    {
+        using var scope = factory.Services.CreateScope();
+        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
+        var competition = Competition.Create(new CompetitionName("Single-leg cup"), SampleRegulations.Standard(), _clock);
+        var home = competition.AddEntry(TeamId.New(), "Home", _clock);
+        var away = competition.AddEntry(TeamId.New(), "Away", _clock);
+        competitions.Add(competition);
+
+        var stage = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
+        competition.AddStage(stage.Id, _clock);
+        stage.AddRound("Final", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddSlot("A");
+        stage.AddSlot("B");
+        stage.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
+        var addFixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "A", "B", "P1");
+        stage.AddResolvedPopulationEntry(home.Id, _clock, ResolutionProvenance.Unverified());
+        stage.AddResolvedPopulationEntry(away.Id, _clock, ResolutionProvenance.Unverified());
+        stage.AssignEntryToSlot("A", home.Id, CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("B", away.Id, CompetitionInboundFeeds.For(stage, stage), _clock);
+        var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
+        stage.AttachMatch(addFixture.Id, match.Id, legIndex: 1, _clock);
+        stage.Prepare(_clock);
+        stage.Start(
+            _clock,
+            [new MatchParticipantSnapshot(match.Id, match.HomeEntryId, match.AwayEntryId)]);
+        competition.Prepare(_clock);
+        competition.Start(_clock);
+        match.Start(_clock);
+
+        stages.Add(stage);
+        matches.Add(match);
+        await unitOfWork.SaveChangesAsync();
+        return match.Id;
+    }
+
+    private async Task<MatchId> SeedSingleLegCupFinishedAsync(PlayUpWebApplicationFactory factory)
+    {
+        var matchId = await SeedSingleLegCupLiveAsync(factory);
+        using var scope = factory.Services.CreateScope();
+        var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var match = await matches.GetByIdForUpdateAsync(matchId);
+        match!.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
+        await unitOfWork.SaveChangesAsync();
+        return matchId;
+    }
+
     private async Task<(MatchId FirstLegId, MatchId SecondLegId)> SeedTwoLegCupFirstLegLiveAsync(
         PlayUpWebApplicationFactory factory,
-        bool startSecondLeg = false)
+        bool startSecondLeg = false,
+        ExtraTimeRule? extraTimeRule = null)
     {
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -610,7 +707,10 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
 
         var stage = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
         competition.AddStage(stage.Id, _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.TwoLegs, aggregateScoring: true), _clock);
+        stage.AddRound(
+            "R1",
+            new TieFormat(TieFormat.TwoLegs, aggregateScoring: true, extraTimeRule: extraTimeRule),
+            _clock);
         stage.AddSlot("A");
         stage.AddSlot("B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
