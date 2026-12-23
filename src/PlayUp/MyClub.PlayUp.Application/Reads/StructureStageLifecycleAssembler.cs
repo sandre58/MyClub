@@ -84,7 +84,7 @@ public static class StructureStageLifecycleAssembler
     {
         ArgumentNullException.ThrowIfNull(input);
 
-        var matchProgress = BuildMatchProgress(input.Stage, input.MatchSummaries);
+        var matchProgress = BuildMatchProgress(input);
         var transition = ResolveTransition(input, matchProgress);
         var revert = ResolveRevertTransition(input);
         var cancelStart = ResolveCancelStartTransition(input);
@@ -297,10 +297,10 @@ public static class StructureStageLifecycleAssembler
             _ => null
         };
 
-    private static StructureStageLifecycleMatchProgressDto? BuildMatchProgress(
-        Stage stage,
-        IReadOnlyList<MatchSummaryRow> summaries)
+    private static StructureStageLifecycleMatchProgressDto? BuildMatchProgress(StructureStageLifecycleInput input)
     {
+        var stage = input.Stage;
+        var summaries = input.MatchSummaries;
         if (stage.Status is not (StageStatus.Running or StageStatus.Suspended or StageStatus.Completed))
         {
             return null;
@@ -310,9 +310,26 @@ public static class StructureStageLifecycleAssembler
         var cancelled = summaries.Count(row => row.Status == MatchStatus.Cancelled);
         var total = summaries.Count;
         var open = total - finished - cancelled;
-        var canComplete = stage.Status is StageStatus.Running or StageStatus.Suspended && open == 0;
+        var canComplete = stage.Status is StageStatus.Running or StageStatus.Suspended
+                          && open == CountUnfillable(input);
 
         return new StructureStageLifecycleMatchProgressDto(total, finished, cancelled, open, canComplete);
+    }
+
+    // Completion cancels these matches, so they do not block it.
+    private static int CountUnfillable(StructureStageLifecycleInput input)
+    {
+        if (!UnfillableCupMatches.HasCandidate(input.MatchSummaries))
+        {
+            return 0;
+        }
+
+        var matchesByStage = input.MatchSummariesByStage
+                             ?? new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
+                             {
+                                 [input.Stage.Id] = input.MatchSummaries
+                             };
+        return UnfillableCupMatches.Find(input.Stage, input.CompetitionStages, matchesByStage).Count;
     }
 
     private static bool HasStructureGraphGate(IReadOnlyList<string>? structureIssues) =>
@@ -437,7 +454,8 @@ public sealed record StructureStageLifecycleInput(
     int ManualEntryCount,
     StructureDrawExecutionBadge? DrawExecutionBadge,
     StructureMaterializeDto? Materialize,
-    IReadOnlyDictionary<StageId, StageStandingPenalties> PenaltiesByStage);
+    IReadOnlyDictionary<StageId, StageStandingPenalties> PenaltiesByStage,
+    IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? MatchSummariesByStage = null);
 
 /// <summary>
 /// Relative Structure hub URLs aligned with the SPA deep-link contract.
