@@ -36,38 +36,41 @@ export function useStructureSlotFocus(
     let slot: HTMLElement | null = null;
     let timer: number | undefined;
     const frame = requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        slot = document.querySelector<HTMLElement>(
-          `[data-slot-key="${CSS.escape(highlightKey)}"]`,
-        );
-        if (!slot) {
-          return;
+      slot = document.querySelector<HTMLElement>(
+        `[data-slot-key="${CSS.escape(highlightKey)}"]`,
+      );
+      if (!slot) {
+        return;
+      }
+
+      const shouldConsumeDeepLink =
+        Boolean(slotKey) && !consumedOnceRef.current;
+      if (shouldConsumeDeepLink) {
+        consumedOnceRef.current = true;
+        visualSlotRef.current = slotKey!;
+      }
+
+      slot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      slot.classList.add('schematic-slot--focus');
+
+      const action = slot.querySelector<HTMLElement>(
+        '.structure-freshness-badge__action:not(:disabled)',
+      );
+      action?.focus({ preventScroll: true });
+
+      if (shouldConsumeDeepLink) {
+        queueMicrotask(() => onConsumedRef.current?.());
+      }
+
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
+      timer = window.setTimeout(() => {
+        slot?.classList.remove('schematic-slot--focus');
+        if (visualSlotRef.current === highlightKey) {
+          visualSlotRef.current = null;
         }
-
-        if (slotKey && !consumedOnceRef.current) {
-          consumedOnceRef.current = true;
-          visualSlotRef.current = slotKey;
-          onConsumedRef.current?.();
-        }
-
-        slot.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        slot.classList.add('schematic-slot--focus');
-
-        const action = slot.querySelector<HTMLElement>(
-          '.structure-freshness-badge__action:not(:disabled)',
-        );
-        action?.focus({ preventScroll: true });
-
-        if (timer !== undefined) {
-          window.clearTimeout(timer);
-        }
-        timer = window.setTimeout(() => {
-          slot?.classList.remove('schematic-slot--focus');
-          if (visualSlotRef.current === highlightKey) {
-            visualSlotRef.current = null;
-          }
-        }, SLOT_FOCUS_MS);
-      });
+      }, SLOT_FOCUS_MS);
     });
 
     return () => {
