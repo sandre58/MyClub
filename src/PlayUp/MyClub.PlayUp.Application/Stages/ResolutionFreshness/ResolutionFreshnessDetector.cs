@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Abstractions;
-using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Stages.ReleaseResolution;
 using MyClub.PlayUp.Application.Standings;
 using MyClub.PlayUp.Domain.Common;
@@ -14,7 +13,7 @@ using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Standings;
 
-namespace MyClub.PlayUp.Application.Reads;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Replays qualification and progression selection against stored provenance.

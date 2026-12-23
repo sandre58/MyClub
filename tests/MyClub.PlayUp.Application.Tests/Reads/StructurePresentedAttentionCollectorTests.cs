@@ -44,7 +44,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         var hub = view.Stages.Single();
         hub.CompositionCapacity.Should().Be(8);
 
-        StructurePopulationVolume.ShouldSynthesizePopulationShortfall(view, hub, [])
+        StructurePopulationPresentation.ShouldSynthesizePopulationShortfall(view, hub, [])
             .Should().BeTrue();
 
         var items = new List<NeedsAttentionItemDto>();

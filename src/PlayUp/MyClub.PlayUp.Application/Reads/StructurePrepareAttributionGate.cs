@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Reads;
@@ -24,26 +25,4 @@ internal static class StructurePrepareAttributionGate
     internal static bool BlocksPrepare(Stage stage, IReadOnlyList<string>? structureIssues) =>
         StageClassification.IsNonClassifyingPhase(stage)
         && structureIssues?.Contains(CompetitionFlowAnalyzer.AuthoredAwardUnreachable, StringComparer.Ordinal) == true;
-
-    internal static void Ensure(Stage stage)
-    {
-        if (!StageClassification.IsNonClassifyingPhase(stage))
-        {
-            return;
-        }
-
-        var hasUnreachable = CompetitionFlowAnalyzer.AnalyzeResult([stage])
-            .Any(diagnostic =>
-                diagnostic.StageId == stage.Id.Value
-                && diagnostic.Code == CompetitionFlowAnalyzer.AuthoredAwardUnreachable);
-
-        if (!hasUnreachable)
-        {
-            return;
-        }
-
-        throw new ApplicationFailureException(
-            $"Stage '{stage.Id}' prepare refused: placement award paths are unreachable.",
-            ApplicationErrorCodes.AttributionUnreachable);
-    }
 }

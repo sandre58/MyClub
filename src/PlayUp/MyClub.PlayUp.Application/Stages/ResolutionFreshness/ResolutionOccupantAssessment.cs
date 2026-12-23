@@ -6,7 +6,7 @@
 
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Reads;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// One stored resolution occupant plus the entry a fresh replay of its path would select.

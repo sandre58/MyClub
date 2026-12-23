@@ -160,7 +160,7 @@ public static partial class StructureViewAssembler
 
                 break;
             case StructureFormatKind.Cup:
-                var cupEntryPlaces = ResolveCupEntryPlaces(primary);
+                var cupEntryPlaces = CupEntryPlaces.Resolve(primary);
                 if (cupEntryPlaces is >= 2 && IsPowerOfTwo(cupEntryPlaces.Value))
                 {
                     readyForDraw = structure.RoundCount >= 1;

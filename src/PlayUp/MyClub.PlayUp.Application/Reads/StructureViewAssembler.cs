@@ -147,28 +147,28 @@ public static partial class StructureViewAssembler
     public const string ActionReplaceFinalRankingRules = "ReplaceFinalRankingRules";
 
     /// <summary>Stage structure issue: qualification destination stage missing from competition.</summary>
-    public const string IssueDanglingQualificationTarget = "DanglingQualificationTarget";
+    public const string IssueDanglingQualificationTarget = StructurePathDestinationIssues.DanglingQualificationTarget;
 
     /// <summary>Stage structure issue: qualification Place destination slot missing on target stage.</summary>
-    public const string IssueMissingQualificationDestinationSlot = "MissingQualificationDestinationSlot";
+    public const string IssueMissingQualificationDestinationSlot = StructurePathDestinationIssues.MissingQualificationDestinationSlot;
 
     /// <summary>Stage structure issue: qualification Place destination group missing on target stage.</summary>
-    public const string IssueMissingQualificationDestinationGroup = "MissingQualificationDestinationGroup";
+    public const string IssueMissingQualificationDestinationGroup = StructurePathDestinationIssues.MissingQualificationDestinationGroup;
 
     /// <summary>Stage structure issue: progression destination stage missing from competition.</summary>
-    public const string IssueDanglingProgressionTarget = "DanglingProgressionTarget";
+    public const string IssueDanglingProgressionTarget = StructurePathDestinationIssues.DanglingProgressionTarget;
 
     /// <summary>Stage structure issue: progression destination slot missing on target stage.</summary>
-    public const string IssueMissingProgressionDestinationSlot = "MissingProgressionDestinationSlot";
+    public const string IssueMissingProgressionDestinationSlot = StructurePathDestinationIssues.MissingProgressionDestinationSlot;
 
     /// <summary>Stage structure issue: progression destination group missing on target stage.</summary>
-    public const string IssueMissingProgressionDestinationGroup = "MissingProgressionDestinationGroup";
+    public const string IssueMissingProgressionDestinationGroup = StructurePathDestinationIssues.MissingProgressionDestinationGroup;
 
     /// <summary>
     /// Stage structure issue: two persisted progression intents share the same round and outcome.
     /// Path-list rules are not scanned — legacy paths coalesce on read.
     /// </summary>
-    public const string IssueDuplicateProgressionRoundOutcome = "DuplicateProgressionRoundOutcome";
+    public const string IssueDuplicateProgressionRoundOutcome = StructurePathDestinationIssues.DuplicateProgressionRoundOutcome;
 
     /// <summary>Stage structure issue: inbound WhoFeeds InvalidFeed (same-kind duplication).</summary>
     public const string IssueSlotFeedInvalid = CompetitionFlowAnalyzer.SlotFeedInvalid;
@@ -403,15 +403,6 @@ public static partial class StructureViewAssembler
         bool hasDrawRules) =>
         ResolveDrawExecutionBadge(stage, draws, hasDrawRules);
 
-    internal static int? GetCompositionCapacity(
-        Competition competition,
-        Stage stage,
-        IReadOnlyList<Stage> competitionStages) =>
-        ResolvePlaces(competition, stage, competitionStages);
-
-    internal static int? GetCompositionCapacity(Competition competition, Stage stage) =>
-        ResolvePlaces(competition, stage, [stage]);
-
     private static StructureDrawExecutionBadge? ResolveDrawExecutionBadge(
         Stage stage,
         StageDraws draws,
@@ -500,38 +491,6 @@ public static partial class StructureViewAssembler
         var pots = GroupDrawPots.TryRead(stage);
         return pots is null ? null : [.. stage.CompositionEntries.Select(entry => new StructureCompositionEntryPotDto(entry.EntryId.Value, pots[entry.EntryId]))];
     }
-
-    /// <summary>
-    /// Places N — target cardinality at T (form capacity; Championship/Swiss root = occupying entries,
-    /// fed phase = expected occupancy, or null when that occupancy is unknown).
-    /// Never derived from Draw or composition set k. Null means indeterminable, not zero.
-    /// DTO name compositionCapacity retained temporarily = target Places, not current k.
-    /// Cup: entry places (1st-round cardinality), not total <c>slotCount</c> when multi-round.
-    /// </summary>
-    private static int? ResolvePlaces(
-        Competition competition,
-        Stage stage,
-        IReadOnlyList<Stage> competitionStages) =>
-        StructureSkeleton.InferFormat(stage) switch
-        {
-            StructureFormatKind.Cup => ResolveCupEntryPlaces(stage),
-            StructureFormatKind.Championship or StructureFormatKind.Swiss
-                => ChampionshipSwissPhasePlaces.ResolvePlacesN(competition, stage, competitionStages),
-            StructureFormatKind.Groups => ResolveGroupsPlaces(stage),
-            _ => stage.Slots.Count > 0 ? stage.PlaceableSlotCount : null
-        };
-
-    /// <summary>
-    /// Cup Places N = teams to constitute (entry places). Mono-round: <c>slotCount</c>.
-    /// Multi-round classic KO: 1st-round size (e.g. 14 units → 8 places), never total slots.
-    /// </summary>
-    private static int? ResolveCupEntryPlaces(Stage stage) => CupEntryPlaces.Resolve(stage);
-
-    /// <summary>
-    /// Groups Places N = sum of each group's <see cref="Group.Capacity"/> (form fact).
-    /// Draw <c>NumberOfPots</c> is never used here — pots are draw-only.
-    /// </summary>
-    private static int? ResolveGroupsPlaces(Stage stage) => stage.Groups.Count == 0 ? null : stage.TotalGroupCapacity;
 
     private static List<string> BuildStageActions(
         Competition competition,
@@ -763,124 +722,6 @@ public static partial class StructureViewAssembler
         stage.Regulation.TieFormat is not null || stage.Rounds.Any(round => round.TieFormat is not null) ||
         StructureSkeleton.InferFormat(stage) is StructureFormatKind.Cup;
 
-    /// <summary>
-    /// Outbound path destinations of <paramref name="stage" /> that the structure cannot honour.
-    /// </summary>
-    internal static List<string> BuildPathDestinationIssues(Stage stage, IReadOnlyList<Stage> competitionStages)
-    {
-        var issues = new List<string>();
-        var byId = competitionStages.ToDictionary(candidate => candidate.Id);
-
-        if (stage.Regulation.QualificationRules is { } qualification)
-        {
-            foreach (var path in qualification.Paths)
-            {
-                if (path.Destination.StageId.Equals(stage.Id) ||
-                    !byId.TryGetValue(path.Destination.StageId, out var destination))
-                {
-                    issues.Add(IssueDanglingQualificationTarget);
-                    continue;
-                }
-
-                if (path.Destination.TargetsPopulation)
-                {
-                    continue;
-                }
-
-                if (path.Destination.TargetsForm)
-                {
-                    // Align with PrepareStage form gate (Champ / Swiss only).
-                    if (!PrepareStage.IsFormPlacementEligible(destination))
-                    {
-                        issues.Add(IssueDanglingQualificationTarget);
-                    }
-
-                    continue;
-                }
-
-                if (path.Destination.TargetsGroup)
-                {
-                    if (destination.FindGroup(path.Destination.GroupId!.Value) is null)
-                    {
-                        issues.Add(IssueMissingQualificationDestinationGroup);
-                    }
-
-                    continue;
-                }
-
-                if (destination.FindSlot(path.Destination.SlotKey) is null)
-                {
-                    issues.Add(IssueMissingQualificationDestinationSlot);
-                }
-            }
-        }
-
-        if (stage.Regulation.ProgressionRules is { } progression)
-        {
-            if (HasDuplicatePersistedProgressionRoundOutcome(progression))
-            {
-                issues.Add(IssueDuplicateProgressionRoundOutcome);
-            }
-
-            foreach (var path in progression.Paths)
-            {
-                if (path.Destination.TargetsPopulation || path.Destination.TargetsForm)
-                {
-                    if (path.Destination.StageId.Equals(stage.Id) || !byId.TryGetValue(path.Destination.StageId,
-                            out var formOrPopulationDestination))
-                    {
-                        issues.Add(IssueDanglingProgressionTarget);
-                        continue;
-                    }
-
-                    if (path.Destination.TargetsForm && !PrepareStage.IsFormPlacementEligible(formOrPopulationDestination))
-                    {
-                        issues.Add(IssueDanglingProgressionTarget);
-                    }
-
-                    continue;
-                }
-
-                if (path.Destination.StageId.Equals(stage.Id))
-                {
-                    if (path.Destination.TargetsGroup)
-                    {
-                        if (stage.FindGroup(path.Destination.GroupId!.Value) is null)
-                        {
-                            issues.Add(IssueMissingProgressionDestinationGroup);
-                        }
-                    }
-                    else if (stage.FindSlot(path.Destination.SlotKey) is null)
-                    {
-                        issues.Add(IssueMissingProgressionDestinationSlot);
-                    }
-
-                    continue;
-                }
-
-                if (!byId.TryGetValue(path.Destination.StageId, out var destination))
-                {
-                    issues.Add(IssueDanglingProgressionTarget);
-                    continue;
-                }
-
-                if (path.Destination.TargetsGroup)
-                {
-                    if (destination.FindGroup(path.Destination.GroupId!.Value) is null)
-                    {
-                        issues.Add(IssueMissingProgressionDestinationGroup);
-                    }
-                }
-                else if (destination.FindSlot(path.Destination.SlotKey) is null)
-                {
-                    issues.Add(IssueMissingProgressionDestinationSlot);
-                }
-            }
-        }
-
-        return issues;
-    }
-
     private static IReadOnlyList<string> BuildStructureIssues(
         Competition competition,
         Stage stage,
@@ -892,7 +733,7 @@ public static partial class StructureViewAssembler
         StructureDrawExecutionBadge? drawExecutionBadge,
         int? placesN)
     {
-        var issues = BuildPathDestinationIssues(stage, competitionStages);
+        var issues = StructurePathDestinationIssues.Build(stage, competitionStages);
 
         issues.AddRange(flowIssues);
 
@@ -909,15 +750,6 @@ public static partial class StructureViewAssembler
 
         return [.. issues.Distinct(StringComparer.Ordinal)];
     }
-
-    /// <summary>
-    /// True when persisted intents repeat a round × outcome. Empty intents (path-list authoring) are ignored.
-    /// </summary>
-    private static bool HasDuplicatePersistedProgressionRoundOutcome(ProgressionRules progression) =>
-        progression.Intents.Count > 0
-        && progression.Intents
-            .GroupBy(intent => (intent.RoundId, intent.Outcome))
-            .Any(group => group.Count() > 1);
 
     /// <summary>
     /// Groups consecutive rounds that share the same effective TieFormat signature.

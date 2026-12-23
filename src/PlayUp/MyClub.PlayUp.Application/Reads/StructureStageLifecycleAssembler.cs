@@ -50,7 +50,7 @@ public static class StructureStageLifecycleAssembler
         StageStartReadinessGuard.DisabledNoDeterminedConfrontations;
 
     /// <summary>Lifecycle disabled — local structure not ready for Prepare.</summary>
-    public const string DisabledStageNotReady = "StageNotReady";
+    public const string DisabledStageNotReady = StructureMaterializeDisabledReasons.StageNotReady;
 
     /// <summary>Lifecycle disabled — structure graph invalid for Prepare.</summary>
     public const string DisabledStructureGraphInvalid = "StructureGraphInvalid";

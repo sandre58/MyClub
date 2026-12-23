@@ -9,7 +9,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Reads;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Cup schematic — resolved occupant on a slot from Qual/Prog feeds when <see cref="Slot.EntryId"/> is not yet

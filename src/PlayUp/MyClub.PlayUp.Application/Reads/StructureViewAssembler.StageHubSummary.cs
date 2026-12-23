@@ -231,7 +231,7 @@ public static partial class StructureViewAssembler
         var isRootComposition = StructureStageInboundTopology.IsRootComposition(stage, competitionStages);
         var composition = BuildEntrySetProjection(competition, stage.CompositionEntries);
         var manualEntries = BuildEntrySetProjection(competition, stage.ManualEntries);
-        var compositionCapacity = ResolvePlaces(competition, stage, competitionStages);
+        var compositionCapacity = StageCompositionCapacity.Resolve(competition, stage, competitionStages);
         var drawExecutionBadge = ResolveDrawExecutionBadge(stage, drawsByStage.For(stage.Id), draw is not null);
         IReadOnlyList<MatchSummaryRow> summaries = [];
         if (matchSummariesByStage is not null

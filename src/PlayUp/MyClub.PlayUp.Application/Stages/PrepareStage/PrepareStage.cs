@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using System.Diagnostics.CodeAnalysis;
-using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
@@ -86,7 +85,7 @@ public static class PrepareStage
 
         EnsureStageInCompetition(target, competitionStages);
         EnsureOutboundPathDestinations(target, competitionStages);
-        StructurePrepareAttributionGate.Ensure(target);
+        StagePrepareAttributionGuard.Ensure(target);
         EnsurePrepareGateDiagnostics(target, competitionStages, drawsByStage);
         CupCanonicalBracketTopologyGate.EnsureValidShape(target);
         var cupRegime = CupPrepareBracketRegimeResolver.Resolve(target);
@@ -149,7 +148,7 @@ public static class PrepareStage
             .Concat(analysis.Result)
             .Where(diagnostic => diagnostic.StageId == target.Id.Value)
             .Select(diagnostic => diagnostic.Code)
-            .Concat(StructureViewAssembler.BuildPathDestinationIssues(target, competitionStages))
+            .Concat(StructurePathDestinationIssues.Build(target, competitionStages))
             .Where(CompetitionFlowAnalyzer.IsStructureGraphGateIssue)
             .Distinct(StringComparer.Ordinal)
             .ToArray();

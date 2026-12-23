@@ -6,7 +6,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 
-namespace MyClub.PlayUp.Application.Reads;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Why a stored path was recorded as <see cref="StructureResolutionIndeterminacyCause.SourceAbsente"/>.
