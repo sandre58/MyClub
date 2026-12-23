@@ -1112,35 +1112,14 @@ public sealed partial class UseCaseExecutor
         int matchDurationMinutes,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(resourceIds);
-        if (resourceIds.Count == 0)
-        {
-            throw new ApplicationFailureException(
-                "GenerateSchedule requires at least one resource.",
-                ApplicationErrorCodes.ScheduleGenerationFailure);
-        }
-
-        var duplicateViolations = ScheduleRequestDuplicates.Find(targetMatchIds, resourceIds);
-        if (duplicateViolations.Count > 0)
-        {
-            throw new ApplicationFailureException(
-                "GenerateSchedule request repeats an id.",
-                ApplicationErrorCodes.ScheduleRequestDuplicateId,
-                duplicateViolations);
-        }
-
-        var staticLimitViolations = ScheduleGenerationLimits.CheckStaticInputs(
+        var invocation = new GenerateScheduleInvocation(
             horizonStart,
             horizonEnd,
             granularityMinutes,
+            targetMatchIds,
+            resourceIds,
             matchDurationMinutes);
-        if (staticLimitViolations.Count > 0)
-        {
-            throw new ApplicationFailureException(
-                "GenerateSchedule request exceeds the generation limits.",
-                ApplicationErrorCodes.ScheduleGenerationLimitExceeded,
-                staticLimitViolations);
-        }
+        invocation.EnsureValidBeforeLoad();
 
         var stage = await stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Full, cancellationToken)
                         .ConfigureAwait(false)
@@ -1151,21 +1130,8 @@ public sealed partial class UseCaseExecutor
         var loadedMatchesByStage = await matches.ListByStageIdsReadOnlyAsync([stageId], cancellationToken)
             .ConfigureAwait(false);
         var loadedMatches = loadedMatchesByStage.GetValueOrDefault(stageId) ?? [];
-        var targets = ResolveScheduleTargets(stage, loadedMatches, targetMatchIds);
-        var placementLimitViolations = ScheduleGenerationLimits.CheckCandidatePlacementLimits(
-            horizonStart,
-            horizonEnd,
-            granularityMinutes,
-            matchDurationMinutes,
-            targets.Length,
-            resourceIds.Count);
-        if (placementLimitViolations.Count > 0)
-        {
-            throw new ApplicationFailureException(
-                "GenerateSchedule request exceeds the generation limits.",
-                ApplicationErrorCodes.ScheduleGenerationLimitExceeded,
-                placementLimitViolations);
-        }
+        var targets = GenerateScheduleTargets.Resolve(stage, loadedMatches, targetMatchIds);
+        invocation.EnsureValidPlacementLimits(targets.Length);
 
         var matchById = loadedMatches.ToDictionary(match => match.Id);
         var placements = await LoadStagePlacementsReadOnlyAsync(stageId, cancellationToken).ConfigureAwait(false);
@@ -1220,17 +1186,18 @@ public sealed partial class UseCaseExecutor
                 .ToArray();
 
             return GenerateSchedule.Execute(
-                stage,
-                existingPlacements,
-                order.Targets,
-                horizon,
-                new TimeGranularity(granularityMinutes),
-                matchContexts,
-                resources,
-                precedences: order.Precedences,
-                searchBudget: ScheduleGenerationLimits.SearchBudget,
-                existingAssignments: existingAssignments,
-                cancellationToken: cancellationToken);
+                new GenerateScheduleInput(
+                    stage,
+                    existingPlacements,
+                    order.Targets,
+                    horizon,
+                    new TimeGranularity(granularityMinutes),
+                    matchContexts,
+                    resources,
+                    Precedences: order.Precedences,
+                    SearchBudget: ScheduleGenerationLimits.SearchBudget,
+                    ExistingAssignments: existingAssignments),
+                cancellationToken);
         }
 
         var result = Search(null);

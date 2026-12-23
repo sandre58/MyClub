@@ -76,11 +76,99 @@ public static class MaterializeCupFromOccupiedSlots
                 planEntireRound);
         }
 
+        return ExecuteCupTree(
+            competition,
+            stage,
+            draws,
+            pairKeys,
+            existingMatches,
+            clock,
+            competitionStages,
+            penaltiesByStage,
+            matchSummariesByStage,
+            planEntireRound);
+    }
+
+    private static MaterializeCupFromOccupiedSlotsResult ExecuteCupTree(
+        Competition competition,
+        Stage stage,
+        StageDraws draws,
+        IReadOnlyList<string>? pairKeys,
+        IReadOnlyList<Match> existingMatches,
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+        bool planEntireRound)
+    {
         var pairContext = new CupBracketPairMaterialization.ResolutionContext(
             competitionStages,
             matchSummariesByStage,
             penaltiesByStage);
 
+        ValidateCupTreeMaterializeRequest(
+            competition,
+            stage,
+            draws,
+            pairKeys,
+            competitionStages,
+            penaltiesByStage,
+            planEntireRound);
+
+        var requestEmpty = pairKeys is null || pairKeys.Count == 0;
+        var targets = ResolveTargetPairs(
+            stage,
+            draws,
+            pairKeys,
+            requestEmpty,
+            competitionStages,
+            penaltiesByStage,
+            pairContext,
+            competition);
+        if (targets.Count == 0)
+        {
+            return TryCompleteWhenNoTargets(stage, pairContext, requestEmpty)
+                   ?? throw new ApplicationFailureException(
+                       "No eligible bracket pairs to materialize.",
+                       ApplicationErrorCodes.MaterializationFailure);
+        }
+
+        var knownById = IndexExistingMatchesOnStage(stage, existingMatches);
+        var resolved = ResolveCupTreeFixtures(
+            competition,
+            stage,
+            draws,
+            targets,
+            competitionStages,
+            matchSummariesByStage,
+            penaltiesByStage,
+            clock);
+
+        var legMatchOutcome = MatchCupTreeExistingLegs(resolved, knownById, existingMatches);
+        if (legMatchOutcome.AlreadyComplete)
+        {
+            return new MaterializeCupFromOccupiedSlotsResult([], [.. legMatchOutcome.MatchedMatchIds], true);
+        }
+
+        if (legMatchOutcome.RejectsPartialState)
+        {
+            throw new ApplicationFailureException(
+                "MaterializeCupFromOccupiedSlots requires empty target fixtures or an exact complete match (partial/divergent state is rejected).",
+                ApplicationErrorCodes.MaterializationFailure);
+        }
+
+        return AttachCupTreeLegs(stage, resolved, clock);
+    }
+
+    private static void ValidateCupTreeMaterializeRequest(
+        Competition competition,
+        Stage stage,
+        StageDraws draws,
+        IReadOnlyList<string>? pairKeys,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
+        bool planEntireRound)
+    {
         if (!stage.CompetitionId.Equals(competition.Id))
         {
             throw new ApplicationFailureException(
@@ -105,25 +193,36 @@ public static class MaterializeCupFromOccupiedSlots
                 "Planning a cup round requires pair keys or an explicit request to plan the whole round.",
                 ApplicationErrorCodes.CupRoundPlanSelectionRequired);
         }
+    }
 
-        var targets = ResolveTargetPairs(
-            stage,
-            draws,
-            pairKeys,
-            requestEmpty,
-            competitionStages,
-            penaltiesByStage,
-            pairContext,
-            competition);
-        if (targets.Count == 0)
-        {
-            return requestEmpty && stage.BracketPairs.Count > 0 && stage.BracketPairs.All(pair => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)) ? new MaterializeCupFromOccupiedSlotsResult([], [], true) : throw new ApplicationFailureException("No eligible bracket pairs to materialize.", ApplicationErrorCodes.MaterializationFailure);
-        }
+    private static MaterializeCupFromOccupiedSlotsResult? TryCompleteWhenNoTargets(
+        Stage stage,
+        CupBracketPairMaterialization.ResolutionContext pairContext,
+        bool requestEmpty) =>
+        requestEmpty
+        && stage.BracketPairs.Count > 0
+        && stage.BracketPairs.All(pair => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext))
+            ? new MaterializeCupFromOccupiedSlotsResult([], [], AlreadyComplete: true)
+            : null;
 
-        var knownById = existingMatches
+    private static Dictionary<MatchId, Match> IndexExistingMatchesOnStage(
+        Stage stage,
+        IReadOnlyList<Match> existingMatches) =>
+        existingMatches
             .Where(match => stage.HasMatch(match.Id))
             .ToDictionary(match => match.Id);
 
+    private static List<(BracketPair Pair, Fixture Fixture, EntryId? Home, EntryId? Away, int ExpectedLegs)>
+        ResolveCupTreeFixtures(
+            Competition competition,
+            Stage stage,
+            StageDraws draws,
+            List<BracketPair> targets,
+            IReadOnlyList<Stage> competitionStages,
+            IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+            IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
+            IClock clock)
+    {
         var resolved = new List<(BracketPair Pair, Fixture Fixture, EntryId? Home, EntryId? Away, int ExpectedLegs)>(
             targets.Count);
         foreach (var pair in targets)
@@ -164,6 +263,15 @@ public static class MaterializeCupFromOccupiedSlots
             resolved.Add((pair, fixture, home, away, expectedLegs));
         }
 
+        return resolved;
+    }
+
+    private static (bool AlreadyComplete, bool RejectsPartialState, HashSet<MatchId> MatchedMatchIds)
+        MatchCupTreeExistingLegs(
+            List<(BracketPair Pair, Fixture Fixture, EntryId? Home, EntryId? Away, int ExpectedLegs)> resolved,
+            IReadOnlyDictionary<MatchId, Match> knownById,
+            IReadOnlyList<Match> existingMatches)
+    {
         var matchedIndexes = new HashSet<int>();
         var matchedMatchIds = new HashSet<MatchId>();
         for (var i = 0; i < resolved.Count; i++)
@@ -197,19 +305,18 @@ public static class MaterializeCupFromOccupiedSlots
 
         if (allMatched && unmatchedOnTargets.Length == 0)
         {
-            return new MaterializeCupFromOccupiedSlotsResult(
-                [],
-                [.. matchedMatchIds],
-                true);
+            return (true, false, matchedMatchIds);
         }
 
-        if (!noneMatched || unmatchedOnTargets.Length > 0 || anyAttachments)
-        {
-            throw new ApplicationFailureException(
-                "MaterializeCupFromOccupiedSlots requires empty target fixtures or an exact complete match (partial/divergent state is rejected).",
-                ApplicationErrorCodes.MaterializationFailure);
-        }
+        var rejectsPartialState = !noneMatched || unmatchedOnTargets.Length > 0 || anyAttachments;
+        return (false, rejectsPartialState, matchedMatchIds);
+    }
 
+    private static MaterializeCupFromOccupiedSlotsResult AttachCupTreeLegs(
+        Stage stage,
+        List<(BracketPair Pair, Fixture Fixture, EntryId? Home, EntryId? Away, int ExpectedLegs)> resolved,
+        IClock clock)
+    {
         var created = new List<Match>();
         var attached = new List<MatchId>();
         foreach (var legs in resolved.Select(item => CupConfrontationMaterializer.AttachLegs(
@@ -224,7 +331,7 @@ public static class MaterializeCupFromOccupiedSlots
             attached.AddRange(legs.Select(match => match.Id));
         }
 
-        return new MaterializeCupFromOccupiedSlotsResult(created, attached, false);
+        return new MaterializeCupFromOccupiedSlotsResult(created, attached, AlreadyComplete: false);
     }
 
     private static MaterializeCupFromOccupiedSlotsResult ExecuteSwiss(
