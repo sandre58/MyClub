@@ -91,7 +91,7 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task Apply_when_draw_draft_returns_400_and_occupies_no_slotsAsync()
+    public async Task Apply_when_draw_draft_returns_409_and_occupies_no_slotsAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var seed = await SeedDraftSlotDrawAsync(factory);
@@ -99,7 +99,7 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(ApplyUri(seed.StageId, seed.DrawId), null);
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         problem.Should().NotBeNull();
         GetCode(problem).Should().Be(ApplicationErrorCodes.DrawApplyFailure);

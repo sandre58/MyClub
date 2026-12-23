@@ -390,7 +390,7 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
         using var dematerialize = await client.PostAsync(
             $"/stages/{seed.SemiStageId}/matches/dematerialize",
             null);
-        dematerialize.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        dematerialize.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await dematerialize.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem).Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }

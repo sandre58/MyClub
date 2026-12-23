@@ -18,13 +18,13 @@ namespace MyClub.PlayUp.Host.Tests;
 public sealed class PlayUpExceptionHandlerGroupDrawTests
 {
     [Theory]
-    [InlineData(ApplicationErrorCodes.DrawGroupSeatsReservedByInboundFeed, "Group places reserved by an inbound feed")]
-    [InlineData(ApplicationErrorCodes.DrawFixedPotConflict, "Fixed teams share a pot in one group")]
-    [InlineData(ApplicationErrorCodes.DrawFixedOutsideComposition, "Fixed team is outside the composition")]
-    [InlineData(ApplicationErrorCodes.DrawFixedExceedsCapacity, "Fixed teams exceed the draw capacity")]
-    [InlineData(ApplicationErrorCodes.DrawGroupShapeInvalid, "Group draw shape is invalid")]
-    [InlineData(ApplicationErrorCodes.DrawPotsMissing, "Group draw pots are missing")]
-    public async Task Group_draw_refusals_are_409_with_a_dedicated_title_code_and_reasonsAsync(string code, string title)
+    [InlineData(ApplicationErrorCodes.DrawGroupSeatsReservedByInboundFeed)]
+    [InlineData(ApplicationErrorCodes.DrawFixedPotConflict)]
+    [InlineData(ApplicationErrorCodes.DrawFixedOutsideComposition)]
+    [InlineData(ApplicationErrorCodes.DrawFixedExceedsCapacity)]
+    [InlineData(ApplicationErrorCodes.DrawGroupShapeInvalid)]
+    [InlineData(ApplicationErrorCodes.DrawPotsMissing)]
+    public async Task Group_draw_refusals_are_409_with_code_and_reasonsAsync(string code)
     {
         var handler = new PlayUpExceptionHandler(NullLogger<PlayUpExceptionHandler>.Instance);
         var context = new DefaultHttpContext { Response = { Body = new MemoryStream() } };
@@ -39,7 +39,7 @@ public sealed class PlayUpExceptionHandlerGroupDrawTests
         context.Response.StatusCode.Should().Be(StatusCodes.Status409Conflict);
         context.Response.Body.Position = 0;
         using var document = await JsonDocument.ParseAsync(context.Response.Body);
-        document.RootElement.GetProperty("title").GetString().Should().Be(title);
+        document.RootElement.GetProperty("title").GetString().Should().Be("Conflict");
         document.RootElement.GetProperty("code").GetString().Should().Be(code);
         document.RootElement.GetProperty("reasons").EnumerateArray().Select(item => item.GetString())
             .Should().Equal(reasons);

@@ -249,7 +249,7 @@ public sealed class R2HostEndToEndTests(HostPostgresFixture fixture)
                    ProgressUri(seed.QuarterStageId, seed.FixtureId!.Value),
                    content: null))
         {
-            progress.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            progress.StatusCode.Should().Be(HttpStatusCode.Conflict);
             var problem = await progress.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
             problem.Should().NotBeNull();
             GetCode(problem).Should().Be(ApplicationErrorCodes.FixtureInvalid);

@@ -43,7 +43,7 @@ public sealed class ReplaceStageQualificationRulesStructureNotMutableEndpointTes
             new ReplaceStageQualificationRulesRequest(Clear: true),
             HostJson.Options);
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }
