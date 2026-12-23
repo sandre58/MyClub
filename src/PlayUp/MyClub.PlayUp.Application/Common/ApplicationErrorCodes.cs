@@ -61,12 +61,17 @@ public static class ApplicationErrorCodes
     public const string ProgressionPathNotFound = "Application.ProgressionPathNotFound";
 
     /// <summary>
-    /// Gets the code when ApplyProgressionOutcome cannot resolve a Round for the fixture
-    /// (e.g. Matchday fixture — Progression requires a Round-hosted Fixture).
-    /// Null <c>Round.TieFormat</c> is not an error (effective OneLeg).
+    /// Gets the code when a tie format replacement omits the tie format payload.
     /// </summary>
     [ApplicationErrorCategory(ApplicationErrorCategory.Invalid)]
     public const string TieFormatRequired = "Application.TieFormatRequired";
+
+    /// <summary>
+    /// Gets the code when ApplyProgressionOutcome targets a fixture that no Round hosts
+    /// (e.g. a Matchday fixture). A Round without tie format is not an error (effective OneLeg).
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
+    public const string ProgressionRequiresRound = "Application.ProgressionRequiresRound";
 
     /// <summary>
     /// Historical code: group-scoped paths once rejected before multi-Standing orchestration (7.0.9.2).
@@ -290,6 +295,18 @@ public static class ApplicationErrorCodes
     /// </summary>
     [ApplicationErrorCategory(ApplicationErrorCategory.Invalid)]
     public const string InvalidStructureIntent = "Application.InvalidStructureIntent";
+
+    /// <summary>
+    /// Gets the code when the requested team limits of a regulation are outside the static limits.
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Invalid)]
+    public const string EntryRulesOutOfRange = "Application.EntryRulesOutOfRange";
+
+    /// <summary>
+    /// Gets the code when a cup shape edit targets a stage that is not a cup tree.
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
+    public const string CupShapeNotApplicable = "Application.CupShapeNotApplicable";
 
     /// <summary>
     /// Gets the code when a PUT rules body carries neither a non-empty list (intents / paths) nor <c>clear: true</c>, or

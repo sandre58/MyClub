@@ -35,7 +35,7 @@ public static class ReplaceCupShape
         {
             throw new ApplicationFailureException(
                 "Cup shape edit applies only to multi-round cup tree stages.",
-                ApplicationErrorCodes.InvalidStructureIntent);
+                ApplicationErrorCodes.CupShapeNotApplicable);
         }
 
         if (!competition.Capabilities.CanChangeStructure)

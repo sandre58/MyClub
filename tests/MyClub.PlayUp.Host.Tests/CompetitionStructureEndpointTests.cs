@@ -232,9 +232,9 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
                 WinPoints: 3,
                 DrawPoints: 1,
                 LossPoints: 0));
-        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        GetCode(problem!).Should().Be(RulesErrorCodes.EntryRulesInvalid);
+        GetCode(problem!).Should().Be(ApplicationErrorCodes.EntryRulesOutOfRange);
     }
 
     [IntegrationFact]
