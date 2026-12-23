@@ -136,7 +136,9 @@ public sealed partial class UseCaseExecutor
         DrawId drawId,
         CancellationToken cancellationToken = default)
     {
-        ReleaseDrawAlignedPlacementsDto? dto = null;
+        var competitionId = Guid.Empty;
+        var releasedCount = 0;
+        var skippedCount = 0;
         await ExecuteOnStageCompetitionAsync(
             stageId,
             async innerToken =>
@@ -154,17 +156,19 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
                 var result = ReleaseDrawAlignedPlacements.Execute(stage, draws, drawId, clock, stageMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
-                LogDrawAlignedPlacementsReleased(
-                    logger,
-                    stageId.Value,
-                    drawId.Value,
-                    stage.CompetitionId.Value,
-                    result.ReleasedCount,
-                    result.SkippedCount);
-                dto = new ReleaseDrawAlignedPlacementsDto(result.ReleasedCount, result.SkippedCount);
+                competitionId = stage.CompetitionId.Value;
+                releasedCount = result.ReleasedCount;
+                skippedCount = result.SkippedCount;
             },
             cancellationToken).ConfigureAwait(false);
-        return dto ?? new ReleaseDrawAlignedPlacementsDto(0, 0);
+        LogDrawAlignedPlacementsReleased(
+            logger,
+            stageId.Value,
+            drawId.Value,
+            competitionId,
+            releasedCount,
+            skippedCount);
+        return new ReleaseDrawAlignedPlacementsDto(releasedCount, skippedCount);
     }
 
     /// <summary>
@@ -178,7 +182,9 @@ public sealed partial class UseCaseExecutor
     public async Task ApplyDrawAsync(
         StageId stageId,
         DrawId drawId,
-        CancellationToken cancellationToken = default) =>
+        CancellationToken cancellationToken = default)
+    {
+        var competitionId = Guid.Empty;
         await ExecuteOnStageCompetitionAsync(
             stageId,
             async innerToken =>
@@ -194,16 +200,13 @@ public sealed partial class UseCaseExecutor
                 var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
-                var result = ApplyDraw.Execute(stage, draws, drawId, clock, stageMatches);
+                ApplyDraw.Execute(stage, draws, drawId, clock, stageMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
-                LogDrawApplied(
-                    logger,
-                    stageId.Value,
-                    drawId.Value,
-                    stage.CompetitionId.Value,
-                    result.CreatedMatches.Count);
+                competitionId = stage.CompetitionId.Value;
             },
             cancellationToken).ConfigureAwait(false);
+        LogDrawApplied(logger, stageId.Value, drawId.Value, competitionId);
+    }
 
     /// <summary>
     /// Loads a stage, runs <see cref="RedoDraw"/> (cancel → release → preview), and saves once.
@@ -217,6 +220,8 @@ public sealed partial class UseCaseExecutor
         DrawId drawId,
         CancellationToken cancellationToken = default)
     {
+        var competitionId = Guid.Empty;
+        var newDrawId = Guid.Empty;
         DrawGenerationDto? dto = null;
         await ExecuteOnStageCompetitionAsync(
             stageId,
@@ -237,7 +242,8 @@ public sealed partial class UseCaseExecutor
                 var result = RedoDraw.Execute(stage, draws, drawId, clock, competitionStages, stageMatches, randomSource);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 var newDraw = draws.GetDraw(result.DrawId);
-                LogDrawRedone(logger, stageId.Value, drawId.Value, newDraw.Id.Value, stage.CompetitionId.Value);
+                competitionId = stage.CompetitionId.Value;
+                newDrawId = newDraw.Id.Value;
                 dto = new DrawGenerationDto(
                     newDraw.Id.Value,
                     result.IsResolved,
@@ -246,6 +252,7 @@ public sealed partial class UseCaseExecutor
                     newDraw.Resolution.State);
             },
             cancellationToken).ConfigureAwait(false);
+        LogDrawRedone(logger, stageId.Value, drawId.Value, newDrawId, competitionId);
         return dto ?? throw new InvalidOperationException("Draw redo did not run.");
     }
 
