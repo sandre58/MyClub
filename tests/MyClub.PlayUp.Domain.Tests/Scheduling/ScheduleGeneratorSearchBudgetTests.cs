@@ -98,7 +98,6 @@ public sealed class ScheduleGeneratorSearchBudgetTests
         var unbounded = new SchedulingRequest(
             bounded.Horizon,
             bounded.TimeGranularity,
-            bounded.TimeZoneId,
             bounded.Matches,
             bounded.Resources,
             bounded.Existing,
@@ -131,7 +130,6 @@ public sealed class ScheduleGeneratorSearchBudgetTests
         var request = new SchedulingRequest(
             HorizonMinutes(240),
             Granularity(),
-            "UTC",
             [Match(matchId, allowedStartWindows: [])],
             [Resource(ResourceId.New())],
             Schedule.Empty,
@@ -224,7 +222,6 @@ public sealed class ScheduleGeneratorSearchBudgetTests
         var request = new SchedulingRequest(
             HorizonMinutes(300),
             Granularity(5),
-            "UTC",
             matches,
             [Resource(ResourceId.New(), H0, 300)],
             Schedule.Empty,
@@ -273,7 +270,6 @@ public sealed class ScheduleGeneratorSearchBudgetTests
         var request = new SchedulingRequest(
             HorizonMinutes(60 * 24 * 60),
             Granularity(5),
-            "UTC",
             [Match(fixedId, durationMinutes: 50 * 24 * 60), .. targets.Select((id, i) => Match(id, durationMinutes: 10 + (5 * i)))],
             [Resource(resource, H0, 60 * 24 * 60)],
             ScheduleOf(Assignment(fixedId, resource, H0)),
@@ -328,7 +324,6 @@ public sealed class ScheduleGeneratorSearchBudgetTests
         return new SchedulingRequest(
             HorizonMinutes(WeekMinutes),
             Granularity(5),
-            "UTC",
             matches,
             [.. resources.Select(id => Resource(id, H0, availabilityMinutes))],
             existing,
@@ -356,7 +351,6 @@ public sealed class ScheduleGeneratorSearchBudgetTests
         return new SchedulingRequest(
             HorizonMinutes(slots * 60),
             Granularity(60),
-            "UTC",
             [.. targets.Select(id => Match(id))],
             [Resource(resource, H0, slots * 60), Resource(ResourceId.New(), H0, slots * 60)],
             Schedule.Empty,
@@ -431,7 +425,6 @@ public sealed class ScheduleGeneratorSearchBudgetTests
         return new SchedulingRequest(
             HorizonMinutes(horizonMinutes),
             Granularity(30),
-            "UTC",
             matches,
             [.. resources.Select(id => Resource(id, H0, horizonMinutes))],
             new Schedule(assignments),

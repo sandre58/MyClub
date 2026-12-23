@@ -117,7 +117,6 @@ public sealed class ApplyScheduleTests
             [matchId],
             horizon,
             granularity,
-            "Europe/Paris",
             matches,
             resources);
 

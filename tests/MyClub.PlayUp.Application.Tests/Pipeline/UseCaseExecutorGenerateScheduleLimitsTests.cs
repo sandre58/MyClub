@@ -48,7 +48,6 @@ public sealed class UseCaseExecutorGenerateScheduleLimitsTests
             H0,
             H0.AddDays(7),
             granularityMinutes: 1,
-            timeZoneId: "Europe/Paris",
             targetMatchIds: null,
             resourceIds: [Guid.CreateVersion7()],
             matchDurationMinutes: 90);

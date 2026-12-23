@@ -380,7 +380,7 @@ public sealed class ScheduleGeneratorTests
 
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(targetId, out var assignment).Should().BeTrue();
-        assignment.ResourceId.Should().Be(r2);
+        assignment!.ResourceId.Should().Be(r2);
         assignment.Start.Should().Be(H0);
     }
 
@@ -403,7 +403,7 @@ public sealed class ScheduleGeneratorTests
 
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(targetId, out var assignment).Should().BeTrue();
-        assignment.Start.Should().Be(H0.AddMinutes(60));
+        assignment!.Start.Should().Be(H0.AddMinutes(60));
     }
 
     [Fact]
@@ -447,8 +447,8 @@ public sealed class ScheduleGeneratorTests
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
         result.Schedule.TryGet(b, out var bb).Should().BeTrue();
-        aa.Start.Should().Be(H0);
-        bb.Start.Should().Be(H0.AddMinutes(60));
+        aa!.Start.Should().Be(H0);
+        bb!.Start.Should().Be(H0.AddMinutes(60));
     }
 
     [Fact]
@@ -471,7 +471,7 @@ public sealed class ScheduleGeneratorTests
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
         result.Schedule.TryGet(b, out var bb).Should().BeTrue();
-        aa.Start.Should().Be(bb.Start);
+        aa!.Start.Should().Be(bb!.Start);
         aa.ResourceId.Should().NotBe(bb.ResourceId);
     }
 
@@ -513,7 +513,7 @@ public sealed class ScheduleGeneratorTests
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(pred, out var p).Should().BeTrue();
         result.Schedule.TryGet(succ, out var s).Should().BeTrue();
-        s.Start.Should().BeOnOrAfter(p.Start.AddMinutes(60 + 30));
+        s!.Start.Should().BeOnOrAfter(p!.Start.AddMinutes(60 + 30));
     }
 
     [Fact]
@@ -535,7 +535,7 @@ public sealed class ScheduleGeneratorTests
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
         result.Schedule.TryGet(b, out var bb).Should().BeTrue();
-        var earlier = aa.Start <= bb.Start ? aa : bb;
+        var earlier = aa!.Start <= bb!.Start ? aa : bb;
         var later = aa.Start <= bb.Start ? bb : aa;
         later.Start.Should().BeOnOrAfter(earlier.Start.AddMinutes(90));
     }
@@ -560,7 +560,7 @@ public sealed class ScheduleGeneratorTests
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
         result.Schedule.TryGet(b, out var bb).Should().BeTrue();
-        (aa.Start + TimeSpan.FromMinutes(60) <= bb.Start || bb.Start + TimeSpan.FromMinutes(60) <= aa.Start)
+        (aa!.Start + TimeSpan.FromMinutes(60) <= bb!.Start || bb.Start + TimeSpan.FromMinutes(60) <= aa.Start)
             .Should().BeTrue();
     }
 
@@ -586,7 +586,7 @@ public sealed class ScheduleGeneratorTests
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
         result.Schedule.TryGet(b, out var bb).Should().BeTrue();
-        (aa.Start.AddMinutes(60) <= bb.Start || bb.Start.AddMinutes(60) <= aa.Start).Should().BeTrue();
+        (aa!.Start.AddMinutes(60) <= bb!.Start || bb.Start.AddMinutes(60) <= aa.Start).Should().BeTrue();
     }
 
     [Fact]
@@ -632,7 +632,7 @@ public sealed class ScheduleGeneratorTests
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
         result.Schedule.TryGet(b, out var bb).Should().BeTrue();
-        var earlier = aa.Start <= bb.Start ? aa : bb;
+        var earlier = aa!.Start <= bb!.Start ? aa : bb;
         var later = aa.Start <= bb.Start ? bb : aa;
         later.Start.Should().BeOnOrAfter(earlier.Start.AddMinutes(90));
     }
@@ -658,7 +658,7 @@ public sealed class ScheduleGeneratorTests
 
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(target, out var assigned).Should().BeTrue();
-        assigned.Start.Should().BeOnOrAfter(H0.AddMinutes(60));
+        assigned!.Start.Should().BeOnOrAfter(H0.AddMinutes(60));
     }
 
     [Fact]
@@ -710,7 +710,7 @@ public sealed class ScheduleGeneratorTests
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
         result.Schedule.TryGet(b, out var bb).Should().BeTrue();
-        (aa.Start.AddMinutes(60) <= bb.Start || bb.Start.AddMinutes(60) <= aa.Start).Should().BeTrue();
+        (aa!.Start.AddMinutes(60) <= bb!.Start || bb.Start.AddMinutes(60) <= aa.Start).Should().BeTrue();
     }
 
     [Fact]
@@ -758,7 +758,7 @@ public sealed class ScheduleGeneratorTests
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
         result.Schedule.TryGet(b, out var bb).Should().BeTrue();
-        var earlier = aa.Start <= bb.Start ? aa : bb;
+        var earlier = aa!.Start <= bb!.Start ? aa : bb;
         var later = aa.Start <= bb.Start ? bb : aa;
         later.Start.Should().BeOnOrAfter(earlier.Start.AddMinutes(90));
     }
@@ -847,8 +847,8 @@ public sealed class ScheduleGeneratorTests
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
         result.Schedule.TryGet(b, out var bb).Should().BeTrue();
-        aa.Start.Should().Be(H0.AddMinutes(60));
-        bb.Start.Should().Be(H0.AddMinutes(60));
+        aa!.Start.Should().Be(H0.AddMinutes(60));
+        bb!.Start.Should().Be(H0.AddMinutes(60));
         aa.ResourceId.Should().Be(r1);
         bb.ResourceId.Should().Be(r2);
     }
@@ -877,7 +877,7 @@ public sealed class ScheduleGeneratorTests
         // A.End + 15 == B.Start (interval semantics, not |ΔStart|)
         result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
         result.Schedule.TryGet(b, out var bb).Should().BeTrue();
-        bb.Start.Should().Be(aa.Start.AddMinutes(75));
+        bb!.Start.Should().Be(aa!.Start.AddMinutes(75));
     }
 
     [Fact]
@@ -925,7 +925,7 @@ public sealed class ScheduleGeneratorTests
 
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(target, out var assignment).Should().BeTrue();
-        assignment.ResourceId.Should().Be(r3);
+        assignment!.ResourceId.Should().Be(r3);
         assignment.Start.Should().Be(H0);
     }
 

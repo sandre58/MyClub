@@ -37,7 +37,6 @@ public sealed class GenerateScheduleTests
             [m2],
             new Horizon(_h0, _h1),
             new TimeGranularity(60),
-            "Europe/Paris",
             [MatchContext(m1), MatchContext(m2)],
             [ResourceContext(r1), ResourceContext(r2)]);
 
@@ -62,7 +61,6 @@ public sealed class GenerateScheduleTests
             [matchId],
             new Horizon(_h0, _h1),
             new TimeGranularity(60),
-            "Europe/Paris",
             [MatchContext(matchId)],
             [new ResourceSchedulingContext(resource, [])]);
 
@@ -83,7 +81,6 @@ public sealed class GenerateScheduleTests
             [matchId],
             new Horizon(_h0, _h1),
             new TimeGranularity(60),
-            "Europe/Paris",
             [MatchContext(matchId, [])],
             [ResourceContext(resource)]);
 
@@ -105,7 +102,6 @@ public sealed class GenerateScheduleTests
             [orphan],
             new Horizon(_h0, _h1),
             new TimeGranularity(60),
-            "Europe/Paris",
             [MatchContext(orphan)],
             [ResourceContext(resource)]);
 
@@ -127,7 +123,6 @@ public sealed class GenerateScheduleTests
             [m2, m1],
             new Horizon(_h0, _h1),
             new TimeGranularity(60),
-            "Europe/Paris",
             [MatchContext(m1), MatchContext(m2)],
             [ResourceContext(r1), ResourceContext(r2)]);
 

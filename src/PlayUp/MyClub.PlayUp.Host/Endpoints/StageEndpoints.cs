@@ -1203,7 +1203,6 @@ internal static class StageEndpoints
                         request.HorizonStart,
                         request.HorizonEnd,
                         request.GranularityMinutes,
-                        request.TimeZoneId,
                         request.TargetMatchIds,
                         request.ResourceIds,
                         request.MatchDurationMinutes,
