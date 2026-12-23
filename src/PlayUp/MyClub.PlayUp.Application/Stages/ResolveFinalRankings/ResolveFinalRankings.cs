@@ -202,24 +202,7 @@ public static class ResolveFinalRankings
     private static Fixture? ResolveFixtureFromSourcePairKey(Stage stage, PairKey sourcePairKey) =>
         stage.FindFixtureByBracketPairKey(sourcePairKey);
 
-    private static bool AllLegsFinished(Fixture fixture, IReadOnlyList<MatchAttentionSlice> matches)
-    {
-        if (fixture.Attachments.Count == 0)
-        {
-            return false;
-        }
-
-        var byId = matches.ToDictionary(m => m.Id);
-        foreach (var attachment in fixture.Attachments)
-        {
-            if (!byId.TryGetValue(attachment.MatchId, out var match)
-                || match.Status != MatchStatus.Finished
-                || match.Result is null)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+    private static bool AllLegsFinished(Fixture fixture, IReadOnlyList<MatchAttentionSlice> matches) =>
+        fixture.Attachments.Count != 0
+        && FixtureConfrontationSnapshotAssembler.AreLegsReadyForResolution(fixture, matches);
 }

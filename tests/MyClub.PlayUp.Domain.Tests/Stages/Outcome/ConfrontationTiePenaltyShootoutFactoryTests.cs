@@ -145,6 +145,21 @@ public sealed class ConfrontationTiePenaltyShootoutFactoryTests
         result.ConfrontationTiePenaltyShootout.Should().BeTrue();
     }
 
+    [Theory]
+    [InlineData(ResultType.Forfeit)]
+    [InlineData(ResultType.WalkOver)]
+    public void Create_rejects_when_first_leg_is_forfeit_or_walkover(ResultType resultType)
+    {
+        var tieFormat = TwoLegFormat();
+        var act = () => ConfrontationTiePenaltyShootoutFactory.Create(
+            tieFormat,
+            new FirstLegPlayResult(_entryA, _entryB, MatchStatus.Finished, new Score(1, 0), resultType),
+            ReturnLeg(new Score(1, 0)));
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(MatchErrorCodes.InvalidResult);
+    }
+
     [Fact]
     public void Create_rejects_when_first_leg_not_finished()
     {

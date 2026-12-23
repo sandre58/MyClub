@@ -13,6 +13,7 @@ using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
@@ -120,6 +121,63 @@ public sealed class WithdrawEntryTests
     }
 
     [Fact]
+    public void WithdrawEntry_preserves_already_played_two_leg_tie()
+    {
+        var (competition, stage, home, away, legs) = CreateRunningTwoLegTie();
+        legs[0].Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
+        legs[1].Finish(new MatchResult(ResultType.Played, new Score(0, 1)), _clock);
+
+        WithdrawEntry.Execute(competition, home.Id, [stage], legs, _clock);
+
+        legs[0].Result!.Type.Should().Be(ResultType.Played);
+        legs[0].Result!.Score.Should().Be(new Score(2, 1));
+        legs[1].Result!.Type.Should().Be(ResultType.Played);
+        legs[1].Result!.Score.Should().Be(new Score(0, 1));
+        competition.GetEntry(away.Id).Status.Should().Be(EntryStatus.Active);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WithdrawEntries_double_withdrawal_is_symmetric_forfeit_nil_nil(bool homeFirst)
+    {
+        var (competition, stage, home, away, match) = CreateRunningWithMatch();
+        var order = homeFirst ? new[] { home.Id, away.Id } : [away.Id, home.Id];
+
+        WithdrawEntries.Execute(competition, order, [stage], [match], _clock);
+
+        match.Status.Should().Be(MatchStatus.Finished);
+        match.Result!.Type.Should().Be(ResultType.Forfeit);
+        match.Result.Score.Should().Be(new Score(0, 0));
+    }
+
+    [Fact]
+    public void Sequential_withdrawals_convert_beneficiary_forfeit_to_nil_nil()
+    {
+        var (competition, stage, home, away, match) = CreateRunningWithMatch();
+
+        WithdrawEntry.Execute(competition, home.Id, [stage], [match], _clock);
+        match.Result!.Score.Should().Be(new Score(0, 3));
+
+        WithdrawEntry.Execute(competition, away.Id, [stage], [match], _clock);
+
+        match.Result!.Type.Should().Be(ResultType.Forfeit);
+        match.Result.Score.Should().Be(new Score(0, 0));
+    }
+
+    [Fact]
+    public void Sequential_withdrawal_converts_beneficiary_walkover_to_forfeit_nil_nil()
+    {
+        var (competition, stage, home, away, match) = CreateRunningWithMatch();
+        match.Finish(new MatchResult(ResultType.WalkOver, new Score(0, 3)), _clock);
+
+        WithdrawEntry.Execute(competition, away.Id, [stage], [match], _clock);
+
+        match.Result!.Type.Should().Be(ResultType.Forfeit);
+        match.Result.Score.Should().Be(new Score(0, 0));
+    }
+
+    [Fact]
     public void WithdrawEntries_forfeits_remaining_for_each_active_entry()
     {
         var (competition, stage, home, away, match) = CreateRunningWithMatch();
@@ -185,5 +243,30 @@ public sealed class WithdrawEntryTests
         competition.Start(_clock);
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         return (competition, stage, home, away, match);
+    }
+
+    private (
+        Competition Competition,
+        Stage Stage,
+        CompetitionEntry Home,
+        CompetitionEntry Away,
+        Match[] Legs) CreateRunningTwoLegTie()
+    {
+        var competition = CreateCompetition.Execute("Two-leg forfeit Cup", _clock);
+        var home = AddEntry.Execute(competition, "Home", _clock);
+        var away = AddEntry.Execute(competition, "Away", _clock);
+        var stage = Stage.Create(competition.Id, new StageName("Main"), competition.Regulation, _clock);
+        competition.AddStage(stage.Id, _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.TwoLegs, true), _clock);
+        var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock);
+        var first = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
+        var second = Match.Create(competition.Id, stage.Id, away.Id, home.Id, _clock);
+        stage.AttachMatch(fixture.Id, first.Id, 1, _clock);
+        stage.AttachMatch(fixture.Id, second.Id, 2, _clock);
+        competition.Prepare(_clock);
+        competition.Start(_clock);
+        first.Start(_clock);
+        second.Start(_clock);
+        return (competition, stage, home, away, [first, second]);
     }
 }

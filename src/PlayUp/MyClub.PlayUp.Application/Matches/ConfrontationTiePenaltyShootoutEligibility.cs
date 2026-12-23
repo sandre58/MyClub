@@ -144,7 +144,7 @@ internal static class ConfrontationTiePenaltyShootoutEligibility
 
         return ConfrontationTiePenaltyShootoutFactory.Create(
             tieFormat,
-            new FirstLegPlayResult(firstHome, firstAway, firstLeg.Status, firstResult.Score),
+            new FirstLegPlayResult(firstHome, firstAway, firstLeg.Status, firstResult.Score, firstResult.Type),
             new ReturnLegShootoutCandidate(returnHome, returnAway, shape.Score, shape.ExtraTimePlayed, shootout));
     }
 }

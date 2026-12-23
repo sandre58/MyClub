@@ -88,8 +88,10 @@ internal static class MatchConfrontationReadAssembler
                 awayGoalsFavors = totals.AwayA > totals.AwayB ? entryA.Value : entryB.Value;
             }
 
+            var withdrawalOnTie = snapshot.Legs.Any(leg =>
+                leg.ResultType is ResultType.Forfeit or ResultType.WalkOver);
             tie = new MatchConfrontationAggregateTieDto(
-                true,
+                !withdrawalOnTie,
                 awayGoalsActive,
                 awayGoalsFavors,
                 lastLeg.ExtraTimePlayed,

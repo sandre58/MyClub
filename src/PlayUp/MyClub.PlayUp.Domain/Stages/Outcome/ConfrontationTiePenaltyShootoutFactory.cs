@@ -17,7 +17,8 @@ public readonly record struct FirstLegPlayResult(
     EntryId HomeEntryId,
     EntryId AwayEntryId,
     MatchStatus Status,
-    Score Score);
+    Score Score,
+    ResultType? ResultType = null);
 
 /// <summary>
 /// Return-leg play and shootout facts for a confrontation-tie penalty shootout.
@@ -62,6 +63,13 @@ public static class ConfrontationTiePenaltyShootoutFactory
         {
             throw new DomainException(
                 "Confrontation tie penalty shootout requires a finished first leg with a score.",
+                MatchErrorCodes.InvalidResult);
+        }
+
+        if (firstLeg.ResultType is ResultType.Forfeit or ResultType.WalkOver)
+        {
+            throw new DomainException(
+                "Confrontation tie penalty shootout is not allowed when the first leg is a forfeit or walkover.",
                 MatchErrorCodes.InvalidResult);
         }
 
