@@ -213,9 +213,8 @@ public sealed partial class UseCaseExecutor
 
                 var trackedSource = RequireStageOfCompetition(competitionStages, sourceStageId);
                 var fixture = trackedSource.GetFixture(fixtureId);
-                var matchesByStage = await matches.ListByStageIdsForUpdateAsync(competition.StageIds, innerToken)
-                    .ConfigureAwait(false);
-                var sourceMatches = matchesByStage.GetValueOrDefault(sourceStageId) ?? [];
+                var sourceMatches =
+                    await matches.ListByStageForUpdateAsync(sourceStageId, innerToken).ConfigureAwait(false);
                 var sourceMatchesById = sourceMatches.ToDictionary(match => match.Id);
                 Match[] loadedMatches =
                 [
@@ -223,12 +222,20 @@ public sealed partial class UseCaseExecutor
                         sourceMatchesById.GetValueOrDefault(attachment.MatchId)
                         ?? throw MatchNotFound(attachment.MatchId))
                 ];
+
+                StageId[] destinationStageIds =
+                [
+                    .. competitionStages.Select(stage => stage.Id).Where(id => !id.Equals(sourceStageId))
+                ];
+                var destinationMatchesByStage = destinationStageIds.Length == 0
+                    ? new Dictionary<StageId, IReadOnlyList<Match>>()
+                    : await matches.ListByStageIdsForUpdateAsync(destinationStageIds, innerToken)
+                        .ConfigureAwait(false);
                 Match[] coherenceMatches =
                 [
                     .. loadedMatches
                         .Concat(sourceMatches)
-                        .Concat(matchesByStage.Where(pair => !pair.Key.Equals(sourceStageId))
-                            .SelectMany(pair => pair.Value))
+                        .Concat(destinationMatchesByStage.SelectMany(pair => pair.Value))
                         .DistinctBy(match => match.Id.Value)
                 ];
 

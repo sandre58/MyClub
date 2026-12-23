@@ -486,10 +486,13 @@ public sealed class UseCaseExecutorTests
             .ReturnsAsync(scenario.Competition);
         matchRepo
             .Setup(repository => repository.ListByStageIdsForUpdateAsync(
-                It.Is<IReadOnlyList<StageId>>(ids =>
-                    ids.Contains(scenario.Source.Id) && ids.Contains(scenario.Destination.Id)),
+                It.Is<IReadOnlyList<StageId>>(ids => ids.Count == 1 && ids[0].Equals(scenario.Destination.Id)),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<DomainMatch>> { [scenario.Source.Id] = [scenario.Match] });
+            .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<DomainMatch>> { [scenario.Destination.Id] = [] });
+        matchRepo
+            .Setup(repository =>
+                repository.ListByStageForUpdateAsync(scenario.Source.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([scenario.Match]);
         unitOfWork
             .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -503,12 +506,10 @@ public sealed class UseCaseExecutorTests
         scenario.Destination.FindSlot("SF1-A")!.EntryId.Should().BeNull();
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         matchRepo.Verify(
-            repository => repository.ListByStageIdsForUpdateAsync(
-                It.IsAny<IReadOnlyList<StageId>>(),
-                It.IsAny<CancellationToken>()),
+            repository => repository.ListByStageForUpdateAsync(scenario.Source.Id, It.IsAny<CancellationToken>()),
             Times.Once);
 
-        // Anti-N+1: destination stage + matches come from batch loads only.
+        // Anti-N+1: destination stage + match come from batch loads only.
         stages.Verify(
             repository => repository.GetByIdForUpdateAsync(scenario.Destination.Id, It.IsAny<CancellationToken>()),
             Times.Never);
@@ -542,10 +543,9 @@ public sealed class UseCaseExecutorTests
                 repository.GetByIdForUpdateAsync(scenario.Competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(scenario.Competition);
         matchRepo
-            .Setup(repository => repository.ListByStageIdsForUpdateAsync(
-                It.IsAny<IReadOnlyList<StageId>>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<DomainMatch>>());
+            .Setup(repository =>
+                repository.ListByStageForUpdateAsync(scenario.Source.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
         SetupExclusive(unitOfWork);
         SetupCompetitionId(stages, scenario.Source.Id, scenario.Competition.Id);
 
