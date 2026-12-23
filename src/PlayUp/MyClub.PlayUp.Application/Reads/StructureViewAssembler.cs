@@ -890,9 +890,7 @@ public static class StructureViewAssembler
     {
         if (competition.Status is CompetitionStatus.Running or CompetitionStatus.Suspended)
         {
-            return StructureStageLifecycleAssembler.IsOrphanPhase(stage, competitionStages)
-                ? [ActionRenameStage]
-                : BuildOperationalAuthoringActions(competition, stage, draws, competitionStages, penaltiesByStage, attachedMatches);
+            return BuildOperationalAuthoringActions(competition, stage, draws, competitionStages, penaltiesByStage, attachedMatches);
         }
 
         var actions = new List<string> { ActionRenameStage, ActionReplaceMatchRules, ActionBindToCompetition };
@@ -1081,16 +1079,10 @@ public static class StructureViewAssembler
         stage.Regulation.TieFormat is not null || stage.Rounds.Any(round => round.TieFormat is not null) ||
         StructureSkeleton.InferFormat(stage) is StructureFormatKind.Cup;
 
-    private static IReadOnlyList<string> BuildStructureIssues(
-        Competition competition,
-        Stage stage,
-        StageDraws draws,
-        IReadOnlyList<Stage> competitionStages,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
-        IReadOnlyList<string> flowIssues,
-        bool hasDrawRules,
-        StructureDrawExecutionBadge? drawExecutionBadge,
-        int? placesN)
+    /// <summary>
+    /// Outbound path destinations of <paramref name="stage" /> that the structure cannot honour.
+    /// </summary>
+    internal static List<string> BuildPathDestinationIssues(Stage stage, IReadOnlyList<Stage> competitionStages)
     {
         var issues = new List<string>();
         var byId = competitionStages.ToDictionary(candidate => candidate.Id);
@@ -1201,6 +1193,22 @@ public static class StructureViewAssembler
                 }
             }
         }
+
+        return issues;
+    }
+
+    private static IReadOnlyList<string> BuildStructureIssues(
+        Competition competition,
+        Stage stage,
+        StageDraws draws,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
+        IReadOnlyList<string> flowIssues,
+        bool hasDrawRules,
+        StructureDrawExecutionBadge? drawExecutionBadge,
+        int? placesN)
+    {
+        var issues = BuildPathDestinationIssues(stage, competitionStages);
 
         issues.AddRange(flowIssues);
 

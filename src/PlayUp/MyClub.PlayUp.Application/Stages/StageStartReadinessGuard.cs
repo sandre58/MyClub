@@ -49,10 +49,27 @@ internal static class StageStartReadinessGuard
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(matchSummaries);
+        EnsureStartPreconditions(stage, draws, competition, matchSummaries, competitionStages, penaltiesByStage);
+
+        if (TryGetProjectedGap(stage, draws, competition, matchSummaries, competitionStages, penaltiesByStage) is { } reason)
+        {
+            ThrowStartBlocked(reason);
+        }
+    }
+
+    private static void EnsureStartPreconditions(
+        Stage stage,
+        StageDraws draws,
+        Competition competition,
+        IReadOnlyList<MatchSummaryRow> matchSummaries,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+    {
         if (stage.IsSwiss)
         {
             EnsureSwissEntryCasesReady(stage, competitionStages);
             StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage, draws);
+            EnsureDomainAllowsStart(stage, matchSummaries);
             return;
         }
 
@@ -69,7 +86,7 @@ internal static class StageStartReadinessGuard
 
         if (TryGetProductionStartGap(competition, stage, draws, matchSummaries, competitionStages, penaltiesByStage) is { } productionGap)
         {
-            ThrowStartBlockedForProductionGap(productionGap);
+            ThrowStartBlocked(productionGap);
         }
 
         if (CupEntryRoundPairPlacementGauge.HasRemainingCanonicalEntryRoundPairs(competition, stage, draws, competitionStages, penaltiesByStage))
@@ -95,8 +112,23 @@ internal static class StageStartReadinessGuard
                 "Start is blocked because no confrontation is determined for this Cup phase.",
                 ApplicationErrorCodes.StartBlockedNoDeterminedConfrontations);
         }
+
+        EnsureDomainAllowsStart(stage, matchSummaries);
     }
 
+    private static void EnsureDomainAllowsStart(Stage stage, IReadOnlyList<MatchSummaryRow> matchSummaries)
+    {
+        if (stage.Status is StageStatus.Ready)
+        {
+            stage.EnsureCanStart(
+                MaterializedParticipantSnapshots.FromSummaryRows(
+                    [.. matchSummaries.Where(row => row.StageId.Equals(stage.Id))]));
+        }
+    }
+
+    /// <summary>
+    /// Read side of <see cref="EnsureReadyToStart"/>: <see langword="null" /> exactly when the command accepts.
+    /// </summary>
     internal static string? TryGetDisabledReasonCode(
         Stage stage,
         StageDraws draws,
@@ -108,6 +140,34 @@ internal static class StageStartReadinessGuard
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(matchSummaries);
+        if (TryGetProjectedGap(stage, draws, competition, matchSummaries, competitionStages, penaltiesByStage) is { } reason)
+        {
+            return reason;
+        }
+
+        try
+        {
+            EnsureStartPreconditions(stage, draws, competition, matchSummaries, competitionStages, penaltiesByStage);
+            return null;
+        }
+        catch (ApplicationFailureException exception)
+        {
+            return ToDisabledReasonCode(exception.Code);
+        }
+        catch (DomainException)
+        {
+            return StructureStageLifecycleAssembler.DisabledStageNotReady;
+        }
+    }
+
+    private static string? TryGetProjectedGap(
+        Stage stage,
+        StageDraws draws,
+        Competition competition,
+        IReadOnlyList<MatchSummaryRow> matchSummaries,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+    {
         if (TryGetCupEntryRoundStartBlockedReason(stage, matchSummaries) is { } entryRoundBlocked)
         {
             return entryRoundBlocked;
@@ -250,8 +310,18 @@ internal static class StageStartReadinessGuard
         return StructureSkeleton.CountAttachedMatches(stage) < targetMatchSlots;
     }
 
-    private static void ThrowStartBlockedForProductionGap(string productionGap) =>
-        throw productionGap switch
+    private static string ToDisabledReasonCode(string? errorCode) =>
+        errorCode switch
+        {
+            ApplicationErrorCodes.StartBlockedUnmaterialized => DisabledUnmaterializedConfrontations,
+            ApplicationErrorCodes.StartBlockedIncompleteEntryRound => DisabledIncompleteEntryRound,
+            ApplicationErrorCodes.DrawObsoleteForConsumption => DisabledDrawObsoleteForConsumption,
+            ApplicationErrorCodes.SwissCompositionSlotMismatch => errorCode,
+            _ => StructureStageLifecycleAssembler.DisabledStageNotReady
+        };
+
+    private static void ThrowStartBlocked(string reason) =>
+        throw reason switch
         {
             DisabledUnmaterializedConfrontations => new ApplicationFailureException(
                 "Start is blocked because eligible confrontations are not fully materialized.",
@@ -262,6 +332,24 @@ internal static class StageStartReadinessGuard
             DisabledGroupsNotReady => new ApplicationFailureException(
                 "Start is blocked because groups are not ready for this phase.",
                 ApplicationErrorCodes.StartBlockedGroupsNotReady),
+            DisabledIncompleteEntryRound => new ApplicationFailureException(
+                "Start is blocked because canonical Cup entry-round pairs are not all placement-complete.",
+                ApplicationErrorCodes.StartBlockedIncompleteEntryRound),
+            DisabledDrawObsoleteForConsumption => new ApplicationFailureException(
+                "Start is blocked because a draw is obsolete for consumption.",
+                ApplicationErrorCodes.DrawObsoleteForConsumption),
+            DisabledNoExploitableInitialConfrontations => new ApplicationFailureException(
+                "Start is blocked because the phase requires initial confrontations but none can be established.",
+                ApplicationErrorCodes.StartBlockedNoExploitableInitialConfrontations),
+            DisabledNoDeterminedConfrontations => new ApplicationFailureException(
+                "Start is blocked because no confrontation is determined for this Cup phase.",
+                ApplicationErrorCodes.StartBlockedNoDeterminedConfrontations),
+            DisabledInitialRoundNotPlayable => new ApplicationFailureException(
+                "Start is blocked because the first round is not playable.",
+                ApplicationErrorCodes.StartBlockedInitialRoundNotPlayable),
+            ApplicationErrorCodes.SwissCompositionSlotMismatch => new ApplicationFailureException(
+                "Start is blocked because the Swiss composition does not match the cases.",
+                ApplicationErrorCodes.SwissCompositionSlotMismatch),
             _ => new ApplicationFailureException(
                 "Start is blocked because production prerequisites are not met.",
                 ApplicationErrorCodes.StartBlockedUnmaterialized)
