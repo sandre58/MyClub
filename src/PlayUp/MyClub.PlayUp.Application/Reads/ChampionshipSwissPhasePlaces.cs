@@ -29,9 +29,9 @@ internal static class ChampionshipSwissPhasePlaces
         stage.IsSwiss ? stage.SwissSettings?.TeamCount : ResolveLegacyPlacesN(competition, stage, competitionStages);
 
     /// <summary>
-    /// Places N from occupying entries, used by Swiss reprise for phases that have no stored team count yet.
+    /// Championship places N, derived from occupying entries and phase occupancy.
     /// </summary>
-    internal static int? ResolveLegacyPlacesN(
+    private static int? ResolveLegacyPlacesN(
         Competition competition,
         Stage stage,
         IReadOnlyList<Stage> competitionStages)
