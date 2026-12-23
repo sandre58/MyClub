@@ -459,8 +459,8 @@ Edit competitive `roundCount` and `thirdPlace` on a cup tree stage in **Draft** 
 | :--- | :--- |
 | **204** | Shape replaced; topology rebuilt from retained first-round confrontations |
 | **404** | Stage not found |
-| **400** | Invalid shape (`Application.InvalidStructureIntent` or Domain cup shape codes) |
-| **409** | Not a cup tree, not Draft, or matches attached |
+| **400** | A shape no cup tree can hold (`Application.CupShapeOutOfRange`) |
+| **409** | Not a cup tree, not Draft, matches attached, or a shape the stored first round cannot hold (`Stage.CupTreeInvalid`) |
 
 ### Cup tree manual round guard
 
@@ -526,8 +526,8 @@ Locale non-destructive skeleton edits (Lot 3):
 
 - `POST /stages/{stageId}/rename` → 204
 - `POST /stages/{stageId}/matchdays` → 201
-- `POST /stages/{stageId}/groups` → 201, body `AddStageGroupRequest` `{ "name": "C", "capacity": 5 }`. `name` is optional (A/B/… when omitted). `capacity` (≥ 2) is required when existing groups already have different capacities; otherwise the shared capacity is reused. Response includes `groupId`, `name`, and `capacity`.
-- `PUT /stages/{stageId}/groups/{groupId}/capacity` → 204, body `SetGroupCapacityRequest` `{ "capacity": 3 }`. Allowed in Draft and Ready before any match is attached to that group and before an applied draw exists on the stage. Refuses capacity `< 2` (`Stage.InvalidConfiguration`), capacity below occupied seats (`Stage.GroupCapacityBelowAssignedEntries`), capacity below occupied seats plus unresolved inbound feeds (`Stage.GroupCapacityBelowReservedSeats`), attached group matches (`Stage.GroupCapacityLockedByGroupMatches`), and an applied draw (`Stage.GroupCapacityLockedByAppliedDraw`).
+- `POST /stages/{stageId}/groups` → 201, body `AddStageGroupRequest` `{ "name": "C", "capacity": 5 }`. `name` is optional (A/B/… when omitted). `capacity` (≥ 2) is required when existing groups already have different capacities; otherwise the shared capacity is reused. A requested capacity `< 2` is **400** `Application.GroupCapacityOutOfRange`. Response includes `groupId`, `name`, and `capacity`.
+- `PUT /stages/{stageId}/groups/{groupId}/capacity` → 204, body `SetGroupCapacityRequest` `{ "capacity": 3 }`. Allowed in Draft and Ready before any match is attached to that group and before an applied draw exists on the stage. A capacity `< 2` is **400** `Application.GroupCapacityOutOfRange`. Refuses with **409** a capacity below occupied seats (`Stage.GroupCapacityBelowAssignedEntries`), capacity below occupied seats plus unresolved inbound feeds (`Stage.GroupCapacityBelowReservedSeats`), attached group matches (`Stage.GroupCapacityLockedByGroupMatches`), and an applied draw (`Stage.GroupCapacityLockedByAppliedDraw`).
 - `PUT /stages/{stageId}/groups/{groupId}/entries/{entryId}` → 204 (no body; assigning an entry that is already in that group is idempotent)
 - `DELETE /stages/{stageId}/groups/{groupId}/entries/{entryId}` → 204
 - `POST /stages/{stageId}/groups/{groupId}/entries/{entryId}/replace` → 204, body `ReplaceEntryInGroupRequest` `{ "replacementEntryId": "<guid>" }`. Replaces the occupant of that seat and keeps the seat index. The same team is 204 with no effect only after the lifecycle, active-draw, and match guards pass. Those guards still apply when the replacement is the occupant: a phase that already has a match returns `Stage.GroupClearLockedByStageMatches` (409). A second identical POST is 204 when the occupant is already absent and the replacement is already in this group, and only after those lifecycle and active-draw checks. In Running or Suspended that replay returns `Stage.StructureLocked` (409). While a non-cancelled, non-applied group draw exists it returns `Application.ManualGroupPlacementBlockedByActiveDraw` (409). When the occupant is absent and the replacement is not in this group, the route returns `Stage.EntryNotFound` (409). A missing or empty `replacementEntryId` is `Application.InvalidStructureIntent` (400).
@@ -1378,7 +1378,11 @@ Every code in `ApplicationErrorCodes` declares one category (`ApplicationErrorCa
 
 `PUT /competitions/{id}/regulation` with a minimum below 1, a maximum below the minimum or a maximum above 256 → **400** `Application.EntryRulesOutOfRange`; a maximum the current competition cannot accept stays **409**. `PUT /stages/{stageId}/swiss-settings` with a `teamCount` outside 2–256 → **400** `Application.InvalidStructureIntent` (**409** first when the stage is not editable). `PUT /stages/{stageId}/cup-shape` on a stage that is not a cup tree → **409** `Application.CupShapeNotApplicable`. `apply-progression` on a fixture that no round hosts → **409** `Application.ProgressionRequiresRound`.
 
-Codes thrown as Application failures but declared by the Domain (`Rules.EntryRulesInvalid`, `Match.ParticipantsUnresolved`, cup capacity refusals) are 409. A Swiss `teamCount` outside 2–256 on `POST /competitions/{id}/structure` → **400** `Application.InvalidStructureIntent`; a count above the competition maximum stays **409** `Rules.EntryRulesInvalid`.
+A rule value the request carries that no state could accept is **400**. On the competition regulation and on stage `match-rules`, `standing-rules`, `tie-format`, `rounds/{roundId}/tie-format`, `tie-format-edits`, `draw-rules` and `rounds`, it keeps its Domain code: `Rules.MatchDurationInvalid`, `Rules.ExtraTimePolicyInvalid`, `Rules.PenaltyShootoutPolicyInvalid`, `Rules.AdministrativeResultPolicyInvalid`, `Rules.RankingCriteriaInvalid`, `Rules.HeadToHeadModeInvalid`, `Rules.DisciplinaryRulesInvalid`, `Rules.TieFormatInvalid`, `Rules.DrawRulesInvalid`.
+
+A group capacity below 2 (add group, set capacity) → **400** `Application.GroupCapacityOutOfRange`. On `cup-shape`, a round count outside 1–8 or a third place with fewer than 2 rounds → **400** `Application.CupShapeOutOfRange`; shapes the stored first round cannot hold stay **409** `Stage.CupTreeInvalid`. Both are checked after the phase status, so a phase whose status locks the edit answers **409** first; they are checked before the match and applied-draw locks, which then answer **400** for these values.
+
+Other codes thrown as Application failures but declared by the Domain (`Rules.EntryRulesInvalid`, `Match.ParticipantsUnresolved`, cup capacity refusals) are 409. A Swiss `teamCount` outside 2–256 on `POST /competitions/{id}/structure` → **400** `Application.InvalidStructureIntent`; a count above the competition maximum stays **409** `Rules.EntryRulesInvalid`.
 
 Partial draw inputs are built by the server from the unplaced teams. The `Application.DrawGenerationFailure` guards on them (fixed occupants, pool mismatch) protect that invariant and stay **409**.
 
@@ -1402,6 +1406,8 @@ Partial draw inputs are built by the server from the unplaced teams. The `Applic
 - `Application.ScheduleApplyFailure`
 - `Application.InvalidStructureIntent`
 - `Application.EntryRulesOutOfRange`
+- `Application.GroupCapacityOutOfRange`
+- `Application.CupShapeOutOfRange`
 - `Application.RulesReplaceRequiresListOrClear`
 - `Application.CupBracketNotPowerOfTwo`
 - `Application.MaterializationPairKeyInvalid`

@@ -207,6 +207,15 @@ public static class StructureRequestMapper
         ArgumentNullException.ThrowIfNull(existingDisciplinaryRules);
         ArgumentNullException.ThrowIfNull(existingStandingRules);
 
+        return RequestedRuleValue.Build(
+            () => BuildRegulation(request, existingDisciplinaryRules, existingStandingRules));
+    }
+
+    private static Regulation BuildRegulation(
+        ReplaceRegulationRequest request,
+        DisciplinaryRules existingDisciplinaryRules,
+        StandingRules existingStandingRules)
+    {
         var disciplinary = request.AllowedTypes is null
             ? existingDisciplinaryRules
             : new DisciplinaryRules(request.AllowedTypes);
@@ -281,15 +290,15 @@ public static class StructureRequestMapper
         StandingRules? existingStandingRules)
     {
         ArgumentNullException.ThrowIfNull(request);
-        ArgumentNullException.ThrowIfNull(request.RankingCriteria);
 
         var headToHeadMode = request.HeadToHeadMode
             ?? existingStandingRules?.HeadToHeadMode
             ?? HeadToHeadMode.SinglePass;
-        return new StandingRules(
-            new PointsPolicy(request.WinPoints, request.DrawPoints, request.LossPoints),
-            request.RankingCriteria,
-            headToHeadMode);
+        return RequestedRuleValue.Build(
+            () => new StandingRules(
+                new PointsPolicy(request.WinPoints, request.DrawPoints, request.LossPoints),
+                request.RankingCriteria ?? [],
+                headToHeadMode));
     }
 
     /// <summary>
@@ -298,7 +307,37 @@ public static class StructureRequestMapper
     public static MatchRules ToMatchRules(ReplaceStageMatchRulesRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return RequestedRuleValue.Build(() => BuildMatchRules(request));
+    }
 
+    /// <summary>
+    /// Maps tie-format body fields to <see cref="TieFormat"/>.
+    /// </summary>
+    public static TieFormat ToTieFormat(
+        int numberOfLegs,
+        bool hasAwayGoalsRule,
+        bool hasExtraTimeRule,
+        bool hasPenaltyShootoutRule) =>
+        RequestedRuleValue.Build(
+            () => new TieFormat(
+                numberOfLegs,
+                numberOfLegs == TieFormat.TwoLegs,
+                hasAwayGoalsRule ? new AwayGoalsRule() : null,
+                hasExtraTimeRule ? new ExtraTimeRule() : null,
+                hasPenaltyShootoutRule ? new PenaltyShootoutRule() : null));
+
+    /// <summary>
+    /// Maps draw-rules body fields to <see cref="DrawRules"/>.
+    /// </summary>
+    public static DrawRules ToDrawRules(DrawMode mode, int? numberOfSeeds, int? numberOfPots) =>
+        RequestedRuleValue.Build(
+            () => new DrawRules(
+                mode,
+                numberOfSeeds is null ? null : new SeedingRules(numberOfSeeds.Value),
+                numberOfPots is null ? null : new PotRules(numberOfPots.Value)));
+
+    private static MatchRules BuildMatchRules(ReplaceStageMatchRulesRequest request)
+    {
         ExtraTimePolicy? extraTime = null;
         if (request.HasExtraTime)
         {

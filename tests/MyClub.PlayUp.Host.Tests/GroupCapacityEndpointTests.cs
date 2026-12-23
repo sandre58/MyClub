@@ -8,8 +8,8 @@ using System.Net;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
+using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Reads;
-using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
 using Xunit;
 
@@ -110,9 +110,9 @@ public sealed class GroupCapacityEndpointTests(HostPostgresFixture fixture)
         using var refused = await client.PutAsJsonAsync(
             $"/stages/{hub.StageId}/groups/{groupId}/capacity",
             new SetGroupCapacityRequest(1));
-        refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        refused.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await refused.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        GetCode(problem!).Should().Be(StageErrorCodes.GroupConfigurationInvalid);
+        GetCode(problem!).Should().Be(ApplicationErrorCodes.GroupCapacityOutOfRange);
     }
 
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client, string prefix)

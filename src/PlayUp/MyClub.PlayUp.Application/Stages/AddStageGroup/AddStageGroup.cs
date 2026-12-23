@@ -35,9 +35,20 @@ public static class AddStageGroup
         var resolved = string.IsNullOrWhiteSpace(name)
             ? DefaultGroupLabel(stage.Groups.Count)
             : name.Trim();
-        return capacity is { } explicitCapacity
-            ? stage.AddGroup(resolved, explicitCapacity, clock)
-            : stage.AddGroup(resolved, clock);
+        if (capacity is not { } explicitCapacity)
+        {
+            return stage.AddGroup(resolved, clock);
+        }
+
+        try
+        {
+            return stage.AddGroup(resolved, explicitCapacity, clock);
+        }
+        catch (DomainException ex) when (explicitCapacity < Group.MinimumCapacity
+                                         && ex.Code == StageErrorCodes.GroupConfigurationInvalid)
+        {
+            throw new ApplicationFailureException(ex.Message, ApplicationErrorCodes.GroupCapacityOutOfRange, ex);
+        }
     }
 
     private static string DefaultGroupLabel(int index) =>

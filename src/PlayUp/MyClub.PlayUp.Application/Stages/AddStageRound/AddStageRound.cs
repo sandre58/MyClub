@@ -74,7 +74,7 @@ public static class AddStageRound
             aggregate = false;
         }
 
-        return new TieFormat(legs, aggregate);
+        return RequestedRuleValue.Build(() => new TieFormat(legs, aggregate));
     }
 
     private static void EnsureStageMutable(Stage stage, Competition competition) =>

@@ -72,6 +72,8 @@
     "ProgressionRequiresRound": "La progression s’applique uniquement aux confrontations d’un tour de coupe.",
     "CupShapeNotApplicable": "La forme de coupe ne se modifie que sur une phase de coupe à plusieurs tours.",
     "EntryRulesOutOfRange": "Les limites d’équipes sont hors bornes.",
+    "GroupCapacityOutOfRange": "La capacité d’un groupe doit être d’au moins 2.",
+    "CupShapeOutOfRange": "Cette forme de coupe n’est pas possible.",
     "LastStageCannotBeRemoved": "Impossible de supprimer la dernière phase.",
     "ManualGroupPlacementBlockedByActiveDraw": "Annulez le tirage en cours (brouillon compris), ou appliquez-le seulement s’il peut encore l’être, avant de placer ou de retirer une équipe.",
     "MatchNotFound": "Match introuvable.",
