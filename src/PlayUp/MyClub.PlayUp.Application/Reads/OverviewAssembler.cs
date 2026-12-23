@@ -1,4 +1,4 @@
-// -----------------------------------------------------------------------
+﻿// -----------------------------------------------------------------------
 // <copyright file="OverviewAssembler.cs" company="Stéphane ANDRE">
 // Copyright (c) Stéphane ANDRE. All rights reserved.
 // </copyright>
@@ -306,10 +306,18 @@ public static class OverviewAssembler
         ArgumentNullException.ThrowIfNull(stages);
         ArgumentNullException.ThrowIfNull(matchesByStage);
 
-        var structureView = StructureViewAssembler.Assemble(competition, stages, drawsByStage, penaltiesByStage);
-        var attention = NeedsAttentionAssembler.Assemble(competition, stages, drawsByStage, matchesByStage, penaltiesByStage);
+        using var scope = ReadScope.Open();
+        var slicesByStage = MatchAttentionSlice.FromSummaryRows(matchesByStage);
+        var (attention, attentionStructureView) = NeedsAttentionAssembler.AssembleWithStructureView(
+            competition,
+            stages,
+            drawsByStage,
+            slicesByStage,
+            penaltiesByStage);
+        var structureView = attentionStructureView
+                            ?? StructureViewAssembler.Assemble(competition, stages, drawsByStage, penaltiesByStage);
         var completion = competition.Status is CompetitionStatus.Running or CompetitionStatus.Suspended
-            ? CompletionAnalyzer.Analyze(competition, stages, drawsByStage, matchesByStage, penaltiesByStage)
+            ? CompletionAnalyzer.Analyze(competition, slicesByStage, attention)
             : null;
 
         var fixtureToMatch = BuildFixtureToMatchMap(stages);

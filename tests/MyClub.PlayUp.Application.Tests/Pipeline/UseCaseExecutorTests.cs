@@ -827,10 +827,8 @@ public sealed class UseCaseExecutorTests
         matchRepo
             .Setup(repository => repository.GetByIdForUpdateAsync(match.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(match);
-        SetupCompetitionLookup(competitions, competition);
-        stages
-            .Setup(repository => repository.GetByIdForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(stage);
+        competitions.WithStatus(competition);
+        stages.WithStatus(stage);
         unitOfWork
             .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -887,10 +885,8 @@ public sealed class UseCaseExecutorTests
         matchRepo
             .Setup(repository => repository.GetByIdForUpdateAsync(match.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(match);
-        SetupCompetitionLookup(competitions, competition);
-        stages
-            .Setup(repository => repository.GetByIdForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(stage);
+        competitions.WithStatus(competition);
+        stages.WithStatus(stage);
 
         var executor = CreateExecutor(stages, matchRepo, competitions, unitOfWork);
         var act = async () => await executor.StartMatchAsync(match.Id);
@@ -1019,7 +1015,7 @@ public sealed class UseCaseExecutorTests
         matchRepo
             .Setup(repository => repository.GetByIdForUpdateAsync(match.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(match);
-        SetupCompetitionLookup(competitions, competition);
+        competitions.WithStatus(competition);
 
         var executor = CreateExecutor(stages, matchRepo, competitions, unitOfWork);
         var act = async () => await executor.StartMatchAsync(match.Id);
@@ -1088,10 +1084,8 @@ public sealed class UseCaseExecutorTests
         matchRepo
             .Setup(repository => repository.GetByIdForUpdateAsync(match.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(match);
-        SetupCompetitionLookup(competitions, competition);
-        stages
-            .Setup(repository => repository.GetByIdForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(stage);
+        competitions.WithStatus(competition);
+        stages.WithStatus(stage);
         unitOfWork
             .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);

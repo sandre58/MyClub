@@ -213,6 +213,8 @@ public sealed class MatchLifecycleStagePhaseExecutorTests
         stages
             .Setup(repository => repository.GetByIdForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(stage);
+        competitions.WithStatus(competition);
+        stages.WithStatus(stage);
         unitOfWork
             .Setup(uow => uow.ExecuteExclusiveAsync(
                 competition.Id,

@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
@@ -16,13 +17,9 @@ namespace MyClub.PlayUp.Application.Matches;
 internal static class MatchSheetEligibility
 {
     /// <summary>
-    /// Ensures the member may be added to the match sheet on the given side.
+    /// Projects one entry of a loaded competition that owns the match.
     /// </summary>
-    public static void EnsurePlayerEligible(
-        Match match,
-        Competition competition,
-        MemberId memberId,
-        Side side)
+    public static MatchSheetEntry GetEntry(Match match, Competition competition, EntryId entryId)
     {
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(competition);
@@ -34,18 +31,30 @@ internal static class MatchSheetEligibility
                 ApplicationErrorCodes.MatchNotInCompetition);
         }
 
-        var entryId = ResolveEntryId(match, side);
         var entry = competition.GetEntry(entryId);
+        return new MatchSheetEntry(
+            entry.Id,
+            entry.Status,
+            [.. entry.DeclaredMembers.Select(member => new MatchSheetEntryMember(member.Id, member.Role))]);
+    }
+
+    /// <summary>
+    /// Ensures the member of the entry may be added to the match sheet.
+    /// </summary>
+    public static void EnsurePlayerEligible(MatchSheetEntry entry, MemberId memberId)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+
         if (entry.Status != EntryStatus.Active)
         {
             throw new ApplicationFailureException(
-                $"Entry '{entryId}' is not active for match sheet selection.",
+                $"Entry '{entry.Id}' is not active for match sheet selection.",
                 ApplicationErrorCodes.ParticipationNotEligible);
         }
 
-        var member = entry.DeclaredMembers.FirstOrDefault(declared => declared.Id.Equals(memberId)) ??
+        var member = entry.Members.FirstOrDefault(declared => declared.Id.Equals(memberId)) ??
                      throw new ApplicationFailureException(
-                         $"Member '{memberId}' is not declared on entry '{entryId}'.",
+                         $"Member '{memberId}' is not declared on entry '{entry.Id}'.",
                          ApplicationErrorCodes.ParticipationNotEligible);
         if (member.Role != DeclaredMemberRole.Player)
         {
@@ -75,7 +84,7 @@ internal static class MatchSheetEligibility
         }
     }
 
-    private static EntryId ResolveEntryId(Match match, Side side)
+    internal static EntryId ResolveEntryId(Match match, Side side)
     {
         var entryId = side switch
         {

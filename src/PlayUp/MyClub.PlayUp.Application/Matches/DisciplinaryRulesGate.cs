@@ -28,7 +28,15 @@ internal static class DisciplinaryRulesGate
                 ApplicationErrorCodes.MatchNotInCompetition);
         }
 
-        if (!competition.Regulation.DisciplinaryRules.Allows(type))
+        EnsureAllowed(competition.Regulation.DisciplinaryRules, type);
+    }
+
+    public static void EnsureAllowed(DisciplinaryRules rules, DisciplinaryType type)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        EnsureDefinedType(type);
+
+        if (!rules.Allows(type))
         {
             throw new ApplicationFailureException(
                 $"Disciplinary type '{type}' is not allowed by competition rules.",

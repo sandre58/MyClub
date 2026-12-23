@@ -53,6 +53,7 @@ public static class ConsultationAssembler
         IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
+        using var scope = ReadScope.Open();
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
         ArgumentNullException.ThrowIfNull(matchesByStage);
@@ -171,8 +172,7 @@ public static class ConsultationAssembler
         ArgumentNullException.ThrowIfNull(matches);
 
         // Canonical runtime signal: materialized StandingRules, not a second classifying predicate.
-        var rules = stage.Regulation.StandingRules;
-        if (rules is null)
+        if (stage.Regulation.StandingRules is null)
         {
             var formatHint = StructureSkeleton.InferFormat(stage);
             var reason = formatHint is StructureFormatKind.Cup
@@ -188,7 +188,6 @@ public static class ConsultationAssembler
         }
 
         var names = EntryDisplayNames.ToMap(competition);
-        var penalties = CalculateStanding.ToStandingPenalties(penaltiesByStage, stage.Id);
         var tables = new List<ConsultationStandingTableDto>();
 
         if (format is StructureFormatKind.Championship or StructureFormatKind.Swiss)
@@ -212,7 +211,7 @@ public static class ConsultationAssembler
         {
             tables.AddRange(from @group in stage.Groups
                 where @group.EntryIds.Count > 0
-                let standing = CalculateStanding.Execute(@group.EntryIds, matches, rules, penalties)
+                let standing = PhaseStandings.From(competition, stage, matches, penaltiesByStage).Group(@group.Id)
                 select new ConsultationStandingTableDto(
                     ScopeGroup,
                     stage.Id.Value,
@@ -366,8 +365,7 @@ public static class ConsultationAssembler
         var tables = new List<ConsultationStandingTableDto>();
         foreach (var stage in stages)
         {
-            var rules = stage.Regulation.StandingRules;
-            if (rules is null)
+            if (stage.Regulation.StandingRules is null)
             {
                 continue;
             }
@@ -380,7 +378,6 @@ public static class ConsultationAssembler
             }
 
             var rows = matchesByStage.TryGetValue(stage.Id, out var list) ? list : [];
-            var penalties = CalculateStanding.ToStandingPenalties(penaltiesByStage, stage.Id);
 
             if (format is StructureFormatKind.Championship or StructureFormatKind.Swiss)
             {
@@ -403,7 +400,7 @@ public static class ConsultationAssembler
             {
                 tables.AddRange(from @group in stage.Groups
                     where @group.EntryIds.Count > 0
-                    let standing = CalculateStanding.Execute(@group.EntryIds, rows, rules, penalties)
+                    let standing = PhaseStandings.From(competition, stage, rows, penaltiesByStage).Group(@group.Id)
                     select new ConsultationStandingTableDto(
                         ScopeGroup,
                         stage.Id.Value,
@@ -452,8 +449,7 @@ public static class ConsultationAssembler
         var tables = new List<ConsultationStandingTableDto>();
         foreach (var stage in stages)
         {
-            var rules = stage.Regulation.StandingRules;
-            if (rules is null)
+            if (stage.Regulation.StandingRules is null)
             {
                 continue;
             }
@@ -466,7 +462,6 @@ public static class ConsultationAssembler
             }
 
             var matches = matchesByStage.TryGetValue(stage.Id, out var list) ? list : [];
-            var penalties = CalculateStanding.ToStandingPenalties(penaltiesByStage, stage.Id);
 
             if (format is StructureFormatKind.Championship or StructureFormatKind.Swiss)
             {
@@ -490,7 +485,7 @@ public static class ConsultationAssembler
                 tables.AddRange(from @group in stage.Groups
                     where @group.EntryIds.Count > 0
                     let standing =
-                        CalculateStanding.Execute(@group.EntryIds, matches, rules, penalties)
+                        PhaseStandings.From(competition, stage, matches, penaltiesByStage).Group(@group.Id)
                     select new ConsultationStandingTableDto(
                         ScopeGroup,
                         stage.Id.Value,

@@ -53,6 +53,11 @@ public interface IStageRepository
     Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(StageId id, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Projects the stage status without loading the stage graph, or <see langword="null"/> when not found.
+    /// </summary>
+    Task<StageStatus?> GetStatusReadOnlyAsync(StageId id, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Loads multiple stages in one query without change tracking.
     /// </summary>
     /// <param name="ids">Stage identities in competition order.</param>
