@@ -333,7 +333,14 @@ public static class StructureStageLifecycleAssembler
                              {
                                  [input.Stage.Id] = input.MatchSummaries
                              };
-        return UnfillableCupMatches.Find(input.Stage, input.CompetitionStages, matchesByStage).Count;
+
+        // Without the matches of the source stages, their standings cannot be judged.
+        return UnfillableCupMatches.Find(
+            input.Stage,
+            input.CompetitionStages,
+            matchesByStage,
+            input.MatchSummariesByStage is null ? null : input.Competition,
+            input.PenaltiesByStage).Count;
     }
 
     private static bool HasStructureGraphGate(IReadOnlyList<string>? structureIssues) =>
