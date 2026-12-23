@@ -12,7 +12,7 @@
   "participantsActiveCount": 7,
   "participantsOccupyingCount": 8,
   "withdrawnEntryCount": 1,
-  "isRosterComplete": false,
+  "isRosterComplete": true,
   "structureIssues": [],
   "presentedIssueCodes": [],
   "presentedOnlyIssueCodes": [],

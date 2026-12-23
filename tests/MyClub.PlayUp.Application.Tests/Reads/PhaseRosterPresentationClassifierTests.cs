@@ -119,7 +119,7 @@ public sealed class PhaseRosterPresentationClassifierTests
     }
 
     [Fact]
-    public void R_F_withdrawn_direct_is_composition_incomplete_not_simple_qual_wait()
+    public void R_F_withdrawn_direct_keeps_its_place_and_is_awaiting_inbound_qualification()
     {
         var (competition, _, champ, stages) = BuildQualFormChampReadyPartial();
         competition.Prepare(_clock);
@@ -131,7 +131,7 @@ public sealed class PhaseRosterPresentationClassifierTests
 
         PhaseRosterPresentationClassifier.Classify(competition, champ, champ.DrawsOf(), stages, new Dictionary<StageId, StageStandingPenalties>())
             .Should()
-            .Be(PhaseRosterPresentationKind.CompositionIncomplete);
+            .Be(PhaseRosterPresentationKind.AwaitingInboundQualification);
     }
 
     private static Standing ManualStanding(IReadOnlyList<(EntryId EntryId, int Position, int Points)> rows) =>
