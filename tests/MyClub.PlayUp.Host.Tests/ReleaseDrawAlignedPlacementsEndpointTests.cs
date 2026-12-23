@@ -82,7 +82,7 @@ public sealed class ReleaseDrawAlignedPlacementsEndpointTests(HostPostgresFixtur
         older.Actions.Release.BlockCode.Should().Be(ApplicationErrorCodes.DrawReleaseFailure);
 
         using var release = await client.PostAsync(ReleaseUri(seed.StageId, seed.OlderDrawId), content: null);
-        release.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        release.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await release.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         problem.Should().NotBeNull();
         GetCode(problem).Should().Be(ApplicationErrorCodes.DrawReleaseFailure);

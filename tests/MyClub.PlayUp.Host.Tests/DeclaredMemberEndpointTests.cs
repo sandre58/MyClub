@@ -88,7 +88,7 @@ public sealed class DeclaredMemberEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task RemoveDeclaredMember_when_referenced_by_match_sheet_returns_400Async()
+    public async Task RemoveDeclaredMember_when_referenced_by_match_sheet_returns_409Async()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var seed = await SeedEntryWithMemberOnMatchSheetAsync(factory);
@@ -97,7 +97,7 @@ public sealed class DeclaredMemberEndpointTests(HostPostgresFixture fixture)
         using var response = await client.DeleteAsync(
             MemberUri(seed.CompetitionId, seed.EntryId, seed.MemberId));
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem).Should().Be(ApplicationErrorCodes.DeclaredMemberReferencedByMatchSheet);
     }

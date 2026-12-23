@@ -325,7 +325,8 @@ internal static class StructureSkeleton
         {
             throw new ApplicationFailureException(
                 ex.Message,
-                ex.Code);
+                ex.Code,
+                ApplicationErrorCategory.Conflict);
         }
     }
 
@@ -442,7 +443,8 @@ internal static class StructureSkeleton
         var teamCount = intent.SwissTeamCount
                         ?? throw new ApplicationFailureException(
                             "Swiss format requires a team count.",
-                            RulesErrorCodes.EntryRulesInvalid);
+                            RulesErrorCodes.EntryRulesInvalid,
+                            ApplicationErrorCategory.Conflict);
         stage.SetSwissSettings(new SwissSettings(intent.SwissRoundCount, teamCount), entryRules);
     }
 

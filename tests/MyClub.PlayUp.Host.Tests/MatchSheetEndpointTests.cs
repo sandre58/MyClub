@@ -154,7 +154,7 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
                 Side.Home,
                 CompositionStatus.Starter));
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem).Should().Be(ApplicationErrorCodes.ParticipationNotEligible);
     }
