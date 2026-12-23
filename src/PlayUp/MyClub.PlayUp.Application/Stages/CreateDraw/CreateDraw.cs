@@ -44,7 +44,8 @@ public static class CreateDraw
         ArgumentNullException.ThrowIfNull(draws);
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(competitionStages);
-        StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw");
+        var matches = stageMatches ?? [];
+        StructureOperationalExitEditGuard.Ensure(stage, matches, "Draw");
         EnsureDrawRulesEngaged(stage);
         if (kind != DrawResolutionKind.Group
             || draws.Draws.Any(draw => draw.Status != DrawStatus.Cancelled))

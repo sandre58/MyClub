@@ -36,7 +36,8 @@ public static class PublishDraw
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
-        StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw");
+        var matches = stageMatches ?? [];
+        StructureOperationalExitEditGuard.Ensure(stage, matches, "Draw");
 
         StageDrawService.PublishDraw(stage, draws, drawId, clock);
     }

@@ -115,7 +115,7 @@ public static class ApplyDraw
         IReadOnlyList<MatchParticipantSnapshot> snapshots,
         IReadOnlyList<Match>? stageMatches)
     {
-        StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw apply");
+        StructureOperationalExitEditGuard.Ensure(stage, stageMatches ?? [], "Draw apply");
 
         var instructions = draw.ToSlotAssignmentInstructions(stage.Id);
         var pool = draw.Inputs!.Entries;
@@ -198,7 +198,7 @@ public static class ApplyDraw
         Draw draw,
         IReadOnlyList<Match>? stageMatches)
     {
-        StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw apply");
+        StructureOperationalExitEditGuard.Ensure(stage, stageMatches ?? [], "Draw apply");
 
         var placements = draw.Resolution.GroupResults;
         var pool = draw.Inputs!.Entries;

@@ -64,7 +64,7 @@ public static class AssignEntryToSlot
             return false;
         }
 
-        StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Slot assignment");
+        StructureOperationalExitEditGuard.Ensure(stage, stageMatches ?? [], "Slot assignment");
         StructureAppliedDrawSlotPlacementGate.EnsureAssignAllowed(stage, draws, slotKey, entryId);
 
         if (!stage.IsPlaceableSlot(slot.SlotKey))

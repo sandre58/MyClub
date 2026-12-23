@@ -53,10 +53,11 @@ public static class RedoDraw
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(competitionStages);
+        var matches = stageMatches ?? [];
 
         var draw = draws.GetDraw(drawId);
         var redo = DrawActionEvaluator.Evaluate(
-            DrawActionEvaluator.ForRedo(stage, draws, competitionStages, stageMatches),
+            DrawActionEvaluator.ForRedo(stage, draws, competitionStages, matches),
             draw).Redo;
         if (redo.State != StageDrawActionState.Available)
         {
@@ -93,9 +94,9 @@ public static class RedoDraw
                 : null;
 
         CancelDraw.Execute(stage, draws, drawId, clock);
-        RedoAlignedRelease.Execute(stage, draw, clock, stageMatches);
+        RedoAlignedRelease.Execute(stage, draw, clock, matches);
 
-        var created = CreateDraw.Execute(stage, draws, kind, clock, competitionStages, stageMatches);
+        var created = CreateDraw.Execute(stage, draws, kind, clock, competitionStages, matches);
         var usePartialCupRedo = SlotCupRedoPath.UsesPartialVoieP(draw);
         var inputs = groupDecision is not null
             ? DrawInputs.ForGroup(
@@ -117,7 +118,7 @@ public static class RedoDraw
             inputs,
             competitionStages,
             inputsIntent,
-            stageMatches,
+            matches,
             rerunVacantSlotKeys);
 
         var slotTargets = kind == DrawResolutionKind.Slot
@@ -136,7 +137,7 @@ public static class RedoDraw
             slotTargets,
             groupTargets,
             randomSource: randomSource,
-            stageMatches: stageMatches);
+            stageMatches: matches);
 
         return new RedoDrawResult(created.Id, generation.IsResolved, generation.IsNoSolution);
     }

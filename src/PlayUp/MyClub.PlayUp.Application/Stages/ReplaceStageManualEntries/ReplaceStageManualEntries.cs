@@ -40,7 +40,7 @@ public static class ReplaceStageManualEntries
             _ = competition.GetEntry(entryId);
         }
 
-        StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Manual entries");
+        StructureOperationalExitEditGuard.Ensure(stage, stageMatches ?? [], "Manual entries");
         StructureReadyConsumerFeedGate.EnsureManualEntriesReplaceAllowed(stage, entryIds, competitionStages);
 
         StructureAppliedDrawPoolChangeGate.EnsurePoolChangeAllowed(stage, draws, entryIds);
