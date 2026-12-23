@@ -80,9 +80,9 @@ public sealed record EntryRules
     }
 
     /// <summary>
-    /// Ensures a legacy mono-round cup bracket does not exceed <see cref="MaximumTeams"/>.
+    /// Ensures a mono-round cup bracket does not exceed <see cref="MaximumTeams"/>.
     /// </summary>
-    /// <param name="bracketSize">Legacy bracket slot count (power of two).</param>
+    /// <param name="bracketSize">Bracket slot count (power of two).</param>
     public void EnsureCupBracketSizeFits(int bracketSize)
     {
         if (bracketSize > MaximumTeams)

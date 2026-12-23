@@ -13,7 +13,7 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// </summary>
 /// <remarks>
 /// Application assembles legs from <see cref="Fixture.Attachments"/> and loaded matches.
-/// Resolution rules (aggregate by EntryId, away goals, last-leg TAB, I10) live in
+/// Resolution rules (aggregate by EntryId, away goals, last-leg TAB) live in
 /// <see cref="FixtureOutcomeResolver"/>.
 /// </remarks>
 public sealed record FixtureConfrontationSnapshot

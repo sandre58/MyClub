@@ -524,7 +524,7 @@ public static class DrawResolutionGenerator
 
     private static DrawGenerationResult GenerateGroup(DrawGenerationRequest request)
     {
-        // Without MaxSameAssociationPerGroup (G3–G7 alone): always structurally resolvable.
+        // Without MaxSameAssociationPerGroup: always structurally resolvable.
         // With MaxSameAssociationPerGroup: NoSolution is a real business outcome when Required-feasible
         // placements do not exist (do not pre-classify that case as Invalid).
         var groupTargets = request.GroupTargets!;

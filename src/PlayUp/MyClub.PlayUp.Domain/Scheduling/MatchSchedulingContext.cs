@@ -48,8 +48,8 @@ public sealed class MatchSchedulingContext
 
         MatchId = matchId;
         Duration = duration;
-        AllowedStartWindows = allowedStartWindows;
-        AllowedResourceIds = allowedResourceIds;
+        AllowedStartWindows = allowedStartWindows is null ? null : [.. allowedStartWindows];
+        AllowedResourceIds = allowedResourceIds is null ? null : [.. allowedResourceIds];
         ImposedStart = imposedStart;
         Home = home ?? ScheduledParticipantRef.UnknownStructural();
         Away = away ?? ScheduledParticipantRef.UnknownStructural();

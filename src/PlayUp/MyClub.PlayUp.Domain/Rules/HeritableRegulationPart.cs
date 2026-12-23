@@ -9,23 +9,24 @@ namespace MyClub.PlayUp.Domain.Rules;
 /// <summary>
 /// Sub-VO grain that can follow Competition defaults on a Stage (<c>DefaultsBinding</c>).
 /// </summary>
+[Flags]
 public enum HeritableRegulationPart
 {
     /// <summary>MatchRules.Duration.</summary>
-    MatchDuration = 0,
+    MatchDuration = 1 << 0,
 
     /// <summary>MatchRules.ExtraTimePolicy (presence + values).</summary>
-    ExtraTime = 1,
+    ExtraTime = 1 << 1,
 
     /// <summary>MatchRules.PenaltyShootoutPolicy (presence + values).</summary>
-    PenaltyShootout = 2,
+    PenaltyShootout = 1 << 2,
 
     /// <summary>MatchRules.AdministrativeResultPolicy.</summary>
-    AdministrativeResult = 3,
+    AdministrativeResult = 1 << 3,
 
     /// <summary>StandingRules.Points.</summary>
-    Points = 4,
+    Points = 1 << 4,
 
     /// <summary>StandingRules.RankingCriteria and StandingRules.HeadToHeadMode.</summary>
-    RankingCriteria = 5
+    RankingCriteria = 1 << 5
 }

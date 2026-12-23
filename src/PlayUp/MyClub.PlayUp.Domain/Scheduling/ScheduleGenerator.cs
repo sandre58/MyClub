@@ -169,11 +169,6 @@ public static partial class ScheduleGenerator
 
     private static bool TryValidateRequest(SchedulingRequest request, List<SchedulingValidationError> errors)
     {
-        if (request.Horizon.Start > request.Horizon.End)
-        {
-            errors.Add(Err(SchedulingErrorCodes.HorizonInvalid, "Horizon start must not be greater than end."));
-        }
-
         if (request.Matches.Select(m => m.MatchId).Distinct().Count() != request.Matches.Count)
         {
             errors.Add(Err(SchedulingErrorCodes.DuplicateMatchContext, "Match contexts must have unique match identities.", DuplicateIds(request.Matches.Select(m => m.MatchId))));

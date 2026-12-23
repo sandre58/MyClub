@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------
+// -----------------------------------------------------------------------
 // <copyright file="Entity.cs" company="Stéphane ANDRE">
 // Copyright (c) Stéphane ANDRE. All rights reserved.
 // </copyright>
@@ -21,9 +21,14 @@ public abstract class Entity<TId> : IEquatable<Entity<TId>>
     /// Initializes a new instance of the <see cref="Entity{TId}"/> class.
     /// </summary>
     /// <param name="id">The entity identity.</param>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="id" /> is the default value.</exception>
     protected Entity(TId id)
     {
-        ArgumentNullException.ThrowIfNull(id);
+        if (EqualityComparer<TId>.Default.Equals(id, default))
+        {
+            throw new ArgumentException("Entity identity cannot be the default value.", nameof(id));
+        }
+
         Id = id;
     }
 
