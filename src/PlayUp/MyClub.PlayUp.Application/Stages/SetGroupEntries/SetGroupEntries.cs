@@ -70,13 +70,6 @@ public static class SetGroupEntries
                 ApplicationErrorCodes.GroupMembershipStale);
         }
 
-        if (group.Capacity < 2)
-        {
-            throw new ApplicationFailureException(
-                "Setting group membership requires a group capacity of at least 2.",
-                ApplicationErrorCodes.InvalidStructureIntent);
-        }
-
         var snapshots = MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []);
         var current = group.EntryIds.ToHashSet();
         var target = entryIds.ToHashSet();
