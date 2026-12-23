@@ -757,7 +757,7 @@ public sealed class ApplyProgressionOutcomeTests
         var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, downstream], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
-            .Which.Code.Should().Be(ApplicationErrorCodes.TieFormatRequired);
+            .Which.Code.Should().Be(ApplicationErrorCodes.ProgressionRequiresRound);
         downstream.FindSlot("SF1-A")!.EntryId.Should().BeNull();
     }
 

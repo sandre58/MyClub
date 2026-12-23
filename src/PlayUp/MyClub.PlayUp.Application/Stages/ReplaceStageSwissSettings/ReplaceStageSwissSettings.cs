@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Stages;
@@ -28,6 +29,13 @@ public static class ReplaceStageSwissSettings
         {
             throw new ApplicationFailureException(
                 "Swiss round count must be at least 1.",
+                ApplicationErrorCodes.InvalidStructureIntent);
+        }
+
+        if (teamCount is < SwissEntryRound.MinimumTeamCount or > EntryRules.MaxMaximumTeams)
+        {
+            throw new ApplicationFailureException(
+                $"Swiss team count must be between {SwissEntryRound.MinimumTeamCount} and {EntryRules.MaxMaximumTeams}.",
                 ApplicationErrorCodes.InvalidStructureIntent);
         }
 

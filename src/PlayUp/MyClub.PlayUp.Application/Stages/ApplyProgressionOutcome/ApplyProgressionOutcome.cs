@@ -235,7 +235,7 @@ public static class ApplyProgressionOutcome
         var round = stage.Rounds.FirstOrDefault(r => r.Fixtures.Any(f => f.Id.Equals(fixtureId)))
                     ?? throw new ApplicationFailureException(
                         $"Fixture '{fixtureId}' is not hosted by a Round (Matchday fixtures cannot drive Progression).",
-                        ApplicationErrorCodes.TieFormatRequired);
+                        ApplicationErrorCodes.ProgressionRequiresRound);
         return Stage.ResolveEffectiveTieFormat(round, stage.Regulation);
     }
 

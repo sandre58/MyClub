@@ -177,7 +177,7 @@ describe('population recette fixtures (B/C observation)', () => {
     expect(obs.participantsActiveCount).toBe(7);
     expect(obs.withdrawnEntryCount).toBe(1);
     expect(obs.compositionIneligibleCount).toBe(1);
-    expect(obs.isRosterComplete).toBe(false);
+    expect(obs.isRosterComplete).toBe(true);
 
     expect(obs.structureIssues).not.toContain('PopulationShortfall');
     expect(obs.presentedIssueCodes).not.toContain('PopulationShortfall');

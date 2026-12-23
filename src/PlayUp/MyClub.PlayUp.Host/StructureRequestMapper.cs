@@ -241,7 +241,7 @@ public static class StructureRequestMapper
 
         var criteria = request.RankingCriteria is { Count: > 0 } ? request.RankingCriteria : [RankingCriterion.Points, RankingCriterion.GoalDifference, RankingCriterion.GoalsFor, RankingCriterion.HeadToHead];
         return new Regulation(
-            new EntryRules(request.MinimumTeams, request.MaximumTeams),
+            ToEntryRules(request),
             new MatchRules(
                 new MatchDuration(
                     request.DurationPerPeriod,
@@ -255,6 +255,18 @@ public static class StructureRequestMapper
                 criteria,
                 request.HeadToHeadMode ?? existingStandingRules.HeadToHeadMode),
             disciplinary);
+    }
+
+    private static EntryRules ToEntryRules(ReplaceRegulationRequest request)
+    {
+        try
+        {
+            return new EntryRules(request.MinimumTeams, request.MaximumTeams);
+        }
+        catch (DomainException ex)
+        {
+            throw new ApplicationFailureException(ex.Message, ApplicationErrorCodes.EntryRulesOutOfRange, ex);
+        }
     }
 
     /// <summary>

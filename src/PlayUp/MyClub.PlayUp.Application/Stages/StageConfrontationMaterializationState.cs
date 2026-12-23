@@ -124,7 +124,7 @@ internal static class StageConfrontationMaterializationState
             return 0;
         }
 
-        var entries = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
+        var entries = ChampionshipSwissPhasePlaces.ResolveOccupyingRoster(competition, stage);
         if (entries.Count < 2)
         {
             return 0;
@@ -152,7 +152,7 @@ internal static class StageConfrontationMaterializationState
             return 0;
         }
 
-        var entries = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
+        var entries = ChampionshipSwissPhasePlaces.ResolveOccupyingRoster(competition, stage);
         return ChampionshipDeterminedPairs(entries, stage.MatchGenerationFormat).Length;
     }
 
