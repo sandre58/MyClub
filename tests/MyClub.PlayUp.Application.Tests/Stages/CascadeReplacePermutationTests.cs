@@ -232,6 +232,66 @@ public sealed class CascadeReplacePermutationTests
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_hand_added_team_blocks_the_replacement_only_when_it_has_matches(bool hasMatch)
+    {
+        var world = CreateWorld();
+        var destination = world.AddDestination("Next");
+        destination.AddMatchday(1, _clock);
+        world.Apply(destination, PathDestination.ForPopulation(destination.Id), PathDestination.ForPopulation(destination.Id));
+        destination.ReplaceManualEntries([world.Entries[1]], _clock);
+        if (hasMatch)
+        {
+            world.Attach(destination, destination.Matchdays[0], world.Entries[0], world.Entries[1]);
+        }
+
+        world.SetScore(1, 2, 0, 9);
+
+        var act = () => world.Preview(destination, PopulationTarget(world.Entries[1]));
+
+        if (hasMatch)
+        {
+            act.Should().Throw<ApplicationFailureException>()
+                .Which.Code.Should().Be(ApplicationErrorCodes.CascadeReplaceDirectAssignment);
+        }
+        else
+        {
+            act.Should().NotThrow();
+        }
+    }
+
+    [Fact]
+    public void A_stale_case_that_exchanges_no_team_is_left_for_its_own_replacement()
+    {
+        var world = CreateWorld(4);
+        var destination = world.AddDestination("Semi");
+        var x = world.AddTeam("X");
+        var y = world.AddTeam("Y");
+        var first = world.AddTie(destination, "P1", "A", "XA");
+        var second = world.AddTie(destination, "P2", "B", "XB");
+        world.Direct(destination, "XA", x);
+        world.Direct(destination, "XB", y);
+        world.Apply(destination, PathDestination.ForSlot(destination.Id, "A"), PathDestination.ForSlot(destination.Id, "B"));
+        var clicked = world.Attach(destination, first, world.Entries[0], x);
+        var live = world.Attach(destination, second, world.Entries[1], y);
+        live.Start(_clock);
+
+        // Ranks become T2, T3, T0, T1: neither case receives a team the other holds.
+        world.SetScore(0, 2, 0, 9);
+        world.SetScore(1, 2, 0, 9);
+        world.SetScore(0, 3, 0, 9);
+        world.SetScore(1, 3, 0, 9);
+
+        world.Confirm(destination, SlotTarget(destination, "A"));
+
+        clicked.HomeEntryId.Should().Be(world.Entries[2]);
+        live.HomeEntryId.Should().Be(world.Entries[1]);
+        destination.FindSlot("B")!.EntryId.Should().Be(world.Entries[1]);
+        world.Stale(destination).Should().BeTrue();
+    }
+
     private static CascadeReplaceTarget PopulationTarget(EntryId entryId) =>
         new(StructureResolutionOccupantTarget.Population, entryId.Value, null, null);
 
@@ -241,17 +301,17 @@ public sealed class CascadeReplacePermutationTests
     private static EntryId[] Population(Stage stage) =>
         [.. stage.CompositionEntries.Select(entry => entry.EntryId)];
 
-    private World CreateWorld()
+    private World CreateWorld(int teams = 3)
     {
         var competition = CreateCompetition.Execute($"Permutation {Guid.NewGuid():N}", _clock);
-        var entries = Enumerable.Range(0, 3)
+        var entries = Enumerable.Range(0, teams)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
         var league = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
         league.AddMatchday(1, _clock);
         competition.AddStage(league.Id, _clock);
 
-        // Every pairing is won by the lower index, so the initial ranks are T0, T1, T2.
+        // Every pairing is won by the lower index, so the initial ranks follow the team index.
         var results = new List<Match>();
         for (var home = 0; home < entries.Length; home++)
         {

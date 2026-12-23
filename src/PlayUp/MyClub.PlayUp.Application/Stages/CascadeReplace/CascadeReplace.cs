@@ -333,10 +333,8 @@ public static class CascadeReplace
         TargetGroupMatches(stage, groups, alignment);
 
         var placedAfter = PlacedAfter(stage, slots, groups);
-        var leaving = departures
-            .Where(previous => !placedAfter.Contains(previous)
-                               && !stage.ManualEntries.Any(entry => entry.EntryId.Equals(previous)))
-            .ToList();
+        var leaving = departures.Where(previous => !placedAfter.Contains(previous)).ToList();
+        EnsureNoMatchesOfHandAddedTeam(stage, paths, leaving, alignment);
         TargetPopulationMatches(stage, leaving, moves, arrivals, alignment);
         alignment.Apply(clock, played);
 
@@ -430,6 +428,33 @@ public static class CascadeReplace
         }
 
         return paths;
+    }
+
+    // A team added to the phase by hand stays in it, so nothing says whether its matches follow it or the path.
+    private static void EnsureNoMatchesOfHandAddedTeam(
+        Stage stage,
+        IReadOnlyList<PathReplacement> paths,
+        IReadOnlyList<EntryId> leaving,
+        CascadeMatchAlignment alignment)
+    {
+        if (stage.IsSwiss)
+        {
+            return;
+        }
+
+        var fromPopulation = paths
+            .Where(path => path.Slot is null && path.Group is null)
+            .SelectMany(path => path.Previous)
+            .ToHashSet();
+        if (leaving.Any(previous =>
+                fromPopulation.Contains(previous)
+                && stage.ManualEntries.Any(entry => entry.EntryId.Equals(previous))
+                && alignment.HasMatchFor(previous)))
+        {
+            throw Fail(
+                "A team that would leave was also added to the phase by hand and has matches.",
+                ApplicationErrorCodes.CascadeReplaceDirectAssignment);
+        }
     }
 
     // Cases and groups refuse a duplicate on their own. Two population paths would silently share one entry,
@@ -744,10 +769,10 @@ public static class CascadeReplace
         {
             var current = queue.Dequeue();
 
-            // Paths that feed the same stage can exchange teams, so their stale ones move together.
+            // Stale paths of one stage that exchange teams cannot be replaced one at a time.
             foreach (var next in forward[current]
                          .Concat(reverse[current])
-                         .Concat(nodes.Where(node => node.StageId == current.StageId)))
+                         .Concat(nodes.Where(node => node.StageId == current.StageId && node.SharesTeamWith(current))))
             {
                 if (!stale.Contains(next) || !set.Add(next))
                 {
@@ -860,6 +885,15 @@ public static class CascadeReplace
         public bool Stale => Members.Any(member => member.State == StructureResolutionFreshness.Perime);
 
         public Guid EntryId => Members[0].EntryId;
+
+        public bool SharesTeamWith(ResolutionNode other) => Teams.Overlaps(other.Teams);
+
+        // Teams the path holds today and the one it would supply.
+        private HashSet<Guid> Teams { get; } =
+        [
+            .. members.Select(member => member.EntryId),
+            .. members.Where(member => member.ReplayEntryId is not null).Select(member => member.ReplayEntryId!.Value)
+        ];
 
         public HashSet<Guid> DependsOnStageIds { get; } =
         [
