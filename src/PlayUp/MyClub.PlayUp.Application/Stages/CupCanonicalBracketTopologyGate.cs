@@ -13,20 +13,22 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </summary>
 internal static class CupCanonicalBracketTopologyGate
 {
-    internal static void EnsureBeforePrepare(Stage stage)
+    internal static void EnsureValidShape(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
-        switch (CupBracketTopologyClassifier.Classify(stage))
+        if (CupBracketTopologyClassifier.Classify(stage) is CupBracketTopologyKind.InvalidCanonicalShape)
         {
-            case CupBracketTopologyKind.InvalidCanonicalShape:
-                throw new ApplicationFailureException(
-                    $"Stage '{stage.Id}' has canonical slot naming but an invalid cup entry bracket shape.",
-                    ApplicationErrorCodes.CupCanonicalTopologyInvalid);
-            case CupBracketTopologyKind.CanonicalIncomplete:
-                CupCanonicalBracketPairRepairer.EnsureMissing(stage);
-                break;
+            throw new ApplicationFailureException(
+                $"Stage '{stage.Id}' has canonical slot naming but an invalid cup entry bracket shape.",
+                ApplicationErrorCodes.CupCanonicalTopologyInvalid);
         }
+    }
+
+    internal static void EnsureBeforePrepare(Stage stage)
+    {
+        EnsureValidShape(stage);
+        CupCanonicalBracketPairRepairer.EnsureMissing(stage);
     }
 
     internal static void EnsureBeforeMaterialize(Stage stage) =>

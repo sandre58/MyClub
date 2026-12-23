@@ -230,7 +230,7 @@ public sealed class StructurePresentedStageDiagnosticsTests
 
     [Fact]
     public void
-        Assemble_multi_round_cup_partial_tree_with_construction_frozen_does_not_surface_unmaterialized_presented_issue()
+        Assemble_multi_round_cup_partial_tree_while_competition_is_running_does_not_surface_unmaterialized_presented_issue()
     {
         var competition = CreateCompetition.Execute("Cup frozen start", _clock);
         var stage = ConfigureStructure.Execute(
@@ -269,7 +269,7 @@ public sealed class StructurePresentedStageDiagnosticsTests
 
         hub.Lifecycle!.Transition.Enabled.Should().BeFalse();
         hub.Lifecycle.Transition.DisabledReasonCode.Should()
-            .Be(StructureStageLifecycleAssembler.DisabledConstructionFrozen);
+            .Be(StructureStageLifecycleAssembler.DisabledIncompleteEntryRound);
         hub.MatchProductionPresentation!.PrimaryGauge.Capacity.Should()
             .BeGreaterThan(hub.MatchProductionPresentation.PrimaryGauge.Current);
         hub.CupTreeRounds!.Single(row => row.CupTreeRoundNumber == 1).MaterializedMatchSlotCount.Should()

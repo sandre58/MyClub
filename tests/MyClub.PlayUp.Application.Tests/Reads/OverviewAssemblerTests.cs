@@ -65,6 +65,7 @@ public sealed class OverviewAssemblerTests
             Competition.Create(new CompetitionName("Ready to prepare"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "Alpha", _clock);
         var stage = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
+        stage.AddMatchday(1, _clock);
         competition.AddStage(stage.Id, _clock);
 
         var view = OverviewAssembler.Assemble(
@@ -167,6 +168,7 @@ public sealed class OverviewAssemblerTests
         competition.AddEntry(TeamId.New(), "Alpha", _clock);
         competition.AddEntry(TeamId.New(), "Second", _clock);
         var stage = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
+        stage.AddMatchday(1, _clock);
         competition.AddStage(stage.Id, _clock);
         competition.Prepare(_clock);
 
@@ -711,6 +713,7 @@ public sealed class OverviewAssemblerTests
         var home = competition.AddEntry(TeamId.New(), "A", _clock);
         var away = competition.AddEntry(TeamId.New(), "B", _clock);
         var stage = Stage.Create(competition.Id, new StageName("MD"), SampleRegulations.Standard(), _clock);
+        stage.AddMatchday(1, _clock);
         competition.AddStage(stage.Id, _clock);
 
         var scheduled = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);

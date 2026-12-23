@@ -153,32 +153,6 @@ describe('StructurePhaseFicheHeader', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows no header remediation link for ConstructionFrozen', () => {
-    const stage: StructureStageHubSummary = {
-      ...baseStage,
-      status: 'Draft',
-      lifecycle: {
-        transition: {
-          code: 'PrepareStage',
-          enabled: false,
-          disabledReasonCode: 'ConstructionFrozen',
-        },
-      },
-    };
-
-    renderHeader(stage);
-
-    expect(
-      screen.getByRole('button', { name: /Marquer comme prête/i }),
-    ).toBeDisabled();
-    expect(
-      screen.queryByText(/Complétez la structure de cette phase/i),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('link', { name: /Voir la synthèse/i }),
-    ).not.toBeInTheDocument();
-  });
-
   it('shows no header remediation link for InitialRoundNotPlayable', () => {
     const remediationHref = `/competitions/${competitionId}/structure?stage=${baseStage.stageId}&focus=operational-placement&manual=1`;
     const stage: StructureStageHubSummary = {

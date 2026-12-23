@@ -10,7 +10,6 @@ export const MUTATION_UNKNOWN_KEY = 'problems.mutation._unknown';
 /** Wire codes with FR/EN entries under `structure.problems.lifecycle` (Matchs inventory). */
 export const MATCHS_LIFECYCLE_WIRE_CODES = [
   'CompetitionClosed',
-  'ConstructionFrozen',
   'Places',
   'InitialRoundNotPlayable',
   'IncompleteEntryRound',

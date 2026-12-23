@@ -364,9 +364,7 @@ internal static class StructureMatchProductionPresentationAssembler
         }
 
         var reason = transition.DisabledReasonCode;
-        return reason is not (
-            StructureStageLifecycleAssembler.DisabledCompetitionClosed
-            or StructureStageLifecycleAssembler.DisabledConstructionFrozen);
+        return reason is not StructureStageLifecycleAssembler.DisabledCompetitionClosed;
     }
 
     private static string ResolveNoDeterminedConfrontationsMessageKind(Input input) =>

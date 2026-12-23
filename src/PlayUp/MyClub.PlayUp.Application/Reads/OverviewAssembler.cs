@@ -1539,6 +1539,11 @@ public static class OverviewAssembler
         return parameters;
     }
 
+    /// <summary>Prepare readiness does not depend on matches, so the structure read already answers it.</summary>
+    private static bool IsTransitionEnabled(StructureViewDto structureView, Stage stage) =>
+        structureView.Stages.Any(hub =>
+            hub.StageId == stage.Id.Value && hub.Lifecycle is { Transition.Enabled: true });
+
     private static IReadOnlyList<OverviewActionDto> BuildActions(
         Competition competition,
         IReadOnlyList<Stage> stages,
@@ -1591,21 +1596,38 @@ public static class OverviewAssembler
         foreach (var stage in stages)
         {
             var stageParams = new Dictionary<string, string> { ["stageName"] = stage.Name.Value };
+            var stageRows = matchesByStage.TryGetValue(stage.Id, out var loadedStageRows)
+                ? loadedStageRows
+                : [];
             switch (stage.Status)
             {
                 case StageStatus.Draft:
-                    actions.Add(new OverviewActionDto(
-                        ActionPrepareStage,
-                        false,
-                        stage.Id.Value,
-                        Params: stageParams));
+                    if (IsTransitionEnabled(structureView, stage))
+                    {
+                        actions.Add(new OverviewActionDto(
+                            ActionPrepareStage,
+                            false,
+                            stage.Id.Value,
+                            Params: stageParams));
+                    }
+
                     break;
                 case StageStatus.Ready:
-                    actions.Add(new OverviewActionDto(
-                        ActionStartStage,
-                        false,
-                        stage.Id.Value,
-                        Params: stageParams));
+                    if (StageStartReadinessGuard.TryGetDisabledReasonCode(
+                            stage,
+                            drawsByStage.For(stage.Id),
+                            competition,
+                            stageRows,
+                            stages,
+                            penaltiesByStage) is null)
+                    {
+                        actions.Add(new OverviewActionDto(
+                            ActionStartStage,
+                            false,
+                            stage.Id.Value,
+                            Params: stageParams));
+                    }
+
                     break;
                 case StageStatus.Running:
                 case StageStatus.Suspended:
@@ -1615,9 +1637,6 @@ public static class OverviewAssembler
                     throw new ArgumentOutOfRangeException(nameof(stages));
             }
 
-            var stageRows = matchesByStage.TryGetValue(stage.Id, out var loadedStageRows)
-                ? loadedStageRows
-                : [];
             var drawContext = new DrawActionContext(
                 stage,
                 drawsByStage.For(stage.Id),

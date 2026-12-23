@@ -111,7 +111,7 @@ These must stay **separate** in copy and layout; none replaces another.
 | **Start** | Ready → Running | `ResolveStartTransition`; blocked with `InitialRoundNotPlayable` when first cup round has slotted but non-playable fixtures |
 | **Complete** | Running / Suspended → Completed | `ResolveCompleteTransition`; disabled with `OpenMatches` when any match not Finished/Cancelled |
 
-**Competition-level gates (VERIFIED):** If competition is `Completed` / `Archived` → `CompetitionClosed`. If competition is `Running` and the phase is a lone Draft or Ready (no peer `Running`, `Suspended`, or `Completed`) → `ConstructionFrozen` on Prepare or Start. A downstream Draft phase with a live peer stays preparable. Its hub actions are the Ready operational set. Heavy structure edits on that Draft phase are denied in Application (`StageStructureEditGuard`, `StructureNotMutable`).
+**Competition-level gates (VERIFIED):** If competition is `Completed` / `Archived` → `CompetitionClosed`. A `Running` or `Suspended` competition adds no gate on Prepare or Start: every Draft or Ready phase follows the same readiness rule, shared by the Structure read, the overview actions and the commands. A Draft phase of a live competition offers the Ready operational set; heavy structure edits are denied in Application (`StageStructureEditGuard`, `StructureNotMutable`).
 
 **Copy intent (DECIDED, not final strings):**
 
@@ -292,7 +292,6 @@ Action code on wire: `PrepareStage`.
 | `disabledReasonCode` | Stepper already explains? | Proposed band message (OPEN copy) | i18n key (target) | If already explained elsewhere | Unknown / today |
 | :------------------- | :-------------------------- | :-------------------------------- | :---------------- | :----------------------------- | :-------------- |
 | `CompetitionClosed` | No | Competition closed — lifecycle actions unavailable | `lifecycle.disabled.CompetitionClosed` | Show band only | **VERIFIED** today |
-| `ConstructionFrozen` | No | Lone phase left behind a live competition — not every Draft phase | `lifecycle.disabled.ConstructionFrozen` | Show band + overview link | **VERIFIED** today |
 | `StageNotReady` | **No** — aggregate `DomainAllowsPrepare` only | Draft Matchs body uses `lifecycle.state.Draft.detail` (honest aggregate); other surfaces use `problems.lifecycle.StageNotReady` | `problems.lifecycle.StageNotReady` | Show band / draft detail | **ALIGNED** |
 | `StructureGraphInvalid` | Yes — step `Regulation` KO | (use stepper + remediation link) | `lifecycle.disabled.StructureGraphInvalid` | **Suppress band** | **VERIFIED** today |
 | `ConfrontationUndecidable` | Yes — step `Exits` KO (issue in exit set) | Tie format / exits | `lifecycle.disabled.ConfrontationUndecidable` or reuse `errors:Application.ConfrontationUndecidable` | **Suppress band** (to add) | Today: band may show **raw code** |
@@ -345,7 +344,6 @@ When `transition.enabled` was true (or stale client). ProblemDetails `code` (VER
 | `disabledReasonCode` | Stepper (Draft only) | Target i18n | Dedup | Today |
 | :------------------- | :------------------- | :------------ | :---- | :---- |
 | `CompetitionClosed` | N/A | `lifecycle.disabled.CompetitionClosed` | Band | OK |
-| `ConstructionFrozen` | N/A | `lifecycle.disabled.ConstructionFrozen` | Band + overview | OK |
 | `InitialRoundNotPlayable` | No stepper in Ready | `lifecycle.disabled.InitialRoundNotPlayable` | Fiche paragraph + link (`operational-placement`); **not** aside Matchs | OK |
 | `UnmaterializedConfrontations` | No stepper in Ready | `lifecycle.disabled.UnmaterializedConfrontations` | Fiche: tooltip on disabled Start; paragraph **suppressed** (`shouldShowPrimaryBlockMessage`); aside Matchs: **no** lifecycle paragraph — production only | OK |
 
@@ -443,7 +441,6 @@ All other disabled codes call `lifecycle.disabled.{code}` or emit the **raw code
 | Running, 0 matches played | Running | Complete allowed; “no matches” meta if total 0 |
 | Draft, matches materialized | Draft | Matches step may be OK; Prepare still required |
 | Dematerialize after materialize | Draft/Ready unchanged | Matches step may flip to KO |
-| Competition Running, orphan Draft/Ready | Draft/Ready | `ConstructionFrozen` — this phase only, no peer in play |
 | Competition Running, downstream Draft | Draft | Ready operational authoring; Prepare follows the usual gates |
 | Checklist all satisfied, Prepare disabled | Draft | Must explain gate C / `StageNotReady` (GAP today) |
 | Completed | Completed | **No band** (VERIFIED) |
@@ -506,7 +503,6 @@ Then implement copy / stepper / fallback in one focused PR (no unrelated band po
 | Lifecycle transitions | Prepare / Start / Complete + Revert* + Suspend / Resume | Prepare, Start, Complete, Revert*, Suspend, Resume on `revertTransition` | **ALIGNED** (Suspend/Resume tests 2026-10-13) |
 | UI placement | Matchs section / mise en service; **no** stepper band | `StructurePhaseMatchsLifecycleBlock` in operational Matchs column | **ALIGNED** (2026-10-12) |
 | Match progress gauge | Clos / total (finished + cancelled) | `StructureMatchPhaseProgressGauge` + `lifecycle.matchProgress.*` | **ALIGNED** (2026-10-13) |
-| Competition Running + phase Draft/Ready (orphan) | ConstructionFrozen on **Prepare** and **Start** | Orphan = no peer Running/Suspended/Completed | **ALIGNED** | `StructureStageLifecycleAssembler.ResolvePrepareTransition`, `IsConstructionFrozenWhileCompetitionRunning` |
 
 ### Domain vs Application boundaries (2026-10-12, DECIDED)
 
@@ -536,7 +532,7 @@ Then implement copy / stepper / fallback in one focused PR (no unrelated band po
 | **P2 — Read model** | Projected transitions and disabled reasons | `RevertToDraft` / `RevertToReady` on Structure lifecycle DTO; new Start disabled codes | `StructureStageLifecycleAssemblerTests` |
 | **P3 — UI** | Visibility must match API | Matchs-section CTAs; no stepper reliance; do not hide blocked ops without disabled reason | Vitest band / operational strip (later PR) |
 
-**Incrément 1 scope (P0 + part of P1):** freeze structure in Ready, remove implicit demotion, regression tests for Swiss / Cup / `ConstructionFrozen` **unchanged** unless contract explicitly changes them.
+**Incrément 1 scope (P0 + part of P1):** freeze structure in Ready, remove implicit demotion, regression tests for Swiss / Cup / competition-level gates **unchanged** unless contract explicitly changes them.
 
 ### Still open (2026-10-13 — no domain / product change without arbitration)
 
@@ -562,10 +558,10 @@ Then implement copy / stepper / fallback in one focused PR (no unrelated band po
 | :--- | :--------- | :--------- |
 | Domain | `Stage.*` / `Match.*` | `Stage.StructureLocked`, `Stage.InvalidTransition`, `Stage.NotReady` |
 | Application | `Application.*` | `Application.StructureNotMutable`, `Application.StageCompletionBlocked` |
-| Read (Structure lifecycle) | short reason on DTO | `ConstructionFrozen`, `InitialRoundNotPlayable`, `OpenMatches` |
+| Read (Structure lifecycle) | short reason on DTO | `InitialRoundNotPlayable`, `OpenMatches` |
 | **PROPOSED** | not in repo yet — register before implement | See § Proposed error codes |
 
-**Competition context:** unless noted, competition is **Draft** or **Ready** (not Completed/Archived). An **orphan** phase Draft/Ready under competition **Running** uses **`ConstructionFrozen`** on Prepare/Start. A downstream Draft phase is not frozen: operational authoring matches Ready, and heavy structure commands throw `Application.StructureNotMutable`.
+**Competition context:** unless noted, competition is **Draft** or **Ready** (not Completed/Archived). A Draft/Ready phase under competition **Running** can be prepared and started. On a Draft phase: operational authoring matches Ready, and heavy structure commands throw `Application.StructureNotMutable`.
 
 ---
 
@@ -573,9 +569,9 @@ Then implement copy / stepper / fallback in one focused PR (no unrelated band po
 
 | From | Command | To (success) | Preconditions (V2) | Blocked — domain / app code | Read `disabledReasonCode` (anticipate) |
 | :--- | :------ | :------------- | :------------------- | :-------------------------- | :------------------------------------- |
-| Draft | `PrepareStage` | Ready | Existing Prepare gates pass | `Stage.NotReady`, `Stage.InvalidConfiguration`, Prepare gate `Application.*` | `StageNotReady`, `StructureGraphInvalid`, prepare-gate codes, `CompetitionClosed`, `ConstructionFrozen`† |
+| Draft | `PrepareStage` | Ready | Existing Prepare gates pass | `Stage.NotReady`, `Stage.InvalidConfiguration`, Prepare gate `Application.*` | `StageNotReady`, `StructureGraphInvalid`, prepare-gate codes, `CompetitionClosed` |
 | Ready | `RevertToDraft` | Draft | **Zero** stage-attached matches (same attachment notion as dematerialize scope) | **PROPOSED** `Stage.RevertBlockedProductionPresent` or `Application.RevertToDraftBlocked` | **PROPOSED** `ProductionPresent` |
-| Ready | `StartStage` | Running | Format Start readiness (§ H — Option A **DECIDED**; Ch/G exploitable predicate **OPEN**) | `Stage.InvalidTransition`, `Stage.NotReady` (cup positional); app `StageStartReadinessGuard` | `UnmaterializedConfrontations`, `DrawObsoleteForConsumption`, `InitialRoundNotPlayable`, `ConstructionFrozen`, `CompetitionClosed` |
+| Ready | `StartStage` | Running | Format Start readiness (§ H — Option A **DECIDED**; Ch/G exploitable predicate **OPEN**) | `Stage.InvalidTransition`, `Stage.NotReady` (cup positional); app `StageStartReadinessGuard` | `UnmaterializedConfrontations`, `DrawObsoleteForConsumption`, `InitialRoundNotPlayable`, `CompetitionClosed` |
 | Running | `RevertToReady` | Ready | No match **sportively engaged** (Live, Finished, Cancelled+observed Live); **Scheduled/Postponed kept** | **PROPOSED** `Application.RevertToReadyBlocked` + reason `MatchLifecycleStarted` (reuse dematerialize predicate) | **PROPOSED** `MatchLifecycleStarted` |
 | Suspended | `RevertToReady` | Ready | Same as Running → Ready | Same | Same |
 | Running | `CompleteStage` | Completed | All matches Finished or Cancelled | `Application.StageCompletionBlocked` (`OpenMatches`) | `OpenMatches` |
@@ -599,7 +595,7 @@ Applies to: add matchday/round/group, slot assign, replace Qual/Prog/Draw rules,
 
 **Regression (incrément 1):** `Rename` same name / cosmetic rename in Ready → **still Ready**, no event († today: ALIGNED in `StageLifecycleTests.Rename_real_change_keeps_Ready`).
 
-**Regression:** competition **Running**, orphan phase **Draft** — Prepare/Start read **`ConstructionFrozen`**. Heavy structure edits on any Draft phase under Running throw `Application.StructureNotMutable`. Operational authoring (Ready mirror) stays allowed on a downstream Draft phase.
+**Regression:** competition **Running** or **Suspended** — Prepare/Start read enabled exactly when the command accepts. Heavy structure edits on any Draft phase under Running throw `Application.StructureNotMutable`. Operational authoring (Ready mirror) stays allowed.
 
 ---
 
@@ -648,8 +644,8 @@ Domain may still throw `Match.InvalidTransition` if invoked without app guard �
 
 | Stage | Projected primary `code` | `enabled: true` when |
 | :---- | :----------------------- | :------------------- |
-| Draft | `PrepareStage` | Prepare gates pass; not `ConstructionFrozen` / `CompetitionClosed` |
-| Ready | `StartStage` | Start readiness + not frozen/closed |
+| Draft | `PrepareStage` | Prepare gates pass; not `CompetitionClosed` |
+| Ready | `StartStage` | Start readiness + not closed |
 | Ready | **PROPOSED** `RevertToDraftStage` | No attached matches |
 | Running / Suspended | `CompleteStage` | `open == 0` |
 | Running / Suspended | **PROPOSED** `RevertToReadyStage` | Revert preflight pass |
@@ -695,7 +691,7 @@ Secondary transitions (reverts) must not hide primary without explicit product l
 | Swiss | Prepare without matchdays → Start → `GenerateNextRound` still Running-only |
 | Cup | Start blocked when initial positional round not playable (`Stage.NotReady` / `InitialRoundNotPlayable`) |
 | Multi-phase | Complete poules while finale Draft — still allowed (Gate B) |
-| Competition Running | Orphan Draft/Ready: Prepare/Start disabled with `ConstructionFrozen`. Downstream Draft: operational authoring allowed; heavy structure denied in Application (`StageStructureEditGuard`) |
+| Competition Running | Prepare/Start follow readiness. Draft phase: operational authoring allowed; heavy structure denied in Application (`StageStructureEditGuard`) |
 
 ---
 
@@ -737,12 +733,12 @@ Reuse existing **`DematerializeDisabledReasons.MatchLifecycleStarted`** as **rea
 
 ### Matrix coverage checklist
 
-- [x] § A — RevertToReady / ConstructionFrozen (Structure remediation 2026-10-12)  
+- [x] § A — RevertToReady (Structure remediation 2026-10-12)  
 - [ ] § B sample: one op per category (matchday, slot, qual rules) × {Draft, Ready, Running}  
 - [ ] § C × four formats where applicable  
 - [x] § G1–G2 — RevertToReady scheduled vs engaged (`RevertStageLifecycleTests`, assembler cancel-start)  
 - [ ] § G3–G4 full bundle  
-- [x] RevertToReady / ConstructionFrozen † rows aligned post-remediation  
+- [x] RevertToReady † rows aligned post-remediation  
 
 ---
 
