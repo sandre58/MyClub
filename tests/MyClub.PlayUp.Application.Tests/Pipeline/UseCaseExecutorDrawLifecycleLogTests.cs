@@ -9,21 +9,26 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Pipeline;
 
 /// <summary>
-/// DrawPublished / DrawCancelled logs are emitted only after exclusive write commit.
+/// Draw lifecycle logs are emitted only after exclusive write commit.
 /// </summary>
 public sealed class UseCaseExecutorDrawLifecycleLogTests
 {
     private const int DrawPublishedEventId = 1020;
+    private const int DrawAppliedEventId = 1021;
     private const int DrawCancelledEventId = 1022;
+    private const int DrawAlignedPlacementsReleasedEventId = 1023;
+    private const int DrawRedoneEventId = 1024;
 
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 11, 23, 15, 0, 0, TimeSpan.Zero));
     private readonly CollectingLogger _logger = new();
@@ -31,9 +36,14 @@ public sealed class UseCaseExecutorDrawLifecycleLogTests
     [Theory]
     [InlineData(DrawPublishedEventId, "Publish")]
     [InlineData(DrawCancelledEventId, "Cancel")]
+    [InlineData(DrawAppliedEventId, "Apply")]
+    [InlineData(DrawAlignedPlacementsReleasedEventId, "ReleaseAlignedPlacements")]
+    [InlineData(DrawRedoneEventId, "Redo")]
     public async Task Draw_lifecycle_logs_after_exclusive_write_completesAsync(int eventId, string operation)
     {
-        var (executor, stageId, drawId) = CreateExecutorForSuccessfulDraw(operation, false);
+        var (executor, stageId, drawId) = operation is "Publish" or "Cancel"
+            ? CreateExecutorForSuccessfulDraw(operation, false)
+            : CreateExecutorForCommittedDrawMutation(operation, false);
 
         await InvokeDrawAsync(executor, stageId, drawId, operation);
 
@@ -66,9 +76,14 @@ public sealed class UseCaseExecutorDrawLifecycleLogTests
     [Theory]
     [InlineData("Publish")]
     [InlineData("Cancel")]
+    [InlineData("Apply")]
+    [InlineData("ReleaseAlignedPlacements")]
+    [InlineData("Redo")]
     public async Task Draw_lifecycle_does_not_log_when_exclusive_write_fails_after_saveAsync(string operation)
     {
-        var (executor, stageId, drawId) = CreateExecutorForSuccessfulDraw(operation, true);
+        var (executor, stageId, drawId) = operation is "Publish" or "Cancel"
+            ? CreateExecutorForSuccessfulDraw(operation, true)
+            : CreateExecutorForCommittedDrawMutation(operation, true);
 
         var act = async () => await InvokeDrawAsync(executor, stageId, drawId, operation);
 
@@ -81,6 +96,9 @@ public sealed class UseCaseExecutorDrawLifecycleLogTests
         {
             "Publish" => executor.PublishDrawAsync(stageId, drawId),
             "Cancel" => executor.CancelDrawAsync(stageId, drawId),
+            "Apply" => executor.ApplyDrawAsync(stageId, drawId),
+            "ReleaseAlignedPlacements" => executor.ReleaseDrawAlignedPlacementsAsync(stageId, drawId),
+            "Redo" => executor.RedoDrawAsync(stageId, drawId),
             _ => throw new ArgumentOutOfRangeException(nameof(operation), operation, null)
         };
 
@@ -126,6 +144,99 @@ public sealed class UseCaseExecutorDrawLifecycleLogTests
         competitions
             .Setup(repository => repository.GetByIdForUpdateAsync(competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(competition);
+        unitOfWork
+            .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        unitOfWork
+            .Setup(uow => uow.ExecuteExclusiveAsync(
+                competition.Id,
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(async (CompetitionId _, Func<CancellationToken, Task> write, CancellationToken token) =>
+            {
+                await write(token).ConfigureAwait(false);
+                if (simulateCommitFailure)
+                {
+                    throw new InvalidOperationException("simulated transaction commit failure");
+                }
+            });
+
+        var executor = new UseCaseExecutor(
+            stages.Object,
+            matchRepo.Object,
+            competitions.Object,
+            unitOfWork.Object,
+            _clock,
+            AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
+            _logger);
+
+        return (executor, stage.Id, draw.Id);
+    }
+
+    private (UseCaseExecutor Executor, StageId StageId, DrawId DrawId) CreateExecutorForCommittedDrawMutation(
+        string operation,
+        bool simulateCommitFailure)
+    {
+        var competition = Competition.Create(new CompetitionName("Draw Log Commit"), SampleRegulations.Standard(), _clock);
+        var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
+        stage.AddSlot("A");
+        stage.AddSlot("B");
+        var first = EntryId.New();
+        var second = EntryId.New();
+        stage.ReplaceManualEntries([first, second], _clock);
+        if (operation == "Redo")
+        {
+            stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), _clock);
+        }
+
+        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
+        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([first, second]));
+        stage.RecordDrawResolution(
+            draw.Id,
+            DrawResolution.ResolvedSlots(
+            [
+                new SlotDrawPlacement(first, "A"),
+                new SlotDrawPlacement(second, "B")
+            ]),
+            _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        if (operation is "ReleaseAlignedPlacements" or "Redo")
+        {
+            ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        }
+
+        if (operation == "ReleaseAlignedPlacements")
+        {
+            CancelDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        }
+
+        competition.AddStage(stage.Id, _clock);
+
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
+        stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        var matchRepo = new Mock<IMatchRepository>(MockBehavior.Strict);
+        var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
+        var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
+
+        stages
+            .Setup(repository => repository.GetCompetitionIdReadOnlyAsync(stage.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(competition.Id);
+        stages
+            .Setup(repository => repository.GetByIdForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(stage);
+        stages
+            .Setup(repository => repository.GetByIdsForUpdateAsync(competition.StageIds, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([stage]);
+        competitions
+            .Setup(repository => repository.GetByIdForUpdateAsync(competition.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(competition);
+        matchRepo
+            .Setup(repository => repository.ListByStageForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
         unitOfWork
             .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);

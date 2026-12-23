@@ -101,6 +101,38 @@ public sealed class ResolveFinalRankingsTests
     }
 
     [Fact]
+    public void ExecuteForFixture_two_leg_forfeit_with_cancelled_return_awards_opponent()
+    {
+        var competitionId = CompetitionId.New();
+        var stage = Stage.Create(competitionId, new StageName("Final"), SampleRegulations.Standard(), _clock);
+        var round = stage.AddRound("Final", new TieFormat(TieFormat.TwoLegs, true), _clock);
+        stage.AddSlot("F-A");
+        stage.AddSlot("F-B");
+        stage.ReplaceBracketPairs([new BracketPair("P1", "F-A", "F-B")]);
+        var fixture = stage.AddFixture(round.Id, _clock, "F-A", "F-B", "P1");
+        var home = EntryId.New();
+        var away = EntryId.New();
+        var first = Match.Create(competitionId, stage.Id, home, away, _clock);
+        var second = Match.Create(competitionId, stage.Id, away, home, _clock);
+        first.Finish(new MatchResult(ResultType.Forfeit, new Score(0, 3)), _clock);
+        second.Cancel(_clock);
+        stage.AttachMatch(fixture.Id, first.Id, 1, _clock);
+        stage.AttachMatch(fixture.Id, second.Id, 2, _clock);
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules(
+            [
+                new FinalRankingPath(PathKey(fixture), ProgressionOutcome.Winner, 1),
+                new FinalRankingPath(PathKey(fixture), ProgressionOutcome.Loser, 2)
+            ]),
+            _clock);
+
+        var results = ResolveFinalRankings.ExecuteForFixture(stage, fixture.Id, [first, second]);
+
+        results.Should().ContainSingle(r => r.Rank == 1 && r.EntryId.Equals(away));
+        results.Should().ContainSingle(r => r.Rank == 2 && r.EntryId.Equals(home));
+    }
+
+    [Fact]
     public void ExecuteForFixture_is_pure_no_slot_mutation()
     {
         var (stage, fixtureId, winner, _, match) = CreateAwardStage(1, 2, 3, 1);

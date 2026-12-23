@@ -43,7 +43,8 @@ public static class FixtureConfrontationSnapshotAssembler
                     match.Status,
                     match.Result?.Score,
                     match.Result?.ExtraTimePlayed ?? false,
-                    match.Result?.PenaltyShootoutScore));
+                    match.Result?.PenaltyShootoutScore,
+                    match.Result?.Type));
         }
 
         return new FixtureConfrontationSnapshot(fixture.Id, legs);
@@ -79,7 +80,8 @@ public static class FixtureConfrontationSnapshotAssembler
                     match.Status,
                     match.Result?.Score,
                     match.Result?.ExtraTimePlayed ?? false,
-                    match.Result?.PenaltyShootoutScore));
+                    match.Result?.PenaltyShootoutScore,
+                    match.Result?.Type));
         }
 
         return new FixtureConfrontationSnapshot(fixture.Id, legs);
@@ -115,9 +117,31 @@ public static class FixtureConfrontationSnapshotAssembler
                     match.Status,
                     match.Result?.Score,
                     match.Result?.ExtraTimePlayed ?? false,
-                    match.Result?.PenaltyShootoutScore));
+                    match.Result?.PenaltyShootoutScore,
+                    match.Result?.Type));
         }
 
         return new FixtureConfrontationSnapshot(fixture.Id, legs);
+    }
+
+    /// <summary>
+    /// Returns whether the fixture legs are ready for <see cref="FixtureOutcomeResolver"/>.
+    /// </summary>
+    public static bool AreLegsReadyForResolution(
+        Fixture fixture,
+        IReadOnlyList<MatchAttentionSlice> matches)
+    {
+        ArgumentNullException.ThrowIfNull(fixture);
+        ArgumentNullException.ThrowIfNull(matches);
+
+        try
+        {
+            var snapshot = Assemble(fixture, matches);
+            return FixtureOutcomeResolver.AreLegsReadyForResolution(snapshot.Legs);
+        }
+        catch (ApplicationFailureException)
+        {
+            return false;
+        }
     }
 }

@@ -15,28 +15,17 @@ namespace MyClub.PlayUp.Host.Endpoints;
 
 internal static class EndpointHttpHelpers
 {
-    internal static async Task<int> GetCompetitionMaximumTeamsAsync(
-        Guid competitionId,
-        UseCaseExecutor executor,
-        CancellationToken cancellationToken)
-    {
-        var view = await executor
-            .GetStructureViewAsync(new CompetitionId(competitionId), cancellationToken)
-            .ConfigureAwait(false);
-        return view.Regulation.MaximumTeams;
-    }
-
     internal static async Task<IResult> ConfigureStructureHttpAsync(
         Guid competitionId,
         ConfigureStructureRequest request,
         UseCaseExecutor executor,
         CancellationToken cancellationToken)
     {
-        var maximumTeams = await GetCompetitionMaximumTeamsAsync(competitionId, executor, cancellationToken)
-            .ConfigureAwait(false);
-        var intent = StructureRequestMapper.ToStructureIntent(request, maximumTeams);
         var (result, view) = await executor
-            .ConfigureStructureAsync(new CompetitionId(competitionId), intent, cancellationToken)
+            .ConfigureStructureAsync(
+                new CompetitionId(competitionId),
+                maximumTeams => StructureRequestMapper.ToStructureIntent(request, maximumTeams),
+                cancellationToken)
             .ConfigureAwait(false);
         var impact = result.RebuildImpact is null
             ? null

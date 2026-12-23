@@ -6,7 +6,9 @@
 
 using FluentAssertions;
 using MyClub.PlayUp.Application.Stages.CascadeReplace;
+using MyClub.PlayUp.Application.Tests;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
@@ -26,11 +28,11 @@ public sealed class CupTreeLot3CascadeVersionTests
         var second = competition.Entries[1].Id;
         var stages = new List<Stage> { stage };
 
-        var tokenEmpty = CascadeReplaceVersion.Compute(stages, []);
+        var tokenEmpty = CascadeReplaceVersion.Compute(stages, [], stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         stage.ApplyResolvedEntry("T2-S1", first, _clock, ResolutionProvenance.Unverified());
-        var tokenFirst = CascadeReplaceVersion.Compute(stages, []);
+        var tokenFirst = CascadeReplaceVersion.Compute(stages, [], stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         stage.ApplyResolvedEntry("T2-S1", second, _clock, ResolutionProvenance.Unverified());
-        var tokenSecond = CascadeReplaceVersion.Compute(stages, []);
+        var tokenSecond = CascadeReplaceVersion.Compute(stages, [], stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
 
         tokenEmpty.Should().NotBe(tokenFirst);
         tokenFirst.Should().NotBe(tokenSecond);
@@ -46,9 +48,9 @@ public sealed class CupTreeLot3CascadeVersionTests
         stage.ApplyResolvedEntry("PF-S1", first, _clock, ResolutionProvenance.Unverified());
 
         var stages = new List<Stage> { stage };
-        var tokenBefore = CascadeReplaceVersion.Compute(stages, []);
+        var tokenBefore = CascadeReplaceVersion.Compute(stages, [], stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         stage.ApplyResolvedEntry("PF-S1", second, _clock, ResolutionProvenance.Unverified());
-        var tokenAfter = CascadeReplaceVersion.Compute(stages, []);
+        var tokenAfter = CascadeReplaceVersion.Compute(stages, [], stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
 
         tokenBefore.Should().NotBe(tokenAfter);
     }
@@ -71,7 +73,7 @@ public sealed class CupTreeLot3CascadeVersionTests
             _clock);
 
         var stages = new List<Stage> { stage };
-        var before = CascadeReplaceVersion.Compute(stages, [match]);
+        var before = CascadeReplaceVersion.Compute(stages, [match], stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         match.CorrectMatchResult(
             new MatchResult(
                 ResultType.Played,
@@ -79,7 +81,7 @@ public sealed class CupTreeLot3CascadeVersionTests
                 true,
                 new PenaltyShootoutScore(4, 5)),
             _clock);
-        var after = CascadeReplaceVersion.Compute(stages, [match]);
+        var after = CascadeReplaceVersion.Compute(stages, [match], stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
 
         before.Should().NotBe(after);
     }

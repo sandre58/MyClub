@@ -51,8 +51,14 @@ public static class WithdrawEntry
                 continue;
             }
 
-            if (match.Status is MatchStatus.Finished or MatchStatus.Cancelled)
+            if (match.Status is MatchStatus.Cancelled)
             {
+                continue;
+            }
+
+            if (match.Status is MatchStatus.Finished)
+            {
+                ConvertBeneficiaryWithdrawalToDoubleForfeit(match, entryId, clock);
                 continue;
             }
 
@@ -67,5 +73,27 @@ public static class WithdrawEntry
             var result = ForfeitMatchResult.ForWithdrawnSide(match, entryId, policy);
             match.Finish(result, clock);
         }
+    }
+
+    private static void ConvertBeneficiaryWithdrawalToDoubleForfeit(
+        Match match,
+        EntryId withdrawingEntryId,
+        IClock clock)
+    {
+        if (match.Result is not { } result
+            || result.Type is not (ResultType.Forfeit or ResultType.WalkOver)
+            || result.Score.HomeGoals == result.Score.AwayGoals)
+        {
+            return;
+        }
+
+        var beneficiaryIsHome = result.Score.HomeGoals > result.Score.AwayGoals;
+        var beneficiary = beneficiaryIsHome ? match.HomeEntryId : match.AwayEntryId;
+        if (beneficiary is not { } beneficiaryId || !beneficiaryId.Equals(withdrawingEntryId))
+        {
+            return;
+        }
+
+        match.CorrectMatchResult(new MatchResult(ResultType.Forfeit, new Score(0, 0)), clock);
     }
 }

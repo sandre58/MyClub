@@ -224,6 +224,28 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
             .Which.Code.Should().Be(MatchErrorCodes.InvalidResult);
     }
 
+    [Theory]
+    [InlineData(ResultType.Forfeit)]
+    [InlineData(ResultType.WalkOver)]
+    public async Task BuildFlaggedResult_rejects_when_first_leg_is_forfeit_or_walkoverAsync(ResultType resultType)
+    {
+        var (stage, first, second) = CreateTwoLegCup(true);
+        first.Start(_clock);
+        first.Finish(new MatchResult(resultType, new Score(1, 0)), _clock);
+        second.Start(_clock);
+        var shape = Shape(ResultType.Played, new Score(1, 0), false, new PenaltyShootoutScore(5, 4));
+
+        var act = async () => await ConfrontationTiePenaltyShootoutEligibility.BuildFlaggedResultAsync(
+            stage,
+            second,
+            shape,
+            RepoReturning(first).Object,
+            CancellationToken.None);
+
+        (await act.Should().ThrowAsync<DomainException>())
+            .Which.Code.Should().Be(MatchErrorCodes.InvalidResult);
+    }
+
     [Fact]
     public async Task BuildFlaggedResult_rejects_for_forfeit_with_shootout_countsAsync()
     {

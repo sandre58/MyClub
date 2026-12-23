@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Domain.Stages;
@@ -18,6 +19,9 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// <see cref="TieFormat.ExtraTimeRule"/> authorizes ExtraTimePlayed; when configured, shootout
 /// is evaluated only after extra time has been played. TAB without ET remains allowed when
 /// ExtraTimeRule is absent.
+/// A <see cref="ResultType.Forfeit"/> or <see cref="ResultType.WalkOver"/> on any finished leg
+/// eliminates that side from the whole confrontation. A cancelled remaining leg is accepted
+/// only after such a result; Scheduled or Postponed remaining legs stay unfinished.
 /// </remarks>
 public static class FixtureOutcomeResolver
 {
@@ -33,14 +37,54 @@ public static class FixtureOutcomeResolver
         ArgumentNullException.ThrowIfNull(snapshot);
 
         var legs = ValidateAndOrderLegs(tieFormat, snapshot);
-        EnsureFinishedWithScores(legs);
+        EnsureLegsReadyForResolution(legs);
+        EnsureConfrontationEntries(legs);
+        EnsureFinishedLegsHaveScores(legs);
+        var (entryA, entryB) = ResolveEntryPair(legs);
+
+        if (TryResolveWithdrawal(legs, entryA, entryB) is { } withdrawalOutcome)
+        {
+            return withdrawalOutcome;
+        }
+
         EnsureNonFinalWithoutConfrontationResolution(tieFormat, legs);
         EnsureExtraTimeAuthorization(tieFormat, legs);
-        var (entryA, entryB) = ResolveEntryPair(legs);
 
         return tieFormat.NumberOfLegs == TieFormat.SingleLeg
             ? ResolveSingleLeg(tieFormat, legs[0])
             : ResolveTwoLegAggregate(tieFormat, legs, entryA, entryB);
+    }
+
+    /// <summary>
+    /// Returns whether every leg can enter outcome resolution: finished, or a cancelled
+    /// remaining leg after the other leg finished as forfeit or walkover.
+    /// </summary>
+    public static bool AreLegsReadyForResolution(IReadOnlyList<FixtureLegSnapshot> legs)
+    {
+        ArgumentNullException.ThrowIfNull(legs);
+        if (legs.Count == 0)
+        {
+            return false;
+        }
+
+        var allowsCancelledRemainder = legs.Count == TieFormat.TwoLegs
+            && legs.Any(IsFinishedWithdrawal);
+        foreach (var leg in legs)
+        {
+            if (leg.Status == MatchStatus.Finished)
+            {
+                continue;
+            }
+
+            if (leg.Status == MatchStatus.Cancelled && allowsCancelledRemainder)
+            {
+                continue;
+            }
+
+            return false;
+        }
+
+        return true;
     }
 
     private static FixtureLegSnapshot[] ValidateAndOrderLegs(
@@ -69,24 +113,10 @@ public static class FixtureOutcomeResolver
         return ordered;
     }
 
-    private static void EnsureFinishedWithScores(IReadOnlyList<FixtureLegSnapshot> legs)
+    private static void EnsureConfrontationEntries(IReadOnlyList<FixtureLegSnapshot> legs)
     {
         foreach (var leg in legs)
         {
-            if (leg.Status != MatchStatus.Finished)
-            {
-                throw new DomainException(
-                    $"Fixture outcome requires finished matches (leg {leg.LegIndex} status was '{leg.Status}').",
-                    StageErrorCodes.FixtureOutcomeNotFinished);
-            }
-
-            if (leg.Score is null)
-            {
-                throw new DomainException(
-                    $"Fixture outcome requires a score on finished leg {leg.LegIndex}.",
-                    StageErrorCodes.FixtureOutcomeInvalid);
-            }
-
             if (leg.HomeEntryId is not { } home || leg.AwayEntryId is not { } away || home.Equals(away))
             {
                 throw new DomainException(
@@ -95,6 +125,85 @@ public static class FixtureOutcomeResolver
             }
         }
     }
+
+    private static void EnsureLegsReadyForResolution(FixtureLegSnapshot[] legs)
+    {
+        if (AreLegsReadyForResolution(legs))
+        {
+            return;
+        }
+
+        var unfinished = legs.First(leg =>
+            leg.Status != MatchStatus.Finished
+            && !(leg.Status == MatchStatus.Cancelled
+                 && legs.Length == TieFormat.TwoLegs
+                 && legs.Any(IsFinishedWithdrawal)));
+        throw new DomainException(
+            $"Fixture outcome requires finished matches (leg {unfinished.LegIndex} status was '{unfinished.Status}').",
+            StageErrorCodes.FixtureOutcomeNotFinished);
+    }
+
+    private static void EnsureFinishedLegsHaveScores(IReadOnlyList<FixtureLegSnapshot> legs)
+    {
+        foreach (var leg in legs.Where(candidate => candidate.Status == MatchStatus.Finished))
+        {
+            if (leg.Score is null)
+            {
+                throw new DomainException(
+                    $"Fixture outcome requires a score on finished leg {leg.LegIndex}.",
+                    StageErrorCodes.FixtureOutcomeInvalid);
+            }
+        }
+    }
+
+    private static FixtureOutcome? TryResolveWithdrawal(
+        IReadOnlyList<FixtureLegSnapshot> legs,
+        EntryId entryA,
+        EntryId entryB)
+    {
+        HashSet<EntryId>? forfeitingSides = null;
+        foreach (var leg in legs)
+        {
+            if (!IsFinishedWithdrawal(leg))
+            {
+                continue;
+            }
+
+            var score = leg.Score!.Value;
+            if (score.HomeGoals == score.AwayGoals)
+            {
+                throw new DomainException(
+                    "Fixture outcome is undecided when a forfeit or walkover has an equal score.",
+                    StageErrorCodes.FixtureOutcomeUndecided);
+            }
+
+            var forfeiting = score.HomeGoals < score.AwayGoals
+                ? leg.HomeEntryId!.Value
+                : leg.AwayEntryId!.Value;
+            forfeitingSides ??= [];
+            forfeitingSides.Add(forfeiting);
+        }
+
+        if (forfeitingSides is null)
+        {
+            return null;
+        }
+
+        if (forfeitingSides.Count != 1)
+        {
+            throw new DomainException(
+                "Fixture outcome is undecided when both sides forfeit or walk over.",
+                StageErrorCodes.FixtureOutcomeUndecided);
+        }
+
+        var loser = forfeitingSides.Single();
+        var winner = loser.Equals(entryA) ? entryB : entryA;
+        return new FixtureOutcome(winner, loser);
+    }
+
+    private static bool IsFinishedWithdrawal(FixtureLegSnapshot leg) =>
+        leg.Status == MatchStatus.Finished
+        && leg.ResultType is ResultType.Forfeit or ResultType.WalkOver;
 
     private static void EnsureNonFinalWithoutConfrontationResolution(
         TieFormat tieFormat,

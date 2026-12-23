@@ -506,7 +506,9 @@ internal static class CupTreeReadSupport
             ? cupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber
             : pair.RoundNumber == cupTreeRoundNumber;
 
-    private static bool AllLegsFinished(Fixture fixture, IReadOnlyList<MatchAttentionSlice> matches) => fixture.MatchIds.Count != 0 && fixture.MatchIds.Select(matchId => matches.FirstOrDefault(candidate => candidate.Id.Equals(matchId))).All(match => match is not null && match.Status == MatchStatus.Finished);
+    private static bool AllLegsFinished(Fixture fixture, IReadOnlyList<MatchAttentionSlice> matches) =>
+        fixture.MatchIds.Count != 0
+        && FixtureConfrontationSnapshotAssembler.AreLegsReadyForResolution(fixture, matches);
 
     private static StructureTieFormatSummaryDto MapTieFormat(TieFormat tie) =>
         new(

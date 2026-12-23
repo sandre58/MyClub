@@ -10,6 +10,7 @@ using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Stages.CascadeReplace;
 using MyClub.PlayUp.Application.Standings;
+using MyClub.PlayUp.Application.Tests;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -636,7 +637,7 @@ public sealed class CascadeReplaceTests
 
         var act = () =>
         {
-            var current = CascadeReplaceVersion.Compute(stages, matches);
+            var current = CascadeReplaceVersion.Compute(stages, matches, stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
             current.Should().NotBe(first.VersionToken);
         };
 

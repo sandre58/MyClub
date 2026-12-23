@@ -389,6 +389,127 @@ public sealed class FixtureOutcomeResolverTests
     {
         typeof(FixtureLegSnapshot).GetProperty("ExtraTimePlayed").Should().NotBeNull();
         typeof(FixtureConfrontationSnapshot).GetProperty("Legs").Should().NotBeNull();
+        typeof(FixtureLegSnapshot).GetProperty("ResultType").Should().NotBeNull();
+    }
+
+    [Theory]
+    [InlineData(ResultType.Forfeit)]
+    [InlineData(ResultType.WalkOver)]
+    public void Resolve_two_leg_forfeit_on_return_leg_loses_the_tie_despite_aggregate_lead(ResultType resultType)
+    {
+        // Home wins leg 1 5-0, then forfeits leg 2 0-3. Aggregate 5-3 must not keep the forfeiting side in.
+        var outcome = FixtureOutcomeResolver.Resolve(
+            TwoLeg(),
+            Confrontation(
+                Leg(1, _home, _away, new Score(5, 0)),
+                Leg(2, _away, _home, new Score(3, 0), resultType: resultType)));
+
+        outcome.WinnerEntryId.Should().Be(_away);
+        outcome.LoserEntryId.Should().Be(_home);
+    }
+
+    [Theory]
+    [InlineData(ResultType.Forfeit)]
+    [InlineData(ResultType.WalkOver)]
+    public void Resolve_two_leg_forfeit_on_return_leg_decides_when_aggregate_is_level(ResultType resultType)
+    {
+        var outcome = FixtureOutcomeResolver.Resolve(
+            TwoLeg(),
+            Confrontation(
+                Leg(1, _home, _away, new Score(3, 0)),
+                Leg(2, _away, _home, new Score(3, 0), resultType: resultType)));
+
+        outcome.WinnerEntryId.Should().Be(_away);
+        outcome.LoserEntryId.Should().Be(_home);
+    }
+
+    [Theory]
+    [InlineData(ResultType.Forfeit)]
+    [InlineData(ResultType.WalkOver)]
+    public void Resolve_two_leg_forfeit_on_first_leg_with_cancelled_return_awards_opponent(ResultType resultType)
+    {
+        var outcome = FixtureOutcomeResolver.Resolve(
+            TwoLeg(),
+            Confrontation(
+                Leg(1, _home, _away, new Score(0, 3), resultType: resultType),
+                CancelledLeg(2, _away, _home)));
+
+        outcome.WinnerEntryId.Should().Be(_away);
+        outcome.LoserEntryId.Should().Be(_home);
+    }
+
+    [Theory]
+    [InlineData(MatchStatus.Scheduled)]
+    [InlineData(MatchStatus.Postponed)]
+    public void Resolve_two_leg_forfeit_on_first_leg_stays_unfinished_while_return_is_open(MatchStatus returnStatus)
+    {
+        var act = () => FixtureOutcomeResolver.Resolve(
+            TwoLeg(),
+            Confrontation(
+                Leg(1, _home, _away, new Score(0, 3), resultType: ResultType.Forfeit),
+                OpenLeg(2, _away, _home, returnStatus)));
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.FixtureOutcomeNotFinished);
+    }
+
+    [Fact]
+    public void Resolve_two_leg_administrative_return_does_not_lose_the_tie()
+    {
+        var outcome = FixtureOutcomeResolver.Resolve(
+            TwoLeg(),
+            Confrontation(
+                Leg(1, _home, _away, new Score(5, 0)),
+                Leg(2, _away, _home, new Score(3, 0), resultType: ResultType.Administrative)));
+
+        outcome.WinnerEntryId.Should().Be(_home);
+        outcome.LoserEntryId.Should().Be(_away);
+    }
+
+    [Fact]
+    public void Resolve_two_leg_double_forfeit_is_undecided()
+    {
+        var act = () => FixtureOutcomeResolver.Resolve(
+            TwoLeg(),
+            Confrontation(
+                Leg(1, _home, _away, new Score(0, 3), resultType: ResultType.Forfeit),
+                Leg(2, _away, _home, new Score(0, 3), resultType: ResultType.Forfeit)));
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.FixtureOutcomeUndecided);
+    }
+
+    [Fact]
+    public void Resolve_two_leg_equal_score_forfeit_is_undecided()
+    {
+        var act = () => FixtureOutcomeResolver.Resolve(
+            TwoLeg(),
+            Confrontation(
+                Leg(1, _home, _away, new Score(2, 0)),
+                Leg(2, _away, _home, new Score(0, 0), resultType: ResultType.Forfeit)));
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.FixtureOutcomeUndecided);
+    }
+
+    [Fact]
+    public void Resolve_single_leg_forfeit_uses_the_unequal_score()
+    {
+        var outcome = FixtureOutcomeResolver.Resolve(
+            SingleLeg(),
+            Confrontation(Leg(1, _home, _away, new Score(0, 3), resultType: ResultType.Forfeit)));
+
+        outcome.WinnerEntryId.Should().Be(_away);
+        outcome.LoserEntryId.Should().Be(_home);
+    }
+
+    [Fact]
+    public void Resolve_cancelled_return_without_withdrawal_stays_unfinished()
+    {
+        var act = () => FixtureOutcomeResolver.Resolve(
+            TwoLeg(),
+            Confrontation(
+                Leg(1, _home, _away, new Score(1, 0)),
+                CancelledLeg(2, _away, _home)));
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.FixtureOutcomeNotFinished);
     }
 
     private static FixtureLegSnapshot Leg(
@@ -397,8 +518,15 @@ public sealed class FixtureOutcomeResolverTests
         EntryId away,
         Score score,
         bool extraTimePlayed = false,
-        PenaltyShootoutScore? shootout = null) =>
-        new(index, MatchId.New(), home, away, MatchStatus.Finished, score, extraTimePlayed, shootout);
+        PenaltyShootoutScore? shootout = null,
+        ResultType? resultType = null) =>
+        new(index, MatchId.New(), home, away, MatchStatus.Finished, score, extraTimePlayed, shootout, resultType);
+
+    private static FixtureLegSnapshot CancelledLeg(int index, EntryId home, EntryId away) =>
+        OpenLeg(index, home, away, MatchStatus.Cancelled);
+
+    private static FixtureLegSnapshot OpenLeg(int index, EntryId home, EntryId away, MatchStatus status) =>
+        new(index, MatchId.New(), home, away, status, null, false);
 
     private FixtureConfrontationSnapshot OneLeg(
         Score score,
