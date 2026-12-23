@@ -214,6 +214,7 @@ internal static class StructureMaterializeAssembler
             competitionStages,
             matchSummariesByStage,
             penaltiesByStage);
+        var slotFeedSnapshot = SlotFeedSnapshotAssembler.Assemble(stage, draws, competitionStages);
         var rows = new List<StructureMaterializeConfrontationDto>(stage.BracketPairs.Count);
         foreach (var pair in stage.BracketPairs.OrderBy(item => item.PairKey, BracketPairKeyComparer.Comparer))
         {
@@ -226,7 +227,8 @@ internal static class StructureMaterializeAssembler
                     competitionStages,
                     matchSummariesByStage,
                     mutable,
-                    penaltiesByStage));
+                    penaltiesByStage,
+                    slotFeedSnapshot));
             var eligible = eligibleForMaterialize
                            && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(
                                stage,

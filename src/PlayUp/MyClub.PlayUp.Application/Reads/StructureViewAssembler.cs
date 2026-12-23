@@ -358,7 +358,8 @@ public static class StructureViewAssembler
                     flowIssues ?? [],
                     matchSummariesByStage,
                     resolutionOccupants is { Count: > 0 } ? resolutionOccupants : null,
-                    penaltiesByStage));
+                    penaltiesByStage,
+                    analysis));
         }
 
         return ordered;
@@ -372,7 +373,8 @@ public static class StructureViewAssembler
         IReadOnlyList<string> flowIssues,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         IReadOnlyList<StructureResolutionOccupantDto>? resolutionOccupants,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
+        CompetitionFlowAnalysis flowAnalysis)
     {
         var regulation = stage.Regulation;
         var match = regulation.MatchRules;
@@ -518,7 +520,8 @@ public static class StructureViewAssembler
                 manualEntries.Count,
                 drawExecutionBadge,
                 materialize,
-                penaltiesByStage));
+                penaltiesByStage,
+                flowAnalysis));
 
         var compositionBandResolved = StructureCompositionGaugeAssembler.ResolveResolvedSeatCount(
             stage,
