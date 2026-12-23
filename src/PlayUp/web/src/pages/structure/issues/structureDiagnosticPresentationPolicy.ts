@@ -42,6 +42,7 @@ const DANGER_MATRIX_CODES = new Set([
   'DanglingQualificationTarget',
   'DanglingProgressionTarget',
   'MissingQualificationDestinationSlot',
+  'MissingQualificationSourceGroup',
   'MissingQualificationDestinationGroup',
   'MissingProgressionDestinationSlot',
   'MissingProgressionDestinationGroup',

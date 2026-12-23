@@ -23,6 +23,7 @@ export const STRUCTURE_DIAGNOSTIC_PAUSED_TITLE_CODES: ReadonlySet<string> =
     'DanglingQualificationTarget',
     'DanglingProgressionTarget',
     'MissingQualificationDestinationSlot',
+    'MissingQualificationSourceGroup',
     'MissingQualificationDestinationGroup',
     'MissingProgressionDestinationSlot',
     'MissingProgressionDestinationGroup',

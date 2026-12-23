@@ -37,7 +37,9 @@ internal static class EndpointHttpHelpers
                 result.RebuildImpact.ClearedDirectAssignments,
                 result.RebuildImpact.ClearedCompositionEntries,
                 result.RebuildImpact.ClearedDrawRules,
-                result.RebuildImpact.ClearedSwissSettings);
+                result.RebuildImpact.ClearedSwissSettings,
+                result.RebuildImpact.RemovedQualificationPaths,
+                result.RebuildImpact.RemovedProgressionPaths);
         return Results.Ok(new ConfigureStructureResponse(result.StageCreated, impact, view));
     }
 

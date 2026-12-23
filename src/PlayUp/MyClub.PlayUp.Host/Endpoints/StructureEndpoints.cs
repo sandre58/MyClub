@@ -125,7 +125,9 @@ internal static class StructureEndpoints
                             impact.ClearedDirectAssignments,
                             impact.ClearedCompositionEntries,
                             impact.ClearedDrawRules,
-                            impact.ClearedSwissSettings),
+                            impact.ClearedSwissSettings,
+                            impact.RemovedQualificationPaths,
+                            impact.RemovedProgressionPaths),
                         view));
             });
 

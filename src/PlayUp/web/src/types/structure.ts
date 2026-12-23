@@ -947,6 +947,8 @@ export interface StructureRebuildImpact {
   clearedCompositionEntries: number;
   clearedDrawRules: boolean;
   clearedSwissSettings: boolean;
+  removedQualificationPaths: number;
+  removedProgressionPaths: number;
 }
 
 /** POST /competitions/{id}/structure response. */

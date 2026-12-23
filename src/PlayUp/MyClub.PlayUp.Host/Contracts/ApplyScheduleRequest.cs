@@ -11,6 +11,8 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <summary>
 /// HTTP body for applying a schedule proposal.
 /// </summary>
+/// <remarks><c>MatchDurationMinutes</c> is used to check overlaps; it is not stored.</remarks>
 public sealed record ApplyScheduleRequest(
     IReadOnlyList<ScheduleAssignmentDto> Assignments,
-    IReadOnlyList<Guid> TargetMatchIds);
+    IReadOnlyList<Guid> TargetMatchIds,
+    int MatchDurationMinutes = 90);

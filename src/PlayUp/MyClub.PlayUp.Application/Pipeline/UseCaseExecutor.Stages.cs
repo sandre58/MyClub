@@ -1159,7 +1159,13 @@ public sealed partial class UseCaseExecutor
                 placementLimitViolations);
         }
 
-        var existingPlacements = await LoadStagePlacementsReadOnlyAsync(stageId, cancellationToken).ConfigureAwait(false);
+        var matchById = loadedMatches.ToDictionary(match => match.Id);
+        var placements = await LoadStagePlacementsReadOnlyAsync(stageId, cancellationToken).ConfigureAwait(false);
+        MatchPlacement[] existingPlacements =
+        [
+            .. placements.Where(p => !matchById.TryGetValue(p.MatchId, out var match)
+                                     || match.Status != MatchStatus.Cancelled)
+        ];
         var (existingAssignments, existingConflicts) = ScheduleExistingPlacements.Partition(
             existingPlacements,
             targets.ToHashSet(),
@@ -1178,53 +1184,74 @@ public sealed partial class UseCaseExecutor
         var duration = new SchedulingDuration(matchDurationMinutes);
         var horizon = new Horizon(horizonStart, horizonEnd);
         var window = new TimeWindow(horizonStart, horizonEnd);
-        var matchContexts = loadedMatches
-            .Where(match => targets.Contains(match.Id) || existingPlacements.Any(p => p.MatchId.Equals(match.Id)))
-            .Select(match => new MatchSchedulingContext(
-                match.Id,
-                duration,
-                null,
-                null,
-                null,
-                ToSchedulingParticipant(match.HomeEntryId),
-                ToSchedulingParticipant(match.AwayEntryId)))
-            .ToArray();
-
-        // Ensure every target has a context.
-        var contextIds = matchContexts.Select(context => context.MatchId).ToHashSet();
-        matchContexts =
-            (from target in targets
-             where !contextIds.Contains(target)
-             select loadedMatches.FirstOrDefault(candidate => candidate.Id.Equals(target)) ??
-                    throw new ApplicationFailureException($"Match '{target}' was not found for scheduling.",
-                        ApplicationErrorCodes.MatchNotFound)).Aggregate(matchContexts,
-                (current, match) =>
-                [
-                    .. current,
-                    new MatchSchedulingContext(
-                        match.Id,
-                        duration,
-                        home: ToSchedulingParticipant(match.HomeEntryId),
-                        away: ToSchedulingParticipant(match.AwayEntryId))
-                ]);
+        var order = ScheduleOrderConstraints.Build(stage, targets, existingPlacements, horizon, duration.AsTimeSpan());
+        if (!order.IsFeasible)
+        {
+            return ToScheduleProposal(SchedulingResult.NoSolution());
+        }
 
         var resources = resourceIds
             .Select(id => new ResourceSchedulingContext(new ResourceId(id), [window]))
             .ToArray();
 
-        var result = GenerateSchedule.Execute(
-            stage,
-            existingPlacements,
-            targets,
-            horizon,
-            new TimeGranularity(granularityMinutes),
-            matchContexts,
-            resources,
-            searchBudget: ScheduleGenerationLimits.SearchBudget,
-            existingAssignments: existingAssignments,
-            cancellationToken: cancellationToken);
+        SchedulingResult Search(IReadOnlyDictionary<MatchId, ResourceId[]>? preferences)
+        {
+            var matchContexts = order.Targets
+                .Concat(existingAssignments.Select(assignment => assignment.MatchId))
+                .Select(id => matchById.TryGetValue(id, out var match)
+                    ? new MatchSchedulingContext(
+                        id,
+                        duration,
+                        order.Windows.TryGetValue(id, out var allowed) ? [allowed] : null,
+                        preferences?.GetValueOrDefault(id),
+                        home: ToSchedulingParticipant(match.HomeEntryId),
+                        away: ToSchedulingParticipant(match.AwayEntryId))
+                    : throw new ApplicationFailureException(
+                        $"Match '{id}' was not found for scheduling.",
+                        ApplicationErrorCodes.MatchNotFound))
+                .ToArray();
+
+            return GenerateSchedule.Execute(
+                stage,
+                existingPlacements,
+                order.Targets,
+                horizon,
+                new TimeGranularity(granularityMinutes),
+                matchContexts,
+                resources,
+                precedences: order.Precedences,
+                searchBudget: ScheduleGenerationLimits.SearchBudget,
+                existingAssignments: existingAssignments,
+                cancellationToken: cancellationToken);
+        }
+
+        var result = Search(null);
+
+        // The generator fills one resource before trying the next, which can exhaust the budget when ordered matches
+        // leave little slack. Only then, retry with alternating resource preferences.
+        if (result.Outcome == SchedulingOutcome.SearchLimitReached && order.Precedences.Count > 0)
+        {
+            result = Search(AlternateResources(order.Targets, order.Precedences, resourceIds));
+        }
 
         return ToScheduleProposal(result);
+    }
+
+    private static Dictionary<MatchId, ResourceId[]> AlternateResources(
+        IReadOnlyList<MatchId> targets,
+        IReadOnlyList<Precedence> precedences,
+        IReadOnlyList<Guid> resourceIds)
+    {
+        ResourceId[] resources = [.. resourceIds.Select(id => new ResourceId(id))];
+        var ordered = precedences
+            .SelectMany(precedence => new[] { precedence.PredecessorMatchId, precedence.SuccessorMatchId })
+            .ToHashSet();
+        return targets
+            .Where(ordered.Contains)
+            .Select((id, index) => (Id: id, Offset: index % resources.Length))
+            .ToDictionary(
+                item => item.Id,
+                item => (ResourceId[])[.. resources.Skip(item.Offset), .. resources.Take(item.Offset)]);
     }
 
     /// <summary>
@@ -1234,10 +1261,19 @@ public sealed partial class UseCaseExecutor
         StageId stageId,
         IReadOnlyList<ScheduleAssignmentDto> assignments,
         IReadOnlyList<Guid> targetMatchIds,
+        int matchDurationMinutes = ScheduleGenerationLimits.DefaultMatchDurationMinutes,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(assignments);
         ArgumentNullException.ThrowIfNull(targetMatchIds);
+
+        if (matchDurationMinutes is < ScheduleGenerationLimits.MinimumMatchDurationMinutes
+            or > ScheduleGenerationLimits.MaximumMatchDurationMinutes)
+        {
+            throw new ApplicationFailureException(
+                $"Match duration must be between {ScheduleGenerationLimits.MinimumMatchDurationMinutes} and {ScheduleGenerationLimits.MaximumMatchDurationMinutes} minutes.",
+                ApplicationErrorCodes.ScheduleApplyFailure);
+        }
 
         await ExecuteOnStageCompetitionAsync(
             stageId,
@@ -1257,6 +1293,22 @@ public sealed partial class UseCaseExecutor
                 var result = SchedulingResult.Success(schedule);
                 var targets = targetMatchIds.Select(id => new MatchId(id)).ToArray();
                 var stageSchedule = await stages.FindScheduleForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                var conflicts = ScheduleConflicts.Find(
+                    stage,
+                    stageMatches,
+                    stageSchedule?.Placements ?? [],
+                    schedule.Assignments,
+                    targets,
+                    TimeSpan.FromMinutes(matchDurationMinutes));
+                if (conflicts.Count > 0)
+                {
+                    throw new ApplicationFailureException(
+                        "ApplySchedule would produce a conflicting calendar.",
+                        ApplicationErrorCodes.ScheduleApplyConflict,
+                        conflicts);
+                }
+
                 if (stageSchedule is null)
                 {
                     stageSchedule = new StageSchedule(stageId);
