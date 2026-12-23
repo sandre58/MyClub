@@ -96,26 +96,12 @@ public sealed partial class Stage
         IReadOnlyDictionary<string, EntryId>? occupants,
         IReadOnlyList<SwissEntryRoundFixtureLink>? fixtureLinks)
     {
-        if (SwissSettings is null)
-        {
-            throw new DomainException(
-                "Swiss entry round requires Swiss settings.",
-                StageErrorCodes.SwissSettingsInvalid);
-        }
-
-        EnsureOperationalExitRulesMutable();
-        InstallSwissEntryRoundCore(teamCount, occupants, fixtureLinks);
-    }
-
-    private void InstallSwissEntryRoundCore(
-        int teamCount,
-        IReadOnlyDictionary<string, EntryId>? occupants,
-        IReadOnlyList<SwissEntryRoundFixtureLink>? fixtureLinks)
-    {
         var settings = SwissSettings
                        ?? throw new DomainException(
                            "Swiss entry round requires Swiss settings.",
                            StageErrorCodes.SwissSettingsInvalid);
+
+        EnsureOperationalExitRulesMutable();
 
         _ = new SwissSettings(settings.RoundCount, teamCount);
         if (settings.TeamCount is { } current && current != teamCount)

@@ -31,7 +31,7 @@ internal static class ChampionshipSwissPhasePlaces
     /// <summary>
     /// Championship places N, derived from occupying entries and phase occupancy.
     /// </summary>
-    internal static int? ResolveLegacyPlacesN(
+    private static int? ResolveLegacyPlacesN(
         Competition competition,
         Stage stage,
         IReadOnlyList<Stage> competitionStages)
