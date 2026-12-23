@@ -30,6 +30,7 @@ public sealed partial class UseCaseExecutor
             async innerToken =>
             {
                 var competition = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
+                CompetitionStageGuard.EnsureStagesWritable(competition);
                 var competitionStages =
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
                 var stageIds = competitionStages.Select(stage => stage.Id).ToArray();

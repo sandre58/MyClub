@@ -40,7 +40,7 @@ public static class BindStageRegulation
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentException.ThrowIfNullOrWhiteSpace(scope);
 
-        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition);
+        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stage.Capabilities.CanEditStructure);
 
         var parts = ResolveParts(scope);
         foreach (var part in parts)

@@ -754,6 +754,13 @@ public sealed partial class UseCaseExecutor
             async innerToken =>
             {
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
+                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
+                    .ConfigureAwait(false);
+                if (stage.Capabilities.CanRenameDisplayName)
+                {
+                    CompetitionStageGuard.EnsureStageRenameAllowed(competition);
+                }
+
                 RenameStage.Execute(stage, name);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },

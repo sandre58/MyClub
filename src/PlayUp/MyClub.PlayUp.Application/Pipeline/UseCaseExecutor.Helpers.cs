@@ -86,7 +86,7 @@ public sealed partial class UseCaseExecutor
 
     private static void EnsureCompetitionAllowsConsequenceOperation(Competition competition)
     {
-        if (competition.Status is CompetitionStatus.Completed or CompetitionStatus.Archived)
+        if (!competition.Capabilities.CanOperate)
         {
             throw new ApplicationFailureException(
                 $"Consequence operations are not allowed when competition is '{competition.Status}'.",
@@ -96,7 +96,7 @@ public sealed partial class UseCaseExecutor
 
     private static void EnsureCompetitionAllowsLifecycleMutation(Competition competition)
     {
-        if (competition.Status is CompetitionStatus.Completed or CompetitionStatus.Archived)
+        if (!competition.Capabilities.CanOperate)
         {
             throw new ApplicationFailureException(
                 $"Lifecycle mutations are not allowed when competition is '{competition.Status}'.",

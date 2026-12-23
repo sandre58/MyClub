@@ -26,7 +26,7 @@ public static class ReplaceStageMatchRules
         ArgumentNullException.ThrowIfNull(matchRules);
         ArgumentNullException.ThrowIfNull(clock);
 
-        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition);
+        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stage.Capabilities.CanEditStructure);
         stage.ReplaceMatchRules(matchRules, clock);
     }
 }

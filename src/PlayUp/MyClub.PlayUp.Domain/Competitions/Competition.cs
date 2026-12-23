@@ -64,6 +64,11 @@ public sealed class Competition : AggregateRoot<CompetitionId>
     public CompetitionStatus Status { get; private set; }
 
     /// <summary>
+    /// Gets the stage-write capabilities of the current status.
+    /// </summary>
+    public CompetitionCapabilities Capabilities => CompetitionCapabilities.For(Status);
+
+    /// <summary>
     /// Gets how the competition was completed, if completed.
     /// </summary>
     public CompletionMode? CompletionMode { get; private set; }

@@ -51,10 +51,7 @@ internal static class StageMaterializeGuard
     {
         ArgumentNullException.ThrowIfNull(competition);
 
-        if (competition.Status is CompetitionStatus.Running
-            or CompetitionStatus.Suspended
-            or CompetitionStatus.Completed
-            or CompetitionStatus.Archived)
+        if (!competition.Capabilities.CanChangeStructure)
         {
             throw new ApplicationFailureException(
                 $"Matches cannot be materialized while competition status is '{competition.Status}'.",
@@ -66,9 +63,7 @@ internal static class StageMaterializeGuard
     {
         ArgumentNullException.ThrowIfNull(competition);
 
-        if (competition.Status is CompetitionStatus.Suspended
-            or CompetitionStatus.Completed
-            or CompetitionStatus.Archived)
+        if (!competition.Capabilities.CanProgress)
         {
             throw new ApplicationFailureException(
                 $"Matches cannot be materialized while competition status is '{competition.Status}'.",

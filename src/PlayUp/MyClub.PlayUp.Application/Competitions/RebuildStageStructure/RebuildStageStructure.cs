@@ -40,10 +40,7 @@ public static class RebuildStageStructure
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(competitionStages);
 
-        if (competition.Status is CompetitionStatus.Running
-            or CompetitionStatus.Suspended
-            or CompetitionStatus.Completed
-            or CompetitionStatus.Archived)
+        if (!competition.Capabilities.CanChangeStructure)
         {
             throw new ApplicationFailureException(
                 $"Structure cannot be rebuilt while competition status is '{competition.Status}'.",
