@@ -365,7 +365,9 @@ public sealed partial class Stage
     private void EnsureSwissEntryRoundAccepts(int teamCount)
     {
         var slotKeys = Enumerable.Range(1, teamCount).Select(SwissEntryRound.SlotKey).ToArray();
-        var expectedPairs = _bracketPairs.Count == 0 ? BracketPair.CreateEntryRoundPairs( [ .. Enumerable.Range(1, SwissEntryRound.PairCount(teamCount) * 2) .Select(SwissEntryRound.SlotKey) ]) : _bracketPairs;
+        var expectedPairs = _bracketPairs.Count == 0
+            ? BracketPair.CreateEntryRoundPairs([.. Enumerable.Range(1, SwissEntryRound.PairCount(teamCount) * 2).Select(SwissEntryRound.SlotKey)])
+            : _bracketPairs;
         EnsureSwissEntryRoundAccepts(slotKeys, expectedPairs);
     }
 

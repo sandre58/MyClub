@@ -142,7 +142,13 @@ internal static class ManualGroupSeatRules
             return null;
         }
 
-        return StructureAppliedDrawGroupPlacementGate.ClearWouldBreakAppliedDraw(stage, draws, groupId, currentEntryId) || StructureAppliedDrawGroupPlacementGate.AssignWouldBreakAppliedDraw( stage, draws, groupId, replacementEntryId) ? ApplicationErrorCodes.AppliedDrawGroupPlacementProtected : (domain?.Code);
+        if (StructureAppliedDrawGroupPlacementGate.ClearWouldBreakAppliedDraw(stage, draws, groupId, currentEntryId)
+            || StructureAppliedDrawGroupPlacementGate.AssignWouldBreakAppliedDraw(stage, draws, groupId, replacementEntryId))
+        {
+            return ApplicationErrorCodes.AppliedDrawGroupPlacementProtected;
+        }
+
+        return domain?.Code;
     }
 
     internal static string? EvaluateClear(Stage stage, StageDraws draws, GroupId groupId, EntryId entryId)
