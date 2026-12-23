@@ -37,6 +37,20 @@ public static class ApplyStageTieFormatEdits
 
         StageTieFormatMatchGuard.EnsureReadyWithoutAttachedMatches(stage, stageMatches);
 
+        var roundEditMap = new Dictionary<RoundId, TieFormat?>(roundEdits.Count);
+        foreach (var edit in roundEdits)
+        {
+            roundEditMap[edit.RoundId] = edit.TieFormat;
+        }
+
+        // An unknown round is reported after the competition guard.
+        if (roundEdits.All(edit => stage.HasRound(edit.RoundId)))
+        {
+            stage.EnsureTieFormatMutationAllowed(replaceDefault, defaultTieFormat, roundEditMap);
+        }
+
+        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stageAccepts: true);
+
         foreach (var edit in roundEdits)
         {
             if (stage.Rounds.All(round => !round.Id.Equals(edit.RoundId)))
@@ -46,15 +60,6 @@ public static class ApplyStageTieFormatEdits
                     StageErrorCodes.RoundNotFound);
             }
         }
-
-        var roundEditMap = new Dictionary<RoundId, TieFormat?>(roundEdits.Count);
-        foreach (var edit in roundEdits)
-        {
-            roundEditMap[edit.RoundId] = edit.TieFormat;
-        }
-
-        stage.EnsureTieFormatMutationAllowed(replaceDefault, defaultTieFormat, roundEditMap);
-        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stageAccepts: true);
 
         if (replaceDefault)
         {
