@@ -113,6 +113,8 @@ These must stay **separate** in copy and layout; none replaces another.
 
 **Competition-level gates (VERIFIED):** If competition is `Completed` / `Archived` → `CompetitionClosed`. A `Running` or `Suspended` competition adds no gate on Prepare or Start: every Draft or Ready phase follows the same readiness rule, shared by the Structure read, the overview actions and the commands. A Draft phase of a live competition offers the Ready operational set; heavy structure edits are denied in Application (`StageStructureEditGuard`, `StructureNotMutable`).
 
+**Match production and competition status (VERIFIED):** Championship, Groups and Cup matches of a `Ready` phase are generated and removed while the competition is `Draft`, `Ready` or `Running` (`CompetitionCapabilities.CanProgress`), never while it is `Suspended`. Removal still requires that no match is engaged. A Championship or Groups phase with missing matches cannot start whatever the competition status, so under `Suspended` it waits for `Resume`. Generating a Groups match for a withdrawn entry records its forfeit (a Championship roster counts active entries only); a forfeited match is `Finished`, so it then blocks removal and `RevertToReady`.
+
 **Copy intent (DECIDED, not final strings):**
 
 - **Ready:** “Configuration validée pour lancer la phase” — distinct from exploitation opened.
@@ -595,7 +597,7 @@ Applies to: add matchday/round/group, slot assign, replace Qual/Prog/Draw rules,
 
 **Regression (incrément 1):** `Rename` same name / cosmetic rename in Ready → **still Ready**, no event († today: ALIGNED in `StageLifecycleTests.Rename_real_change_keeps_Ready`).
 
-**Regression:** competition **Running** or **Suspended** — Prepare/Start read enabled exactly when the command accepts. Heavy structure edits on any Draft phase under Running throw `Application.StructureNotMutable`. Operational authoring (Ready mirror) stays allowed.
+**Regression:** competition **Running** or **Suspended** — Prepare/Start read enabled exactly when the command accepts. Heavy structure edits on any Draft phase under Running throw `Application.StructureNotMutable`. Operational authoring (Ready mirror) stays allowed. In table C below, the first column is the **stage** status; a `Ready` stage under a `Running` competition follows the `Ready` rows.
 
 ---
 
