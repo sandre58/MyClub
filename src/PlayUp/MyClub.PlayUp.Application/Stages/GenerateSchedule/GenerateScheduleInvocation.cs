@@ -27,7 +27,7 @@ public sealed record GenerateScheduleInvocation(
         {
             throw new ApplicationFailureException(
                 "GenerateSchedule requires at least one resource.",
-                ApplicationErrorCodes.ScheduleGenerationFailure);
+                ApplicationErrorCodes.ScheduleResourceRequired);
         }
 
         var duplicateViolations = ScheduleRequestDuplicates.Find(TargetMatchIds, ResourceIds);

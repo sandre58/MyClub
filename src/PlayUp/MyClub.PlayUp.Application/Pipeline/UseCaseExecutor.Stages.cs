@@ -110,7 +110,26 @@ public sealed partial class UseCaseExecutor
 
                 var stageMatches =
                     await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
-                CompleteStage.Execute(stage, stageMatches, clock);
+                IReadOnlyList<Stage>? competitionStages = null;
+                IReadOnlyList<Match> otherStageMatches = [];
+                if (UnfillableCupMatches.HasCandidate(StageStartReadinessGuard.ToSummaryRows(stageMatches)))
+                {
+                    competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
+                        .ConfigureAwait(false);
+                    var otherStageIds = competitionStages
+                        .Select(candidate => candidate.Id)
+                        .Where(id => !id.Equals(stageId))
+                        .ToArray();
+                    if (otherStageIds.Length > 0)
+                    {
+                        var otherMatchesByStage = await matches
+                            .ListByStageIdsForUpdateAsync(otherStageIds, innerToken)
+                            .ConfigureAwait(false);
+                        otherStageMatches = [.. otherMatchesByStage.SelectMany(pair => pair.Value)];
+                    }
+                }
+
+                CompleteStage.Execute(stage, stageMatches, clock, competitionStages, otherStageMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 competitionId = stage.CompetitionId.Value;
             },

@@ -85,7 +85,7 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task Rebuild_cup_tree_with_bracket_size_only_returns_400_CupTreeRebuildRequiresShapeAsync()
+    public async Task Rebuild_cup_tree_with_bracket_size_only_returns_409_CupTreeRebuildRequiresShapeAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
@@ -103,7 +103,7 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         using var rebuild = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(Format: "Cup", BracketSize: 8));
-        rebuild.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        rebuild.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await rebuild.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.CupTreeRebuildRequiresShape);
     }
@@ -132,6 +132,37 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.CupTreeManualRoundForbidden);
+    }
+
+    [IntegrationFact]
+    public async Task Materialize_with_a_repeated_pair_key_returns_400_MaterializationPairKeyInvalidAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client);
+
+        using var configure = await client.PostAsJsonAsync(
+            $"/competitions/{competitionId}/structure",
+            new ConfigureStructureRequest(
+                Format: "Cup",
+                FirstRoundConfrontations: 4,
+                RoundCount: 2,
+                ThirdPlace: false));
+        configure.StatusCode.Should().Be(HttpStatusCode.OK);
+        var stageId = (await configure.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
+            .Structure.Stages.Single().StageId;
+
+        using (var prepare = await HostStageHttpHelpers.PostPrepareAsync(client, stageId))
+        {
+            prepare.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/matches/materialize-from-slots",
+            new MaterializeCupFromOccupiedSlotsRequest(["P1", "P1"]));
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(ApplicationErrorCodes.MaterializationPairKeyInvalid);
     }
 
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client)
