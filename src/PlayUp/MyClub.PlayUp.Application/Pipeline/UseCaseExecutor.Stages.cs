@@ -213,32 +213,24 @@ public sealed partial class UseCaseExecutor
 
                 var trackedSource = RequireStageOfCompetition(competitionStages, sourceStageId);
                 var fixture = trackedSource.GetFixture(fixtureId);
-                var matchIds = fixture.Attachments.Select(attachment => attachment.MatchId).ToArray();
-                var loadedMatches = await matches.GetByIdsForUpdateAsync(matchIds, innerToken).ConfigureAwait(false);
-                if (loadedMatches.Count != matchIds.Length)
-                {
-                    var missing = matchIds.First(id => !loadedMatches.Any(match => match.Id.Equals(id)));
-                    throw new ApplicationFailureException(
-                        $"Match '{missing}' was not found.",
-                        ApplicationErrorCodes.MatchNotFound);
-                }
-
-                var destinationStageIds = competitionStages
-                    .Select(stage => stage.Id)
-                    .Where(id => !id.Equals(sourceStageId))
-                    .ToArray();
-                var destinationMatchesByStage = destinationStageIds.Length == 0
-                    ? new Dictionary<StageId, IReadOnlyList<Match>>()
-                    : await matches.ListByStageIdsForUpdateAsync(destinationStageIds, innerToken)
-                        .ConfigureAwait(false);
-                var destinationMatches = destinationMatchesByStage.SelectMany(pair => pair.Value).ToArray();
-                var allSourceStageMatches =
-                    await matches.ListByStageForUpdateAsync(sourceStageId, innerToken).ConfigureAwait(false);
-                var coherenceMatches = loadedMatches
-                    .Concat(allSourceStageMatches)
-                    .Concat(destinationMatches)
-                    .DistinctBy(match => match.Id.Value)
-                    .ToArray();
+                var matchesByStage = await matches.ListByStageIdsForUpdateAsync(competition.StageIds, innerToken)
+                    .ConfigureAwait(false);
+                var sourceMatches = matchesByStage.GetValueOrDefault(sourceStageId) ?? [];
+                var sourceMatchesById = sourceMatches.ToDictionary(match => match.Id);
+                Match[] loadedMatches =
+                [
+                    .. fixture.Attachments.Select(attachment =>
+                        sourceMatchesById.GetValueOrDefault(attachment.MatchId)
+                        ?? throw MatchNotFound(attachment.MatchId))
+                ];
+                Match[] coherenceMatches =
+                [
+                    .. loadedMatches
+                        .Concat(sourceMatches)
+                        .Concat(matchesByStage.Where(pair => !pair.Key.Equals(sourceStageId))
+                            .SelectMany(pair => pair.Value))
+                        .DistinctBy(match => match.Id.Value)
+                ];
 
                 ApplyProgressionOutcome.Execute(
                     trackedSource,
