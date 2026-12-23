@@ -33,8 +33,16 @@ public static class ReplaceRoundTieFormat
         ArgumentNullException.ThrowIfNull(stageMatches);
         ArgumentNullException.ThrowIfNull(clock);
 
-        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition);
         StageTieFormatMatchGuard.EnsureReadyWithoutAttachedMatches(stage, stageMatches);
+        if (stage.HasRound(roundId))
+        {
+            stage.EnsureTieFormatMutationAllowed(
+                false,
+                null,
+                new Dictionary<RoundId, TieFormat?> { [roundId] = tieFormat });
+        }
+
+        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stageAccepts: true);
         stage.ReplaceRoundTieFormat(roundId, tieFormat, clock);
     }
 }

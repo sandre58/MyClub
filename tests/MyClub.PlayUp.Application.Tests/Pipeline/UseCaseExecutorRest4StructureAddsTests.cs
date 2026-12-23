@@ -196,6 +196,9 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
         var scenario = CreateDraftChampionship();
         var (stages, matches, competitions, unitOfWork) = CreateRepositories(scenario);
         SetupStageEnvelope(stages, unitOfWork, scenario);
+        competitions
+            .Setup(repository => repository.GetByIdForUpdateAsync(scenario.Competition.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(scenario.Competition);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
         await executor.RenameStageAsync(scenario.Stage.Id, "Renamed");
@@ -213,6 +216,9 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
         CompleteStage.Execute(scenario.Stage, [], _clock);
         var (stages, matches, competitions, unitOfWork) = CreateRepositories(scenario);
         SetupStageEnvelope(stages, unitOfWork, scenario);
+        competitions
+            .Setup(repository => repository.GetByIdForUpdateAsync(scenario.Competition.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(scenario.Competition);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
         var act = () => executor.RenameStageAsync(scenario.Stage.Id, "Blocked");

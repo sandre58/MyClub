@@ -29,18 +29,27 @@ internal static class StageStructureEditGuard
                 ApplicationErrorCodes.StructureNotMutable);
         }
 
+        CompetitionStageGuard.EnsureStagesWritable(competition);
         EnsureCompetitionAllowsHeavyStructure(competition);
     }
 
     /// <summary>
-    /// Denies heavy structure on a Draft stage while the competition is Running or Suspended.
-    /// No-op when the stage is not Draft — later statuses stay with the domain
+    /// Denies any write on a closed competition, and heavy structure on a Draft stage while the competition
+    /// is Running or Suspended. No-op when the stage refuses the write itself, so its own error code is kept.
+    /// On an open competition, no-op when the stage is not Draft — later statuses stay with the domain
     /// (standing rules after Start, for example).
     /// </summary>
-    internal static void EnsureDraftHeavyStructureAllowed(Stage stage, Competition competition)
+    internal static void EnsureDraftHeavyStructureAllowed(Stage stage, Competition competition, bool stageAccepts)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
+
+        if (!stageAccepts)
+        {
+            return;
+        }
+
+        CompetitionStageGuard.EnsureStagesWritable(competition);
 
         if (!stage.Capabilities.CanEditStructure)
         {
@@ -52,7 +61,7 @@ internal static class StageStructureEditGuard
 
     private static void EnsureCompetitionAllowsHeavyStructure(Competition competition)
     {
-        if (competition.Status is CompetitionStatus.Running or CompetitionStatus.Suspended)
+        if (!competition.Capabilities.CanChangeStructure)
         {
             throw new ApplicationFailureException(
                 $"Structure cannot be modified while competition status is '{competition.Status}'.",

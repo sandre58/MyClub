@@ -32,7 +32,8 @@ public static class ReplaceStageDrawRules
         IClock clock)
     {
         ArgumentNullException.ThrowIfNull(competition);
-        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition);
+        ArgumentNullException.ThrowIfNull(stage);
+        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stage.Capabilities.CanEditStructure);
         Execute(stage, draws, drawRules, clock);
     }
 

@@ -80,7 +80,7 @@ internal static class DrawActionEvaluator
         CompetitionStatus competitionStatus)
     {
         var assessment = Evaluate(context, draw);
-        return competitionStatus is CompetitionStatus.Completed or CompetitionStatus.Archived
+        return !CompetitionCapabilities.For(competitionStatus).CanOperate
             ? assessment.HideForClosedCompetition()
             : assessment;
     }

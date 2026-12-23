@@ -36,7 +36,7 @@ public static class ReplaceStageStandingRules
         ArgumentNullException.ThrowIfNull(standingRules);
         ArgumentNullException.ThrowIfNull(clock);
 
-        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition);
+        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stage.Capabilities.CanEditStandingRules);
         stage.ReplaceStandingRules(standingRules, clock);
     }
 }

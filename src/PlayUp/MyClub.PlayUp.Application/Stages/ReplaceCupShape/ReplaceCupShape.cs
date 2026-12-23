@@ -38,10 +38,7 @@ public static class ReplaceCupShape
                 ApplicationErrorCodes.InvalidStructureIntent);
         }
 
-        if (competition.Status is CompetitionStatus.Running
-            or CompetitionStatus.Suspended
-            or CompetitionStatus.Completed
-            or CompetitionStatus.Archived)
+        if (!competition.Capabilities.CanChangeStructure)
         {
             throw new ApplicationFailureException(
                 $"Cup shape cannot change while competition status is '{competition.Status}'.",

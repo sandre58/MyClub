@@ -25,7 +25,7 @@ internal static class SwissRoundOperationLifecycle
         Competition competition,
         Stage stage,
         int? nextRoundIndex) =>
-        competition.Status is CompetitionStatus.Suspended or CompetitionStatus.Completed or CompetitionStatus.Archived
+        !competition.Capabilities.CanProgress
             ? SwissGenerateNextRoundBlockers.CompetitionLifecycleBlocked
             : stage.Status switch
             {

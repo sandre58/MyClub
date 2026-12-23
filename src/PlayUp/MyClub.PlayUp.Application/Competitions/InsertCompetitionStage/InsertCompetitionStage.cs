@@ -64,10 +64,7 @@ public static class InsertCompetitionStage
 
     private static void EnsureStructureMutable(Competition competition)
     {
-        if (competition.Status is CompetitionStatus.Running
-            or CompetitionStatus.Suspended
-            or CompetitionStatus.Completed
-            or CompetitionStatus.Archived)
+        if (!competition.Capabilities.CanChangeStructure)
         {
             throw new ApplicationFailureException(
                 $"Stages cannot be inserted while competition status is '{competition.Status}'.",
