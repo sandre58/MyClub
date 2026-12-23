@@ -86,7 +86,11 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
         CancellationToken cancellationToken)
     {
         // Split query: a single join would repeat the competition and entry columns on every declared member row.
-        var query = context.Set<Competition>().AsSplitQuery();
+        // Order in SQL: shadow sort_order cannot be read back from an untracked graph.
+        var query = context.Set<Competition>()
+            .Include(candidate => candidate.Entries.OrderBy(entry => EF.Property<int>(entry, "SortOrder")))
+            .ThenInclude(entry => entry.DeclaredMembers.OrderBy(member => EF.Property<int>(member, "SortOrder")))
+            .AsSplitQuery();
         if (!trackChanges)
         {
             query = query.AsNoTracking();

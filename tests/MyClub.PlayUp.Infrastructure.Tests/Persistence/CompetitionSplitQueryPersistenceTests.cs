@@ -111,8 +111,8 @@ public sealed class CompetitionSplitQueryPersistenceTests(PostgresFixture fixtur
 
         var competition = Competition.Create(new CompetitionName("Rosters"), SampleRegulations.Standard(), _clock);
 
-        // Read-only loads return rows in key order, so identities are assigned in ascending order.
-        var ids = Enumerable.Range(0, 6).Select(_ => Guid.NewGuid()).OrderBy(id => id.ToString(), StringComparer.Ordinal).ToArray();
+        // Identities descend while the persisted order ascends, so key order cannot pass for the persisted one.
+        var ids = Enumerable.Range(0, 6).Select(_ => Guid.NewGuid()).OrderByDescending(id => id.ToString(), StringComparer.Ordinal).ToArray();
         var lions = competition.AddEntry(TeamId.New(), "Lions", new EntryId(ids[0]), _clock);
         var tigers = competition.AddEntry(TeamId.New(), "Tigers", new EntryId(ids[1]), _clock);
         competition.AddDeclaredMember(lions.Id, "Zoe", DeclaredMemberRole.Player, new MemberId(ids[2]), _clock);
