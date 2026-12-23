@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Standings;
 using MyClub.PlayUp.Domain.Common;
@@ -46,8 +47,9 @@ public static class PhaseRosterPresentationClassifier
             return PhaseRosterPresentationKind.CompositionIncomplete;
         }
 
-        var rosterCount = ChampionshipSwissPhasePlaces
-            .ResolveCompositionRoster(competition, destination)
+        var rosterCount = (StructureSkeleton.InferFormat(destination) == StructureFormatKind.Championship
+                ? ChampionshipSwissPhasePlaces.ResolveOccupyingRoster(competition, destination)
+                : ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, destination))
             .Count;
         var rosterGap = placesN.Value - rosterCount;
         if (rosterGap <= 0)
