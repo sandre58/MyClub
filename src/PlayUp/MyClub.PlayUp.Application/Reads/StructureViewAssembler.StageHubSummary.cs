@@ -286,6 +286,7 @@ public static partial class StructureViewAssembler
                 drawExecutionBadge,
                 materialize,
                 penaltiesByStage,
+                matchSummariesByStage,
                 flowAnalysis));
 
         var compositionBandResolved = StructureCompositionGaugeAssembler.ResolveResolvedSeatCount(
