@@ -479,8 +479,7 @@ public static class BackfillResolutionProvenance
         Standing standing;
         try
         {
-            var (overall, groups) = QualificationStandingFactory.Build(competition, source, matches, penaltiesByStage);
-            standing = ResolveQualificationStanding(source, path, overall, groups, matches, penaltiesByStage);
+            standing = PhaseStandings.From(competition, source, matches, penaltiesByStage).Resolve(path);
         }
         catch (Exception ex) when (ex is ApplicationFailureException or DomainException)
         {
@@ -562,52 +561,6 @@ public static class BackfillResolutionProvenance
         }
     }
 
-    private static Standing ResolveQualificationStanding(
-        Stage sourceStage,
-        QualificationPath path,
-        Standing? overallStanding,
-        IReadOnlyDictionary<GroupId, Standing> groupStandings,
-        IReadOnlyList<Match> matches,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
-    {
-        if (path.Source.Scope == RankingScope.AcrossGroups)
-        {
-            var position = path.Source.AcrossGroupsPosition
-                           ?? throw new ApplicationFailureException(
-                               "Across-groups qualification path is missing a position.",
-                               ApplicationErrorCodes.QualificationCandidatesEmpty);
-            var rules = sourceStage.Regulation.StandingRules
-                        ?? throw new ApplicationFailureException(
-                            "Standing rules are required for across-groups qualification.",
-                            ApplicationErrorCodes.StandingRulesRequired);
-            return CrossGroupStandingAssembler.Build(
-                sourceStage.Groups,
-                groupStandings,
-                position,
-                matches,
-                rules,
-                CalculateStanding.ToStandingPenalties(penaltiesByStage, sourceStage.Id));
-        }
-
-        if (!IsGroupScoped(path))
-        {
-            return overallStanding
-                   ?? throw new ApplicationFailureException(
-                       "No overall standing was provided for an overall qualification path.",
-                       ApplicationErrorCodes.QualificationStandingMissing);
-        }
-
-        var groupId = path.Source.GroupId
-                      ?? throw new ApplicationFailureException(
-                          "Group-scoped qualification path is missing a group identity.",
-                          ApplicationErrorCodes.QualificationGroupNotFound);
-        return groupStandings.TryGetValue(groupId, out var groupStanding)
-            ? groupStanding
-            : throw new ApplicationFailureException(
-                $"No standing was provided for qualification group '{groupId}'.",
-                ApplicationErrorCodes.QualificationStandingMissing);
-    }
-
     private static QualificationPath? FindQualificationPath(Stage source, int pathOrder) =>
         source.Regulation.QualificationRules?.Paths.FirstOrDefault(path => path.Order == pathOrder);
 
@@ -621,9 +574,6 @@ public static class BackfillResolutionProvenance
 
     private static Stage ResolveCanonicalStage(StageId stageId, IReadOnlyList<Stage> competitionStages) =>
         competitionStages.First(candidate => candidate.Id.Equals(stageId));
-
-    private static bool IsGroupScoped(QualificationPath path) =>
-        path.Source.GroupId is not null || path.Source.Scope == RankingScope.Group;
 
     private sealed class Tracker
     {

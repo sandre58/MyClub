@@ -130,6 +130,27 @@ public static class CrossGroupStandingAssembler
             : CalculateStanding.Execute(candidates, matches, standingRules, penalties: penalties);
     }
 
+    internal static Standing BuildFromStandingMatches(
+        IReadOnlyList<Group> groups,
+        IReadOnlyDictionary<GroupId, Standing> groupStandings,
+        int position,
+        IReadOnlyList<StandingMatch> matches,
+        StandingRules standingRules,
+        IReadOnlyList<StandingPenalty> penalties)
+    {
+        var candidates = position < 1 ? [] : CollectCandidates(groups, groupStandings, position);
+        return candidates.Count == 0
+            ? throw new ApplicationFailureException(
+                "Across-groups qualification has no candidates.",
+                ApplicationErrorCodes.QualificationCandidatesEmpty)
+            : StandingCalculator.Calculate(
+                candidates,
+                matches,
+                standingRules,
+                StandingVenueFilter.All,
+                penalties);
+    }
+
     private static List<EntryId> CollectCandidates(
         IReadOnlyList<Group> groups,
         IReadOnlyDictionary<GroupId, Standing> groupStandings,
