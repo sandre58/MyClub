@@ -29,6 +29,8 @@ internal sealed class StageScheduleConfiguration : IEntityTypeConfiguration<Stag
             .HasColumnType("uuid")
             .HasConversion(new GuidTypedIdConverter<StageId>());
 
+        builder.Ignore(schedule => schedule.DomainEvents);
+
         builder.HasOne<Stage>()
             .WithOne()
             .HasForeignKey<StageSchedule>(schedule => schedule.Id)

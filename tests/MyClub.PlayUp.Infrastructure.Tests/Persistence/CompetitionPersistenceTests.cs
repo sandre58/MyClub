@@ -11,6 +11,8 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Infrastructure.Persistence;
+using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 using MyClub.PlayUp.Infrastructure.Persistence.Repositories;
 using MyClub.PlayUp.Infrastructure.Tests.Common;
 using Xunit;
@@ -22,7 +24,7 @@ public sealed class CompetitionPersistenceTests
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 14, 11, 0, 0, TimeSpan.Zero));
 
     [Fact]
-    public async Task SaveChanges_does_not_clear_domain_eventsAsync()
+    public async Task SaveChanges_clears_domain_eventsAsync()
     {
         await using var context = PlayUpInMemory.CreateContext();
         var repository = new CompetitionRepository(context);
@@ -32,7 +34,8 @@ public sealed class CompetitionPersistenceTests
         repository.Add(competition);
         await unitOfWork.SaveChangesAsync();
 
-        competition.DomainEvents.Should().NotBeEmpty();
+        competition.DomainEvents.Should().BeEmpty();
+        (await context.Set<OutboxMessage>().CountAsync().ConfigureAwait(true)).Should().BeGreaterThan(0);
     }
 
     [Fact]

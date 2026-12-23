@@ -11,6 +11,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
+using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence;
 
@@ -22,10 +23,14 @@ namespace MyClub.PlayUp.Infrastructure.Persistence;
 /// </remarks>
 /// <param name="options">The options for this context.</param>
 /// <param name="lockOptions">Competition advisory lock timeout settings.</param>
+/// <param name="outboxWriteScope">Optional scoped outbox write state.</param>
 public sealed class PlayUpDbContext(
     DbContextOptions<PlayUpDbContext> options,
-    PlayUpCompetitionLockOptions lockOptions) : DbContext(options), IUnitOfWork
+    PlayUpCompetitionLockOptions lockOptions,
+    OutboxWriteScope? outboxWriteScope = null) : DbContext(options), IUnitOfWork
 {
+    private readonly OutboxWriteScope _outboxWriteScope = outboxWriteScope ?? new OutboxWriteScope();
+
     /// <inheritdoc />
     Task IUnitOfWork.SaveChangesAsync(CancellationToken cancellationToken) => SaveChangesAsync(cancellationToken);
 
@@ -39,58 +44,77 @@ public sealed class PlayUpDbContext(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(write);
+        _outboxWriteScope.ThrowIfFaulted();
         EnsureExclusiveWriteStartsUntracked();
-        if (!Database.IsRelational())
-        {
-            await write(cancellationToken).ConfigureAwait(false);
-            return;
-        }
-
-        var transaction = await Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        _outboxWriteScope.BeginExclusiveWrite(competitionId);
         try
         {
-            var lockTimeoutLiteral = lockOptions.ToPostgresLockTimeoutLiteral();
-#pragma warning disable EF1002 // lock_timeout uses a validated millisecond literal only.
-            await Database.ExecuteSqlRawAsync(
-                $"SET LOCAL lock_timeout = '{lockTimeoutLiteral}'",
-                cancellationToken).ConfigureAwait(false);
-#pragma warning restore EF1002
-
-            var key = CompetitionAdvisoryLock.Key(competitionId);
-            try
-            {
-                await Database.ExecuteSqlAsync(
-                    $"SELECT pg_advisory_xact_lock({key})",
-                    cancellationToken).ConfigureAwait(false);
-            }
-            catch (Exception exception) when (CompetitionLockFailure.IsCompetitionLockContention(exception))
-            {
-                throw CreateCompetitionLockTimeoutException(exception);
-            }
-
-            try
+            if (!Database.IsRelational())
             {
                 await write(cancellationToken).ConfigureAwait(false);
-                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                return;
             }
-            catch (Exception exception) when (SlotEntryUniqueViolation.IsMatch(exception))
+
+            var transaction = await Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+            try
             {
-                throw CreateSlotEntryUniqueConflictException();
+                var lockTimeoutLiteral = lockOptions.ToPostgresLockTimeoutLiteral();
+#pragma warning disable EF1002 // lock_timeout uses a validated millisecond literal only.
+                await Database.ExecuteSqlRawAsync(
+                    $"SET LOCAL lock_timeout = '{lockTimeoutLiteral}'",
+                    cancellationToken).ConfigureAwait(false);
+#pragma warning restore EF1002
+
+                var key = CompetitionAdvisoryLock.Key(competitionId);
+                try
+                {
+                    await Database.ExecuteSqlAsync(
+                        $"SELECT pg_advisory_xact_lock({key})",
+                        cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception exception) when (CompetitionLockFailure.IsCompetitionLockContention(exception))
+                {
+                    throw CreateCompetitionLockTimeoutException(exception);
+                }
+
+                try
+                {
+                    await write(cancellationToken).ConfigureAwait(false);
+                    await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception exception) when (SlotEntryUniqueViolation.IsMatch(exception))
+                {
+                    throw CreateSlotEntryUniqueConflictException();
+                }
+                catch (Exception exception) when (GroupEntriesUniqueViolation.IsMatch(exception))
+                {
+                    throw new ApplicationFailureException(
+                        "A group membership write conflicted with another writer on the same seat.",
+                        ApplicationErrorCodes.GroupMembershipConflict);
+                }
+                catch (Exception exception) when (CompetitionLockFailure.IsCompetitionLockContention(exception))
+                {
+                    throw CreateCompetitionLockTimeoutException(exception);
+                }
             }
-            catch (Exception exception) when (GroupEntriesUniqueViolation.IsMatch(exception))
+            catch
             {
-                throw new ApplicationFailureException(
-                    "A group membership write conflicted with another writer on the same seat.",
-                    ApplicationErrorCodes.GroupMembershipConflict);
+                _outboxWriteScope.Fault(this);
+                throw;
             }
-            catch (Exception exception) when (CompetitionLockFailure.IsCompetitionLockContention(exception))
+            finally
             {
-                throw CreateCompetitionLockTimeoutException(exception);
+                await transaction.DisposeAsync().ConfigureAwait(false);
             }
+        }
+        catch
+        {
+            _outboxWriteScope.Fault(this);
+            throw;
         }
         finally
         {
-            await transaction.DisposeAsync().ConfigureAwait(false);
+            _outboxWriteScope.EndExclusiveWrite();
         }
     }
 
@@ -108,6 +132,7 @@ public sealed class PlayUpDbContext(
     /// <inheritdoc />
     public override int SaveChanges()
     {
+        _outboxWriteScope.ThrowIfFaulted();
         try
         {
             return base.SaveChanges();
@@ -117,11 +142,17 @@ public sealed class PlayUpDbContext(
         {
             throw CreateSlotEntryUniqueConflictException();
         }
+        catch
+        {
+            _outboxWriteScope.Fault(this);
+            throw;
+        }
     }
 
     /// <inheritdoc />
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
+        _outboxWriteScope.ThrowIfFaulted();
         try
         {
             return await base.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -130,6 +161,11 @@ public sealed class PlayUpDbContext(
                                           SlotEntryUniqueViolation.IsMatch(exception))
         {
             throw CreateSlotEntryUniqueConflictException();
+        }
+        catch
+        {
+            _outboxWriteScope.Fault(this);
+            throw;
         }
     }
 

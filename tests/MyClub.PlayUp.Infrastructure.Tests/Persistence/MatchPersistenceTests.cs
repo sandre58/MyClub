@@ -5,10 +5,12 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 using MyClub.PlayUp.Infrastructure.Persistence.Repositories;
 using MyClub.PlayUp.Infrastructure.Tests.Common;
 using Xunit;
@@ -120,14 +122,15 @@ public sealed class MatchPersistenceTests
     }
 
     [Fact]
-    public async Task SaveChanges_does_not_clear_domain_eventsAsync()
+    public async Task SaveChanges_clears_domain_eventsAsync()
     {
         await using var context = PlayUpInMemory.CreateContext();
         var match = Match.Create(CompetitionId.New(), StageId.New(), EntryId.New(), EntryId.New(), _clock);
         new MatchRepository(context).Add(match);
         await ((IUnitOfWork)context).SaveChangesAsync();
 
-        match.DomainEvents.Should().NotBeEmpty();
+        match.DomainEvents.Should().BeEmpty();
+        (await context.Set<OutboxMessage>().CountAsync().ConfigureAwait(true)).Should().BeGreaterThan(0);
     }
 
     [Fact]

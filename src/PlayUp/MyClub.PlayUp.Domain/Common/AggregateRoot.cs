@@ -13,13 +13,12 @@ namespace MyClub.PlayUp.Domain.Common;
 /// </summary>
 /// <typeparam name="TId">The typed identifier of the aggregate.</typeparam>
 /// <remarks>
-/// Domain events are an <strong>observation side-channel</strong> (tests / optional technical audit).
-/// They are not dispatched by Application, not persisted, and are not the source of truth for behaviour —
-/// aggregate state and invariants are.
+/// Domain events are collected in memory and persisted atomically with the aggregate.
+/// Aggregate state and invariants remain the source of truth for behaviour.
 /// </remarks>
 /// <param name="id">The aggregate identity.</param>
 [DebuggerDisplay("{GetType().Name} {Id}")]
-public abstract class AggregateRoot<TId>(TId id) : Entity<TId>(id)
+public abstract class AggregateRoot<TId>(TId id) : Entity<TId>(id), IAggregateRoot
     where TId : notnull
 {
     private readonly List<IDomainEvent> _domainEvents = [];
@@ -27,17 +26,14 @@ public abstract class AggregateRoot<TId>(TId id) : Entity<TId>(id)
     /// <summary>
     /// Gets the uncommitted domain events in raise order (FIFO).
     /// </summary>
-    /// <remarks>
-    /// Consumed by tests (and optionally cleared there). Not a runtime Application pipeline API.
-    /// </remarks>
     public IReadOnlyList<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
 
+    /// <inheritdoc />
+    IReadOnlyCollection<IDomainEvent> IAggregateRoot.DomainEvents => DomainEvents;
+
     /// <summary>
-    /// Clears the in-memory event buffer (typically after test assertions).
+    /// Clears the in-memory event buffer after persistence or test assertions.
     /// </summary>
-    /// <remarks>
-    /// Events are not dispatched at runtime. Clearing is not a post-handler step of a production pipeline.
-    /// </remarks>
     public void ClearDomainEvents() => _domainEvents.Clear();
 
     /// <summary>

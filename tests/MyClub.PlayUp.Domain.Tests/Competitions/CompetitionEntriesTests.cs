@@ -31,7 +31,9 @@ public sealed class CompetitionEntriesTests
         // Assert
         competition.Status.Should().Be(CompetitionStatus.Draft);
         entry.Status.Should().Be(EntryStatus.Active);
-        competition.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<CompetitionEntryAdded>();
+        competition.DomainEvents.Should().HaveCount(2);
+        competition.DomainEvents[0].Should().BeOfType<CompetitionRevertedToDraft>();
+        competition.DomainEvents[1].Should().BeOfType<CompetitionEntryAdded>();
     }
 
     [Fact]
@@ -47,6 +49,20 @@ public sealed class CompetitionEntriesTests
 
         // Assert
         act.Should().Throw<DomainException>().Which.Code.Should().Be(CompetitionErrorCodes.DuplicateTeam);
+    }
+
+    [Fact]
+    public void AddEntry_duplicate_on_Ready_keeps_Ready_and_raises_no_event()
+    {
+        var competition = CreateReady();
+        var teamId = competition.Entries[0].TeamId;
+        competition.ClearDomainEvents();
+
+        var act = () => competition.AddEntry(teamId, "Duplicate", _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(CompetitionErrorCodes.DuplicateTeam);
+        competition.Status.Should().Be(CompetitionStatus.Ready);
+        competition.DomainEvents.Should().BeEmpty();
     }
 
     [Fact]

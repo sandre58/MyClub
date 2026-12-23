@@ -31,7 +31,9 @@ public sealed class CompetitionStagesTests
         // Assert
         competition.Status.Should().Be(CompetitionStatus.Draft);
         competition.HasStage(stageId).Should().BeTrue();
-        competition.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<CompetitionStageAdded>();
+        competition.DomainEvents.Should().HaveCount(2);
+        competition.DomainEvents[0].Should().BeOfType<CompetitionRevertedToDraft>();
+        competition.DomainEvents[1].Should().BeOfType<CompetitionStageAdded>();
     }
 
     [Fact]
@@ -50,6 +52,20 @@ public sealed class CompetitionStagesTests
     }
 
     [Fact]
+    public void AddStage_duplicate_on_Ready_keeps_Ready_and_raises_no_event()
+    {
+        var competition = CreateReady();
+        var stageId = competition.StageIds[0];
+        competition.ClearDomainEvents();
+
+        var act = () => competition.AddStage(stageId, _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(CompetitionErrorCodes.DuplicateStage);
+        competition.Status.Should().Be(CompetitionStatus.Ready);
+        competition.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
     public void RemoveStage_on_Ready_demotes_to_Draft()
     {
         // Arrange
@@ -63,7 +79,9 @@ public sealed class CompetitionStagesTests
         // Assert
         competition.Status.Should().Be(CompetitionStatus.Draft);
         competition.HasStage(stageId).Should().BeFalse();
-        competition.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<CompetitionStageRemoved>();
+        competition.DomainEvents.Should().HaveCount(2);
+        competition.DomainEvents[0].Should().BeOfType<CompetitionRevertedToDraft>();
+        competition.DomainEvents[1].Should().BeOfType<CompetitionStageRemoved>();
     }
 
     [Fact]
@@ -77,6 +95,19 @@ public sealed class CompetitionStagesTests
 
         // Assert
         act.Should().Throw<DomainException>().Which.Code.Should().Be(CompetitionErrorCodes.StageNotFound);
+    }
+
+    [Fact]
+    public void RemoveStage_missing_on_Ready_keeps_Ready_and_raises_no_event()
+    {
+        var competition = CreateReady();
+        competition.ClearDomainEvents();
+
+        var act = () => competition.RemoveStage(StageId.New(), _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(CompetitionErrorCodes.StageNotFound);
+        competition.Status.Should().Be(CompetitionStatus.Ready);
+        competition.DomainEvents.Should().BeEmpty();
     }
 
     [Fact]
@@ -99,7 +130,9 @@ public sealed class CompetitionStagesTests
         // Assert
         competition.Status.Should().Be(CompetitionStatus.Draft);
         competition.StageIds.Should().Equal(second, first);
-        competition.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<CompetitionStageOrderChanged>();
+        competition.DomainEvents.Should().HaveCount(2);
+        competition.DomainEvents[0].Should().BeOfType<CompetitionRevertedToDraft>();
+        competition.DomainEvents[1].Should().BeOfType<CompetitionStageOrderChanged>();
     }
 
     [Fact]

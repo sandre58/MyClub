@@ -128,7 +128,7 @@ public sealed class Competition : AggregateRoot<CompetitionId>
                 CompetitionErrorCodes.EntryMaxBelowOccupying);
         }
 
-        DemoteToDraftIfReady();
+        DemoteToDraftIfReady(clock);
 
         Regulation = regulation;
         Raise(new CompetitionRegulationReplaced(Id, clock));
@@ -255,7 +255,6 @@ public sealed class Competition : AggregateRoot<CompetitionId>
         ArgumentNullException.ThrowIfNull(clock);
 
         EnsureDraftOrReady();
-        DemoteToDraftIfReady();
 
         var maximumTeams = Regulation.EntryRules.MaximumTeams;
         if (_entries.Count >= maximumTeams)
@@ -276,6 +275,7 @@ public sealed class Competition : AggregateRoot<CompetitionId>
         var resolved = presentation ?? new EntryPresentation(ShortName.FromDisplayName(displayName));
         entry.UpdatePresentation(resolved);
 
+        DemoteToDraftIfReady(clock);
         _entries.Add(entry);
         Raise(new CompetitionEntryAdded(Id, entry.Id, teamId, clock));
         return entry;
@@ -409,7 +409,6 @@ public sealed class Competition : AggregateRoot<CompetitionId>
     {
         ArgumentNullException.ThrowIfNull(clock);
         EnsureDraftOrReady();
-        DemoteToDraftIfReady();
 
         if (_stageIds.Contains(stageId))
         {
@@ -418,6 +417,7 @@ public sealed class Competition : AggregateRoot<CompetitionId>
                 CompetitionErrorCodes.DuplicateStage);
         }
 
+        DemoteToDraftIfReady(clock);
         _stageIds.Add(stageId);
         Raise(new CompetitionStageAdded(Id, stageId, clock));
     }
@@ -431,15 +431,16 @@ public sealed class Competition : AggregateRoot<CompetitionId>
     {
         ArgumentNullException.ThrowIfNull(clock);
         EnsureDraftOrReady();
-        DemoteToDraftIfReady();
 
-        if (!_stageIds.Remove(stageId))
+        if (!_stageIds.Contains(stageId))
         {
             throw new DomainException(
                 $"Stage '{stageId}' was not found.",
                 CompetitionErrorCodes.StageNotFound);
         }
 
+        DemoteToDraftIfReady(clock);
+        _stageIds.Remove(stageId);
         Raise(new CompetitionStageRemoved(Id, stageId, clock));
     }
 
@@ -468,7 +469,7 @@ public sealed class Competition : AggregateRoot<CompetitionId>
             return;
         }
 
-        DemoteToDraftIfReady();
+        DemoteToDraftIfReady(clock);
         _stageIds.Clear();
         _stageIds.AddRange(orderedStageIds);
         Raise(new CompetitionStageOrderChanged(Id, [.. _stageIds], clock));
@@ -583,12 +584,15 @@ public sealed class Competition : AggregateRoot<CompetitionId>
         Raise(new CompetitionArchived(Id, clock));
     }
 
-    private void DemoteToDraftIfReady()
+    private void DemoteToDraftIfReady(IClock clock)
     {
-        if (Status == CompetitionStatus.Ready)
+        if (Status != CompetitionStatus.Ready)
         {
-            Status = CompetitionStatus.Draft;
+            return;
         }
+
+        Status = CompetitionStatus.Draft;
+        Raise(new CompetitionRevertedToDraft(Id, clock));
     }
 
     private void EnsureDraftOrReady()

@@ -32,6 +32,7 @@ public sealed class PostgresFixture : IAsyncLifetime
 
         var services = new ServiceCollection();
         services.AddPlayUpInfrastructure(_container.GetConnectionString());
+        services.AddPlayUpOutbox();
         _provider = services.BuildServiceProvider(validateScopes: true);
 
         using var scope = _provider.CreateScope();
