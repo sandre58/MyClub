@@ -10,6 +10,7 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Development.Tests.Support;
@@ -53,6 +54,31 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
 
     public Task<Competition?> GetByIdReadOnlyAsync(CompetitionId id, CancellationToken cancellationToken = default) =>
         Task.FromResult(_competitions.GetValueOrDefault(id));
+
+    Task<CompetitionStatus?> ICompetitionRepository.GetStatusReadOnlyAsync(
+        CompetitionId id,
+        CancellationToken cancellationToken) =>
+        Task.FromResult(_competitions.GetValueOrDefault(id)?.Status);
+
+    public Task<DisciplinaryRules?> GetDisciplinaryRulesReadOnlyAsync(
+        CompetitionId id,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult(_competitions.GetValueOrDefault(id)?.Regulation.DisciplinaryRules);
+
+    public Task<MatchSheetEntry?> GetMatchSheetEntryReadOnlyAsync(
+        CompetitionId id,
+        EntryId entryId,
+        CancellationToken cancellationToken = default)
+    {
+        var entry = _competitions.GetValueOrDefault(id)?.Entries.FirstOrDefault(candidate => candidate.Id.Equals(entryId));
+        return Task.FromResult(
+            entry is null
+                ? null
+                : new MatchSheetEntry(
+                    entry.Id,
+                    entry.Status,
+                    [.. entry.DeclaredMembers.Select(member => new MatchSheetEntryMember(member.Id, member.Role))]));
+    }
 
     public Task<IReadOnlyList<Competition>> ListAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<Competition>>([.. _competitions.Values]);
@@ -136,6 +162,9 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     public void Remove(Match match) => _matches.Remove(match.Id);
 
     // IStageRepository
+    Task<StageStatus?> IStageRepository.GetStatusReadOnlyAsync(StageId id, CancellationToken cancellationToken) =>
+        Task.FromResult(_stages.GetValueOrDefault(id)?.Status);
+
     public Task<StageSchedule?> FindScheduleForUpdateAsync(StageId stageId, CancellationToken cancellationToken = default) =>
         Track(_schedules.GetValueOrDefault(stageId));
 

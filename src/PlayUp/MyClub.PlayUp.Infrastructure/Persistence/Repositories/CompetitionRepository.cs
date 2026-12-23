@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence.Repositories;
 
@@ -25,6 +26,60 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
         LoadByIdAsync(id, false, cancellationToken);
 
     /// <inheritdoc />
+    public async Task<CompetitionStatus?> GetStatusReadOnlyAsync(
+        CompetitionId id,
+        CancellationToken cancellationToken = default)
+    {
+        var row = await context.Set<Competition>()
+            .AsNoTracking()
+            .Where(competition => competition.Id == id)
+            .Select(competition => new { competition.Status })
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return row?.Status;
+    }
+
+    public async Task<DisciplinaryRules?> GetDisciplinaryRulesReadOnlyAsync(
+        CompetitionId id,
+        CancellationToken cancellationToken = default)
+    {
+        var row = await context.Set<Competition>()
+            .AsNoTracking()
+            .Where(competition => competition.Id == id)
+            .Select(competition => new { competition.Regulation })
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return row?.Regulation.DisciplinaryRules;
+    }
+
+    public async Task<MatchSheetEntry?> GetMatchSheetEntryReadOnlyAsync(
+        CompetitionId id,
+        EntryId entryId,
+        CancellationToken cancellationToken = default)
+    {
+        var row = await context.Set<Competition>()
+            .AsNoTracking()
+            .Where(competition => competition.Id == id)
+            .SelectMany(competition => competition.Entries)
+            .Where(entry => entry.Id == entryId)
+            .Select(entry => new
+            {
+                entry.Status,
+                Members = entry.DeclaredMembers.Select(member => new { member.Id, member.Role }).ToList()
+            })
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return row is null
+            ? null
+            : new MatchSheetEntry(
+                entryId,
+                row.Status,
+                [.. row.Members.Select(member => new MatchSheetEntryMember(member.Id, member.Role))]);
+    }
+
     public async Task<IReadOnlyList<Competition>> ListAsync(CancellationToken cancellationToken = default)
     {
         // StageIds and entry order are not hydrated.

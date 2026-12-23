@@ -79,6 +79,8 @@ public sealed class UseCaseExecutorMatchLifecycleLogTests
         stages
             .Setup(repository => repository.GetByIdForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(stage);
+        competitions.WithStatus(competition);
+        stages.WithStatus(stage);
         unitOfWork
             .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
