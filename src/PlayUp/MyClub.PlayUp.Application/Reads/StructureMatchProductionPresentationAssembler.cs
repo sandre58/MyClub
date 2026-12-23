@@ -687,7 +687,7 @@ internal static class StructureMatchProductionPresentationAssembler
         Stage stage) =>
         commandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots
             ? StructureMaterializeAssembler.IsEntryRoundSlotMaterializeCommandEnabled(competition, stage)
-            : competition.Status is CompetitionStatus.Draft or CompetitionStatus.Ready
+            : competition.Capabilities.CanProgress
               && stage.Status is StageStatus.Draft or StageStatus.Ready;
 
     internal sealed record Input(

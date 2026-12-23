@@ -494,7 +494,7 @@ public static class MaterializeMatches
 
     private static void EnsureMutable(Competition competition, Stage stage)
     {
-        StageMaterializeGuard.EnsureChampionshipOrGroupsCompetition(competition);
+        StageMaterializeGuard.EnsureCompetitionCanProduce(competition);
         StageMaterializeGuard.EnsureStageReadyForMaterialize(stage);
     }
 }

@@ -87,8 +87,23 @@ public static class DematerializationCapability
     internal static string? TryFullPhaseLifecycleReason(
         Competition competition,
         Stage stage,
-        StructureFormatKind format) =>
-        format is StructureFormatKind.Cup ? stage.Rounds.Count == 0 || stage.Matchdays.Count > 0 || stage.Groups.Count > 0 ? DematerializeDisabledReasons.FormatNotSupported : !competition.Capabilities.CanProgress || stage.Status is StageStatus.Running or StageStatus.Suspended or StageStatus.Completed ? DematerializeDisabledReasons.StageLifecycleNotSupported : null : format is not (StructureFormatKind.Championship or StructureFormatKind.Groups) ? DematerializeDisabledReasons.FormatNotSupported : !competition.Capabilities.CanChangeStructure || stage.Status is StageStatus.Running or StageStatus.Suspended or StageStatus.Completed ? DematerializeDisabledReasons.StageLifecycleNotSupported : null;
+        StructureFormatKind format)
+    {
+        var supported = format switch
+        {
+            StructureFormatKind.Championship or StructureFormatKind.Groups => true,
+            StructureFormatKind.Cup => stage is { Rounds.Count: > 0, Matchdays.Count: 0, Groups.Count: 0 },
+            _ => false
+        };
+        if (!supported)
+        {
+            return DematerializeDisabledReasons.FormatNotSupported;
+        }
+
+        var lifecycleAllows = competition.Capabilities.CanProgress
+                              && stage.Status is StageStatus.Draft or StageStatus.Ready;
+        return lifecycleAllows ? null : DematerializeDisabledReasons.StageLifecycleNotSupported;
+    }
 
     internal static string? TrySwissLifecycleReason(Competition competition, Stage stage) =>
         SwissRoundOperationLifecycle.AllowsDematerializeLastRound(competition, stage)

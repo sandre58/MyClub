@@ -354,7 +354,7 @@ public static class MaterializeCupFromOccupiedSlots
                 ApplicationErrorCodes.StageNotInCompetition);
         }
 
-        StageMaterializeGuard.EnsureCupCompetition(competition);
+        StageMaterializeGuard.EnsureCompetitionCanProduce(competition);
         StageMaterializeGuard.EnsureStageReadyForMaterialize(stage);
         StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage, draws);
         CupCanonicalBracketTopologyGate.EnsureBeforeMaterialize(stage);
@@ -647,7 +647,7 @@ public static class MaterializeCupFromOccupiedSlots
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
-        StageMaterializeGuard.EnsureCupCompetition(competition);
+        StageMaterializeGuard.EnsureCompetitionCanProduce(competition);
         StageMaterializeGuard.EnsureCupStageMaterializable(stage);
         StructureMaterializeExecutionGate.EnsureCupStage(stage);
         StructureMaterializeAttributionGate.EnsureCupStage(stage, draws, pairKeys, competitionStages, penaltiesByStage);

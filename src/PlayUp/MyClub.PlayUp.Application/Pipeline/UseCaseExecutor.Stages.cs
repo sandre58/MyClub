@@ -906,6 +906,7 @@ public sealed partial class UseCaseExecutor
                     existing,
                     clock,
                     competitionStages);
+                WithdrawnEntryForfeit.SettlePlacedMatches(competition, [stage], materialized.CreatedMatches, clock);
                 foreach (var created in materialized.CreatedMatches)
                 {
                     matches.Add(created);

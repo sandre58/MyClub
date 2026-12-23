@@ -22,21 +22,13 @@ export function materializeProductionTarget(
 
 /** Mirrors StructureMaterializeAssembler mutability — UI layout only, not a disabled reason. */
 export function isMaterializeStructureMutable(
-  commandCode: StructureMaterialize['commandCode'],
   competitionStatus: CompetitionStatus,
   stageStatus: StageStatus,
 ): boolean {
-  if (commandCode === 'MaterializeFromOccupiedSlots') {
-    return (
-      competitionStatus !== 'Suspended' &&
-      competitionStatus !== 'Completed' &&
-      competitionStatus !== 'Archived' &&
-      (stageStatus === 'Draft' || stageStatus === 'Ready')
-    );
-  }
-
   return (
-    (competitionStatus === 'Draft' || competitionStatus === 'Ready') &&
+    (competitionStatus === 'Draft' ||
+      competitionStatus === 'Ready' ||
+      competitionStatus === 'Running') &&
     (stageStatus === 'Draft' || stageStatus === 'Ready')
   );
 }
@@ -67,11 +59,7 @@ export function classifyMaterializePresentation(
   if (
     target > 0 &&
     materializedCount < target &&
-    !isMaterializeStructureMutable(
-      materialize.commandCode,
-      competitionStatus,
-      stageStatus,
-    )
+    !isMaterializeStructureMutable(competitionStatus, stageStatus)
   ) {
     return 'frozen';
   }

@@ -68,7 +68,8 @@ internal static class CupPairEvaluation
             pair,
             context);
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(input.Stage, input.Draws, input.CompetitionStages);
+        var snapshot = input.SlotFeedSnapshot
+                           ?? SlotFeedSnapshotAssembler.Assemble(input.Stage, input.Draws, input.CompetitionStages);
         var sideA = EvaluateSlotSide(input, snapshot, pair.SlotAKey);
         var sideB = EvaluateSlotSide(input, snapshot, pair.SlotBKey);
 
@@ -450,7 +451,8 @@ internal readonly record struct CupPairEvaluationInput(
     IReadOnlyList<Stage> CompetitionStages,
     IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? MatchSummariesByStage,
     bool PhaseMutable,
-    IReadOnlyDictionary<StageId, StageStandingPenalties> PenaltiesByStage);
+    IReadOnlyDictionary<StageId, StageStandingPenalties> PenaltiesByStage,
+    SlotFeedSnapshot? SlotFeedSnapshot = null);
 
 internal readonly record struct CupPairEvaluationResult(
     bool DeterminedForDisplay,

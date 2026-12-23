@@ -253,6 +253,7 @@ public static partial class OverviewAssembler
         ActionApplyQualification,
         ActionPrepareStage,
         ActionStartStage,
+        ActionMaterializeMatches,
         ActionCompleteCompetition
     ];
 

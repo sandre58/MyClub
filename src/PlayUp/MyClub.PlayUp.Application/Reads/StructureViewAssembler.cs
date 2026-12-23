@@ -358,7 +358,8 @@ public static partial class StructureViewAssembler
                     flowIssues ?? [],
                     matchSummariesByStage,
                     resolutionOccupants is { Count: > 0 } ? resolutionOccupants : null,
-                    penaltiesByStage));
+                    penaltiesByStage,
+                    analysis));
         }
 
         return ordered;
