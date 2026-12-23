@@ -287,11 +287,12 @@ public static class SwissNextRoundPlanning
                             ?? throw new ApplicationFailureException(
                                 "Standing rules are required to generate a Swiss round.",
                                 ApplicationErrorCodes.StandingRulesRequired);
-        var standing = CalculateStanding.Execute(
-            participants,
-            attached.Values,
+        var standing = ReadScope.Table(
+            stage,
+            StandingMatchAssembler.Assemble(attached.Values),
             standingRules,
-            penalties: CalculateStanding.ToStandingPenalties(penaltiesByStage, stage.Id));
+            CalculateStanding.ToStandingPenalties(penaltiesByStage, stage.Id),
+            participants);
 
         var swissStandings = standing.Rows
             .Select(row => new SwissParticipantStanding(row.EntryId, row.Points, row.Position))
@@ -320,11 +321,12 @@ public static class SwissNextRoundPlanning
                             ?? throw new ApplicationFailureException(
                                 "Standing rules are required to generate a Swiss round.",
                                 ApplicationErrorCodes.StandingRulesRequired);
-        var standing = CalculateStanding.Execute(
-            participants,
-            attached.Values,
+        var standing = ReadScope.Table(
+            stage,
+            StandingMatchAssembler.Assemble(attached.Values),
             standingRules,
-            penalties: CalculateStanding.ToStandingPenalties(penaltiesByStage, stage.Id));
+            CalculateStanding.ToStandingPenalties(penaltiesByStage, stage.Id),
+            participants);
 
         var swissStandings = standing.Rows
             .Select(row => new SwissParticipantStanding(row.EntryId, row.Points, row.Position))

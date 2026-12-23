@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
@@ -33,9 +34,34 @@ public static class AddDeclaredParticipation
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(clock);
+        var entryId = ResolveEntryId(match, side, compositionStatus);
+        var entry = MatchSheetEligibility.GetEntry(match, competition, entryId);
+        return Execute(match, entry, memberId, side, compositionStatus, clock, jerseyNumber);
+    }
+
+    /// <summary>
+    /// Validates the requested side and status, then returns the entry whose roster eligibility needs.
+    /// </summary>
+    internal static EntryId ResolveEntryId(Match match, Side side, CompositionStatus compositionStatus)
+    {
         MatchSheetEligibility.EnsureDefinedSide(side);
         MatchSheetEligibility.EnsureDefinedCompositionStatus(compositionStatus);
-        MatchSheetEligibility.EnsurePlayerEligible(match, competition, memberId, side);
+        return MatchSheetEligibility.ResolveEntryId(match, side);
+    }
+
+    /// <summary>
+    /// Adds the participation, with the entry returned for <see cref="ResolveEntryId"/>.
+    /// </summary>
+    internal static DeclaredParticipation Execute(
+        Match match,
+        MatchSheetEntry entry,
+        MemberId memberId,
+        Side side,
+        CompositionStatus compositionStatus,
+        IClock clock,
+        int? jerseyNumber)
+    {
+        MatchSheetEligibility.EnsurePlayerEligible(entry, memberId);
         return match.AddDeclaredParticipation(memberId, side, compositionStatus, clock, jerseyNumber);
     }
 }

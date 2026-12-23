@@ -178,6 +178,17 @@ public static class ApplyQualification
                     instruction.EntryId));
         }
 
+        var writes = outcomes
+            .Where(outcome => outcome.Instruction is not null)
+            .Select(outcome => (
+                Destination: ResolveCanonicalStage(outcome.Path.Destination.StageId, competitionStages),
+                Fingerprint: RecordsFormPathResolution(outcome.Path)
+                    ? FormPathResolutionKey.FromQualification(canonicalSource.Id, outcome.Path)
+                    : null,
+                outcome.Instruction!.EntryId))
+            .ToArray();
+        var departures = SwissFormPathReapply.PlanDepartures(writes, coherenceMatches);
+
         foreach (var (path, standing, instruction) in outcomes.Where(outcome => outcome.Path is not null))
         {
             if (instruction is null)
@@ -196,30 +207,12 @@ public static class ApplyQualification
                 path,
                 standing,
                 instruction.EntryId);
-            string? formFingerprint = null;
-            EntryId? previousFormWitness = null;
-            if (path.Destination.TargetsForm || path.Destination.TargetsPopulation)
-            {
-                formFingerprint = FormPathResolutionKey.FromQualification(canonicalSource.Id, path);
-                SwissFormPathReapply.Ensure(
-                    destination,
-                    formFingerprint,
-                    instruction.EntryId,
-                    destinationSnapshots);
-                previousFormWitness = SwissFormPathReapply.PreviousUnplacedWitness(
-                    destination,
-                    formFingerprint,
-                    instruction.EntryId);
-            }
-
             destination.AddResolvedPopulationEntry(instruction.EntryId, clock, provenance);
-            if (formFingerprint is not null)
+            if (RecordsFormPathResolution(path))
             {
-                destination.RecordFormPathResolution(formFingerprint, instruction.EntryId);
-                if (previousFormWitness is { } previous && !previous.Equals(instruction.EntryId))
-                {
-                    destination.RemoveResolvedPopulationEntry(previous, clock, destinationSnapshots);
-                }
+                destination.RecordFormPathResolution(
+                    FormPathResolutionKey.FromQualification(canonicalSource.Id, path),
+                    instruction.EntryId);
             }
 
             if (path.Destination.TargetsGroup)
@@ -246,6 +239,15 @@ public static class ApplyQualification
             }
 
             applied.Add(instruction);
+        }
+
+        foreach (var (destination, entryId) in departures)
+        {
+            destination.RemoveResolvedPopulationEntry(
+                entryId,
+                clock,
+                MaterializedParticipantSnapshots.FromMatches(
+                    coherenceMatches.Where(match => match.StageId.Equals(destination.Id))));
         }
 
         return applied;
@@ -326,6 +328,9 @@ public static class ApplyQualification
                    $"Stage '{stageId}' is not part of the competition stages list.",
                    ApplicationErrorCodes.StageNotInCompetition);
     }
+
+    private static bool RecordsFormPathResolution(QualificationPath path) =>
+        path.Destination.TargetsForm || path.Destination.TargetsPopulation;
 
     private static bool IsGroupScoped(QualificationPath path) =>
         path.Source.GroupId is not null || path.Source.Scope == RankingScope.Group;
