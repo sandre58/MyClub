@@ -60,12 +60,13 @@ public static class ConsultationAssembler
 
         var primary = ResolvePrimaryStage(competition, stages);
         var formatKind = primary is null ? null : StructureSkeleton.InferFormat(primary);
-        var formatLabel = FormatLabel(formatKind, primary);
-        var names = EntryDisplayNames.ToMap(competition);
         var entries = EntryDisplayNames.ToEntries(competition);
 
         var results = AssembleResults(competition, stages, matchesByStage, schedulesByStage);
-        var standings = AssembleStandings(competition, stages, matchesByStage, names, formatKind, penaltiesByStage);
+        var rowsByStage = matchesByStage.ToDictionary(
+            pair => pair.Key,
+            pair => StageStartReadinessGuard.ToSummaryRows(pair.Value));
+        var standings = AssembleStandings(competition, stages, rowsByStage, penaltiesByStage);
         var structure = AssembleStructure(stages, entries, formatKind);
 
         return new ConsultationViewDto(
@@ -74,7 +75,6 @@ public static class ConsultationAssembler
             competition.Status,
             competition.CompletionMode,
             formatKind,
-            formatLabel,
             results,
             standings,
             structure);
@@ -102,12 +102,10 @@ public static class ConsultationAssembler
 
         var primary = ResolvePrimaryStage(competition, stages);
         var formatKind = primary is null ? null : StructureSkeleton.InferFormat(primary);
-        var formatLabel = FormatLabel(formatKind, primary);
-        var names = EntryDisplayNames.ToMap(competition);
         var entries = EntryDisplayNames.ToEntries(competition);
 
         var results = AssembleResults(competition, stages, matchesByStage, schedulesByStage);
-        var standings = AssembleStandings(competition, stages, matchesByStage, names, formatKind, penaltiesByStage);
+        var standings = AssembleStandings(competition, stages, matchesByStage, penaltiesByStage);
         var structure = AssembleStructure(stages, entries, formatKind);
 
         return new ConsultationViewDto(
@@ -116,30 +114,9 @@ public static class ConsultationAssembler
             competition.Status,
             competition.CompletionMode,
             formatKind,
-            formatLabel,
             results,
             standings,
             structure);
-    }
-
-    /// <summary>
-    /// Projects standings tables using the same CalculateStanding path as Consultation.
-    /// Reused by Overview compact standing — does not invent a second ranking algorithm.
-    /// </summary>
-    public static ConsultationStandingsSectionDto ProjectStandings(
-        Competition competition,
-        IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
-    {
-        ArgumentNullException.ThrowIfNull(competition);
-        ArgumentNullException.ThrowIfNull(stages);
-        ArgumentNullException.ThrowIfNull(matchesByStage);
-
-        var primary = ResolvePrimaryStage(competition, stages);
-        var formatKind = primary is null ? null : StructureSkeleton.InferFormat(primary);
-        var names = EntryDisplayNames.ToMap(competition);
-        return AssembleStandings(competition, stages, matchesByStage, names, formatKind, penaltiesByStage);
     }
 
     /// <summary>
@@ -237,17 +214,6 @@ public static class ConsultationAssembler
         return stages.FirstOrDefault(stage => stage.Id.Equals(primaryId));
     }
 
-    private static string FormatLabel(StructureFormatKind? kind, Stage? primary) =>
-        kind switch
-        {
-            StructureFormatKind.Championship => "Championnat",
-            StructureFormatKind.Groups => "Groupes",
-            StructureFormatKind.Cup => "Coupe",
-            StructureFormatKind.Swiss => "Swiss",
-            null when primary is null => "Non configuré",
-            _ => "Structure partielle"
-        };
-
     private static List<ConsultationResultDto> AssembleResults(
         Competition competition,
         IReadOnlyList<Stage> stages,
@@ -336,169 +302,28 @@ public static class ConsultationAssembler
         Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
-        IReadOnlyDictionary<EntryId, string> names,
-        StructureFormatKind? primaryFormat,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
-        switch (primaryFormat)
-        {
-            case StructureFormatKind.Cup:
-                return new ConsultationStandingsSectionDto(false, NotApplicableCupFormat, []);
-            case StructureFormatKind.Swiss:
-            case StructureFormatKind.Championship:
-            case StructureFormatKind.Groups:
-                break;
-            case null when stages.All(stage => stage.Regulation.StandingRules is null):
-                {
-                    var onlyCup = stages.Count > 0 &&
-                                  stages.All(stage => StructureSkeleton.InferFormat(stage) == StructureFormatKind.Cup);
-                    return new ConsultationStandingsSectionDto(
-                        false,
-                        onlyCup ? NotApplicableCupFormat : NotApplicableNoStructure,
-                        []);
-                }
+        ConsultationStandingTableDto[] tables =
+        [
+            .. stages.SelectMany(stage => ProjectStandingsForStage(
+                competition,
+                stage,
+                matchesByStage.TryGetValue(stage.Id, out var rows) ? rows : [],
+                penaltiesByStage).Tables)
+        ];
 
-            default:
-                throw new ArgumentOutOfRangeException(nameof(primaryFormat), primaryFormat, null);
+        if (tables.Length > 0)
+        {
+            return new ConsultationStandingsSectionDto(true, null, tables);
         }
 
-        var tables = new List<ConsultationStandingTableDto>();
-        foreach (var stage in stages)
-        {
-            if (stage.Regulation.StandingRules is null)
-            {
-                continue;
-            }
-
-            var format = StructureSkeleton.InferFormat(stage);
-            if (format is not (StructureFormatKind.Championship or StructureFormatKind.Groups
-                or StructureFormatKind.Swiss))
-            {
-                continue;
-            }
-
-            var rows = matchesByStage.TryGetValue(stage.Id, out var list) ? list : [];
-
-            if (format is StructureFormatKind.Championship or StructureFormatKind.Swiss)
-            {
-                var standings = PhaseStandings.From(competition, stage, rows, penaltiesByStage);
-                if (standings.ParticipantIds.Count == 0)
-                {
-                    continue;
-                }
-
-                var standing = standings.Overall();
-                tables.Add(new ConsultationStandingTableDto(
-                    ScopeOverall,
-                    stage.Id.Value,
-                    stage.Name.Value,
-                    null,
-                    null,
-                    MapRows(standing, names)));
-            }
-            else
-            {
-                tables.AddRange(from @group in stage.Groups
-                    where @group.EntryIds.Count > 0
-                    let standing = PhaseStandings.From(competition, stage, rows, penaltiesByStage).Group(@group.Id)
-                    select new ConsultationStandingTableDto(
-                        ScopeGroup,
-                        stage.Id.Value,
-                        stage.Name.Value,
-                        @group.Id.Value,
-                        @group.Name,
-                        MapRows(standing, names)));
-            }
-        }
-
-        return tables.Count == 0
-            ? new ConsultationStandingsSectionDto(false, NotApplicableNoStructure, [])
-            : new ConsultationStandingsSectionDto(true, null, tables);
-    }
-
-    private static ConsultationStandingsSectionDto AssembleStandings(
-        Competition competition,
-        IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage,
-        IReadOnlyDictionary<EntryId, string> names,
-        StructureFormatKind? primaryFormat,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
-    {
-        switch (primaryFormat)
-        {
-            case StructureFormatKind.Cup:
-                return new ConsultationStandingsSectionDto(false, NotApplicableCupFormat, []);
-            case StructureFormatKind.Swiss:
-            case StructureFormatKind.Championship:
-            case StructureFormatKind.Groups:
-                break;
-            case null when stages.All(stage => stage.Regulation.StandingRules is null):
-                {
-                    var onlyCup = stages.Count > 0 &&
-                                  stages.All(stage => StructureSkeleton.InferFormat(stage) == StructureFormatKind.Cup);
-                    return new ConsultationStandingsSectionDto(
-                        false,
-                        onlyCup ? NotApplicableCupFormat : NotApplicableNoStructure,
-                        []);
-                }
-
-            default:
-                throw new ArgumentOutOfRangeException(nameof(primaryFormat), primaryFormat, null);
-        }
-
-        var tables = new List<ConsultationStandingTableDto>();
-        foreach (var stage in stages)
-        {
-            if (stage.Regulation.StandingRules is null)
-            {
-                continue;
-            }
-
-            var format = StructureSkeleton.InferFormat(stage);
-            if (format is not (StructureFormatKind.Championship or StructureFormatKind.Groups
-                or StructureFormatKind.Swiss))
-            {
-                continue;
-            }
-
-            var matches = matchesByStage.TryGetValue(stage.Id, out var list) ? list : [];
-
-            if (format is StructureFormatKind.Championship or StructureFormatKind.Swiss)
-            {
-                var standings = PhaseStandings.From(competition, stage, matches, penaltiesByStage);
-                if (standings.ParticipantIds.Count == 0)
-                {
-                    continue;
-                }
-
-                var standing = standings.Overall();
-                tables.Add(new ConsultationStandingTableDto(
-                    ScopeOverall,
-                    stage.Id.Value,
-                    stage.Name.Value,
-                    null,
-                    null,
-                    MapRows(standing, names)));
-            }
-            else
-            {
-                tables.AddRange(from @group in stage.Groups
-                    where @group.EntryIds.Count > 0
-                    let standing =
-                        PhaseStandings.From(competition, stage, matches, penaltiesByStage).Group(@group.Id)
-                    select new ConsultationStandingTableDto(
-                        ScopeGroup,
-                        stage.Id.Value,
-                        stage.Name.Value,
-                        @group.Id.Value,
-                        @group.Name,
-                        MapRows(standing, names)));
-            }
-        }
-
-        return tables.Count == 0
-            ? new ConsultationStandingsSectionDto(false, NotApplicableNoStructure, [])
-            : new ConsultationStandingsSectionDto(true, null, tables);
+        var onlyCup = stages.Count > 0 &&
+                      stages.All(stage => StructureSkeleton.InferFormat(stage) == StructureFormatKind.Cup);
+        return new ConsultationStandingsSectionDto(
+            false,
+            onlyCup ? NotApplicableCupFormat : NotApplicableNoStructure,
+            []);
     }
 
     private static IReadOnlyList<ConsultationStandingRowDto> MapRows(
