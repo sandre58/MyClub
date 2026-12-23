@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
+using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -27,7 +28,7 @@ public sealed class CompetitionListAssemblerTests
         var end = new DateTimeOffset(2027, 3, 28, 0, 0, 0, TimeSpan.Zero);
         competition.SetSchedule(start, end, _clock);
 
-        var items = CompetitionListAssembler.Assemble([competition]);
+        var items = CompetitionListAssembler.Assemble([ToRow(competition)]);
 
         items.Should().ContainSingle();
         items[0].Name.Should().Be("Spring Cup");
@@ -43,9 +44,19 @@ public sealed class CompetitionListAssemblerTests
             SampleRegulations.Standard(),
             _clock);
 
-        var items = CompetitionListAssembler.Assemble([competition]);
+        var items = CompetitionListAssembler.Assemble([ToRow(competition)]);
 
         items[0].ScheduledStart.Should().BeNull();
         items[0].ScheduledEnd.Should().BeNull();
     }
+
+    private static CompetitionListRow ToRow(Competition competition) =>
+        new(
+            competition.Id,
+            competition.Name,
+            competition.Status,
+            competition.ShortName,
+            competition.LogoMediaId,
+            competition.ScheduledStart,
+            competition.ScheduledEnd);
 }

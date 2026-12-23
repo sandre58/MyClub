@@ -27,7 +27,7 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
     /// <inheritdoc />
     public async Task<IReadOnlyList<Competition>> ListAsync(CancellationToken cancellationToken = default)
     {
-        // List does not hydrate StageIds / entry sort — enough for Competition List rows.
+        // StageIds and entry order are not hydrated.
         var competitions = await context.Set<Competition>()
             .AsNoTracking()
             .AsSplitQuery()
@@ -39,6 +39,30 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
             .. competitions
                 .OrderBy(competition => competition.Name.Value, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(competition => competition.Id.Value)
+        ];
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<CompetitionListRow>> ListRowsAsync(CancellationToken cancellationToken = default)
+    {
+        var rows = await context.Set<Competition>()
+            .AsNoTracking()
+            .Select(competition => new CompetitionListRow(
+                competition.Id,
+                competition.Name,
+                competition.Status,
+                competition.ShortName,
+                competition.LogoMediaId,
+                competition.ScheduledStart,
+                competition.ScheduledEnd))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return
+        [
+            .. rows
+                .OrderBy(row => row.Name.Value, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(row => row.Id.Value)
         ];
     }
 
@@ -61,7 +85,12 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
         bool trackChanges,
         CancellationToken cancellationToken)
     {
-        var query = context.Set<Competition>().AsQueryable();
+        // Split query: a single join would repeat the competition and entry columns on every declared member row.
+        // Order in SQL: shadow sort_order cannot be read back from an untracked graph.
+        var query = context.Set<Competition>()
+            .Include(candidate => candidate.Entries.OrderBy(entry => EF.Property<int>(entry, "SortOrder")))
+            .ThenInclude(entry => entry.DeclaredMembers.OrderBy(member => EF.Property<int>(member, "SortOrder")))
+            .AsSplitQuery();
         if (!trackChanges)
         {
             query = query.AsNoTracking();

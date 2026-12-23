@@ -31,11 +31,18 @@ public interface ICompetitionRepository
     Task<Competition?> GetByIdReadOnlyAsync(CompetitionId id, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Lists competitions for the organizer Competition List (no stage hydration).
+    /// Lists every competition with its entries, without stage hydration.
     /// </summary>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>Competitions ordered by name, then identity.</returns>
     Task<IReadOnlyList<Competition>> ListAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Lists the rows of the organizer Competition List without loading entries or rosters.
+    /// </summary>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>Rows ordered by name, then identity.</returns>
+    Task<IReadOnlyList<CompetitionListRow>> ListRowsAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Counts ordered stage rows for a competition without loading the aggregate.

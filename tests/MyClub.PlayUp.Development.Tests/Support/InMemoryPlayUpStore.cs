@@ -57,6 +57,19 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     public Task<IReadOnlyList<Competition>> ListAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<Competition>>([.. _competitions.Values]);
 
+    public Task<IReadOnlyList<CompetitionListRow>> ListRowsAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<CompetitionListRow>>(
+        [
+            .. _competitions.Values.Select(competition => new CompetitionListRow(
+                competition.Id,
+                competition.Name,
+                competition.Status,
+                competition.ShortName,
+                competition.LogoMediaId,
+                competition.ScheduledStart,
+                competition.ScheduledEnd))
+        ]);
+
     public Task<int> CountStagesReadOnlyAsync(CompetitionId id, CancellationToken cancellationToken = default) =>
         Task.FromResult(_stages.Values.Count(stage => stage.CompetitionId.Equals(id)));
 

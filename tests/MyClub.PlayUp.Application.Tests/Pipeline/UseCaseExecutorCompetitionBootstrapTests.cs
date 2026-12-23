@@ -68,8 +68,12 @@ public sealed class UseCaseExecutorCompetitionBootstrapTests
         var second = CreateCompetition.Execute("Beta", _clock);
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
         competitions
-            .Setup(repository => repository.ListAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync([first, second]);
+            .Setup(repository => repository.ListRowsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+            [
+                new CompetitionListRow(first.Id, first.Name, first.Status, null, null, null, null),
+                new CompetitionListRow(second.Id, second.Name, second.Status, null, null, null, null)
+            ]);
         var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))

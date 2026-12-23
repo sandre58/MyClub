@@ -14,10 +14,11 @@ namespace MyClub.PlayUp.Domain.Tests.Standings;
 
 public sealed class StandingCalculatorTests
 {
-    private readonly EntryId _a = EntryId.New();
-    private readonly EntryId _b = EntryId.New();
-    private readonly EntryId _c = EntryId.New();
-    private readonly EntryId _d = EntryId.New();
+    // Fixed ascending identities: ties left by the criteria are ordered by entry identifier.
+    private readonly EntryId _a = new(new Guid("00000000-0000-0000-0000-000000000001"));
+    private readonly EntryId _b = new(new Guid("00000000-0000-0000-0000-000000000002"));
+    private readonly EntryId _c = new(new Guid("00000000-0000-0000-0000-000000000003"));
+    private readonly EntryId _d = new(new Guid("00000000-0000-0000-0000-000000000004"));
 
     [Fact]
     public void Calculate_orders_by_points_then_goal_difference()
