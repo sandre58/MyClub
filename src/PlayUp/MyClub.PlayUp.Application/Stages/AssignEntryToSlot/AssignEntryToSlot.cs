@@ -74,9 +74,9 @@ public static class AssignEntryToSlot
                 StageErrorCodes.CupBeyondEntryRoundSlot);
         }
 
-        var proposedOccupants = MaterializedOpponentCoherence.CopySlotOccupants(stage);
+        var proposedOccupants = MaterializedOpponentCoherenceValidator.CopySlotOccupants(stage);
         proposedOccupants[slot.SlotKey] = entryId;
-        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+        MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(
             stage,
             proposedOccupants,
             MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []));

@@ -118,10 +118,10 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
     {
         var competition = CreateCompetition.Execute("G-MAT1-N2", _clock);
         var stage = CreateSemiStage(competition.Id);
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules(
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules(
             [
-                new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1)
+                new FinalRankingPath("P1", ProgressionOutcome.Winner, 1)
             ]),
             _clock);
         stage.ReplaceBracketPairs([new BracketPair("P2", "SF2-A", "SF2-B")]);

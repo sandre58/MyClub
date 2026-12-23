@@ -187,7 +187,7 @@ public static class StageErrorCodes
     /// <summary>
     /// Gets the code when a placement award path source fixture does not match the supplied fixture identity.
     /// </summary>
-    public const string PlacementAwardApplyFixtureMismatch = "Stage.PlacementAwardApplyFixtureMismatch";
+    public const string FinalRankingApplyFixtureMismatch = "Stage.FinalRankingApplyFixtureMismatch";
 
     /// <summary>
     /// Gets the code when a draw cannot be found.

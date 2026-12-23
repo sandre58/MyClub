@@ -156,7 +156,7 @@ public static class FixtureOutcomeResolver
         IReadOnlyList<FixtureLegSnapshot> legs,
         EntryId entryA,
         EntryId entryB) =>
-        TwoLegAggregateStillLevel.Evaluate(tieFormat, entryA, entryB, legs) switch
+        TwoLegAggregateEvaluator.Evaluate(tieFormat, entryA, entryB, legs) switch
         {
             TwoLegAggregatePlayDecision.EntryAWins => new FixtureOutcome(entryA, entryB),
             TwoLegAggregatePlayDecision.EntryBWins => new FixtureOutcome(entryB, entryA),

@@ -31,7 +31,7 @@ public sealed partial class Stage
         var slot = new Slot(key);
         if (CupShape is not null)
         {
-            slot.AssignEntryUniquenessGroup(CupTreeSlotOccupancyRound.ResolveGroup(key));
+            slot.AssignEntryUniquenessGroup(CupTreeSlotOccupancyRoundResolver.ResolveGroup(key));
         }
 
         _slots.Add(slot);
@@ -207,7 +207,7 @@ public sealed partial class Stage
             return;
         }
 
-        MaterializedOpponentCoherence.EnsureEntryNotBoundToAttachedMatch(
+        MaterializedOpponentCoherenceValidator.EnsureEntryNotBoundToAttachedMatch(
             this,
             entryId,
             materializedParticipants ?? []);
@@ -468,9 +468,9 @@ public sealed partial class Stage
 
         var key = SlotKey.Create(slotKey).Value;
         var slot = FindSlot(key)!;
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(this);
         proposed[key] = entryId;
-        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+        MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(
             this,
             proposed,
             materializedParticipants ?? []);
@@ -488,7 +488,7 @@ public sealed partial class Stage
 
         WriteSlotOccupant(slot, entryId, ResolutionProvenance.Direct(key, entryId), clock);
         InvalidateLookupCaches();
-        TryRecordSwissRoundOneBye();
+        RecordSwissRoundOneByeIfEligible();
     }
 
     /// <summary>
@@ -610,9 +610,9 @@ public sealed partial class Stage
             return;
         }
 
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(this);
         proposed[key] = null;
-        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+        MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(
             this,
             proposed,
             materializedParticipants ?? []);
@@ -666,7 +666,7 @@ public sealed partial class Stage
         {
             WriteSlotOccupant(slot, entryId, provenance, clock);
             InvalidateLookupCaches();
-            TryRecordSwissRoundOneBye();
+            RecordSwissRoundOneByeIfEligible();
             return;
         }
 
@@ -677,16 +677,16 @@ public sealed partial class Stage
                 StageErrorCodes.DuplicateEntry);
         }
 
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(this);
         proposed[key] = entryId;
-        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+        MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(
             this,
             proposed,
             materializedParticipants ?? []);
 
         WriteSlotOccupant(slot, entryId, provenance, clock);
         InvalidateLookupCaches();
-        TryRecordSwissRoundOneBye();
+        RecordSwissRoundOneByeIfEligible();
     }
 
     /// <summary>
@@ -725,9 +725,9 @@ public sealed partial class Stage
                 StageErrorCodes.DuplicateEntry);
         }
 
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(this);
         proposed[key] = entryId;
-        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+        MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(
             this,
             proposed,
             materializedParticipants ?? []);
@@ -749,7 +749,7 @@ public sealed partial class Stage
 
         WriteSlotOccupant(slot, entryId, written, clock);
         InvalidateLookupCaches();
-        TryRecordSwissRoundOneBye();
+        RecordSwissRoundOneByeIfEligible();
     }
 
     /// <summary>
@@ -897,9 +897,9 @@ public sealed partial class Stage
             return;
         }
 
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(this);
         proposed[key] = null;
-        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+        MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(
             this,
             proposed,
             materializedParticipants ?? []);

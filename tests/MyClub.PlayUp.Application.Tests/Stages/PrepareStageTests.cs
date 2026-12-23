@@ -209,11 +209,11 @@ public sealed class PrepareStageTests
         stage.ReplaceManualEntries([a, b], _clock);
         stage.AssignEntryToSlot("F-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("F-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules(
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules(
             [
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1),
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Loser, 2)
+                new FinalRankingPath("FINAL", ProgressionOutcome.Winner, 1),
+                new FinalRankingPath("FINAL", ProgressionOutcome.Loser, 2)
             ]),
             _clock);
 

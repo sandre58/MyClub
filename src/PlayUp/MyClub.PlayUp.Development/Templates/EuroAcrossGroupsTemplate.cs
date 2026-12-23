@@ -28,7 +28,7 @@ public sealed class EuroAcrossGroupsTemplate : ICompetitionTemplate
 
     /// <inheritdoc />
     public string Description =>
-        "Groups 6×4 → Top2 + best 4 thirds (AcrossGroups P=3) → R16 population → Slot Draw → QF→SF→Final · PlacementAwards 1–2 · Completed + Outcome. :progress ignored.";
+        "Groups 6×4 → Top2 + best 4 thirds (AcrossGroups P=3) → R16 population → Slot Draw → QF→SF→Final · FinalRankings 1–2 · Completed + Outcome. :progress ignored.";
 
     /// <inheritdoc />
     public CompetitionRecipe Recipe { get; } = new()

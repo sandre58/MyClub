@@ -43,8 +43,8 @@ public sealed class StructurePrepareAttributionTests
     {
         var (competition, stage) = CreateFedCupFinal(
             [
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1),
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Loser, 2)
+                new FinalRankingPath("FINAL", ProgressionOutcome.Winner, 1),
+                new FinalRankingPath("FINAL", ProgressionOutcome.Loser, 2)
             ],
             true);
 
@@ -59,7 +59,7 @@ public sealed class StructurePrepareAttributionTests
     public void R3_authored_award_unreachable_blocks_Prepare_with_Attribution()
     {
         var (competition, stage) = CreateFedCupFinal(
-            [new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1)],
+            [new FinalRankingPath("FINAL", ProgressionOutcome.Winner, 1)],
             false);
 
         var hub = AssembleHub(competition, stage);
@@ -96,11 +96,11 @@ public sealed class StructurePrepareAttributionTests
         stage.AddSlot("B-A");
         stage.AddSlot("B-B");
         stage.ReplaceBracketPairs([new BracketPair("BRONZE", "B-A", "B-B")]);
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules(
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules(
             [
-                new PlacementAwardPath("BRONZE", ProgressionOutcome.Winner, 3),
-                new PlacementAwardPath("BRONZE", ProgressionOutcome.Loser, 4)
+                new FinalRankingPath("BRONZE", ProgressionOutcome.Winner, 3),
+                new FinalRankingPath("BRONZE", ProgressionOutcome.Loser, 4)
             ]),
             _clock);
         FeedSlots(stage, "B-A", "B-B");
@@ -117,7 +117,7 @@ public sealed class StructurePrepareAttributionTests
     public void R5_incomplete_match_results_do_not_block_Prepare_when_bracket_coherent()
     {
         var (competition, stage) = CreateFedCupFinal(
-            [new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1)],
+            [new FinalRankingPath("FINAL", ProgressionOutcome.Winner, 1)],
             true);
 
         var hub = AssembleHub(competition, stage);
@@ -169,7 +169,7 @@ public sealed class StructurePrepareAttributionTests
     }
 
     private (Competition Competition, Stage Stage) CreateFedCupFinal(
-        IReadOnlyList<PlacementAwardPath>? placementRules,
+        IReadOnlyList<FinalRankingPath>? placementRules,
         bool bracketIntact)
     {
         var competition = CreateCompetition.Execute("Cup final", _clock);
@@ -191,7 +191,7 @@ public sealed class StructurePrepareAttributionTests
 
         if (placementRules is { Count: > 0 })
         {
-            stage.ReplacePlacementAwardRules(new PlacementAwardRules(placementRules), _clock);
+            stage.ReplaceFinalRankingRules(new FinalRankingRules(placementRules), _clock);
         }
 
         if (!bracketIntact)

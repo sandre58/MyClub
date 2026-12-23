@@ -143,8 +143,8 @@ public static class StructureViewAssembler
     /// <summary>Replace or clear a Round TieFormat.</summary>
     public const string ActionReplaceRoundTieFormat = "ReplaceRoundTieFormat";
 
-    /// <summary>Replace or clear PlacementAwardRules (final competition ranks).</summary>
-    public const string ActionReplacePlacementAwardRules = "ReplacePlacementAwardRules";
+    /// <summary>Replace or clear FinalRankingRules (final competition ranks).</summary>
+    public const string ActionReplaceFinalRankingRules = "ReplaceFinalRankingRules";
 
     /// <summary>Stage structure issue: qualification destination stage missing from competition.</summary>
     public const string IssueDanglingQualificationTarget = "DanglingQualificationTarget";
@@ -384,7 +384,7 @@ public static class StructureViewAssembler
             regulation.ProgressionRules);
         var qualificationPathCount = regulation.QualificationRules?.Paths.Count ?? 0;
         var progressionPathCount = regulation.ProgressionRules?.Paths.Count ?? 0;
-        var placement = regulation.PlacementAwardRules;
+        var placement = regulation.FinalRankingRules;
         var storedTie = regulation.TieFormat
                         ?? stage.Rounds.Select(round => round.TieFormat).FirstOrDefault(tie => tie is not null);
         var hasTie = storedTie is not null;
@@ -435,7 +435,7 @@ public static class StructureViewAssembler
             hasTiePenaltyShootout = false;
         }
 
-        IReadOnlyList<StructurePlacementAwardDto>? placementAwards = placement?.Paths
+        IReadOnlyList<StructureFinalRankingDto>? finalRankings = placement?.Paths
             .OrderBy(path => path.Rank)
             .Select(path =>
             {
@@ -443,7 +443,7 @@ public static class StructureViewAssembler
                 var matchNumber = fixture is not null
                     ? ConfrontationDisplayOrdinal.TryGetForFixture(stage, fixture.Id)
                     : ConfrontationDisplayOrdinal.TryGetForPairKey(stage, path.SourcePairKey);
-                return new StructurePlacementAwardDto(
+                return new StructureFinalRankingDto(
                     path.Rank,
                     path.Outcome,
                     path.SourcePairKey,
@@ -613,7 +613,7 @@ public static class StructureViewAssembler
             standing?.RankingCriteria,
             placement is not null,
             placement?.Paths.Count ?? 0,
-            placementAwards,
+            finalRankings,
             formatKind,
             stage.SwissSettings?.RoundCount,
             match.AdministrativeResultPolicy.ForfeitWinnerGoals,
@@ -901,7 +901,7 @@ public static class StructureViewAssembler
         if (StageClassification.IsNonClassifyingPhase(stage))
         {
             actions.Add(ActionReplaceProgressionRules);
-            actions.Add(ActionReplacePlacementAwardRules);
+            actions.Add(ActionReplaceFinalRankingRules);
         }
 
         if (stage.Regulation.StandingRules is not null
@@ -1027,7 +1027,7 @@ public static class StructureViewAssembler
         if (StageClassification.IsNonClassifyingPhase(stage))
         {
             actions.Add(ActionReplaceProgressionRules);
-            actions.Add(ActionReplacePlacementAwardRules);
+            actions.Add(ActionReplaceFinalRankingRules);
         }
 
         actions.Add(ActionReplaceManualEntries);

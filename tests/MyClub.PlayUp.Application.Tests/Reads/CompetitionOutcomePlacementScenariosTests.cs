@@ -18,7 +18,7 @@ using Xunit;
 namespace MyClub.PlayUp.Application.Tests.Reads;
 
 /// <summary>
-/// Placement-award reference scenarios — PlacementAwardRules → ResolvePlacementAwards → CompetitionOutcome.
+/// Final-ranking reference scenarios — FinalRankingRules → ResolveFinalRankings → CompetitionOutcome.
 /// Proves amateur placement / consolation shapes without Host or SPA.
 /// Groups → slots (qualification/progression) are out of scope here; awards are the seam under test.
 /// </summary>
@@ -71,14 +71,14 @@ public sealed class CompetitionOutcomePlacementScenariosTests
         }
 
         // Same truth via pure resolver (no Overview lifecycle gate).
-        var resolved = ResolvePlacementAwards.Execute(
+        var resolved = ResolveFinalRankings.Execute(
             [scenario.Stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [scenario.Stage.Id] = scenario.Matches });
         resolved.Select(i => i.Rank).Should().Equal(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
     }
 
     /// <summary>
-    /// Cup 16 + consolation: eight terminal fixtures award ranks 1–16 via explicit PlacementAwardPath,
+    /// Cup 16 + consolation: eight terminal fixtures award ranks 1–16 via explicit FinalRankingPath,
     /// never via SlotKey heuristics (Consolante3 ≠ rank).
     /// </summary>
     [Fact]
@@ -193,7 +193,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
         var round = stage.AddRound("Placement round", _clock);
         competition.AddStage(stage.Id, _clock);
 
-        var awardPaths = new List<PlacementAwardPath>();
+        var awardPaths = new List<FinalRankingPath>();
         var fixtureIds = new List<FixtureId>();
         var pairs = new List<BracketPair>(fixtures.Length);
 
@@ -215,11 +215,11 @@ public sealed class CompetitionOutcomePlacementScenariosTests
             var pair = pairs[i];
             var fixture = stage.AddFixture(round.Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
             fixtureIds.Add(fixture.Id);
-            awardPaths.Add(new PlacementAwardPath(PathKey(fixture), ProgressionOutcome.Winner, winnerRank));
-            awardPaths.Add(new PlacementAwardPath(PathKey(fixture), ProgressionOutcome.Loser, loserRank));
+            awardPaths.Add(new FinalRankingPath(PathKey(fixture), ProgressionOutcome.Winner, winnerRank));
+            awardPaths.Add(new FinalRankingPath(PathKey(fixture), ProgressionOutcome.Loser, loserRank));
         }
 
-        stage.ReplacePlacementAwardRules(new PlacementAwardRules(awardPaths), _clock);
+        stage.ReplaceFinalRankingRules(new FinalRankingRules(awardPaths), _clock);
 
         return new PlacementScenario(competition, stage, entries, fixtureIds, []);
     }

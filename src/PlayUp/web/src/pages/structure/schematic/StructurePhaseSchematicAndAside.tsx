@@ -16,12 +16,12 @@ import {
 import type {
   CompetitionStatus,
   SchematicCase,
-  StructurePlacementAward,
+  StructureFinalRanking,
   StructureStageHubSummary,
   StageSchematic,
 } from '../../../types';
 import { EmptyState } from '../../../ui';
-import { CompositionPlacementAwardLabel } from '../composition/CompositionPlacementAwardLabel';
+import { CompositionFinalRankingLabel } from '../composition/CompositionFinalRankingLabel';
 import { PhaseSchematic, type CupPairProductionState } from './phaseSchematic';
 import { StructurePhaseMatchTilePanel } from '../matchs/StructurePhaseMatchTilePanel';
 import { StructurePhaseOperationalStrip } from '../fiche/StructurePhaseOperationalStrip';
@@ -72,7 +72,7 @@ export function StructurePhaseSchematicAndAside({
   attributionEditControl,
   attributionBanners,
   hasAttribution,
-  placementAwards,
+  finalRankings,
   initialHighlightSlotKey,
   onInitialHighlightConsumed,
 }: {
@@ -113,7 +113,7 @@ export function StructurePhaseSchematicAndAside({
   attributionEditControl: ReactNode;
   attributionBanners: ReactNode;
   hasAttribution: boolean;
-  placementAwards: readonly StructurePlacementAward[];
+  finalRankings: readonly StructureFinalRanking[];
   initialHighlightSlotKey?: string | null;
   onInitialHighlightConsumed?: () => void;
 }) {
@@ -333,7 +333,7 @@ export function StructurePhaseSchematicAndAside({
                 >
                   {hasAttribution ? (
                     <ul className="structure-feed-group__rules">
-                      {[...(placementAwards ?? [])]
+                      {[...(finalRankings ?? [])]
                         .sort((a, b) => a.rank - b.rank)
                         .map((award) => {
                           const parts = placementRuleParts(award, t);
@@ -342,7 +342,7 @@ export function StructurePhaseSchematicAndAside({
                               key={`${award.rank}-${award.outcome}-${award.sourcePairKey}`}
                               className="structure-feed-group__rule-line"
                             >
-                              <CompositionPlacementAwardLabel
+                              <CompositionFinalRankingLabel
                                 rank={parts.rank}
                                 medal={parts.medal}
                                 rule={{

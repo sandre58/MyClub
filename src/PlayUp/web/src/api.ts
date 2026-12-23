@@ -46,7 +46,7 @@ export {
   replaceCupShape,
   replaceStageQualificationRules,
   replaceStageProgressionRules,
-  replaceStagePlacementAwardRules,
+  replaceStageFinalRankingRules,
   replaceStageMatchRules,
   replaceStageStandingRules,
   bindStageRegulation,

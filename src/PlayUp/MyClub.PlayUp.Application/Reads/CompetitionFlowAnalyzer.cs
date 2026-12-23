@@ -362,7 +362,7 @@ public static class CompetitionFlowAnalyzer
 
         foreach (var stage in stages)
         {
-            if (stage.Regulation.PlacementAwardRules is not { } placement)
+            if (stage.Regulation.FinalRankingRules is not { } placement)
             {
                 continue;
             }
@@ -389,7 +389,7 @@ public static class CompetitionFlowAnalyzer
                 }
             }
 
-            // ExpectedRanks for PlacementAwards are the authored ranks on this stage.
+            // ExpectedRanks for FinalRankings are the authored ranks on this stage.
             diagnostics.AddRange(from rank in authoredOnStage
                                  where !reachableOnStage.Contains(rank)
                                  select new CompetitionFlowDiagnostic(ExpectedRankUnreachable, stage.Id.Value));
@@ -667,7 +667,7 @@ public static class CompetitionFlowAnalyzer
             }
         }
 
-        if (stage.Regulation.PlacementAwardRules is not { } placement) return keys;
+        if (stage.Regulation.FinalRankingRules is not { } placement) return keys;
         foreach (var path in placement.Paths)
         {
             keys.Add(path.SourcePairKey);

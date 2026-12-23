@@ -109,10 +109,10 @@ public sealed class TieFormatEntryRoundConfrontationTests
         stage.ReplaceBracketPairs([new BracketPair(pairKey, "QF-A", "QF-B")]);
         stage.ApplyResolvedEntry("QF-A", home, _clock, ResolutionProvenance.Unverified());
         stage.ApplyResolvedEntry("QF-B", away, _clock, ResolutionProvenance.Unverified());
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules(
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules(
             [
-                new PlacementAwardPath(pairKey, ProgressionOutcome.Winner, 1)
+                new FinalRankingPath(pairKey, ProgressionOutcome.Winner, 1)
             ]),
             _clock);
         if (prepare)

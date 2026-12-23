@@ -500,8 +500,8 @@ public sealed class PipelineSeedTests
         if (stageCount > 2)
         {
             var awards = store.AllStages
-                .Where(stage => stage.Regulation.PlacementAwardRules is not null)
-                .SelectMany(stage => stage.Regulation.PlacementAwardRules!.Paths)
+                .Where(stage => stage.Regulation.FinalRankingRules is not null)
+                .SelectMany(stage => stage.Regulation.FinalRankingRules!.Paths)
                 .Select(path => path.Rank);
             awards.Should().BeEquivalentTo([1, 2, 3, 4]);
         }
@@ -545,7 +545,7 @@ public sealed class PipelineSeedTests
         competition.Regulation.EntryRules.MaximumTeams.Should().Be(16);
         groups.Regulation.DrawRules!.PotRules.Should().NotBeNull();
         groups.Regulation.QualificationRules!.Paths.Should().OnlyContain(path => path.Destination.StageId.Equals(knockout.Id));
-        knockout.Regulation.PlacementAwardRules!.Paths.Select(path => path.Rank).Should().BeEquivalentTo([1, 2]);
+        knockout.Regulation.FinalRankingRules!.Paths.Select(path => path.Rank).Should().BeEquivalentTo([1, 2]);
         knockout.Rounds.OrderBy(round => round.CupTreeRoundNumber).Select(round => round.Name)
             .Should().Equal("Quarts de finale", "Demi-finales", "Finale");
 
@@ -565,7 +565,7 @@ public sealed class PipelineSeedTests
         var final = store.AllStages.Should().ContainSingle().Subject;
         Stage.ResolveEffectiveDefault(final.Regulation).NumberOfLegs.Should().Be(TieFormat.TwoLegs);
         final.Rounds.Should().ContainSingle().Which.TieFormat!.PenaltyShootoutRule.Should().NotBeNull();
-        final.Regulation.PlacementAwardRules!.Paths.Should().HaveCount(2);
+        final.Regulation.FinalRankingRules!.Paths.Should().HaveCount(2);
     }
 
     [Fact]

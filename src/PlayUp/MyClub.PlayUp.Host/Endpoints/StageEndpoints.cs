@@ -462,16 +462,16 @@ internal static class StageEndpoints
             });
 
         app.MapPut(
-            "/stages/{stageId:guid}/placement-award-rules",
+            "/stages/{stageId:guid}/final-ranking-rules",
             async (
                 Guid stageId,
-                ReplaceStagePlacementAwardRulesRequest request,
+                ReplaceStageFinalRankingRulesRequest request,
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
                 ArgumentNullException.ThrowIfNull(request);
                 RulesReplaceBodyGuard.EnsureListOrClear(request.Clear, request.Paths?.Count);
-                IReadOnlyList<PlacementAwardPathSpec>? paths = null;
+                IReadOnlyList<FinalRankingPathSpec>? paths = null;
                 if (request.Paths is { Count: > 0 })
                 {
                     paths =
@@ -482,15 +482,15 @@ internal static class StageEndpoints
                                 var pairKey = path.SourcePairKey.Trim();
                                 return string.IsNullOrEmpty(pairKey)
                                     ? throw new ApplicationFailureException(
-                                        "Placement award path requires SourcePairKey.",
+                                        "Final ranking path requires SourcePairKey.",
                                         ApplicationErrorCodes.InvalidStructureIntent)
-                                    : new PlacementAwardPathSpec(pairKey, path.Outcome, path.Rank);
+                                    : new FinalRankingPathSpec(pairKey, path.Outcome, path.Rank);
                             })
                     ];
                 }
 
                 await executor
-                    .ReplaceStagePlacementAwardRulesAsync(new StageId(stageId), paths, cancellationToken)
+                    .ReplaceStageFinalRankingRulesAsync(new StageId(stageId), paths, cancellationToken)
                     .ConfigureAwait(false);
                 return Results.NoContent();
             });

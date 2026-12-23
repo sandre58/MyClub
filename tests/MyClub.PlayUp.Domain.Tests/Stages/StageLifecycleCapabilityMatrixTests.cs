@@ -217,8 +217,8 @@ public sealed class StageLifecycleCapabilityMatrixTests
             caps.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked);
 
         Expect(
-            "placement-award-rules",
-            () => Build(topology, status).Stage.ReplacePlacementAwardRules(null, _clock),
+            "final-ranking-rules",
+            () => Build(topology, status).Stage.ReplaceFinalRankingRules(null, _clock),
             caps.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked);
 
         Expect(

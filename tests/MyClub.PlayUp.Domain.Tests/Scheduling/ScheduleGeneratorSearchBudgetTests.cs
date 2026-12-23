@@ -219,8 +219,8 @@ public sealed class ScheduleGeneratorSearchBudgetTests
             from j in Enumerable.Range(i + 1, entries.Length - i - 1)
             select Match(
                 MatchId.New(),
-                home: MatchParticipantRef.Known(entries[i]),
-                away: MatchParticipantRef.Known(entries[j]))).ToArray();
+                home: ScheduledParticipantRef.Known(entries[i]),
+                away: ScheduledParticipantRef.Known(entries[j]))).ToArray();
         var request = new SchedulingRequest(
             HorizonMinutes(300),
             Granularity(5),
@@ -385,10 +385,10 @@ public sealed class ScheduleGeneratorSearchBudgetTests
                 away: withParticipants ? RandomParticipant() : null))
             .ToList();
 
-        MatchParticipantRef RandomParticipant() =>
+        ScheduledParticipantRef RandomParticipant() =>
             random.Next(4) == 0
-                ? MatchParticipantRef.UnknownStructural()
-                : MatchParticipantRef.Known(entries[random.Next(entries.Length)]);
+                ? ScheduledParticipantRef.UnknownStructural()
+                : ScheduledParticipantRef.Known(entries[random.Next(entries.Length)]);
 
         DateTimeOffset? RandomImposedStart() =>
             random.Next(8) == 0

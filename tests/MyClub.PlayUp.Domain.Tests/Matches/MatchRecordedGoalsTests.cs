@@ -133,7 +133,7 @@ public sealed class MatchRecordedGoalsTests
 
         goal.ScorerMemberId.Should().Be(_rossi);
         goal.CreditedSide.Should().Be(Side.Away);
-        match.DomainEvents.OfType<MatchRecordedGoalChanged>().Should().ContainSingle();
+        match.DomainEvents.OfType<MatchRecordedGoalCorrected>().Should().ContainSingle();
     }
 
     [Fact]
@@ -153,7 +153,7 @@ public sealed class MatchRecordedGoalsTests
         match.CorrectRecordedGoal(goal.Id, _martin, Side.Home, _clock);
 
         goal.ScorerMemberId.Should().Be(_martin);
-        match.DomainEvents.OfType<MatchRecordedGoalChanged>().Should().ContainSingle();
+        match.DomainEvents.OfType<MatchRecordedGoalCorrected>().Should().ContainSingle();
     }
 
     [Fact]
@@ -169,7 +169,7 @@ public sealed class MatchRecordedGoalsTests
 
         goal.ScorerMemberId.Should().Be(_martin);
         match.Result.Should().Be(result);
-        match.DomainEvents.OfType<MatchRecordedGoalChanged>().Should().ContainSingle();
+        match.DomainEvents.OfType<MatchRecordedGoalCorrected>().Should().ContainSingle();
         match.DomainEvents.OfType<MatchRunningScoreChanged>().Should().BeEmpty();
     }
 

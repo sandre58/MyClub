@@ -502,7 +502,7 @@ public static class NeedsAttentionAssembler
             matches,
             RequireStandingRules(source),
             CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id),
-            MatchFilter.All);
+            StandingVenueFilter.All);
     }
 
     private static Dictionary<GroupId, Standing> BuildGroups(Stage source, IReadOnlyList<MatchAttentionSlice> matches, IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
@@ -516,7 +516,7 @@ public static class NeedsAttentionAssembler
                 matches,
                 rules,
                 CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id),
-                MatchFilter.All);
+                StandingVenueFilter.All);
         }
 
         return result;

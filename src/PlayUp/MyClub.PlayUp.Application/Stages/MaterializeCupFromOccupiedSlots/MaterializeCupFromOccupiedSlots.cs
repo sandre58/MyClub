@@ -287,7 +287,7 @@ public static class MaterializeCupFromOccupiedSlots
                 break;
             case 0 when requestEmpty && shape.Pairs.Count > 0 && shape.Pairs.All(pair =>
                 CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)):
-                stage.TryRecordSwissRoundOneBye();
+                stage.RecordSwissRoundOneByeIfEligible();
                 return new MaterializeCupFromOccupiedSlotsResult([], [], true);
             case 0:
                 throw new ApplicationFailureException(
@@ -319,7 +319,7 @@ public static class MaterializeCupFromOccupiedSlots
             created.Add(match);
         }
 
-        stage.TryRecordSwissRoundOneBye();
+        stage.RecordSwissRoundOneByeIfEligible();
 
         return new MaterializeCupFromOccupiedSlotsResult(
             created,

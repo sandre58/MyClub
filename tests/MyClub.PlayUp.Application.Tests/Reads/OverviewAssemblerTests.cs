@@ -1515,11 +1515,11 @@ public sealed class OverviewAssemblerTests
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules(
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules(
             [
-                new PlacementAwardPath(PathKey(fixture), ProgressionOutcome.Winner, 1),
-                new PlacementAwardPath(PathKey(fixture), ProgressionOutcome.Loser, 2)
+                new FinalRankingPath(PathKey(fixture), ProgressionOutcome.Winner, 1),
+                new FinalRankingPath(PathKey(fixture), ProgressionOutcome.Loser, 2)
             ]),
             _clock);
 
@@ -1539,8 +1539,8 @@ public sealed class OverviewAssemblerTests
         view.CompetitionOutcome.Should().NotBeNull();
         view.CompetitionOutcome.Presentation.Should().Be(OverviewAssembler.OutcomePresentationWinner);
         view.CompetitionOutcome.Places.Should().HaveCount(2);
-        view.CompetitionOutcome.Places[0].Should().Be(new FinalPlacementDto(1, alpha.Id.Value, "Alpha"));
-        view.CompetitionOutcome.Places[1].Should().Be(new FinalPlacementDto(2, bravo.Id.Value, "Bravo"));
+        view.CompetitionOutcome.Places[0].Should().Be(new FinalRankingDto(1, alpha.Id.Value, "Alpha"));
+        view.CompetitionOutcome.Places[1].Should().Be(new FinalRankingDto(2, bravo.Id.Value, "Bravo"));
     }
 
     [Fact]
@@ -1577,13 +1577,13 @@ public sealed class OverviewAssemblerTests
         finalMatch.Start(_clock);
         finalMatch.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         stage.AttachMatch(final.Id, finalMatch.Id, 1, _clock);
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules(
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules(
             [
-                new PlacementAwardPath(PathKey(final), ProgressionOutcome.Winner, 1),
-                new PlacementAwardPath(PathKey(final), ProgressionOutcome.Loser, 2),
-                new PlacementAwardPath(PathKey(bronze), ProgressionOutcome.Winner, 3),
-                new PlacementAwardPath(PathKey(bronze), ProgressionOutcome.Loser, 4)
+                new FinalRankingPath(PathKey(final), ProgressionOutcome.Winner, 1),
+                new FinalRankingPath(PathKey(final), ProgressionOutcome.Loser, 2),
+                new FinalRankingPath(PathKey(bronze), ProgressionOutcome.Winner, 3),
+                new FinalRankingPath(PathKey(bronze), ProgressionOutcome.Loser, 4)
             ]),
             _clock);
 
@@ -1646,13 +1646,13 @@ public sealed class OverviewAssemblerTests
         bronzeMatch.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
         stage.AttachMatch(bronze.Id, bronzeMatch.Id, 1, _clock);
 
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules(
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules(
             [
-                new PlacementAwardPath(PathKey(final), ProgressionOutcome.Winner, 1),
-                new PlacementAwardPath(PathKey(final), ProgressionOutcome.Loser, 2),
-                new PlacementAwardPath(PathKey(bronze), ProgressionOutcome.Winner, 3),
-                new PlacementAwardPath(PathKey(bronze), ProgressionOutcome.Loser, 4)
+                new FinalRankingPath(PathKey(final), ProgressionOutcome.Winner, 1),
+                new FinalRankingPath(PathKey(final), ProgressionOutcome.Loser, 2),
+                new FinalRankingPath(PathKey(bronze), ProgressionOutcome.Winner, 3),
+                new FinalRankingPath(PathKey(bronze), ProgressionOutcome.Loser, 4)
             ]),
             _clock);
 

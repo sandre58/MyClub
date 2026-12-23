@@ -211,7 +211,7 @@ public sealed partial class Stage
 
     /// <summary>
     /// Appends canonical bracket pairs. Draft or Ready (operational authoring).
-    /// Caller must supply pairs validated by <see cref="CupCanonicalBracketPairEnsurer"/>.
+    /// Caller must supply pairs validated by <see cref="CupCanonicalBracketPairRepairer"/>.
     /// </summary>
     /// <param name="pairs">Pairs to append; each key must be absent and slots must not already belong to a pair.</param>
     public void AppendCanonicalBracketPairs(IReadOnlyList<BracketPair> pairs)
@@ -369,7 +369,7 @@ public sealed partial class Stage
         foreach (var slotKey in plan.SlotKeys)
         {
             var slot = AddSlot(slotKey);
-            slot.AssignEntryUniquenessGroup(CupTreeSlotOccupancyRound.ResolveGroup(slotKey));
+            slot.AssignEntryUniquenessGroup(CupTreeSlotOccupancyRoundResolver.ResolveGroup(slotKey));
         }
 
         ReplaceBracketPairs(plan.BracketPairs);
@@ -390,12 +390,12 @@ public sealed partial class Stage
             EvaluateSlotAssignOccupancy(assignment.SlotKey, assignment.EntryId, inboundFeeds)?.Throw();
         }
 
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(this);
         foreach (var assignment in preservedAssignments)
         {
             proposed[assignment.SlotKey] = assignment.EntryId;
         }
 
-        MaterializedOpponentCoherence.EnsureCupPairsCoherent(this, proposed, []);
+        MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(this, proposed, []);
     }
 }

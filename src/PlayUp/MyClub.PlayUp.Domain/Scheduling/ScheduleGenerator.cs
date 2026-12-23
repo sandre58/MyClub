@@ -194,8 +194,8 @@ public static partial class ScheduleGenerator
 
         foreach (var match in request.Matches)
         {
-            if (match.Home.Kind == MatchParticipantKind.MissingExpected
-                || match.Away.Kind == MatchParticipantKind.MissingExpected)
+            if (match.Home.Kind == ScheduledParticipantKind.MissingExpected
+                || match.Away.Kind == ScheduledParticipantKind.MissingExpected)
             {
                 errors.Add(Err(SchedulingErrorCodes.MatchParticipantMissing, "Participant is missing but expected.", match.MatchId.ToString()));
             }

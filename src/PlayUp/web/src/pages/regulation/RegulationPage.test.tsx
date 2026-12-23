@@ -111,9 +111,9 @@ function finaleStage(
     hasAwayGoalsRule: true,
     hasTieExtraTime: true,
     hasTiePenaltyShootout: true,
-    hasPlacementAwardRules: true,
-    placementAwardCount: 2,
-    placementAwards: [
+    hasFinalRankingRules: true,
+    finalRankingCount: 2,
+    finalRankings: [
       { rank: 1, outcome: 'Winner', sourcePairKey: 'FINAL-1' },
       { rank: 2, outcome: 'Loser', sourcePairKey: 'FINAL-1' },
     ],

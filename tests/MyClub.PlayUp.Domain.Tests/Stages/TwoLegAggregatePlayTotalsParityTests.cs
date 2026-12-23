@@ -14,7 +14,7 @@ using Xunit;
 namespace MyClub.PlayUp.Domain.Tests.Stages;
 
 /// <summary>
-/// Parity between display totals and <see cref="TwoLegAggregateStillLevel"/> when every leg is finished.
+/// Parity between display totals and <see cref="TwoLegAggregateEvaluator"/> when every leg is finished.
 /// </summary>
 public sealed class TwoLegAggregatePlayTotalsParityTests
 {
@@ -43,7 +43,7 @@ public sealed class TwoLegAggregatePlayTotalsParityTests
         totals.AwayB.Should().Be(expectedAwayB);
         totals.FinishedLegsCounted.Should().Be(2);
 
-        TwoLegAggregateStillLevel.Evaluate(TwoLeg(true), _entryA, _entryB, legs)
+        TwoLegAggregateEvaluator.Evaluate(TwoLeg(true), _entryA, _entryB, legs)
             .Should().Be(TwoLegAggregatePlayDecision.EntryAWins);
         totals.AwayA.Should().BeGreaterThan(totals.AwayB);
     }
@@ -73,7 +73,7 @@ public sealed class TwoLegAggregatePlayTotalsParityTests
         var totals = TwoLegAggregatePlayTotals.Compute(_entryA, _entryB, legs);
         totals.TotalA.Should().Be(7);
         totals.TotalB.Should().Be(3);
-        TwoLegAggregateStillLevel.AfterPlayScores(TwoLeg(), _entryA, _entryB, legs).Should().BeFalse();
+        TwoLegAggregateEvaluator.AfterPlayScores(TwoLeg(), _entryA, _entryB, legs).Should().BeFalse();
     }
 
     private static FixtureLegSnapshot Leg(

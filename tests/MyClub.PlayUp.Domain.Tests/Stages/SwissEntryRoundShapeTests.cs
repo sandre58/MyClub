@@ -31,7 +31,7 @@ public sealed class SwissEntryRoundShapeTests
         pairs.Should().HaveCount(pairCount);
         pairs.SelectMany(pair => new[] { pair.SlotAKey, pair.SlotBKey }).Should().NotContain(orphan);
         EntryRoundShape.For(stage).OrphanSlotKey.Should().Be(orphan);
-        CupCanonicalBracketPairEnsurer.EnsureMissing(stage).Should().Be(0);
+        CupCanonicalBracketPairRepairer.EnsureMissing(stage).Should().Be(0);
 
         CupEntryRoundStartRules.AppliesTo(stage).Should().BeTrue();
         CupEntryRoundStartRules.HasIncompletePlacement(stage).Should().BeTrue();
@@ -39,8 +39,8 @@ public sealed class SwissEntryRoundShapeTests
         var start = () => CupEntryRoundStartRules.EnsureEntryRoundReady(stage, []);
         start.Should().Throw<DomainException>().Which.Message.Should().Contain("S1");
 
-        var occupants = MaterializedOpponentCoherence.CopySlotOccupants(stage);
-        var coherent = () => MaterializedOpponentCoherence.EnsureCupPairsCoherent(stage, occupants, []);
+        var occupants = MaterializedOpponentCoherenceValidator.CopySlotOccupants(stage);
+        var coherent = () => MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(stage, occupants, []);
         coherent.Should().NotThrow();
     }
 

@@ -69,7 +69,7 @@ public static class QualificationStandingFactory
                 ];
             }
 
-            overall = CalculateStanding.Execute(participants, matches, rules, penalties, MatchFilter.All);
+            overall = CalculateStanding.Execute(participants, matches, rules, penalties, StandingVenueFilter.All);
         }
 
         var groupStandings = new Dictionary<GroupId, Standing>();
@@ -81,7 +81,7 @@ public static class QualificationStandingFactory
                 matches,
                 rules,
                 penalties,
-                MatchFilter.All);
+                StandingVenueFilter.All);
         }
 
         return (overall, groupStandings);
@@ -135,7 +135,7 @@ public static class QualificationStandingFactory
                 ];
             }
 
-            overall = CalculateStanding.Execute(participants, matches, rules, penalties, MatchFilter.All);
+            overall = CalculateStanding.Execute(participants, matches, rules, penalties, StandingVenueFilter.All);
         }
 
         var groupStandings = new Dictionary<GroupId, Standing>();
@@ -151,7 +151,7 @@ public static class QualificationStandingFactory
                 matches,
                 rules,
                 penalties,
-                MatchFilter.All);
+                StandingVenueFilter.All);
         }
 
         return (overall, groupStandings);

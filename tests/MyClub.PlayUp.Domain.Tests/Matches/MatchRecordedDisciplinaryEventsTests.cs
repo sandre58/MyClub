@@ -128,7 +128,7 @@ public sealed class MatchRecordedDisciplinaryEventsTests
         match.CorrectRecordedDisciplinaryEvent(evt.Id, _dupont, DisciplinaryType.Red, _clock);
 
         match.RecordedDisciplinaryEvents.Single().Type.Should().Be(DisciplinaryType.Red);
-        match.DomainEvents.OfType<MatchRecordedDisciplinaryEventChanged>().Should().ContainSingle();
+        match.DomainEvents.OfType<MatchRecordedDisciplinaryEventCorrected>().Should().ContainSingle();
 
         var create = () => match.RecordDisciplinaryEvent(_martin, DisciplinaryType.Yellow, _clock);
         var remove = () => match.RemoveRecordedDisciplinaryEvent(evt.Id, _clock);

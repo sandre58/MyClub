@@ -95,7 +95,7 @@ public static class ConfrontationTiePenaltyShootoutFactory
 
         var entryA = firstLeg.HomeEntryId;
         var entryB = firstLeg.AwayEntryId;
-        if (!TwoLegAggregateStillLevel.AfterTwoLegPlayScores(
+        if (!TwoLegAggregateEvaluator.AfterTwoLegPlayScores(
                 tieFormat,
                 entryA,
                 entryB,

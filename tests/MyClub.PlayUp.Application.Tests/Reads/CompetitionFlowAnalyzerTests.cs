@@ -351,10 +351,10 @@ public sealed class CompetitionFlowAnalyzerTests
         stage.AddSlot("F-A");
         stage.AddSlot("F-B");
         stage.ReplaceBracketPairs([new BracketPair("FINAL", "F-A", "F-B")]);
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules(
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules(
             [
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1)
+                new FinalRankingPath("FINAL", ProgressionOutcome.Winner, 1)
             ]),
             _clock);
 
@@ -386,11 +386,11 @@ public sealed class CompetitionFlowAnalyzerTests
         stage.AddSlot("B-A");
         stage.AddSlot("B-B");
         stage.ReplaceBracketPairs([new BracketPair("BRONZE", "B-A", "B-B")]);
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules(
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules(
             [
-                new PlacementAwardPath("BRONZE", ProgressionOutcome.Winner, 3),
-                new PlacementAwardPath("BRONZE", ProgressionOutcome.Loser, 4)
+                new FinalRankingPath("BRONZE", ProgressionOutcome.Winner, 3),
+                new FinalRankingPath("BRONZE", ProgressionOutcome.Loser, 4)
             ]),
             _clock);
 
@@ -413,11 +413,11 @@ public sealed class CompetitionFlowAnalyzerTests
         stage.AddSlot("F-A");
         stage.AddSlot("F-B");
         stage.ReplaceBracketPairs([new BracketPair("FINAL", "F-A", "F-B")]);
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules(
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules(
             [
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1),
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Loser, 2)
+                new FinalRankingPath("FINAL", ProgressionOutcome.Winner, 1),
+                new FinalRankingPath("FINAL", ProgressionOutcome.Loser, 2)
             ]),
             _clock);
 

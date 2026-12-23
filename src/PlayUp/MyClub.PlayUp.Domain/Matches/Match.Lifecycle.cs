@@ -298,7 +298,7 @@ public sealed partial class Match
         ArgumentNullException.ThrowIfNull(clock);
         EnsureStatus(MatchStatus.Postponed, "Match can only resume schedule from Postponed.");
         Status = MatchStatus.Scheduled;
-        Raise(new MatchResumed(Id, clock));
+        Raise(new MatchPostponementLifted(Id, clock));
     }
 
     /// <summary>

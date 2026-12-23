@@ -14,7 +14,7 @@ Le fichier mélange neuf responsabilités. Les noms ci-dessous sont ceux des mé
 | --- | --- | --- |
 | **Cycle de vie** | `Prepare`, `Start`, `Suspend`, `Resume`, `Complete`, `RevertToDraft`, `RevertToReady`, `Rename` | Transitions de `StageStatus`, verrouillage de structure hors brouillon |
 | **Règles héritées et matérialisées** | `ReplaceRegulation`, `ReplaceMatchRules`, `ReplaceStandingRules`, `BindToCompetition`, `PropagateBoundDefaults`, `ReplaceDefaultTieFormat`, `EnsureTieFormatMutationAllowed` | Liaison aux règles de compétition, propagation des défauts, `Unbind*` lors d'un changement |
-| **Règles de sortie** | `ReplaceQualificationRules*`, `ReplaceProgressionRules*`, `ReplacePlacementAwardRules*` | Mutabilité selon l'état (opérationnel ou non), réapplication après résolution |
+| **Règles de sortie** | `ReplaceQualificationRules*`, `ReplaceProgressionRules*`, `ReplaceFinalRankingRules*` | Mutabilité selon l'état (opérationnel ou non), réapplication après résolution |
 | **Pénalités** | `AddPenalty`, `RemovePenalty`, `FindPenalty` | Mutables jusqu'à `Completed` |
 | **Tirages** | `ReplaceDrawRules`, `CreateDraw`, `ConfigureDrawInputs`, `RecordDrawResolution`, `MarkDrawNoSolution`, `PublishDraw`, `CancelDraw` | Règles figées une fois un tirage résolu |
 | **Groupes et placements manuels** | `AddGroup`, `RemoveGroup`, `RenameGroup`, `AssignEntryToGroup`, `AssignManualEntriesToGroup`, `FindManual*Refusal`, `RemoveEntryFromGroup`, `ArrangeGroups`, `SetPlacesPerGroup` | Capacité des groupes, verrouillage par résolution ou par match attaché |

@@ -37,7 +37,7 @@ internal static class StageRegulationJson
         options.Converters.Add(new QualificationIntentJsonConverter());
         options.Converters.Add(new ProgressionIntentJsonConverter());
         options.Converters.Add(new ProgressionPathJsonConverter());
-        options.Converters.Add(new PlacementAwardPathJsonConverter());
+        options.Converters.Add(new FinalRankingPathJsonConverter());
         options.Converters.Add(new PathDestinationJsonConverter());
         options.Converters.Add(new QualificationRulesJsonConverter());
         options.Converters.Add(new ProgressionRulesJsonConverter());

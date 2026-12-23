@@ -492,7 +492,7 @@ public sealed class ApplyQualificationTests
             [match],
             stage.Regulation.StandingRules.OrThrow(),
             [],
-            MatchFilter.Home);
+            StandingVenueFilter.Home);
 
         all.Find(a)!.Played.Should().Be(1);
         all.Find(b)!.Played.Should().Be(1);

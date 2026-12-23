@@ -121,15 +121,15 @@ public sealed class DeferredMatchParticipantTests
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         var snapshots = new[] { new MatchParticipantSnapshot(match.Id, null, away) };
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(stage);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(stage);
         proposed[pair.SlotAKey] = home;
         proposed[pair.SlotBKey] = away;
 
-        var accept = () => MaterializedOpponentCoherence.EnsureCupPairsCoherent(stage, proposed, snapshots);
+        var accept = () => MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(stage, proposed, snapshots);
         accept.Should().NotThrow();
 
         proposed[pair.SlotBKey] = EntryId.New();
-        var diverge = () => MaterializedOpponentCoherence.EnsureCupPairsCoherent(stage, proposed, snapshots);
+        var diverge = () => MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(stage, proposed, snapshots);
         diverge.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);
     }
 }

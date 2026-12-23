@@ -1,7 +1,7 @@
 // Re-export barrel — keep imports stable (StructurePhaseFiche, RegulationStrip).
 export {
   FluxRuleRow,
-  PlacementAwardRow,
+  FinalRankingRow,
   FluxGroupList,
   FluxRail,
 } from './structureFluxRails';
