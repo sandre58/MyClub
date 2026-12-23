@@ -440,7 +440,7 @@ function StructurePhaseMatchsLifecycleBlockBody({
   const busy = transitionMutation.isPending || productionBusy;
   const pendingCode = transitionMutation.variables;
 
-  const remediationTarget = remediationHref(competitionId, stage);
+  const remediationTarget = remediationHref(stage);
   const remediationLabelKey = transition?.remediation?.labelKey ?? null;
   const showRemediationLink =
     showBlockMessage &&
@@ -493,7 +493,6 @@ function StructurePhaseMatchsLifecycleBlockBody({
             ? (() => {
                 const label = resolveLifecycleRemediationLabel(
                   t,
-                  disabledReason,
                   remediationLabelKey,
                 );
                 return label ? (

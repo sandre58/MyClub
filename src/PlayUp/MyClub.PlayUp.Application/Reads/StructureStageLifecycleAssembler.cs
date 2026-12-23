@@ -39,9 +39,6 @@ public static class StructureStageLifecycleAssembler
     /// <summary>Lifecycle disabled — competition Completed / Archived.</summary>
     public const string DisabledCompetitionClosed = "CompetitionClosed";
 
-    /// <summary>Lifecycle disabled — lone Draft or Ready phase while the competition is Running.</summary>
-    public const string DisabledConstructionFrozen = "ConstructionFrozen";
-
     /// <summary>Lifecycle disabled — Cup initial round lacks playable fixtures.</summary>
     public const string DisabledInitialRoundNotPlayable = "InitialRoundNotPlayable";
 
@@ -106,49 +103,12 @@ public static class StructureStageLifecycleAssembler
     private static StructureStageLifecycleTransitionDto ResolveTransition(
         StructureStageLifecycleInput input,
         StructureStageLifecycleMatchProgressDto? matchProgress) =>
-        input.Competition.Status is CompetitionStatus.Completed or CompetitionStatus.Archived ? BlockedTransition(ResolveTransitionCode(input.Stage.Status), DisabledCompetitionClosed, input, DisabledCompetitionClosed) : input.Stage.Status == StageStatus.Draft ? ResolvePrepareTransition(input) : IsInProgressCompetition(input.Competition) && input.Stage.Status == StageStatus.Ready && IsConstructionFrozenWhileCompetitionRunning(input) ? BlockedTransition(OverviewAssembler.ActionStartStage, DisabledConstructionFrozen, input, DisabledConstructionFrozen) : input.Stage.Status switch { StageStatus.Ready => ResolveStartTransition(input), StageStatus.Running or StageStatus.Suspended => ResolveCompleteTransition(input, matchProgress), StageStatus.Completed or StageStatus.Draft => new StructureStageLifecycleTransitionDto(null, false), _ => new StructureStageLifecycleTransitionDto(null, false) };
-
-    /// <summary>
-    /// True when no other phase is Running, Suspended, or Completed.
-    /// Downstream phases (for example SF after QF is Running) are not orphans.
-    /// </summary>
-    internal static bool IsOrphanPhase(Stage stage, IReadOnlyList<Stage> competitionStages)
-    {
-        ArgumentNullException.ThrowIfNull(stage);
-        ArgumentNullException.ThrowIfNull(competitionStages);
-
-        return !competitionStages.Any(peer =>
-            !peer.Id.Equals(stage.Id)
-            && peer.Status is StageStatus.Running or StageStatus.Suspended or StageStatus.Completed);
-    }
-
-    /// <summary>
-    /// Freezes Prepare and Start on a lone Draft/Ready phase left behind while the competition
-    /// is Running or Suspended. Downstream phases (e.g. SF after QF is Running) stay lifecycle-eligible.
-    /// </summary>
-    private static bool IsConstructionFrozenWhileCompetitionRunning(StructureStageLifecycleInput input) =>
-        IsOrphanPhase(input.Stage, input.CompetitionStages);
-
-    /// <summary>
-    /// True when the competition cycle is Running or Suspended.
-    /// </summary>
-    private static bool IsInProgressCompetition(Competition competition) =>
-        competition.Status is CompetitionStatus.Running or CompetitionStatus.Suspended;
+        input.Competition.Status is CompetitionStatus.Completed or CompetitionStatus.Archived ? BlockedTransition(ResolveTransitionCode(input.Stage.Status), DisabledCompetitionClosed, input, DisabledCompetitionClosed) : input.Stage.Status == StageStatus.Draft ? ResolvePrepareTransition(input) : input.Stage.Status switch { StageStatus.Ready => ResolveStartTransition(input), StageStatus.Running or StageStatus.Suspended => ResolveCompleteTransition(input, matchProgress), StageStatus.Completed or StageStatus.Draft => new StructureStageLifecycleTransitionDto(null, false), _ => new StructureStageLifecycleTransitionDto(null, false) };
 
     private static StructureStageLifecycleTransitionDto ResolvePrepareTransition(
         StructureStageLifecycleInput input)
     {
         const string code = OverviewAssembler.ActionPrepareStage;
-
-        if (IsInProgressCompetition(input.Competition)
-            && IsConstructionFrozenWhileCompetitionRunning(input))
-        {
-            return BlockedTransition(
-                code,
-                DisabledConstructionFrozen,
-                input,
-                DisabledConstructionFrozen);
-        }
 
         if (!DomainAllowsPrepare(input.Stage, input.FormatKind))
         {
@@ -184,9 +144,38 @@ public static class StructureStageLifecycleAssembler
         }
 
         var prepareGate = CollectPrepareGateCodes(input.Stage, input.CompetitionStages, input.DrawsByStage);
-        return prepareGate.Length > 0
-            ? BlockedTransition(code, prepareGate[0], input, prepareGate[0])
+        if (prepareGate.Length > 0)
+        {
+            return BlockedTransition(code, prepareGate[0], input, prepareGate[0]);
+        }
+
+        return TryGetPrepareCommandRefusal(input) is { } refusal
+            ? BlockedTransition(code, refusal, input, refusal)
             : new StructureStageLifecycleTransitionDto(code, true);
+    }
+
+    /// <summary>Reason for a refusal of the command that the checks above do not name.</summary>
+    private static string? TryGetPrepareCommandRefusal(StructureStageLifecycleInput input)
+    {
+        try
+        {
+            PrepareStage.EnsureReady(input.Competition, input.Stage, input.DrawsByStage, input.CompetitionStages);
+            return null;
+        }
+        catch (ApplicationFailureException exception)
+        {
+            return exception.Code switch
+            {
+                ApplicationErrorCodes.OverCapacityEdge => CompetitionFlowAnalyzer.OverCapacityEdge,
+                ApplicationErrorCodes.CupBracketNotPowerOfTwo
+                    or ApplicationErrorCodes.CupCanonicalTopologyInvalid => StructureViewAssembler.BlockerCupBracketInvalid,
+                _ => DisabledStructureGraphInvalid
+            };
+        }
+        catch (DomainException)
+        {
+            return DisabledStageNotReady;
+        }
     }
 
     private static StructureStageLifecycleTransitionDto ResolveStartTransition(StructureStageLifecycleInput input)
@@ -387,7 +376,7 @@ public static class StructureStageLifecycleAssembler
             case DisabledStructureGraphInvalid:
             case StructureViewAssembler.BlockerCupBracketInvalid:
                 return ("construction", null, false, false);
-            case DisabledConstructionFrozen or DisabledCompetitionClosed:
+            case DisabledCompetitionClosed:
                 return (null, null, false, false);
         }
 
@@ -412,7 +401,7 @@ public static class StructureStageLifecycleAssembler
         var (section, focus, manual, openDraw) = MapRemediationDeepLink(remediationCode);
 
         if (section is null && focus is null && !manual && !openDraw
-            && remediationCode is DisabledConstructionFrozen or DisabledCompetitionClosed)
+            && remediationCode is DisabledCompetitionClosed)
         {
             return null;
         }

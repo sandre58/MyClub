@@ -7,6 +7,7 @@
 using System.Diagnostics.CodeAnalysis;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Stages;
@@ -23,6 +24,33 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </remarks>
 public static class PrepareStage
 {
+    /// <summary>
+    /// Throws when Prepare must be refused, without changing any stage.
+    /// The command and the reads share this rule.
+    /// </summary>
+    /// <param name="competition">Competition owning the stages.</param>
+    /// <param name="target">Stage to prepare.</param>
+    /// <param name="drawsByStage">Draws keyed by stage.</param>
+    /// <param name="competitionStages">All competition stages (already loaded).</param>
+    public static void EnsureReady(
+        Competition competition,
+        Stage target,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        ArgumentNullException.ThrowIfNull(competition);
+        EnsureStageGates(target, drawsByStage, competitionStages);
+
+        if (CupPrepareBracketReadiness.ShouldSurfaceCupBracketInvalidBlocker(target))
+        {
+            throw new ApplicationFailureException(
+                $"Stage '{target.Id}' prepare refused: cup entry bracket shape is invalid.",
+                ApplicationErrorCodes.CupBracketNotPowerOfTwo);
+        }
+
+        EnsureStructureGraph(competition, target, drawsByStage, competitionStages);
+    }
+
     /// <summary>
     /// Validates configuration gates and global slot feeds when needed, then prepares the stage.
     /// </summary>
@@ -41,11 +69,26 @@ public static class PrepareStage
         ArgumentNullException.ThrowIfNull(competitionStages);
         ArgumentNullException.ThrowIfNull(clock);
 
+        EnsureStageGates(target, drawsByStage, competitionStages);
+        CupCanonicalBracketTopologyGate.EnsureBeforePrepare(target);
+        var resolutions = ResolveSlotFeeds(target, drawsByStage, competitionStages);
+        target.Prepare(clock);
+        return resolutions;
+    }
+
+    private static void EnsureStageGates(
+        Stage target,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(competitionStages);
+
         EnsureStageInCompetition(target, competitionStages);
         EnsureOutboundPathDestinations(target, competitionStages);
         StructurePrepareAttributionGate.Ensure(target);
         EnsurePrepareGateDiagnostics(target, competitionStages, drawsByStage);
-        CupCanonicalBracketTopologyGate.EnsureBeforePrepare(target);
+        CupCanonicalBracketTopologyGate.EnsureValidShape(target);
         var cupRegime = CupPrepareBracketRegimeResolver.Resolve(target);
         if (CupPrepareBracketReadiness.RejectsCanonicalPowerOfTwo(target, cupRegime))
         {
@@ -59,9 +102,17 @@ public static class PrepareStage
             EnsureSwissInboundVolume(target, competitionStages);
         }
 
+        _ = ResolveSlotFeeds(target, drawsByStage, competitionStages);
+        target.EnsureCanPrepare();
+    }
+
+    private static IReadOnlyList<SlotFeedResolution> ResolveSlotFeeds(
+        Stage target,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
+        IReadOnlyList<Stage> competitionStages)
+    {
         if (target.Slots.Count == 0)
         {
-            target.Prepare(clock);
             return [];
         }
 
@@ -81,8 +132,34 @@ public static class PrepareStage
                 ApplicationErrorCodes.SlotFeedsInvalid);
         }
 
-        target.Prepare(clock);
         return resolutions;
+    }
+
+    private static void EnsureStructureGraph(
+        Competition competition,
+        Stage target,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        var analysis = CompetitionFlowAnalyzer.Analyze(competition, competitionStages, drawsByStage);
+        var invalid = analysis.Feed
+            .Concat(analysis.Topology)
+            .Concat(analysis.Capacity)
+            .Concat(analysis.Execution)
+            .Concat(analysis.Result)
+            .Where(diagnostic => diagnostic.StageId == target.Id.Value)
+            .Select(diagnostic => diagnostic.Code)
+            .Concat(StructureViewAssembler.BuildPathDestinationIssues(target, competitionStages))
+            .Where(CompetitionFlowAnalyzer.IsStructureGraphGateIssue)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
+        if (invalid.Length > 0)
+        {
+            throw new ApplicationFailureException(
+                $"Stage '{target.Id}' prepare refused: {string.Join(", ", invalid)}.",
+                ApplicationErrorCodes.StructureGraphInvalid);
+        }
     }
 
     /// <summary>

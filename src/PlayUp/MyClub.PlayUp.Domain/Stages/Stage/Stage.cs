@@ -742,6 +742,26 @@ public sealed partial class Stage : AggregateRoot<StageId>
     public void Prepare(IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
+        EnsurePreparable([]);
+
+        Status = StageLifecycleTransitions.TargetStatus(StageTransition.Prepare);
+        Raise(new StagePrepared(Id, clock));
+    }
+
+    /// <summary>
+    /// Throws when <see cref="Prepare"/> would be refused, without changing the stage.
+    /// </summary>
+    /// <remarks>
+    /// An incomplete canonical cup bracket counts its expected pairs as present: preparing repairs it first.
+    /// </remarks>
+    public void EnsureCanPrepare() =>
+        EnsurePreparable(
+            CupBracketTopologyClassifier.Classify(this) is CupBracketTopologyKind.CanonicalIncomplete
+                ? [.. CupBracketTopologyClassifier.ExpectedCanonicalPairs(this).Select(pair => pair.PairKey)]
+                : []);
+
+    private void EnsurePreparable(IReadOnlyCollection<PairKey> pendingPairs)
+    {
         StageLifecycleTransitions.EnsureAllowed(Status, StageTransition.Prepare);
 
         if (!HasStructure && !IsSwiss)
@@ -764,10 +784,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
             }
         }
 
-        EnsureLocalSlotConfigurationForPrepare();
-
-        Status = StageLifecycleTransitions.TargetStatus(StageTransition.Prepare);
-        Raise(new StagePrepared(Id, clock));
+        EnsureLocalSlotConfigurationForPrepare(pendingPairs);
     }
 
     /// <summary>
@@ -778,12 +795,21 @@ public sealed partial class Stage : AggregateRoot<StageId>
     public void Start(IClock clock, IReadOnlyList<MatchParticipantSnapshot> materializedParticipants)
     {
         ArgumentNullException.ThrowIfNull(clock);
+        EnsureCanStart(materializedParticipants);
+        Status = StageLifecycleTransitions.TargetStatus(StageTransition.Start);
+        Raise(new StageStarted(Id, clock));
+    }
+
+    /// <summary>
+    /// Throws when <see cref="Start"/> would be refused, without changing the stage.
+    /// </summary>
+    /// <param name="materializedParticipants">Participant snapshots for matches attached to this stage.</param>
+    public void EnsureCanStart(IReadOnlyList<MatchParticipantSnapshot> materializedParticipants)
+    {
         ArgumentNullException.ThrowIfNull(materializedParticipants);
         StageLifecycleTransitions.EnsureAllowed(Status, StageTransition.Start);
         CupEntryRoundStartGate.EnsureEntryRoundReady(this, materializedParticipants);
         EnsureInitialRoundPlayableWhenPositional();
-        Status = StageLifecycleTransitions.TargetStatus(StageTransition.Start);
-        Raise(new StageStarted(Id, clock));
     }
 
     /// <summary>
@@ -1353,13 +1379,16 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// Does not require a global feed (inbound Qualification may exist outside this aggregate).
     /// Rejects multiple local feeds on the same slot.
     /// </summary>
-    private void EnsureLocalSlotConfigurationForPrepare()
+    private void EnsureLocalSlotConfigurationForPrepare(IReadOnlyCollection<PairKey> pendingPairs)
     {
         if (Regulation.ProgressionRules is { } progression)
         {
             foreach (var path in progression.Paths)
             {
-                EnsureStructuralConfrontationSource(path.SourcePairKey);
+                if (!pendingPairs.Contains(path.SourcePairKey))
+                {
+                    EnsureStructuralConfrontationSource(path.SourcePairKey);
+                }
 
                 if (path.Destination.TargetsPopulation)
                 {

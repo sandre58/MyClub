@@ -24,6 +24,8 @@ const MUTATION_WIRE_TO_LIFECYCLE: Record<string, string> = {
     'NoExploitableInitialConfrontations',
   'Application.StartBlockedPhaseRosterIncomplete': 'PhaseRosterIncomplete',
   'Application.StartBlockedGroupsNotReady': 'GroupsNotReady',
+  'Application.StartBlockedInitialRoundNotPlayable': 'InitialRoundNotPlayable',
+  'Application.StructureGraphInvalid': 'StructureGraphInvalid',
   'Application.StageExploitationClosed': 'CompetitionClosed',
   'Application.StructureCycleDetected': 'CycleDetected',
   'Application.ReadyConsumerWouldBreak': 'ReadyConsumerWouldBreak',

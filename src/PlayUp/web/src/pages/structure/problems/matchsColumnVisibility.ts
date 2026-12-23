@@ -15,10 +15,7 @@ export function shouldShowPrimaryBlockMessage(
     return false;
   }
 
-  if (
-    disabledReasonCode === 'ConstructionFrozen' ||
-    disabledReasonCode === 'UnmaterializedConfrontations'
-  ) {
+  if (disabledReasonCode === 'UnmaterializedConfrontations') {
     return false;
   }
 
@@ -32,17 +29,11 @@ export function shouldShowRevertBlockMessage(
 }
 
 export function remediationHref(
-  competitionId: string,
   stage: StructureStageHubSummary,
 ): string | null {
   const href = stage.lifecycle?.transition?.remediation?.href;
   if (href && href.startsWith('/')) {
     return href;
-  }
-  if (
-    stage.lifecycle?.transition?.disabledReasonCode === 'ConstructionFrozen'
-  ) {
-    return `/competitions/${competitionId}/overview`;
   }
   return null;
 }
@@ -55,12 +46,8 @@ const LIFECYCLE_REMEDIATION_LABEL_KEYS = new Set([
 
 export function resolveLifecycleRemediationLabel(
   t: (key: string) => string,
-  disabledReasonCode: string,
   remediationLabelKey?: string | null,
 ): string | null {
-  if (disabledReasonCode === 'ConstructionFrozen') {
-    return t('lifecycle.statusBand.viewOverview');
-  }
   if (
     remediationLabelKey &&
     LIFECYCLE_REMEDIATION_LABEL_KEYS.has(remediationLabelKey)
@@ -77,9 +64,6 @@ export function shouldShowLifecycleRemediationLink(
 ): boolean {
   if (!remediationHrefValue || !disabledReasonCode) {
     return false;
-  }
-  if (disabledReasonCode === 'ConstructionFrozen') {
-    return true;
   }
   return Boolean(
     remediationLabelKey &&

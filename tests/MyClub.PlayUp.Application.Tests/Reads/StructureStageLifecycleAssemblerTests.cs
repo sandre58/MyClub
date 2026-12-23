@@ -226,7 +226,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     }
 
     [Fact]
-    public void Assemble_competition_Running_freezes_lone_Draft_phase_Prepare()
+    public void Assemble_competition_Running_allows_lone_Draft_phase_Prepare()
     {
         var competition =
             Competition.Create(new CompetitionName("Running multi"), SampleRegulations.Standard(), _clock);
@@ -249,13 +249,11 @@ public sealed class StructureStageLifecycleAssemblerTests
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionPrepareStage);
-        hub.Lifecycle.Transition.Enabled.Should().BeFalse();
-        hub.Lifecycle.Transition.DisabledReasonCode.Should()
-            .Be(StructureStageLifecycleAssembler.DisabledConstructionFrozen);
+        hub.Lifecycle.Transition.Enabled.Should().BeTrue();
     }
 
     [Fact]
-    public void Assemble_competition_Running_freezes_lone_Ready_phase_Start()
+    public void Assemble_competition_Running_lone_Ready_phase_Start_follows_readiness()
     {
         var competition = Competition.Create(new CompetitionName("Frozen start"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
@@ -273,11 +271,11 @@ public sealed class StructureStageLifecycleAssemblerTests
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionStartStage);
         hub.Lifecycle.Transition.Enabled.Should().BeFalse();
         hub.Lifecycle.Transition.DisabledReasonCode.Should()
-            .Be(StructureStageLifecycleAssembler.DisabledConstructionFrozen);
+            .Be(StructureStageLifecycleAssembler.DisabledPhaseRosterIncomplete);
     }
 
     [Fact]
-    public void Assemble_competition_Suspended_freezes_lone_Draft_phase_Prepare()
+    public void Assemble_competition_Suspended_allows_lone_Draft_phase_Prepare()
     {
         var competition =
             Competition.Create(new CompetitionName("Suspended multi"), SampleRegulations.Standard(), _clock);
@@ -301,13 +299,11 @@ public sealed class StructureStageLifecycleAssemblerTests
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionPrepareStage);
-        hub.Lifecycle.Transition.Enabled.Should().BeFalse();
-        hub.Lifecycle.Transition.DisabledReasonCode.Should()
-            .Be(StructureStageLifecycleAssembler.DisabledConstructionFrozen);
+        hub.Lifecycle.Transition.Enabled.Should().BeTrue();
     }
 
     [Fact]
-    public void Assemble_competition_Suspended_freezes_lone_Ready_phase_Start()
+    public void Assemble_competition_Suspended_lone_Ready_phase_Start_follows_readiness()
     {
         var competition = Competition.Create(
             new CompetitionName("Frozen suspended start"),
@@ -329,7 +325,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionStartStage);
         hub.Lifecycle.Transition.Enabled.Should().BeFalse();
         hub.Lifecycle.Transition.DisabledReasonCode.Should()
-            .Be(StructureStageLifecycleAssembler.DisabledConstructionFrozen);
+            .Be(StructureStageLifecycleAssembler.DisabledPhaseRosterIncomplete);
     }
 
     [Fact]
@@ -477,8 +473,6 @@ public sealed class StructureStageLifecycleAssemblerTests
         var sfHub = view.Stages.Single(h => h.StageId == semi.Id.Value);
 
         sfHub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionPrepareStage);
-        sfHub.Lifecycle.Transition.DisabledReasonCode.Should().NotBe(
-            StructureStageLifecycleAssembler.DisabledConstructionFrozen);
     }
 
     [Fact]

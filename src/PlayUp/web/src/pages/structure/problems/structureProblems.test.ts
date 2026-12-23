@@ -101,10 +101,7 @@ describe('matchsColumnVisibility', () => {
     expect(shouldShowPrimaryBlockMessage('Running', 'OpenMatches')).toBe(false);
   });
 
-  it('hides construction frozen and unmaterialized inline copy', () => {
-    expect(shouldShowPrimaryBlockMessage('Draft', 'ConstructionFrozen')).toBe(
-      false,
-    );
+  it('hides unmaterialized inline copy', () => {
     expect(
       shouldShowPrimaryBlockMessage('Ready', 'UnmaterializedConfrontations'),
     ).toBe(false);
@@ -113,7 +110,7 @@ describe('matchsColumnVisibility', () => {
   it('never shows header lifecycle remediation links', () => {
     expect(
       shouldShowHeaderLifecycleRemediation(
-        'ConstructionFrozen',
+        'CompetitionClosed',
         false,
         '/competitions/x/overview',
         null,
@@ -146,10 +143,10 @@ describe('matchsColumnVisibility', () => {
     ).toBe(true);
   });
 
-  it('shows draft prepare tooltip for any disabled reason including ConstructionFrozen', () => {
-    expect(
-      shouldShowDraftPrepareDisabledTooltip('ConstructionFrozen', false),
-    ).toBe(true);
+  it('shows draft prepare tooltip for any disabled reason', () => {
+    expect(shouldShowDraftPrepareDisabledTooltip('StageNotReady', false)).toBe(
+      true,
+    );
     expect(shouldShowDraftPrepareDisabledTooltip('Places', false)).toBe(true);
     expect(shouldShowDraftPrepareDisabledTooltip('Places', true)).toBe(false);
   });
