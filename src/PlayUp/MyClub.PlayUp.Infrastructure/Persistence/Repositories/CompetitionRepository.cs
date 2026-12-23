@@ -162,9 +162,9 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
                     .SelectMany(entry => entry.DeclaredMembers.Select(member => new
                     {
                         member.Id,
-                        SortOrder = EF.Property<int>(member, "SortOrder"),
+                        SortOrder = EF.Property<int>(member, "SortOrder")
                     }))
-                    .ToList(),
+                    .ToList()
             })
             .SingleAsync(cancellationToken)
             .ConfigureAwait(false);

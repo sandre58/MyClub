@@ -592,7 +592,7 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
                 StageDraws = stageDraws,
                 OrderedDraws = stageDraws.Draws
                     .OrderBy(draw => EF.Property<int>(draw, "SortOrder"))
-                    .ToList(),
+                    .ToList()
             })
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
