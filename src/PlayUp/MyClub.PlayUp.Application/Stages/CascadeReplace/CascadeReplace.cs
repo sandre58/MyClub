@@ -88,13 +88,23 @@ public static class CascadeReplace
         IClock clock,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
-        var layers = Order(competition, originStageId, target, stages, drawsByStage, matches, penaltiesByStage);
+        var summaries = Summaries(matches);
+        var inspection = ResolutionFreshnessInspection.Inspect(
+            competition,
+            stages,
+            drawsByStage,
+            summaries,
+            penaltiesByStage);
+        var layers = Order(competition, originStageId, target, stages, drawsByStage, inspection.Assessments);
         var played = new List<CascadePlayedMatch>();
         var replacements = new List<CascadeReplacement>();
         var touchedStages = new HashSet<Guid>();
         foreach (var layer in layers)
         {
-            var assessments = ResolutionFreshnessDetector.Inspect(competition, stages, drawsByStage, Summaries(matches), penaltiesByStage);
+            summaries = Summaries(matches);
+            inspection.Refresh(competition, stages, drawsByStage, summaries, penaltiesByStage);
+            var assessments = inspection.Assessments;
+            touchedStages.Clear();
             foreach (var stage in stages)
             {
                 var nodes = layer
@@ -122,6 +132,8 @@ public static class CascadeReplace
                     played);
             }
 
+            summaries = Summaries(matches);
+            inspection.Refresh(competition, stages, drawsByStage, summaries, penaltiesByStage);
             CascadeReplaceDownstreamRelease.ReleaseIndeterminateSlots(
                 competition,
                 touchedStages,
@@ -129,7 +141,8 @@ public static class CascadeReplace
                 drawsByStage,
                 matches,
                 clock,
-                penaltiesByStage);
+                penaltiesByStage,
+                inspection.Assessments);
         }
 
         WithdrawnEntryForfeit.SettlePlacedMatches(competition, stages, matches, clock);
@@ -219,10 +232,8 @@ public static class CascadeReplace
         CascadeReplaceTarget target,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
-        IReadOnlyList<Match> matches,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+        IReadOnlyList<ResolutionOccupantAssessment> assessments)
     {
-        var assessments = ResolutionFreshnessDetector.Inspect(competition, stages, drawsByStage, Summaries(matches), penaltiesByStage);
         var selected = assessments.FirstOrDefault(assessment => IsTarget(assessment, originStageId, target));
         if (selected is null)
         {

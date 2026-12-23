@@ -30,14 +30,14 @@ internal static class CascadeReplaceDownstreamRelease
         IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match> matches,
         IClock clock,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
+        IReadOnlyList<ResolutionOccupantAssessment> assessments)
     {
         if (stageIds.Count == 0)
         {
             return;
         }
 
-        var assessments = ResolutionFreshnessDetector.Inspect(competition, stages, drawsByStage, Summaries(matches), penaltiesByStage);
         var touched = stageIds.ToHashSet();
         foreach (var assessment in assessments)
         {

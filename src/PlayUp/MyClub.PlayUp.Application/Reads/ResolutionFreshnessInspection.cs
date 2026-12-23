@@ -25,13 +25,14 @@ public sealed class ResolutionFreshnessInspection
 
     internal static void ResetFullAnalysisCountForTests() => FullAnalysisCountForTests = 0;
 
-    private ResolutionFreshnessInspection(IReadOnlyList<ResolutionOccupantAssessment> assessments) =>
-        Assessments = assessments;
+    private ResolutionFreshnessInspection(ResolutionFreshnessSession session) => Session = session;
+
+    internal ResolutionFreshnessSession Session { get; }
 
     /// <summary>
     /// Gets occupants assessed on the last replay.
     /// </summary>
-    public IReadOnlyList<ResolutionOccupantAssessment> Assessments { get; }
+    public IReadOnlyList<ResolutionOccupantAssessment> Assessments => Session.Assessments;
 
     /// <summary>
     /// Replays every provenance occupant once.
@@ -46,18 +47,17 @@ public sealed class ResolutionFreshnessInspection
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
         FullAnalysisCountForTests++;
-        var assessments =
-            ResolutionFreshnessDetector.AnalyzeAssessments(
-                competition,
-                stages,
-                drawsByStage,
-                matchSummariesByStage,
-                penaltiesByStage);
-        return new ResolutionFreshnessInspection(assessments);
+        var session = ResolutionFreshnessSession.BeginFull(
+            competition,
+            stages,
+            drawsByStage,
+            matchSummariesByStage,
+            penaltiesByStage);
+        return new ResolutionFreshnessInspection(session);
     }
 
     /// <summary>
-    /// Recomputes assessments from the current loaded graph.
+    /// Recomputes assessments from the current loaded graph without counting another full inspection.
     /// </summary>
     public ResolutionFreshnessInspection Refresh(
         Competition competition,
@@ -66,7 +66,23 @@ public sealed class ResolutionFreshnessInspection
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
-        _ = Assessments;
-        return Inspect(competition, stages, drawsByStage, matchSummariesByStage, penaltiesByStage);
+        ArgumentNullException.ThrowIfNull(competition);
+        ArgumentNullException.ThrowIfNull(stages);
+        if (!ReferenceEquals(competition, Session.Competition))
+        {
+            throw new ArgumentException("The competition must be the same instance bound to this inspection.");
+        }
+
+        Session.Rebind(stages, matchSummariesByStage);
+        return this;
+    }
+
+    internal ResolutionFreshnessInspection ForkForGraph(
+        IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage)
+    {
+        var fork = Session.Fork();
+        fork.Rebind(stages, matchSummariesByStage);
+        return new ResolutionFreshnessInspection(fork);
     }
 }

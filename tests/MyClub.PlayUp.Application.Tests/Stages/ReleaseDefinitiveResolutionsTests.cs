@@ -467,22 +467,62 @@ public sealed class ReleaseDefinitiveResolutionsTests
     }
 
     [Fact]
-    public void Full_freshness_analysis_count_is_bounded_when_place_count_grows()
+    public void Large_competition_grouped_release_completes_within_the_lock_budget()
     {
-        static int AnalysisCount(Action action)
+        var competition = CreateCompetition.Execute("Large", _clock);
+        const int placeCount = 64;
+        var entries = Enumerable.Range(0, placeCount)
+            .Select(index => AddEntry.Execute(competition, $"E{index:00}", _clock).Id)
+            .ToArray();
+        var league = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
+        league.AddMatchday(1, _clock);
+        competition.AddStage(league.Id, _clock);
+        var terminal = Stage.Create(competition.Id, new StageName("Terminal"), SampleRegulations.Standard(), _clock);
+        competition.AddStage(terminal.Id, _clock);
+        var paths = new QualificationPath[placeCount];
+        for (var index = 0; index < placeCount; index++)
         {
-            ResolutionFreshnessInspection.ResetFullAnalysisCountForTests();
-            action();
-            return ResolutionFreshnessInspection.FullAnalysisCountForTests;
+            var key = $"S{index:00}";
+            terminal.AddSlot(key);
+            paths[index] = Path(index + 1, PathDestination.ForSlot(terminal.Id, key));
         }
 
-        var four = AnalysisCount(() => ReleaseWorld(4));
-        var sixteen = AnalysisCount(() => ReleaseWorld(16));
+        league.ReplaceQualificationRules(new QualificationRules(paths), _clock);
+        for (var index = 0; index < placeCount; index++)
+        {
+            var provenance = Provenance(league, paths[index]);
+            terminal.AddResolvedPopulationEntry(entries[index], _clock, provenance);
+            terminal.ApplyResolvedEntry($"S{index:00}", entries[index], _clock, provenance);
+        }
+
+        Complete(league);
+        var match = Match.Create(competition.Id, league.Id, entries[0], entries[1], _clock);
+        match.Start(_clock);
+        match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
+        var stages = new List<Stage> { league, terminal };
+        var matches = new List<Match> { match };
+        var watch = Stopwatch.StartNew();
+
+        var planned = ReleaseDefinitiveResolutions.Plan(
+            competition, league.Id, null, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+        ReleaseDefinitiveResolutions.Execute(
+            competition, league.Id, null, planned.VersionToken, Places(planned), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+        watch.Stop();
+
+        Primary(planned).Should().HaveCount(placeCount);
+        watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(15));
+    }
+
+    [Fact]
+    public void Full_freshness_analysis_count_is_bounded_when_place_count_grows()
+    {
+        var four = ResolutionFreshnessAnalysisCount.Measure(() => ReleaseWorld(4));
+        var sixteen = ResolutionFreshnessAnalysisCount.Measure(() => ReleaseWorld(16));
+        var sixtyFour = ResolutionFreshnessAnalysisCount.Measure(() => ReleaseWorld(64));
 
         four.Should().BeGreaterThan(0);
-        sixteen.Should().BeLessThan(16 * 3, "below the former ~3 full analyses per released place");
-        sixteen.Should().BeLessThanOrEqualTo(34);
-        four.Should().BeLessThanOrEqualTo(10);
+        sixteen.Should().Be(four, "full inspection count must not grow with released place count");
+        sixtyFour.Should().Be(four);
     }
 
     [Fact]
@@ -524,7 +564,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
             scratchMatches,
             first,
             _clock);
-        var after = ResolutionFreshnessInspection.Inspect(
+        var after = before.Refresh(
             competition,
             scratchStages,
             stages.DrawsByStage(),

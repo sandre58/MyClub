@@ -45,13 +45,6 @@ public static class ReleaseDefinitiveResolutions
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         Require(competition, stages, matches, clock);
-        var summaries = Summaries(matches);
-        var beforeInspection = ResolutionFreshnessInspection.Inspect(
-            competition,
-            stages,
-            drawsByStage,
-            summaries,
-            penaltiesByStage);
         return Simulate(
             competition,
             sourceId,
@@ -60,8 +53,7 @@ public static class ReleaseDefinitiveResolutions
             drawsByStage,
             matches,
             clock,
-            penaltiesByStage,
-            beforeInspection.Assessments).Result;
+            penaltiesByStage).Result;
     }
 
     /// <summary>
@@ -111,53 +103,43 @@ public static class ReleaseDefinitiveResolutions
             drawsByStage,
             summaries,
             penaltiesByStage);
-        var expectedPlaces = ExpectedPrimaryPlaces(
+        var scratchStages = stages.Select(CascadeAggregateCopy.Copy).ToList();
+        var scratchMatches = matches.Select(CascadeAggregateCopy.Copy).ToList();
+        var validation = inspection.ForkForGraph(scratchStages, Summaries(scratchMatches));
+        var simulation = Simulate(
             competition,
             sourceId,
             destinationId,
-            stages,
+            scratchStages,
             drawsByStage,
-            matches,
-            inspection.Assessments);
-        if (places.Any(place => !expectedPlaces.Contains(place)))
+            scratchMatches,
+            clock,
+            penaltiesByStage,
+            validation);
+        if (places.Any(place => !simulation.Released.Contains(place) && !simulation.Excluded.Contains(place)))
         {
             throw Fail(
                 "A place in the confirmation is no longer definitive.",
                 ApplicationErrorCodes.ResolutionReleaseNotDefinitive);
         }
 
-        if (!expectedPlaces.SequenceEqual(places))
+        if (!simulation.Released.SequenceEqual(places))
         {
             throw Fail(
                 "The places to release are not the places that were confirmed.",
                 ApplicationErrorCodes.ResolutionReleaseBatchChanged);
         }
 
-        var before = inspection.Assessments;
-        var releases = new List<DefinitiveResolutionReleaseRow>();
-        var detached = new List<ResolutionReleaseDetachedMatch>();
-        foreach (var place in places)
+        foreach (var place in simulation.Released)
         {
             var live = Find(inspection.Assessments, place);
             var stage = stages.Single(candidate => candidate.Id.Value == place.StageId);
             ReleaseResolution.EnsureReleasable(stage, drawsByStage.For(stage.Id), live, matches);
-            var applied = ReleaseResolution.Apply(competition, stage, matches, live, clock);
-            releases.AddRange(Rows(stages, applied));
-            detached.AddRange(applied.Detached);
-            inspection = inspection.Refresh(
-                competition,
-                stages,
-                drawsByStage,
-                summaries,
-                penaltiesByStage);
+            ReleaseResolution.Apply(competition, stage, matches, live, clock);
+            inspection.Refresh(competition, stages, drawsByStage, summaries, penaltiesByStage);
         }
 
-        return new DefinitiveResolutionReleaseResult(
-            versionToken,
-            releases,
-            detached,
-            [],
-            Diff(competition, stages, before, inspection.Assessments, places));
+        return simulation.Result;
     }
 
     private static Simulation Simulate(
@@ -169,14 +151,33 @@ public static class ReleaseDefinitiveResolutions
         IReadOnlyList<Match> matches,
         IClock clock,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
-        IReadOnlyList<ResolutionOccupantAssessment> before)
+        ResolutionFreshnessInspection? existingInspection = null)
     {
         if (sourceId is { } listed && !stages.Any(stage => stage.Id.Equals(listed)))
         {
             throw Fail($"Stage '{listed}' was not found.", ApplicationErrorCodes.StageNotFound);
         }
 
-        var token = CascadeReplaceVersion.Compute(stages, matches, drawsByStage, penaltiesByStage);
+        var scratchStages = existingInspection is null
+            ? stages.Select(CascadeAggregateCopy.Copy).ToList()
+            : stages;
+        var scratchMatches = existingInspection is null
+            ? matches.Select(CascadeAggregateCopy.Copy).ToList()
+            : matches;
+        var scratchSummaries = Summaries(scratchMatches);
+        var inspection = existingInspection ?? ResolutionFreshnessInspection.Inspect(
+            competition,
+            scratchStages,
+            drawsByStage,
+            scratchSummaries,
+            penaltiesByStage);
+        var before = inspection.Assessments;
+        var originalStages = stages;
+        var token = CascadeReplaceVersion.Compute(
+            existingInspection is null ? stages : scratchStages,
+            existingInspection is null ? matches : scratchMatches,
+            drawsByStage,
+            penaltiesByStage);
         var order = StageOrder(competition);
         var candidates = before
             .Where(occupant => InScope(competition, occupant, sourceId, destinationId))
@@ -190,10 +191,6 @@ public static class ReleaseDefinitiveResolutions
             .ThenBy(occupant => occupant.EntryId)
             .ToList();
 
-        var scratchStages = stages.Select(CascadeAggregateCopy.Copy).ToList();
-        var scratchMatches = matches.Select(CascadeAggregateCopy.Copy).ToList();
-        var scratchSummaries = Summaries(scratchMatches);
-        var scratchAssessments = before;
         var releases = new List<DefinitiveResolutionReleaseRow>();
         var detached = new List<ResolutionReleaseDetachedMatch>();
         var exclusions = new List<DefinitiveResolutionReleaseExclusion>();
@@ -205,7 +202,7 @@ public static class ReleaseDefinitiveResolutions
             var place = ToPlace(candidate);
             var liveStages = scratchStages;
             var liveMatches = scratchMatches;
-            var live = FindOrDefault(scratchAssessments, place);
+            var live = FindOrDefault(inspection.Assessments, place);
             if (live is null)
             {
                 if (!AlreadyReleased(releases, place))
@@ -241,24 +238,18 @@ public static class ReleaseDefinitiveResolutions
                 continue;
             }
 
-            var attemptStages = liveStages.ConvertAll(CascadeAggregateCopy.Copy);
-            var attemptMatches = liveMatches.ConvertAll(CascadeAggregateCopy.Copy);
-            var stage = attemptStages.Single(candidateStage => candidateStage.Id.Value == place.StageId);
+            var stage = liveStages.Single(candidateStage => candidateStage.Id.Value == place.StageId);
             try
             {
-                var applied = ReleaseResolution.Apply(competition, stage, attemptMatches, live, clock);
-                scratchStages = attemptStages;
-                scratchMatches = attemptMatches;
+                var applied = ReleaseResolution.Apply(competition, stage, liveMatches, live, clock);
                 scratchSummaries = Summaries(scratchMatches);
-                scratchAssessments = ResolutionFreshnessInspection
-                    .Inspect(
-                        competition,
-                        scratchStages,
-                        drawsByStage,
-                        scratchSummaries,
-                        penaltiesByStage)
-                    .Assessments;
-                releases.AddRange(Rows(attemptStages, applied));
+                inspection.Refresh(
+                    competition,
+                    scratchStages,
+                    drawsByStage,
+                    scratchSummaries,
+                    penaltiesByStage);
+                releases.AddRange(Rows(scratchStages, applied));
                 detached.AddRange(applied.Detached);
                 released.Add(place);
             }
@@ -269,14 +260,14 @@ public static class ReleaseDefinitiveResolutions
             }
         }
 
-        var after = scratchAssessments;
+        var after = inspection.Assessments;
         return new Simulation(
             new DefinitiveResolutionReleaseResult(
                 token,
                 releases,
                 detached,
                 exclusions,
-                Diff(competition, stages, before, after, released)),
+                Diff(competition, originalStages, before, after, released)),
             released,
             excluded);
     }
@@ -436,31 +427,6 @@ public static class ReleaseDefinitiveResolutions
         }
 
         return affected;
-    }
-
-    private static List<DefinitiveResolutionReleasePlace> ExpectedPrimaryPlaces(
-        Competition competition,
-        StageId? sourceId,
-        StageId? destinationId,
-        IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
-        IReadOnlyList<Match> matches,
-        IReadOnlyList<ResolutionOccupantAssessment> assessments)
-    {
-        var order = StageOrder(competition);
-        return
-        [
-            .. assessments
-                .Where(occupant => InScope(competition, occupant, sourceId, destinationId))
-                .Select(occupant => (Occupant: occupant, Verdict: Judge(competition, stages, drawsByStage, matches, occupant)))
-                .Where(row => row.Verdict is { Definitive: true, Releasable: true })
-                .Select(row => ToPlace(row.Occupant))
-                .OrderBy(place => order.GetValueOrDefault(place.StageId, int.MaxValue))
-                .ThenBy(place => place.Target)
-                .ThenBy(place => place.SlotKey ?? string.Empty, StringComparer.Ordinal)
-                .ThenBy(place => place.GroupId ?? Guid.Empty)
-                .ThenBy(place => place.EntryId)
-        ];
     }
 
     private static Dictionary<Guid, int> StageOrder(Competition competition)
