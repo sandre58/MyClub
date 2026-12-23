@@ -123,6 +123,13 @@ const BY_CODE: Record<string, StructureDiagnosticMeta> = {
     tone: 'danger',
     titleKey: 'graph.issues.MissingQualificationDestinationSlot',
   },
+  MissingQualificationSourceGroup: {
+    family: 'graph',
+    tile: 'exits',
+    cta: 'qualification',
+    tone: 'danger',
+    titleKey: 'graph.issues.MissingQualificationSourceGroup',
+  },
   MissingQualificationDestinationGroup: {
     family: 'graph',
     tile: 'exits',

@@ -92,6 +92,7 @@
     "DanglingQualificationTarget": "Qualification target missing",
     "DanglingProgressionTarget": "Progression target missing",
     "MissingQualificationDestinationSlot": "Missing qualification slot",
+    "MissingQualificationSourceGroup": "Missing qualification source group",
     "MissingQualificationDestinationGroup": "Missing qualification group",
     "MissingProgressionDestinationSlot": "Missing progression slot",
     "MissingProgressionDestinationGroup": "Missing progression group",

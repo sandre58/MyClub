@@ -80,16 +80,6 @@ public static class RebuildStageStructure
             stage.Rename(new StageName(intent.StageName));
         }
 
-        var impact = StructureSkeleton.Clear(competition, stage, draws, clock, competitionStages);
-        StructureSkeleton.Apply(
-            competition,
-            stage,
-            draws,
-            intent,
-            competition.Regulation.EntryRules,
-            competition.Regulation.StandingRules,
-            clock,
-            competitionStages);
-        return impact;
+        return StructureSkeleton.Rebuild(competition, stage, draws, intent, clock, competitionStages);
     }
 }

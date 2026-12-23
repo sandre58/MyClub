@@ -30,4 +30,6 @@ public sealed record StructureRebuildImpactDto(
     int ClearedDirectAssignments,
     int ClearedCompositionEntries,
     bool ClearedDrawRules,
-    bool ClearedSwissSettings);
+    bool ClearedSwissSettings,
+    int RemovedQualificationPaths,
+    int RemovedProgressionPaths);
