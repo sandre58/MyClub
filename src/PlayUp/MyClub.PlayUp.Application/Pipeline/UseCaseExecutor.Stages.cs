@@ -35,31 +35,14 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await stages.GetByIdForUpdateAsync(stageId, innerToken).ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{stageId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
-
-                var competition = await competitions.GetByIdForUpdateAsync(stage.CompetitionId, innerToken)
-                                      .ConfigureAwait(false)
-                                  ?? throw new ApplicationFailureException(
-                                      $"Competition '{stage.CompetitionId}' was not found.",
-                                      ApplicationErrorCodes.CompetitionNotFound);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
 
                 EnsureCompetitionAllowsLifecycleMutation(competition);
 
                 var competitionStages =
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
 
-                if (!competitionStages.Exists(candidate => candidate.Id.Equals(stageId)))
-                {
-                    throw new ApplicationFailureException(
-                        $"Stage '{stageId}' is not part of the competition stages list.",
-                        ApplicationErrorCodes.StageNotInCompetition);
-                }
-
-                // Prefer the tracked instance from the competition list (same identity as StageIds load).
-                var target = competitionStages.First(candidate => candidate.Id.Equals(stageId));
+                var target = RequireStageOfCompetition(competitionStages, stageId);
                 var drawsByStage = await stages.GetDrawsForUpdateAsync(competition.StageIds, innerToken).ConfigureAwait(false);
                 PrepareStage.EnsureReady(competition, target, drawsByStage, competitionStages);
                 PrepareStage.Execute(target, drawsByStage, competitionStages, clock);
@@ -84,16 +67,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await stages.GetByIdForUpdateAsync(stageId, innerToken).ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{stageId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
-
-                var competition = await competitions.GetByIdForUpdateAsync(stage.CompetitionId, innerToken)
-                                      .ConfigureAwait(false)
-                                  ?? throw new ApplicationFailureException(
-                                      $"Competition '{stage.CompetitionId}' was not found.",
-                                      ApplicationErrorCodes.CompetitionNotFound);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
 
                 var stageMatches = await matches
@@ -131,16 +105,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await stages.GetByIdForUpdateAsync(stageId, innerToken).ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{stageId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
-
-                var competition = await competitions.GetByIdForUpdateAsync(stage.CompetitionId, innerToken)
-                                      .ConfigureAwait(false)
-                                  ?? throw new ApplicationFailureException(
-                                      $"Competition '{stage.CompetitionId}' was not found.",
-                                      ApplicationErrorCodes.CompetitionNotFound);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
 
                 var stageMatches =
@@ -161,16 +126,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await stages.GetByIdForUpdateAsync(stageId, innerToken).ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{stageId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
-
-                var competition = await competitions.GetByIdForUpdateAsync(stage.CompetitionId, innerToken)
-                                      .ConfigureAwait(false)
-                                  ?? throw new ApplicationFailureException(
-                                      $"Competition '{stage.CompetitionId}' was not found.",
-                                      ApplicationErrorCodes.CompetitionNotFound);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
 
                 var stageMatches =
@@ -188,16 +144,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await stages.GetByIdForUpdateAsync(stageId, innerToken).ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{stageId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
-
-                var competition = await competitions.GetByIdForUpdateAsync(stage.CompetitionId, innerToken)
-                                      .ConfigureAwait(false)
-                                  ?? throw new ApplicationFailureException(
-                                      $"Competition '{stage.CompetitionId}' was not found.",
-                                      ApplicationErrorCodes.CompetitionNotFound);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
 
                 var stageMatches =
@@ -215,16 +162,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await stages.GetByIdForUpdateAsync(stageId, innerToken).ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{stageId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
-
-                var competition = await competitions.GetByIdForUpdateAsync(stage.CompetitionId, innerToken)
-                                      .ConfigureAwait(false)
-                                  ?? throw new ApplicationFailureException(
-                                      $"Competition '{stage.CompetitionId}' was not found.",
-                                      ApplicationErrorCodes.CompetitionNotFound);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
 
                 ResumeStage.Execute(stage, clock);
@@ -240,16 +178,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await stages.GetByIdForUpdateAsync(stageId, innerToken).ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{stageId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
-
-                var competition = await competitions.GetByIdForUpdateAsync(stage.CompetitionId, innerToken)
-                                      .ConfigureAwait(false)
-                                  ?? throw new ApplicationFailureException(
-                                      $"Competition '{stage.CompetitionId}' was not found.",
-                                      ApplicationErrorCodes.CompetitionNotFound);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
 
                 var stageMatches =
@@ -275,31 +204,14 @@ public sealed partial class UseCaseExecutor
             sourceStageId,
             async innerToken =>
             {
-                var source = await stages.GetByIdForUpdateAsync(sourceStageId, innerToken).ConfigureAwait(false)
-                             ?? throw new ApplicationFailureException(
-                                 $"Stage '{sourceStageId}' was not found.",
-                                 ApplicationErrorCodes.StageNotFound);
-
-                var competition = await competitions.GetByIdForUpdateAsync(source.CompetitionId, innerToken)
-                                      .ConfigureAwait(false)
-                                  ?? throw new ApplicationFailureException(
-                                      $"Competition '{source.CompetitionId}' was not found.",
-                                      ApplicationErrorCodes.CompetitionNotFound);
+                var (_, competition) = await RequireStageAndCompetitionAsync(sourceStageId, innerToken).ConfigureAwait(false);
 
                 EnsureCompetitionAllowsConsequenceOperation(competition);
 
                 var competitionStages =
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
 
-                if (!competitionStages.Exists(candidate => candidate.Id.Equals(sourceStageId)))
-                {
-                    throw new ApplicationFailureException(
-                        $"Stage '{sourceStageId}' is not part of the competition stages list.",
-                        ApplicationErrorCodes.StageNotInCompetition);
-                }
-
-                // Fixture lookup uses the tracked source instance (same identity as competitionStages entry).
-                var trackedSource = competitionStages.First(candidate => candidate.Id.Equals(sourceStageId));
+                var trackedSource = RequireStageOfCompetition(competitionStages, sourceStageId);
                 var fixture = trackedSource.GetFixture(fixtureId);
                 var matchIds = fixture.Attachments.Select(attachment => attachment.MatchId).ToArray();
                 var loadedMatches = await matches.GetByIdsForUpdateAsync(matchIds, innerToken).ConfigureAwait(false);
@@ -355,29 +267,13 @@ public sealed partial class UseCaseExecutor
             sourceStageId,
             async innerToken =>
             {
-                var source = await stages.GetByIdForUpdateAsync(sourceStageId, innerToken).ConfigureAwait(false)
-                             ?? throw new ApplicationFailureException(
-                                 $"Stage '{sourceStageId}' was not found.",
-                                 ApplicationErrorCodes.StageNotFound);
-
-                var competition = await competitions.GetByIdForUpdateAsync(source.CompetitionId, innerToken)
-                                      .ConfigureAwait(false)
-                                  ?? throw new ApplicationFailureException(
-                                      $"Competition '{source.CompetitionId}' was not found.",
-                                      ApplicationErrorCodes.CompetitionNotFound);
+                var (_, competition) = await RequireStageAndCompetitionAsync(sourceStageId, innerToken).ConfigureAwait(false);
 
                 EnsureCompetitionAllowsConsequenceOperation(competition);
 
                 var competitionStages =
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
-                if (!competitionStages.Exists(candidate => candidate.Id.Equals(sourceStageId)))
-                {
-                    throw new ApplicationFailureException(
-                        $"Stage '{sourceStageId}' is not part of the competition stages list.",
-                        ApplicationErrorCodes.StageNotInCompetition);
-                }
-
-                var canonicalSource = competitionStages.First(candidate => candidate.Id.Equals(sourceStageId));
+                var canonicalSource = RequireStageOfCompetition(competitionStages, sourceStageId);
                 var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 var stageMatches =
                     await matches.ListByStageForUpdateAsync(sourceStageId, innerToken).ConfigureAwait(false);
@@ -426,9 +322,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 var tieFormat = AddStageRound.BuildTieFormat(numberOfLegs, aggregateScoring);
                 round = AddStageRound.Execute(stage, competition, name, tieFormat, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
@@ -449,9 +343,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
                     .ConfigureAwait(false);
                 ReplaceCupShape.Execute(competition, stage, roundCount, thirdPlaceEnabled, clock, competitionStages);
@@ -472,9 +364,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 slot = AddStageSlot.Execute(stage, competition, slotKey.Value);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -501,9 +391,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var competitionStages = await LoadSiblingStagesForManualAssignAsync(
                         competition,
@@ -547,9 +435,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
@@ -574,9 +460,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
 
                 // Assign consults sibling qualification and progression paths (reserved places).
@@ -612,9 +496,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
 
                 // Clear does not load sibling phases. Reserved inbound feeds apply to assign only.
@@ -637,9 +519,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
@@ -670,9 +550,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var competitionStages = await LoadSiblingStagesForManualAssignAsync(
                         competition,
@@ -709,9 +587,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var competitionStages = await LoadSiblingStagesForManualAssignAsync(
                         competition,
@@ -753,9 +629,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 if (stage.Capabilities.CanRenameDisplayName)
                 {
                     CompetitionStageGuard.EnsureStageRenameAllowed(competition);
@@ -779,9 +653,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 matchday = AddStageMatchday.Execute(stage, competition, number, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -803,9 +675,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 group = AddStageGroup.Execute(stage, competition, name, clock, capacity);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -825,9 +695,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var competitionStages = await LoadSiblingStagesForManualAssignAsync(
                         competition,
@@ -859,9 +727,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
                     .ConfigureAwait(false);
@@ -892,9 +758,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 var existing = await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var competitionStages =
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
@@ -933,9 +797,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 var existing = await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
                     .ConfigureAwait(false);
@@ -983,9 +845,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 var schedule = await stages.FindScheduleForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var existing = await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var format = StructureSkeleton.InferFormat(stage)
@@ -1036,9 +896,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 var existing = await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var competitionStages =
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
@@ -1069,28 +927,16 @@ public sealed partial class UseCaseExecutor
         StageId stageId,
         CancellationToken cancellationToken = default)
     {
-        var competitionId = await stages.GetCompetitionIdReadOnlyAsync(stageId, cancellationToken)
-                                .ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{stageId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
-        var competition = await competitions.GetByIdReadOnlyAsync(competitionId, cancellationToken)
-                              .ConfigureAwait(false)
-                          ?? throw new ApplicationFailureException(
-                              $"Competition '{competitionId}' was not found.",
-                              ApplicationErrorCodes.CompetitionNotFound);
-        var stage = await stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Full, cancellationToken)
-                        .ConfigureAwait(false)
-                    ?? throw new ApplicationFailureException(
-                        $"Stage '{stageId}' was not found.",
-                        ApplicationErrorCodes.StageNotFound);
-        var existingByStage = await matches.ListByStageIdsReadOnlyAsync([stageId], cancellationToken)
-            .ConfigureAwait(false);
-        var existing = existingByStage.GetValueOrDefault(stageId) ?? [];
+        var competitionId = await RequireStageCompetitionIdAsync(stageId, cancellationToken).ConfigureAwait(false);
+        var competition = await RequireCompetitionReadOnlyAsync(competitionId, cancellationToken).ConfigureAwait(false);
         var competitionStages = await LoadCompetitionStagesReadOnlyAsync(
             competition,
             StageReadCapabilities.FromProfile(StageLoadProfile.Full),
             cancellationToken).ConfigureAwait(false);
+        var stage = competitionStages.Find(candidate => candidate.Id.Equals(stageId)) ?? throw StageNotFound(stageId);
+        var existingByStage = await matches.ListByStageIdsReadOnlyAsync([stageId], cancellationToken)
+            .ConfigureAwait(false);
+        var existing = existingByStage.GetValueOrDefault(stageId) ?? [];
         var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
         return SwissNextRoundPreviewAssembler.AssemblePreview(
             competition,
@@ -1122,11 +968,7 @@ public sealed partial class UseCaseExecutor
             matchDurationMinutes);
         invocation.EnsureValidBeforeLoad();
 
-        var stage = await stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Full, cancellationToken)
-                        .ConfigureAwait(false)
-                    ?? throw new ApplicationFailureException(
-                        $"Stage '{stageId}' was not found.",
-                        ApplicationErrorCodes.StageNotFound);
+        var stage = await RequireStageReadOnlyAsync(stageId, StageLoadProfile.Full, cancellationToken).ConfigureAwait(false);
         StagePhaseExploitationGuard.EnsureScheduleExploitation(stage);
         var loadedMatchesByStage = await matches.ListByStageIdsReadOnlyAsync([stageId], cancellationToken)
             .ConfigureAwait(false);
@@ -1295,49 +1137,5 @@ public sealed partial class UseCaseExecutor
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
-    }
-
-    private async Task<(Competition Competition, List<Stage> Stages, List<Match> Matches)>
-        LoadCascadeReadAsync(StageId stageId, CancellationToken cancellationToken)
-    {
-        var competitionId = await stages.GetCompetitionIdReadOnlyAsync(stageId, cancellationToken)
-                                .ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{stageId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
-        var competition = await competitions.GetByIdReadOnlyAsync(competitionId, cancellationToken)
-                              .ConfigureAwait(false)
-                          ?? throw new ApplicationFailureException(
-                              $"Competition '{competitionId}' was not found.",
-                              ApplicationErrorCodes.CompetitionNotFound);
-        var stageList = await LoadCompetitionStagesReadOnlyAsync(
-            competition,
-            StageReadCapabilities.FromProfile(StageLoadProfile.Full),
-            cancellationToken).ConfigureAwait(false);
-        var grouped = await matches.ListByStageIdsReadOnlyAsync(
-            [.. stageList.Select(stage => stage.Id)],
-            cancellationToken).ConfigureAwait(false);
-        return (competition, stageList, [.. grouped.SelectMany(pair => pair.Value)]);
-    }
-
-    private async Task<(Competition Competition, List<Stage> Stages, List<Match> Matches)>
-        LoadCascadeForUpdateAsync(StageId stageId, CancellationToken cancellationToken)
-    {
-        var origin = await stages.GetByIdForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)
-                     ?? throw new ApplicationFailureException(
-                         $"Stage '{stageId}' was not found.",
-                         ApplicationErrorCodes.StageNotFound);
-        var competition = await competitions.GetByIdForUpdateAsync(origin.CompetitionId, cancellationToken)
-                              .ConfigureAwait(false)
-                          ?? throw new ApplicationFailureException(
-                              $"Competition '{origin.CompetitionId}' was not found.",
-                              ApplicationErrorCodes.CompetitionNotFound);
-        EnsureCompetitionAllowsConsequenceOperation(competition);
-        var stageList = await LoadCompetitionStagesForUpdateAsync(competition, cancellationToken)
-            .ConfigureAwait(false);
-        var grouped = await matches.ListByStageIdsForUpdateAsync(
-            [.. stageList.Select(stage => stage.Id)],
-            cancellationToken).ConfigureAwait(false);
-        return (competition, stageList, [.. grouped.SelectMany(pair => pair.Value)]);
     }
 }

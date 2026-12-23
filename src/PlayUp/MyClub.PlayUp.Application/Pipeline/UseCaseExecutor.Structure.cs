@@ -49,23 +49,11 @@ public sealed partial class UseCaseExecutor
             {
                 loaded = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
                 var intent = buildIntent(loaded.Regulation.EntryRules.MaximumTeams);
-                Stage? primary = null;
-                if (loaded.StageIds.Count > 0)
-                {
-                    primary = await stages.GetByIdForUpdateAsync(loaded.StageIds[0], innerToken)
-                                  .ConfigureAwait(false)
-                              ?? throw new ApplicationFailureException(
-                                  $"Stage '{loaded.StageIds[0]}' was not found.",
-                                  ApplicationErrorCodes.StageNotFound);
-                }
-
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(loaded, innerToken)
                     .ConfigureAwait(false);
-                if (primary is not null
-                    && !competitionStages.Exists(candidate => candidate.Id.Equals(primary.Id)))
-                {
-                    competitionStages = [primary, .. competitionStages];
-                }
+                var primary = loaded.StageIds.Count > 0
+                    ? competitionStages.First(candidate => candidate.Id.Equals(loaded.StageIds[0]))
+                    : null;
 
                 var drawsByStage = await stages.GetDrawsForUpdateAsync(loaded.StageIds, innerToken).ConfigureAwait(false);
                 result = ConfigureStructure.Execute(loaded, primary, intent, clock, competitionStages, drawsByStage);
@@ -248,9 +236,7 @@ public sealed partial class UseCaseExecutor
                 var peerStages = await LoadCompetitionStagesForUpdateAsync(loaded, innerToken)
                     .ConfigureAwait(false);
                 var target = peerStages.FirstOrDefault(stage => stage.Id.Equals(stageId))
-                             ?? throw new ApplicationFailureException(
-                                 $"Stage '{stageId}' was not found.",
-                                 ApplicationErrorCodes.StageNotFound);
+                             ?? throw StageNotFound(stageId);
 
                 impact = RemoveCompetitionStage.Execute(loaded, target, peerStages, clock);
                 stages.Remove(target);
