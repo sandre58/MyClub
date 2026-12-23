@@ -108,6 +108,53 @@ public sealed class UseCaseExecutorCupSlotLockTests
     }
 
     [Fact]
+    public async Task MaterializeMatchesAsync_forfeits_the_matches_of_a_withdrawn_groups_entryAsync()
+    {
+        var (competition, stage) = SeedReadyGroups();
+        var withdrawn = stage.Groups[0].EntryIds[0];
+        competition.Prepare(_clock);
+        competition.Start(_clock);
+        competition.WithdrawEntry(withdrawn, _clock);
+        var harness = new Harness(competition, stage);
+        harness.ArmExclusive();
+        harness.Matches
+            .Setup(repository => repository.Add(It.IsAny<DomainMatch>()));
+
+        var result = await harness.Executor.MaterializeMatchesAsync(stage.Id);
+
+        result.CreatedMatches
+            .Where(match => match.HomeEntryId == withdrawn || match.AwayEntryId == withdrawn)
+            .Should().NotBeEmpty()
+            .And.OnlyContain(match => match.Status == MatchStatus.Finished);
+        result.CreatedMatches
+            .Where(match => match.HomeEntryId != withdrawn && match.AwayEntryId != withdrawn)
+            .Should().OnlyContain(match => match.Status == MatchStatus.Scheduled);
+        var gates = result.CreatedMatches
+            .Select(match => new DematerializationMatchGate(match.Id, match.Status, match.HasObservedLive))
+            .ToArray();
+        DematerializationCapability.Evaluate(competition, stage, gates).DisabledReason
+            .Should().Be(DematerializeDisabledReasons.MatchLifecycleStarted);
+    }
+
+    [Fact]
+    public async Task DematerializePhaseAsync_removes_unplayed_groups_matches_in_a_running_competitionAsync()
+    {
+        var (competition, stage) = SeedReadyGroups();
+        competition.Prepare(_clock);
+        competition.Start(_clock);
+        var created = MaterializeMatches.Execute(competition, stage, stage.DrawsOf(), [], _clock, [stage]).CreatedMatches;
+        var harness = new Harness(competition, stage, created);
+        harness.ArmExclusive();
+        harness.Matches
+            .Setup(repository => repository.Remove(It.IsAny<DomainMatch>()));
+
+        await harness.Executor.DematerializePhaseAsync(stage.Id);
+
+        harness.Matches.Verify(repository => repository.Remove(It.IsAny<DomainMatch>()), Times.Exactly(created.Count));
+        harness.UnitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task MaterializeCupFromOccupiedSlotsAsync_locks_loads_inside_and_saves_onceAsync()
     {
         var (competition, stage) = SeedReadyCup();

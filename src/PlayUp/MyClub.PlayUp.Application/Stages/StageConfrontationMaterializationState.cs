@@ -29,7 +29,7 @@ internal static class StageConfrontationMaterializationState
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
 
-        if (stage.Status is not StageStatus.Ready || !IsChampionshipOrGroupsMutable(competition, stage))
+        if (stage.Status is not StageStatus.Ready)
         {
             return false;
         }
@@ -49,7 +49,8 @@ internal static class StageConfrontationMaterializationState
     }
 
     /// <summary>
-    /// Count of confrontations that are determined, not yet materialized, and materializable in Ready.
+    /// Count of confrontations that are determined and not yet materialized on a Ready stage,
+    /// whatever the competition status: a phase must not start without them.
     /// Swiss counts entry-round pairs whose two cases are occupied and have no fixture yet.
     /// </summary>
     internal static int CountEligibleUnmaterialized(
@@ -77,7 +78,7 @@ internal static class StageConfrontationMaterializationState
                 stage,
                 competitionStages,
                 matchSummaries),
-            StructureFormatKind.Groups => CountGroupsEligible(competition, stage, matchSummaries),
+            StructureFormatKind.Groups => CountGroupsEligible(stage, matchSummaries),
             StructureFormatKind.Cup => CountCupEligible(competition, stage, draws, competitionStages, matchSummaries, penaltiesByStage),
             StructureFormatKind.Swiss => CountSwissEligible(stage),
             null => 0,
@@ -118,11 +119,6 @@ internal static class StageConfrontationMaterializationState
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<MatchSummaryRow> matchSummaries)
     {
-        if (!IsChampionshipOrGroupsMutable(competition, stage))
-        {
-            return 0;
-        }
-
         if (!ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, competitionStages))
         {
             return 0;
@@ -168,15 +164,9 @@ internal static class StageConfrontationMaterializationState
             : [.. MaterializeMatches.BuildRoundRobinRounds(entries, format).SelectMany(round => round)];
 
     private static int CountGroupsEligible(
-        Competition competition,
         Stage stage,
         IReadOnlyList<MatchSummaryRow> matchSummaries)
     {
-        if (!IsChampionshipOrGroupsMutable(competition, stage))
-        {
-            return 0;
-        }
-
         if (!AreGroupsReady(stage))
         {
             return 0;
@@ -241,8 +231,4 @@ internal static class StageConfrontationMaterializationState
             .Where(row => row.StageId.Equals(stageId) && row.HomeEntryId is not null && row.AwayEntryId is not null)
             .Select(row => (row.HomeEntryId!.Value, row.AwayEntryId!.Value))
     ];
-
-    private static bool IsChampionshipOrGroupsMutable(Competition competition, Stage stage) =>
-        competition.Status is CompetitionStatus.Draft or CompetitionStatus.Ready
-        && stage.Status is StageStatus.Ready;
 }

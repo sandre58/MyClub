@@ -507,18 +507,16 @@ internal static class StructureMaterializeAssembler
     /// <summary>
     /// Read-side eligibility mirrors command preflight in
     /// <see cref="MaterializeMatches"/> (Ch/G) and <see cref="MaterializeCupFromOccupiedSlots"/> (Cup).
-    /// Cup allows a Running competition; Ch/G require Draft/Ready competition.
+    /// Every format requires a Draft, Ready, or Running competition.
     /// Registered cup trees may materialize in Ready or Running; legacy cup stages stay Ready only.
     /// Dematerialization uses separate rules in <see cref="DematerializationCapability"/>.
     /// </summary>
     private static bool IsChampionshipOrGroupsMutable(Competition competition, Stage stage) =>
-        competition.Status is CompetitionStatus.Draft or CompetitionStatus.Ready
+        competition.Capabilities.CanProgress
         && stage.Status is StageStatus.Ready;
 
     private static bool IsCupMutable(Competition competition, Stage stage) =>
-        competition.Status is not (CompetitionStatus.Suspended
-            or CompetitionStatus.Completed
-            or CompetitionStatus.Archived)
+        competition.Capabilities.CanProgress
         && (stage.Status is StageStatus.Ready
             || (stage.CupShape is not null && stage.Status is StageStatus.Running));
 

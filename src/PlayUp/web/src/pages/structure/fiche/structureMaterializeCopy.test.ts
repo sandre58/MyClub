@@ -62,6 +62,22 @@ describe('structureMaterializeCopy', () => {
     );
   });
 
+  it.each([
+    ['Running', 'blocked'],
+    ['Suspended', 'frozen'],
+  ] as const)(
+    'classifies a disabled incomplete production under a %s competition as %s',
+    (competitionStatus, expected) => {
+      expect(
+        classifyMaterializePresentation(
+          { ...base, commandEnabled: false },
+          competitionStatus,
+          'Ready',
+        ),
+      ).toBe(expected);
+    },
+  );
+
   it('classifies terminal when every determined confrontation is materialized', () => {
     expect(
       classifyMaterializePresentation(
