@@ -6,7 +6,6 @@
 
 using System.Text.Json.Serialization;
 using MyClub.PlayUp.Application.Competitions;
-using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
