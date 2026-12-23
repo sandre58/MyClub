@@ -112,6 +112,7 @@ public sealed partial class UseCaseExecutor
                     await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 IReadOnlyList<Stage>? competitionStages = null;
                 IReadOnlyList<Match> otherStageMatches = [];
+                IReadOnlyDictionary<StageId, StageStandingPenalties>? penaltiesByStage = null;
                 if (UnfillableCupMatches.HasCandidate(StageStartReadinessGuard.ToSummaryRows(stageMatches)))
                 {
                     competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
@@ -127,9 +128,18 @@ public sealed partial class UseCaseExecutor
                             .ConfigureAwait(false);
                         otherStageMatches = [.. otherMatchesByStage.SelectMany(pair => pair.Value)];
                     }
+
+                    penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 }
 
-                CompleteStage.Execute(stage, stageMatches, clock, competitionStages, otherStageMatches);
+                CompleteStage.Execute(
+                    stage,
+                    stageMatches,
+                    clock,
+                    competitionStages,
+                    otherStageMatches,
+                    competition,
+                    penaltiesByStage);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 competitionId = stage.CompetitionId.Value;
             },
