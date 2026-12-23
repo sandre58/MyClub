@@ -143,7 +143,11 @@ public static class StructureStageLifecycleAssembler
                 ChecklistAttribution);
         }
 
-        var prepareGate = CollectPrepareGateCodes(input.Stage, input.CompetitionStages, input.DrawsByStage);
+        var prepareGate = CollectPrepareGateCodes(
+            input.Stage,
+            input.CompetitionStages,
+            input.DrawsByStage,
+            input.FlowAnalysis);
         if (prepareGate.Length > 0)
         {
             return BlockedTransition(code, prepareGate[0], input, prepareGate[0]);
@@ -319,8 +323,27 @@ public static class StructureStageLifecycleAssembler
         structureIssues is { Count: > 0 }
         && structureIssues.Any(CompetitionFlowAnalyzer.IsStructureGraphGateIssue);
 
-    private static string[] CollectPrepareGateCodes(Stage target, IReadOnlyList<Stage> competitionStages, IReadOnlyDictionary<StageId, StageDraws> drawsByStage)
+    private static string[] CollectPrepareGateCodes(
+        Stage target,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
+        CompetitionFlowAnalysis? flowAnalysis)
     {
+        if (flowAnalysis is not null)
+        {
+            return
+            [
+                .. flowAnalysis.Execution
+                    .Concat(flowAnalysis.Capacity)
+                    .Concat(flowAnalysis.Topology)
+                    .Where(diagnostic =>
+                        diagnostic.StageId == target.Id.Value
+                        && CompetitionFlowAnalyzer.IsPrepareGateIssue(diagnostic.Code))
+                    .Select(diagnostic => diagnostic.Code)
+                    .Distinct(StringComparer.Ordinal)
+            ];
+        }
+
         var execution = CompetitionFlowAnalyzer.AnalyzeExecution([target]);
         var capacity = CompetitionFlowAnalyzer.AnalyzeCapacity(competitionStages);
         var topology = CompetitionFlowAnalyzer.AnalyzeTopology(competitionStages, drawsByStage);
@@ -437,7 +460,8 @@ public sealed record StructureStageLifecycleInput(
     int ManualEntryCount,
     StructureDrawExecutionBadge? DrawExecutionBadge,
     StructureMaterializeDto? Materialize,
-    IReadOnlyDictionary<StageId, StageStandingPenalties> PenaltiesByStage);
+    IReadOnlyDictionary<StageId, StageStandingPenalties> PenaltiesByStage,
+    CompetitionFlowAnalysis? FlowAnalysis = null);
 
 /// <summary>
 /// Relative Structure hub URLs aligned with the SPA deep-link contract.

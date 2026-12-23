@@ -64,7 +64,8 @@ public static partial class StructureViewAssembler
         IReadOnlyList<string> flowIssues,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         IReadOnlyList<StructureResolutionOccupantDto>? resolutionOccupants,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
+        CompetitionFlowAnalysis flowAnalysis)
     {
         var regulationSlice = BuildStageHubRegulationAndConfrontationSlice(
             competition,
@@ -82,7 +83,8 @@ public static partial class StructureViewAssembler
             flowIssues,
             matchSummariesByStage,
             penaltiesByStage,
-            regulationSlice);
+            regulationSlice,
+            flowAnalysis);
         return AssembleStageHubSummaryDtoAndFinalizeDrawLaunch(
             competition,
             stage,
@@ -221,7 +223,8 @@ public static partial class StructureViewAssembler
         IReadOnlyList<string> flowIssues,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
-        StageHubRegulationConfrontationSlice regulationSlice)
+        StageHubRegulationConfrontationSlice regulationSlice,
+        CompetitionFlowAnalysis flowAnalysis)
     {
         var regulation = regulationSlice.Regulation;
         var draw = regulation.DrawRules;
@@ -282,7 +285,8 @@ public static partial class StructureViewAssembler
                 manualEntries.Count,
                 drawExecutionBadge,
                 materialize,
-                penaltiesByStage));
+                penaltiesByStage,
+                flowAnalysis));
 
         var compositionBandResolved = StructureCompositionGaugeAssembler.ResolveResolvedSeatCount(
             stage,
