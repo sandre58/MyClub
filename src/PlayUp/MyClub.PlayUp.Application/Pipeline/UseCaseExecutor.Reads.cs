@@ -32,10 +32,7 @@ public sealed partial class UseCaseExecutor
         CancellationToken cancellationToken = default)
     {
         var competition =
-            await competitions.GetByIdReadOnlyAsync(competitionId, cancellationToken).ConfigureAwait(false)
-            ?? throw new ApplicationFailureException(
-                $"Competition '{competitionId}' was not found.",
-                ApplicationErrorCodes.CompetitionNotFound);
+            await RequireCompetitionReadOnlyAsync(competitionId, cancellationToken).ConfigureAwait(false);
         return await AssembleStructureViewAsync(competition, cancellationToken).ConfigureAwait(false);
     }
 
@@ -142,10 +139,7 @@ public sealed partial class UseCaseExecutor
         CancellationToken cancellationToken = default)
     {
         var competition =
-            await competitions.GetByIdReadOnlyAsync(competitionId, cancellationToken).ConfigureAwait(false)
-            ?? throw new ApplicationFailureException(
-                $"Competition '{competitionId}' was not found.",
-                ApplicationErrorCodes.CompetitionNotFound);
+            await RequireCompetitionReadOnlyAsync(competitionId, cancellationToken).ConfigureAwait(false);
 
         if (competition.StageIds.Count == 0)
         {
@@ -202,10 +196,7 @@ public sealed partial class UseCaseExecutor
         CancellationToken cancellationToken = default)
     {
         var competition =
-            await competitions.GetByIdReadOnlyAsync(competitionId, cancellationToken).ConfigureAwait(false)
-            ?? throw new ApplicationFailureException(
-                $"Competition '{competitionId}' was not found.",
-                ApplicationErrorCodes.CompetitionNotFound);
+            await RequireCompetitionReadOnlyAsync(competitionId, cancellationToken).ConfigureAwait(false);
 
         var stageSummaries = await stages.ListSummariesReadOnlyAsync(competition.StageIds, cancellationToken)
             .ConfigureAwait(false);
@@ -227,47 +218,12 @@ public sealed partial class UseCaseExecutor
         StageId stageId,
         CancellationToken cancellationToken = default)
     {
-        var competitionId = await stages.GetCompetitionIdReadOnlyAsync(stageId, cancellationToken)
-                                .ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{stageId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
+        var competitionId = await RequireStageCompetitionIdAsync(stageId, cancellationToken).ConfigureAwait(false);
 
-        var competition = await competitions.GetByIdReadOnlyAsync(competitionId, cancellationToken)
-                              .ConfigureAwait(false)
-                          ?? throw new ApplicationFailureException(
-                              $"Competition '{competitionId}' was not found.",
-                              ApplicationErrorCodes.CompetitionNotFound);
+        var competition = await RequireCompetitionReadOnlyAsync(competitionId, cancellationToken).ConfigureAwait(false);
 
-        var batchIds = CompetitionStageBatch(stageId, competition.StageIds);
-        var loaded = await stages
-            .GetByIdsReadOnlyAsync(batchIds, StructureAndSlotsCapabilities, cancellationToken)
-            .ConfigureAwait(false);
-
-        var byId = loaded.ToDictionary(candidate => candidate.Id);
-        if (!byId.TryGetValue(stageId, out var stage))
-        {
-            throw new ApplicationFailureException(
-                $"Stage '{stageId}' was not found.",
-                ApplicationErrorCodes.StageNotFound);
-        }
-
-        IReadOnlyList<Stage> competitionStages;
-        if (competition.StageIds.Count == 0)
-        {
-            competitionStages = [stage];
-        }
-        else
-        {
-            if (competition.StageIds.Any(id => !byId.ContainsKey(id)))
-            {
-                throw new ApplicationFailureException(
-                    "One or more competition stages were not found.",
-                    ApplicationErrorCodes.StageNotFound);
-            }
-
-            competitionStages = [.. competition.StageIds.Select(id => byId[id])];
-        }
+        var (stage, competitionStages) =
+            await LoadStageWithSiblingsReadOnlyAsync(stageId, competition, cancellationToken).ConfigureAwait(false);
 
         var draws = (await stages.GetDrawsReadOnlyAsync([stage.Id], cancellationToken).ConfigureAwait(false)).For(stage.Id);
         var snapshots = Array.Empty<MatchParticipantSnapshot>();
@@ -304,6 +260,34 @@ public sealed partial class UseCaseExecutor
                 ? competitionStageIds
                 : [stageId, .. competitionStageIds];
 
+    private async Task<(Stage Stage, IReadOnlyList<Stage> CompetitionStages)> LoadStageWithSiblingsReadOnlyAsync(
+        StageId stageId,
+        Competition competition,
+        CancellationToken cancellationToken)
+    {
+        var batchIds = CompetitionStageBatch(stageId, competition.StageIds);
+        var loaded = await stages
+            .GetByIdsReadOnlyAsync(batchIds, StructureAndSlotsCapabilities, cancellationToken)
+            .ConfigureAwait(false);
+
+        var byId = loaded.ToDictionary(candidate => candidate.Id);
+        if (!byId.TryGetValue(stageId, out var stage))
+        {
+            throw StageNotFound(stageId);
+        }
+
+        if (competition.StageIds.Count == 0)
+        {
+            return (stage, [stage]);
+        }
+
+        return competition.StageIds.Any(id => !byId.ContainsKey(id))
+            ? throw new ApplicationFailureException(
+                "One or more competition stages were not found.",
+                ApplicationErrorCodes.StageNotFound)
+            : (stage, [.. competition.StageIds.Select(id => byId[id])]);
+    }
+
     /// <summary>
     /// Loads a stage schematic read model (form units + placed entries).
     /// </summary>
@@ -315,47 +299,12 @@ public sealed partial class UseCaseExecutor
         StageId stageId,
         CancellationToken cancellationToken = default)
     {
-        var competitionId = await stages.GetCompetitionIdReadOnlyAsync(stageId, cancellationToken)
-                                .ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{stageId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
+        var competitionId = await RequireStageCompetitionIdAsync(stageId, cancellationToken).ConfigureAwait(false);
 
-        var competition = await competitions.GetByIdReadOnlyAsync(competitionId, cancellationToken)
-                              .ConfigureAwait(false)
-                          ?? throw new ApplicationFailureException(
-                              $"Competition '{competitionId}' was not found.",
-                              ApplicationErrorCodes.CompetitionNotFound);
+        var competition = await RequireCompetitionReadOnlyAsync(competitionId, cancellationToken).ConfigureAwait(false);
 
-        var batchIds = CompetitionStageBatch(stageId, competition.StageIds);
-        var loaded = await stages
-            .GetByIdsReadOnlyAsync(batchIds, StructureAndSlotsCapabilities, cancellationToken)
-            .ConfigureAwait(false);
-
-        var byId = loaded.ToDictionary(candidate => candidate.Id);
-        if (!byId.TryGetValue(stageId, out var stage))
-        {
-            throw new ApplicationFailureException(
-                $"Stage '{stageId}' was not found.",
-                ApplicationErrorCodes.StageNotFound);
-        }
-
-        IReadOnlyList<Stage> competitionStages;
-        if (competition.StageIds.Count == 0)
-        {
-            competitionStages = [stage];
-        }
-        else
-        {
-            if (competition.StageIds.Any(id => !byId.ContainsKey(id)))
-            {
-                throw new ApplicationFailureException(
-                    "One or more competition stages were not found.",
-                    ApplicationErrorCodes.StageNotFound);
-            }
-
-            competitionStages = [.. competition.StageIds.Select(id => byId[id])];
-        }
+        var (stage, competitionStages) =
+            await LoadStageWithSiblingsReadOnlyAsync(stageId, competition, cancellationToken).ConfigureAwait(false);
 
         var matchSummariesByStage = competition.StageIds.Count == 0
             ? new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stageId] = [] }
@@ -387,17 +336,9 @@ public sealed partial class UseCaseExecutor
         StageId stageId,
         CancellationToken cancellationToken = default)
     {
-        var stage = await stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Structure, cancellationToken)
-                        .ConfigureAwait(false)
-                    ?? throw new ApplicationFailureException(
-                        $"Stage '{stageId}' was not found.",
-                        ApplicationErrorCodes.StageNotFound);
+        var stage = await RequireStageReadOnlyAsync(stageId, StageLoadProfile.Structure, cancellationToken).ConfigureAwait(false);
 
-        var competition = await competitions.GetByIdReadOnlyAsync(stage.CompetitionId, cancellationToken)
-                              .ConfigureAwait(false)
-                          ?? throw new ApplicationFailureException(
-                              $"Competition '{stage.CompetitionId}' was not found.",
-                              ApplicationErrorCodes.CompetitionNotFound);
+        var competition = await RequireCompetitionReadOnlyAsync(stage.CompetitionId, cancellationToken).ConfigureAwait(false);
 
         var matchRows = await matches.ListSummaryRowsByStageReadOnlyAsync(stageId, cancellationToken)
             .ConfigureAwait(false);
@@ -421,11 +362,7 @@ public sealed partial class UseCaseExecutor
                         $"Match '{matchId}' was not found.",
                         ApplicationErrorCodes.MatchNotFound);
 
-        var competition = await competitions.GetByIdReadOnlyAsync(match.CompetitionId, cancellationToken)
-                              .ConfigureAwait(false)
-                          ?? throw new ApplicationFailureException(
-                              $"Competition '{match.CompetitionId}' was not found.",
-                              ApplicationErrorCodes.CompetitionNotFound);
+        var competition = await RequireCompetitionReadOnlyAsync(match.CompetitionId, cancellationToken).ConfigureAwait(false);
 
         var stage = await stages.GetByIdReadOnlyAsync(match.StageId, StageLoadProfile.Structure, cancellationToken)
             .ConfigureAwait(false);

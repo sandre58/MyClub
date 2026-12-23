@@ -4,11 +4,14 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Stages.CascadeReplace;
 using MyClub.PlayUp.Application.Stages.ReleaseResolution;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Pipeline;
 
@@ -60,10 +63,8 @@ public sealed partial class UseCaseExecutor
         CascadeReplaceTarget target,
         CancellationToken cancellationToken = default)
     {
-        var (competition, stageList, matchList) =
+        var (competition, stageList, matchList, drawsByStage, penaltiesByStage) =
             await LoadCascadeReadAsync(stageId, cancellationToken).ConfigureAwait(false);
-        var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
-        var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken).ConfigureAwait(false);
         return CascadeReplace.Plan(competition, stageId, target, stageList, drawsByStage, matchList, clock, penaltiesByStage);
     }
 
@@ -83,20 +84,13 @@ public sealed partial class UseCaseExecutor
                 ApplicationErrorCodes.CascadeReplaceConflict);
         }
 
-        var competitionId = await stages.GetCompetitionIdReadOnlyAsync(stageId, cancellationToken)
-                                .ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{stageId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
         CascadeReplaceResult? result = null;
-        await unitOfWork.ExecuteExclusiveAsync(
-            competitionId,
+        await ExecuteOnStageCompetitionAsync(
+            stageId,
             async innerToken =>
             {
-                var (competition, stageList, matchList) =
+                var (competition, stageList, matchList, drawsByStage, penaltiesByStage) =
                     await LoadCascadeForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
-                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
-                var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
                 var current = CascadeReplaceVersion.Compute(stageList, matchList, drawsByStage, penaltiesByStage);
                 if (!string.Equals(current, versionToken, StringComparison.Ordinal))
                 {
@@ -128,10 +122,8 @@ public sealed partial class UseCaseExecutor
         ResolutionReleaseTarget target,
         CancellationToken cancellationToken = default)
     {
-        var (competition, stageList, matchList) =
+        var (competition, stageList, matchList, drawsByStage, penaltiesByStage) =
             await LoadCascadeReadAsync(stageId, cancellationToken).ConfigureAwait(false);
-        var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
-        var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken).ConfigureAwait(false);
         return ReleaseResolution.Plan(competition, stageId, target, stageList, drawsByStage, matchList, clock, penaltiesByStage);
     }
 
@@ -151,20 +143,13 @@ public sealed partial class UseCaseExecutor
                 ApplicationErrorCodes.ResolutionReleaseConflict);
         }
 
-        var competitionId = await stages.GetCompetitionIdReadOnlyAsync(stageId, cancellationToken)
-                                .ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{stageId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
         ResolutionReleaseResult? result = null;
-        await unitOfWork.ExecuteExclusiveAsync(
-            competitionId,
+        await ExecuteOnStageCompetitionAsync(
+            stageId,
             async innerToken =>
             {
-                var (competition, stageList, matchList) =
+                var (competition, stageList, matchList, drawsByStage, penaltiesByStage) =
                     await LoadCascadeForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
-                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
-                var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
                 var current = CascadeReplaceVersion.Compute(stageList, matchList, drawsByStage, penaltiesByStage);
                 if (!string.Equals(current, versionToken, StringComparison.Ordinal))
                 {
@@ -196,10 +181,8 @@ public sealed partial class UseCaseExecutor
         StageId? destinationId,
         CancellationToken cancellationToken = default)
     {
-        var (competition, stageList, matchList) =
+        var (competition, stageList, matchList, drawsByStage, penaltiesByStage) =
             await LoadCascadeReadAsync(sourceId, cancellationToken).ConfigureAwait(false);
-        var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
-        var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken).ConfigureAwait(false);
         return ReleaseDefinitiveResolutions.Plan(
             competition,
             sourceId,
@@ -221,20 +204,13 @@ public sealed partial class UseCaseExecutor
         IReadOnlyList<DefinitiveResolutionReleasePlace> places,
         CancellationToken cancellationToken = default)
     {
-        var competitionId = await stages.GetCompetitionIdReadOnlyAsync(sourceId, cancellationToken)
-                                .ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{sourceId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
         DefinitiveResolutionReleaseResult? result = null;
-        await unitOfWork.ExecuteExclusiveAsync(
-            competitionId,
+        await ExecuteOnStageCompetitionAsync(
+            sourceId,
             async innerToken =>
             {
-                var (competition, stageList, matchList) =
+                var (competition, stageList, matchList, drawsByStage, penaltiesByStage) =
                     await LoadCascadeForUpdateAsync(sourceId, innerToken).ConfigureAwait(false);
-                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
-                var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
                 result = ReleaseDefinitiveResolutions.Execute(
                     competition,
                     sourceId,
@@ -260,10 +236,8 @@ public sealed partial class UseCaseExecutor
         StageId destinationId,
         CancellationToken cancellationToken = default)
     {
-        var (competition, stageList, matchList) =
+        var (competition, stageList, matchList, drawsByStage, penaltiesByStage) =
             await LoadCascadeReadAsync(destinationId, cancellationToken).ConfigureAwait(false);
-        var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
-        var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken).ConfigureAwait(false);
         return ReleaseDefinitiveResolutions.Plan(
             competition,
             null,
@@ -284,20 +258,13 @@ public sealed partial class UseCaseExecutor
         IReadOnlyList<DefinitiveResolutionReleasePlace> places,
         CancellationToken cancellationToken = default)
     {
-        var competitionId = await stages.GetCompetitionIdReadOnlyAsync(destinationId, cancellationToken)
-                                .ConfigureAwait(false)
-                            ?? throw new ApplicationFailureException(
-                                $"Stage '{destinationId}' was not found.",
-                                ApplicationErrorCodes.StageNotFound);
         DefinitiveResolutionReleaseResult? result = null;
-        await unitOfWork.ExecuteExclusiveAsync(
-            competitionId,
+        await ExecuteOnStageCompetitionAsync(
+            destinationId,
             async innerToken =>
             {
-                var (competition, stageList, matchList) =
+                var (competition, stageList, matchList, drawsByStage, penaltiesByStage) =
                     await LoadCascadeForUpdateAsync(destinationId, innerToken).ConfigureAwait(false);
-                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
-                var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
                 result = ReleaseDefinitiveResolutions.Execute(
                     competition,
                     null,
@@ -314,4 +281,54 @@ public sealed partial class UseCaseExecutor
             cancellationToken).ConfigureAwait(false);
         return result ?? throw new InvalidOperationException("Definitive resolution release did not run.");
     }
+
+    private async Task<CascadeScope> LoadCascadeReadAsync(StageId stageId, CancellationToken cancellationToken)
+    {
+        var competitionId = await RequireStageCompetitionIdAsync(stageId, cancellationToken).ConfigureAwait(false);
+        var competition = await RequireCompetitionReadOnlyAsync(competitionId, cancellationToken).ConfigureAwait(false);
+        var stageList = await LoadCompetitionStagesReadOnlyAsync(
+            competition,
+            StageReadCapabilities.FromProfile(StageLoadProfile.Full),
+            cancellationToken).ConfigureAwait(false);
+        var grouped = await matches.ListByStageIdsReadOnlyAsync(
+            [.. stageList.Select(stage => stage.Id)],
+            cancellationToken).ConfigureAwait(false);
+        return await CompleteCascadeScopeAsync(competition, stageList, grouped, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<CascadeScope> LoadCascadeForUpdateAsync(StageId stageId, CancellationToken cancellationToken)
+    {
+        var (_, competition) = await RequireStageAndCompetitionAsync(stageId, cancellationToken).ConfigureAwait(false);
+        EnsureCompetitionAllowsConsequenceOperation(competition);
+        var stageList = await LoadCompetitionStagesForUpdateAsync(competition, cancellationToken)
+            .ConfigureAwait(false);
+        var grouped = await matches.ListByStageIdsForUpdateAsync(
+            [.. stageList.Select(stage => stage.Id)],
+            cancellationToken).ConfigureAwait(false);
+        return await CompleteCascadeScopeAsync(competition, stageList, grouped, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<CascadeScope> CompleteCascadeScopeAsync(
+        Competition competition,
+        List<Stage> stageList,
+        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage,
+        CancellationToken cancellationToken)
+    {
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
+        var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken)
+            .ConfigureAwait(false);
+        return new CascadeScope(
+            competition,
+            stageList,
+            [.. matchesByStage.SelectMany(pair => pair.Value)],
+            drawsByStage,
+            penaltiesByStage);
+    }
+
+    private sealed record CascadeScope(
+        Competition Competition,
+        List<Stage> Stages,
+        List<Match> Matches,
+        IReadOnlyDictionary<StageId, StageDraws> Draws,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> Penalties);
 }

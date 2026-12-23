@@ -53,31 +53,15 @@ public static class ConsultationAssembler
         IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
-        using var scope = ReadScope.Open();
-        ArgumentNullException.ThrowIfNull(competition);
-        ArgumentNullException.ThrowIfNull(stages);
         ArgumentNullException.ThrowIfNull(matchesByStage);
-
-        var primary = ResolvePrimaryStage(competition, stages);
-        var formatKind = primary is null ? null : StructureSkeleton.InferFormat(primary);
-        var entries = EntryDisplayNames.ToEntries(competition);
-
-        var results = AssembleResults(competition, stages, matchesByStage, schedulesByStage);
-        var rowsByStage = matchesByStage.ToDictionary(
-            pair => pair.Key,
-            pair => StageStartReadinessGuard.ToSummaryRows(pair.Value));
-        var standings = AssembleStandings(competition, stages, rowsByStage, penaltiesByStage);
-        var structure = AssembleStructure(stages, entries, formatKind);
-
-        return new ConsultationViewDto(
-            competition.Id.Value,
-            competition.Name.Value,
-            competition.Status,
-            competition.CompletionMode,
-            formatKind,
-            results,
-            standings,
-            structure);
+        return Assemble(
+            competition,
+            stages,
+            matchesByStage.ToDictionary(
+                pair => pair.Key,
+                pair => StageStartReadinessGuard.ToSummaryRows(pair.Value)),
+            schedulesByStage,
+            penaltiesByStage);
     }
 
     /// <summary>
@@ -96,6 +80,7 @@ public static class ConsultationAssembler
         IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
+        using var scope = ReadScope.Open();
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
         ArgumentNullException.ThrowIfNull(matchesByStage);
@@ -212,48 +197,6 @@ public static class ConsultationAssembler
 
         var primaryId = competition.StageIds[0];
         return stages.FirstOrDefault(stage => stage.Id.Equals(primaryId));
-    }
-
-    private static List<ConsultationResultDto> AssembleResults(
-        Competition competition,
-        IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage,
-        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
-    {
-        var results = new List<ConsultationResultDto>();
-        foreach (var stage in stages)
-        {
-            var matches = matchesByStage.TryGetValue(stage.Id, out var list) ? list : [];
-            var summaries = MatchReadAssembler.AssembleSummaries(
-                stage,
-                schedulesByStage.GetValueOrDefault(stage.Id),
-                competition,
-                matches);
-
-            foreach (var summary in summaries)
-            {
-                if (summary.Status is not (MatchStatus.Finished or MatchStatus.Cancelled))
-                {
-                    continue;
-                }
-
-                results.Add(new ConsultationResultDto(
-                    summary.MatchId,
-                    summary.StageId,
-                    summary.FixtureId,
-                    summary.RoundId,
-                    summary.MatchdayNumber,
-                    MatchReadAssembler.ConsultationContextLabel(summary),
-                    summary.Status,
-                    summary.Home,
-                    summary.Away,
-                    summary.Score,
-                    summary.ResultType,
-                    summary.ScheduledAt));
-            }
-        }
-
-        return results;
     }
 
     private static List<ConsultationResultDto> AssembleResults(
