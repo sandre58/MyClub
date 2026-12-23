@@ -199,22 +199,19 @@ public static partial class OverviewAssembler
         StructureViewDto structureView,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
-        if (structureView.Readiness.ReadyForMaterialization
-            && competition.Status is CompetitionStatus.Draft or CompetitionStatus.Ready
-            && structureView.Format.PrimaryStageId is { } materializeStageId)
+        foreach (var hub in structureView.Stages)
         {
-            var primary = stages.First(candidate => candidate.Id.Value == materializeStageId);
-            var existing = matchesByStage.TryGetValue(primary.Id, out var loaded)
-                ? loaded
-                : [];
-            if (MaterializeMatches.CountUncoveredDeterminedPairs(competition, primary, existing, stages) > 0)
+            if (hub.Materialize is not { CommandCode: ActionMaterializeMatches, CommandEnabled: true })
             {
-                actions.Add(new OverviewActionDto(
-                    ActionMaterializeMatches,
-                    false,
-                    materializeStageId,
-                    Params: MaterializeCommandParams(primary, null)));
+                continue;
             }
+
+            var stage = stages.First(candidate => candidate.Id.Value == hub.StageId);
+            actions.Add(new OverviewActionDto(
+                ActionMaterializeMatches,
+                false,
+                hub.StageId,
+                Params: MaterializeCommandParams(stage, null)));
         }
 
         foreach (var stage in stages.Where(candidate => candidate is { IsSwiss: true, SwissSettings: not null }))

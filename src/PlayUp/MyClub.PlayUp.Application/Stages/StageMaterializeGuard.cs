@@ -11,7 +11,8 @@ namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Application guard for match materialization lifecycle.
-/// Championship and Groups remain <see cref="StageStatus.Ready"/> only.
+/// The competition must be Draft, Ready, or Running.
+/// Championship and Groups stages must be <see cref="StageStatus.Ready"/>.
 /// Registered cup trees (<see cref="Stage.CupShape"/>) may also materialize while Running.
 /// </summary>
 internal static class StageMaterializeGuard
@@ -47,19 +48,7 @@ internal static class StageMaterializeGuard
         EnsureStageReadyForMaterialize(stage);
     }
 
-    internal static void EnsureChampionshipOrGroupsCompetition(Competition competition)
-    {
-        ArgumentNullException.ThrowIfNull(competition);
-
-        if (!competition.Capabilities.CanChangeStructure)
-        {
-            throw new ApplicationFailureException(
-                $"Matches cannot be materialized while competition status is '{competition.Status}'.",
-                ApplicationErrorCodes.StructureNotMutable);
-        }
-    }
-
-    internal static void EnsureCupCompetition(Competition competition)
+    internal static void EnsureCompetitionCanProduce(Competition competition)
     {
         ArgumentNullException.ThrowIfNull(competition);
 

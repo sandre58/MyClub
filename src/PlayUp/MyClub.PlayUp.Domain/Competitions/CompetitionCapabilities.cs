@@ -32,8 +32,7 @@ public readonly record struct CompetitionCapabilities
     public bool CanChangeStructure => Status is CompetitionStatus.Draft or CompetitionStatus.Ready;
 
     /// <summary>
-    /// Gets a value indicating whether a progressive topology (cup tree or Swiss) may produce or remove
-    /// matches. Draft, Ready, or Running.
+    /// Gets a value indicating whether a stage may produce or remove its matches. Draft, Ready, or Running.
     /// </summary>
     public bool CanProgress =>
         Status is CompetitionStatus.Draft or CompetitionStatus.Ready or CompetitionStatus.Running;
