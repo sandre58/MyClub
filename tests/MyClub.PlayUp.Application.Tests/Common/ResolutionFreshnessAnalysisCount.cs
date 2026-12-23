@@ -20,8 +20,16 @@ internal static class ResolutionFreshnessAnalysisCount
         lock (Gate)
         {
             ResolutionFreshnessInspection.ResetFullAnalysisCountForTests();
-            action();
-            return ResolutionFreshnessInspection.FullAnalysisCountForTests;
+            ResolutionFreshnessInspection.SetCountFullAnalysisOnThisThreadForTests(true);
+            try
+            {
+                action();
+                return ResolutionFreshnessInspection.FullAnalysisCountForTests;
+            }
+            finally
+            {
+                ResolutionFreshnessInspection.SetCountFullAnalysisOnThisThreadForTests(false);
+            }
         }
     }
 }

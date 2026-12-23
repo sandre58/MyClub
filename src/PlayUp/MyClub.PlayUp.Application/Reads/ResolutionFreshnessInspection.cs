@@ -23,7 +23,13 @@ public sealed class ResolutionFreshnessInspection
     /// </summary>
     internal static int FullAnalysisCountForTests { get; private set; }
 
+    [ThreadStatic]
+    private static bool countFullAnalysisOnThisThreadForTests;
+
     internal static void ResetFullAnalysisCountForTests() => FullAnalysisCountForTests = 0;
+
+    internal static void SetCountFullAnalysisOnThisThreadForTests(bool enabled) =>
+        countFullAnalysisOnThisThreadForTests = enabled;
 
     private ResolutionFreshnessInspection(ResolutionFreshnessSession session) => Session = session;
 
@@ -46,7 +52,11 @@ public sealed class ResolutionFreshnessInspection
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
-        FullAnalysisCountForTests++;
+        if (countFullAnalysisOnThisThreadForTests)
+        {
+            FullAnalysisCountForTests++;
+        }
+
         var session = ResolutionFreshnessSession.BeginFull(
             competition,
             stages,
