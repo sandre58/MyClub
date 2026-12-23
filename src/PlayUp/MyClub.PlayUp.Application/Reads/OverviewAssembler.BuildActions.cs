@@ -60,7 +60,6 @@ public static partial class OverviewAssembler
             penaltiesByStage);
         AppendScheduleMatchAttentionAndCompletionActions(
             actions,
-            competition,
             stages,
             drawsByStage,
             matchesByStage,
@@ -301,7 +300,6 @@ public static partial class OverviewAssembler
 
     private static void AppendScheduleMatchAttentionAndCompletionActions(
         List<OverviewActionDto> actions,
-        Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
