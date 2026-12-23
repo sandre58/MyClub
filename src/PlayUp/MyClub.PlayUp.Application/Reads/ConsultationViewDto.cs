@@ -20,7 +20,6 @@ namespace MyClub.PlayUp.Application.Reads;
 /// <param name="Status">Lifecycle status.</param>
 /// <param name="CompletionMode">How the competition was completed, when set.</param>
 /// <param name="FormatKind">Inferred primary format, when structured.</param>
-/// <param name="FormatLabel">Human format label.</param>
 /// <param name="Results">Played / cancelled match results (MatchId for Match Detail deep-link).</param>
 /// <param name="Standings">Derived standings section (may be not applicable).</param>
 /// <param name="Structure">Sporting structure view.</param>
@@ -30,7 +29,6 @@ public sealed record ConsultationViewDto(
     CompetitionStatus Status,
     CompletionMode? CompletionMode,
     StructureFormatKind? FormatKind,
-    string FormatLabel,
     IReadOnlyList<ConsultationResultDto> Results,
     ConsultationStandingsSectionDto Standings,
     ConsultationStructureDto Structure);

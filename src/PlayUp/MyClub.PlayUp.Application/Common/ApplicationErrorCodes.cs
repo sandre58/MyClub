@@ -193,6 +193,12 @@ public static class ApplicationErrorCodes
     public const string ScheduleApplyFailure = "Application.ScheduleApplyFailure";
 
     /// <summary>
+    /// Gets the code when an applied schedule would move a match that can no longer be scheduled, double-book a
+    /// resource or a participant, or break the sporting order. Mapped to HTTP 400, with one reason per conflict.
+    /// </summary>
+    public const string ScheduleApplyConflict = "Application.ScheduleApplyConflict";
+
+    /// <summary>
     /// Gets the code when AddEntry would exceed <c>EntryRules.MaximumTeams</c>.
     /// </summary>
     public const string EntryCapacityExceeded = "Application.EntryCapacityExceeded";

@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
@@ -50,6 +51,89 @@ internal static class StructureSkeleton
             .Count();
 
     /// <summary>
+    /// Replaces the topology of an existing stage with the one of <paramref name="intent" />.
+    /// Groups keep their identity by position. Exit rules that use a removed group are removed;
+    /// the rebuild is refused when such a rule belongs to another stage that is not Draft, or when
+    /// the change to the rules of this stage would break the feed of a Ready stage.
+    /// </summary>
+    public static StructureRebuildImpact Rebuild(
+        Competition competition,
+        Stage stage,
+        StageDraws draws,
+        StructureIntent intent,
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        ArgumentNullException.ThrowIfNull(competition);
+        ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(intent);
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competitionStages);
+
+        GroupId[] previousOrder = [.. stage.Groups.Select(group => group.Id)];
+        var keptGroupCount = intent.Format == StructureFormatKind.Groups ? intent.GroupCapacities.Count : 0;
+        var removed = previousOrder.Skip(keptGroupCount).ToHashSet();
+        Stage[] referencingPeers =
+        [
+            .. competitionStages.Where(peer => !peer.Id.Equals(stage.Id) && peer.ReferencesAnyGroup(removed))
+        ];
+
+        if (referencingPeers.FirstOrDefault(peer => !peer.Capabilities.CanEditStructure) is { } locked)
+        {
+            throw new ApplicationFailureException(
+                $"Stage '{locked.Id}' targets a removed group and cannot be modified while its status is '{locked.Status}'.",
+                ApplicationErrorCodes.StructureNotMutable);
+        }
+
+        if (previousOrder.Length > 0
+            && previousOrder.Length != keptGroupCount
+            && stage.Regulation.QualificationRules is { } ownRules)
+        {
+            // Checked before any mutation: added groups do not exist yet, only their number matters here.
+            GroupId[] nextOrder =
+            [
+                .. previousOrder.Take(keptGroupCount),
+                .. Enumerable.Range(0, Math.Max(0, keptGroupCount - previousOrder.Length)).Select(_ => GroupId.New())
+            ];
+            StructureReadyConsumerFeedGate.EnsureQualificationReplaceAllowed(
+                stage,
+                ownRules.WithSourceGroups(removed, previousOrder, nextOrder).Rules,
+                competitionStages);
+        }
+
+        var impact = Clear(competition, stage, draws, keptGroupCount, clock, competitionStages);
+        Apply(
+            competition,
+            stage,
+            draws,
+            intent,
+            competition.Regulation.EntryRules,
+            competition.Regulation.StandingRules,
+            clock,
+            competitionStages);
+
+        var removedQualification = 0;
+        var removedProgression = 0;
+        if (previousOrder.Length > 0 && previousOrder.Length != stage.Groups.Count)
+        {
+            removedQualification = stage.ReconcileSourceGroupRules(removed, previousOrder, clock);
+        }
+
+        foreach (var peer in referencingPeers)
+        {
+            var (qualification, progression) = peer.RemoveDestinationGroupRules(removed, clock);
+            removedQualification += qualification;
+            removedProgression += progression;
+        }
+
+        return impact with
+        {
+            RemovedQualificationPaths = removedQualification,
+            RemovedProgressionPaths = removedProgression
+        };
+    }
+
+    /// <summary>
     /// Clears topology (including DrawRules) and returns an impact snapshot.
     /// </summary>
     public static StructureRebuildImpact Clear(
@@ -57,13 +141,17 @@ internal static class StructureSkeleton
         Stage stage,
         StageDraws draws,
         IClock clock,
+        IReadOnlyList<Stage> competitionStages) =>
+        Clear(competition, stage, draws, keptGroupCount: 0, clock, competitionStages);
+
+    private static StructureRebuildImpact Clear(
+        Competition competition,
+        Stage stage,
+        StageDraws draws,
+        int keptGroupCount,
+        IClock clock,
         IReadOnlyList<Stage> competitionStages)
     {
-        ArgumentNullException.ThrowIfNull(competition);
-        ArgumentNullException.ThrowIfNull(stage);
-        ArgumentNullException.ThrowIfNull(clock);
-        ArgumentNullException.ThrowIfNull(competitionStages);
-
         var impact = new StructureRebuildImpact(
             stage.Matchdays.Count,
             stage.Groups.Count,
@@ -101,7 +189,8 @@ internal static class StructureSkeleton
         // BracketPairs after fixtures (rounds/matchdays) so referenced PairKeys can be cleared.
         stage.ClearBracketPairs();
 
-        foreach (var group in stage.Groups.ToList())
+        stage.EmptyGroups();
+        foreach (var group in stage.Groups.Skip(keptGroupCount).ToList())
         {
             stage.RemoveGroup(group.Id, clock);
         }
@@ -280,7 +369,16 @@ internal static class StructureSkeleton
     {
         for (var index = 0; index < groupCapacities.Count; index++)
         {
-            stage.AddGroup(GroupLabel(index), groupCapacities[index], clock);
+            if (index < stage.Groups.Count)
+            {
+                var groupId = stage.Groups[index].Id;
+                stage.SetGroupCapacity(groupId, groupCapacities[index], pendingInboundFeeds: 0);
+                stage.RenameGroup(groupId, GroupLabel(index));
+            }
+            else
+            {
+                stage.AddGroup(GroupLabel(index), groupCapacities[index], clock);
+            }
         }
 
         // Technical initial match structure — not a product matchday-count contract.

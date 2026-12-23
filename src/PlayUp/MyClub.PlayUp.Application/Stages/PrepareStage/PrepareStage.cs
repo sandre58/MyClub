@@ -197,6 +197,7 @@ public static class PrepareStage
             CompetitionFlowAnalyzer.RoutingNondeterminism => ApplicationErrorCodes.RoutingNondeterminism,
             CompetitionFlowAnalyzer.OverCapacityEdge => ApplicationErrorCodes.OverCapacityEdge,
             CompetitionFlowAnalyzer.OverExtraction => ApplicationErrorCodes.OverExtraction,
+            CompetitionFlowAnalyzer.MissingQualificationSourceGroup => ApplicationErrorCodes.QualificationGroupNotFound,
             _ => ApplicationErrorCodes.SlotFeedsInvalid
         };
 

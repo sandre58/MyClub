@@ -33,6 +33,12 @@ Host configures `JsonStringEnumConverter` via `ConfigureHttpJsonOptions`. Domain
 
 ## Named response contracts (Phase 12.8)
 
+### `GET /competitions/{id}/consultation` → `ConsultationViewDto`
+
+- The response carries codes only for the format: `formatKind` describes the first phase and is `null` when that phase has no structure or when there is no phase (`structure.stages` is then empty). Clients provide the labels.
+- `standings.applicable` is `true` as soon as any phase produces a table, whatever its position.
+- When not applicable, `standings.notApplicableReason` is `CupFormat` if every phase is a cup, otherwise `NoStructure`.
+
 ### `GET /competitions` → `CompetitionListItemDto[]`
 
 Organizer list, name then id order. `scheduledStart` / `scheduledEnd` are the **declared** competition dates (`DateTimeOffset?`), not Overview operational min/max kickoff. Null when unset.
@@ -389,7 +395,7 @@ Application `RevertToReady`: Domain `Running` \| `Suspended` → `Ready` when no
 
 ### `POST /competitions/{competitionId}/structure` → 200 `ConfigureStructureResponse`
 
-Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears topology then rebuilds). Rebuild is refused while matches are attached (`StructureNotMutable`). Response includes `stageCreated`, optional `rebuildImpact` counts, and refreshed `structure` (same `StructureViewDto` type).
+Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears topology then rebuilds). Rebuild is refused while matches are attached (`StructureNotMutable`). Response includes `stageCreated`, optional `rebuildImpact` counts, and refreshed `structure` (same `StructureViewDto` type). A rebuild keeps group identities by position. `rebuildImpact.removedQualificationPaths` and `removedProgressionPaths` count the exit paths removed with the groups that no longer exist. It is refused when another stage that is not Draft targets a removed group (`Application.StructureNotMutable`), or when the change would break the feed of a Ready stage (`Application.ReadyConsumerWouldBreak`). Rule writes refuse an unknown group (`Application.QualificationGroupNotFound` for a source, `Application.DanglingFeedTarget` for a destination), and Prepare refuses a missing source group (structure issue `MissingQualificationSourceGroup`).
 
 ```json
 {
@@ -510,7 +516,7 @@ Additional stages / rounds / slots / progression rules without Domain seeding. D
 
 #### `POST /competitions/{competitionId}/structure` → 200 `ConfigureStructureResponse`
 
-Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears topology then rebuilds). Rebuild is refused while matches are attached (`StructureNotMutable`). Response includes `stageCreated`, optional `rebuildImpact` counts, and refreshed `structure`.
+Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears topology then rebuilds). Rebuild is refused while matches are attached (`StructureNotMutable`). Response includes `stageCreated`, optional `rebuildImpact` counts, and refreshed `structure`. Group and exit-path behaviour is the same as for the configure route above.
 
 Locale non-destructive skeleton edits (Lot 3):
 
@@ -1279,6 +1285,10 @@ Proposes placements without saving them. **Clients should treat `outcome` as the
   - `subjects` — GUID strings of the match or resource ids the error refers to, in the order given in the table. Empty when the error is about the whole request. The table states which kind of id each subject is.
   - An invalid horizon (start after end) is rejected when the horizon is built, as `Scheduling.HorizonInvalid`, and never reaches this response.
 
+Only `Scheduled` and `Postponed` matches are scheduled. Without `targetMatchIds`, all of them are targets; a requested match with another status returns **400** `Application.ScheduleGenerationFailure` with `reasons`, as does a stage with nothing left to schedule. Placements of cancelled matches are ignored.
+
+The sporting order is a constraint: a leg starts after the previous leg ends; a Swiss matchday and a cup round start after the previous one ends; the third-place match starts after the semi-finals. Championship and group matchdays are not ordered. A match that keeps its placement constrains the targets even outside the horizon; when no room is left, the outcome is `NoSolution`. Targets are explored in sporting order, whatever the order of `targetMatchIds`.
+
 Repeated ids are rejected before any load as **400** `Application.ScheduleRequestDuplicateId` (a `ProblemDetails` error, not a 200 `InvalidRequest`). This covers a repeated id in `resourceIds`, and a repeated id in a non-empty `targetMatchIds`. `extensions.reasons` lists one entry per repeated id. The check runs before the stage lookup, so a request with duplicates and an unknown stage returns **400**, not **404**.
 
 Current stage placements are taken into account as follows: placements of the target matches are ignored (apply replaces them); placements that do not overlap the horizon are ignored; a placement that overlaps the horizon is kept as a fixed occupation only when it lies fully inside the horizon and on a requested resource. Any other overlapping placement blocks the request with **400** `Application.ScheduleBlockedByExistingPlacement`, with one `reasons` entry per blocking placement, so that a proposal never double-books a resource already used by the stage. The `Scheduling.FixedOutsideHorizon` and `Scheduling.ExistingAssignmentResourceUnknown` codes are therefore not produced by this endpoint.
@@ -1330,6 +1340,12 @@ The `Scheduling.DuplicateTargetMatch` and `Scheduling.DuplicateResourceContext` 
 - `SearchLimitReached` → the search stopped at its step budget before finding or ruling out a schedule. Nothing is known about feasibility; narrow the targets, horizon or resources and retry.
 - Inputs above `ScheduleGenerationLimits` → **400** `Application.ScheduleGenerationLimitExceeded`, with `reasons`: granularity below 5 minutes, match duration outside 1–1440 minutes, horizon over 366 days, or more than 2,000,000 candidate placements (targets × resources × start slots).
 - A client that disconnects cancels the search; ASP.NET Core records **499**.
+
+### `POST /stages/{stageId}/schedule/apply` → **204**
+
+Body: `{ assignments: [{ matchId, start, resourceId }], targetMatchIds, matchDurationMinutes? }`. Only the targets are written. `matchDurationMinutes` (1–1440, default 90) is used to check overlaps and is not stored; send the value used to generate.
+
+The calendar that would result is checked. **400** `Application.ScheduleApplyConflict`, with one `reasons` entry per conflict and nothing saved, when a changed placement: belongs to a match that is not `Scheduled` or `Postponed`; overlaps another match on the same resource or for the same participant; or breaks the sporting order described above. Conflicts between placements that the request leaves unchanged are not reported. Placements of cancelled matches are ignored.
 
 ## Error contract (`ProblemDetails`)
 

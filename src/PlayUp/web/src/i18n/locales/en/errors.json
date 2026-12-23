@@ -111,6 +111,7 @@
     "RevertToReadyBlocked": "Finish or cancel engaged matches before pausing the phase.",
     "RoutingNondeterminism": "Phase routing is ambiguous.",
     "RulesReplaceRequiresListOrClear": "Incomplete rules request: send the rules to save, or explicitly request clearing them.",
+    "ScheduleApplyConflict": "The schedule cannot be applied: it would create conflicts in the calendar.",
     "ScheduleApplyFailure": "Unable to apply the schedule.",
     "ScheduleGenerationFailure": "Unable to generate the schedule.",
     "ScheduleGenerationLimitExceeded": "The schedule request exceeds the allowed limits (time step, duration, period or number of slots).",
