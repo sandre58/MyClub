@@ -489,44 +489,53 @@ public static class CompetitionFlowAnalyzer
         var visiting = new HashSet<Guid>();
         var visited = new HashSet<Guid>();
         var cycleStages = new HashSet<Guid>();
+        var stack = new List<Guid>();
 
         foreach (var node in adjacency.Keys)
         {
-            VisitCycle(node, adjacency, visiting, visited, cycleStages);
+            VisitCycle(node, adjacency, visiting, visited, stack, cycleStages);
         }
 
         diagnostics.AddRange(cycleStages.Select(stageId => new CompetitionFlowDiagnostic(CycleDetected, stageId)));
     }
 
-    private static bool VisitCycle(
+    private static void VisitCycle(
         Guid node,
         IReadOnlyDictionary<Guid, HashSet<Guid>> adjacency,
         HashSet<Guid> visiting,
         HashSet<Guid> visited,
+        List<Guid> stack,
         HashSet<Guid> cycleStages)
     {
         if (visited.Contains(node))
         {
-            return false;
+            return;
         }
 
-        if (!visiting.Add(node))
+        if (visiting.Contains(node))
         {
-            cycleStages.Add(node);
-            return true;
+            var cycleStart = stack.IndexOf(node);
+            if (cycleStart >= 0)
+            {
+                for (var i = cycleStart; i < stack.Count; i++)
+                {
+                    cycleStages.Add(stack[i]);
+                }
+            }
+
+            return;
         }
 
-        var found = false;
-        foreach (var unused in adjacency[node]
-                     .Where(next => VisitCycle(next, adjacency, visiting, visited, cycleStages)))
+        visiting.Add(node);
+        stack.Add(node);
+        foreach (var next in adjacency[node])
         {
-            cycleStages.Add(node);
-            found = true;
+            VisitCycle(next, adjacency, visiting, visited, stack, cycleStages);
         }
 
+        stack.RemoveAt(stack.Count - 1);
         visiting.Remove(node);
         visited.Add(node);
-        return found;
     }
 
     private static void AppendNonRootUnfed(

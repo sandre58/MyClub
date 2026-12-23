@@ -96,7 +96,7 @@ public sealed partial class UseCaseExecutor
                     await LoadCascadeForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
-                var current = CascadeReplaceVersion.Compute(stageList, matchList);
+                var current = CascadeReplaceVersion.Compute(stageList, matchList, drawsByStage, penaltiesByStage);
                 if (!string.Equals(current, versionToken, StringComparison.Ordinal))
                 {
                     throw new ApplicationFailureException(
@@ -164,7 +164,7 @@ public sealed partial class UseCaseExecutor
                     await LoadCascadeForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
-                var current = CascadeReplaceVersion.Compute(stageList, matchList);
+                var current = CascadeReplaceVersion.Compute(stageList, matchList, drawsByStage, penaltiesByStage);
                 if (!string.Equals(current, versionToken, StringComparison.Ordinal))
                 {
                     throw new ApplicationFailureException(

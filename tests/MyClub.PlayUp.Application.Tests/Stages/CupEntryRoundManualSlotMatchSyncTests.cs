@@ -8,6 +8,7 @@ using FluentAssertions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Stages.CascadeReplace;
+using MyClub.PlayUp.Application.Tests;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -161,10 +162,11 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var entry = iReadOnlyList[0];
         AssignEntryToSlot.Execute(stage, stage.DrawsOf(), vacant, entry, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, allMatches);
 
-        var token = CascadeReplaceVersion.Compute([stage], allMatches);
+        var stages = new List<Stage> { stage };
+        var token = CascadeReplaceVersion.Compute(stages, allMatches, stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         ClearSlotAssignment.Execute(stage, stage.DrawsOf(), vacant, entry, _clock, allMatches).Should().BeTrue();
 
-        CascadeReplaceVersion.Compute([stage], allMatches).Should().NotBe(token);
+        CascadeReplaceVersion.Compute(stages, allMatches, stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Should().NotBe(token);
     }
 
     [Fact]

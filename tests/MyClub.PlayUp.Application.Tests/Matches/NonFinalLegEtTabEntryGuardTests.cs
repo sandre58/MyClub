@@ -64,7 +64,7 @@ public sealed class NonFinalLegEtTabEntryGuardTests
     [Fact]
     public void EnsureAllowed_allows_et_on_final_leg_of_two()
     {
-        var (stage, _, second) = CreateTwoLegCup();
+        var (stage, _, second) = CreateTwoLegCup(extraTimeRule: new ExtraTimeRule());
         second.Start(_clock);
         var result = new MatchResult(ResultType.Played, new Score(0, 0), true);
 
@@ -76,7 +76,12 @@ public sealed class NonFinalLegEtTabEntryGuardTests
     [Fact]
     public void EnsureAllowed_allows_et_on_single_leg_fixture()
     {
-        var (stage, match) = CreateSingleLegCup();
+        var (stage, match) = CreateSingleLegCup(
+            new TieFormat(
+                TieFormat.SingleLeg,
+                false,
+                extraTimeRule: new ExtraTimeRule(),
+                penaltyShootoutRule: new PenaltyShootoutRule()));
         match.Start(_clock);
         var result = new MatchResult(
             ResultType.Played,
@@ -89,14 +94,17 @@ public sealed class NonFinalLegEtTabEntryGuardTests
         act.Should().NotThrow();
     }
 
-    private (Stage Stage, Match First, Match Second) CreateTwoLegCup()
+    private (Stage Stage, Match First, Match Second) CreateTwoLegCup(ExtraTimeRule? extraTimeRule = null)
     {
         var stage = Stage.Create(
             CompetitionId.New(),
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.TwoLegs, true), _clock);
+        stage.AddRound(
+            "R1",
+            new TieFormat(TieFormat.TwoLegs, true, extraTimeRule: extraTimeRule),
+            _clock);
         stage.AddSlot("A");
         stage.AddSlot("B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
@@ -110,14 +118,14 @@ public sealed class NonFinalLegEtTabEntryGuardTests
         return (stage, first, second);
     }
 
-    private (Stage Stage, Match Match) CreateSingleLegCup()
+    private (Stage Stage, Match Match) CreateSingleLegCup(TieFormat tieFormat)
     {
         var stage = Stage.Create(
             CompetitionId.New(),
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        var round = stage.AddRound("Final", new TieFormat(TieFormat.SingleLeg, false), _clock);
+        var round = stage.AddRound("Final", tieFormat, _clock);
         stage.AddSlot("A");
         stage.AddSlot("B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);

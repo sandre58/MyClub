@@ -35,7 +35,7 @@ public static class ReleaseResolution
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         Require(competition, target, stages, matches, clock);
-        var token = CascadeReplaceVersion.Compute(stages, matches);
+        var token = CascadeReplaceVersion.Compute(stages, matches, drawsByStage, penaltiesByStage);
         var before = ResolutionFreshnessDetector.Inspect(competition, stages, drawsByStage, Summaries(matches), penaltiesByStage);
         var origin = Find(before, stageId, target);
         var stage = stages.Single(candidate => candidate.Id.Equals(stageId));
@@ -68,7 +68,7 @@ public static class ReleaseResolution
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         Require(competition, target, stages, matches, clock);
-        var token = CascadeReplaceVersion.Compute(stages, matches);
+        var token = CascadeReplaceVersion.Compute(stages, matches, drawsByStage, penaltiesByStage);
         var before = ResolutionFreshnessDetector.Inspect(competition, stages, drawsByStage, Summaries(matches), penaltiesByStage);
         var origin = Find(before, stageId, target);
         var stage = stages.Single(candidate => candidate.Id.Equals(stageId));

@@ -55,10 +55,10 @@ public sealed class UseCaseExecutorGenerateScheduleLimitsTests
         exception.Which.Code.Should().Be(ApplicationErrorCodes.ScheduleGenerationLimitExceeded);
 
         matches.Verify(
-            repository => repository.ListByStageForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()),
+            repository => repository.ListByStageIdsReadOnlyAsync(It.IsAny<IReadOnlyList<StageId>>(), It.IsAny<CancellationToken>()),
             Times.Never);
         stages.Verify(
-            repository => repository.GetByIdForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()),
+            repository => repository.GetByIdReadOnlyAsync(It.IsAny<StageId>(), It.IsAny<StageLoadProfile>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 }
