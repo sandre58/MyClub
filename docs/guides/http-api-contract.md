@@ -33,6 +33,12 @@ Host configures `JsonStringEnumConverter` via `ConfigureHttpJsonOptions`. Domain
 
 ## Named response contracts (Phase 12.8)
 
+### `GET /competitions/{id}/consultation` → `ConsultationViewDto`
+
+- The response carries codes only for the format: `formatKind` describes the first phase and is `null` when that phase has no structure or when there is no phase (`structure.stages` is then empty). Clients provide the labels.
+- `standings.applicable` is `true` as soon as any phase produces a table, whatever its position.
+- When not applicable, `standings.notApplicableReason` is `CupFormat` if every phase is a cup, otherwise `NoStructure`.
+
 ### `GET /competitions` → `CompetitionListItemDto[]`
 
 Organizer list, name then id order. `scheduledStart` / `scheduledEnd` are the **declared** competition dates (`DateTimeOffset?`), not Overview operational min/max kickoff. Null when unset.

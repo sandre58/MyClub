@@ -101,7 +101,6 @@ function consultationView(
     status: 'Running',
     completionMode: null,
     formatKind: 'Championship',
-    formatLabel: 'Championnat',
     results: [
       {
         matchId: 'ffffffff-ffff-ffff-ffff-ffffffffffff',
@@ -418,7 +417,6 @@ describe('ClassementsPage', () => {
     vi.mocked(fetchConsultation).mockResolvedValue(
       consultationView({
         formatKind: 'Groups',
-        formatLabel: 'Groupes',
         standings: {
           applicable: true,
           notApplicableReason: null,
@@ -466,7 +464,6 @@ describe('ClassementsPage', () => {
     vi.mocked(fetchConsultation).mockResolvedValue(
       consultationView({
         formatKind: 'Cup',
-        formatLabel: 'Coupe',
         standings: {
           applicable: false,
           notApplicableReason: 'CupFormat',
@@ -489,7 +486,6 @@ describe('ClassementsPage', () => {
     vi.mocked(fetchConsultation).mockResolvedValue(
       consultationView({
         formatKind: null,
-        formatLabel: 'Non configuré',
         standings: {
           applicable: false,
           notApplicableReason: 'NoStructure',
@@ -504,6 +500,27 @@ describe('ClassementsPage', () => {
       await screen.findByText(
         'Aucune structure sportive ne permet encore de calculer un classement.',
       ),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    { stages: [], label: 'Non configuré' },
+    {
+      stages: [{} as ConsultationView['structure']['stages'][number]],
+      label: 'Structure partielle',
+    },
+  ])('translates a missing format as $label', async ({ stages, label }) => {
+    vi.mocked(fetchConsultation).mockResolvedValue(
+      consultationView({
+        formatKind: null,
+        structure: { formatKind: null, stages },
+      }),
+    );
+
+    renderClassementsPage();
+
+    expect(
+      await screen.findByText(`Format: ${label}`, { exact: false }),
     ).toBeInTheDocument();
   });
 

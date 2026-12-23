@@ -97,7 +97,9 @@ function ContextBand({ data }: { data: ConsultationView }) {
   const formatText =
     data.formatKind != null
       ? structureFormatKindLabel(data.formatKind)
-      : data.formatLabel;
+      : data.structure.stages.length === 0
+        ? t('context.notConfigured')
+        : t('context.partialStructure');
 
   return (
     <ul className="classements-band" aria-label={data.name}>
