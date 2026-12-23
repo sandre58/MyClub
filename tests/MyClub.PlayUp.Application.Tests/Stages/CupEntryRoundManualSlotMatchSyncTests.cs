@@ -617,7 +617,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var match = Match.Create(competition.Id, stage.Id, entryA.Id, entryB.Id, _clock);
         stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
         stage.Prepare(_clock);
-        stage.AssignEntryToSlot("S1", entryA.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock, MaterializedParticipantSnapshots.FromMatches([match]));
+        stage.AssignEntryToSlot("S1", entryA.Id, CompetitionInboundFeeds.For(stage, stage), _clock, MaterializedParticipantSnapshots.FromMatches([match]));
         return (stage, entryA.Id, match);
     }
 

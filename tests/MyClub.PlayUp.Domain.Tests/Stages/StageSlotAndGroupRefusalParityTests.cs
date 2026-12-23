@@ -77,11 +77,9 @@ public sealed class StageSlotAndGroupRefusalParityTests
         MoveTo(stage, status);
 
         AssertGroupAssignParity(stage, group.Id, entry, snapshots: null);
-        if (status != StageStatus.Running)
-        {
-            stage.EvaluateGroupAssign(group.Id, entry, GroupAssignMode.Manual).Should().BeNull();
-            group.EntryIds.Should().Contain(entry);
-        }
+        if (status == StageStatus.Running) return;
+        stage.EvaluateGroupAssign(group.Id, entry, GroupAssignMode.Manual).Should().BeNull();
+        group.EntryIds.Should().Contain(entry);
     }
 
     [Theory]
@@ -197,11 +195,9 @@ public sealed class StageSlotAndGroupRefusalParityTests
         var query = stage.EvaluateGroupReplace(group.Id, entry, replacement)?.Code;
         var command = Capture(() => stage.ReplaceManualEntryInGroup(group.Id, entry, replacement));
         command.Should().Be(query);
-        if (status == StageStatus.Running)
-        {
-            same.Should().Be(StageErrorCodes.StructureLocked);
-            command.Should().Be(StageErrorCodes.StructureLocked);
-        }
+        if (status != StageStatus.Running) return;
+        same.Should().Be(StageErrorCodes.StructureLocked);
+        command.Should().Be(StageErrorCodes.StructureLocked);
     }
 
     [Theory]
@@ -217,7 +213,7 @@ public sealed class StageSlotAndGroupRefusalParityTests
             var challenger = EntryId.New();
             var outsider = EntryId.New();
             stage.ReplaceManualEntries([occupant, challenger], _clock);
-            var feeds = CompetitionStructureFixture.For(stage, [stage]);
+            var feeds = CompetitionStructureFixture.For(stage, stage);
             stage.AssignEntryToSlot("S1", occupant, feeds, _clock);
             MoveSlotStage(stage, status, topology);
 
@@ -249,7 +245,7 @@ public sealed class StageSlotAndGroupRefusalParityTests
         destination.ReplaceManualEntries([entry], _clock);
         var qualification = FeedByQualification(destination, "S1");
         var progression = FeedByProgression(destination, "S2");
-        var feeds = CompetitionStructureFixture.For(destination, [destination, qualification, progression]);
+        var feeds = CompetitionStructureFixture.For(destination, destination, qualification, progression);
 
         AssertSlotAssignParity(destination, "S1", entry, feeds);
         destination.EvaluateSlotAssign("S1", entry, feeds)!.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
@@ -266,7 +262,7 @@ public sealed class StageSlotAndGroupRefusalParityTests
         var stage = CreateOneRoundCup();
         var entry = EntryId.New();
         stage.ReplaceManualEntries([entry], _clock);
-        var feeds = CompetitionStructureFixture.For(stage, [stage]);
+        var feeds = CompetitionStructureFixture.For(stage, stage);
         stage.AssignEntryToSlot("S1", entry, feeds, _clock);
         MoveSlotStage(stage, status, "cup");
 
@@ -298,7 +294,7 @@ public sealed class StageSlotAndGroupRefusalParityTests
         {
             "swiss" => CreateSwiss(),
             "cup-tree" => CreateMultiRoundCup(),
-            _ => CreateOneRoundCup(),
+            _ => CreateOneRoundCup()
         };
 
     private Stage CreateOneRoundCup()
@@ -393,18 +389,8 @@ public sealed class StageSlotAndGroupRefusalParityTests
 
     private void FillEmptyPlaceableSlots(Stage stage)
     {
-        var feeds = CompetitionStructureFixture.For(stage, [stage]);
-        var extras = new List<EntryId>();
-        foreach (var slotKey in stage.PlaceableSlotKeys)
-        {
-            if (stage.FindSlot(slotKey)!.EntryId is not null)
-            {
-                continue;
-            }
-
-            var entry = EntryId.New();
-            extras.Add(entry);
-        }
+        var feeds = CompetitionStructureFixture.For(stage, stage);
+        var extras = (from slotKey in stage.PlaceableSlotKeys where stage.FindSlot(slotKey)!.EntryId is null select EntryId.New()).ToList();
 
         if (extras.Count == 0)
         {

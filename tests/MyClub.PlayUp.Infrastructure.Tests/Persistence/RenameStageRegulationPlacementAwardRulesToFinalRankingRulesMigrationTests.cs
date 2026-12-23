@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +12,6 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
-using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
@@ -44,80 +44,64 @@ public sealed class RenameStageRegulationPlacementAwardRulesToFinalRankingRulesM
     [IntegrationFact]
     public async Task Up_renames_legacy_key_preserves_payload_and_other_familiesAsync()
     {
-        Guid stageId;
-        FinalRankingRules expectedAwardRules;
+        await using var provider = CreateProvider();
+        using var scope = provider.CreateScope();
+        await MigrateAsync(scope, MigrationBefore).ConfigureAwait(false);
 
-        await using (var provider = CreateProvider())
-        {
-            using var scope = provider.CreateScope();
-            await MigrateAsync(scope, MigrationBefore).ConfigureAwait(false);
+        var (id, awardRules, drawRulesPresent) = await SeedStageWithLegacyJsonAsync(scope).ConfigureAwait(false);
+        drawRulesPresent.Should().BeTrue();
 
-            var (id, awardRules, drawRulesPresent) = await SeedStageWithLegacyJsonAsync(scope).ConfigureAwait(false);
-            stageId = id;
-            expectedAwardRules = awardRules;
-            drawRulesPresent.Should().BeTrue();
+        await MigrateAsync(scope, TargetMigration).ConfigureAwait(false);
 
-            await MigrateAsync(scope, TargetMigration).ConfigureAwait(false);
+        var json = await ReadStageRegulationJsonAsync(scope, id).ConfigureAwait(false);
+        json.TryGetProperty("FinalRankingRules", out _).Should().BeTrue();
+        json.TryGetProperty("PlacementAwardRules", out _).Should().BeFalse();
+        json.TryGetProperty("DrawRules", out _).Should().BeTrue();
+        json.TryGetProperty("MatchRules", out _).Should().BeTrue();
 
-            var json = await ReadStageRegulationJsonAsync(scope, stageId).ConfigureAwait(false);
-            json.TryGetProperty("FinalRankingRules", out _).Should().BeTrue();
-            json.TryGetProperty("PlacementAwardRules", out _).Should().BeFalse();
-            json.TryGetProperty("DrawRules", out _).Should().BeTrue();
-            json.TryGetProperty("MatchRules", out _).Should().BeTrue();
+        var restored = StageRegulationJson.Deserialize(json.GetRawText());
+        restored.FinalRankingRules.Should().Be(awardRules);
+        restored.DrawRules.Should().NotBeNull();
 
-            var restored = StageRegulationJson.Deserialize(json.GetRawText());
-            restored.FinalRankingRules.Should().Be(expectedAwardRules);
-            restored.DrawRules.Should().NotBeNull();
+        await MigrateAsync(scope, TargetMigration).ConfigureAwait(false);
 
-            await MigrateAsync(scope, TargetMigration).ConfigureAwait(false);
-
-            var afterSecondUp = await ReadStageRegulationJsonAsync(scope, stageId).ConfigureAwait(false);
-            Assert.Equal(json.GetRawText(), afterSecondUp.GetRawText());
-        }
+        var afterSecondUp = await ReadStageRegulationJsonAsync(scope, id).ConfigureAwait(false);
+        Assert.Equal(json.GetRawText(), afterSecondUp.GetRawText());
     }
 
     [IntegrationFact]
     public async Task Up_is_no_op_when_legacy_key_is_absentAsync()
     {
-        Guid stageId;
+        await using var provider = CreateProvider();
+        using var scope = provider.CreateScope();
+        await MigrateAsync(scope, MigrationBefore).ConfigureAwait(false);
 
-        await using (var provider = CreateProvider())
-        {
-            using var scope = provider.CreateScope();
-            await MigrateAsync(scope, MigrationBefore).ConfigureAwait(false);
+        var stageId = await SeedStageWithoutAwardRulesAsync(scope).ConfigureAwait(false);
+        var before = await ReadStageRegulationJsonAsync(scope, stageId).ConfigureAwait(false);
 
-            stageId = await SeedStageWithoutAwardRulesAsync(scope).ConfigureAwait(false);
-            var before = await ReadStageRegulationJsonAsync(scope, stageId).ConfigureAwait(false);
+        await MigrateAsync(scope, TargetMigration).ConfigureAwait(false);
 
-            await MigrateAsync(scope, TargetMigration).ConfigureAwait(false);
-
-            var after = await ReadStageRegulationJsonAsync(scope, stageId).ConfigureAwait(false);
-            Assert.Equal(before.GetRawText(), after.GetRawText());
-            after.TryGetProperty("PlacementAwardRules", out _).Should().BeFalse();
-            after.TryGetProperty("FinalRankingRules", out _).Should().BeFalse();
-        }
+        var after = await ReadStageRegulationJsonAsync(scope, stageId).ConfigureAwait(false);
+        Assert.Equal(before.GetRawText(), after.GetRawText());
+        after.TryGetProperty("PlacementAwardRules", out _).Should().BeFalse();
+        after.TryGetProperty("FinalRankingRules", out _).Should().BeFalse();
     }
 
     [IntegrationFact]
     public async Task Down_restores_legacy_key_and_removes_renamed_keyAsync()
     {
-        Guid stageId;
+        await using var provider = CreateProvider();
+        using var scope = provider.CreateScope();
+        await MigrateAsync(scope, MigrationBefore).ConfigureAwait(false);
 
-        await using (var provider = CreateProvider())
-        {
-            using var scope = provider.CreateScope();
-            await MigrateAsync(scope, MigrationBefore).ConfigureAwait(false);
+        var (id, _, _) = await SeedStageWithLegacyJsonAsync(scope).ConfigureAwait(false);
 
-            var (id, _, _) = await SeedStageWithLegacyJsonAsync(scope).ConfigureAwait(false);
-            stageId = id;
+        await MigrateAsync(scope, TargetMigration).ConfigureAwait(false);
+        await MigrateAsync(scope, MigrationBefore).ConfigureAwait(false);
 
-            await MigrateAsync(scope, TargetMigration).ConfigureAwait(false);
-            await MigrateAsync(scope, MigrationBefore).ConfigureAwait(false);
-
-            var json = await ReadStageRegulationJsonAsync(scope, stageId).ConfigureAwait(false);
-            json.TryGetProperty("PlacementAwardRules", out _).Should().BeTrue();
-            json.TryGetProperty("FinalRankingRules", out _).Should().BeFalse();
-        }
+        var json = await ReadStageRegulationJsonAsync(scope, id).ConfigureAwait(false);
+        json.TryGetProperty("PlacementAwardRules", out _).Should().BeTrue();
+        json.TryGetProperty("FinalRankingRules", out _).Should().BeFalse();
     }
 
     private static async Task MigrateAsync(IServiceScope scope, string migrationId)
@@ -218,5 +202,6 @@ public sealed class RenameStageRegulationPlacementAwardRulesToFinalRankingRulesM
         return stage.Id.Value;
     }
 
+    [SuppressMessage("ReSharper", "ClassNeverInstantiated.Local", Justification = "SQL projection")]
     private sealed record StageRegulationRow(string Json);
 }

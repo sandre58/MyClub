@@ -80,6 +80,15 @@ internal static class StageOrderedCollectionsAccessor
     internal static void ReorderMatchdayFixtures(Matchday matchday, IEnumerable<Fixture> ordered) =>
         ReorderInPlace(GetMatchdayFixtures(matchday), ordered);
 
+    internal static void ReorderDraws(StageDraws draws, IEnumerable<Draw> ordered) =>
+        ReorderInPlace(GetDraws(draws), ordered);
+
+    internal static void ReplaceDraws(StageDraws draws, IEnumerable<Draw> ordered) =>
+        Replace(GetDraws(draws), ordered);
+
+    internal static void ReorderPenalties(StageStandingPenalties penalties, IEnumerable<Penalty> ordered) =>
+        ReorderInPlace(GetPenalties(penalties), ordered);
+
     private static List<T> GetList<T>(FieldInfo field, object instance) =>
         (List<T>)field.GetValue(instance)!;
 

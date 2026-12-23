@@ -102,8 +102,8 @@ public sealed class DeleteEntryTests
         stage.AddSlot("S2");
         stage.SeedEntryRoundBracketPairs();
         stage.ReplaceManualEntries([home.Id, away.Id], _clock);
-        stage.AssignEntryToSlot("S1", home.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("S2", away.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S1", home.Id, CompetitionInboundFeeds.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("S2", away.Id, CompetitionInboundFeeds.For(stage, stage), _clock);
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,

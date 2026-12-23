@@ -67,11 +67,8 @@ public static class SlotFeedResolver
             return SlotFeedResolution.Invalid(key, contributing);
         }
 
-        if (contributing.Length > 1)
-        {
-            return SlotFeedResolution.Multiple(key, contributing);
-        }
-
-        return SlotFeedResolution.Unique(key, feedsForSlot[0].Source);
+        return contributing.Length > 1
+            ? SlotFeedResolution.Multiple(key, contributing)
+            : SlotFeedResolution.Unique(key, feedsForSlot[0].Source);
     }
 }

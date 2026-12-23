@@ -281,17 +281,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
     private static async Task<string?> ReadCodeAsync(HttpResponseMessage response)
     {
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        if (problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null)
-        {
-            return null;
-        }
-
-        return raw switch
-        {
-            string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
-            _ => raw.ToString()
-        };
+        return problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null ? null : raw switch { string text => text, JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(), _ => raw.ToString() };
     }
 
     private async Task<GroupSeed> SeedGroupsAsync(PlayUpWebApplicationFactory factory, bool applyDraw)

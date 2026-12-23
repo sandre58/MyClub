@@ -31,15 +31,7 @@ internal static class HostProblemDetails
     /// <summary>
     /// Reads a string extension value from problem details.
     /// </summary>
-    public static string? ReadExtension(ProblemDetails? problem, string name)
-    {
-        if (problem is null || !problem.Extensions.TryGetValue(name, out var raw) || raw is null)
-        {
-            return null;
-        }
-
-        return ReadExtensionValue(raw);
-    }
+    public static string? ReadExtension(ProblemDetails? problem, string name) => problem is null || !problem.Extensions.TryGetValue(name, out var raw) || raw is null ? null : ReadExtensionValue(raw);
 
     private static string? ReadExtensionValue(object raw) =>
         raw switch

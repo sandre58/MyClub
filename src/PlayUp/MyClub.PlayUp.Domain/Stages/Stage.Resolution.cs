@@ -504,14 +504,11 @@ public sealed partial class Stage
         ArgumentNullException.ThrowIfNull(inboundFeeds);
         EnsureInboundFeedsBoundToThisStage(inboundFeeds);
 
-        if (!Capabilities.CanEditOperationalAuthoring)
-        {
-            return new StageRefusal(
+        return !Capabilities.CanEditOperationalAuthoring
+            ? new StageRefusal(
                 StageErrorCodes.StructureLocked,
-                $"Operational structure authoring cannot be modified when status is '{Status}'.");
-        }
-
-        return EvaluateSlotAssignOccupancy(slotKey, entryId, inboundFeeds);
+                $"Operational structure authoring cannot be modified when status is '{Status}'.")
+            : EvaluateSlotAssignOccupancy(slotKey, entryId, inboundFeeds);
     }
 
     /// <summary>
@@ -567,18 +564,7 @@ public sealed partial class Stage
                 $"Slot '{key}' already has a declarative progression feed.");
         }
 
-        if (inboundFeeds.IsFedByQualification(key))
-        {
-            return new StageRefusal(
-                StageErrorCodes.SlotFeedConflict,
-                $"Slot '{key}' already has a declarative qualification feed.");
-        }
-
-        return FindConflictingSlotOccupant(entryId, key) is { } occupyingSlot
-            ? new StageRefusal(
-                StageErrorCodes.DuplicateEntry,
-                $"Entry '{entryId}' already occupies slot '{occupyingSlot.SlotKey}'.")
-            : null;
+        return inboundFeeds.IsFedByQualification(key) ? new StageRefusal( StageErrorCodes.SlotFeedConflict, $"Slot '{key}' already has a declarative qualification feed.") : FindConflictingSlotOccupant(entryId, key) is { } occupyingSlot ? new StageRefusal( StageErrorCodes.DuplicateEntry, $"Entry '{entryId}' already occupies slot '{occupyingSlot.SlotKey}'.") : null;
     }
 
     /// <summary>
@@ -954,6 +940,6 @@ public sealed partial class Stage
     public Slot? FindSlot(string? slotKey)
     {
         var key = SlotKey.Create(slotKey ?? string.Empty).Value;
-        return SlotsByKey.TryGetValue(key, out var slot) ? slot : null;
+        return SlotsByKey.GetValueOrDefault(key);
     }
 }

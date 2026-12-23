@@ -258,8 +258,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         var a = EntryId.New();
         var b = EntryId.New();
         quarter.ReplaceManualEntries([a, b], _clock);
-        quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
-        quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
+        quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, quarter), _clock);
+        quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, quarter), _clock);
         PrepareStage.Execute(quarter, new[] { quarter }.DrawsByStage(), [quarter], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(competition, quarter, quarter.DrawsOf(), ["P1"], [], _clock, [quarter], new Dictionary<StageId, StageStandingPenalties>());
@@ -269,7 +269,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             quarter,
             (IReadOnlyList<ProgressionPathSpec>?)null,
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [quarter]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, quarter),
             [quarter],
             new[] { quarter }.DrawsByStage(),
             attached,
@@ -447,7 +447,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         destination.AddSlot("SF1-B");
         var direct = EntryId.New();
         destination.ReplaceManualEntries([direct], _clock);
-        destination.AssignEntryToSlot("SF1-A", direct, CompetitionInboundFeeds.For(destination, [destination]), _clock);
+        destination.AssignEntryToSlot("SF1-A", direct, CompetitionInboundFeeds.For(destination, destination), _clock);
 
         var final = Stage.Create(competition.Id, new StageName("Finale"), SampleRegulations.Standard(), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(

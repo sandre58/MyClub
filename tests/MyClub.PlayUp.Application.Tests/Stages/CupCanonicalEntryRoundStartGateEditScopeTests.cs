@@ -180,10 +180,10 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
         var first = EntryId.New();
         var second = EntryId.New();
         destination.ReplaceManualEntries([first, second], _clock);
-        destination.AssignEntryToSlot("SF1-A", first, CompetitionInboundFeeds.For(destination, [destination]), _clock);
+        destination.AssignEntryToSlot("SF1-A", first, CompetitionInboundFeeds.For(destination, destination), _clock);
         if (bothSlotsFilled)
         {
-            destination.AssignEntryToSlot("SF1-B", second, CompetitionInboundFeeds.For(destination, [destination]), _clock);
+            destination.AssignEntryToSlot("SF1-B", second, CompetitionInboundFeeds.For(destination, destination), _clock);
         }
 
         return destination;

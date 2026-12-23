@@ -232,8 +232,7 @@ public sealed class DefaultsBindingTests
         stage.ReplaceStandingRules(
             new StandingRules(
                 stage.Regulation.StandingRules!.Points,
-                stage.Regulation.StandingRules.RankingCriteria,
-                HeadToHeadMode.SinglePass),
+                stage.Regulation.StandingRules.RankingCriteria),
             _clock);
 
         stage.BindToCompetition(HeritableRegulationPart.RankingCriteria, competition.Regulation, _clock);

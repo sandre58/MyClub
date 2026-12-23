@@ -161,21 +161,16 @@ public static class TwoLegAggregateEvaluator
         int totalA,
         int totalB,
         int awayA,
-        int awayB)
-    {
-        if (totalA > totalB)
-        {
-            return TwoLegAggregatePlayDecision.EntryAWins;
-        }
-
-        return totalB > totalA
-            ? TwoLegAggregatePlayDecision.EntryBWins
-            : tieFormat.AwayGoalsRule is not null && awayA != awayB
-                ? awayA > awayB
-                    ? TwoLegAggregatePlayDecision.EntryAWins
-                    : TwoLegAggregatePlayDecision.EntryBWins
-                : TwoLegAggregatePlayDecision.StillLevel;
-    }
+        int awayB) =>
+        totalA > totalB
+            ? TwoLegAggregatePlayDecision.EntryAWins
+            : totalB > totalA
+                ? TwoLegAggregatePlayDecision.EntryBWins
+                : tieFormat.AwayGoalsRule is not null && awayA != awayB
+                    ? awayA > awayB
+                        ? TwoLegAggregatePlayDecision.EntryAWins
+                        : TwoLegAggregatePlayDecision.EntryBWins
+                    : TwoLegAggregatePlayDecision.StillLevel;
 
     private static void AddGoals(
         EntryId scorer,

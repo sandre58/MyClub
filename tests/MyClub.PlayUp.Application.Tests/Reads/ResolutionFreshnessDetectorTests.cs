@@ -91,7 +91,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
         ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         var stored = terminal.FindSlot("Champ")!.EntryId!.Value;
-        terminal.AssignEntryToSlot("Champ", entries[0], CompetitionInboundFeeds.For(terminal, [terminal]), _clock);
+        terminal.AssignEntryToSlot("Champ", entries[0], CompetitionInboundFeeds.For(terminal, terminal), _clock);
         var path = league.Regulation.QualificationRules!.Paths.Single();
         terminal.WriteSlotResolutionProvenance(
             "Champ",
@@ -245,7 +245,7 @@ public sealed class ResolutionFreshnessDetectorTests
         ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         terminal.AddSlot("Direct");
         terminal.AddResolvedPopulationEntry(entries[1], _clock, ResolutionProvenance.Unverified());
-        terminal.AssignEntryToSlot("Direct", entries[1], CompetitionInboundFeeds.For(terminal, [terminal]), _clock);
+        terminal.AssignEntryToSlot("Direct", entries[1], CompetitionInboundFeeds.For(terminal, terminal), _clock);
         league.ReplaceQualificationRules(
             new QualificationRules([OverallPath(2, terminal.Id, "Champ")]),
             _clock);
@@ -377,7 +377,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var qualifier = cup.FindSlot("QF-A")!.EntryId!.Value;
 
         cup.AddResolvedPopulationEntry(entries[2], _clock, ResolutionProvenance.Unverified());
-        cup.AssignEntryToSlot("QF-B", entries[2], CompetitionInboundFeeds.For(cup, [cup]), _clock);
+        cup.AssignEntryToSlot("QF-B", entries[2], CompetitionInboundFeeds.For(cup, cup), _clock);
         var fixture = cup.AddFixture(cup.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
         var cupMatch = Match.Create(competition.Id, cup.Id, qualifier, entries[2], _clock);
         cup.AttachMatch(fixture.Id, cupMatch.Id, 1, _clock);
@@ -620,7 +620,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(cup, cup.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         cup.AddResolvedPopulationEntry(entry, _clock, ResolutionProvenance.Unverified());
-        cup.AssignEntryToSlot(cup.Slots[0].SlotKey, entry, CompetitionInboundFeeds.For(cup, [cup]), _clock);
+        cup.AssignEntryToSlot(cup.Slots[0].SlotKey, entry, CompetitionInboundFeeds.For(cup, cup), _clock);
         var draw = CreateDraw.Execute(cup, cup.DrawsOf(), DrawResolutionKind.Slot, _clock, [cup]);
         cup.WriteSlotResolutionProvenance(
             cup.Slots[0].SlotKey,
@@ -687,8 +687,8 @@ public sealed class ResolutionFreshnessDetectorTests
         competition.AddStage(source.Id, _clock);
         source.AddResolvedPopulationEntry(home, _clock, ResolutionProvenance.Unverified());
         source.AddResolvedPopulationEntry(away, _clock, ResolutionProvenance.Unverified());
-        source.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(source, [source]), _clock);
-        source.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(source, [source]), _clock);
+        source.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(source, source), _clock);
+        source.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(source, source), _clock);
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "A", "B", "P1");
         var firstLeg = Match.Create(competition.Id, source.Id, home, away, _clock);
         var returnLeg = Match.Create(competition.Id, source.Id, away, home, _clock);
@@ -736,8 +736,8 @@ public sealed class ResolutionFreshnessDetectorTests
         competition.AddStage(source.Id, _clock);
         source.AddResolvedPopulationEntry(home, _clock, ResolutionProvenance.Unverified());
         source.AddResolvedPopulationEntry(away, _clock, ResolutionProvenance.Unverified());
-        source.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(source, [source]), _clock);
-        source.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(source, [source]), _clock);
+        source.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(source, source), _clock);
+        source.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(source, source), _clock);
         source.AddFixture(source.Rounds[0].Id, _clock, "A", "B", "P1");
 
         var destination = Stage.Create(competition.Id, new StageName("Suite"), SampleRegulations.Standard(), _clock);
@@ -829,8 +829,8 @@ public sealed class ResolutionFreshnessDetectorTests
         competition.AddStage(source.Id, _clock);
         source.AddResolvedPopulationEntry(home, _clock, ResolutionProvenance.Unverified());
         source.AddResolvedPopulationEntry(away, _clock, ResolutionProvenance.Unverified());
-        source.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(source, [source]), _clock);
-        source.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(source, [source]), _clock);
+        source.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(source, source), _clock);
+        source.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(source, source), _clock);
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "A", "B", "P1");
         var match = Match.Create(competition.Id, source.Id, home, away, _clock);
         source.AttachMatch(fixture.Id, match.Id, 1, _clock);

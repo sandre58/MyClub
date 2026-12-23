@@ -47,7 +47,7 @@ public sealed class GenerateScheduleLimitsTests
         { 4, 90, 7 },
         { 5, 0, 7 },
         { 5, 1441, 7 },
-        { 60, 90, 367 },
+        { 60, 90, 367 }
     };
 
     [Theory]
@@ -120,8 +120,7 @@ public sealed class GenerateScheduleLimitsTests
         var (stage, first, second) = CreateStageWithTwoMatches();
         var schedule = new StageSchedule(stage.Id);
         var resource = ResourceId.New();
-        using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        var cancelled = new CancellationToken(canceled: true);
 
         var act = () => GenerateSchedule.Execute(
             stage,
@@ -131,7 +130,7 @@ public sealed class GenerateScheduleLimitsTests
             new TimeGranularity(60),
             [MatchContext(first), MatchContext(second)],
             [new ResourceSchedulingContext(resource, [new TimeWindow(H0, H0.AddHours(8))])],
-            cancellationToken: cancellation.Token);
+            cancellationToken: cancelled);
 
         act.Should().Throw<OperationCanceledException>();
     }

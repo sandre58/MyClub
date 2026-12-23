@@ -59,7 +59,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
         target.AddSlot("SF1-A");
         var directEntry = EntryId.New();
         target.ReplaceManualEntries([directEntry], _clock);
-        target.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(target, [target]), _clock);
+        target.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(target, target), _clock);
 
         source.ReplaceQualificationRules(
             new QualificationRules(
@@ -157,7 +157,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
                     ["SF1-A", "SF1-B"])
             ],
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [source, target]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, source, target),
             [source, target],
             new[] { source, target }.DrawsByStage());
 
@@ -346,7 +346,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
         stage.AddSlot("SF1-A");
         var directEntry = EntryId.New();
         stage.ReplaceManualEntries([directEntry], _clock);
-        stage.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(stage, stage), _clock);
         var drawEntry = EntryId.New();
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([drawEntry]));
@@ -396,20 +396,23 @@ public sealed class SlotFeedSnapshotAssemblerTests
     }
 
     private static List<(string SlotKey, QualificationFeedSource Source)> QualificationFeeds(SlotFeedSnapshot snapshot) =>
-        snapshot.Feeds
+    [
+        .. snapshot.Feeds
             .Where(feed => feed.Source is QualificationFeedSource)
             .Select(feed => (feed.SlotKey.Value, (QualificationFeedSource)feed.Source))
-            .ToList();
+    ];
 
     private static List<(string SlotKey, ProgressionFeedSource Source)> ProgressionFeeds(SlotFeedSnapshot snapshot) =>
-        snapshot.Feeds
+    [
+        .. snapshot.Feeds
             .Where(feed => feed.Source is ProgressionFeedSource)
             .Select(feed => (feed.SlotKey.Value, (ProgressionFeedSource)feed.Source))
-            .ToList();
+    ];
 
     private static List<(string SlotKey, DrawFeedSource Source)> DrawFeeds(SlotFeedSnapshot snapshot) =>
-        snapshot.Feeds
+    [
+        .. snapshot.Feeds
             .Where(feed => feed.Source is DrawFeedSource)
             .Select(feed => (feed.SlotKey.Value, (DrawFeedSource)feed.Source))
-            .ToList();
+    ];
 }

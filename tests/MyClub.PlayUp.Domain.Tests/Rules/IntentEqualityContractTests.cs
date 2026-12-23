@@ -23,7 +23,7 @@ public sealed class IntentEqualityContractTests
         nameof(QualificationIntent.TargetsPopulation),
         nameof(QualificationIntent.TargetsForm),
         nameof(QualificationIntent.TargetsSlot),
-        nameof(QualificationIntent.TargetsGroup),
+        nameof(QualificationIntent.TargetsGroup)
     ];
 
     private static readonly string[] ProgressionComputedPropertyNames =
@@ -31,10 +31,42 @@ public sealed class IntentEqualityContractTests
         nameof(ProgressionIntent.TargetsPopulation),
         nameof(ProgressionIntent.TargetsForm),
         nameof(ProgressionIntent.TargetsSlot),
-        nameof(ProgressionIntent.TargetsGroup),
+        nameof(ProgressionIntent.TargetsGroup)
     ];
 
-    public static IEnumerable<object[]> QualificationIntentInequalityCases()
+    private static object[][]? _qualificationIntentInequalityCaseRows;
+
+    private static object[][] QualificationIntentInequalityCaseRows =>
+        _qualificationIntentInequalityCaseRows ??= [.. QualificationIntentInequalityCases()];
+
+    private static object[][]? _progressionIntentInequalityCaseRows;
+
+    private static object[][] ProgressionIntentInequalityCaseRows =>
+        _progressionIntentInequalityCaseRows ??= [.. ProgressionIntentInequalityCases()];
+
+    public static TheoryData<int> QualificationIntentInequalityCaseIndexes()
+    {
+        var data = new TheoryData<int>();
+        for (var index = 0; index < QualificationIntentInequalityCaseRows.Length; index++)
+        {
+            data.Add(index);
+        }
+
+        return data;
+    }
+
+    public static TheoryData<int> ProgressionIntentInequalityCaseIndexes()
+    {
+        var data = new TheoryData<int>();
+        for (var index = 0; index < ProgressionIntentInequalityCaseRows.Length; index++)
+        {
+            data.Add(index);
+        }
+
+        return data;
+    }
+
+    private static IEnumerable<object[]> QualificationIntentInequalityCases()
     {
         var destinationStageId = StageId.New();
         var overallPopulation = new QualificationIntent(
@@ -256,7 +288,7 @@ public sealed class IntentEqualityContractTests
         ];
     }
 
-    public static IEnumerable<object[]> ProgressionIntentInequalityCases()
+    private static IEnumerable<object[]> ProgressionIntentInequalityCases()
     {
         var destinationStageId = StageId.New();
         var roundId = RoundId.New();
@@ -393,8 +425,7 @@ public sealed class IntentEqualityContractTests
         var excluded = excludedNames.ToHashSet(StringComparer.Ordinal);
         return intentType
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(property => property.GetMethod?.IsStatic != true)
-            .Where(property => !excluded.Contains(property.Name))
+            .Where(property => property.GetMethod?.IsStatic != true && !excluded.Contains(property.Name))
             .Select(property => property.Name)
             .ToHashSet(StringComparer.Ordinal);
     }
@@ -409,13 +440,12 @@ public sealed class IntentEqualityContractTests
     }
 
     [Theory]
-    [MemberData(nameof(QualificationIntentInequalityCases))]
-    public void QualificationIntent_Equals_and_GetHashCode_detect_property_change(
-        string propertyName,
-        QualificationIntent left,
-        QualificationIntent right)
+    [MemberData(nameof(QualificationIntentInequalityCaseIndexes))]
+    public void QualificationIntent_Equals_and_GetHashCode_detect_property_change(int caseIndex)
     {
-        _ = propertyName;
+        var row = QualificationIntentInequalityCaseRows[caseIndex];
+        var left = (QualificationIntent)row[1];
+        var right = (QualificationIntent)row[2];
         left.Equals(right).Should().BeFalse();
         left.GetHashCode().Should().NotBe(right.GetHashCode());
     }
@@ -430,13 +460,12 @@ public sealed class IntentEqualityContractTests
     }
 
     [Theory]
-    [MemberData(nameof(ProgressionIntentInequalityCases))]
-    public void ProgressionIntent_Equals_and_GetHashCode_detect_property_change(
-        string propertyName,
-        ProgressionIntent left,
-        ProgressionIntent right)
+    [MemberData(nameof(ProgressionIntentInequalityCaseIndexes))]
+    public void ProgressionIntent_Equals_and_GetHashCode_detect_property_change(int caseIndex)
     {
-        _ = propertyName;
+        var row = ProgressionIntentInequalityCaseRows[caseIndex];
+        var left = (ProgressionIntent)row[1];
+        var right = (ProgressionIntent)row[2];
         left.Equals(right).Should().BeFalse();
         left.GetHashCode().Should().NotBe(right.GetHashCode());
     }

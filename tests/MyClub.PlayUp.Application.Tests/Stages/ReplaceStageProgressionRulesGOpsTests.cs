@@ -41,8 +41,8 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
         var a = EntryId.New();
         var b = EntryId.New();
         quarter.ReplaceManualEntries([a, b], _clock);
-        quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
-        quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
+        quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, quarter), _clock);
+        quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, quarter), _clock);
         PrepareStage.Execute(quarter, new[] { quarter }.DrawsByStage(), [quarter], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(
@@ -61,7 +61,7 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
             quarter,
             (IReadOnlyList<ProgressionPathSpec>?)null,
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [quarter]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, quarter),
             [quarter],
             new[] { quarter }.DrawsByStage(),
             attached);
@@ -174,10 +174,10 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
         var c = EntryId.New();
         var d = EntryId.New();
         quarter.ReplaceManualEntries([a, b, c, d], _clock);
-        quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
-        quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
-        quarter.AssignEntryToSlot("KO-C", c, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
-        quarter.AssignEntryToSlot("KO-D", d, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
+        quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, quarter), _clock);
+        quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, quarter), _clock);
+        quarter.AssignEntryToSlot("KO-C", c, CompetitionInboundFeeds.For(quarter, quarter), _clock);
+        quarter.AssignEntryToSlot("KO-D", d, CompetitionInboundFeeds.For(quarter, quarter), _clock);
 
         var final = Stage.Create(
             competition.Id,

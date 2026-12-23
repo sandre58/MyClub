@@ -173,7 +173,7 @@ internal static class CupPairEvaluation
             {
                 CupOccupationChannel.Missing => EvaluateMissingChannel(occupant),
                 CupOccupationChannel.Direct => EvaluateDirectChannel(resolution, occupant),
-                CupOccupationChannel.Draw => EvaluateDrawChannel(input.Stage, input.Draws, resolution, slotKey, occupant),
+                CupOccupationChannel.Draw => EvaluateDrawChannel(input.Draws, resolution, slotKey, occupant),
                 CupOccupationChannel.Progression => EvaluateProgressionChannel(input, resolution, occupant),
                 CupOccupationChannel.Qualification => EvaluateQualificationChannel(input, resolution, occupant),
                 _ => new SlotSideEvaluation(
@@ -217,7 +217,6 @@ internal static class CupPairEvaluation
     }
 
     private static SlotSideEvaluation EvaluateDrawChannel(
-        Stage stage,
         StageDraws draws,
         SlotFeedResolution resolution,
         SlotKey slotKey,
@@ -238,7 +237,7 @@ internal static class CupPairEvaluation
         }
 
         var drawId = drawSource.DrawId;
-        var placement = TryGetDrawPlacementEntry(stage, draws, drawId, slotKey);
+        var placement = TryGetDrawPlacementEntry(draws, drawId, slotKey);
         return placement is null
             ? new SlotSideEvaluation(
                 CupOccupationChannel.Draw,
@@ -389,7 +388,7 @@ internal static class CupPairEvaluation
         return path is not null;
     }
 
-    private static EntryId? TryGetDrawPlacementEntry(Stage stage, StageDraws draws, DrawId drawId, SlotKey slotKey)
+    private static EntryId? TryGetDrawPlacementEntry(StageDraws draws, DrawId drawId, SlotKey slotKey)
     {
         var draw = draws.Draws.FirstOrDefault(candidate => candidate.Id.Equals(drawId));
         if (draw is null

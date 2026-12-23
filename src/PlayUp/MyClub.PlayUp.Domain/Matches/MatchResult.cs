@@ -151,23 +151,18 @@ public sealed record MatchResult
         Score score,
         bool extraTimePlayed,
         PenaltyShootoutScore? penaltyShootoutScore,
-        bool confrontationTiePenaltyShootout = false)
-    {
-        if (!confrontationTiePenaltyShootout)
-        {
-            return new MatchResult(type, score, extraTimePlayed, penaltyShootoutScore);
-        }
-
-        return type != ResultType.Played
-            ? throw new DomainException(
-                "Confrontation tie penalty shootout is allowed only for played results.",
-                MatchErrorCodes.InvalidResult)
-            : penaltyShootoutScore is null
+        bool confrontationTiePenaltyShootout = false) =>
+        !confrontationTiePenaltyShootout
+            ? new MatchResult(type, score, extraTimePlayed, penaltyShootoutScore)
+            : type != ResultType.Played
                 ? throw new DomainException(
-                    "Confrontation tie penalty shootout requires a decisive shootout score.",
+                    "Confrontation tie penalty shootout is allowed only for played results.",
                     MatchErrorCodes.InvalidResult)
-                : new MatchResult(type, score, extraTimePlayed, penaltyShootoutScore.Value, true);
-    }
+                : penaltyShootoutScore is null
+                    ? throw new DomainException(
+                        "Confrontation tie penalty shootout requires a decisive shootout score.",
+                        MatchErrorCodes.InvalidResult)
+                    : new MatchResult(type, score, extraTimePlayed, penaltyShootoutScore.Value, true);
 
     private static void ValidateCommon(ResultType type, PenaltyShootoutScore? penaltyShootoutScore)
     {

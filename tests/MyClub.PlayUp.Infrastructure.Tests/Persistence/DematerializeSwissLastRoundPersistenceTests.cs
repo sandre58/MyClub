@@ -64,7 +64,7 @@ public sealed class DematerializeSwissLastRoundPersistenceTests
                 .ToArray();
             for (var index = 0; index < entries.Length; index++)
             {
-                stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], CompetitionStructureFixture.For(stage, [stage]), _clock);
+                stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], CompetitionStructureFixture.For(stage, stage), _clock);
             }
 
             var round1Matches = MaterializeCupFromOccupiedSlots.Execute(

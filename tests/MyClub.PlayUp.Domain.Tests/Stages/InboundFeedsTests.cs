@@ -27,7 +27,7 @@ public sealed class InboundFeedsTests
         var entry = EntryId.New();
         stage.ReplaceManualEntries([entry], _clock);
 
-        var act = () => stage.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(other, [other]), _clock);
+        var act = () => stage.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(other, other), _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CompetitionContextIncomplete);
         stage.FindSlot("S1")!.EntryId.Should().BeNull();
@@ -41,7 +41,7 @@ public sealed class InboundFeedsTests
         var other = CreateCup();
         other.AddSlot("S1");
 
-        var act = () => stage.RemoveSlot("S1", CompetitionStructureFixture.For(other, [other]));
+        var act = () => stage.RemoveSlot("S1", CompetitionStructureFixture.For(other, other));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CompetitionContextIncomplete);
         stage.FindSlot("S1").Should().NotBeNull();
@@ -61,7 +61,7 @@ public sealed class InboundFeedsTests
         var act = () => destination.AssignEntryToSlot(
             "S1",
             entry,
-            CompetitionStructureFixture.For(destination, [destination, source]),
+            CompetitionStructureFixture.For(destination, destination, source),
             _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
@@ -83,7 +83,7 @@ public sealed class InboundFeedsTests
         destination.AssignEntryToSlot(
             "S1",
             entry,
-            CompetitionStructureFixture.For(destination, [destination, source]),
+            CompetitionStructureFixture.For(destination, destination, source),
             _clock);
 
         destination.FindSlot("S1")!.EntryId.Should().Be(entry);
@@ -104,7 +104,7 @@ public sealed class InboundFeedsTests
         var act = () => destination.AssignEntryToSlot(
             "S1",
             entry,
-            CompetitionStructureFixture.For(destination, [destination, source]),
+            CompetitionStructureFixture.For(destination, destination, source),
             _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
@@ -121,7 +121,7 @@ public sealed class InboundFeedsTests
 
         var act = () => destination.RemoveSlot(
             "S1",
-            CompetitionStructureFixture.For(destination, [destination, source]));
+            CompetitionStructureFixture.For(destination, destination, source));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
         destination.FindSlot("S1").Should().NotBeNull();

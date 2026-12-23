@@ -12,6 +12,9 @@ namespace MyClub.PlayUp.Domain.Rules;
 [Flags]
 public enum HeritableRegulationPart
 {
+    /// <summary>No regulation parts bound to competition defaults.</summary>
+    None = 0,
+
     /// <summary>MatchRules.Duration.</summary>
     MatchDuration = 1 << 0,
 

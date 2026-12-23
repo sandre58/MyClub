@@ -120,7 +120,6 @@ public static class BackfillResolutionProvenance
             var resolution = SlotFeedResolver.Resolve(snapshot, slot.SlotKey);
             var provenance = ResolveSlotProvenance(
                 competition,
-                stage,
                 draws,
                 slot.SlotKey,
                 occupant,
@@ -135,7 +134,6 @@ public static class BackfillResolutionProvenance
 
     private static ResolutionProvenance ResolveSlotProvenance(
         Competition competition,
-        Stage stage,
         StageDraws draws,
         SlotKey slotKey,
         EntryId occupant,
@@ -148,7 +146,6 @@ public static class BackfillResolutionProvenance
         {
             FeedResolutionStatus.Unique => ResolveUniqueFeedProvenance(
                 competition,
-                stage,
                 draws,
                 slotKey,
                 occupant,
@@ -165,7 +162,6 @@ public static class BackfillResolutionProvenance
 
     private static ResolutionProvenance ResolveUniqueFeedProvenance(
         Competition competition,
-        Stage stage,
         StageDraws draws,
         SlotKey slotKey,
         EntryId occupant,
@@ -177,7 +173,7 @@ public static class BackfillResolutionProvenance
         source switch
         {
             DirectFeedSource direct => ResolveDirectFeedProvenance(slotKey, occupant, direct.ConfiguredEntryId),
-            DrawFeedSource draw => ResolveDrawFeedProvenance(stage, draws, slotKey, occupant, draw.DrawId),
+            DrawFeedSource draw => ResolveDrawFeedProvenance(draws, slotKey, occupant, draw.DrawId),
             QualificationFeedSource qualification => ResolveQualificationSlotProvenance(
                 competition,
                 slotKey,
@@ -206,7 +202,6 @@ public static class BackfillResolutionProvenance
             : ResolutionProvenance.Unverified();
 
     private static ResolutionProvenance ResolveDrawFeedProvenance(
-        Stage stage,
         StageDraws draws,
         SlotKey slotKey,
         EntryId occupant,

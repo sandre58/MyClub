@@ -147,8 +147,7 @@ public sealed class ProgressionPathConsumptionWitnessTests
         ApplyProgressionOutcome.Execute(source, fixtureId, [match], [source, destination], _clock);
 
         var before = source.Regulation.ProgressionRules!;
-        var after = before;
-        var diff = ProgressionRulesPathDiff.Compare(before, after);
+        var diff = ProgressionRulesPathDiff.Compare(before, before);
         diff.Touched.Should().BeEmpty();
     }
 

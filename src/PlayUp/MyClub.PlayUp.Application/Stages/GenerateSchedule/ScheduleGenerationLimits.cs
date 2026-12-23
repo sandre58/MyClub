@@ -125,14 +125,8 @@ public static class ScheduleGenerationLimits
 
         var startsPerResource = ((long)(horizon - TimeSpan.FromMinutes(matchDurationMinutes)).TotalMinutes / granularityMinutes) + 1;
         var totalCandidates = (Int128)startsPerResource * resourceCount * targetCount;
-        if (totalCandidates > MaximumTotalCandidates)
-        {
-            return
-            [
-                $"Targets × resources × start slots must not exceed {MaximumTotalCandidates} (requested {totalCandidates})."
-            ];
-        }
-
-        return [];
+        return totalCandidates > MaximumTotalCandidates
+            ? [$"Targets × resources × start slots must not exceed {MaximumTotalCandidates} (requested {totalCandidates})."]
+            : [];
     }
 }

@@ -291,7 +291,7 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
             var stage = await stages.GetByIdForUpdateAsync(stageId);
             stage.Should().NotBeNull();
             var penalties = await stages.FindStandingPenaltiesForUpdateAsync(stageId);
-            (penalties?.Penalties ?? Array.Empty<Penalty>()).Should().BeEmpty();
+            (penalties?.Penalties ?? []).Should().BeEmpty();
             var rollbackPenalties = penalties ?? new StageStandingPenalties(stageId);
             if (penalties is null)
             {
@@ -318,7 +318,7 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
             var stage = await stages.GetByIdForUpdateAsync(stageId);
             stage.Should().NotBeNull();
             var penalties = await stages.FindStandingPenaltiesForUpdateAsync(stageId);
-            (penalties?.Penalties ?? Array.Empty<Penalty>()).Should().BeEmpty();
+            (penalties?.Penalties ?? []).Should().BeEmpty();
             (await matches.GetByIdForUpdateAsync(orphanId)).Should().BeNull();
         }
     }

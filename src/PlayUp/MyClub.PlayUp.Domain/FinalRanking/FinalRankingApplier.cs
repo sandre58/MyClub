@@ -33,14 +33,11 @@ public static class FinalRankingApplier
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(outcome);
 
-        if (!string.Equals(path.SourcePairKey, PairKey.Create(sourcePairKey).Value, StringComparison.Ordinal))
-        {
-            throw new DomainException(
+        return !string.Equals(path.SourcePairKey, PairKey.Create(sourcePairKey).Value, StringComparison.Ordinal)
+            ? throw new DomainException(
                 "Placement award path source does not match the supplied confrontation key.",
-                StageErrorCodes.FinalRankingApplyFixtureMismatch);
-        }
-
-        return new FinalRankingInstruction(path.Rank, outcome.EntryFor(path.Outcome));
+                StageErrorCodes.FinalRankingApplyFixtureMismatch)
+            : new FinalRankingInstruction(path.Rank, outcome.EntryFor(path.Outcome));
     }
 
     /// <summary>

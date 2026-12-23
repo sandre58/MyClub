@@ -31,5 +31,5 @@ public sealed class TieFormatJsonConverter : ValueConverter<TieFormat?, string?>
     public static ValueComparer<TieFormat?> Comparer { get; } = new(
         static (left, right) => left == right,
         static tieFormat => tieFormat == null ? 0 : tieFormat.GetHashCode(),
-        static tieFormat => tieFormat == null ? null : tieFormat);
+        static tieFormat => tieFormat);
 }

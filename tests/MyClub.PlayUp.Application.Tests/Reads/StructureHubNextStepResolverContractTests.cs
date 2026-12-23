@@ -291,7 +291,7 @@ public sealed class StructureHubNextStepResolverContractTests
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         var entry = situation.Competition.Entries[0];
         stage.ReplaceManualEntries([entry.Id], _clock);
-        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entry.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entry.Id, CompetitionInboundFeeds.For(stage, stage), _clock);
         var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.ToLaunch);
         StructureDrawCreateLaunchGate.Evaluate(

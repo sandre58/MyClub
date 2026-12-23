@@ -113,7 +113,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
                     destination.Id)
             ],
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [source, destination]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, source, destination),
             [source, destination],
             new[] { source, destination }.DrawsByStage());
 
@@ -242,7 +242,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
             groups.Id,
             DestinationGroupIds: [.. intent.DestinationGroupIds!.Select(id => new GroupId(id))]);
 
-        ReplaceStageProgressionRules.Execute(source, [spec], _clock, CompetitionInboundFeeds.CompetitionOwning(_clock, [source, groups]), [source, groups], new[] { source, groups }.DrawsByStage());
+        ReplaceStageProgressionRules.Execute(source, [spec], _clock, CompetitionInboundFeeds.CompetitionOwning(_clock, source, groups), [source, groups], new[] { source, groups }.DrawsByStage());
 
         snapshot(source).Should().Equal(pathsBeforeRoundTrip);
         return;

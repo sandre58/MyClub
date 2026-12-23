@@ -253,7 +253,7 @@ internal static class CupTreeLot3TestScaffold
                     slotKeys)
             ],
             clock,
-            CompetitionInboundFeeds.CompetitionOwning(clock, [cup, peer]),
+            CompetitionInboundFeeds.CompetitionOwning(clock, cup, peer),
             [cup, peer],
             new[] { cup, peer }.DrawsByStage());
     }

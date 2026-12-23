@@ -6,7 +6,6 @@
 
 using FluentAssertions;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Tests.Common;
 using Xunit;
@@ -31,7 +30,7 @@ public sealed class StageRebuildAllOrNothingTests
         var act = () => CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 2, false), _clock, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
-        StageStructuralFingerprint.Capture(stage).Should().BeEquivalentTo(before);
+        AssertStructuralFingerprintUnchanged(before, stage);
     }
 
     [Fact]
@@ -48,7 +47,7 @@ public sealed class StageRebuildAllOrNothingTests
             null);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
-        StageStructuralFingerprint.Capture(stage).Should().BeEquivalentTo(before);
+        AssertStructuralFingerprintUnchanged(before, stage);
     }
 
     [Fact]
@@ -61,7 +60,7 @@ public sealed class StageRebuildAllOrNothingTests
         var act = () => stage.InstallSwissEntryRound(257, null, null);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SwissSettingsInvalid);
-        StageStructuralFingerprint.Capture(stage).Should().BeEquivalentTo(before);
+        AssertStructuralFingerprintUnchanged(before, stage);
     }
 
     [Fact]
@@ -71,14 +70,25 @@ public sealed class StageRebuildAllOrNothingTests
         CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 2, false), _clock, [stage]);
         var entry = EntryId.New();
         stage.ReplaceManualEntries([entry], _clock);
-        stage.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(stage, stage), _clock);
         stage.ReplaceManualEntries([], _clock);
         var before = StageStructuralFingerprint.Capture(stage);
 
         var act = () => CompetitionStructureFixture.ReplaceCupTreeShape(stage, CupShape.Create(4, 3, false), _clock, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.EntryNotInPopulation);
-        StageStructuralFingerprint.Capture(stage).Should().BeEquivalentTo(before);
+        AssertStructuralFingerprintUnchanged(before, stage);
+    }
+
+    private static void AssertStructuralFingerprintUnchanged(StageStructuralFingerprint before, Stage stage)
+    {
+        var after = StageStructuralFingerprint.Capture(stage);
+        after.CupShape.Should().BeEquivalentTo(before.CupShape);
+        after.SwissSettings.Should().BeEquivalentTo(before.SwissSettings);
+        after.RoundNumbers.Should().Equal(before.RoundNumbers);
+        after.PairKeys.Should().Equal(before.PairKeys);
+        after.Slots.Should().Equal(before.Slots);
+        after.DirectAssignments.Should().Equal(before.DirectAssignments);
     }
 
     private Stage CreateCup(CompetitionId? competitionId = null) =>
@@ -87,17 +97,6 @@ public sealed class StageRebuildAllOrNothingTests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-
-    private Stage CreateSingleRoundCup(CompetitionId competitionId)
-    {
-        var stage = Stage.Create(competitionId, new StageName("Cup"), SampleRegulations.Standard(), _clock);
-        var round = stage.AddRound("QF", _clock);
-        stage.AddSlot("KO-A");
-        stage.AddSlot("KO-B");
-        stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
-        stage.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
-        return stage;
-    }
 
     private Stage CreateSwiss()
     {
@@ -122,9 +121,9 @@ public sealed class StageRebuildAllOrNothingTests
             new(
                 stage.CupShape,
                 stage.SwissSettings,
-                stage.Rounds.Select(round => round.CupTreeRoundNumber ?? 0).ToArray(),
-                stage.BracketPairs.Select(pair => pair.PairKey).ToArray(),
-                stage.Slots.Select(slot => (slot.SlotKey, slot.EntryId)).ToArray(),
-                stage.DirectAssignments.ToArray());
+                [.. stage.Rounds.Select(round => round.CupTreeRoundNumber ?? 0)],
+                [.. stage.BracketPairs.Select(pair => pair.PairKey)],
+                [.. stage.Slots.Select(slot => (slot.SlotKey, slot.EntryId))],
+                [.. stage.DirectAssignments]);
     }
 }

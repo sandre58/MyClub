@@ -190,12 +190,8 @@ internal static class InboundFeedSeatResolver
             return false;
         }
 
-        if (resolution.Source is not QualificationFeedSource qualification)
-        {
-            return false;
-        }
-
-        return qualification.SourceStageId.Equals(sourceStageId)
+        return resolution.Source is QualificationFeedSource qualification
+            && qualification.SourceStageId.Equals(sourceStageId)
                && qualification.PathOrder == path.Order;
     }
 
@@ -219,12 +215,8 @@ internal static class InboundFeedSeatResolver
             return false;
         }
 
-        if (resolution.Source is not ProgressionFeedSource progression)
-        {
-            return false;
-        }
-
-        return progression.SourceStageId.Equals(sourceStageId)
+        return resolution.Source is ProgressionFeedSource progression
+            && progression.SourceStageId.Equals(sourceStageId)
                && string.Equals(progression.SourcePairKey, path.SourcePairKey, StringComparison.Ordinal)
                && progression.Outcome == path.Outcome;
     }

@@ -37,8 +37,7 @@ public sealed class UseCaseExecutorScheduleProposalTests
         proposal.IsInvalidRequest.Should().BeTrue();
         proposal.Assignments.Should().BeEmpty();
         proposal.Errors.Should().BeEquivalentTo(
-            new[]
-            {
+            [
                 new ScheduleValidationErrorDto(
                     SchedulingErrorCodes.InvalidRequest,
                     "Target match ids cannot contain duplicates.",
@@ -47,7 +46,7 @@ public sealed class UseCaseExecutorScheduleProposalTests
                     SchedulingErrorCodes.InvalidRequest,
                     "Existing assignment resource is unknown.",
                     [matchId.Value.ToString(), resourceId.Value.ToString()])
-            },
+            ],
             options => options.WithStrictOrdering());
     }
 

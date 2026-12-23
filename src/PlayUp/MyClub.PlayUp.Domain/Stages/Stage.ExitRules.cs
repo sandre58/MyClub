@@ -47,14 +47,14 @@ public sealed partial class Stage
 
     private void EnsureQualificationRulesMutable(QualificationResolutionApplyWitness? applyWitness)
     {
-        if (applyWitness is not null && !applyWitness.SourceStageId.Equals(Id))
+        if (applyWitness?.SourceStageId.Equals(Id) == false)
         {
             throw new ArgumentException(
                 "The qualification Apply witness belongs to a different stage.",
                 nameof(applyWitness));
         }
 
-        if (applyWitness is not null && applyWitness.ProvesAppliedResolutionFor(this))
+        if (applyWitness?.ProvesAppliedResolutionFor(this) == true)
         {
             if (Capabilities.CanEditQualificationAfterApply)
             {

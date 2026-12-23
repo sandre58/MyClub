@@ -218,7 +218,7 @@ public sealed class CupTreeLot2ApplicationTests
                     peer.Id)
             ],
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [stage, peer]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stage, peer),
             [stage, peer],
             new[] { stage, peer }.DrawsByStage());
 
@@ -245,7 +245,7 @@ public sealed class CupTreeLot2ApplicationTests
                     peer.Id)
             ],
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [stage, peer]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stage, peer),
             [stage, peer],
             new[] { stage, peer }.DrawsByStage());
 
@@ -271,7 +271,7 @@ public sealed class CupTreeLot2ApplicationTests
                     peer.Id)
             ],
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [stage, peer]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stage, peer),
             [stage, peer],
             new[] { stage, peer }.DrawsByStage());
         actWinner.Should().NotThrow();
@@ -288,7 +288,7 @@ public sealed class CupTreeLot2ApplicationTests
                     peer.Id)
             ],
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [stage, peer]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stage, peer),
             [stage, peer],
             new[] { stage, peer }.DrawsByStage());
         actSemiWinner.Should().Throw<DomainException>()
@@ -314,7 +314,7 @@ public sealed class CupTreeLot2ApplicationTests
                     peer.Id)
             ],
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [stage, peer]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stage, peer),
             [stage, peer],
             new[] { stage, peer }.DrawsByStage());
 
@@ -353,7 +353,7 @@ public sealed class CupTreeLot2ApplicationTests
                     peer.Id)
             ],
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [stage, peer]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stage, peer),
             [stage, peer],
             new[] { stage, peer }.DrawsByStage());
 
@@ -918,9 +918,9 @@ public sealed class CupTreeLot2ApplicationTests
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
         var entry = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         stage.ReplaceManualEntries([entry], _clock);
-        stage.AssignEntryToSlot("S1", entry, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("S1", entry, CompetitionInboundFeeds.For(stage, stage), _clock);
 
-        var act = () => stage.AssignEntryToSlot("S2", entry, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        var act = () => stage.AssignEntryToSlot("S2", entry, CompetitionInboundFeeds.For(stage, stage), _clock);
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
     }
 

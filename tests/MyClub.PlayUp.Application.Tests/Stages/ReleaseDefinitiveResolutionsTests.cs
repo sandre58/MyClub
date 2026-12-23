@@ -399,7 +399,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var libre = AddEntry.Execute(competition, "Libre", _clock).Id;
         terminal.AddResolvedPopulationEntry(libre, _clock, ResolutionProvenance.Unverified());
 
-        terminal.AssignEntryToSlot("Champ", libre, CompetitionInboundFeeds.For(terminal, [terminal]), _clock);
+        terminal.AssignEntryToSlot("Champ", libre, CompetitionInboundFeeds.For(terminal, terminal), _clock);
 
         terminal.FindSlot("Champ")!.EntryId.Should().Be(libre);
     }
@@ -575,7 +575,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var provenance = Provenance(league, path);
         terminal.AddSlot("Fixe");
         terminal.AddResolvedPopulationEntry(entries[0], _clock, provenance);
-        terminal.AssignEntryToSlot("Fixe", entries[0], CompetitionInboundFeeds.For(terminal, [terminal]), _clock);
+        terminal.AssignEntryToSlot("Fixe", entries[0], CompetitionInboundFeeds.For(terminal, terminal), _clock);
         Complete(league);
         return (ReleaseDefinitiveResolutions.Plan(
             competition, league.Id, null, [league, terminal], new[] { league, terminal }.DrawsByStage(), [match], _clock, new Dictionary<StageId, StageStandingPenalties>()), terminal);

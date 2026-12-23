@@ -42,11 +42,9 @@ public sealed class OutboxRetentionPurge(PlayUpDbContext context, PlayUpOutboxRe
         DateTimeOffset cutoff,
         long? watermark,
         int batchSize,
-        CancellationToken cancellationToken)
-    {
-        if (watermark is { } value)
-        {
-            return context.Database.ExecuteSqlAsync(
+        CancellationToken cancellationToken) =>
+        watermark is { } value
+            ? context.Database.ExecuteSqlAsync(
                 $"""
                  DELETE FROM outbox_messages
                  WHERE position IN (
@@ -58,20 +56,17 @@ public sealed class OutboxRetentionPurge(PlayUpDbContext context, PlayUpOutboxRe
                      LIMIT {batchSize}
                  )
                  """,
+                cancellationToken)
+            : context.Database.ExecuteSqlAsync(
+                $"""
+                 DELETE FROM outbox_messages
+                 WHERE position IN (
+                     SELECT position
+                     FROM outbox_messages
+                     WHERE occurred_on < {cutoff}
+                     ORDER BY position
+                     LIMIT {batchSize}
+                 )
+                 """,
                 cancellationToken);
-        }
-
-        return context.Database.ExecuteSqlAsync(
-            $"""
-             DELETE FROM outbox_messages
-             WHERE position IN (
-                 SELECT position
-                 FROM outbox_messages
-                 WHERE occurred_on < {cutoff}
-                 ORDER BY position
-                 LIMIT {batchSize}
-             )
-             """,
-            cancellationToken);
-    }
 }

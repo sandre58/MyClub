@@ -1205,8 +1205,8 @@ public sealed partial class UseCaseExecutor
             matchContexts,
             resources,
             searchBudget: ScheduleGenerationLimits.SearchBudget,
-            cancellationToken: cancellationToken,
-            existingAssignments: existingAssignments);
+            existingAssignments: existingAssignments,
+            cancellationToken: cancellationToken);
 
         return ToScheduleProposal(result);
     }

@@ -44,7 +44,7 @@ public sealed class PathDestinationPersistedShapeTests
                 3,
                 4,
                 stageB,
-                destinationGroupIds: [new GroupId(Guid.Parse("bbbbbbbb-0000-0000-0000-000000000001"))]),
+                destinationGroupIds: [new GroupId(Guid.Parse("bbbbbbbb-0000-0000-0000-000000000001"))])
         };
         var paths = new[]
         {
@@ -52,7 +52,7 @@ public sealed class PathDestinationPersistedShapeTests
                 1,
                 QualificationSource.Overall(),
                 new QualificationSelection(SelectionMode.Top, 2),
-                PathDestination.ForForm(stageB)),
+                PathDestination.ForForm(stageB))
         };
         var rules = QualificationRules.FromPersisted(intents, paths);
 
@@ -83,14 +83,14 @@ public sealed class PathDestinationPersistedShapeTests
                 roundId,
                 ProgressionOutcome.Loser,
                 stageB,
-                destinationForm: true),
+                destinationForm: true)
         };
         var paths = new[]
         {
             new ProgressionPath(
                 "SF1",
                 ProgressionOutcome.Winner,
-                PathDestination.ForSlot(stageB, "F")),
+                PathDestination.ForSlot(stageB, "F"))
         };
         var rules = ProgressionRules.FromPersisted(intents, paths);
 

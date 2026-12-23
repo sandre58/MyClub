@@ -16,8 +16,8 @@ using Xunit.Abstractions;
 namespace MyClub.PlayUp.Development.Tests;
 
 /// <summary>
-/// Domain in-memory guard for lazy <see cref="Stage"/> lookup indexes (#370).
-/// Validates <see cref="Stage.ApplyMatchPlacements"/> stays linear on ~380 attached matches.
+/// Domain in-memory guard for lazy <see cref="StageSchedule"/> lookup indexes (#370).
+/// Validates <see cref="StageSchedule.ApplyMatchPlacements"/> stays linear on ~380 attached matches.
 /// </summary>
 [Trait("Category", "Integration")]
 [Trait("Category", "PerformanceBaseline")]
@@ -38,7 +38,7 @@ public sealed class StageLookupPerformanceBaselineTests(ITestOutputHelper output
     [Fact]
     public void Baseline_apply_match_placements_on_380_attached_matches_stays_sub_quadratic()
     {
-        var (stage, placements, matchIds, resourceId) = BuildStageWithAttachedMatches(AttachedMatchCount);
+        var (stage, placements, matchIds) = BuildStageWithAttachedMatches(AttachedMatchCount);
         matchIds.Should().HaveCount(AttachedMatchCount);
 
         var measured = new List<TimeSpan>(MeasuredCallCount);
@@ -70,8 +70,7 @@ public sealed class StageLookupPerformanceBaselineTests(ITestOutputHelper output
     private static (
         Stage Stage,
         IReadOnlyList<MatchPlacement> Placements,
-        IReadOnlyList<MatchId> MatchIds,
-        ResourceId ResourceId) BuildStageWithAttachedMatches(int count)
+        IReadOnlyList<MatchId> MatchIds) BuildStageWithAttachedMatches(int count)
     {
         var clock = new FakeClock(new DateTimeOffset(2026, 9, 1, 10, 0, 0, TimeSpan.Zero));
         var stage = Stage.Create(
@@ -94,7 +93,7 @@ public sealed class StageLookupPerformanceBaselineTests(ITestOutputHelper output
             placements.Add(new MatchPlacement(matchId, kickoff.AddMinutes(index), resourceId));
         }
 
-        return (stage, placements, matchIds, resourceId);
+        return (stage, placements, matchIds);
     }
 
     private static Regulation StandardCompetitionRegulation() =>

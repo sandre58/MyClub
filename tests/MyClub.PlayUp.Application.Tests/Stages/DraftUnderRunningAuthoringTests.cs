@@ -104,7 +104,7 @@ public sealed class DraftUnderRunningAuthoringTests
         replaceDraw.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
 
-        ReplaceStageProgressionRules.Execute(semi, (IReadOnlyList<ProgressionPathSpec>?)null, _clock, CompetitionInboundFeeds.CompetitionOwning(_clock, [semi]), [semi], new[] { semi }.DrawsByStage());
+        ReplaceStageProgressionRules.Execute(semi, (IReadOnlyList<ProgressionPathSpec>?)null, _clock, CompetitionInboundFeeds.CompetitionOwning(_clock, semi), [semi], new[] { semi }.DrawsByStage());
         semi.Status.Should().Be(StageStatus.Draft);
         semi.Rounds.Should().ContainSingle();
     }
@@ -146,7 +146,7 @@ public sealed class DraftUnderRunningAuthoringTests
         ReplaceStageQualificationRules.Execute(
             finale,
             finale.DrawsOf(),
-            (IReadOnlyList<QualificationIntentSpec>?)null,
+            null,
             _clock,
             [finale]);
         finale.Status.Should().Be(StageStatus.Draft);

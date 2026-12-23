@@ -72,7 +72,7 @@ public sealed class PublishDrawEndpointTests(HostPostgresFixture fixture)
         GetCode(problem).Should().Be(StageErrorCodes.DrawInvalidTransition);
 
         using var scope = factory.Services.CreateScope();
-        var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
+        await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
         var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
         stageDraws.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Draft);
     }

@@ -168,7 +168,7 @@ public sealed class StageSchedule : AggregateRoot<StageId>
     private MatchPlacement? FindMatchPlacement(MatchId matchId)
     {
         _placementByMatchId ??= BuildIndex();
-        return _placementByMatchId.TryGetValue(matchId, out var placement) ? placement : null;
+        return _placementByMatchId.GetValueOrDefault(matchId);
     }
 
     private void UpsertMatchPlacement(MatchPlacement placement)

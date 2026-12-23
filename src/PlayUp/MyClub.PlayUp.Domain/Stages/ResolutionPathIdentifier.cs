@@ -124,7 +124,4 @@ public static class ResolutionPathIdentifier
 
     private static void Append(StringBuilder sb, string? value) =>
         sb.Append(value ?? "-");
-
-    private static void Append(StringBuilder sb, int? value) =>
-        sb.Append(value?.ToString(CultureInfo.InvariantCulture) ?? "-");
 }

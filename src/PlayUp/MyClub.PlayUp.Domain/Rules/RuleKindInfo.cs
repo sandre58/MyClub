@@ -16,7 +16,7 @@ internal static class RuleKindInfo
     {
         RuleKind.Qualification => RulesErrorCodes.QualificationDestinationInvalid,
         RuleKind.Progression => RulesErrorCodes.ProgressionRulesInvalid,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
     };
 
     /// <summary>Returns the error code for an invalid intent destination of the given kind.</summary>
@@ -24,7 +24,7 @@ internal static class RuleKindInfo
     {
         RuleKind.Qualification => RulesErrorCodes.QualificationIntentInvalid,
         RuleKind.Progression => RulesErrorCodes.ProgressionRulesInvalid,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
     };
 
     /// <summary>Returns the human-readable label used in validation messages for the given kind.</summary>
@@ -34,6 +34,6 @@ internal static class RuleKindInfo
     {
         RuleKind.Qualification => "Qualification",
         RuleKind.Progression => "Progression",
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
     };
 }

@@ -181,7 +181,7 @@ public sealed class ReleaseResolutionTests
         direct.AddSlot("Fixe");
         competition.AddStage(direct.Id, _clock);
         direct.AddResolvedPopulationEntry(entries[1], _clock, ResolutionProvenance.Unverified());
-        direct.AssignEntryToSlot("Fixe", entries[1], CompetitionInboundFeeds.For(direct, [direct]), _clock);
+        direct.AssignEntryToSlot("Fixe", entries[1], CompetitionInboundFeeds.For(direct, direct), _clock);
         var held = () => ReleaseResolution.Plan(
             competition,
             direct.Id,
@@ -1219,8 +1219,8 @@ public sealed class ReleaseResolutionTests
         competition.AddStage(source.Id, _clock);
         source.AddResolvedPopulationEntry(winner, _clock, ResolutionProvenance.Unverified());
         source.AddResolvedPopulationEntry(other, _clock, ResolutionProvenance.Unverified());
-        source.AssignEntryToSlot("A", winner, CompetitionInboundFeeds.For(source, [source]), _clock);
-        source.AssignEntryToSlot("B", other, CompetitionInboundFeeds.For(source, [source]), _clock);
+        source.AssignEntryToSlot("A", winner, CompetitionInboundFeeds.For(source, source), _clock);
+        source.AssignEntryToSlot("B", other, CompetitionInboundFeeds.For(source, source), _clock);
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "A", "B", "P1");
         var match = Match.Create(competition.Id, source.Id, winner, other, _clock);
         source.AttachMatch(fixture.Id, match.Id, 1, _clock);

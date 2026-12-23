@@ -41,14 +41,7 @@ internal static class CompetitionLockRetentionMeasureSupport
     public static int ResolveSampleCount()
     {
         var raw = Environment.GetEnvironmentVariable("PLAYUP_LOCK_MEASURE_SAMPLES");
-        if (string.IsNullOrWhiteSpace(raw))
-        {
-            return DefaultCiSampleCount;
-        }
-
-        return int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) && parsed > 0
-            ? parsed
-            : DefaultCiSampleCount;
+        return string.IsNullOrWhiteSpace(raw) ? DefaultCiSampleCount : int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) && parsed > 0 ? parsed : DefaultCiSampleCount;
     }
 
     public static bool IsCiReducedCampaign(int sampleCount) => sampleCount < FullCampaignSampleThreshold;

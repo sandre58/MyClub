@@ -333,11 +333,9 @@ public sealed partial class Stage
                 continue;
             }
 
-            if (slot.EntryId is null || !slot.EntryId.Value.Equals(entryId))
-            {
-                slot.SetEntry(entryId);
-                structureMutated = true;
-            }
+            if (slot.EntryId?.Equals(entryId) == true) continue;
+            slot.SetEntry(entryId);
+            structureMutated = true;
         }
 
         if (_bracketPairs.Count == 0)
@@ -352,11 +350,9 @@ public sealed partial class Stage
             {
                 var fixture = GetFixture(link.FixtureId);
                 var pairKey = PairKey.Create(link.PairKey).Value;
-                if (fixture.BracketPairKey is null)
-                {
-                    fixture.BindBracketPair(pairKey);
-                    structureMutated = true;
-                }
+                if (fixture.BracketPairKey is not null) continue;
+                fixture.BindBracketPair(pairKey);
+                structureMutated = true;
             }
         }
 
@@ -370,10 +366,7 @@ public sealed partial class Stage
     {
         var slotKeys = Enumerable.Range(1, teamCount).Select(SwissEntryRound.SlotKey).ToArray();
         var expectedPairs = _bracketPairs.Count == 0
-            ? BracketPair.CreateEntryRoundPairs(
-                Enumerable.Range(1, SwissEntryRound.PairCount(teamCount) * 2)
-                    .Select(SwissEntryRound.SlotKey)
-                    .ToArray())
+            ? BracketPair.CreateEntryRoundPairs([.. Enumerable.Range(1, SwissEntryRound.PairCount(teamCount) * 2).Select(SwissEntryRound.SlotKey)])
             : _bracketPairs;
         EnsureSwissEntryRoundAccepts(slotKeys, expectedPairs);
     }

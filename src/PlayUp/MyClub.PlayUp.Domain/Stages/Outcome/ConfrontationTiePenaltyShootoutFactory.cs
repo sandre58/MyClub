@@ -95,25 +95,6 @@ public static class ConfrontationTiePenaltyShootoutFactory
 
         var entryA = firstLeg.HomeEntryId;
         var entryB = firstLeg.AwayEntryId;
-        if (!TwoLegAggregateEvaluator.AfterTwoLegPlayScores(
-                tieFormat,
-                entryA,
-                entryB,
-                firstLeg.HomeEntryId,
-                firstLeg.AwayEntryId,
-                firstLeg.Score,
-                returnLeg.HomeEntryId,
-                returnLeg.AwayEntryId,
-                returnLeg.Score))
-        {
-            throw new DomainException(
-                "Confrontation tie penalty shootout requires a level aggregate after play scores.",
-                MatchErrorCodes.InvalidResult);
-        }
-
-        return MatchResult.CreateConfrontationTieShootout(
-            returnLeg.Score,
-            returnLeg.ExtraTimePlayed,
-            returnLeg.PenaltyShootoutScore);
+        return !TwoLegAggregateEvaluator.AfterTwoLegPlayScores( tieFormat, entryA, entryB, firstLeg.HomeEntryId, firstLeg.AwayEntryId, firstLeg.Score, returnLeg.HomeEntryId, returnLeg.AwayEntryId, returnLeg.Score) ? throw new DomainException( "Confrontation tie penalty shootout requires a level aggregate after play scores.", MatchErrorCodes.InvalidResult) : MatchResult.CreateConfrontationTieShootout( returnLeg.Score, returnLeg.ExtraTimePlayed, returnLeg.PenaltyShootoutScore);
     }
 }

@@ -10,7 +10,6 @@ using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
-using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -42,7 +41,7 @@ public sealed class RemoveCompetitionStageTests
                     sf.Id)
             ],
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [qf]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, qf),
             [qf],
             new[] { qf }.DrawsByStage());
 
@@ -137,7 +136,7 @@ public sealed class RemoveCompetitionStageTests
                     sf.Id)
             ],
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [qf, sf]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, qf, sf),
             [qf, sf],
             new[] { qf, sf }.DrawsByStage());
 

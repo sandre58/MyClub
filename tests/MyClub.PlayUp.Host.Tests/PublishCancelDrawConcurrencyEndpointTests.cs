@@ -55,7 +55,7 @@ public sealed class PublishCancelDrawConcurrencyEndpointTests(HostPostgresFixtur
                     .Be(StageErrorCodes.DrawInvalidTransition);
 
                 using var scope = factory.Services.CreateScope();
-                var stage = await scope.ServiceProvider
+                await scope.ServiceProvider
                     .GetRequiredService<IStageRepository>()
                     .GetByIdForUpdateAsync(seed.StageId);
                 var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
@@ -92,7 +92,7 @@ public sealed class PublishCancelDrawConcurrencyEndpointTests(HostPostgresFixtur
                 cancelResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
                 using var scope = factory.Services.CreateScope();
-                var stage = await scope.ServiceProvider
+                await scope.ServiceProvider
                     .GetRequiredService<IStageRepository>()
                     .GetByIdForUpdateAsync(seed.StageId);
                 var stageDraws = await factory.LoadDrawsAsync(seed.StageId);

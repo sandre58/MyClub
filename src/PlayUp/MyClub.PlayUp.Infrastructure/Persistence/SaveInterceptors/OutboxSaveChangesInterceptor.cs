@@ -114,7 +114,7 @@ internal sealed class OutboxSaveChangesInterceptor : SaveChangesInterceptor
             StageStandingPenalties penalties => penalties.Id.Value,
             StageSchedule schedule => schedule.Id.Value,
             _ => throw new InvalidOperationException(
-                $"Unsupported aggregate root '{entity.GetType().FullName}' for outbox collection."),
+                $"Unsupported aggregate root '{entity.GetType().FullName}' for outbox collection.")
         };
 
     private void Collect(DbContext? context)
@@ -155,7 +155,7 @@ internal sealed class OutboxSaveChangesInterceptor : SaveChangesInterceptor
                     AggregateType = aggregateType,
                     AggregateId = aggregateId,
                     CompetitionId = competitionId,
-                    Payload = OutboxJson.Serialize(mapped.Payload),
+                    Payload = OutboxJson.Serialize(mapped.Payload)
                 });
             }
         }
@@ -180,14 +180,8 @@ internal sealed class OutboxSaveChangesInterceptor : SaveChangesInterceptor
         }
     }
 
-    private Guid? ResolveCompetitionId(DbContext context, object entity)
-    {
-        if (_scope.CompetitionId is { } scoped)
-        {
-            return scoped;
-        }
-
-        return entity switch
+    private Guid? ResolveCompetitionId(DbContext context, object entity) =>
+        _scope.CompetitionId ?? entity switch
         {
             Competition competition => competition.Id.Value,
             Stage stage => stage.CompetitionId.Value,
@@ -195,7 +189,6 @@ internal sealed class OutboxSaveChangesInterceptor : SaveChangesInterceptor
             StageDraws draws => FindTrackedStageCompetitionId(context, draws.Id),
             StageStandingPenalties penalties => FindTrackedStageCompetitionId(context, penalties.Id),
             StageSchedule schedule => FindTrackedStageCompetitionId(context, schedule.Id),
-            _ => null,
+            _ => null
         };
-    }
 }

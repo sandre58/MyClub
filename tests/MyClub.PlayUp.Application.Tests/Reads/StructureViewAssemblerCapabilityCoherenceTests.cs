@@ -7,7 +7,6 @@
 using FluentAssertions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
-using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
@@ -50,11 +49,9 @@ public sealed class StructureViewAssemblerCapabilityCoherenceTests
             .Should().Be(caps.CanRenameDisplayName);
         actions.Contains(StructureViewAssembler.ActionReplaceStandingRules)
             .Should().Be(caps.CanEditStandingRules && stage.Regulation.StandingRules is not null);
-        if (status == StageStatus.Ready)
-        {
-            caps.CanProduceMatches.Should().BeTrue();
-            actions.Should().NotContain(StructureViewAssembler.ActionAddMatchday);
-        }
+        if (status != StageStatus.Ready) return;
+        caps.CanProduceMatches.Should().BeTrue();
+        actions.Should().NotContain(StructureViewAssembler.ActionAddMatchday);
     }
 
     private void Advance(Stage stage, StageStatus status)
@@ -71,17 +68,16 @@ public sealed class StructureViewAssemblerCapabilityCoherenceTests
         }
 
         stage.Start(_clock, []);
-        if (status == StageStatus.Running)
+        switch (status)
         {
-            return;
+            case StageStatus.Running:
+                return;
+            case StageStatus.Suspended:
+                stage.Suspend(_clock);
+                return;
+            default:
+                stage.Complete(_clock);
+                break;
         }
-
-        if (status == StageStatus.Suspended)
-        {
-            stage.Suspend(_clock);
-            return;
-        }
-
-        stage.Complete(_clock);
     }
 }

@@ -52,7 +52,7 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
                     destination.Id)
             ],
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [source, destination]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, source, destination),
             [source, destination],
             new[] { source, destination }.DrawsByStage());
 
@@ -125,7 +125,7 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
                     destination.Id)
             ],
             _clock,
-            CompetitionInboundFeeds.CompetitionOwning(_clock, [source, destination]),
+            CompetitionInboundFeeds.CompetitionOwning(_clock, source, destination),
             [source, destination],
             new[] { source, destination }.DrawsByStage());
 

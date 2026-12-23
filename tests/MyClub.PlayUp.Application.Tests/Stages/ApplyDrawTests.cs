@@ -266,7 +266,7 @@ public sealed class ApplyDrawTests
         var (draw, entry) = PublishSlotDraw(stage, "A");
         var direct = EntryId.New();
         stage.ReplaceManualEntries([direct], _clock);
-        stage.AssignEntryToSlot("A", direct, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("A", direct, CompetitionInboundFeeds.For(stage, stage), _clock);
         stage.ClearDomainEvents();
 
         var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);

@@ -15,7 +15,7 @@ internal static class OutboxJson
 {
     internal static readonly JsonSerializerOptions Options = new()
     {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
     internal static string Serialize(object payload) =>

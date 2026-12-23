@@ -10,7 +10,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
-using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence;
@@ -52,18 +51,21 @@ public sealed class OutboxPostgresTests(PostgresFixture fixture)
 
         using (var scope = fixture.CreateScope())
         {
+            var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-            var act = async () => await unitOfWork.ExecuteExclusiveAsync(
-                competition.Id,
-                async cancellationToken =>
-                {
-                    var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
-                    new CompetitionRepository(context).Add(competition);
-                    await unitOfWork.SaveChangesAsync(cancellationToken);
-                    throw new InvalidOperationException("force rollback");
-                });
-
-            await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("force rollback");
+            await unitOfWork
+                .Awaiting(work =>
+                    work.ExecuteExclusiveAsync(
+                        competition.Id,
+                        async cancellationToken =>
+                        {
+                            new CompetitionRepository(context).Add(competition);
+                            await unitOfWork.SaveChangesAsync(cancellationToken);
+                            throw new InvalidOperationException("force rollback");
+                        }))
+                .Should()
+                .ThrowAsync<InvalidOperationException>()
+                .WithMessage("force rollback");
         }
 
         using (var scope = fixture.CreateScope())
@@ -141,12 +143,13 @@ public sealed class OutboxPostgresTests(PostgresFixture fixture)
             _clock);
         new CompetitionRepository(context).Add(duplicate);
 
-        var fail = async () => await context.SaveChangesAsync();
-        await fail.Should().ThrowAsync<DbUpdateException>();
+        await context.Awaiting(c => c.SaveChangesAsync()).Should().ThrowAsync<DbUpdateException>();
         context.ChangeTracker.Entries().Should().BeEmpty();
 
-        var retry = async () => await context.SaveChangesAsync();
-        await retry.Should().ThrowAsync<InvalidOperationException>().WithMessage("*cannot write after a failed*");
+        await context.Awaiting(c => c.SaveChangesAsync())
+            .Should()
+            .ThrowAsync<InvalidOperationException>()
+            .WithMessage("*cannot write after a failed*");
     }
 
     [IntegrationFact]
@@ -157,14 +160,17 @@ public sealed class OutboxPostgresTests(PostgresFixture fixture)
         var competition = Competition.Create(new CompetitionName("Outbox Cancel"), SampleRegulations.Standard(), _clock);
         new CompetitionRepository(context).Add(competition);
 
-        using var cancellation = new CancellationTokenSource();
-        await cancellation.CancelAsync();
-        var fail = async () => await context.SaveChangesAsync(acceptAllChangesOnSuccess: true, cancellation.Token);
-        await fail.Should().ThrowAsync<OperationCanceledException>();
+        var cancelled = new CancellationToken(canceled: true);
+        await context
+            .Awaiting(c => c.SaveChangesAsync(acceptAllChangesOnSuccess: true, cancelled))
+            .Should()
+            .ThrowAsync<OperationCanceledException>();
         context.ChangeTracker.Entries().Should().BeEmpty();
 
-        var retry = async () => await context.SaveChangesAsync();
-        await retry.Should().ThrowAsync<InvalidOperationException>().WithMessage("*cannot write after a failed*");
+        await context.Awaiting(c => c.SaveChangesAsync(cancelled))
+            .Should()
+            .ThrowAsync<InvalidOperationException>()
+            .WithMessage("*cannot write after a failed*");
     }
 
     [IntegrationFact]
@@ -179,7 +185,7 @@ public sealed class OutboxPostgresTests(PostgresFixture fixture)
 
         using var scope = provider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
-        var unitOfWork = (IUnitOfWork)context;
+        IUnitOfWork unitOfWork = context;
         var competition = Competition.Create(new CompetitionName("Outbox Commit"), SampleRegulations.Standard(), _clock);
 
         var act = async () => await unitOfWork.ExecuteExclusiveAsync(
@@ -253,7 +259,7 @@ public sealed class OutboxPostgresTests(PostgresFixture fixture)
             {
                 RetentionDays = 30,
                 BatchSize = 2,
-                ConsumerWatermark = beforePosition,
+                ConsumerWatermark = beforePosition
             });
         await purge.PurgeExpiredAsync(now);
 

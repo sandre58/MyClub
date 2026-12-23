@@ -76,8 +76,8 @@ public sealed class StageSlotLifecycleTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceManualEntries([a, b], _clock);
-        stage.AssignEntryToSlot("QF1-A", a, CompetitionStructureFixture.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("QF1-B", b, CompetitionStructureFixture.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("QF1-A", a, CompetitionStructureFixture.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("QF1-B", b, CompetitionStructureFixture.For(stage, stage), _clock);
         stage.Prepare(_clock);
 
         stage.Start(_clock, []);
@@ -102,8 +102,8 @@ public sealed class StageSlotLifecycleTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceManualEntries([a, b], _clock);
-        stage.AssignEntryToSlot("SF1-A", a, CompetitionStructureFixture.For(stage, [stage]), _clock);
-        stage.AssignEntryToSlot("SF1-B", b, CompetitionStructureFixture.For(stage, [stage]), _clock);
+        stage.AssignEntryToSlot("SF1-A", a, CompetitionStructureFixture.For(stage, stage), _clock);
+        stage.AssignEntryToSlot("SF1-B", b, CompetitionStructureFixture.For(stage, stage), _clock);
         stage.Prepare(_clock);
 
         var act = () => stage.Start(_clock, []);

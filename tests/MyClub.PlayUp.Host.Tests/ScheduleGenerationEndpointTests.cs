@@ -117,8 +117,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 GranularityMinutes: 5,
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: [Guid.CreateVersion7()],
-                MatchDurationMinutes: 90,
-                TargetMatchIds: [matchId, matchId]));
+                TargetMatchIds: [matchId, matchId],
+                MatchDurationMinutes: 90));
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -226,8 +226,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 GranularityMinutes: 5,
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: [Guid.CreateVersion7()],
-                MatchDurationMinutes: 90,
-                TargetMatchIds: someTargets));
+                TargetMatchIds: someTargets,
+                MatchDurationMinutes: 90));
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -250,8 +250,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 GranularityMinutes: 5,
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: resourceIds,
-                MatchDurationMinutes: 90,
-                TargetMatchIds: targetMatchIds));
+                TargetMatchIds: targetMatchIds,
+                MatchDurationMinutes: 90));
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         return await ReadScheduleProposalAsync(response, "\"outcome\":\"Success\"");
     }
@@ -262,7 +262,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
             $"/stages/{stageId}/schedule/apply",
             new ApplyScheduleRequest(
                 proposal.Assignments,
-                proposal.Assignments.Select(a => a.MatchId).ToArray()));
+                [.. proposal.Assignments.Select(a => a.MatchId)]));
         response.IsSuccessStatusCode.Should().BeTrue();
     }
 

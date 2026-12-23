@@ -177,7 +177,7 @@ public sealed partial class UseCaseExecutor
         foreach (var stage in structureStages)
         {
             var rows = rowsByStage.TryGetValue(stage.Id, out var list) ? list : [];
-            var schedule = schedulesByStage.TryGetValue(stage.Id, out var stageSchedule) ? stageSchedule : null;
+            var schedule = schedulesByStage.GetValueOrDefault(stage.Id);
             var summaries = MatchReadAssembler.AssembleSummaries(stage, schedule, competition, rows);
             hubStages.Add(new MatchHubStageMatchesDto(
                 stage.Id.Value,

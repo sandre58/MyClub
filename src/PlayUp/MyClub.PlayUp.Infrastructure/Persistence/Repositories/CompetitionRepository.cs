@@ -88,8 +88,8 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
         // Split query: a single join would repeat the competition and entry columns on every declared member row.
         // Order in SQL: shadow sort_order cannot be read back from an untracked graph.
         var query = context.Set<Competition>()
-            .Include(candidate => candidate.Entries.OrderBy(entry => EF.Property<int>(entry, "SortOrder")))
-            .ThenInclude(entry => entry.DeclaredMembers.OrderBy(member => EF.Property<int>(member, "SortOrder")))
+            .Include(candidate => candidate.Entries)
+            .ThenInclude(entry => entry.DeclaredMembers)
             .AsSplitQuery();
         if (!trackChanges)
         {
@@ -105,20 +105,27 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
             return null;
         }
 
-        var stageRefQuery = context.Set<CompetitionStageRef>().AsQueryable();
-        if (!trackChanges)
+        if (trackChanges)
         {
-            stageRefQuery = stageRefQuery.AsNoTracking();
+            var rows = await context.Set<CompetitionStageRef>()
+                .Where(row => row.CompetitionId == id)
+                .OrderBy(row => row.SortOrder)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            CompetitionStageIdsAccessor.Hydrate(competition, rows.Select(row => row.StageId));
+            HydrateCompetitionEntryOrderFromChangeTracker(competition);
+        }
+        else
+        {
+            await HydrateCompetitionReadOnlySupplementAsync(id, competition, cancellationToken).ConfigureAwait(false);
         }
 
-        var rows = await stageRefQuery
-            .Where(row => row.CompetitionId == id)
-            .OrderBy(row => row.SortOrder)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+        return competition;
+    }
 
-        CompetitionStageIdsAccessor.Hydrate(competition, rows.Select(row => row.StageId));
-
+    private void HydrateCompetitionEntryOrderFromChangeTracker(Competition competition)
+    {
         var orderedEntries = competition.Entries
             .OrderBy(entry => context.Entry(entry).Property<int>("SortOrder").CurrentValue)
             .ToList();
@@ -131,7 +138,52 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
                 .ToList();
             CompetitionDeclaredMembersAccessor.Hydrate(entry, orderedMembers);
         }
+    }
 
-        return competition;
+    private async Task HydrateCompetitionReadOnlySupplementAsync(
+        CompetitionId id,
+        Competition competition,
+        CancellationToken cancellationToken)
+    {
+        var supplemental = await context.Set<Competition>()
+            .AsNoTracking()
+            .Where(candidate => candidate.Id == id)
+            .Select(candidate => new
+            {
+                StageRefs = context.Set<CompetitionStageRef>()
+                    .AsNoTracking()
+                    .Where(row => row.CompetitionId == candidate.Id)
+                    .OrderBy(row => row.SortOrder)
+                    .ToList(),
+                EntryOrders = candidate.Entries
+                    .Select(entry => new { entry.Id, SortOrder = EF.Property<int>(entry, "SortOrder") })
+                    .ToList(),
+                MemberOrders = candidate.Entries
+                    .SelectMany(entry => entry.DeclaredMembers.Select(member => new
+                    {
+                        member.Id,
+                        SortOrder = EF.Property<int>(member, "SortOrder")
+                    }))
+                    .ToList()
+            })
+            .SingleAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        CompetitionStageIdsAccessor.Hydrate(competition, supplemental.StageRefs.Select(row => row.StageId));
+
+        var entrySortOrders = supplemental.EntryOrders.ToDictionary(row => row.Id, row => row.SortOrder);
+        var orderedEntries = competition.Entries
+            .OrderBy(entry => entrySortOrders.GetValueOrDefault(entry.Id, int.MaxValue))
+            .ToList();
+        CompetitionEntriesAccessor.Hydrate(competition, orderedEntries);
+
+        var memberSortOrders = supplemental.MemberOrders.ToDictionary(row => row.Id, row => row.SortOrder);
+        foreach (var entry in competition.Entries)
+        {
+            var orderedMembers = entry.DeclaredMembers
+                .OrderBy(member => memberSortOrders.GetValueOrDefault(member.Id, int.MaxValue))
+                .ToList();
+            CompetitionDeclaredMembersAccessor.Hydrate(entry, orderedMembers);
+        }
     }
 }

@@ -480,7 +480,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         {
             try
             {
-                stage.AssignEntryToSlot(slot.SlotKey, entryId, CompetitionInboundFeeds.For(stage, [stage]), _clock);
+                stage.AssignEntryToSlot(slot.SlotKey, entryId, CompetitionInboundFeeds.For(stage, stage), _clock);
             }
             catch (DomainException exception) when (exception.Code == StageErrorCodes.SlotFeedConflict)
             {
@@ -506,7 +506,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
 
             try
             {
-                stage.AssignEntryToSlot(slot.SlotKey, new EntryId(entries[keys.Count]), CompetitionInboundFeeds.For(stage, [stage]), _clock);
+                stage.AssignEntryToSlot(slot.SlotKey, new EntryId(entries[keys.Count]), CompetitionInboundFeeds.For(stage, stage), _clock);
             }
             catch (DomainException exception) when (exception.Code == StageErrorCodes.SlotFeedConflict)
             {

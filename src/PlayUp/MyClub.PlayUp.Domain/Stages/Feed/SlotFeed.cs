@@ -19,7 +19,7 @@ public sealed record SlotFeed
     public SlotFeed(SlotKey slotKey, FeedSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        SlotKey = global::MyClub.PlayUp.Domain.Stages.SlotKey.Create(slotKey.Value);
+        SlotKey = SlotKey.Create(slotKey.Value);
         Source = source;
     }
 

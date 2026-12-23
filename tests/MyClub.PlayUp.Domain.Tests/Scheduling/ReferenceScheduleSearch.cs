@@ -26,9 +26,9 @@ internal static class ReferenceScheduleSearch
             placed[assignment.MatchId] = (assignment.ResourceId, assignment.Start, assignment.Start + matchById[assignment.MatchId].Duration.AsTimeSpan());
         }
 
-        return Search(0) ? new Schedule([.. placed.Select(p => new ScheduleAssignment(p.Key, p.Value.Resource, p.Value.Start)).OrderBy(a => a.MatchId.Value)]) : null;
+        return search(0) ? new Schedule([.. placed.Select(p => new ScheduleAssignment(p.Key, p.Value.Resource, p.Value.Start)).OrderBy(a => a.MatchId.Value)]) : null;
 
-        bool Search(int index)
+        bool search(int index)
         {
             if (index == request.TargetMatchIds.Count)
             {
@@ -41,13 +41,13 @@ internal static class ReferenceScheduleSearch
             foreach (var (resource, start) in Candidates(request, match))
             {
                 var end = start + duration;
-                if (!Feasible(matchId, resource, start, end))
+                if (!feasible(matchId, resource, start, end))
                 {
                     continue;
                 }
 
                 placed[matchId] = (resource, start, end);
-                if (Search(index + 1))
+                if (search(index + 1))
                 {
                     return true;
                 }
@@ -58,7 +58,7 @@ internal static class ReferenceScheduleSearch
             return false;
         }
 
-        bool Feasible(MatchId matchId, ResourceId resource, DateTimeOffset start, DateTimeOffset end)
+        bool feasible(MatchId matchId, ResourceId resource, DateTimeOffset start, DateTimeOffset end)
         {
             var gap = request.MinimumGapBetweenMatches?.AsTimeSpan() ?? TimeSpan.Zero;
             if (placed.Values.Any(o => o.Resource.Equals(resource) && !(end + gap <= o.Start || o.End + gap <= start)))
@@ -119,15 +119,7 @@ internal static class ReferenceScheduleSearch
     private static HashSet<EntryId> KnownEntries(MatchSchedulingContext match) =>
         [.. new[] { match.Home.EntryId, match.Away.EntryId }.OfType<EntryId>()];
 
-    private static MatchId? OtherEnd(MatchId a, MatchId b, MatchId matchId)
-    {
-        if (a.Equals(matchId))
-        {
-            return b;
-        }
-
-        return b.Equals(matchId) ? a : null;
-    }
+    private static MatchId? OtherEnd(MatchId a, MatchId b, MatchId matchId) => a.Equals(matchId) ? b : b.Equals(matchId) ? a : null;
 
     private static IEnumerable<(ResourceId Resource, DateTimeOffset Start)> Candidates(
         SchedulingRequest request,

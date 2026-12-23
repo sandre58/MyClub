@@ -182,7 +182,7 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
         stage.AddResolvedPopulationEntry(entryId, clock, ResolutionProvenance.Unverified());
         stage.ApplyResolvedEntry("S1", entryId, clock, ResolutionProvenance.Unverified());
 
-        var act = () => stage.AssignEntryToSlot("S2", entryId, CompetitionStructureFixture.For(stage, [stage]), clock);
+        var act = () => stage.AssignEntryToSlot("S2", entryId, CompetitionStructureFixture.For(stage, stage), clock);
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
     }

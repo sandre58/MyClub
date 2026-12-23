@@ -912,33 +912,7 @@ public static class StageSchematicAssembler
             return CupTreeReadSupport.MapCupFormFeedOrigin(stage, slotKey, cupFormFeed);
         }
 
-        if (resolution is null ||
-            resolution.Status != FeedResolutionStatus.Unique ||
-            resolution.Source is null)
-        {
-            return null;
-        }
-
-        return resolution.Source switch
-        {
-            DirectFeedSource direct => new SchematicFeedOriginDto(
-                FeedKind.Direct,
-                ConfiguredEntryId: direct.ConfiguredEntryId.Value,
-                SlotKey: slotKey.Value),
-            DrawFeedSource draw => new SchematicFeedOriginDto(
-                FeedKind.Draw,
-                DrawId: draw.DrawId.Value,
-                SlotKey: slotKey.Value),
-            ProgressionFeedSource progression => MapProgressionFeedSource(
-                progression,
-                slotKey,
-                competitionStages),
-            QualificationFeedSource qualification => MapQualificationFeedSource(
-                qualification,
-                slotKey,
-                competitionStages),
-            _ => null
-        };
+        return resolution is null || resolution.Status != FeedResolutionStatus.Unique || resolution.Source is null ? null : resolution.Source switch { DirectFeedSource direct => new SchematicFeedOriginDto( FeedKind.Direct, ConfiguredEntryId: direct.ConfiguredEntryId.Value, SlotKey: slotKey.Value), DrawFeedSource draw => new SchematicFeedOriginDto( FeedKind.Draw, DrawId: draw.DrawId.Value, SlotKey: slotKey.Value), ProgressionFeedSource progression => MapProgressionFeedSource( progression, slotKey, competitionStages), QualificationFeedSource qualification => MapQualificationFeedSource( qualification, slotKey, competitionStages), _ => null };
     }
 
     private static SchematicFeedOriginDto MapProgressionPathOrigin(

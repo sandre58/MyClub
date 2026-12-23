@@ -22,8 +22,6 @@ internal static class TestStageDraws
 
     public static IReadOnlyDictionary<StageId, StageDraws> Empty => new Dictionary<StageId, StageDraws>();
 
-    public static StageDraws DrawsOf(this Stage stage) => Registry.GetOrAdd(stage.Id, id => new StageDraws(id));
-
     public static void Use(Stage stage, StageDraws draws) => Registry[stage.Id] = draws;
 
     public static Mock<IStageRepository> WithDraws(this Mock<IStageRepository> stages)
@@ -87,5 +85,7 @@ internal static class TestStageDraws
 
         public void ReplaceDrawRules(DrawRules? drawRules, IClock clock) =>
             StageDrawService.ReplaceDrawRules(stage, stage.DrawsOf(), drawRules, clock);
+
+        public StageDraws DrawsOf() => Registry.GetOrAdd(stage.Id, id => new StageDraws(id));
     }
 }

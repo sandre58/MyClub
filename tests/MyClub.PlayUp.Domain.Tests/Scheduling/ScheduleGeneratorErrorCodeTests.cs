@@ -345,7 +345,7 @@ public sealed class ScheduleGeneratorErrorCodeTests
         {
             ScheduleGenerator.Generate(Request([Match(a)], [Resource(resource), Resource(resource)], [a])),
             ScheduleGenerator.Generate(Request([Match(a)], [Resource(resource)], [a], precedences: [new Precedence(a, b, 0)])),
-            ScheduleGenerator.Generate(Request([Match(a), Match(b)], [Resource(resource)], [a], sameStarts: [new SameStart(a, b)])),
+            ScheduleGenerator.Generate(Request([Match(a), Match(b)], [Resource(resource)], [a], sameStarts: [new SameStart(a, b)]))
         };
 
         foreach (var result in results)

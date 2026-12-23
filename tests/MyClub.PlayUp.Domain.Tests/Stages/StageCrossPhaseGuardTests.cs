@@ -37,7 +37,7 @@ public sealed class StageCrossPhaseGuardTests
             _clock,
             [source, downstream]);
 
-        var act = () => downstream.RemoveSlot("SF1-A", CompetitionStructureFixture.For(downstream, [source, downstream]));
+        var act = () => downstream.RemoveSlot("SF1-A", CompetitionStructureFixture.For(downstream, source, downstream));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
     }
@@ -63,7 +63,7 @@ public sealed class StageCrossPhaseGuardTests
         var entry = EntryId.New();
         downstream.ReplaceManualEntries([entry], _clock);
 
-        var act = () => downstream.AssignEntryToSlot("SF1-A", entry, CompetitionStructureFixture.For(downstream, [source, downstream]), _clock);
+        var act = () => downstream.AssignEntryToSlot("SF1-A", entry, CompetitionStructureFixture.For(downstream, source, downstream), _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
     }

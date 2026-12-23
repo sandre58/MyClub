@@ -24,10 +24,10 @@ internal sealed record OutboxMatchResultV1(
 {
     internal static OutboxMatchResultV1 From(MatchResult result)
     {
-        OutboxScoreV1? shootout = result.PenaltyShootoutScore is { } score
+        var shootout = result.PenaltyShootoutScore is { } score
             ? new OutboxScoreV1(score.HomeGoals, score.AwayGoals)
             : null;
-        return new(
+        return new OutboxMatchResultV1(
             result.Type.ToString(),
             OutboxScoreV1.From(result.Score),
             result.ExtraTimePlayed,
