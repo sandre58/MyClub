@@ -72,7 +72,7 @@ internal static class ChampionshipSwissPhasePlaces
         occupyingEntryCount == 0 ? null : isRootComposition ? occupyingEntryCount : expectedOccupancy > 0 ? expectedOccupancy : null;
 
     /// <summary>
-    /// Active entries in phase composition (Materialize / Start / Swiss rounds).
+    /// Active entries in phase composition (Swiss rounds).
     /// </summary>
     internal static IReadOnlyList<EntryId> ResolveCompositionRoster(Competition competition, Stage stage)
     {
@@ -87,6 +87,18 @@ internal static class ChampionshipSwissPhasePlaces
         return roster;
     }
 
+    /// <summary>
+    /// Composed entries holding a place, withdrawn included (no resolution release).
+    /// Championship schedules them all: a withdrawn entry loses its matches by forfeit.
+    /// </summary>
+    internal static IReadOnlyList<EntryId> ResolveOccupyingRoster(Competition competition, Stage stage) =>
+    [
+        .. from compositionEntry in stage.CompositionEntries
+        let entry = competition.Entries.FirstOrDefault(candidate => candidate.Id.Equals(compositionEntry.EntryId))
+        where entry?.Status is EntryStatus.Active or EntryStatus.Withdrawn
+        select compositionEntry.EntryId
+    ];
+
     internal static bool IsRosterComplete(
         Competition competition,
         Stage stage,
@@ -98,31 +110,10 @@ internal static class ChampionshipSwissPhasePlaces
             return false;
         }
 
-        if (StructureSkeleton.InferFormat(stage) == StructureFormatKind.Swiss)
-        {
-            return CountSwissCompositionPlacesOccupied(competition, stage) >= places.Value;
-        }
-
-        var roster = ResolveCompositionRoster(competition, stage);
+        var roster = StructureSkeleton.InferFormat(stage) is StructureFormatKind.Championship or StructureFormatKind.Swiss
+            ? ResolveOccupyingRoster(competition, stage)
+            : ResolveCompositionRoster(competition, stage);
         return roster.Count >= places.Value;
-    }
-
-    /// <summary>
-    /// Swiss composition seats filled by active or withdrawn entries (Q5 — no resolution release).
-    /// </summary>
-    internal static int CountSwissCompositionPlacesOccupied(Competition competition, Stage stage)
-    {
-        var count = 0;
-        foreach (var compositionEntry in stage.CompositionEntries)
-        {
-            var entry = competition.Entries.FirstOrDefault(candidate => candidate.Id.Equals(compositionEntry.EntryId));
-            if (entry?.Status is EntryStatus.Active or EntryStatus.Withdrawn)
-            {
-                count++;
-            }
-        }
-
-        return count;
     }
 
     /// <summary>

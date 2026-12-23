@@ -104,7 +104,7 @@ internal static class StructureMaterializeAssembler
     {
         var rosterReady = ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, competitionStages);
         var entries = rosterReady
-            ? ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage)
+            ? ChampionshipSwissPhasePlaces.ResolveOccupyingRoster(competition, stage)
             : [];
         var covered = CoveredDirectedPairs(stage.Id, matchSummaries);
         var pairs = entries.Count < 2
