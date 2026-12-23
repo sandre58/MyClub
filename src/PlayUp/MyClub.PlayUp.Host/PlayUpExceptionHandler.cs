@@ -285,6 +285,8 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status400BadRequest, "Schedule generation limits exceeded", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.ScheduleRequestDuplicateId } application =>
                 (StatusCodes.Status400BadRequest, "Schedule request repeats an id", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.ScheduleApplyConflict } application =>
+                (StatusCodes.Status400BadRequest, "Schedule conflicts with the calendar", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.ScheduleBlockedByExistingPlacement } application =>
                 (StatusCodes.Status400BadRequest, "Schedule blocked by existing placements", application.Code),
             ApplicationFailureException { Code: { } code } application when IsNotFoundCode(code) =>

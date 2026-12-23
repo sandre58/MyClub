@@ -32,4 +32,18 @@ public static class RecordDisciplinaryEvent
         DisciplinaryRulesGate.EnsureAllowed(match, competition, type);
         return match.RecordDisciplinaryEvent(memberId, type, clock);
     }
+
+    /// <summary>
+    /// Same as the public overload, for a caller that loaded only the rules of the match's competition.
+    /// </summary>
+    internal static RecordedDisciplinaryEvent Execute(
+        Match match,
+        DisciplinaryRules rules,
+        MemberId memberId,
+        DisciplinaryType type,
+        IClock clock)
+    {
+        DisciplinaryRulesGate.EnsureAllowed(rules, type);
+        return match.RecordDisciplinaryEvent(memberId, type, clock);
+    }
 }

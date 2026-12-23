@@ -141,6 +141,16 @@ public static class ApplyProgressionOutcome
                 new SlotAssignmentInstruction(instruction.StageId, instruction.SlotKey!, instruction.EntryId));
         }
 
+        var writes = pathInstructions
+            .Select((instruction, i) => (
+                Destination: destinations[i],
+                Fingerprint: paths[i].Destination.TargetsForm
+                    ? FormPathResolutionKey.FromProgression(canonicalSource.Id, paths[i])
+                    : null,
+                instruction.EntryId))
+            .ToArray();
+        var departures = SwissFormPathReapply.PlanDepartures(writes, effectiveCoherence);
+
         for (var i = 0; i < pathInstructions.Length; i++)
         {
             var instruction = pathInstructions[i];
@@ -151,33 +161,15 @@ public static class ApplyProgressionOutcome
                 outcome);
             var destinationSnapshots = MaterializedParticipantSnapshots.FromMatches(
                 effectiveCoherence.Where(match => match.StageId.Equals(destinations[i].Id)));
-            string? formFingerprint = null;
-            EntryId? previousFormWitness = null;
-            if (path.Destination.TargetsForm)
-            {
-                formFingerprint = FormPathResolutionKey.FromProgression(canonicalSource.Id, path);
-                SwissFormPathReapply.Ensure(
-                    destinations[i],
-                    formFingerprint,
-                    instruction.EntryId,
-                    destinationSnapshots);
-                previousFormWitness = SwissFormPathReapply.PreviousUnplacedWitness(
-                    destinations[i],
-                    formFingerprint,
-                    instruction.EntryId);
-            }
-
             destinations[i].AddResolvedPopulationEntry(instruction.EntryId, clock, provenance);
 
             // Form: Path.Destination.TargetsForm retains Placement intent; materialization is
             // AddResolvedPopulationEntry only (no second Composition write).
-            if (formFingerprint is not null)
+            if (path.Destination.TargetsForm)
             {
-                destinations[i].RecordFormPathResolution(formFingerprint, instruction.EntryId);
-                if (previousFormWitness is { } previous && !previous.Equals(instruction.EntryId))
-                {
-                    destinations[i].RemoveResolvedPopulationEntry(previous, clock, destinationSnapshots);
-                }
+                destinations[i].RecordFormPathResolution(
+                    FormPathResolutionKey.FromProgression(canonicalSource.Id, path),
+                    instruction.EntryId);
             }
 
             if (instruction.TargetsGroup)
@@ -202,6 +194,15 @@ public static class ApplyProgressionOutcome
                     effectiveCoherence,
                     clock);
             }
+        }
+
+        foreach (var (destination, entryId) in departures)
+        {
+            destination.RemoveResolvedPopulationEntry(
+                entryId,
+                clock,
+                MaterializedParticipantSnapshots.FromMatches(
+                    effectiveCoherence.Where(match => match.StageId.Equals(destination.Id))));
         }
 
         return [.. formInstructions, .. pathInstructions];

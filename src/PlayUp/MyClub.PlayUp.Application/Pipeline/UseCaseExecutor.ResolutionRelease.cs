@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Stages.CascadeReplace;
 using MyClub.PlayUp.Application.Stages.ReleaseResolution;
@@ -113,6 +114,7 @@ public sealed partial class UseCaseExecutor
                     matchList,
                     clock,
                     penaltiesByStage);
+                WithdrawnEntryForfeit.SettlePlacedMatches(competition, stageList, matchList, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
