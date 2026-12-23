@@ -296,6 +296,31 @@ describe('AttentionDrawer', () => {
     });
   });
 
+  it('keeps focus moved by the destination while the drawer closes', async () => {
+    const user = userEvent.setup();
+    renderWithShell(`/competitions/${competitionId}`);
+    const destination = document.body.appendChild(
+      document.createElement('button'),
+    );
+
+    try {
+      await user.click(
+        await screen.findByRole('button', { name: 'À traiter, 1 élément' }),
+      );
+      await user.click(
+        await screen.findByRole('link', { name: /Progression en attente/i }),
+      );
+      destination.focus();
+
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+      expect(destination).toHaveFocus();
+    } finally {
+      destination.remove();
+    }
+  });
+
   it('keeps the trigger disabled without competition context', async () => {
     renderWithShell('/');
 

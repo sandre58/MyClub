@@ -113,7 +113,11 @@ export function AttentionDrawer({
   useEffect(() => {
     if (hadOpenedRef.current && !mounted) {
       hadOpenedRef.current = false;
-      returnFocusRef.current?.focus({ preventScroll: true });
+      // Removing the drawer leaves focus on the body. Anything else means the
+      // destination of a drawer link has already claimed it.
+      if (!document.activeElement || document.activeElement === document.body) {
+        returnFocusRef.current?.focus({ preventScroll: true });
+      }
     }
   }, [mounted, returnFocusRef]);
 
