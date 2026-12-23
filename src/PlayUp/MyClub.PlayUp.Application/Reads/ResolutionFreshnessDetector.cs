@@ -83,7 +83,29 @@ public static class ResolutionFreshnessDetector
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
-        return [.. Analyze(competition, stages, drawsByStage, matchSummariesByStage, penaltiesByStage).Select(occupant => occupant.ToAssessment())];
+        return AnalyzeAssessments(
+            competition,
+            stages,
+            drawsByStage,
+            matchSummariesByStage,
+            penaltiesByStage);
+    }
+
+    /// <summary>
+    /// Full replay for one loaded graph. Used by <see cref="ResolutionFreshnessInspection"/>.
+    /// </summary>
+    internal static IReadOnlyList<ResolutionOccupantAssessment> AnalyzeAssessments(
+        Competition competition,
+        IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+    {
+        return
+        [
+            .. Analyze(competition, stages, drawsByStage, matchSummariesByStage, penaltiesByStage)
+                .Select(occupant => occupant.ToAssessment())
+        ];
     }
 
     private static List<WorkingOccupant> Analyze(
