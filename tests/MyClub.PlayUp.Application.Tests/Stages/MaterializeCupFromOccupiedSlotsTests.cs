@@ -350,6 +350,32 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             .Which.Code.Should().Be(ApplicationErrorCodes.MaterializationFailure);
     }
 
+    [Theory]
+    [InlineData(" ")]
+    [InlineData("P1", "P1")]
+    [InlineData("PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP")]
+    public void Execute_rejects_an_invalid_pair_key_list_as_an_invalid_request(params string[] pairKeys)
+    {
+        var competition = CreateCompetition.Execute("Cup-C2-BadKey", _clock);
+        var stage = CreateSemiStage(competition.Id);
+        stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.Unverified());
+
+        EnsureCupMaterializeReady(stage);
+        var act = () => MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            stage.DrawsOf(),
+            pairKeys,
+            [],
+            _clock,
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.MaterializationPairKeyInvalid);
+    }
+
     [Fact]
     public void Execute_rejects_when_stage_running()
     {

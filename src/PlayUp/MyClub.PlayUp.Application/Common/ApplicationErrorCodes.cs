@@ -57,7 +57,7 @@ public static class ApplicationErrorCodes
     /// Gets the code when ProgressionRules exist but no Path matches the fixture's structural PairKey.
     /// Distinct from empty rules (no-op Apply).
     /// </summary>
-    [ApplicationErrorCategory(ApplicationErrorCategory.NotFound)]
+    [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
     public const string ProgressionPathNotFound = "Application.ProgressionPathNotFound";
 
     /// <summary>
@@ -84,7 +84,7 @@ public static class ApplicationErrorCodes
     /// <summary>
     /// Gets the code when a qualification path references a group absent from the source stage.
     /// </summary>
-    [ApplicationErrorCategory(ApplicationErrorCategory.NotFound)]
+    [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
     public const string QualificationGroupNotFound = "Application.QualificationGroupNotFound";
 
     /// <summary>
@@ -189,11 +189,17 @@ public static class ApplicationErrorCodes
     public const string DrawRedoRequiresApplied = "Application.DrawRedoRequiresApplied";
 
     /// <summary>
-    /// Gets the code when GenerateSchedule cannot run (e.g. target match not attached to the Stage).
+    /// Gets the code when the Stage matches do not allow GenerateSchedule (e.g. nothing left to schedule).
     /// Distinct from Domain <c>SchedulingResult.InvalidRequest</c> / <c>NoSolution</c>.
     /// </summary>
-    [ApplicationErrorCategory(ApplicationErrorCategory.Invalid)]
+    [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
     public const string ScheduleGenerationFailure = "Application.ScheduleGenerationFailure";
+
+    /// <summary>
+    /// Gets the code when GenerateSchedule is requested without any resource.
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Invalid)]
+    public const string ScheduleResourceRequired = "Application.ScheduleResourceRequired";
 
     /// <summary>
     /// Gets the code when a GenerateSchedule request exceeds <c>ScheduleGenerationLimits</c>
@@ -299,6 +305,12 @@ public static class ApplicationErrorCodes
     public const string CupBracketNotPowerOfTwo = "Application.CupBracketNotPowerOfTwo";
 
     /// <summary>
+    /// Gets the code when Prepare refuses the entry bracket already stored on a Cup stage.
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
+    public const string CupStageBracketInvalid = "Application.CupStageBracketInvalid";
+
+    /// <summary>
     /// Gets the code when a mono-round stage uses canonical <c>S1…Sn</c> naming but an invalid entry bracket shape.
     /// </summary>
     [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
@@ -313,7 +325,7 @@ public static class ApplicationErrorCodes
     /// <summary>
     /// Gets the code when a cup tree stage rebuild omits tree shape parameters and only supplies bracket size.
     /// </summary>
-    [ApplicationErrorCategory(ApplicationErrorCategory.Invalid)]
+    [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
     public const string CupTreeRebuildRequiresShape = "Application.CupTreeRebuildRequiresShape";
 
     /// <summary>
@@ -476,6 +488,12 @@ public static class ApplicationErrorCodes
     /// </summary>
     [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
     public const string MaterializationFailure = "Application.MaterializationFailure";
+
+    /// <summary>
+    /// Gets the code when a requested bracket pair key is blank, malformed or repeated.
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Invalid)]
+    public const string MaterializationPairKeyInvalid = "Application.MaterializationPairKeyInvalid";
 
     /// <summary>
     /// Gets the code when Swiss <c>GenerateNextRound</c> fails (preconditions or NoSolution).

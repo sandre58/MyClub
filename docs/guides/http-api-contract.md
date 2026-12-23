@@ -442,7 +442,7 @@ Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears 
 | :--- | :--- |
 | **200** | Skeleton created or rebuilt |
 | **400** | Invalid cup tree parameters (`Application.InvalidStructureIntent`) |
-| **400** | Rebuild of a cup tree stage with `bracketSize` only (`Application.CupTreeRebuildRequiresShape`) |
+| **409** | Rebuild of a cup tree stage with `bracketSize` only (`Application.CupTreeRebuildRequiresShape`) |
 | **409** | Matches attached or lifecycle blocks structure mutation (`Application.StructureNotMutable`, etc.) |
 
 Mono-round cups keep `{ "format": "Cup", "bracketSize": 8 }` with **one** round and **no** persisted `cup_shape`.
@@ -1132,7 +1132,7 @@ Host contract: `MyClub.PlayUp.Host.Contracts.GenerateNextRoundResponse`.
 
 | Body | Behaviour |
 | :--- | :--- |
-| non-empty `pairKeys` | Only those pairs. Each key must exist on the stage **and** be eligible; unknown or ineligible → fail-closed (`Application.MaterializationFailure`). `planEntireRound` is ignored. |
+| non-empty `pairKeys` | Only those pairs. Each key must exist on the stage **and** be eligible; unknown or ineligible → fail-closed (**409** `Application.MaterializationFailure`). A blank, malformed or repeated key → **400** `Application.MaterializationPairKeyInvalid`. `planEntireRound` is ignored. |
 | `planEntireRound: true` and omitted / `null` / `[]` `pairKeys` | Every **eligible** pair on the round, including a pair whose side is still unknown |
 | omitted keys and `planEntireRound` omitted or `false` | Refused (`Application.CupRoundPlanSelectionRequired`) |
 
@@ -1289,7 +1289,7 @@ Proposes placements without saving them. **Clients should treat `outcome` as the
   - `subjects` — GUID strings of the match or resource ids the error refers to, in the order given in the table. Empty when the error is about the whole request. The table states which kind of id each subject is.
   - An invalid horizon (start after end) is rejected when the horizon is built, as `Scheduling.HorizonInvalid`, and never reaches this response.
 
-Only `Scheduled` and `Postponed` matches are scheduled. Without `targetMatchIds`, all of them are targets; a requested match with another status returns **400** `Application.ScheduleGenerationFailure` with `reasons`, as does a stage with nothing left to schedule. Placements of cancelled matches are ignored.
+Only `Scheduled` and `Postponed` matches are scheduled. Without `targetMatchIds`, all of them are targets; a requested match with another status returns **409** `Application.ScheduleGenerationFailure` with `reasons`, as does a stage with no attached match or nothing left to schedule. An empty `resourceIds` → **400** `Application.ScheduleResourceRequired`. Placements of cancelled matches are ignored.
 
 The sporting order is a constraint: a leg starts after the previous leg ends; a Swiss matchday and a cup round start after the previous one ends; the third-place match starts after the semi-finals. Championship and group matchdays are not ordered. A match that keeps its placement constrains the targets even outside the horizon; when no room is left, the outcome is `NoSolution`. Targets are explored in sporting order, whatever the order of `targetMatchIds`.
 
@@ -1376,15 +1376,15 @@ ProblemDetails extensions:
 
 Every code in `ApplicationErrorCodes` declares one category (`ApplicationErrorCategory`), and the Host derives the status from it. A code that is not listed below is a `Conflict` (409). `title` names the category (`Not found`, `Conflict`, `Invalid request`); clients select their message from `code`.
 
-Codes thrown as Application failures but declared by the Domain (`Rules.EntryRulesInvalid`, `Match.ParticipantsUnresolved`, cup capacity refusals) are 409.
+Codes thrown as Application failures but declared by the Domain (`Rules.EntryRulesInvalid`, `Match.ParticipantsUnresolved`, cup capacity refusals) are 409. A Swiss `teamCount` outside 2–256 on `POST /competitions/{id}/structure` → **400** `Application.InvalidStructureIntent`; a count above the competition maximum stays **409** `Rules.EntryRulesInvalid`.
+
+Partial draw inputs are built by the server from the unplaced teams. The `Application.DrawGenerationFailure` guards on them (fixed occupants, pool mismatch) protect that invariant and stay **409**.
 
 #### `NotFound` (404)
 
 - `Application.StageNotFound`
 - `Application.CompetitionNotFound`
 - `Application.MatchNotFound`
-- `Application.ProgressionPathNotFound`
-- `Application.QualificationGroupNotFound`
 - `Application.DeclaredMemberNotFound`
 - `Application.CascadeReplaceOccupantNotFound`
 - `Application.ResolutionReleaseOccupantNotFound`
@@ -1395,15 +1395,15 @@ Codes thrown as Application failures but declared by the Domain (`Rules.EntryRul
 - `Application.TieFormatRequired`
 - `Application.QualificationSourceNotSupported`
 - `Application.DrawKindNotSupported`
-- `Application.ScheduleGenerationFailure`
 - `Application.ScheduleGenerationLimitExceeded`
 - `Application.ScheduleRequestDuplicateId`
 - `Application.ScheduleApplyFailure`
 - `Application.InvalidStructureIntent`
 - `Application.RulesReplaceRequiresListOrClear`
 - `Application.CupBracketNotPowerOfTwo`
+- `Application.MaterializationPairKeyInvalid`
+- `Application.ScheduleResourceRequired`
 - `Application.CupRoundPlanSelectionRequired`
-- `Application.CupTreeRebuildRequiresShape`
 - `Application.InvalidCompletionMode`
 - `Application.MediaNotFound`
 - `Application.InvalidDeclaredMemberRole`

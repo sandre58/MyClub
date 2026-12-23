@@ -348,8 +348,7 @@ public sealed class StructureIntent
             : teamCount is < SwissEntryRound.MinimumTeamCount or > EntryRules.MaxMaximumTeams
                 ? throw new ApplicationFailureException(
                     $"Swiss team count must be between {SwissEntryRound.MinimumTeamCount} and {EntryRules.MaxMaximumTeams}.",
-                    RulesErrorCodes.EntryRulesInvalid,
-                    ApplicationErrorCategory.Conflict)
+                    ApplicationErrorCodes.InvalidStructureIntent)
                 : competitionMaximumTeams is { } maximum && teamCount > maximum
                     ? throw new ApplicationFailureException(
                         $"Swiss team count {teamCount} exceeds competition maximum teams {maximum}.",
