@@ -87,7 +87,6 @@ public sealed class GenerateScheduleLimitsTests
             [first, second],
             new Horizon(H0, H0.AddHours(8)),
             new TimeGranularity(60),
-            "Europe/Paris",
             [MatchContext(first), MatchContext(second)],
             [new ResourceSchedulingContext(resource, [new TimeWindow(H0, H0.AddHours(8))])],
             searchBudget: new SearchBudget(1));
@@ -130,7 +129,6 @@ public sealed class GenerateScheduleLimitsTests
             [first, second],
             new Horizon(H0, H0.AddHours(8)),
             new TimeGranularity(60),
-            "Europe/Paris",
             [MatchContext(first), MatchContext(second)],
             [new ResourceSchedulingContext(resource, [new TimeWindow(H0, H0.AddHours(8))])],
             cancellationToken: cancellation.Token);

@@ -21,8 +21,7 @@ public sealed record StandingRules
     /// <param name="points">Points awarded for win / draw / loss.</param>
     /// <param name="rankingCriteria">Ordered ranking criteria (non-empty, no duplicates).</param>
     /// <param name="headToHeadMode">
-    /// Head-to-head application mode. Defaults to <see cref="HeadToHeadMode.SinglePass"/> so
-    /// omitted values keep the historical ranking behaviour.
+    /// Head-to-head application mode. Defaults to <see cref="HeadToHeadMode.SinglePass"/>.
     /// </param>
     public StandingRules(
         PointsPolicy points,

@@ -18,7 +18,7 @@ public sealed partial class Stage
 
     /// <summary>
     /// Counts every stored member, including one that is no longer in the composition.
-    /// Policy-4 withdrawal removes that membership; a leftover member still occupies a place.
+    /// Withdrawal removes that membership; a leftover member still occupies a place.
     /// Readiness counts only members that are still in the composition.
     /// </summary>
     private static void EnsureGroupHasCapacityForNewMember(Group group, EntryId entryId)

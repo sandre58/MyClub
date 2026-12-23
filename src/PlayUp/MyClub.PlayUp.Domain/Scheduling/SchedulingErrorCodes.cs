@@ -13,8 +13,7 @@ public static class SchedulingErrorCodes
 {
     /// <summary>
     /// Gets the reserved fallback code for an invalid request.
-    /// The schedule generator no longer emits it: every validation failure has its own code.
-    /// It is kept so existing references compile and so clients can still recognise it.
+    /// The schedule generator does not emit it: every validation failure has its own code.
     /// </summary>
     public const string InvalidRequest = "Scheduling.InvalidRequest";
 

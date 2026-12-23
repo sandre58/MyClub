@@ -19,7 +19,6 @@ public sealed class SchedulingRequest
     public SchedulingRequest(
         Horizon horizon,
         TimeGranularity timeGranularity,
-        string timeZoneId,
         IReadOnlyList<MatchSchedulingContext> matches,
         IReadOnlyList<ResourceSchedulingContext> resources,
         Schedule existing,
@@ -32,7 +31,6 @@ public sealed class SchedulingRequest
     {
         ArgumentNullException.ThrowIfNull(horizon);
         ArgumentNullException.ThrowIfNull(timeGranularity);
-        ArgumentException.ThrowIfNullOrWhiteSpace(timeZoneId);
         ArgumentNullException.ThrowIfNull(matches);
         ArgumentNullException.ThrowIfNull(resources);
         ArgumentNullException.ThrowIfNull(existing);
@@ -40,7 +38,6 @@ public sealed class SchedulingRequest
 
         Horizon = horizon;
         TimeGranularity = timeGranularity;
-        TimeZoneId = timeZoneId;
         Matches = matches;
         Resources = resources;
         Existing = existing;
@@ -61,11 +58,6 @@ public sealed class SchedulingRequest
     /// Gets the global start granularity.
     /// </summary>
     public TimeGranularity TimeGranularity { get; }
-
-    /// <summary>
-    /// Gets the IANA time-zone id (civil-day rules only; not used for the start grid).
-    /// </summary>
-    public string TimeZoneId { get; }
 
     /// <summary>
     /// Gets match scheduling contexts.

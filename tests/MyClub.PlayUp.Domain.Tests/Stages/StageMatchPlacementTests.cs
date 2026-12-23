@@ -142,7 +142,7 @@ public sealed class StageMatchPlacementTests
         schedule.TryGetMatchPlacement(m1, out var fixedPlacement).Should().BeTrue();
         fixedPlacement.Should().Be(new MatchPlacement(m1, _t0, r1));
         schedule.TryGetMatchPlacement(m2, out var updated).Should().BeTrue();
-        updated.Start.Should().Be(_t1.AddHours(1));
+        updated!.Start.Should().Be(_t1.AddHours(1));
     }
 
     [Fact]
@@ -246,7 +246,7 @@ public sealed class StageMatchPlacementTests
         schedule.TryGetMatchPlacement(m1, out var kept).Should().BeTrue();
         kept.Should().Be(new MatchPlacement(m1, _t0, r1));
         schedule.TryGetMatchPlacement(m2, out var updated).Should().BeTrue();
-        updated.Start.Should().Be(_t1.AddHours(2));
+        updated!.Start.Should().Be(_t1.AddHours(2));
     }
 
     [Fact]

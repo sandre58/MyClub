@@ -12,7 +12,7 @@ using MyClub.PlayUp.Domain.Standings;
 namespace MyClub.PlayUp.Domain.Qualification;
 
 /// <summary>
-/// Shared pure selector for qualification and progression paths (Apply, rattrapage, future detector).
+/// Shared pure selector for qualification and progression paths (Apply, provenance backfill, freshness detection).
 /// </summary>
 public static class PathOccupantSelector
 {

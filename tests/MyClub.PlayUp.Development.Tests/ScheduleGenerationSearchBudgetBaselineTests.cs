@@ -40,7 +40,6 @@ public sealed class ScheduleGenerationSearchBudgetBaselineTests(ITestOutputHelpe
         var request = new SchedulingRequest(
             new Horizon(H0, H0.AddMinutes(WeekMinutes)),
             new TimeGranularity(5),
-            "UTC",
             [.. targets.Select(id => new MatchSchedulingContext(id, new SchedulingDuration(90)))],
             [.. resources.Select(id => new ResourceSchedulingContext(id, [new TimeWindow(H0, H0.AddMinutes(IssueAvailabilityMinutes))]))],
             Schedule.Empty,

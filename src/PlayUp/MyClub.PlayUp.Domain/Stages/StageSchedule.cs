@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Diagnostics.CodeAnalysis;
 using MyClub.PlayUp.Domain.Common;
 
 namespace MyClub.PlayUp.Domain.Stages;
@@ -123,12 +124,12 @@ public sealed class StageSchedule : AggregateRoot<StageId>
     /// <param name="matchId">The match identity.</param>
     /// <param name="placement">The placement when found.</param>
     /// <returns><see langword="true"/> when the match has a placement.</returns>
-    public bool TryGetMatchPlacement(MatchId matchId, out MatchPlacement placement)
+    public bool TryGetMatchPlacement(MatchId matchId, [NotNullWhen(true)] out MatchPlacement? placement)
     {
         var found = FindMatchPlacement(matchId);
         if (found is null)
         {
-            placement = null!;
+            placement = null;
             return false;
         }
 

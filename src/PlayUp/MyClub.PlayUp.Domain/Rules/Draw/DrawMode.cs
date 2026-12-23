@@ -9,7 +9,7 @@ namespace MyClub.PlayUp.Domain.Rules;
 /// <summary>
 /// Execution mode for attempting a draw resolution (parameters only; not the definition of Draw).
 /// Draw is the business procedure that selects among admissible resolutions; this enum only
-/// describes how an automated attempt may be produced. Manual ceremony is a future extension.
+/// describes how an automated attempt may be produced.
 /// </summary>
 public enum DrawMode
 {

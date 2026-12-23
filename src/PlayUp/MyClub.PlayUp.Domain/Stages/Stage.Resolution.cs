@@ -606,7 +606,7 @@ public sealed partial class Stage
         var index = _directAssignments.FindIndex(a => string.Equals(a.SlotKey, key, StringComparison.Ordinal));
         if (index < 0)
         {
-            // Direct clear only — do not wipe EntryId resolved by future Appliers / Draw.
+            // Direct clear only — do not wipe EntryId resolved by Appliers / Draw.
             return;
         }
 
@@ -753,7 +753,7 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Resolves group membership dynamically (Groups A1 Placement) under resolution mutability.
+    /// Resolves group membership dynamically (Groups Placement) under resolution mutability.
     /// </summary>
     /// <remarks>
     /// Mirrors <see cref="AssignEntryToGroup"/> membership invariants (at most one group per entry;
@@ -811,7 +811,7 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Writes slot resolution provenance without changing the occupant (historical rattrapage).
+    /// Writes slot resolution provenance without changing the occupant.
     /// </summary>
     public void WriteSlotResolutionProvenance(SlotKey slotKey, ResolutionProvenance provenance)
     {
@@ -829,7 +829,7 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Writes composition resolution provenance without changing membership (historical rattrapage).
+    /// Writes composition resolution provenance without changing membership.
     /// </summary>
     public void WriteCompositionResolutionProvenance(EntryId entryId, ResolutionProvenance provenance)
     {
@@ -844,7 +844,7 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Writes group resolution provenance without changing membership (historical rattrapage).
+    /// Writes group resolution provenance without changing membership.
     /// </summary>
     public void WriteGroupResolutionProvenance(
         GroupId groupId,

@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Diagnostics.CodeAnalysis;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
@@ -26,7 +25,6 @@ public static class FinalRankingApplier
     /// </param>
     /// <param name="outcome">Decided winner/loser of the confrontation.</param>
     /// <returns>Final placement instruction (no Stage mutation).</returns>
-    [SuppressMessage("ReSharper", "ParameterOnlyUsedForPreconditionCheck.Global", Justification = "False positive")]
     public static FinalRankingInstruction Apply(
         FinalRankingPath path,
         PairKey sourcePairKey,
