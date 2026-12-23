@@ -77,6 +77,12 @@ internal static class CascadeReplaceVersion
                 builder.Append('\n');
             }
 
+            foreach (var row in stage.FormPathResolutions.OrderBy(row => row.PathFingerprint, StringComparer.Ordinal))
+            {
+                builder.Append("f|").Append(row.PathFingerprint).Append('|')
+                    .Append(row.EntryId.Value.ToString("N")).Append('\n');
+            }
+
             AppendDraws(builder, DrawsFor(drawsByStage, stage.Id));
             AppendPenalties(builder, PenaltiesFor(penaltiesByStage, stage.Id));
         }
