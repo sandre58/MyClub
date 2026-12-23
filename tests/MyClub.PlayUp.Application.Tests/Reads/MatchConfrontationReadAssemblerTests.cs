@@ -119,6 +119,23 @@ public sealed class MatchConfrontationReadAssemblerTests
     }
 
     [Fact]
+    public void Level_aggregate_after_forfeit_is_not_level_at_aggregate()
+    {
+        var (stage, _, leg1, leg2, competition) = CreateTwoLegMatches(false);
+        Finish(leg1, 3, 0);
+        leg2.Start(_clock);
+        leg2.Finish(new MatchResult(ResultType.Forfeit, new Score(3, 0)), _clock);
+
+        var detail = MatchReadAssembler.AssembleDetail(leg2, competition, stage, null, [leg1, leg2]);
+        detail.Confrontation!.Legs[1].ResultType.Should().Be(ResultType.Forfeit);
+        detail.Confrontation.Legs[1].Score.Should().Be(new MatchScoreDto(3, 0));
+        detail.Confrontation.Aggregate!.FirstEntryGoals.Should().Be(3);
+        detail.Confrontation.Aggregate.SecondEntryGoals.Should().Be(3);
+        detail.Confrontation.Aggregate.Tie.Should().NotBeNull();
+        detail.Confrontation.Aggregate.Tie!.LevelAtAggregate.Should().BeFalse();
+    }
+
+    [Fact]
     public void Forfeit_on_leg_carries_result_type_and_conventional_score()
     {
         var (stage, _, leg1, leg2, competition) = CreateTwoLegMatches(false);

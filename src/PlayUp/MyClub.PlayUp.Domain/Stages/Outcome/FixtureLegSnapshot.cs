@@ -25,7 +25,8 @@ public sealed record FixtureLegSnapshot
         MatchStatus status,
         Score? score,
         bool extraTimePlayed,
-        PenaltyShootoutScore? penaltyShootoutScore = null)
+        PenaltyShootoutScore? penaltyShootoutScore = null,
+        ResultType? resultType = null)
     {
         LegIndex = legIndex;
         MatchId = matchId;
@@ -35,6 +36,7 @@ public sealed record FixtureLegSnapshot
         Score = score;
         ExtraTimePlayed = extraTimePlayed;
         PenaltyShootoutScore = penaltyShootoutScore;
+        ResultType = resultType;
     }
 
     /// <summary>Gets the 1-based leg index.</summary>
@@ -60,4 +62,7 @@ public sealed record FixtureLegSnapshot
 
     /// <summary>Gets the shootout score when taken.</summary>
     public PenaltyShootoutScore? PenaltyShootoutScore { get; }
+
+    /// <summary>Gets how the finished result was obtained, when known.</summary>
+    public ResultType? ResultType { get; }
 }
