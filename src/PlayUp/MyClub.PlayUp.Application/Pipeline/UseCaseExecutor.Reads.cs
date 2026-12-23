@@ -46,7 +46,7 @@ public sealed partial class UseCaseExecutor
     public async Task<IReadOnlyList<CompetitionListItemDto>> ListCompetitionsAsync(
         CancellationToken cancellationToken = default)
     {
-        var list = await competitions.ListAsync(cancellationToken).ConfigureAwait(false);
+        var list = await competitions.ListRowsAsync(cancellationToken).ConfigureAwait(false);
         return CompetitionListAssembler.Assemble(list);
     }
 

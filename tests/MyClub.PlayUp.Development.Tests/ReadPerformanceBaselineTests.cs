@@ -86,20 +86,20 @@ public sealed class ReadPerformanceBaselineTests(
         matchHubSql.Should().BeLessThan(matchHubFanOutTotalSql, "unified Match Hub should beat 1+N fan-out");
         attentionSql.Should().BeLessThanOrEqualTo(overviewSql, "attention bundle must not exceed overview load");
         attentionSql.Should()
-            .BeLessThanOrEqualTo(21, "D2-B lot 2 multi-stage hydration batch (+1 group provenance include)");
+            .BeLessThanOrEqualTo(22, "D2-B lot 2 multi-stage hydration batch (+1 group provenance include), competition split query");
         overviewSql.Should().BeLessThanOrEqualTo(
-            21,
-            "cup-qf-sf warm overview (+1 group provenance include)");
+            23,
+            "cup-qf-sf warm overview (+1 group provenance include), competition split query");
         consultationSql.Should().BeLessThanOrEqualTo(overviewSql, "consultation bundle must not exceed overview load");
         structureSql.Should().BeLessThanOrEqualTo(
             overviewSql,
             "structure bundle must not exceed overview load (parity allowed when bundles align)");
         stageOverviewSql.Should().BeLessThanOrEqualTo(
-            20,
-            "one Structure+Draws+Slots batch for every competition stage (+1 group provenance include)");
-        stageSchematicSql.Should().BeLessThanOrEqualTo(
             21,
-            "Structure batch plus match summary rows (+1 group provenance include)");
+            "one Structure+Draws+Slots batch for every competition stage (+1 group provenance include), competition split query");
+        stageSchematicSql.Should().BeLessThanOrEqualTo(
+            23,
+            "Structure batch plus match summary rows (+1 group provenance include), competition split query");
     }
 
     [Fact]
@@ -135,16 +135,16 @@ public sealed class ReadPerformanceBaselineTests(
             });
 
         matchesSql.Should().BeGreaterThan(3, "list endpoint loads stage + competition + matches");
-        matchesSql.Should().BeLessThanOrEqualTo(19, "D2-B batch attachment hydration (+1 group provenance include)");
+        matchesSql.Should().BeLessThanOrEqualTo(21, "D2-B batch attachment hydration (+1 group provenance include), competition split query");
         structureSql.Should().BeLessThanOrEqualTo(
-            22,
-            "structure hub (+1 group provenance include)");
+            24,
+            "structure hub (+1 group provenance include), competition split query");
         stageOverviewSql.Should().BeLessThanOrEqualTo(
-            21,
-            "single-stage overview (+1 group provenance include)");
-        stageSchematicSql.Should().BeLessThanOrEqualTo(
             22,
-            "single-stage schematic (+1 group provenance include)");
+            "single-stage overview (+1 group provenance include), competition split query");
+        stageSchematicSql.Should().BeLessThanOrEqualTo(
+            24,
+            "single-stage schematic (+1 group provenance include), competition split query");
     }
 
     [Fact]
@@ -173,8 +173,8 @@ public sealed class ReadPerformanceBaselineTests(
 
         overviewSql.Should().BeGreaterThan(3, "overview still loads competition, stages, and match rows");
         overviewSql.Should().BeLessThanOrEqualTo(
-            21,
-            "running championship warm overview (+1 group provenance include)");
+            23,
+            "running championship warm overview (+1 group provenance include), competition split query");
 
         var combinedSql = string.Join('\n', sqlTexts);
         combinedSql.Should().NotContain("match_declared_participations");
@@ -226,7 +226,7 @@ public sealed class ReadPerformanceBaselineTests(
             new Dictionary<string, int> { ["GET /overview"] = overviewSql, ["GET /stages/{id}/matches"] = matchesSql });
 
         matchesSql.Should().BeGreaterThan(10, "heavy match list should issue many SQL commands today");
-        matchesSql.Should().BeLessThanOrEqualTo(19, "D2-B batch attachment hydration (+1 group provenance include)");
+        matchesSql.Should().BeLessThanOrEqualTo(21, "D2-B batch attachment hydration (+1 group provenance include), competition split query");
     }
 
     private async Task<CompetitionId> SeedAsync(string seedSpec)
