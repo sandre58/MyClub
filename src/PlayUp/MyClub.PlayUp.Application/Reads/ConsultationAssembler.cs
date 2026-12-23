@@ -193,13 +193,13 @@ public static class ConsultationAssembler
 
         if (format is StructureFormatKind.Championship or StructureFormatKind.Swiss)
         {
-            var participants = ResolveOverallParticipants(competition, matches);
-            if (participants.Length == 0)
+            var standings = PhaseStandings.From(competition, stage, matches, penaltiesByStage);
+            if (standings.ParticipantIds.Count == 0)
             {
                 return new ConsultationStandingsSectionDto(false, NotApplicableNoStructure, []);
             }
 
-            var standing = CalculateStanding.Execute(participants, matches, rules, penalties);
+            var standing = standings.Overall();
             tables.Add(new ConsultationStandingTableDto(
                 ScopeOverall,
                 stage.Id.Value,
@@ -384,8 +384,13 @@ public static class ConsultationAssembler
 
             if (format is StructureFormatKind.Championship or StructureFormatKind.Swiss)
             {
-                var participants = ResolveOverallParticipants(competition, rows);
-                var standing = CalculateStanding.Execute(participants, rows, rules, penalties);
+                var standings = PhaseStandings.From(competition, stage, rows, penaltiesByStage);
+                if (standings.ParticipantIds.Count == 0)
+                {
+                    continue;
+                }
+
+                var standing = standings.Overall();
                 tables.Add(new ConsultationStandingTableDto(
                     ScopeOverall,
                     stage.Id.Value,
@@ -465,8 +470,13 @@ public static class ConsultationAssembler
 
             if (format is StructureFormatKind.Championship or StructureFormatKind.Swiss)
             {
-                var participants = ResolveOverallParticipants(competition, matches);
-                var standing = CalculateStanding.Execute(participants, matches, rules, penalties);
+                var standings = PhaseStandings.From(competition, stage, matches, penaltiesByStage);
+                if (standings.ParticipantIds.Count == 0)
+                {
+                    continue;
+                }
+
+                var standing = standings.Overall();
                 tables.Add(new ConsultationStandingTableDto(
                     ScopeOverall,
                     stage.Id.Value,
@@ -494,28 +504,6 @@ public static class ConsultationAssembler
         return tables.Count == 0
             ? new ConsultationStandingsSectionDto(false, NotApplicableNoStructure, [])
             : new ConsultationStandingsSectionDto(true, null, tables);
-    }
-
-    private static EntryId[] ResolveOverallParticipants(
-        Competition competition,
-        IReadOnlyList<MatchSummaryRow> matches)
-    {
-        var active = competition.Entries
-            .Where(entry => entry.Status == EntryStatus.Active)
-            .Select(entry => entry.Id)
-            .ToArray();
-        return active.Length > 0 ? active : [.. matches.Where(match => match is { Status: MatchStatus.Finished, Result: not null }).SelectMany(match => StandingMatchAssembler.StandingParticipantIds(match.HomeEntryId, match.AwayEntryId)).Distinct()];
-    }
-
-    private static EntryId[] ResolveOverallParticipants(
-        Competition competition,
-        IReadOnlyList<Match> matches)
-    {
-        var active = competition.Entries
-            .Where(entry => entry.Status == EntryStatus.Active)
-            .Select(entry => entry.Id)
-            .ToArray();
-        return active.Length > 0 ? active : [.. matches.Where(match => match is { Status: MatchStatus.Finished, Result: not null }).SelectMany(match => StandingMatchAssembler.StandingParticipantIds(match.HomeEntryId, match.AwayEntryId)).Distinct()];
     }
 
     private static IReadOnlyList<ConsultationStandingRowDto> MapRows(
