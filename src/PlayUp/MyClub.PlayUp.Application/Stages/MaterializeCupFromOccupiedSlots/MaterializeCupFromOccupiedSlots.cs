@@ -461,7 +461,7 @@ public static class MaterializeCupFromOccupiedSlots
             {
                 throw new ApplicationFailureException(
                     "Bracket pair keys must be non-empty.",
-                    ApplicationErrorCodes.MaterializationFailure);
+                    ApplicationErrorCodes.MaterializationPairKeyInvalid);
             }
 
             string key;
@@ -473,14 +473,14 @@ public static class MaterializeCupFromOccupiedSlots
             {
                 throw new ApplicationFailureException(
                     $"Bracket pair key '{rawKey}' is invalid.",
-                    ApplicationErrorCodes.MaterializationFailure);
+                    ApplicationErrorCodes.MaterializationPairKeyInvalid);
             }
 
             if (!seen.Add(key))
             {
                 throw new ApplicationFailureException(
                     $"Duplicate bracket pair key '{key}' in the batch.",
-                    ApplicationErrorCodes.MaterializationFailure);
+                    ApplicationErrorCodes.MaterializationPairKeyInvalid);
             }
 
             var pair = stage.FindBracketPair(key)
@@ -571,7 +571,7 @@ public static class MaterializeCupFromOccupiedSlots
             {
                 throw new ApplicationFailureException(
                     "Bracket pair keys must be non-empty.",
-                    ApplicationErrorCodes.MaterializationFailure);
+                    ApplicationErrorCodes.MaterializationPairKeyInvalid);
             }
 
             string key;
@@ -583,14 +583,14 @@ public static class MaterializeCupFromOccupiedSlots
             {
                 throw new ApplicationFailureException(
                     $"Bracket pair key '{rawKey}' is invalid.",
-                    ApplicationErrorCodes.MaterializationFailure);
+                    ApplicationErrorCodes.MaterializationPairKeyInvalid);
             }
 
             if (!seen.Add(key))
             {
                 throw new ApplicationFailureException(
                     $"Duplicate bracket pair key '{key}' in the batch.",
-                    ApplicationErrorCodes.MaterializationFailure);
+                    ApplicationErrorCodes.MaterializationPairKeyInvalid);
             }
 
             var pair = stage.FindBracketPair(key)

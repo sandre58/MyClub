@@ -171,7 +171,7 @@ public static class StructureStageLifecycleAssembler
             return exception.Code switch
             {
                 ApplicationErrorCodes.OverCapacityEdge => CompetitionFlowAnalyzer.OverCapacityEdge,
-                ApplicationErrorCodes.CupBracketNotPowerOfTwo
+                ApplicationErrorCodes.CupStageBracketInvalid
                     or ApplicationErrorCodes.CupCanonicalTopologyInvalid => StructureViewAssembler.BlockerCupBracketInvalid,
                 _ => DisabledStructureGraphInvalid
             };

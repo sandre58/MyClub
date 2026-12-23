@@ -57,16 +57,16 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         using var tooSmall = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
             new ConfigureStructureRequest("Swiss", SwissRoundCount: 2, SwissTeamCount: 1));
-        tooSmall.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await HostProblemDetails.ReadCodeAsync(tooSmall)).Should().Be(RulesErrorCodes.EntryRulesInvalid);
+        tooSmall.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await HostProblemDetails.ReadCodeAsync(tooSmall)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
 
         var above = await CreateCompetitionAsync(client, "Above");
         await AddEntriesAsync(client, above, 2);
         using var tooLarge = await client.PostAsJsonAsync(
             $"/competitions/{above}/structure",
             new ConfigureStructureRequest("Swiss", SwissRoundCount: 2, SwissTeamCount: 257));
-        tooLarge.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await HostProblemDetails.ReadCodeAsync(tooLarge)).Should().Be(RulesErrorCodes.EntryRulesInvalid);
+        tooLarge.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await HostProblemDetails.ReadCodeAsync(tooLarge)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
     }
 
     [IntegrationFact]
