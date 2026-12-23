@@ -328,6 +328,10 @@ Optional. Present when the phase stores resolution provenance (slot, group membe
 
 `GET /competitions/{id}/attention` also emits `ResolutionPerime` and `ResolutionIndetermine` (severity `Warning`, target `Stage`) for phases whose status is not `Completed`. `NonVerifiee` is not an attention source. One item per phase and source; `params.count` is the occupant count and `params.stageId` is the phase.
 
+### Stage writes on a closed competition
+
+An **Archived** competition refuses every stage write. A **Completed** competition accepts only `POST /stages/{stageId}/rename` on a stage that is not Completed, and `GET …/structure` offers no other stage action. The refusal is **409** (`Application.CompetitionClosed`, or `Application.ConsequenceOperationNotAllowed` for applying progression, qualification, and resolution confirms). Structure, materialization, and Swiss round commands keep their own codes (`Application.StructureNotMutable`, `Application.SwissRoundGenerationFailure`). A stage whose status already refuses the write may answer with its stage code instead.
+
 ### Stage lifecycle commands
 
 Distinct from **competition** Prepare/Start/Complete. No request body on these routes.
