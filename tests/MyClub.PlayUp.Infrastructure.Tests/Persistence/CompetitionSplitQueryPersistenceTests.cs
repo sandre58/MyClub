@@ -72,6 +72,37 @@ public sealed class CompetitionSplitQueryPersistenceTests(PostgresFixture fixtur
             .Which.Should().NotContain("competition_entries").And.NotContain("competition_entry_declared_members");
     }
 
+    [IntegrationFact]
+    public async Task ListRows_maps_optional_fields_and_orders_by_name_ignoring_caseAsync()
+    {
+        var prefix = $"Order {Guid.NewGuid():N}";
+        var start = new DateTimeOffset(2027, 1, 9, 0, 0, 0, TimeSpan.Zero);
+        var end = new DateTimeOffset(2027, 6, 12, 0, 0, 0, TimeSpan.Zero);
+        var logo = LogoMediaId.Create(Guid.NewGuid());
+        var second = Competition.Create(new CompetitionName($"{prefix} B"), SampleRegulations.Standard(), _clock);
+        var first = Competition.Create(new CompetitionName($"{prefix} a"), SampleRegulations.Standard(), _clock);
+        first.UpdatePresentation(ShortName.Create("ABC"), logo, _clock);
+        first.SetSchedule(start, end, _clock);
+
+        using (var seedScope = fixture.CreateScope())
+        {
+            var seed = seedScope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+            seed.Add(second);
+            seed.Add(first);
+            await seedScope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        }
+
+        using var scope = fixture.CreateScope();
+        var rows = await scope.ServiceProvider.GetRequiredService<ICompetitionRepository>().ListRowsAsync();
+
+        var seeded = rows.Where(row => row.Name.Value.StartsWith(prefix, StringComparison.Ordinal)).ToList();
+        seeded.Select(row => row.Id).Should().Equal(first.Id, second.Id);
+        seeded[0].ShortName.Should().Be(first.ShortName);
+        seeded[0].LogoMediaId.Should().Be(logo);
+        seeded[0].ScheduledStart.Should().Be(start);
+        seeded[0].ScheduledEnd.Should().Be(end);
+    }
+
     private async Task<CompetitionId> SeedTwoEntriesWithMembersAsync()
     {
         using var scope = fixture.CreateScope();

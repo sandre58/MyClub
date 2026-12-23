@@ -27,7 +27,7 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
     /// <inheritdoc />
     public async Task<IReadOnlyList<Competition>> ListAsync(CancellationToken cancellationToken = default)
     {
-        // List does not hydrate StageIds / entry sort — enough for Competition List rows.
+        // StageIds and entry order are not hydrated.
         var competitions = await context.Set<Competition>()
             .AsNoTracking()
             .AsSplitQuery()
