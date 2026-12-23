@@ -1225,6 +1225,7 @@ internal static class StageEndpoints
                         new StageId(stageId),
                         request.Assignments,
                         request.TargetMatchIds,
+                        request.MatchDurationMinutes,
                         cancellationToken)
                     .ConfigureAwait(false);
                 return Results.NoContent();

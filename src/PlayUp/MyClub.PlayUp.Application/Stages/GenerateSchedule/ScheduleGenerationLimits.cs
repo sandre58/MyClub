@@ -20,6 +20,11 @@ public static class ScheduleGenerationLimits
     public const int MinimumGranularityMinutes = 5;
 
     /// <summary>
+    /// Gets the match duration used when a request does not give one, in minutes.
+    /// </summary>
+    public const int DefaultMatchDurationMinutes = 90;
+
+    /// <summary>
     /// Gets the smallest accepted match duration, in minutes.
     /// </summary>
     public const int MinimumMatchDurationMinutes = 1;
