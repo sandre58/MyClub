@@ -78,7 +78,10 @@ public static class ReleaseDefinitiveResolutions
         Require(competition, stages, matches, clock);
         ArgumentNullException.ThrowIfNull(places);
         if (string.IsNullOrWhiteSpace(versionToken)
-            || !string.Equals(CascadeReplaceVersion.Compute(stages, matches), versionToken, StringComparison.Ordinal))
+            || !string.Equals(
+                CascadeReplaceVersion.Compute(stages, matches, drawsByStage, penaltiesByStage),
+                versionToken,
+                StringComparison.Ordinal))
         {
             throw Fail(
                 "The release was confirmed against a state that has changed.",
@@ -126,7 +129,7 @@ public static class ReleaseDefinitiveResolutions
             throw Fail($"Stage '{listed}' was not found.", ApplicationErrorCodes.StageNotFound);
         }
 
-        var token = CascadeReplaceVersion.Compute(stages, matches);
+        var token = CascadeReplaceVersion.Compute(stages, matches, drawsByStage, penaltiesByStage);
         var before = Inspect(competition, stages, drawsByStage, matches, penaltiesByStage);
         var order = StageOrder(competition);
         var candidates = before

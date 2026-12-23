@@ -207,7 +207,8 @@ public sealed class ReleaseDefinitiveResolutionsTests
         competition.WithdrawEntry(entries[1], _clock);
 
         CascadeReplaceVersion
-            .Compute(stages, matches).Should().Be(token);
+            .Compute(stages, matches, stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>())
+            .Should().Be(token);
         var act = () => ReleaseDefinitiveResolutions.Execute(
             competition, league.Id, null, token, Places(planned), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 

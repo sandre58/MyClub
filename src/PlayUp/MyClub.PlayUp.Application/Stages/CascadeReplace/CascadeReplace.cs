@@ -34,7 +34,7 @@ public static class CascadeReplace
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         Require(competition, target, stages, matches, clock);
-        var token = CascadeReplaceVersion.Compute(stages, matches);
+        var token = CascadeReplaceVersion.Compute(stages, matches, drawsByStage, penaltiesByStage);
         var scratchStages = stages.Select(CascadeAggregateCopy.Copy).ToList();
         var scratchMatches = matches.Select(CascadeAggregateCopy.Copy).ToList();
         var (played, replacements) = ApplyAll(
@@ -64,7 +64,7 @@ public static class CascadeReplace
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         Require(competition, target, stages, matches, clock);
-        var token = CascadeReplaceVersion.Compute(stages, matches);
+        var token = CascadeReplaceVersion.Compute(stages, matches, drawsByStage, penaltiesByStage);
         var (played, replacements) = ApplyAll(
             competition,
             originStageId,
