@@ -6,6 +6,7 @@
 
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -38,6 +39,10 @@ public static class CompleteStage
     /// All competition stages. When omitted, only <paramref name="stage" /> can feed its own places.
     /// </param>
     /// <param name="otherStageMatches">Matches of the other stages that may feed this one.</param>
+    /// <param name="competition">
+    /// Owning competition. When omitted, no place fed by qualification is considered lost.
+    /// </param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <exception cref="ApplicationFailureException">
     /// Thrown when at least one match is still open and can be played.
     /// </exception>
@@ -46,7 +51,9 @@ public static class CompleteStage
         IReadOnlyList<Match> stageMatches,
         IClock clock,
         IReadOnlyList<Stage>? competitionStages = null,
-        IReadOnlyList<Match>? otherStageMatches = null)
+        IReadOnlyList<Match>? otherStageMatches = null,
+        Competition? competition = null,
+        IReadOnlyDictionary<StageId, StageStandingPenalties>? penaltiesByStage = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(stageMatches);
@@ -60,7 +67,9 @@ public static class CompleteStage
             competitionStages ?? [stage],
             StageStartReadinessGuard.ToSummaryRows([.. stageMatches, .. otherStageMatches ?? []])
                 .GroupBy(row => row.StageId)
-                .ToDictionary(group => group.Key, group => (IReadOnlyList<MatchSummaryRow>)[.. group]));
+                .ToDictionary(group => group.Key, group => (IReadOnlyList<MatchSummaryRow>)[.. group]),
+            competition,
+            penaltiesByStage ?? new Dictionary<StageId, StageStandingPenalties>());
         if (openMatches.Any(match => !unfillable.Contains(match.Id)))
         {
             throw new ApplicationFailureException(
