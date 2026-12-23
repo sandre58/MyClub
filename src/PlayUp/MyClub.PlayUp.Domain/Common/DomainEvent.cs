@@ -7,12 +7,12 @@
 namespace MyClub.PlayUp.Domain.Common;
 
 /// <summary>
-/// Base type for domain events (in-memory observation for tests/audit — not runtime integration).
+/// Base type for domain events persisted with the aggregate in the transactional outbox.
 /// Callers must supply <see cref="OccurredOn"/> via <see cref="IClock"/> or an explicit timestamp — never
 /// <c>DateTime.UtcNow</c>.
 /// </summary>
 /// <remarks>
-/// Not persisted. Not dispatched by Application or Host.
+/// Not dispatched in-process by Application or Host.
 /// </remarks>
 public abstract record DomainEvent : IDomainEvent
 {

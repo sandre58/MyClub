@@ -10,6 +10,7 @@ using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Infrastructure.Persistence;
+using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 using MyClub.PlayUp.Infrastructure.Persistence.Repositories;
 using MyClub.PlayUp.Infrastructure.Persistence.SaveInterceptors;
 using MyClub.PlayUp.Infrastructure.Time;
@@ -53,6 +54,7 @@ public static class PlayUpInfrastructureServiceCollectionExtensions
         services.AddSingleton<CompetitionOrderedCollectionsInterceptor>();
         services.AddSingleton<StageOrderedCollectionsInterceptor>();
         services.AddSingleton<MatchOrderedCollectionsInterceptor>();
+        services.AddScoped<OutboxWriteScope>();
         services.AddDbContext<PlayUpDbContext>((serviceProvider, options) =>
         {
             options.UseNpgsql(
@@ -63,6 +65,11 @@ public static class PlayUpInfrastructureServiceCollectionExtensions
                 serviceProvider.GetRequiredService<CompetitionOrderedCollectionsInterceptor>(),
                 serviceProvider.GetRequiredService<StageOrderedCollectionsInterceptor>(),
                 serviceProvider.GetRequiredService<MatchOrderedCollectionsInterceptor>());
+            var outboxInterceptor = serviceProvider.GetService<OutboxSaveChangesInterceptor>();
+            if (outboxInterceptor is not null)
+            {
+                options.AddInterceptors(outboxInterceptor);
+            }
         });
         services.AddScoped<IUnitOfWork>(static sp => sp.GetRequiredService<PlayUpDbContext>());
         services.AddScoped<ICompetitionRepository, CompetitionRepository>();

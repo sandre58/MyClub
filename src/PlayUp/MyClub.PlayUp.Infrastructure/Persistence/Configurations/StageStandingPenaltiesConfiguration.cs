@@ -28,6 +28,8 @@ internal sealed class StageStandingPenaltiesConfiguration : IEntityTypeConfigura
             .HasColumnType("uuid")
             .HasConversion(new GuidTypedIdConverter<StageId>());
 
+        builder.Ignore(penalties => penalties.DomainEvents);
+
         builder.HasOne<Stage>()
             .WithOne()
             .HasForeignKey<StageStandingPenalties>(penalties => penalties.Id)

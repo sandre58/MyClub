@@ -16,7 +16,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222231001_RenameStageRegulationPlacementAwardRulesToFinalRankingRules";
+    public override string LastMigrationId => "20261223062100_AddOutboxMessages";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -517,6 +517,84 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("GroupId", "EntryId");
 
                 b.ToTable("group_entries");
+            });
+
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Outbox.OutboxMessage", b =>
+            {
+                var position = b.Property<long>("Position")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint")
+                    .HasColumnName("position");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(position);
+
+                b.Property<Guid>("AggregateId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("aggregate_id");
+
+                b.Property<string>("AggregateType")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("aggregate_type");
+
+                b.Property<int>("AttemptCount")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0)
+                    .HasColumnName("attempt_count");
+
+                b.Property<Guid?>("CompetitionId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("competition_id");
+
+                b.Property<Guid>("EventId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("event_id");
+
+                b.Property<string>("EventType")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)")
+                    .HasColumnName("event_type");
+
+                b.Property<string>("LastError")
+                    .HasColumnType("text")
+                    .HasColumnName("last_error");
+
+                b.Property<DateTimeOffset>("OccurredOn")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("occurred_on");
+
+                b.Property<string>("Payload")
+                    .IsRequired()
+                    .HasColumnType("jsonb")
+                    .HasColumnName("payload");
+
+                b.Property<DateTimeOffset?>("ProcessedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("processed_at");
+
+                b.HasKey("Position");
+
+                b.HasIndex("EventId")
+                    .IsUnique()
+                    .HasDatabaseName("ux_outbox_messages_event_id");
+
+                b.HasIndex("OccurredOn")
+                    .HasDatabaseName("ix_outbox_messages_occurred_on");
+
+                b.HasIndex("Position")
+                    .HasDatabaseName("ix_outbox_messages_unprocessed")
+                    .HasFilter("processed_at IS NULL");
+
+                b.HasIndex("CompetitionId", "Position")
+                    .HasDatabaseName("ix_outbox_messages_competition_position");
+
+                b.HasIndex("AggregateType", "AggregateId", "Position")
+                    .HasDatabaseName("ix_outbox_messages_aggregate_position");
+
+                b.ToTable("outbox_messages");
             });
 
         modelBuilder.Entity("MyClub.PlayUp.Domain.Competitions.Competition", b =>

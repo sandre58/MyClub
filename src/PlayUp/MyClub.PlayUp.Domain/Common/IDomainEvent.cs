@@ -7,10 +7,11 @@
 namespace MyClub.PlayUp.Domain.Common;
 
 /// <summary>
-/// Marker for a domain event raised by an aggregate root (observation side-channel, not a dispatch message).
+/// Marker for a domain event raised by an aggregate root.
 /// </summary>
 /// <remarks>
-/// Application and Host do not process these events.
+/// Events are persisted atomically with the aggregate and are intended
+/// for later asynchronous consumption. Application does not dispatch them in-process.
 /// </remarks>
 public interface IDomainEvent
 {

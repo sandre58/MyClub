@@ -58,7 +58,8 @@ public sealed class PlayUpDbContextTests
                 "penalties",
                 "match_placements",
                 "stage_schedules",
-                "stage_standing_penalties");
+                "stage_standing_penalties",
+                "outbox_messages");
         context.Database.ProviderName.Should().Be("Npgsql.EntityFrameworkCore.PostgreSQL");
 
         var stageRefs = context.Model.GetEntityTypes()

@@ -79,7 +79,9 @@ public sealed class CompetitionRegulationTests
         // Assert
         competition.Status.Should().Be(CompetitionStatus.Draft);
         competition.Regulation.Should().Be(replacement);
-        competition.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<CompetitionRegulationReplaced>();
+        competition.DomainEvents.Should().HaveCount(2);
+        competition.DomainEvents[0].Should().BeOfType<CompetitionRevertedToDraft>();
+        competition.DomainEvents[1].Should().BeOfType<CompetitionRegulationReplaced>();
     }
 
     [Fact]

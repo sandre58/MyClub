@@ -62,6 +62,10 @@ try
     builder.Services.AddPlayUpInfrastructure(
         connectionString,
         competitionLockOptions: competitionLockOptions);
+    var outboxRetention = new PlayUpOutboxRetentionOptions();
+    builder.Configuration.GetSection(PlayUpOutboxRetentionOptions.ConfigKey).Bind(outboxRetention);
+    builder.Services.AddPlayUpOutbox(outboxRetention);
+    builder.Services.AddHostedService<OutboxRetentionHostedService>();
     builder.Services.AddMediaInfrastructure(mediaConnectionString, mediaStorageRoot);
     builder.Services.AddScoped<IMediaReferenceChecker, MediaReferenceChecker>();
     builder.Services.AddScoped<UseCaseExecutor>();

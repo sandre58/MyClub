@@ -13,6 +13,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.Persistence;
+using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 using MyClub.PlayUp.Infrastructure.Persistence.Repositories;
 using MyClub.PlayUp.Infrastructure.Tests.Common;
 using Xunit;
@@ -444,14 +445,15 @@ public sealed class StagePersistenceTests
     }
 
     [Fact]
-    public async Task SaveChanges_does_not_clear_domain_eventsAsync()
+    public async Task SaveChanges_clears_domain_eventsAsync()
     {
         await using var context = PlayUpInMemory.CreateContext();
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
         new StageRepository(context).Add(stage);
         await ((IUnitOfWork)context).SaveChangesAsync();
 
-        stage.DomainEvents.Should().NotBeEmpty();
+        stage.DomainEvents.Should().BeEmpty();
+        (await context.Set<OutboxMessage>().CountAsync().ConfigureAwait(true)).Should().BeGreaterThan(0);
     }
 
     [Fact]
