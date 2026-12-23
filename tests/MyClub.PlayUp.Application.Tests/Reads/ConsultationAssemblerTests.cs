@@ -92,6 +92,51 @@ public sealed class ConsultationAssemblerTests
         view.Structure.Stages[0].Slots.Should().ContainSingle(slot => slot.SlotKey == "SF1-A");
     }
 
+    [Theory]
+    [InlineData(FirstPhase.Cup)]
+    [InlineData(FirstPhase.Unstructured)]
+    public void Assemble_later_league_exposes_standings_whatever_the_first_phase(FirstPhase firstPhase)
+    {
+        var (competition, first) = CreateCompetitionWithFirstPhase(firstPhase);
+        var home = competition.AddEntry(TeamId.New(), "A", _clock);
+        var away = competition.AddEntry(TeamId.New(), "B", _clock);
+        var league = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
+        league.AddMatchday(1, _clock);
+        competition.AddStage(league.Id, _clock);
+        competition.Prepare(_clock);
+        competition.Start(_clock);
+        var match = Match.Create(competition.Id, league.Id, home.Id, away.Id, _clock);
+
+        var view = ConsultationAssembler.Assemble(
+            competition,
+            [first, league],
+            new Dictionary<StageId, IReadOnlyList<Match>> { [league.Id] = [match] },
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
+
+        view.Standings.Applicable.Should().BeTrue();
+        view.Standings.NotApplicableReason.Should().BeNull();
+        view.Standings.Tables.Should().ContainSingle(table => table.StageId == league.Id.Value);
+    }
+
+    [Fact]
+    public void Assemble_cup_followed_by_unstructured_phase_has_no_structure_for_standings()
+    {
+        var (competition, cup) = CreateCompetitionWithFirstPhase(FirstPhase.Cup);
+        var next = Stage.Create(competition.Id, new StageName("Next"), SampleRegulations.Standard(), _clock);
+        competition.AddStage(next.Id, _clock);
+
+        var view = ConsultationAssembler.Assemble(
+            competition,
+            [cup, next],
+            new Dictionary<StageId, IReadOnlyList<Match>>(),
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
+
+        view.Standings.Applicable.Should().BeFalse();
+        view.Standings.NotApplicableReason.Should().Be(ConsultationAssembler.NotApplicableNoStructure);
+    }
+
     [Fact]
     public void Assemble_groups_produces_per_group_tables()
     {
@@ -202,6 +247,19 @@ public sealed class ConsultationAssemblerTests
         ctx.Matches[0].Status.Should().Be(matchStatusBefore);
     }
 
+    private (Competition Competition, Stage Stage) CreateCompetitionWithFirstPhase(FirstPhase phase)
+    {
+        var competition = Competition.Create(new CompetitionName("Phases"), SampleRegulations.Standard(), _clock);
+        var stage = Stage.Create(competition.Id, new StageName("First"), SampleRegulations.Standard(), _clock);
+        if (phase == FirstPhase.Cup)
+        {
+            stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
+        }
+
+        competition.AddStage(stage.Id, _clock);
+        return (competition, stage);
+    }
+
     private (Competition Competition, Stage Stage, IReadOnlyList<Match> Matches)
         CreateFinishedChampionship()
     {
@@ -231,5 +289,11 @@ public sealed class ConsultationAssemblerTests
         }
 
         return (competition, stage, matches);
+    }
+
+    public enum FirstPhase
+    {
+        Cup,
+        Unstructured,
     }
 }

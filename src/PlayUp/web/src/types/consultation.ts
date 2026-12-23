@@ -19,7 +19,6 @@ export interface ConsultationView {
   status: CompetitionStatus;
   completionMode: CompletionMode | null;
   formatKind: StructureFormatKind | null;
-  formatLabel: string;
   results: ConsultationResult[];
   standings: ConsultationStandingsSection;
   structure: ConsultationStructure;

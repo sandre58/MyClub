@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
+using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,7 @@ using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
@@ -73,6 +75,45 @@ public sealed class CompetitionSlice7EndpointTests(HostPostgresFixture fixture)
         archived!.Status.Should().Be(CompetitionStatus.Archived);
         archived.Results.Should().HaveCount(completed.Results.Count);
         archived.Standings.Applicable.Should().BeTrue();
+    }
+
+    [IntegrationFact]
+    public async Task Consultation_cup_first_then_league_exposes_standings_and_format_codeAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        CompetitionId competitionId;
+        StageId leagueId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var competition = Competition.Create(new CompetitionName("Cup first"), SampleRegulations.Standard(), _clock);
+            var home = competition.AddEntry(TeamId.New(), "A", _clock);
+            var away = competition.AddEntry(TeamId.New(), "B", _clock);
+            var cup = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
+            cup.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
+            competition.AddStage(cup.Id, _clock);
+            var league = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
+            league.AddMatchday(1, _clock);
+            competition.AddStage(league.Id, _clock);
+            scope.ServiceProvider.GetRequiredService<ICompetitionRepository>().Add(competition);
+            var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+            stages.Add(cup);
+            stages.Add(league);
+            scope.ServiceProvider.GetRequiredService<IMatchRepository>()
+                .Add(Match.Create(competition.Id, league.Id, home.Id, away.Id, _clock));
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            competitionId = competition.Id;
+            leagueId = league.Id;
+        }
+
+        using var client = factory.CreateClient();
+
+        var json = await client.GetStringAsync($"/competitions/{competitionId.Value}/consultation");
+        var view = JsonSerializer.Deserialize<ConsultationViewDto>(json, HostJson.Options);
+
+        json.Should().NotContain("formatLabel");
+        view!.FormatKind.Should().Be(StructureFormatKind.Cup);
+        view!.Standings.Applicable.Should().BeTrue();
+        view.Standings.Tables.Should().ContainSingle(table => table.StageId == leagueId.Value);
     }
 
     [IntegrationFact]

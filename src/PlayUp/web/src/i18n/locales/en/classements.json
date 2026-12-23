@@ -2,7 +2,9 @@
   "title": "Standings",
   "back": "Overview",
   "context": {
-    "format": "Format"
+    "format": "Format",
+    "notConfigured": "Not configured",
+    "partialStructure": "Partial structure"
   },
   "loading": "Loading standings…",
   "error": "Unable to load standings.",

@@ -2,7 +2,9 @@
   "title": "Classements",
   "back": "Vue d'ensemble",
   "context": {
-    "format": "Format"
+    "format": "Format",
+    "notConfigured": "Non configuré",
+    "partialStructure": "Structure partielle"
   },
   "loading": "Chargement des classements…",
   "error": "Impossible de charger les classements.",
