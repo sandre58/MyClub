@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
@@ -52,7 +53,8 @@ internal static class StructureSkeleton
     /// <summary>
     /// Replaces the topology of an existing stage with the one of <paramref name="intent" />.
     /// Groups keep their identity by position. Exit rules that use a removed group are removed;
-    /// the rebuild is refused when such a rule belongs to another stage that is not Draft.
+    /// the rebuild is refused when such a rule belongs to another stage that is not Draft, or when
+    /// the change to the rules of this stage would break the feed of a Ready stage.
     /// </summary>
     public static StructureRebuildImpact Rebuild(
         Competition competition,
@@ -81,6 +83,22 @@ internal static class StructureSkeleton
             throw new ApplicationFailureException(
                 $"Stage '{locked.Id}' targets a removed group and cannot be modified while its status is '{locked.Status}'.",
                 ApplicationErrorCodes.StructureNotMutable);
+        }
+
+        if (previousOrder.Length > 0
+            && previousOrder.Length != keptGroupCount
+            && stage.Regulation.QualificationRules is { } ownRules)
+        {
+            // Checked before any mutation: added groups do not exist yet, only their number matters here.
+            GroupId[] nextOrder =
+            [
+                .. previousOrder.Take(keptGroupCount),
+                .. Enumerable.Range(0, Math.Max(0, keptGroupCount - previousOrder.Length)).Select(_ => GroupId.New())
+            ];
+            StructureReadyConsumerFeedGate.EnsureQualificationReplaceAllowed(
+                stage,
+                ownRules.WithSourceGroups(removed, previousOrder, nextOrder).Rules,
+                competitionStages);
         }
 
         var impact = Clear(competition, stage, draws, keptGroupCount, clock, competitionStages);

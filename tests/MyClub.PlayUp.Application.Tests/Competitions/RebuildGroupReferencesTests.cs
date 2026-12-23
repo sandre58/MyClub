@@ -163,6 +163,22 @@ public sealed class RebuildGroupReferencesTests
             destinationGroupIds: [groupId]);
 
     [Fact]
+    public void Rebuild_is_refused_when_it_would_break_the_feed_of_a_ready_stage()
+    {
+        var (competition, groups, league) = GroupsThenLeague(3);
+        SetRules(groups, new QualificationIntent(IntentId.New(), 1, QualificationIntentSourceKind.EachGroup, 1, 1, league.Id));
+        league.ReplaceManualEntries([EntryId.New(), EntryId.New(), EntryId.New()], _clock);
+        league.Prepare(_clock);
+
+        var act = () => Rebuild(competition, groups, league, 2);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.ReadyConsumerWouldBreak);
+        groups.Groups.Should().HaveCount(3);
+        groups.Regulation.QualificationRules!.Paths.Should().HaveCount(3);
+    }
+
+    [Fact]
     public void Dangling_source_group_is_reported_and_refused_by_prepare()
     {
         var (competition, groups, cup) = GroupsThenCup(2);
@@ -249,6 +265,13 @@ public sealed class RebuildGroupReferencesTests
             .Stage;
         var cup = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Cup"), _clock);
         return (competition, groups, cup);
+    }
+
+    private (Competition Competition, Stage Groups, Stage League) GroupsThenLeague(int groupCount)
+    {
+        var (competition, groups, _) = GroupsThenCup(groupCount);
+        var league = AddCompetitionStage.Execute(competition, StructureIntent.Championship("League"), _clock);
+        return (competition, groups, league);
     }
 
     private (Competition Competition, Stage League, Stage Groups) LeagueThenGroups(int groupCount)
