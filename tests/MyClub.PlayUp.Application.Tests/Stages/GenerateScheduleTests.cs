@@ -32,13 +32,14 @@ public sealed class GenerateScheduleTests
         var placementsBefore = schedule.Placements.ToArray();
 
         var result = GenerateSchedule.Execute(
-            stage,
-            schedule.Placements,
-            [m2],
-            new Horizon(_h0, _h1),
-            new TimeGranularity(60),
-            [MatchContext(m1), MatchContext(m2)],
-            [ResourceContext(r1), ResourceContext(r2)]);
+            new GenerateScheduleInput(
+                stage,
+                schedule.Placements,
+                [m2],
+                new Horizon(_h0, _h1),
+                new TimeGranularity(60),
+                [MatchContext(m1), MatchContext(m2)],
+                [ResourceContext(r1), ResourceContext(r2)]));
 
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.Assignments.Should()
@@ -56,13 +57,14 @@ public sealed class GenerateScheduleTests
 
         // Empty availability → no candidates → NoSolution.
         var result = GenerateSchedule.Execute(
-            stage,
-            schedule.Placements,
-            [matchId],
-            new Horizon(_h0, _h1),
-            new TimeGranularity(60),
-            [MatchContext(matchId)],
-            [new ResourceSchedulingContext(resource, [])]);
+            new GenerateScheduleInput(
+                stage,
+                schedule.Placements,
+                [matchId],
+                new Horizon(_h0, _h1),
+                new TimeGranularity(60),
+                [MatchContext(matchId)],
+                [new ResourceSchedulingContext(resource, [])]));
 
         result.IsNoSolution.Should().BeTrue();
         schedule.Placements.Should().BeEmpty();
@@ -76,13 +78,14 @@ public sealed class GenerateScheduleTests
         var resource = ResourceId.New();
 
         var result = GenerateSchedule.Execute(
-            stage,
-            schedule.Placements,
-            [matchId],
-            new Horizon(_h0, _h1),
-            new TimeGranularity(60),
-            [MatchContext(matchId, [])],
-            [ResourceContext(resource)]);
+            new GenerateScheduleInput(
+                stage,
+                schedule.Placements,
+                [matchId],
+                new Horizon(_h0, _h1),
+                new TimeGranularity(60),
+                [MatchContext(matchId, [])],
+                [ResourceContext(resource)]));
 
         result.IsInvalidRequest.Should().BeTrue();
         schedule.Placements.Should().BeEmpty();
@@ -97,13 +100,14 @@ public sealed class GenerateScheduleTests
         var resource = ResourceId.New();
 
         var act = () => GenerateSchedule.Execute(
-            stage,
-            schedule.Placements,
-            [orphan],
-            new Horizon(_h0, _h1),
-            new TimeGranularity(60),
-            [MatchContext(orphan)],
-            [ResourceContext(resource)]);
+            new GenerateScheduleInput(
+                stage,
+                schedule.Placements,
+                [orphan],
+                new Horizon(_h0, _h1),
+                new TimeGranularity(60),
+                [MatchContext(orphan)],
+                [ResourceContext(resource)]));
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ScheduleGenerationFailure);
@@ -118,13 +122,14 @@ public sealed class GenerateScheduleTests
         var r2 = ResourceId.New();
 
         var result = GenerateSchedule.Execute(
-            stage,
-            schedule.Placements,
-            [m2, m1],
-            new Horizon(_h0, _h1),
-            new TimeGranularity(60),
-            [MatchContext(m1), MatchContext(m2)],
-            [ResourceContext(r1), ResourceContext(r2)]);
+            new GenerateScheduleInput(
+                stage,
+                schedule.Placements,
+                [m2, m1],
+                new Horizon(_h0, _h1),
+                new TimeGranularity(60),
+                [MatchContext(m1), MatchContext(m2)],
+                [ResourceContext(r1), ResourceContext(r2)]));
 
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.Assignments.Select(a => a.MatchId).Should().BeEquivalentTo([m1, m2]);

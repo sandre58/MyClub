@@ -82,14 +82,15 @@ public sealed class GenerateScheduleLimitsTests
         var resource = ResourceId.New();
 
         var result = GenerateSchedule.Execute(
-            stage,
-            schedule.Placements,
-            [first, second],
-            new Horizon(H0, H0.AddHours(8)),
-            new TimeGranularity(60),
-            [MatchContext(first), MatchContext(second)],
-            [new ResourceSchedulingContext(resource, [new TimeWindow(H0, H0.AddHours(8))])],
-            searchBudget: new SearchBudget(1));
+            new GenerateScheduleInput(
+                stage,
+                schedule.Placements,
+                [first, second],
+                new Horizon(H0, H0.AddHours(8)),
+                new TimeGranularity(60),
+                [MatchContext(first), MatchContext(second)],
+                [new ResourceSchedulingContext(resource, [new TimeWindow(H0, H0.AddHours(8))])],
+                SearchBudget: new SearchBudget(1)));
 
         result.Outcome.Should().Be(SchedulingOutcome.SearchLimitReached);
         result.IsSearchLimitReached.Should().BeTrue();
@@ -123,14 +124,15 @@ public sealed class GenerateScheduleLimitsTests
         var cancelled = new CancellationToken(canceled: true);
 
         var act = () => GenerateSchedule.Execute(
-            stage,
-            schedule.Placements,
-            [first, second],
-            new Horizon(H0, H0.AddHours(8)),
-            new TimeGranularity(60),
-            [MatchContext(first), MatchContext(second)],
-            [new ResourceSchedulingContext(resource, [new TimeWindow(H0, H0.AddHours(8))])],
-            cancellationToken: cancelled);
+            new GenerateScheduleInput(
+                stage,
+                schedule.Placements,
+                [first, second],
+                new Horizon(H0, H0.AddHours(8)),
+                new TimeGranularity(60),
+                [MatchContext(first), MatchContext(second)],
+                [new ResourceSchedulingContext(resource, [new TimeWindow(H0, H0.AddHours(8))])]),
+            cancelled);
 
         act.Should().Throw<OperationCanceledException>();
     }
