@@ -334,6 +334,7 @@ public sealed partial class UseCaseExecutor
                     competitionStages,
                     clock,
                     coherenceMatches);
+                WithdrawnEntryForfeit.SettlePlacedMatches(competition, competitionStages, coherenceMatches, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -402,6 +403,7 @@ public sealed partial class UseCaseExecutor
                     clock,
                     destinationMatches,
                     standings.VacatedPathOrders());
+                WithdrawnEntryForfeit.SettlePlacedMatches(competition, competitionStages, destinationMatches, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -521,6 +523,7 @@ public sealed partial class UseCaseExecutor
                     stageMatches);
                 if (mutated)
                 {
+                    WithdrawnEntryForfeit.SettlePlacedMatches(competition, [stage], stageMatches, clock);
                     await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 }
             },
@@ -946,6 +949,7 @@ public sealed partial class UseCaseExecutor
                     penaltiesByStage,
                     matchSummariesByStage,
                     planEntireRound);
+                WithdrawnEntryForfeit.SettlePlacedMatches(competition, [stage], materialized.CreatedMatches, clock);
                 foreach (var created in materialized.CreatedMatches)
                 {
                     matches.Add(created);
