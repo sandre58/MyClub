@@ -120,7 +120,7 @@ public sealed class StageReadinessAlignmentTests
         Transition(competition, stage).Enabled.Should().BeFalse();
         Offered(competition, stage, OverviewAssembler.ActionPrepareStage).Should().BeFalse();
         command.Should().Throw<ApplicationFailureException>()
-            .Which.Code.Should().Be(ApplicationErrorCodes.CupBracketNotPowerOfTwo);
+            .Which.Code.Should().Be(ApplicationErrorCodes.CupStageBracketInvalid);
         stage.Status.Should().Be(StageStatus.Draft);
     }
 
