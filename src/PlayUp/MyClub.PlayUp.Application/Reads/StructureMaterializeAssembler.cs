@@ -18,6 +18,27 @@ namespace MyClub.PlayUp.Application.Reads;
 /// </summary>
 internal static class StructureMaterializeAssembler
 {
+    private sealed record StructureMaterializePackInput(
+        Competition Competition,
+        Stage Stage,
+        StageDraws Draws,
+        StructureFormatKind Format,
+        string CommandCode,
+        int Determined,
+        int Eligible,
+        int Materialized,
+        bool CommandEnabled,
+        IReadOnlyList<StructureMaterializeConfrontationDto>? Confrontations = null,
+        StructureInboundCompositionDto? InboundComposition = null,
+        bool PhaseRosterComplete = true,
+        int CanonicalEntryPairCount = 0,
+        int UndeterminedCanonicalEntryPairCount = 0,
+        int GroupsPlacementFilledCount = 0,
+        int GroupsPlacementCapacityCount = 0,
+        int ProspectiveConfrontationCount = 0,
+        int CreatableRoundRemainingMatchSlots = 0,
+        int? CreatableRoundCupTreeRoundNumber = null);
+
     public const string LabelVariantExhausted = "exhausted";
     public const string LabelVariantIdle = "idle";
 
@@ -97,16 +118,17 @@ internal static class StructureMaterializeAssembler
         var mutable = IsChampionshipOrGroupsMutable(competition, stage);
         var eligible = mutable && rosterReady && determined > 0 ? determined - materialized : 0;
         return Pack(
-            competition,
-            stage,
-            draws,
-            StructureFormatKind.Championship,
-            OverviewAssembler.ActionMaterializeMatches,
-            determined,
-            eligible,
-            materialized,
-            eligible > 0,
-            phaseRosterComplete: rosterReady);
+            new StructureMaterializePackInput(
+                competition,
+                stage,
+                draws,
+                StructureFormatKind.Championship,
+                OverviewAssembler.ActionMaterializeMatches,
+                determined,
+                eligible,
+                materialized,
+                eligible > 0,
+                PhaseRosterComplete: rosterReady));
     }
 
     private static StructureMaterializeDto AssembleGroups(
@@ -157,20 +179,21 @@ internal static class StructureMaterializeAssembler
             GroupsPlacementReadiness.Evaluate(stage);
         var prospectiveConfrontations = CountGroupsProspectiveConfrontations(stage);
         return Pack(
-            competition,
-            stage,
-            draws,
-            StructureFormatKind.Groups,
-            OverviewAssembler.ActionMaterializeMatches,
-            determined,
-            eligibleCount,
-            materializedCount,
-            eligibleCount > 0 && !blocksProduction,
-            rows,
-            inboundComposition,
-            groupsPlacementFilledCount: groupsPlacementFilled,
-            groupsPlacementCapacityCount: groupsPlacementCapacity,
-            prospectiveConfrontationCount: prospectiveConfrontations);
+            new StructureMaterializePackInput(
+                competition,
+                stage,
+                draws,
+                StructureFormatKind.Groups,
+                OverviewAssembler.ActionMaterializeMatches,
+                determined,
+                eligibleCount,
+                materializedCount,
+                eligibleCount > 0 && !blocksProduction,
+                rows,
+                inboundComposition,
+                GroupsPlacementFilledCount: groupsPlacementFilled,
+                GroupsPlacementCapacityCount: groupsPlacementCapacity,
+                ProspectiveConfrontationCount: prospectiveConfrontations));
     }
 
     private static int CountGroupsProspectiveConfrontations(Stage stage)
@@ -275,21 +298,22 @@ internal static class StructureMaterializeAssembler
         var undeterminedCanonicalCount =
             hasCanonicalEntryRound ? undeterminedCanonicalEntryPairCount : 0;
         return Pack(
-            competition,
-            stage,
-            draws,
-            StructureFormatKind.Cup,
-            OverviewAssembler.ActionMaterializeFromOccupiedSlots,
-            determinedCount,
-            eligibleCount,
-            materializedCount,
-            eligibleCount > 0,
-            rows,
-            inboundComposition,
-            canonicalEntryPairCount: canonicalCount,
-            undeterminedCanonicalEntryPairCount: undeterminedCanonicalCount,
-            creatableRoundRemainingMatchSlots: creatableRemaining,
-            creatableRoundCupTreeRoundNumber: creatableRound?.CupTreeRoundNumber);
+            new StructureMaterializePackInput(
+                competition,
+                stage,
+                draws,
+                StructureFormatKind.Cup,
+                OverviewAssembler.ActionMaterializeFromOccupiedSlots,
+                determinedCount,
+                eligibleCount,
+                materializedCount,
+                eligibleCount > 0,
+                rows,
+                inboundComposition,
+                CanonicalEntryPairCount: canonicalCount,
+                UndeterminedCanonicalEntryPairCount: undeterminedCanonicalCount,
+                CreatableRoundRemainingMatchSlots: creatableRemaining,
+                CreatableRoundCupTreeRoundNumber: creatableRound?.CupTreeRoundNumber));
     }
 
     private static StructureMaterializeDto AssembleSwiss(
@@ -303,15 +327,16 @@ internal static class StructureMaterializeAssembler
         if (stage.SwissSettings?.TeamCount is null)
         {
             return Pack(
-                competition,
-                stage,
-                draws,
-                StructureFormatKind.Swiss,
-                OverviewAssembler.ActionMaterializeFromOccupiedSlots,
-                0,
-                0,
-                0,
-                false);
+                new StructureMaterializePackInput(
+                    competition,
+                    stage,
+                    draws,
+                    StructureFormatKind.Swiss,
+                    OverviewAssembler.ActionMaterializeFromOccupiedSlots,
+                    0,
+                    0,
+                    0,
+                    false));
         }
 
         var mutable = stage.Status == StageStatus.Ready
@@ -341,72 +366,56 @@ internal static class StructureMaterializeAssembler
         ];
 
         return Pack(
-            competition,
-            stage,
-            draws,
-            StructureFormatKind.Swiss,
-            OverviewAssembler.ActionMaterializeFromOccupiedSlots,
-            rows.Count(row => row.Determined),
-            rows.Count(row => row.Eligible),
-            rows.Count(row => row.Materialized),
-            rows.Any(row => row.Eligible),
-            rows);
+            new StructureMaterializePackInput(
+                competition,
+                stage,
+                draws,
+                StructureFormatKind.Swiss,
+                OverviewAssembler.ActionMaterializeFromOccupiedSlots,
+                rows.Count(row => row.Determined),
+                rows.Count(row => row.Eligible),
+                rows.Count(row => row.Materialized),
+                rows.Any(row => row.Eligible),
+                rows));
     }
 
-    private static StructureMaterializeDto Pack(
-        Competition competition,
-        Stage stage,
-        StageDraws draws,
-        StructureFormatKind format,
-        string commandCode,
-        int determined,
-        int eligible,
-        int materialized,
-        bool commandEnabled,
-        IReadOnlyList<StructureMaterializeConfrontationDto>? confrontations = null,
-        StructureInboundCompositionDto? inboundComposition = null,
-        bool phaseRosterComplete = true,
-        int canonicalEntryPairCount = 0,
-        int undeterminedCanonicalEntryPairCount = 0,
-        int groupsPlacementFilledCount = 0,
-        int groupsPlacementCapacityCount = 0,
-        int prospectiveConfrontationCount = 0,
-        int creatableRoundRemainingMatchSlots = 0,
-        int? creatableRoundCupTreeRoundNumber = null)
+    private static StructureMaterializeDto Pack(StructureMaterializePackInput input)
     {
-        if (StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage, draws))
+        var commandEnabled = input.CommandEnabled;
+        if (StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(input.Stage, input.Draws))
         {
             commandEnabled = false;
         }
 
+        var confrontations = input.Confrontations ?? [];
         var disabledReason = ResolveDisabledReason(
-            competition,
-            stage,
-            draws,
-            format,
-            determined,
-            eligible,
-            materialized,
+            input.Competition,
+            input.Stage,
+            input.Draws,
+            input.Format,
+            input.Determined,
+            input.Eligible,
+            input.Materialized,
             commandEnabled,
-            phaseRosterComplete,
-            inboundComposition,
-            (confrontations ?? []).Count);
+            input.PhaseRosterComplete,
+            input.InboundComposition,
+            confrontations.Count);
         return new StructureMaterializeDto(
-            commandCode,
-            LabelVariant(determined, eligible, materialized),
-            determined,
-            eligible,
-            materialized,
+            input.CommandCode,
+            LabelVariant(input.Determined, input.Eligible, input.Materialized),
+            input.Determined,
+            input.Eligible,
+            input.Materialized,
             commandEnabled,
-            confrontations ?? [],
+            confrontations,
             disabledReason,
-            canonicalEntryPairCount,
-            undeterminedCanonicalEntryPairCount,
-            groupsPlacementFilledCount,
-            groupsPlacementCapacityCount,
-            prospectiveConfrontationCount,
-            creatableRoundRemainingMatchSlots,
-            creatableRoundCupTreeRoundNumber);
+            input.CanonicalEntryPairCount,
+            input.UndeterminedCanonicalEntryPairCount,
+            input.GroupsPlacementFilledCount,
+            input.GroupsPlacementCapacityCount,
+            input.ProspectiveConfrontationCount,
+            input.CreatableRoundRemainingMatchSlots,
+            input.CreatableRoundCupTreeRoundNumber);
     }
 
     private static string? ResolveDisabledReason(

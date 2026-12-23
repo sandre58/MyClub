@@ -70,7 +70,6 @@ public static class StructureDrawCreateLaunchGate
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competitionStages);
         ArgumentNullException.ThrowIfNull(hub);
-        _ = matchSummaries;
 
         if (!hub.HasDrawRules)
         {
@@ -119,6 +118,13 @@ public static class StructureDrawCreateLaunchGate
             return Deny(BlockBelowMinimumTeams);
         }
 
+        if (StructureOperationalExitEditGuard.DenialCode(
+                stage,
+                StageAttachedProduction.HasAttachedMatches(stage, matchSummaries ?? [])) is not null)
+        {
+            return Deny(BlockOperationalExitEdit);
+        }
+
         if (kind == DrawResolutionKind.Group)
         {
             if (!groupDecision!.IsAllowed)
@@ -146,9 +152,7 @@ public static class StructureDrawCreateLaunchGate
 
         return StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage, draws)
             ? Deny(BlockDrawObsoleteForConsumption)
-            : !TryAllowOperationalDrawEdit(stage)
-                ? Deny(BlockOperationalExitEdit)
-                : Allow();
+            : Allow();
     }
 
     private static string MapGroupRuleCode(string code) =>
@@ -162,19 +166,6 @@ public static class StructureDrawCreateLaunchGate
     private static bool BlocksUpstreamCompositionPool(StructureStageHubSummaryDto hub) => !hub.IsRootComposition &&
         (hub.CompositionEntryCount <= 0 || (hub.InboundComposition is { ConfiguredVolume: > 0 } inbound
                                             && inbound.ResolvedCount < inbound.ConfiguredVolume));
-
-    private static bool TryAllowOperationalDrawEdit(Stage stage)
-    {
-        try
-        {
-            StructureOperationalExitEditGuard.Ensure(stage, null, "Draw");
-            return true;
-        }
-        catch (ApplicationFailureException)
-        {
-            return false;
-        }
-    }
 
     private static bool TryResolveDrawKind(StructureFormatKind? format, out DrawResolutionKind kind)
     {

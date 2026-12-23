@@ -32,12 +32,12 @@ internal static class StructureOperationalExitEditGuard
             ApplicationErrorCodes.StructureNotMutable);
     }
 
-    internal static void Ensure(Stage upstream, IReadOnlyList<Match>? upstreamMatches, string ruleKind)
+    internal static void Ensure(Stage upstream, IReadOnlyList<Match> upstreamMatches, string ruleKind)
     {
         ArgumentNullException.ThrowIfNull(upstream);
+        ArgumentNullException.ThrowIfNull(upstreamMatches);
 
-        var attached = upstreamMatches is not null
-                       && StageAttachedProduction.HasAttachedMatches(upstream, upstreamMatches);
+        var attached = StageAttachedProduction.HasAttachedMatches(upstream, upstreamMatches);
         if (DenialCode(upstream, attached) is not { } code)
         {
             return;

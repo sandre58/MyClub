@@ -59,7 +59,7 @@ public static class ClearSlotAssignment
             return false;
         }
 
-        StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Slot assignment");
+        StructureOperationalExitEditGuard.Ensure(stage, stageMatches ?? [], "Slot assignment");
         StructureAppliedDrawSlotPlacementGate.EnsureClearAllowed(stage, draws, slotKey);
 
         var key = slot.SlotKey;

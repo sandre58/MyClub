@@ -44,7 +44,8 @@ public static class ConfigureDrawInputs
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(competitionStages);
-        StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw");
+        var matches = stageMatches ?? [];
+        StructureOperationalExitEditGuard.Ensure(stage, matches, "Draw");
 
         var draw = draws.GetDraw(drawId);
         if (draw.Status != DrawStatus.Draft)

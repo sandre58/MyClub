@@ -174,9 +174,13 @@ public sealed class UseCaseExecutorGroupDrawLockTests
             UnitOfWork
                 .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
+            var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
+            matches
+                .Setup(repository => repository.ListByStageForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
+                .ReturnsAsync([]);
             Executor = new UseCaseExecutor(
                 Stages.Object,
-                new Mock<IMatchRepository>(MockBehavior.Strict).Object,
+                matches.Object,
                 Competitions.Object,
                 UnitOfWork.Object,
                 new FakeClock(new DateTimeOffset(2026, 11, 20, 12, 0, 0, TimeSpan.Zero)),

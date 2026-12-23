@@ -225,11 +225,13 @@ public sealed partial class UseCaseExecutor
             async innerToken =>
             {
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                StructureOperationalExitEditGuard.EnsureStatusAllowsExitEditWithoutMatches(stage, "Placement award rules");
+                var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
+                    .ConfigureAwait(false);
+                StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Placement award rules");
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
                 CompetitionStageGuard.EnsureStagesWritable(competition);
-                ReplaceStageFinalRankingRules.Execute(stage, paths, clock);
+                ReplaceStageFinalRankingRules.Execute(stage, paths, clock, stageMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

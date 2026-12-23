@@ -112,13 +112,7 @@ public sealed class ApplyScheduleTests
         var resources = new[] { new ResourceSchedulingContext(resource, [new TimeWindow(_t0, _t0.AddHours(8))]) };
 
         var result = GenerateSchedule.Execute(
-            stage,
-            [],
-            [matchId],
-            horizon,
-            granularity,
-            matches,
-            resources);
+            new GenerateScheduleInput(stage, [], [matchId], horizon, granularity, matches, resources));
 
         result.IsSuccess.Should().BeTrue();
         ApplySchedule.Execute(stage, schedule, result, [matchId]);
