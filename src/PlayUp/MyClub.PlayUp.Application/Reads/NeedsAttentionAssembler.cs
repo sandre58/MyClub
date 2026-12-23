@@ -220,14 +220,18 @@ public static class NeedsAttentionAssembler
             return;
         }
 
-        Standing? overall;
-        Dictionary<GroupId, Standing> groups;
+        PhaseStandings standings;
         try
         {
-            overall = BuildOverall(source, matches, penaltiesByStage);
-            groups = BuildGroups(source, matches, penaltiesByStage);
+            standings = PhaseStandings.From(competition, source, matches, penaltiesByStage);
         }
         catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
+        {
+            return;
+        }
+
+        // Nothing is expected from a phase before one of its matches counts.
+        if (!standings.HasPlayedMatches)
         {
             return;
         }
@@ -237,7 +241,7 @@ public static class NeedsAttentionAssembler
             Standing standing;
             try
             {
-                standing = ResolveStanding(source, path, overall, groups, matches, penaltiesByStage);
+                standing = standings.Resolve(path);
             }
             catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
             {
@@ -268,13 +272,28 @@ public static class NeedsAttentionAssembler
                 continue;
             }
 
+            // After a withdrawal the selection can move. An applied qualification is not replayed:
+            // the freshness warning reports it instead of a blocking item.
+            // Older data holds no provenance: the destination then matches the ranking without withdrawals.
+            var appliedBeforeWithdrawal = standings.HasWithdrawnParticipant
+                                          && (DestinationSatisfaction.HoldsQualificationResolution(
+                                                  destination,
+                                                  source.Id,
+                                                  path)
+                                              || (standings.SelectIgnoringWithdrawals(path) is { } earlier
+                                                  && DestinationSatisfaction.EvaluateQualification(
+                                                      destination,
+                                                      source.Id,
+                                                      path,
+                                                      earlier) == DestinationSatisfaction.Kind.Satisfied));
+
             switch (DestinationSatisfaction.EvaluateQualification(
                         destination,
                         source.Id,
                         path,
                         instruction.EntryId))
             {
-                case DestinationSatisfaction.Kind.Pending:
+                case DestinationSatisfaction.Kind.Pending when !appliedBeforeWithdrawal:
                     items.Add(QualificationPendingItem(
                         ResolveAttentionTargetType(path.Destination),
                         ResolveAttentionTargetId(destination, path.Destination)));
@@ -314,6 +333,11 @@ public static class NeedsAttentionAssembler
                                                 actualId)
                                             : string.Empty
                                     }));
+                            break;
+                        }
+
+                        if (appliedBeforeWithdrawal)
+                        {
                             break;
                         }
 
@@ -486,70 +510,6 @@ public static class NeedsAttentionAssembler
         }
 
         return true;
-    }
-
-    private static Standing BuildOverall(Stage source, IReadOnlyList<MatchAttentionSlice> matches, IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
-    {
-        var participants = matches
-            .Where(match => match is { Status: MatchStatus.Finished, Result: not null })
-            .SelectMany(match => StandingMatchAssembler.StandingParticipantIds(match.HomeEntryId, match.AwayEntryId))
-            .Distinct()
-            .ToArray();
-        return CalculateStanding.Execute(
-            participants,
-            matches,
-            RequireStandingRules(source),
-            CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id));
-    }
-
-    private static Dictionary<GroupId, Standing> BuildGroups(Stage source, IReadOnlyList<MatchAttentionSlice> matches, IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
-    {
-        var result = new Dictionary<GroupId, Standing>();
-        var rules = RequireStandingRules(source);
-        foreach (var group in source.Groups)
-        {
-            result[group.Id] = CalculateStanding.Execute(
-                group.EntryIds,
-                matches,
-                rules,
-                CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id));
-        }
-
-        return result;
-    }
-
-    private static StandingRules RequireStandingRules(Stage source) =>
-        source.Regulation.StandingRules
-        ?? throw new ApplicationFailureException(
-            "Standing rules are required for qualification attention evaluation.",
-            ApplicationErrorCodes.StandingRulesRequired);
-
-    private static Standing ResolveStanding(
-        Stage sourceStage,
-        QualificationPath path,
-        Standing? overallStanding,
-        Dictionary<GroupId, Standing> groupStandings,
-        IReadOnlyList<MatchAttentionSlice> matches,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
-    {
-        if (path.Source.Scope == RankingScope.AcrossGroups)
-        {
-            var position = path.Source.AcrossGroupsPosition
-                           ?? throw new InvalidOperationException("AcrossGroups position missing.");
-            return CrossGroupStandingAssembler.BuildFromAttentionSlices(
-                sourceStage.Groups,
-                groupStandings,
-                position,
-                matches,
-                RequireStandingRules(sourceStage),
-                CalculateStanding.ToStandingPenalties(penaltiesByStage, sourceStage.Id));
-        }
-
-        if (path.Source.GroupId is null && path.Source.Scope != RankingScope.Group)
-            return overallStanding ?? throw new InvalidOperationException("Overall standing missing.");
-        var groupId = path.Source.GroupId
-                      ?? throw new InvalidOperationException("Group id missing.");
-        return groupStandings[groupId];
     }
 
     private static NeedsAttentionItemDto QualificationPendingItem(
