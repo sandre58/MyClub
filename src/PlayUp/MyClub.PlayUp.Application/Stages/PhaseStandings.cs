@@ -105,12 +105,7 @@ public sealed class PhaseStandings
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(matches);
-        return new PhaseStandings(
-            competition,
-            stage,
-            StandingMatchAssembler.Assemble(matches),
-            matches.Select(match => (match.HomeEntryId, match.AwayEntryId)),
-            penaltiesByStage);
+        return FromFacts(competition, stage, matches.Select(MatchFacts.From), penaltiesByStage);
     }
 
     /// <summary>Builds the standings of <paramref name="stage"/> from its match summary rows.</summary>
@@ -123,12 +118,7 @@ public sealed class PhaseStandings
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(matches);
-        return new PhaseStandings(
-            competition,
-            stage,
-            StandingMatchAssembler.Assemble(matches),
-            matches.Select(match => (match.HomeEntryId, match.AwayEntryId)),
-            penaltiesByStage);
+        return FromFacts(competition, stage, matches.Select(MatchFacts.From), penaltiesByStage);
     }
 
     /// <summary>Builds the standings of <paramref name="stage"/> from attention match slices.</summary>
@@ -141,11 +131,21 @@ public sealed class PhaseStandings
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(matches);
+        return FromFacts(competition, stage, matches.Select(MatchFacts.From), penaltiesByStage);
+    }
+
+    private static PhaseStandings FromFacts(
+        Competition? competition,
+        Stage stage,
+        IEnumerable<MatchFacts> matches,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+    {
+        MatchFacts[] facts = [.. matches];
         return new PhaseStandings(
             competition,
             stage,
-            StandingMatchAssembler.Assemble(matches),
-            matches.Select(match => (match.HomeEntryId, match.AwayEntryId)),
+            StandingMatchAssembler.Assemble(facts),
+            facts.Select(match => (match.HomeEntryId, match.AwayEntryId)),
             penaltiesByStage);
     }
 

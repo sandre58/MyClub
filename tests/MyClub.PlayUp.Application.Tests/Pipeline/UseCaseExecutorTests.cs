@@ -485,11 +485,6 @@ public sealed class UseCaseExecutorTests
                 repository.GetByIdForUpdateAsync(scenario.Competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(scenario.Competition);
         matchRepo
-            .Setup(repository => repository.GetByIdsForUpdateAsync(
-                It.Is<IReadOnlyList<MatchId>>(ids => ids.Count == 1 && ids[0].Equals(scenario.Match.Id)),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync([scenario.Match]);
-        matchRepo
             .Setup(repository => repository.ListByStageIdsForUpdateAsync(
                 It.Is<IReadOnlyList<StageId>>(ids => ids.Count == 1 && ids[0].Equals(scenario.Destination.Id)),
                 It.IsAny<CancellationToken>()))
@@ -511,9 +506,7 @@ public sealed class UseCaseExecutorTests
         scenario.Destination.FindSlot("SF1-A")!.EntryId.Should().BeNull();
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         matchRepo.Verify(
-            repository => repository.GetByIdsForUpdateAsync(
-                It.Is<IReadOnlyList<MatchId>>(ids => ids.Count == 1 && ids[0].Equals(scenario.Match.Id)),
-                It.IsAny<CancellationToken>()),
+            repository => repository.ListByStageForUpdateAsync(scenario.Source.Id, It.IsAny<CancellationToken>()),
             Times.Once);
 
         // Anti-N+1: destination stage + match come from batch loads only.
@@ -550,9 +543,8 @@ public sealed class UseCaseExecutorTests
                 repository.GetByIdForUpdateAsync(scenario.Competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(scenario.Competition);
         matchRepo
-            .Setup(repository => repository.GetByIdsForUpdateAsync(
-                It.IsAny<IReadOnlyList<MatchId>>(),
-                It.IsAny<CancellationToken>()))
+            .Setup(repository =>
+                repository.ListByStageForUpdateAsync(scenario.Source.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
         SetupExclusive(unitOfWork);
         SetupCompetitionId(stages, scenario.Source.Id, scenario.Competition.Id);

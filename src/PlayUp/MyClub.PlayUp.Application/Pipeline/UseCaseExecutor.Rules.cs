@@ -27,9 +27,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 ReplaceStageMatchGenerationFormat.Execute(stage, competition, format);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -47,9 +45,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 ReplaceStageSwissSettings.Execute(stage, competition, roundCount, teamCount);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -264,9 +260,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 var standingRules = buildReplacement(stage.Regulation.StandingRules);
                 ReplaceStageStandingRules.Execute(stage, competition, standingRules, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
@@ -285,9 +279,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 ReplaceStageMatchRules.Execute(stage, competition, matchRules, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -304,9 +296,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 BindStageRegulation.Execute(stage, competition, scope, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -323,9 +313,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 ReplaceStageDrawRules.Execute(stage, draws, competition, drawRules, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
@@ -343,9 +331,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
                 ReplaceStageDefaultTieFormat.Execute(stage, competition, tieFormat, stageMatches, clock);
@@ -365,9 +351,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
                 ReplaceRoundTieFormat.Execute(stage, competition, roundId, tieFormat, stageMatches, clock);
@@ -388,9 +372,7 @@ public sealed partial class UseCaseExecutor
             stageId,
             async innerToken =>
             {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
-                    .ConfigureAwait(false);
+                var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
                 ApplyStageTieFormatEdits.Execute(
