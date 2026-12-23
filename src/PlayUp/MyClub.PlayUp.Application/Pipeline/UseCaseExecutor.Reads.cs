@@ -71,7 +71,7 @@ public sealed partial class UseCaseExecutor
             bundle.MatchesByStage,
             penaltiesByStage);
         var analysis = bundle.Competition.Status is CompetitionStatus.Running or CompetitionStatus.Suspended
-            ? CompletionAnalyzer.Analyze(bundle.Competition, bundle.Stages, bundle.DrawsByStage, bundle.MatchesByStage, penaltiesByStage)
+            ? CompletionAnalyzer.Analyze(bundle.Competition, bundle.MatchesByStage, attention)
             : null;
 
         return WorkspaceSummaryAssembler.Assemble(bundle.Competition, attention.Count, analysis);

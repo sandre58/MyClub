@@ -114,12 +114,25 @@ public static class NeedsAttentionAssembler
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage) =>
+        AssembleWithStructureView(competition, stages, drawsByStage, matchesByStage, penaltiesByStage).Attention;
+
+    /// <summary>
+    /// Builds Needs Attention and returns the structure view it was derived from, for reuse in the same read.
+    /// </summary>
+    /// <returns>Needs Attention, and the structure view unless the competition holds no stage.</returns>
+    internal static (NeedsAttentionDto Attention, StructureViewDto? StructureView) AssembleWithStructureView(
+        Competition competition,
+        IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>> matchesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
         ArgumentNullException.ThrowIfNull(matchesByStage);
 
+        using var scope = ReadScope.Open();
         var items = new List<NeedsAttentionItemDto>();
         var coalescedQualificationSlots = new List<NeedsAttentionItemDto>();
         CollectInsufficientParticipants(competition, items);
@@ -148,7 +161,7 @@ public static class NeedsAttentionAssembler
             CupTreeReadSupport.CollectCupFormFeedAttentions(stage, matches, items);
         }
 
-        if (stages.Count == 0) return new NeedsAttentionDto(competition.Id.Value, items);
+        if (stages.Count == 0) return (new NeedsAttentionDto(competition.Id.Value, items), null);
         var structureView = StructureViewAssembler.Assemble(
             competition,
             stages,
@@ -158,7 +171,7 @@ public static class NeedsAttentionAssembler
             resolutionByStage: resolutionByStage);
         StructurePresentedAttentionCollector.Collect(structureView, items, coalescedQualificationSlots);
 
-        return new NeedsAttentionDto(competition.Id.Value, items);
+        return (new NeedsAttentionDto(competition.Id.Value, items), structureView);
     }
 
     private static void CollectInsufficientParticipants(
