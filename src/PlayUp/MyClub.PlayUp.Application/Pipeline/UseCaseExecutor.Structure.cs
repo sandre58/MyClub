@@ -21,12 +21,25 @@ public sealed partial class UseCaseExecutor
     /// Configures primary stage structure from a typed intent (atomic SaveChanges).
     /// First-time create or explicit rebuild of the primary skeleton.
     /// </summary>
-    public async Task<(ConfigureStructureResult Result, StructureViewDto View)> ConfigureStructureAsync(
+    public Task<(ConfigureStructureResult Result, StructureViewDto View)> ConfigureStructureAsync(
         CompetitionId competitionId,
         StructureIntent intent,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(intent);
+        return ConfigureStructureAsync(competitionId, _ => intent, cancellationToken);
+    }
+
+    /// <summary>
+    /// Configures primary stage structure from a typed intent (atomic SaveChanges).
+    /// <paramref name="buildIntent"/> receives the competition maximum team count under the competition lock.
+    /// </summary>
+    public async Task<(ConfigureStructureResult Result, StructureViewDto View)> ConfigureStructureAsync(
+        CompetitionId competitionId,
+        Func<int, StructureIntent> buildIntent,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(buildIntent);
 
         Competition? loaded = null;
         ConfigureStructureResult? result = null;
@@ -35,6 +48,7 @@ public sealed partial class UseCaseExecutor
             async innerToken =>
             {
                 loaded = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
+                var intent = buildIntent(loaded.Regulation.EntryRules.MaximumTeams);
                 Stage? primary = null;
                 if (loaded.StageIds.Count > 0)
                 {
@@ -70,11 +84,25 @@ public sealed partial class UseCaseExecutor
     /// <summary>
     /// Atomic stage birth: identity + skeleton in one SaveChanges.
     /// </summary>
-    public async Task<(Stage Stage, StructureViewDto View)> AddCompetitionStageAsync(
+    public Task<(Stage Stage, StructureViewDto View)> AddCompetitionStageAsync(
         CompetitionId competitionId,
         StructureIntent intent,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(intent);
+        return AddCompetitionStageAsync(competitionId, _ => intent, cancellationToken);
+    }
+
+    /// <summary>
+    /// Atomic stage birth: identity + skeleton in one SaveChanges.
+    /// <paramref name="buildIntent"/> receives the competition maximum team count under the competition lock.
+    /// </summary>
+    public async Task<(Stage Stage, StructureViewDto View)> AddCompetitionStageAsync(
+        CompetitionId competitionId,
+        Func<int, StructureIntent> buildIntent,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(buildIntent);
         Stage? stage = null;
         Competition? competition = null;
         await ExecuteOnCompetitionAsync(
@@ -82,6 +110,7 @@ public sealed partial class UseCaseExecutor
             async innerToken =>
             {
                 competition = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
+                var intent = buildIntent(competition.Regulation.EntryRules.MaximumTeams);
                 stage = AddCompetitionStage.Execute(competition, intent, clock);
                 stages.Add(stage);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
@@ -100,13 +129,29 @@ public sealed partial class UseCaseExecutor
     /// <param name="position">Before or after the anchor.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The new stage and the refreshed structure read model.</returns>
-    public async Task<(Stage Stage, StructureViewDto View)> InsertCompetitionStageAsync(
+    public Task<(Stage Stage, StructureViewDto View)> InsertCompetitionStageAsync(
         CompetitionId competitionId,
         StructureIntent intent,
         StageId anchorStageId,
         StageInsertPosition position,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(intent);
+        return InsertCompetitionStageAsync(competitionId, _ => intent, anchorStageId, position, cancellationToken);
+    }
+
+    /// <summary>
+    /// Positioned stage birth: identity + skeleton + order in one SaveChanges.
+    /// <paramref name="buildIntent"/> receives the competition maximum team count under the competition lock.
+    /// </summary>
+    public async Task<(Stage Stage, StructureViewDto View)> InsertCompetitionStageAsync(
+        CompetitionId competitionId,
+        Func<int, StructureIntent> buildIntent,
+        StageId anchorStageId,
+        StageInsertPosition position,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(buildIntent);
         Stage? stage = null;
         Competition? competition = null;
         await ExecuteOnCompetitionAsync(
@@ -114,6 +159,7 @@ public sealed partial class UseCaseExecutor
             async innerToken =>
             {
                 competition = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
+                var intent = buildIntent(competition.Regulation.EntryRules.MaximumTeams);
                 stage = InsertCompetitionStage.Execute(competition, intent, anchorStageId, position, clock);
                 stages.Add(stage);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
