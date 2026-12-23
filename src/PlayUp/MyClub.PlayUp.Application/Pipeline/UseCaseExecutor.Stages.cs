@@ -379,11 +379,8 @@ public sealed partial class UseCaseExecutor
                 var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 var stageMatches =
                     await matches.ListByStageForUpdateAsync(sourceStageId, innerToken).ConfigureAwait(false);
-                var (overall, groupStandings) = QualificationStandingFactory.Build(
-                    competition,
-                    canonicalSource,
-                    stageMatches,
-                    penaltiesByStage);
+                var standings = PhaseStandings.From(competition, canonicalSource, stageMatches, penaltiesByStage);
+                var (overall, groupStandings) = standings.ForQualification();
 
                 var destinationStageIds = competitionStages
                     .Select(stage => stage.Id)
@@ -403,7 +400,8 @@ public sealed partial class UseCaseExecutor
                     competitionStages,
                     penaltiesByStage,
                     clock,
-                    destinationMatches);
+                    destinationMatches,
+                    standings.VacatedPathOrders());
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

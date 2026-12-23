@@ -176,6 +176,52 @@ public sealed class SwissNextRoundPlanningTests
     }
 
     [Fact]
+    public void Confirm_with_fingerprint_when_no_legal_pairing_returns_generation_failure()
+    {
+        var (competition, stage, round1) = CreateRunningWithRoundOne(2, 2);
+        FinishAll(round1);
+
+        var act = () => GenerateNextRound.Execute(
+            competition,
+            stage,
+            round1,
+            _clock,
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
+            previewFingerprint: "deadbeef");
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
+    }
+
+    [Fact]
+    public void Confirm_with_fingerprint_when_previous_round_unfinished_returns_generation_failure()
+    {
+        var (competition, stage, round1) = CreateRunningWithRoundOne(4, 2);
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(
+            competition,
+            stage,
+            round1,
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
+        preview.Ready.Should().BeFalse();
+        preview.PreviewFingerprint.Should().BeNull();
+
+        var act = () => GenerateNextRound.Execute(
+            competition,
+            stage,
+            round1,
+            _clock,
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
+            previewFingerprint: "cached-from-earlier-preview");
+
+        var failure = act.Should().Throw<ApplicationFailureException>().Which;
+        failure.Code.Should().Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
+        failure.Code.Should().NotBe(ApplicationErrorCodes.SwissRoundPreviewStale);
+    }
+
+    [Fact]
     public void Stale_fingerprint_refuses_generation_without_writing()
     {
         var (competition, stage, round1) = CreateRunningWithRoundOne(4, 2);

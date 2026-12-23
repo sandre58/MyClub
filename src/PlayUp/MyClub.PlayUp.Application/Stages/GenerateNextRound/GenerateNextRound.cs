@@ -113,8 +113,27 @@ public static class GenerateNextRound
             participants,
             penaltiesByStage);
 
+        if (nextRound > 1)
+        {
+            EnsurePreviousRoundFinished(stage, nextRound - 1, existingMatches);
+        }
+
+        if (pairingPreview.IsNoSolution)
+        {
+            throw new ApplicationFailureException(
+                $"No complete legal Swiss pairing for round {nextRound}.",
+                ApplicationErrorCodes.SwissRoundGenerationFailure);
+        }
+
         if (previewFingerprint is not null)
         {
+            EnsureConfirmMatchesPreviewReadiness(
+                competition,
+                stage,
+                existingMatches,
+                competitionStages,
+                penaltiesByStage);
+
             var expected = SwissNextRoundPlanning.ComputeFingerprint(nextRound, pairingPreview);
             if (TryReturnAlreadyCompleteRound(
                     stage,
@@ -142,18 +161,6 @@ public static class GenerateNextRound
                 : throw new ApplicationFailureException(
                     "Swiss round already generated; reload the preview before retrying.",
                     ApplicationErrorCodes.SwissRoundAlreadyGenerated);
-        }
-
-        if (nextRound > 1)
-        {
-            EnsurePreviousRoundFinished(stage, nextRound - 1, existingMatches);
-        }
-
-        if (pairingPreview.IsNoSolution)
-        {
-            throw new ApplicationFailureException(
-                $"No complete legal Swiss pairing for round {nextRound}.",
-                ApplicationErrorCodes.SwissRoundGenerationFailure);
         }
 
         if (existingRound is not null)
@@ -185,6 +192,36 @@ public static class GenerateNextRound
         }
 
         return new GenerateNextRoundResult(matchday.Number, created, pairingPreview.ByeEntryId, false);
+    }
+
+    private static void EnsureConfirmMatchesPreviewReadiness(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<Match> existingMatches,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+    {
+        var evaluation = SwissNextRoundPlanning.Evaluate(
+            competition,
+            stage,
+            existingMatches,
+            competitionStages,
+            penaltiesByStage);
+        if (evaluation.Ready)
+        {
+            return;
+        }
+
+        if (evaluation.BlockerCodes.Contains(SwissGenerateNextRoundBlockers.RoundOneRequiresCaseMaterialization))
+        {
+            throw new ApplicationFailureException(
+                "Place the teams in the phase cases, then create round 1 matches (POST /stages/{id}/matches/materialize-from-slots).",
+                ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
+        }
+
+        throw new ApplicationFailureException(
+            $"Swiss round generation blocked ({string.Join(", ", evaluation.BlockerCodes)}).",
+            ApplicationErrorCodes.SwissRoundGenerationFailure);
     }
 
     private static void EnsureSwissOperationAllowed(Competition competition, Stage stage, int nextRound)

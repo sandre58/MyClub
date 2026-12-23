@@ -60,6 +60,48 @@ internal static class DestinationSatisfaction
             formFingerprint);
     }
 
+    /// <summary>
+    /// Whether <paramref name="destination" /> already holds a team that this qualification path put there.
+    /// </summary>
+    internal static bool HoldsQualificationResolution(
+        Stage destination,
+        StageId sourceStageId,
+        QualificationPath path)
+    {
+        if (path.Destination.TargetsForm || path.Destination.TargetsPopulation)
+        {
+            var fingerprint = FormPathResolutionKey.FromQualification(sourceStageId, path);
+            return destination.FormPathResolutions.Any(resolution => resolution.PathFingerprint == fingerprint);
+        }
+
+        var pathId = ResolutionPathIdentifier.ForQualification(sourceStageId, path);
+        return path.Destination.TargetsGroup
+            ? destination.GroupResolutionProvenances.Any(row => row.SourcePathId == pathId)
+            : destination.Slots.Any(slot => slot.ResolutionProvenance?.SourcePathId == pathId);
+    }
+
+    /// <summary>
+    /// Whether <paramref name="destination" /> attributes <paramref name="entryId" /> to another feed path.
+    /// </summary>
+    internal static bool IsAttributedToAnotherPath(
+        Stage destination,
+        StageId sourceStageId,
+        QualificationPath path,
+        EntryId entryId)
+    {
+        if (path.Destination.TargetsForm || path.Destination.TargetsPopulation)
+        {
+            var fingerprint = FormPathResolutionKey.FromQualification(sourceStageId, path);
+            return destination.FormPathResolutions.Any(resolution =>
+                resolution.EntryId.Equals(entryId) && resolution.PathFingerprint != fingerprint);
+        }
+
+        var pathId = ResolutionPathIdentifier.ForQualification(sourceStageId, path);
+        return path.Destination.TargetsGroup
+               && destination.GroupResolutionProvenances.Any(row =>
+                   row.EntryId.Equals(entryId) && row.SourcePathId != pathId);
+    }
+
     internal static Kind EvaluateProgression(
         Stage destination,
         StageId sourceStageId,

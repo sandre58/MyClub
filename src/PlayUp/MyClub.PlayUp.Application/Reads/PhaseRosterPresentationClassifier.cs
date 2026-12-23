@@ -91,6 +91,7 @@ public static class PhaseRosterPresentationClassifier
                 var state = rule.QualificationPath is not null
                     ? FindQualificationPath(source, rule.QualificationPath) is { } qualPath
                         ? ClassifyUnresolvedQualSeat(
+                            competition,
                             qualPath,
                             source,
                             destination,
@@ -125,6 +126,7 @@ public static class PhaseRosterPresentationClassifier
     }
 
     internal static InboundQualSeatProductState ClassifyUnresolvedQualSeat(
+        Competition competition,
         QualificationPath path,
         Stage sourceStage,
         Stage destination,
@@ -134,13 +136,13 @@ public static class PhaseRosterPresentationClassifier
         if (path.Destination is { TargetsForm: false, TargetsPopulation: false })
         {
             return
-                InboundQualificationSeatProjection.TryResolveSeat(path, sourceStage, destination, matchSummariesByStage, penaltiesByStage) is not null ? InboundQualSeatProductState.ProducibleButNotConsumed : sourceStage.Status is not (StageStatus.Running or StageStatus.Completed) || !TryResolveQualificationInstruction(sourceStage, path, matchSummariesByStage, out var instruction, penaltiesByStage) || instruction is null ? InboundQualSeatProductState.NotYetProducible : MapSatisfaction(DestinationSatisfaction.EvaluateQualification(destination, sourceStage.Id, path, instruction.EntryId));
+                InboundQualificationSeatProjection.TryResolveSeat(path, sourceStage, destination, matchSummariesByStage, penaltiesByStage) is not null ? InboundQualSeatProductState.ProducibleButNotConsumed : sourceStage.Status is not (StageStatus.Running or StageStatus.Completed) || !TryResolveQualificationInstruction(competition, sourceStage, path, matchSummariesByStage, out var instruction, penaltiesByStage) || instruction is null ? InboundQualSeatProductState.NotYetProducible : MapSatisfaction(DestinationSatisfaction.EvaluateQualification(destination, sourceStage.Id, path, instruction.EntryId));
         }
 
         var fingerprint = FormPathResolutionKey.FromQualification(sourceStage.Id, path);
         var witness = destination.FormPathResolutions
             .FirstOrDefault(resolution => resolution.PathFingerprint == fingerprint);
-        return witness is not null ? MapSatisfaction(DestinationSatisfaction.EvaluateQualification(destination, sourceStage.Id, path, witness.EntryId)) : InboundQualificationSeatProjection.TryResolveSeat(path, sourceStage, destination, matchSummariesByStage, penaltiesByStage) is not null ? InboundQualSeatProductState.ProducibleButNotConsumed : sourceStage.Status is not (StageStatus.Running or StageStatus.Completed) || !TryResolveQualificationInstruction(sourceStage, path, matchSummariesByStage, out var instruction1, penaltiesByStage) || instruction1 is null ? InboundQualSeatProductState.NotYetProducible : MapSatisfaction(DestinationSatisfaction.EvaluateQualification(destination, sourceStage.Id, path, instruction1.EntryId));
+        return witness is not null ? MapSatisfaction(DestinationSatisfaction.EvaluateQualification(destination, sourceStage.Id, path, witness.EntryId)) : InboundQualificationSeatProjection.TryResolveSeat(path, sourceStage, destination, matchSummariesByStage, penaltiesByStage) is not null ? InboundQualSeatProductState.ProducibleButNotConsumed : sourceStage.Status is not (StageStatus.Running or StageStatus.Completed) || !TryResolveQualificationInstruction(competition, sourceStage, path, matchSummariesByStage, out var instruction1, penaltiesByStage) || instruction1 is null ? InboundQualSeatProductState.NotYetProducible : MapSatisfaction(DestinationSatisfaction.EvaluateQualification(destination, sourceStage.Id, path, instruction1.EntryId));
     }
 
     private static InboundQualSeatProductState ClassifyUnresolvedProgressionSeat(
@@ -173,6 +175,7 @@ public static class PhaseRosterPresentationClassifier
         };
 
     private static bool TryResolveQualificationInstruction(
+        Competition competition,
         Stage sourceStage,
         QualificationPath path,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
@@ -188,22 +191,16 @@ public static class PhaseRosterPresentationClassifier
         }
 
         var matches = rows.Select(ToAttentionSlice).ToArray();
-        Standing? overall;
-        Dictionary<GroupId, Standing> groups;
-        try
-        {
-            overall = BuildOverall(sourceStage, matches, penaltiesByStage);
-            groups = BuildGroups(sourceStage, matches, penaltiesByStage);
-        }
-        catch (Exception ex) when (ex is ApplicationFailureException or DomainException)
-        {
-            return false;
-        }
-
         Standing standing;
         try
         {
-            standing = ResolveStanding(sourceStage, path, overall, groups, matches, penaltiesByStage);
+            var standings = PhaseStandings.From(competition, sourceStage, matches, penaltiesByStage);
+            if (!standings.HasPlayedMatches)
+            {
+                return false;
+            }
+
+            standing = standings.Resolve(path);
         }
         catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
         {
@@ -230,76 +227,6 @@ public static class PhaseRosterPresentationClassifier
             row.HomeEntryId,
             row.AwayEntryId,
             row.Result);
-
-    private static Standing BuildOverall(Stage source, IReadOnlyList<MatchAttentionSlice> matches, IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
-    {
-        var participants = matches
-            .Where(match => match is { Status: MatchStatus.Finished, Result: not null })
-            .SelectMany(match => StandingMatchAssembler.StandingParticipantIds(match.HomeEntryId, match.AwayEntryId))
-            .Distinct()
-            .ToArray();
-        return CalculateStanding.Execute(
-            participants,
-            matches,
-            RequireStandingRules(source),
-            CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id));
-    }
-
-    private static Dictionary<GroupId, Standing> BuildGroups(
-        Stage source,
-        IReadOnlyList<MatchAttentionSlice> matches,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
-    {
-        var result = new Dictionary<GroupId, Standing>();
-        var rules = RequireStandingRules(source);
-        foreach (var group in source.Groups)
-        {
-            result[group.Id] = CalculateStanding.Execute(
-                group.EntryIds,
-                matches,
-                rules,
-                CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id));
-        }
-
-        return result;
-    }
-
-    private static StandingRules RequireStandingRules(Stage source) =>
-        source.Regulation.StandingRules
-        ?? throw new ApplicationFailureException(
-            "Standing rules are required for qualification seat projection.",
-            ApplicationErrorCodes.StandingRulesRequired);
-
-    private static Standing ResolveStanding(
-        Stage sourceStage,
-        QualificationPath path,
-        Standing? overallStanding,
-        Dictionary<GroupId, Standing> groupStandings,
-        IReadOnlyList<MatchAttentionSlice> matches,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
-    {
-        if (path.Source.Scope == RankingScope.AcrossGroups)
-        {
-            var position = path.Source.AcrossGroupsPosition
-                           ?? throw new InvalidOperationException("AcrossGroups position missing.");
-            return CrossGroupStandingAssembler.BuildFromAttentionSlices(
-                sourceStage.Groups,
-                groupStandings,
-                position,
-                matches,
-                RequireStandingRules(sourceStage),
-                CalculateStanding.ToStandingPenalties(penaltiesByStage, sourceStage.Id));
-        }
-
-        if (path.Source.GroupId is null && path.Source.Scope != RankingScope.Group)
-        {
-            return overallStanding ?? throw new InvalidOperationException("Overall standing missing.");
-        }
-
-        var groupId = path.Source.GroupId
-                      ?? throw new InvalidOperationException("Group id missing.");
-        return groupStandings[groupId];
-    }
 
     private static QualificationPath? FindQualificationPath(
         Stage source,

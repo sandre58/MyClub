@@ -10,6 +10,7 @@ using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
@@ -68,6 +69,32 @@ public sealed class CompetitionFlowAnalyzerTests
         var act = () => PrepareStage.Execute(a, new[] { a, b }.DrawsByStage(), [a, b], _clock);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureCycleDetected);
+    }
+
+    [Fact]
+    public void AnalyzeTopology_cycle_detected_only_on_stages_in_the_cycle_not_upstream_feeder()
+    {
+        var competition = CreateCompetition.Execute("Feeder cycle", _clock);
+        var a = CreateLinkedStage(competition, "A");
+        var b = CreateLinkedStage(competition, "B");
+        var c = CreateLinkedStage(competition, "C");
+        WirePopulationQualification(a, b, 1);
+        WirePopulationQualification(b, c, 1);
+        WirePopulationQualification(c, b, 1);
+
+        var stages = new[] { a, b, c };
+        var draws = stages.DrawsByStage();
+        var topology = CompetitionFlowAnalyzer.AnalyzeTopology(stages, draws, a.Id);
+
+        var cycleStages = topology
+            .Where(d => d.Code == CompetitionFlowAnalyzer.CycleDetected && d.StageId is not null)
+            .Select(d => d.StageId!.Value)
+            .ToHashSet();
+        cycleStages.Should().BeEquivalentTo(new[] { b.Id.Value, c.Id.Value });
+        cycleStages.Should().NotContain(a.Id.Value);
+
+        var prepareFeeder = () => PrepareStage.Execute(a, draws, stages, _clock);
+        prepareFeeder.Should().NotThrow();
     }
 
     [Fact]
@@ -451,5 +478,32 @@ public sealed class CompetitionFlowAnalyzerTests
         view.Stages.Single().StructureIssues.Should().Contain(StructureViewAssembler.IssueOverCapacityEdge);
         view.Readiness.Blockers.Should().Contain(StructureViewAssembler.BlockerOverCapacityEdge);
         view.Readiness.Blockers.Should().NotContain(StructureViewAssembler.BlockerStructureGraphInvalid);
+    }
+
+    private Stage CreateLinkedStage(Competition competition, string name)
+    {
+        var stage = Stage.Create(
+            competition.Id,
+            new StageName(name),
+            StageRegulation.MaterializeFrom(competition.Regulation),
+            _clock);
+        competition.AddStage(stage.Id, _clock);
+        stage.AddGroup(name, _clock);
+        stage.AddMatchday(1, _clock);
+        return stage;
+    }
+
+    private void WirePopulationQualification(Stage source, Stage destination, int position)
+    {
+        source.ReplaceQualificationRules(
+            new QualificationRules(
+            [
+                new QualificationPath(
+                    1,
+                    QualificationSource.Overall(),
+                    new QualificationSelection(SelectionMode.Position, position),
+                    PathDestination.ForPopulation(destination.Id))
+            ]),
+            _clock);
     }
 }

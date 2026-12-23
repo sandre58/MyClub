@@ -175,6 +175,8 @@
     "InvalidJerseyNumber": "Le numéro de maillot ne peut pas être négatif.",
     "DuplicateParticipation": "Ce joueur est déjà sur la feuille.",
     "ExtraTimeOrShootoutOnNonFinalLeg": "Les prolongations et les tirs au but ne sont pas autorisés sur une manche qui n’est pas la dernière.",
+    "ExtraTimeNotAllowedByTieFormat": "Les prolongations ne sont pas autorisées pour ce format de confrontation.",
+    "PenaltyShootoutNotAllowedByTieFormat": "Les tirs au but ne sont pas autorisés pour ce format de confrontation.",
     "FinishedResultMissing": "Seul un match terminé peut perdre son résultat.",
     "InvalidCompositionStatus": "Statut du joueur invalide sur la feuille de match.",
     "InvalidDisciplinaryType": "Type disciplinaire invalide.",
