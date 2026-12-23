@@ -52,7 +52,7 @@ import {
   QualificationRulesDialog,
   ProgressionRulesDialog,
 } from '../schematic/StructureGraphDialogs';
-import { StructurePlacementAwardDialog } from '../intents/StructurePlacementAwardDialog';
+import { StructureFinalRankingDialog } from '../intents/StructureFinalRankingDialog';
 import { StructureManualPlacementDialog } from '../draw/StructureManualPlacementDialog';
 import { StructureGroupPlacementDialog } from '../draw/StructureGroupPlacementDialog';
 import {
@@ -103,7 +103,7 @@ import { StructureDefinitiveReleaseBanner } from '../resolution/StructureDefinit
 import { StructureDefinitiveReleaseOffer } from '../resolution/StructureDefinitiveReleaseOffer';
 import { StructureResolutionReleaseAction } from '../resolution/StructureResolutionReleaseAction';
 import { StructureStaleDrawResolutionActions } from '../resolution/StructureStaleDrawResolutionActions';
-import { hasStaleTirageResolutionOccupant } from '../resolution/structureResolutionOccupants';
+import { hasStaleDrawResolutionOccupant } from '../resolution/structureResolutionOccupants';
 import {
   isSlotFeedAwaitingDraw,
   structureIssueBannersForTile,
@@ -164,7 +164,7 @@ import {
   resolveCompositionTeamsGaugeVariant,
 } from '../composition/compositionBandGauge';
 import { ExitKindMenu } from '../schematic/StructurePhaseRails';
-import { listComposedAffectationEntries } from '../composition/composedAffectationEntries';
+import { listComposedManualEntries } from '../composition/composedManualEntries';
 import {
   hasEngagedTeamsSectionContent,
   resolveCompositionPopulationGaugeCurrent,
@@ -517,11 +517,11 @@ export function StructurePhaseFiche({
     );
   }, [stage, schematicQuery.isSuccess, schematicQuery.data, t]);
 
-  const composedAffectationEntries = useMemo(() => {
+  const composedManualEntries = useMemo(() => {
     if (!stage) {
       return [];
     }
-    return listComposedAffectationEntries(stage, data.participants.entries);
+    return listComposedManualEntries(stage, data.participants.entries);
   }, [stage, data.participants.entries]);
 
   const canShowManualPlacementMenu = stage
@@ -793,7 +793,7 @@ export function StructurePhaseFiche({
     createBlockedReason !== 'emptyPool' &&
     createBlockedReason !== 'emptyPoolUpstream';
   const canEditProg = actions.includes('ReplaceProgressionRules');
-  const canEditPlacement = actions.includes('ReplacePlacementAwardRules');
+  const canEditPlacement = actions.includes('ReplaceFinalRankingRules');
   const canEditTie =
     actions.includes('ReplaceDefaultTieFormat') ||
     actions.includes('ReplaceRoundTieFormat');
@@ -802,7 +802,7 @@ export function StructurePhaseFiche({
   const canRebind = actions.includes('BindToCompetition');
   const canRename = actions.includes('RenameStage');
   const canRebuild = actions.includes('RebuildStructure');
-  const canCompose = actions.includes('ReplaceAffectationAuthoring');
+  const canCompose = actions.includes('ReplaceManualEntries');
 
   const beginRename = () => {
     if (!canRename || renameMutation.isPending) return;
@@ -867,9 +867,9 @@ export function StructurePhaseFiche({
     showActivateDrawCta ||
     canManualPlace ||
     tracksOperationalPlaces;
-  const placementAwards = stage.placementAwards ?? [];
+  const finalRankings = stage.finalRankings ?? [];
   const hasExits = outboundGroups.length > 0;
-  const hasAttribution = placementAwards.length > 0;
+  const hasAttribution = finalRankings.length > 0;
   /** Inter-Stage only — no Sorties create without a downstream peer. */
   const canAddExit = data.stages.length >= 2;
   const canCreateExit = canAddExit && (canEditQualif || canEditProg);
@@ -923,7 +923,7 @@ export function StructurePhaseFiche({
     sections.includes('confrontation') || confrontationIssues.length > 0;
 
   const showSortiesRail = hasExits || canCreateExit || exitsIssues.length > 0;
-  /** Attribution = KO/Cup only (gated by ReplacePlacementAwardRules), or RESULT diagnostics. */
+  /** Attribution = KO/Cup only (gated by ReplaceFinalRankingRules), or RESULT diagnostics. */
   const showAttributionRail =
     canEditPlacement || attributionOwnedIssues.length > 0;
   const showOutRail = showSortiesRail || showAttributionRail;
@@ -1215,10 +1215,10 @@ export function StructurePhaseFiche({
         stageStatus: stageDiagnosticContext.stageStatus,
         isEntryBaselineStage: stageDiagnosticContext.isEntryBaselineStage,
         hasInboundQualProgFeed: stageDiagnosticContext.hasInboundQualProgFeed,
-        affectationEntryCount: compositionPrepActions
-          ? stageDiagnosticContext.affectationEntryCount
+        manualEntryCount: compositionPrepActions
+          ? stageDiagnosticContext.manualEntryCount
           : (stage.compositionEntryCount ??
-            stageDiagnosticContext.affectationEntryCount),
+            stageDiagnosticContext.manualEntryCount),
       }}
       className={
         sharedCompositionPopulationGauge
@@ -1232,14 +1232,14 @@ export function StructurePhaseFiche({
       ? compositionPopulationGaugeFooter
       : compositionInboundResolvedGaugeFooter;
   const teamsComposeActionLabel =
-    composedAffectationEntries.length > 0 ||
-    (stage.affectationPreviewNames?.length ?? 0) > 0 ||
-    (stage.affectationIneligibleCount ?? 0) > 0
+    composedManualEntries.length > 0 ||
+    (stage.manualEntryPreviewNames?.length ?? 0) > 0 ||
+    (stage.manualEntryIneligibleCount ?? 0) > 0
       ? t('entries.editComposition')
       : t('entries.addAffectation');
   const showStaleDrawResolution =
     !isCompletedStage &&
-    hasStaleTirageResolutionOccupant(stage.resolutionOccupants) &&
+    hasStaleDrawResolutionOccupant(stage.resolutionOccupants) &&
     stageHasAppliedDraw;
   const staleDrawResolutionPanel = showStaleDrawResolution ? (
     <StructureStaleDrawResolutionActions
@@ -1373,7 +1373,7 @@ export function StructurePhaseFiche({
       ? 'structure-phase-composition__grid--with-qualifiers'
       : null,
     showAffectationSection
-      ? 'structure-phase-composition__grid--with-affectation'
+      ? 'structure-phase-composition__grid--with-manual-entries'
       : null,
     showQualifiersSection && !showTeamsSection
       ? 'structure-phase-composition__grid--without-teams'
@@ -1671,7 +1671,7 @@ export function StructurePhaseFiche({
               attributionEditControl={attributionEditControl}
               attributionBanners={railIssueBanner(attributionBanners)}
               hasAttribution={hasAttribution}
-              placementAwards={placementAwards}
+              finalRankings={finalRankings}
             />
 
             <StructurePhaseRegulationStrip
@@ -1734,7 +1734,7 @@ export function StructurePhaseFiche({
                   : null
               }
             />
-            <StructurePlacementAwardDialog
+            <StructureFinalRankingDialog
               data={data}
               stage={stage}
               open={edit === 'placement'}

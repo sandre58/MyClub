@@ -116,7 +116,7 @@ export function stagePopulationGap(
   const places = resolvePlacesN(stage);
   if (places == null || places <= 0) return null;
   const entries =
-    (stage.affectationEntryCount ?? 0) +
+    (stage.manualEntryCount ?? 0) +
     inboundPopulationConfiguredVolume(data, stage.stageId);
   return entries - places;
 }

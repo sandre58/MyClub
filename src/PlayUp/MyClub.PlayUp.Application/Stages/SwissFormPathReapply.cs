@@ -42,9 +42,9 @@ internal static class SwissFormPathReapply
             return;
         }
 
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(destination);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(destination);
         proposed[slot.SlotKey] = next;
-        MaterializedOpponentCoherence.EnsureCupPairsCoherent(destination, proposed, snapshots);
+        MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(destination, proposed, snapshots);
         throw new ApplicationFailureException(
             $"Form path reapplication refused: '{witness.EntryId}' still occupies case '{slot.SlotKey}'.",
             ApplicationErrorCodes.SwissFormPathOccupiesSlot);

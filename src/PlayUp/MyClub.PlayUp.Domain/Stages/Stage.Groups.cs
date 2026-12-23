@@ -757,7 +757,7 @@ public sealed partial class Stage
                 StageErrorCodes.EntryNotFound);
         }
 
-        MaterializedOpponentCoherence.EnsureEntryNotBoundToAttachedMatch(
+        MaterializedOpponentCoherenceValidator.EnsureEntryNotBoundToAttachedMatch(
             this,
             entryId,
             materializedParticipants ?? []);

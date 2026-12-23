@@ -60,10 +60,10 @@ internal static class CupTreeLot3TestScaffold
             entries.Add(competition.AddEntry(TeamId.New(), $"Team {i + 1}", clock).Id);
         }
 
-        stage.ReplaceAffectationAuthoring(entries, clock);
+        stage.ReplaceManualEntries(entries, clock);
         for (var i = 0; i < slotCount - skipLastSlots; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], clock, ResolutionProvenance.Unverified());
         }
     }
 

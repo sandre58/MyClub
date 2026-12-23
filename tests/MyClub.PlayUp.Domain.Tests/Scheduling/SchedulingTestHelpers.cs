@@ -35,8 +35,8 @@ internal static class SchedulingTestHelpers
         IReadOnlyList<TimeWindow>? allowedStartWindows = null,
         IReadOnlyList<ResourceId>? allowedResourceIds = null,
         DateTimeOffset? imposedStart = null,
-        MatchParticipantRef? home = null,
-        MatchParticipantRef? away = null) =>
+        ScheduledParticipantRef? home = null,
+        ScheduledParticipantRef? away = null) =>
         new(
             id,
             Duration(durationMinutes),

@@ -128,7 +128,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
             var ids = Enumerable.Range(0, 2)
                 .Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id)
                 .ToArray();
-            stage.ReplaceAffectationAuthoring(ids, _clock);
+            stage.ReplaceManualEntries(ids, _clock);
             var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Slot, _clock, [stage]);
             ConfigureDrawInputs.Execute(stage, draws, draw.Id, DrawInputs.ForSlot(ids), [stage]);
             StageDrawService.RecordDrawResolution(
@@ -143,10 +143,10 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
                 _clock);
             PublishDraw.Execute(stage, draws, draw.Id, _clock);
             stage.SeedEntryRoundBracketPairs();
-            stage.ApplyResolvedEntry("SF1-A", ids[0], _clock, ResolutionProvenance.NonVerifiee());
-            stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry("SF1-A", ids[0], _clock, ResolutionProvenance.Unverified());
+            stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.Unverified());
             PrepareStage.Execute(stage, new Dictionary<StageId, StageDraws> { [stage.Id] = draws }, [stage], _clock);
-            stage.ReplaceAffectationAuthoring([ids[0]], _clock);
+            stage.ReplaceManualEntries([ids[0]], _clock);
             DrawConsumptionConformance.IsObsoleteForConsumption(draws.GetDraw(draw.Id), stage).Should().BeTrue();
 
             var hub = AssembleHub(competition, [stage], new Dictionary<StageId, StageDraws> { [stage.Id] = draws }, []);
@@ -195,12 +195,12 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         var competition = CreateCompetition.Execute("recette-r5a", _clock);
         var stage = CreateSemiStage(competition);
         competition.AddStage(stage.Id, _clock);
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules([new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1)]),
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules([new FinalRankingPath("P1", ProgressionOutcome.Winner, 1)]),
             _clock);
         stage.ReplaceBracketPairs([new BracketPair("P2", "SF2-A", "SF2-B")]);
-        stage.ApplyResolvedEntry("SF2-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("SF2-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF2-A", EntryId.New(), _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("SF2-B", EntryId.New(), _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
 
         var result = MaterializeCupFromOccupiedSlots.Execute(
@@ -270,13 +270,13 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         stage.AddSlot("F-A");
         stage.AddSlot("F-B");
         stage.ReplaceBracketPairs([new BracketPair("FINAL", "F-A", "F-B")]);
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules([new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1)]),
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules([new FinalRankingPath("FINAL", ProgressionOutcome.Winner, 1)]),
             _clock);
         stage.ClearBracketPairs();
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
+        stage.ReplaceManualEntries([a, b], _clock);
         stage.AssignEntryToSlot("F-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("F-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.Prepare(_clock);

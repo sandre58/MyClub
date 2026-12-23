@@ -168,7 +168,7 @@ public sealed partial class Match
         EnsureSubstitutionSequenceValid(tentative);
 
         existing.Correct(side, outMemberId, inMemberId);
-        Raise(new MatchRecordedSubstitutionChanged(
+        Raise(new MatchRecordedSubstitutionCorrected(
             Id, substitutionId, side, outMemberId, inMemberId, clock));
     }
 
@@ -245,7 +245,7 @@ public sealed partial class Match
         }
 
         evt.Correct(memberId, type);
-        Raise(new MatchRecordedDisciplinaryEventChanged(Id, evt.Id, memberId, type, clock));
+        Raise(new MatchRecordedDisciplinaryEventCorrected(Id, evt.Id, memberId, type, clock));
     }
 
     /// <summary>
@@ -279,7 +279,7 @@ public sealed partial class Match
         }
 
         goal.Correct(scorerMemberId, creditedSide, assisterMemberId);
-        Raise(new MatchRecordedGoalChanged(
+        Raise(new MatchRecordedGoalCorrected(
             Id, goal.Id, scorerMemberId, creditedSide, assisterMemberId, clock));
     }
 

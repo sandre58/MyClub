@@ -17,12 +17,12 @@ export type TeamsPoolSource = 'authoring' | 'runtimeOrUndetermined';
 
 export type PlacesStripLayout = 'full' | 'compactSummary' | 'historical';
 
-const ACTION_REPLACE_AFFECTATION = 'ReplaceAffectationAuthoring';
+const ACTION_REPLACE_MANUAL_ENTRIES = 'ReplaceManualEntries';
 
-export function canEditAffectationAuthoring(
+export function canEditManualEntries(
   stage: Pick<StructureStageHubSummary, 'actions'>,
 ): boolean {
-  return (stage.actions ?? []).includes(ACTION_REPLACE_AFFECTATION);
+  return (stage.actions ?? []).includes(ACTION_REPLACE_MANUAL_ENTRIES);
 }
 
 export function resolveCompositionTileMode(
@@ -34,7 +34,7 @@ export function resolveCompositionTileMode(
   if (stage.status === 'Running' || stage.status === 'Suspended') {
     return 'exploitation';
   }
-  if (stage.status === 'Ready' && !canEditAffectationAuthoring(stage)) {
+  if (stage.status === 'Ready' && !canEditManualEntries(stage)) {
     return 'exploitation';
   }
   if (stage.status === 'Draft' || stage.status === 'Ready') {
@@ -192,9 +192,9 @@ export function hasEngagedTeamsSectionContent(
   mode: CompositionTileMode,
   stage: Pick<
     StructureStageHubSummary,
-    | 'affectationEntryIds'
-    | 'affectationPreviewNames'
-    | 'affectationIneligibleCount'
+    | 'manualEntryIds'
+    | 'manualEntryPreviewNames'
+    | 'manualEntryIneligibleCount'
     | 'compositionEntryIds'
     | 'compositionEntryCount'
     | 'compositionPreviewNames'
@@ -208,11 +208,11 @@ export function hasEngagedTeamsSectionContent(
     return true;
   }
   if (mode === 'prep') {
-    const composedIds = stage.affectationEntryIds ?? EMPTY_ENTRY_IDS;
+    const composedIds = stage.manualEntryIds ?? EMPTY_ENTRY_IDS;
     return (
       composedIds.length > 0 ||
-      (stage.affectationPreviewNames?.length ?? 0) > 0 ||
-      (stage.affectationIneligibleCount ?? 0) > 0
+      (stage.manualEntryPreviewNames?.length ?? 0) > 0 ||
+      (stage.manualEntryIneligibleCount ?? 0) > 0
     );
   }
   if (resolveEngagedPoolResolution(stage).kind === 'undetermined') {

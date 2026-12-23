@@ -414,7 +414,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
 
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         var draws = new StageDraws(stage.Id);
         ReplaceStageDrawRules.Execute(stage, draws, competition, new DrawRules(DrawMode.Random), _clock);
         var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Slot, _clock, [stage]);
@@ -442,7 +442,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
             .Select(index => AddEntry.Execute(competition, $"G{index}", _clock).Id)
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, entries[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, entries[1]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, entries[2]);
@@ -468,7 +468,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
 
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
         var entries = competition.Entries.Select(entry => entry.Id.Value).ToArray();
-        stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(entry => entry.Id)], _clock);
+        stage.ReplaceManualEntries([.. competition.Entries.Select(entry => entry.Id)], _clock);
         return (competition, stage, entries);
     }
 

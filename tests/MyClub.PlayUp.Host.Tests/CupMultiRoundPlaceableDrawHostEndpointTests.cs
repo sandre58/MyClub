@@ -265,7 +265,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
             .WithTeams(teamCount)
             .WithStructure(StructureIntent.CupTree(4, 3, thirdPlaceEnabled: false));
         var stage = situation.RequirePrimaryStage();
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
         ReplaceStageDrawRules.Execute(
@@ -286,14 +286,14 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
         var situation = TestCompetition.Create("Cup feed guard", _clock).WithTeams(8);
         situation.WithStructure(StructureIntent.CupTree(4, 3, thirdPlaceEnabled: thirdPlace));
         var cup = situation.RequirePrimaryStage();
-        cup.ReplaceAffectationAuthoring(
+        cup.ReplaceManualEntries(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
         var groups = AddCompetitionStage.Execute(
             situation.Competition,
             StructureIntent.Groups(2, 4),
             _clock);
-        groups.ReplaceAffectationAuthoring(
+        groups.ReplaceManualEntries(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
 
@@ -347,7 +347,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
             StructureIntent.Championship("League"),
             _clock);
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        league.ReplaceAffectationAuthoring(entries, _clock);
+        league.ReplaceManualEntries(entries, _clock);
         league.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -404,7 +404,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
             StructureIntent.Cup(2, "Playoff"),
             _clock);
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        source.ReplaceAffectationAuthoring(entries, _clock);
+        source.ReplaceManualEntries(entries, _clock);
         var addFixture = source.FindFixtureByBracketPairKey("P1")
                       ?? source.AddFixture(source.Rounds[0].Id, _clock, source.Slots[0].SlotKey, source.Slots[1].SlotKey, "P1");
         source.ReplaceRegulation(

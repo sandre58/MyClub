@@ -20,96 +20,96 @@ public sealed class StageCompositionEntriesTests
     private readonly CompetitionId _competitionId = CompetitionId.New();
 
     [Fact]
-    public void ReplaceAffectationAuthoring_stores_authoring_and_syncs_composition()
+    public void ReplaceManualEntries_stores_authoring_and_syncs_composition()
     {
         var stage = Stage.Create(_competitionId, new StageName("Root"), SampleRegulations.Standard(), _clock);
         stage.ClearDomainEvents();
         var a = EntryId.New();
         var b = EntryId.New();
 
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
+        stage.ReplaceManualEntries([a, b], _clock);
 
-        stage.AffectationAuthoring.Select(e => e.EntryId).Should().Equal(a, b);
+        stage.ManualEntries.Select(e => e.EntryId).Should().Equal(a, b);
         stage.CompositionEntries.Select(e => e.EntryId).Should().Equal(a, b);
-        stage.DomainEvents.Should().Contain(e => e is StageAffectationAuthoringReplaced);
+        stage.DomainEvents.Should().Contain(e => e is StageManualEntriesReplaced);
         stage.DomainEvents.Should().Contain(e => e is StageCompositionEntriesReplaced);
     }
 
     [Fact]
-    public void ReplaceAffectationAuthoring_rejects_duplicates()
+    public void ReplaceManualEntries_rejects_duplicates()
     {
         var stage = Stage.Create(_competitionId, new StageName("Root"), SampleRegulations.Standard(), _clock);
         var a = EntryId.New();
 
-        var act = () => stage.ReplaceAffectationAuthoring([a, a], _clock);
+        var act = () => stage.ReplaceManualEntries([a, a], _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
     }
 
     [Fact]
-    public void ReplaceAffectationAuthoring_allows_partial_and_clear_authoring()
+    public void ReplaceManualEntries_allows_partial_and_clear_authoring()
     {
         var stage = Stage.Create(_competitionId, new StageName("Root"), SampleRegulations.Standard(), _clock);
         var a = EntryId.New();
-        stage.ReplaceAffectationAuthoring([a], _clock);
+        stage.ReplaceManualEntries([a], _clock);
         stage.ClearDomainEvents();
 
-        stage.ReplaceAffectationAuthoring([], _clock);
+        stage.ReplaceManualEntries([], _clock);
 
-        stage.AffectationAuthoring.Should().BeEmpty();
+        stage.ManualEntries.Should().BeEmpty();
         stage.CompositionEntries.Should().BeEmpty();
-        stage.DomainEvents.Should().Contain(e => e is StageAffectationAuthoringReplaced);
+        stage.DomainEvents.Should().Contain(e => e is StageManualEntriesReplaced);
         stage.DomainEvents.Should().Contain(e => e is StageCompositionEntriesReplaced);
     }
 
     [Fact]
-    public void ReplaceAffectationAuthoring_preserves_apply_resolved_entries()
+    public void ReplaceManualEntries_preserves_apply_resolved_entries()
     {
         var stage = Stage.Create(_competitionId, new StageName("Root"), SampleRegulations.Standard(), _clock);
         var affectation = EntryId.New();
         var resolved = EntryId.New();
-        stage.ReplaceAffectationAuthoring([affectation], _clock);
-        stage.AddResolvedPopulationEntry(resolved, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ReplaceManualEntries([affectation], _clock);
+        stage.AddResolvedPopulationEntry(resolved, _clock, ResolutionProvenance.Unverified());
         stage.ClearDomainEvents();
 
-        stage.ReplaceAffectationAuthoring([affectation], _clock);
+        stage.ReplaceManualEntries([affectation], _clock);
 
-        stage.AffectationAuthoring.Select(e => e.EntryId).Should().Equal(affectation);
+        stage.ManualEntries.Select(e => e.EntryId).Should().Equal(affectation);
         stage.CompositionEntries.Select(e => e.EntryId).Should().BeEquivalentTo([affectation, resolved]);
         stage.DomainEvents.Should().BeEmpty();
     }
 
     [Fact]
-    public void ReplaceAffectationAuthoring_removing_authoring_keeps_apply_only_membership()
+    public void ReplaceManualEntries_removing_authoring_keeps_apply_only_membership()
     {
         var stage = Stage.Create(_competitionId, new StageName("Root"), SampleRegulations.Standard(), _clock);
         var affectation = EntryId.New();
         var resolved = EntryId.New();
-        stage.ReplaceAffectationAuthoring([affectation], _clock);
-        stage.AddResolvedPopulationEntry(resolved, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ReplaceManualEntries([affectation], _clock);
+        stage.AddResolvedPopulationEntry(resolved, _clock, ResolutionProvenance.Unverified());
         stage.ClearDomainEvents();
 
-        stage.ReplaceAffectationAuthoring([], _clock);
+        stage.ReplaceManualEntries([], _clock);
 
-        stage.AffectationAuthoring.Should().BeEmpty();
+        stage.ManualEntries.Should().BeEmpty();
         stage.CompositionEntries.Select(e => e.EntryId).Should().Equal(resolved);
-        stage.DomainEvents.Should().Contain(e => e is StageAffectationAuthoringReplaced);
+        stage.DomainEvents.Should().Contain(e => e is StageManualEntriesReplaced);
         stage.DomainEvents.Should().Contain(e => e is StageCompositionEntriesReplaced);
     }
 
     [Fact]
-    public void ReplaceAffectationAuthoring_never_wipes_composition_wholesale()
+    public void ReplaceManualEntries_never_wipes_composition_wholesale()
     {
         var stage = Stage.Create(_competitionId, new StageName("Root"), SampleRegulations.Standard(), _clock);
         var a = EntryId.New();
         var b = EntryId.New();
         var resolved = EntryId.New();
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AddResolvedPopulationEntry(resolved, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ReplaceManualEntries([a, b], _clock);
+        stage.AddResolvedPopulationEntry(resolved, _clock, ResolutionProvenance.Unverified());
 
-        stage.ReplaceAffectationAuthoring([a], _clock);
+        stage.ReplaceManualEntries([a], _clock);
 
-        stage.AffectationAuthoring.Select(e => e.EntryId).Should().Equal(a);
+        stage.ManualEntries.Select(e => e.EntryId).Should().Equal(a);
         stage.CompositionEntries.Select(e => e.EntryId).Should().BeEquivalentTo([a, resolved]);
         stage.CompositionEntries.Should().NotContain(e => e.EntryId.Equals(b));
     }
@@ -120,15 +120,15 @@ public sealed class StageCompositionEntriesTests
         var stage = Stage.Create(_competitionId, new StageName("Root"), SampleRegulations.Standard(), _clock);
         var a = EntryId.New();
         var resolved = EntryId.New();
-        stage.ReplaceAffectationAuthoring([a], _clock);
-        stage.AddResolvedPopulationEntry(resolved, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ReplaceManualEntries([a], _clock);
+        stage.AddResolvedPopulationEntry(resolved, _clock, ResolutionProvenance.Unverified());
         stage.ClearDomainEvents();
 
         stage.ClearCompositionEntries(_clock);
 
-        stage.AffectationAuthoring.Should().BeEmpty();
+        stage.ManualEntries.Should().BeEmpty();
         stage.CompositionEntries.Should().BeEmpty();
-        stage.DomainEvents.Should().Contain(e => e is StageAffectationAuthoringReplaced);
+        stage.DomainEvents.Should().Contain(e => e is StageManualEntriesReplaced);
         stage.DomainEvents.Should().Contain(e => e is StageCompositionEntriesReplaced);
     }
 
@@ -148,14 +148,14 @@ public sealed class StageCompositionEntriesTests
     {
         var stage = Stage.Create(_competitionId, new StageName("Root"), SampleRegulations.Standard(), _clock);
         var a = EntryId.New();
-        stage.ReplaceAffectationAuthoring([a], _clock);
+        stage.ReplaceManualEntries([a], _clock);
         stage.ClearDomainEvents();
 
         stage.RemoveCompositionEntryIfPresent(a, _clock);
 
-        stage.AffectationAuthoring.Should().BeEmpty();
+        stage.ManualEntries.Should().BeEmpty();
         stage.CompositionEntries.Should().BeEmpty();
-        stage.DomainEvents.Should().Contain(e => e is StageAffectationAuthoringReplaced);
+        stage.DomainEvents.Should().Contain(e => e is StageManualEntriesReplaced);
         stage.DomainEvents.Should().Contain(e => e is StageCompositionEntriesReplaced);
     }
 
@@ -166,13 +166,13 @@ public sealed class StageCompositionEntriesTests
         var group = stage.AddGroup("A", _clock);
         var staying = EntryId.New();
         var leaving = EntryId.New();
-        stage.ReplaceAffectationAuthoring([staying, leaving], _clock);
+        stage.ReplaceManualEntries([staying, leaving], _clock);
         stage.AssignEntryToGroup(group.Id, leaving);
 
-        stage.ReplaceAffectationAuthoring([staying], _clock);
+        stage.ReplaceManualEntries([staying], _clock);
 
         group.EntryIds.Should().NotContain(leaving);
-        stage.AffectationAuthoring.Select(entry => entry.EntryId).Should().Equal(staying);
+        stage.ManualEntries.Select(entry => entry.EntryId).Should().Equal(staying);
         stage.CompositionEntries.Select(entry => entry.EntryId).Should().BeEquivalentTo([staying]);
     }
 
@@ -184,7 +184,7 @@ public sealed class StageCompositionEntriesTests
         var matchday = stage.AddMatchday(1, _clock);
         var staying = EntryId.New();
         var leaving = EntryId.New();
-        stage.ReplaceAffectationAuthoring([staying, leaving], _clock);
+        stage.ReplaceManualEntries([staying, leaving], _clock);
         stage.AssignEntryToGroup(group.Id, staying);
         stage.AssignEntryToGroup(group.Id, leaving);
         var fixture = stage.AddFixture(matchday.Id, _clock);
@@ -192,12 +192,12 @@ public sealed class StageCompositionEntriesTests
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         var snapshots = new[] { new MatchParticipantSnapshot(match.Id, staying, leaving) };
 
-        var act = () => stage.ReplaceAffectationAuthoring([staying], _clock, snapshots);
+        var act = () => stage.ReplaceManualEntries([staying], _clock, snapshots);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.CompositionWithdrawalGroupMembershipBlocked);
         group.EntryIds.Should().Contain(leaving);
-        stage.AffectationAuthoring.Select(entry => entry.EntryId).Should().Equal(staying, leaving);
+        stage.ManualEntries.Select(entry => entry.EntryId).Should().Equal(staying, leaving);
     }
 
     [Fact]
@@ -207,19 +207,19 @@ public sealed class StageCompositionEntriesTests
         var group = stage.AddGroup("A", _clock);
         var staying = EntryId.New();
         var leaving = EntryId.New();
-        stage.ReplaceAffectationAuthoring([staying, leaving], _clock);
+        stage.ReplaceManualEntries([staying, leaving], _clock);
         stage.AssignEntryToGroup(group.Id, leaving);
         stage.WriteGroupResolutionProvenance(
             group.Id,
             leaving,
             new ResolutionProvenance(ResolutionProvenanceKind.Qualification, "Q|path", "fp"));
 
-        var act = () => stage.ReplaceAffectationAuthoring([staying], _clock);
+        var act = () => stage.ReplaceManualEntries([staying], _clock);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.CompositionWithdrawalGroupMembershipBlocked);
         group.EntryIds.Should().Contain(leaving);
-        stage.AffectationAuthoring.Select(entry => entry.EntryId).Should().Equal(staying, leaving);
+        stage.ManualEntries.Select(entry => entry.EntryId).Should().Equal(staying, leaving);
     }
 
     [Fact]
@@ -228,7 +228,7 @@ public sealed class StageCompositionEntriesTests
         var stage = Stage.Create(_competitionId, new StageName("Poules"), SampleRegulations.Standard(), _clock);
         var group = stage.AddGroup("A", _clock);
         var entryId = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entryId], _clock);
+        stage.ReplaceManualEntries([entryId], _clock);
         stage.AssignEntryToGroup(group.Id, entryId);
         stage.WriteGroupResolutionProvenance(
             group.Id,
@@ -239,7 +239,7 @@ public sealed class StageCompositionEntriesTests
 
         group.EntryIds.Should().BeEmpty();
         stage.CompositionEntries.Should().BeEmpty();
-        stage.AffectationAuthoring.Should().BeEmpty();
+        stage.ManualEntries.Should().BeEmpty();
     }
 
     [Fact]

@@ -62,9 +62,9 @@ public sealed class StageDrawDisplayTests
         var away = AddEntry.Execute(competition, "B", _clock).Id;
         var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(cup, cup.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        cup.ReplaceAffectationAuthoring([home, away], _clock);
+        cup.ReplaceManualEntries([home, away], _clock);
         var fed = cup.Slots[0].SlotKey;
-        cup.ApplyResolvedEntry(fed, home, _clock, ResolutionProvenance.NonVerifiee());
+        cup.ApplyResolvedEntry(fed, home, _clock, ResolutionProvenance.Unverified());
         var league = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
         league.ReplaceQualificationRules(
             new QualificationRules(
@@ -151,7 +151,7 @@ public sealed class StageDrawDisplayTests
     {
         var (competition, stage, entries) = Cup(2);
         var key = stage.Slots[0].SlotKey;
-        stage.ApplyResolvedEntry(key, entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(key, entries[0], _clock, ResolutionProvenance.Unverified());
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         var cell = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage])
             .Draws.Single(item => item.Id == draw.Id.Value)
@@ -192,7 +192,7 @@ public sealed class StageDrawDisplayTests
     {
         var (competition, stage, entries) = Cup(4);
         var withdrawnKey = stage.Slots[0].SlotKey;
-        stage.ApplyResolvedEntry(withdrawnKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(withdrawnKey, entries[0], _clock, ResolutionProvenance.Unverified());
         stage.RemoveCompositionEntryIfPresent(entries[0], _clock);
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         var overview = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
@@ -215,7 +215,7 @@ public sealed class StageDrawDisplayTests
     {
         var (competition, stage, entries) = Cup(4);
         var keys = stage.Slots.Select(slot => slot.SlotKey).ToArray();
-        stage.ApplyResolvedEntry(keys[0], entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(keys[0], entries[0], _clock, ResolutionProvenance.Unverified());
         var draw = ResolvePartial(stage);
         PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
@@ -296,7 +296,7 @@ public sealed class StageDrawDisplayTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
@@ -363,7 +363,7 @@ public sealed class StageDrawDisplayTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(slots), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         return (competition, stage, entries);
     }
 }

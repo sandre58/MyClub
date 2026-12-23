@@ -127,8 +127,8 @@ public enum StructureResolutionIndeterminacyCause
 /// <param name="ProvenanceKind">Persisted provenance category.</param>
 /// <param name="SourcePathId">Persisted source path identifier.</param>
 /// <param name="State">
-/// Freshness. Never rewritten for <see cref="ResolutionProvenanceKind.Directe"/> or
-/// <see cref="ResolutionProvenanceKind.NonVerifiee"/>.
+/// Freshness. Never rewritten for <see cref="ResolutionProvenanceKind.Direct"/> or
+/// <see cref="ResolutionProvenanceKind.Unverified"/>.
 /// </param>
 /// <param name="SlotKey">
 /// Slot key when <paramref name="Target" /> is <see cref="StructureResolutionOccupantTarget.Slot"/>

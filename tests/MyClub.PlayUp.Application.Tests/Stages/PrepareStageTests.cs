@@ -46,7 +46,7 @@ public sealed class PrepareStageTests
         target.AddSlot("SF1-B");
         var a = EntryId.New();
         var b = EntryId.New();
-        target.ReplaceAffectationAuthoring([a, b], _clock);
+        target.ReplaceManualEntries([a, b], _clock);
         target.AssignEntryToSlot("SF1-A", a, CompetitionInboundFeeds.For(target, [target]), _clock);
         target.AssignEntryToSlot("SF1-B", b, CompetitionInboundFeeds.For(target, [target]), _clock);
 
@@ -82,7 +82,7 @@ public sealed class PrepareStageTests
         target.AddRound("QF", _clock);
         target.AddSlot("SF1-A");
         var directEntry = EntryId.New();
-        target.ReplaceAffectationAuthoring([directEntry], _clock);
+        target.ReplaceManualEntries([directEntry], _clock);
         target.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(target, [target]), _clock);
         var drawEntry = EntryId.New();
         var draw = target.CreateDraw(DrawResolutionKind.Slot, _clock);
@@ -119,7 +119,7 @@ public sealed class PrepareStageTests
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
+        stage.ReplaceManualEntries([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
@@ -165,7 +165,7 @@ public sealed class PrepareStageTests
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
+        stage.ReplaceManualEntries([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
@@ -206,14 +206,14 @@ public sealed class PrepareStageTests
         stage.ReplaceBracketPairs([new BracketPair("FINAL", "F-A", "F-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
+        stage.ReplaceManualEntries([a, b], _clock);
         stage.AssignEntryToSlot("F-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("F-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules(
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules(
             [
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1),
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Loser, 2)
+                new FinalRankingPath("FINAL", ProgressionOutcome.Winner, 1),
+                new FinalRankingPath("FINAL", ProgressionOutcome.Loser, 2)
             ]),
             _clock);
 
@@ -237,7 +237,7 @@ public sealed class PrepareStageTests
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
+        stage.ReplaceManualEntries([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
 
@@ -273,7 +273,7 @@ public sealed class PrepareStageTests
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
+        stage.ReplaceManualEntries([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
@@ -438,7 +438,7 @@ public sealed class PrepareStageTests
         final.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
-        final.ReplaceAffectationAuthoring([a, b], _clock);
+        final.ReplaceManualEntries([a, b], _clock);
         final.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(final, [final]), _clock);
         final.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(final, [final]), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
@@ -507,7 +507,7 @@ public sealed class PrepareStageTests
         source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
-        source.ReplaceAffectationAuthoring([a, b], _clock);
+        source.ReplaceManualEntries([a, b], _clock);
         source.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(source, [source]), _clock);
         source.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(source, [source]), _clock);
         semi.AddRound("SF", _clock);

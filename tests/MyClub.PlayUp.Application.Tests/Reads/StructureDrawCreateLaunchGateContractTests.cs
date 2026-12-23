@@ -65,8 +65,8 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring([e1.Id, e2.Id], _clock);
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, e1.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ReplaceManualEntries([e1.Id, e2.Id], _clock);
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, e1.Id, _clock, ResolutionProvenance.Unverified());
 
         var facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             stage,
@@ -102,8 +102,8 @@ public sealed class StructureDrawCreateLaunchGateContractTests
     public void Slot_launch_refuses_when_no_place_is_free()
     {
         var (competition, stage) = CupWithPopulation(2, 2);
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, stage.CompositionEntries[1].EntryId, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, stage.CompositionEntries[1].EntryId, _clock, ResolutionProvenance.Unverified());
 
         var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
@@ -123,7 +123,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
                 stage.Slots[index].SlotKey,
                 stage.CompositionEntries[index].EntryId,
                 _clock,
-                ResolutionProvenance.NonVerifiee());
+                ResolutionProvenance.Unverified());
         }
 
         stage.RemoveCompositionEntryIfPresent(withdrawnEntry, _clock);
@@ -164,7 +164,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
     public void Slot_launch_refuses_when_unplaced_teams_do_not_fill_free_places()
     {
         var (competition, stage) = CupWithPopulation(4, 2);
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, _clock, ResolutionProvenance.Unverified());
 
         var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
@@ -196,7 +196,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         var ids = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[2]);
 
@@ -286,7 +286,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.PrimaryStage!;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
 
@@ -318,7 +318,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
 
@@ -362,7 +362,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
 
@@ -392,13 +392,13 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(pots)), _clock);
         }
 
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var stages = new List<Stage> { stage };
         const DrawInputsIntent intent = DrawInputsIntent.Default;
         switch (cause)
         {
             case "inbound":
-                stage.ReplaceAffectationAuthoring([.. ids.Take(3)], _clock);
+                stage.ReplaceManualEntries([.. ids.Take(3)], _clock);
                 var source = Stage.Create(
                     competition.Id,
                     new StageName("Source"),
@@ -453,7 +453,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         stage.SetSwissSettings(new SwissSettings(3, 8), competition.Regulation.EntryRules);
         competition.AddStage(stage.Id, _clock);
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. competition.Entries.Select(entry => entry.Id)],
             _clock);
 
@@ -474,7 +474,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
 
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(slots), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         return (competition, stage);
     }
 }

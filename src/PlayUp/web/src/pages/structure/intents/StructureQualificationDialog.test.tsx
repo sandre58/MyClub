@@ -51,7 +51,7 @@ function hubStage(
     hasTieFormat: false,
     formatKind: 'Championship',
     compositionCapacity: null,
-    affectationEntryCount: 0,
+    manualEntryCount: 0,
     actions: ['ReplaceQualificationRules'],
     ...partial,
   };

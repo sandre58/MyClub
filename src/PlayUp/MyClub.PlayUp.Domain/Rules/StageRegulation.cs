@@ -32,7 +32,7 @@ public sealed record StageRegulation
     /// absent.
     /// </param>
     /// <param name="progressionRules">Fixture/Tie outcome routing to slots; <see langword="null" /> when absent.</param>
-    /// <param name="placementAwardRules">Fixture/Tie outcome awards of final ranks; <see langword="null" /> when absent.</param>
+    /// <param name="finalRankingRules">Fixture/Tie outcome awards of final ranks; <see langword="null" /> when absent.</param>
     public StageRegulation(
         MatchRules matchRules,
         StandingRules? standingRules = null,
@@ -40,7 +40,7 @@ public sealed record StageRegulation
         DrawRules? drawRules = null,
         QualificationRules? qualificationRules = null,
         ProgressionRules? progressionRules = null,
-        PlacementAwardRules? placementAwardRules = null)
+        FinalRankingRules? finalRankingRules = null)
     {
         ArgumentNullException.ThrowIfNull(matchRules);
 
@@ -50,7 +50,7 @@ public sealed record StageRegulation
         DrawRules = drawRules;
         QualificationRules = qualificationRules;
         ProgressionRules = progressionRules;
-        PlacementAwardRules = placementAwardRules;
+        FinalRankingRules = finalRankingRules;
     }
 
     /// <summary>
@@ -93,7 +93,7 @@ public sealed record StageRegulation
     /// <summary>
     /// Gets the placement award rules when present; otherwise <see langword="null" />.
     /// </summary>
-    public PlacementAwardRules? PlacementAwardRules { get; private init; }
+    public FinalRankingRules? FinalRankingRules { get; private init; }
 
     /// <summary>
     /// Materializes a stage regulation from a competition regulation.
@@ -169,8 +169,8 @@ public sealed record StageRegulation
     /// <summary>
     /// Returns a copy with replaced placement award rules.
     /// </summary>
-    /// <param name="placementAwardRules">The new placement award rules, or <see langword="null" />.</param>
+    /// <param name="finalRankingRules">The new placement award rules, or <see langword="null" />.</param>
     /// <returns>A new stage regulation.</returns>
-    public StageRegulation WithPlacementAwardRules(PlacementAwardRules? placementAwardRules) =>
-        this with { PlacementAwardRules = placementAwardRules };
+    public StageRegulation WithFinalRankingRules(FinalRankingRules? finalRankingRules) =>
+        this with { FinalRankingRules = finalRankingRules };
 }

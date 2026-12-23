@@ -145,7 +145,7 @@ public sealed class QualificationResolutionApplyWitnessTests
             _clock);
         var group = destination.AddGroup("A", _clock);
         var entry = EntryId.New();
-        destination.ReplaceAffectationAuthoring([entry], _clock);
+        destination.ReplaceManualEntries([entry], _clock);
         destination.AssignEntryToGroup(group.Id, entry);
         destination.WriteGroupResolutionProvenance(group.Id, entry, Provenance(source));
 

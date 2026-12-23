@@ -241,7 +241,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
     {
         var (source, destination, path, _, _, _, _, summaries) = CreateSlotScenario();
         var drawEntry = EntryId.New();
-        destination.ReplaceAffectationAuthoring([drawEntry], _clock);
+        destination.ReplaceManualEntries([drawEntry], _clock);
         var draw = destination.CreateDraw(DrawResolutionKind.Slot, _clock);
         destination.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([drawEntry]));
         destination.RecordDrawResolution(

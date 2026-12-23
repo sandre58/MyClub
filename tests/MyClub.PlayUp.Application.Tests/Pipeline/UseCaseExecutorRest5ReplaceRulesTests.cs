@@ -154,23 +154,23 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
             executor.ReplaceStageQualificationIntentsAsync(stageId, null));
 
     [Fact]
-    public async Task ReplaceStagePlacementAwardRulesAsync_saves_once_under_stage_competition_lockAsync()
+    public async Task ReplaceStageFinalRankingRulesAsync_saves_once_under_stage_competition_lockAsync()
     {
         var scenario = CreateDraftChampionship();
         var (stages, matches, competitions, unitOfWork) = CreateRepositories();
         SetupStageWriteEnvelope(stages, matches, competitions, unitOfWork, scenario.Competition, scenario.Stage);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
-        await executor.ReplaceStagePlacementAwardRulesAsync(scenario.Stage.Id, null);
+        await executor.ReplaceStageFinalRankingRulesAsync(scenario.Stage.Id, null);
 
-        scenario.Stage.Regulation.PlacementAwardRules.Should().BeNull();
+        scenario.Stage.Regulation.FinalRankingRules.Should().BeNull();
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
-    public async Task ReplaceStagePlacementAwardRulesAsync_when_stage_missing_throws_without_lock_or_saveAsync() =>
+    public async Task ReplaceStageFinalRankingRulesAsync_when_stage_missing_throws_without_lock_or_saveAsync() =>
         await AssertStageMissingAsync(stageId => executor =>
-            executor.ReplaceStagePlacementAwardRulesAsync(stageId, null));
+            executor.ReplaceStageFinalRankingRulesAsync(stageId, null));
 
     [Fact]
     public async Task ReplaceStageStandingRulesAsync_saves_once_under_stage_competition_lockAsync()

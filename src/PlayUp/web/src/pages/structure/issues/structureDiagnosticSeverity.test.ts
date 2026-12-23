@@ -55,7 +55,7 @@ describe('structureDiagnosticSeverity', () => {
         stageStatus: 'Draft',
         isEntryBaselineStage: false,
         hasInboundQualProgFeed: false,
-        affectationEntryCount: 0,
+        manualEntryCount: 0,
       }),
     ).toBe('progress');
     expect(

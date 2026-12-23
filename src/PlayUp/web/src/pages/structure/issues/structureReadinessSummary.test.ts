@@ -38,7 +38,7 @@ function stage(
     formatKind: 'Groups',
     groupCapacities: [4, 4, 4, 4],
     compositionCapacity: 8,
-    affectationEntryCount: 0,
+    manualEntryCount: 0,
     ...partial,
   };
 }
@@ -118,7 +118,7 @@ describe('structureReadinessSummary', () => {
     const poules = stage({
       stageId: 'a',
       name: 'Poules',
-      affectationEntryCount: 8,
+      manualEntryCount: 8,
       compositionCapacity: 8,
     });
     const summary = computeStructureReadinessSummary(
@@ -134,7 +134,7 @@ describe('structureReadinessSummary', () => {
       stageId: 'a',
       name: 'Poules',
       structureIssues: ['DanglingQualificationTarget'],
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
       compositionCapacity: 8,
     });
     const data = view([poules]);
@@ -154,7 +154,7 @@ describe('structureReadinessSummary', () => {
     const poules = stage({
       stageId: 'a',
       name: 'Poules',
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
       compositionCapacity: 8,
     });
     const data = view([poules]);
@@ -170,7 +170,7 @@ describe('structureReadinessSummary', () => {
       stageId: 'a',
       name: 'Poules',
       status: 'Ready',
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
       compositionCapacity: 8,
     });
     const data = view([poules]);
@@ -185,7 +185,7 @@ describe('structureReadinessSummary', () => {
       name: 'Poules',
       status: 'Ready',
       structureIssues: ['OverCapacityEdge', 'SlotFeedMissing'],
-      affectationEntryCount: 8,
+      manualEntryCount: 8,
       compositionCapacity: 8,
       hasDrawRules: false,
     });
@@ -206,7 +206,7 @@ describe('structureReadinessSummary', () => {
       hasDrawRules: true,
       drawExecutionBadge: 'ToLaunch',
       numberOfPots: 2,
-      affectationEntryCount: 8,
+      manualEntryCount: 8,
       compositionCapacity: 8,
     });
     const data = view([poules]);
@@ -222,7 +222,7 @@ describe('structureReadinessSummary', () => {
       formatKind: 'Cup',
       structureIssues: ['AuthoredAwardUnreachable', 'ExpectedRankUnreachable'],
       hasStandingRules: false,
-      affectationEntryCount: 2,
+      manualEntryCount: 2,
       compositionCapacity: 2,
       groupCount: 0,
     });
@@ -240,7 +240,7 @@ describe('structureReadinessSummary', () => {
       formatKind: 'Groups',
       hasDrawRules: true,
       numberOfPots: null,
-      affectationEntryCount: 8,
+      manualEntryCount: 8,
       compositionCapacity: 8,
     });
     const data = view([poules]);
@@ -264,7 +264,7 @@ describe('structureReadinessSummary', () => {
       formatKind: 'Groups',
       hasDrawRules: true,
       numberOfPots: null,
-      affectationEntryCount: 8,
+      manualEntryCount: 8,
       compositionCapacity: 8,
       presentedIssueCodes: ['MissingPotRules'],
     });
@@ -290,7 +290,7 @@ describe('structureReadinessSummary', () => {
       formatKind: 'Groups',
       hasDrawRules: true,
       numberOfPots: null,
-      affectationEntryCount: 8,
+      manualEntryCount: 8,
       compositionCapacity: 8,
       presentedIssueCodes: [],
     });
@@ -315,7 +315,7 @@ describe('structureReadinessSummary', () => {
       hasDrawRules: true,
       numberOfPots: null,
       compositionCapacity: 8,
-      affectationEntryCount: 8,
+      manualEntryCount: 8,
       hasStandingRules: false,
       groupCount: 0,
     });
@@ -332,7 +332,7 @@ describe('structureReadinessSummary', () => {
       name: 'Poules',
       hasDrawRules: false,
       numberOfPots: null,
-      affectationEntryCount: 8,
+      manualEntryCount: 8,
       compositionCapacity: 8,
     });
     const data = view([poules]);
@@ -349,7 +349,7 @@ describe('structureReadinessSummary', () => {
       structureIssues: ['DanglingQualificationTarget'],
       hasDrawRules: true,
       numberOfPots: null,
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
       compositionCapacity: 8,
     });
     const ambientData = view([poules]);
@@ -376,7 +376,7 @@ describe('structureReadinessSummary', () => {
         stageId: 's3',
         name: 'C',
         structureIssues: ['NonRootUnfed'],
-        affectationEntryCount: 8,
+        manualEntryCount: 8,
         compositionCapacity: 8,
       }),
       stage({
@@ -386,7 +386,7 @@ describe('structureReadinessSummary', () => {
         formatKind: 'Cup',
         hasStandingRules: false,
         groupCount: 0,
-        affectationEntryCount: 2,
+        manualEntryCount: 2,
         compositionCapacity: 2,
       }),
     ];
@@ -407,7 +407,7 @@ describe('structureReadinessSummary', () => {
       name: 'Cup',
       status: 'Suspended',
       formatKind: 'Cup',
-      affectationEntryCount: 2,
+      manualEntryCount: 2,
       compositionCapacity: 8,
     });
     const data = view([suspended]);
@@ -426,7 +426,7 @@ describe('structureReadinessSummary', () => {
       name: 'Cup',
       status: 'Suspended',
       formatKind: 'Cup',
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
       compositionCapacity: 8,
     });
     const ready = stage({
@@ -448,7 +448,7 @@ describe('structureReadinessSummary', () => {
       name: 'Cup',
       status: 'Suspended',
       formatKind: 'Cup',
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
       compositionCapacity: 8,
     });
     const running = stage({
@@ -469,7 +469,7 @@ describe('structureReadinessSummary', () => {
       name: 'Cup',
       status: 'Suspended',
       formatKind: 'Cup',
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
       compositionCapacity: 8,
     });
     const data = view([suspended], ['CupBracketInvalid']);

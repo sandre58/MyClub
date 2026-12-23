@@ -93,7 +93,7 @@ public static class StructureDiagnosticPresentation
 
         var baselineId = view.Format.PrimaryStageId ?? view.Stages.FirstOrDefault()?.StageId;
         return (baselineId is null || !stage.StageId.Equals(baselineId)) &&
-               !StageHasInboundQualProgFeed(view, stage.StageId) && stage.AffectationEntryCount <= 0;
+               !StageHasInboundQualProgFeed(view, stage.StageId) && stage.ManualEntryCount <= 0;
     }
 
     internal static bool StageHasInboundQualProgFeed(StructureViewDto view, Guid destinationStageId)

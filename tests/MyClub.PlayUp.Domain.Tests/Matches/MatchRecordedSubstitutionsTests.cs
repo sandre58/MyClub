@@ -245,7 +245,7 @@ public sealed class MatchRecordedSubstitutionsTests
         match2.CorrectRecordedSubstitution(sub.Id, _dupont, _bernard, Side.Home, _clock);
 
         sub.InMemberId.Should().Be(_bernard);
-        match2.DomainEvents.OfType<MatchRecordedSubstitutionChanged>().Should().ContainSingle();
+        match2.DomainEvents.OfType<MatchRecordedSubstitutionCorrected>().Should().ContainSingle();
     }
 
     [Fact]

@@ -148,7 +148,7 @@ public sealed partial class Stage
     /// Records the round-1 bye from the orphan case once every entry-round pair has a match
     /// and that case is occupied. No-op when N is even, the bye already exists, or a pair is still open.
     /// </summary>
-    public void TryRecordSwissRoundOneBye()
+    public void RecordSwissRoundOneByeIfEligible()
     {
         if (!IsSwiss || SwissSettings?.TeamCount is not { } teamCount || teamCount % 2 == 0)
         {

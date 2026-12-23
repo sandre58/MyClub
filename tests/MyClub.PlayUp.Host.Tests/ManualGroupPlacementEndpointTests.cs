@@ -319,7 +319,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
                 _clock);
         }
 
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var protectedEntry = ids[0];
         var otherGroup = stage.Groups[1].Id;
         if (applyDraw)
@@ -378,7 +378,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             _clock,
             [],
             new Dictionary<StageId, StageDraws>()).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[1]);
         stage.AssignEntryToGroup(stage.Groups[1].Id, ids[2]);
@@ -418,7 +418,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             .ToArray();
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         var destination = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 4), _clock);
-        destination.ReplaceAffectationAuthoring(ids, _clock);
+        destination.ReplaceManualEntries(ids, _clock);
         destination.AssignEntryToGroup(destination.Groups[0].Id, ids[0]);
         destination.AssignEntryToGroup(destination.Groups[0].Id, ids[1]);
         source.ReplaceQualificationRules(
@@ -454,7 +454,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         var entryId = AddEntry.Execute(competition, "Manual", _clock).Id;
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         var destination = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
-        destination.ReplaceAffectationAuthoring([entryId], _clock);
+        destination.ReplaceManualEntries([entryId], _clock);
         source.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -513,7 +513,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Group, _clock, [stage]);
         if (noSolution)
@@ -550,7 +550,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             .ToArray();
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         var destination = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 4), _clock);
-        destination.ReplaceAffectationAuthoring([manualId], _clock);
+        destination.ReplaceManualEntries([manualId], _clock);
         source.AssignEntryToGroup(source.Groups[0].Id, sourceIds[0]);
         source.AssignEntryToGroup(source.Groups[0].Id, sourceIds[1]);
         source.AssignEntryToGroup(source.Groups[1].Id, sourceIds[2]);

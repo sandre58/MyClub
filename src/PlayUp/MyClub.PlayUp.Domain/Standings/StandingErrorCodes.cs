@@ -25,7 +25,7 @@ public static class StandingErrorCodes
     /// <summary>
     /// Gets the code when a match filter value is unknown.
     /// </summary>
-    public const string MatchFilterInvalid = "Standing.MatchFilterInvalid";
+    public const string StandingVenueFilterInvalid = "Standing.StandingVenueFilterInvalid";
 
     /// <summary>
     /// Gets the code when a standing penalty snapshot is invalid.

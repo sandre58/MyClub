@@ -108,10 +108,10 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
         var entries = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
+        ReplaceStageManualEntries.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock, ResolutionProvenance.Unverified());
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
@@ -182,9 +182,9 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
         var entries = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
-        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        ReplaceStageManualEntries.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
+        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
 
         var result = MaterializeCupFromOccupiedSlots.Execute(
@@ -226,12 +226,12 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
         var entries = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
+        ReplaceStageManualEntries.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
         var entryIndex = 0;
         foreach (var pair in stage.BracketPairs)
         {
-            stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], _clock, ResolutionProvenance.NonVerifiee());
-            stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], _clock, ResolutionProvenance.Unverified());
+            stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], _clock, ResolutionProvenance.Unverified());
             _ = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         }
 

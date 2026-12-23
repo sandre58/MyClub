@@ -31,7 +31,7 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
 
     private const string PerRoundMigration = "20261130181000_SlotsPerRoundEntryUnique";
 
-    private const string CurrentEfModelMigration = "20261219164951_MoveGroupCapacityToGroups";
+    private const string CurrentEfModelMigration = "20261222231001_RenameStageRegulationPlacementAwardRulesToFinalRankingRules";
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
         .Build();
@@ -164,9 +164,9 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         var clock = new FakeClock(new DateTimeOffset(2026, 11, 30, 8, 30, 0, TimeSpan.Zero));
         var stage = (await stages.GetByIdForUpdateAsync(stageId).ConfigureAwait(false))!;
-        stage.AddResolvedPopulationEntry(entryId, clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S1", entryId, clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("T2-S1", entryId, clock, ResolutionProvenance.NonVerifiee());
+        stage.AddResolvedPopulationEntry(entryId, clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S1", entryId, clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("T2-S1", entryId, clock, ResolutionProvenance.Unverified());
         await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
     }
 
@@ -179,8 +179,8 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
         var clock = new FakeClock(new DateTimeOffset(2026, 11, 30, 9, 0, 0, TimeSpan.Zero));
         var stage = (await stages.GetByIdForUpdateAsync(stageId).ConfigureAwait(false))!;
-        stage.AddResolvedPopulationEntry(entryId, clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S1", entryId, clock, ResolutionProvenance.NonVerifiee());
+        stage.AddResolvedPopulationEntry(entryId, clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S1", entryId, clock, ResolutionProvenance.Unverified());
 
         var act = () => stage.AssignEntryToSlot("S2", entryId, CompetitionStructureFixture.For(stage, [stage]), clock);
         act.Should().Throw<DomainException>()

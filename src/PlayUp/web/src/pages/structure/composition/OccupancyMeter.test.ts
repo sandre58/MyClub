@@ -44,7 +44,7 @@ describe('OverExtraction DestinationDraftMeter Hub inputs', () => {
       hasTieFormat: false,
       formatKind: 'Championship',
       compositionCapacity: null,
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
       ...partial,
     };
   }
@@ -82,7 +82,7 @@ describe('OverExtraction DestinationDraftMeter Hub inputs', () => {
       formatKind: 'Championship',
       compositionCapacity: 4,
       isRootComposition: false,
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
     });
     expect(resolveDestinationMeterCapacity(destination)).toBeNull();
   });
@@ -124,7 +124,7 @@ describe('OverExtraction DestinationDraftMeter Hub inputs', () => {
       formatKind: 'Championship',
       // Hub ResolvePlaces(Championship) = CountActiveEntries → 4 for this seed.
       compositionCapacity: 4,
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
     });
     const data = {
       stages: [source, destination],

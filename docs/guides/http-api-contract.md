@@ -27,7 +27,7 @@ Host configures `JsonStringEnumConverter` via `ConfigureHttpJsonOptions`. Domain
 | `DrawResolutionState` | draw summaries / stage overview / overview draws |
 | `StructureFormatKind` | structure / consultation format (`Championship` \| `Groups` \| `Cup` \| `Swiss`) |
 | `MatchGenerationFormat` | structure `structure.matchGenerationFormat`; `ConfigureStructureRequest.matchGenerationFormat` (`SingleRoundRobin` \| `DoubleRoundRobin`) |
-| `ProgressionOutcome` | progression-rules intents / placement-award-rules paths (`Winner` \| `Loser`) |
+| `ProgressionOutcome` | progression-rules intents / final-ranking-rules paths (`Winner` \| `Loser`) |
 | `RankingCriterion` | standing-rules / competition regulation (`Points` \| `GoalDifference` \| `GoalsFor` \| `GoalsAgainst` \| `Wins` \| `HeadToHead`) |
 | `HeadToHeadMode` | standing-rules / competition regulation (`SinglePass` \| `Recursive`) |
 
@@ -175,12 +175,12 @@ Contract notes:
   - Shape: `{ places: [{ rank, entryId, displayName }, …], presentation: "Winner" | "Podium" }` — **only determined** placements (gaps allowed; missing ranks are **not** invented).
   - `presentation` is a **Host UX hint** (not Domain): `Winner` = hero vainqueur; `Podium` = Top-3 mise en scène. Independent of `standingCompact`.
   - Projection asks *which truth sources determine final placements for this competition?* — not a blind Standing ∪ awards merge:
-    1. If any stage has `PlacementAwardRules` and decided fixtures → places from `ResolvePlacementAwards` (Cup / classification / consolantes).
+    1. If any stage has `FinalRankingRules` and decided fixtures → places from `ResolveFinalRankings` (Cup / classification / consolantes).
        - Ranks 1+2+3 present with unique rank 1 → `Podium` (e.g. World Cup Final+Bronze).
        - Unique rank 1 without full Top-3 → `Winner` (e.g. Cup final only).
        - No unique rank 1 → `null` (no fake champion).
     2. Else if format is `Championship` or `Swiss` → Overall Standing of ReferenceStage + `presentation: Podium`.
-    3. Else `null` (e.g. Groups-only without global ranking rule; Cup without PlacementAwardRules).
+    3. Else `null` (e.g. Groups-only without global ranking rule; Cup without FinalRankingRules).
   - Also `null` when: not Completed/Archived · `completionMode = Abandoned` · no presentable Result.
   - SPA Résultat consumes `presentation` + `places`; **Classement** Terminée uses `standingCompact` when projected (independent). Classements nav remains full consultation.
 - No `label` / `reason` / `summary` / cycle `note` fields — SPA i18n owns copy (`source` + `params` → reason templates; `impactCode` → impact copy).
@@ -803,7 +803,7 @@ Structure hub `stages[]` also projects `actions` (per-phase: `ReplaceQualificati
 
 `GET /stages/{id}/schematic` also exposes `cupShape` and schematic `feedWires[]` (intra-tree feeds). On multi-round cup trees, each schematic case may include `placeable: false` for slots outside the entry round (occupants remain on `entry` / `assignment`); omitted when the slot is placeable or the phase is not a multi-round tree. `GET /stages/{id}` (overview) exposes the same optional `placeable` on each slot row, bracket-pair feeds (`slotAFeed` / `slotBFeed`), and `round.cupTreeRoundNumber` on cup-tree phases but does not surface `cupShape` (use structure hub `stages[]`). Hub `slotCount`, topology `slotCount`, and draw `placeCount` metrics count entry-round places only on multi-round trees. Legacy cups without shape keep prior wire shapes.
 
-#### `PUT /stages/{stageId}/placement-award-rules` → 204 No Content
+#### `PUT /stages/{stageId}/final-ranking-rules` → 204 No Content
 
 Configuration only — does **not** resolve awards, mutate slots, or compute `CompetitionOutcome`. `sourcePairKey` is the structural source key (Cup = `BracketPair.PairKey`; see `docs/guides/local-persistence.md`). An empty `sourcePairKey` → **400** `Application.InvalidStructureIntent`. Send `clear: true` to clear. A body with neither a non-empty `paths` list nor `clear: true` (or with both) → **400** `Application.RulesReplaceRequiresListOrClear`.
 

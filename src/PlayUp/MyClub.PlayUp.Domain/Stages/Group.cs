@@ -10,7 +10,7 @@ using MyClub.PlayUp.Domain.Common;
 namespace MyClub.PlayUp.Domain.Stages;
 
 /// <summary>
-/// A pool (poule) within a stage, holding ordered entry references.
+/// A group pool within a stage, holding ordered entry references.
 /// </summary>
 [DebuggerDisplay("{Name}")]
 public sealed class Group : Entity<GroupId>

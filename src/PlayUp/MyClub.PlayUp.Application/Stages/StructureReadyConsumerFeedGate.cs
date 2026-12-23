@@ -62,7 +62,7 @@ internal static class StructureReadyConsumerFeedGate
     /// <summary>
     /// Affectation: qual/prog rules unchanged; shrinking source population caps promised feed to Ready consumers.
     /// </summary>
-    internal static void EnsureAffectationReplaceAllowed(
+    internal static void EnsureManualEntriesReplaceAllowed(
         Stage upstream,
         IReadOnlyList<EntryId> afterEntryIds,
         IReadOnlyList<Stage> competitionStages)
@@ -77,15 +77,15 @@ internal static class StructureReadyConsumerFeedGate
             return;
         }
 
-        var beforePopulation = ResolveSourcePopulation(upstream, upstream.AffectationAuthoring.Count);
-        var afterPopulation = ResolveSourcePopulationAfterAffectationReplace(upstream, afterEntryIds);
+        var beforePopulation = ResolveSourcePopulation(upstream, upstream.ManualEntries.Count);
+        var afterPopulation = ResolveSourcePopulationAfterManualEntriesReplace(upstream, afterEntryIds);
 
         EnsurePromisedInboundChange(
             competitionStages,
             destinationIds,
             destinationId => PromisedInboundFromSource(upstream, destinationId, beforePopulation),
             destinationId => PromisedInboundFromSource(upstream, destinationId, afterPopulation),
-            "Affectation authoring");
+            "Manual entries");
     }
 
     private static void EnsurePromisedInboundChange(
@@ -185,11 +185,11 @@ internal static class StructureReadyConsumerFeedGate
     private static int ResolveSourcePopulation(Stage upstream, int affectationCount) =>
         Math.Max(upstream.CompositionEntries.Count, affectationCount);
 
-    private static int ResolveSourcePopulationAfterAffectationReplace(
+    private static int ResolveSourcePopulationAfterManualEntriesReplace(
         Stage upstream,
         IReadOnlyList<EntryId> afterEntryIds)
     {
-        var previous = upstream.AffectationAuthoring.Select(entry => entry.EntryId).ToHashSet();
+        var previous = upstream.ManualEntries.Select(entry => entry.EntryId).ToHashSet();
         HashSet<EntryId> next = [.. afterEntryIds];
 
         var composition = upstream.CompositionEntries.Select(entry => entry.EntryId).ToHashSet();

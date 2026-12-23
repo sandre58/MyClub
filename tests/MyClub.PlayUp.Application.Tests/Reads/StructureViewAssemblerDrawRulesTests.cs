@@ -52,7 +52,7 @@ public sealed class StructureViewAssemblerDrawRulesTests
         var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionReplaceDrawRules);
-        hub.Actions.Should().Contain(StructureViewAssembler.ActionReplaceAffectationAuthoring);
+        hub.Actions.Should().Contain(StructureViewAssembler.ActionReplaceManualEntries);
     }
 
     [Fact]

@@ -57,7 +57,7 @@ public sealed class ScheduleGeneratorErrorCodeTests
         var resource = ResourceId.New();
 
         var result = ScheduleGenerator.Generate(
-            Request([Match(a, home: MatchParticipantRef.MissingExpected())], [Resource(resource)], [a]));
+            Request([Match(a, home: ScheduledParticipantRef.MissingExpected())], [Resource(resource)], [a]));
 
         Only(result, SchedulingErrorCodes.MatchParticipantMissing).Subjects.Should().Equal(a.ToString());
     }

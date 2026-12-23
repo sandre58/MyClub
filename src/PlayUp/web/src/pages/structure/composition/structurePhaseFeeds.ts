@@ -7,7 +7,7 @@ import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import type {
   SelectionMode,
   StructureFormatKind,
-  StructurePlacementAward,
+  StructureFinalRanking,
   StructureProgressionIntent,
   StructureProgressionPath,
   StructureQualificationIntent,
@@ -410,7 +410,7 @@ export function progressionRuleParts(
 }
 
 export function placementRuleParts(
-  award: StructurePlacementAward,
+  award: StructureFinalRanking,
   t: DynamicTranslate,
 ): {
   rank: number;

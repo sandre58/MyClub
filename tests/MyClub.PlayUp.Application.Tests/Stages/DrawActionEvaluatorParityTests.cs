@@ -34,7 +34,7 @@ public sealed class DrawActionEvaluatorParityTests
         stage.AddSlot("S2");
         var kept = EntryId.New();
         var released = EntryId.New();
-        stage.ReplaceAffectationAuthoring([kept, released], _clock);
+        stage.ReplaceManualEntries([kept, released], _clock);
         var draw = ResolveSlotDraw(stage, [new SlotDrawPlacement(kept, "S1"), new SlotDrawPlacement(released, "S2")]);
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
@@ -60,7 +60,7 @@ public sealed class DrawActionEvaluatorParityTests
         var round = stage.AddRound("Tour", _clock);
         var home = EntryId.New();
         var away = EntryId.New();
-        stage.ReplaceAffectationAuthoring([home, away], _clock);
+        stage.ReplaceManualEntries([home, away], _clock);
         var draw = ResolveSlotDraw(stage, [new SlotDrawPlacement(home, "S1"), new SlotDrawPlacement(away, "S2")]);
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
@@ -105,7 +105,7 @@ public sealed class DrawActionEvaluatorParityTests
         var stage = CreateStage();
         stage.AddSlot("S1");
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var cancelled = ResolveSlotDraw(stage, [new SlotDrawPlacement(entry, "S1")]);
         stage.PublishDraw(cancelled.Id, _clock);
         ApplyDraw.Execute(stage, stage.DrawsOf(), cancelled.Id, _clock);
@@ -131,7 +131,7 @@ public sealed class DrawActionEvaluatorParityTests
         var stage = CreateStage();
         var group = stage.AddGroup("A", _clock);
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var cancelled = ResolveGroupDraw(stage, entry, group.Id);
         stage.PublishDraw(cancelled.Id, _clock);
         ApplyDraw.Execute(stage, stage.DrawsOf(), cancelled.Id, _clock);
@@ -158,10 +158,10 @@ public sealed class DrawActionEvaluatorParityTests
         var group = stage.AddGroup("A", _clock);
         var kept = EntryId.New();
         var dropped = EntryId.New();
-        stage.ReplaceAffectationAuthoring([kept, dropped], _clock);
+        stage.ReplaceManualEntries([kept, dropped], _clock);
         var draw = ResolveGroupDraw(stage, dropped, group.Id);
         stage.PublishDraw(draw.Id, _clock);
-        stage.ReplaceAffectationAuthoring([kept], _clock);
+        stage.ReplaceManualEntries([kept], _clock);
 
         DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage).Should().BeTrue();
         Evaluate(stage, draw).Apply.BlockCode.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
@@ -177,7 +177,7 @@ public sealed class DrawActionEvaluatorParityTests
         var stage = CreateStage();
         stage.AddSlot("S1");
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var draw = ResolveSlotDraw(stage, [new SlotDrawPlacement(entry, "S1")]);
         stage.PublishDraw(draw.Id, _clock);
 
@@ -195,7 +195,7 @@ public sealed class DrawActionEvaluatorParityTests
             stage.AddRound("Tour", _clock);
             stage.AddSlot("S1");
             var entry = EntryId.New();
-            stage.ReplaceAffectationAuthoring([entry], _clock);
+            stage.ReplaceManualEntries([entry], _clock);
             var draw = ResolveSlotDraw(stage, [new SlotDrawPlacement(entry, "S1")]);
             stage.PublishDraw(draw.Id, _clock);
             ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
@@ -220,7 +220,7 @@ public sealed class DrawActionEvaluatorParityTests
         var stage = CreateStage();
         stage.AddSlot("S1");
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var draw = ResolveSlotDraw(stage, [new SlotDrawPlacement(entry, "S1")]);
         stage.PublishDraw(draw.Id, _clock);
 
@@ -239,7 +239,7 @@ public sealed class DrawActionEvaluatorParityTests
         var newerEntry = EntryId.New();
         stage.AddSlot("S1");
         stage.AddSlot("S2");
-        stage.ReplaceAffectationAuthoring([olderEntry, newerEntry], _clock);
+        stage.ReplaceManualEntries([olderEntry, newerEntry], _clock);
         var older = ResolveSlotDraw(stage, [new SlotDrawPlacement(olderEntry, "S1")]);
         stage.PublishDraw(older.Id, _clock);
         ApplyDraw.Execute(stage, stage.DrawsOf(), older.Id, _clock);
@@ -303,7 +303,7 @@ public sealed class DrawActionEvaluatorParityTests
         var group = stage.AddGroup("A", _clock);
         var entry = EntryId.New();
         var other = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry, other], _clock);
+        stage.ReplaceManualEntries([entry, other], _clock);
         var draw = ResolveGroupDraw(stage, entry, group.Id);
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);

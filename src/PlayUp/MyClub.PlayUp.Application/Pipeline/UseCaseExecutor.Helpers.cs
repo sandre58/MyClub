@@ -83,10 +83,10 @@ public sealed partial class UseCaseExecutor
         }
     }
 
-    private static MatchParticipantRef ToSchedulingParticipant(EntryId? entryId) =>
+    private static ScheduledParticipantRef ToSchedulingParticipant(EntryId? entryId) =>
         entryId is { } known
-            ? MatchParticipantRef.Known(known)
-            : MatchParticipantRef.UnknownStructural();
+            ? ScheduledParticipantRef.Known(known)
+            : ScheduledParticipantRef.UnknownStructural();
 
     private async Task<Stage> RequireStageAsync(StageId stageId, CancellationToken cancellationToken) =>
         await stages.GetByIdForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)

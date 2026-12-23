@@ -77,7 +77,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "SF1-A", "SF1-B")]);
-        stage.ReplaceAffectationAuthoring([alpha.Id], _clock);
+        stage.ReplaceManualEntries([alpha.Id], _clock);
         stage.AssignEntryToSlot("SF1-A", alpha.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "SF1-A", "SF1-B", "P1");
 
@@ -243,7 +243,7 @@ public sealed class StageSchematicAssemblerTests
         var stage = Stage.Create(competition.Id, new StageName("Ligue"), SampleRegulations.Standard(), _clock);
         stage.AddMatchday(1, _clock);
 
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [
                 competition.Entries[0].Id,
                 competition.Entries[1].Id
@@ -416,7 +416,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("S1");
         stage.AddSlot("S2");
-        stage.ReplaceAffectationAuthoring([alpha.Id, beta.Id], _clock);
+        stage.ReplaceManualEntries([alpha.Id, beta.Id], _clock);
 
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([alpha.Id, beta.Id]));
@@ -450,7 +450,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AddRound("R32", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("S1");
         stage.AddSlot("S2");
-        stage.ReplaceAffectationAuthoring([alpha.Id, beta.Id], _clock);
+        stage.ReplaceManualEntries([alpha.Id, beta.Id], _clock);
 
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([alpha.Id, beta.Id]));
@@ -509,7 +509,7 @@ public sealed class StageSchematicAssemblerTests
         competition.AddEntry(TeamId.New(), "B", _clock);
         var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
         stage.SetSwissSettings(new SwissSettings(5, 2));
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [competition.Entries[0].Id, competition.Entries[1].Id],
             _clock);
         stage.AssignEntryToSlot("S1", competition.Entries[0].Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
@@ -533,7 +533,7 @@ public sealed class StageSchematicAssemblerTests
         var beta = competition.AddEntry(TeamId.New(), "Beta", _clock);
         var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
         stage.SetSwissSettings(new SwissSettings(3, 4));
-        stage.ReplaceAffectationAuthoring([alpha.Id, beta.Id], _clock);
+        stage.ReplaceManualEntries([alpha.Id, beta.Id], _clock);
         stage.AssignEntryToSlot("S1", alpha.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("S2", beta.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
 
@@ -552,7 +552,7 @@ public sealed class StageSchematicAssemblerTests
         var beta = competition.AddEntry(TeamId.New(), "Beta", _clock);
         var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
         stage.SetSwissSettings(new SwissSettings(3, 4));
-        stage.ReplaceAffectationAuthoring([alpha.Id, beta.Id], _clock);
+        stage.ReplaceManualEntries([alpha.Id, beta.Id], _clock);
         stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), _clock);
 
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
@@ -660,8 +660,8 @@ public sealed class StageSchematicAssemblerTests
         competition.AddStage(destination.Id, _clock);
 
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF1-A", "QF1-B", "P1");
-        source.ApplyResolvedEntry("QF1-A", home.Id, _clock, ResolutionProvenance.NonVerifiee());
-        source.ApplyResolvedEntry("QF1-B", away.Id, _clock, ResolutionProvenance.NonVerifiee());
+        source.ApplyResolvedEntry("QF1-A", home.Id, _clock, ResolutionProvenance.Unverified());
+        source.ApplyResolvedEntry("QF1-B", away.Id, _clock, ResolutionProvenance.Unverified());
         var match = Match.Create(competition.Id, source.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);

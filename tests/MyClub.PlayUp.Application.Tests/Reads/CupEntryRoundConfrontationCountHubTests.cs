@@ -54,10 +54,10 @@ public sealed class CupEntryRoundConfrontationCountHubTests
             .WithStructure(StructureIntent.Cup(8));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         for (var index = 0; index < 8; index++)
         {
-            stage.ApplyResolvedEntry($"S{index + 1}", entries[index], _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry($"S{index + 1}", entries[index], _clock, ResolutionProvenance.Unverified());
         }
 
         var pair = stage.BracketPairs[0];
@@ -266,12 +266,12 @@ public sealed class CupEntryRoundConfrontationCountHubTests
             .WithStructure(StructureIntent.Cup(8));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         var entryIndex = 0;
         foreach (var pair in CupEntryRoundStartRules.ResolveEntryRoundPairs(stage))
         {
-            stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], _clock, ResolutionProvenance.NonVerifiee());
-            stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], _clock, ResolutionProvenance.Unverified());
+            stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], _clock, ResolutionProvenance.Unverified());
         }
 
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);

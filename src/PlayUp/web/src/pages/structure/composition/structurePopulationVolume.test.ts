@@ -33,7 +33,7 @@ function stage(
     progressionPathCount: 0,
     hasTieFormat: false,
     compositionEntryCount: 0,
-    affectationEntryCount: 0,
+    manualEntryCount: 0,
     compositionCapacity: 2,
     ...partial,
   };
@@ -99,7 +99,7 @@ describe('structurePopulationVolume', () => {
       stageId: 'final',
       name: 'Finale',
       compositionCapacity: 4,
-      affectationEntryCount: 2,
+      manualEntryCount: 2,
     });
     const data = view([
       stage({
@@ -127,7 +127,7 @@ describe('structurePopulationVolume', () => {
       stageId: 'final',
       name: 'Finale',
       compositionCapacity: 4,
-      affectationEntryCount: 2,
+      manualEntryCount: 2,
     });
     const data = view([
       stage({
@@ -151,7 +151,7 @@ describe('structurePopulationVolume', () => {
     const feedVolume = feeds.reduce((sum, row) => sum + row.volume, 0);
     expect(inboundPopulationConfiguredVolume(data, 'final')).toBe(feedVolume);
     expect(expectedPopulationOccupancy(data, final)).toBe(
-      (final.affectationEntryCount ?? 0) + feedVolume,
+      (final.manualEntryCount ?? 0) + feedVolume,
     );
   });
 
@@ -183,7 +183,7 @@ describe('structurePopulationVolume', () => {
       name: 'Finale',
       compositionCapacity: 2,
       compositionEntryCount: 0,
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
     });
     const data = view([demis, finale]);
 
@@ -251,7 +251,7 @@ describe('structurePopulationVolume', () => {
       name: 'Finale',
       compositionCapacity: 2,
       compositionEntryCount: 0,
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
     });
     const data = view([groups, demis, finale]);
 
@@ -304,7 +304,7 @@ describe('structurePopulationVolume', () => {
       name: 'Demis',
       compositionCapacity: 4,
       compositionEntryCount: 0,
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
     });
     const data = view([groups, demis]);
 

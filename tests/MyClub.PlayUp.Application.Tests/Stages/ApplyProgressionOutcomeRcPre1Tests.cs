@@ -62,8 +62,8 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
 
         var home = EntryId.New();
         var away = EntryId.New();
-        source.ApplyResolvedEntry("S1", home, _clock, ResolutionProvenance.NonVerifiee());
-        source.ApplyResolvedEntry("S2", away, _clock, ResolutionProvenance.NonVerifiee());
+        source.ApplyResolvedEntry("S1", home, _clock, ResolutionProvenance.Unverified());
+        source.ApplyResolvedEntry("S2", away, _clock, ResolutionProvenance.Unverified());
         source.Prepare(_clock);
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
@@ -175,8 +175,8 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
 
         var home = EntryId.New();
         var away = EntryId.New();
-        source.ApplyResolvedEntry("S3", home, _clock, ResolutionProvenance.NonVerifiee());
-        source.ApplyResolvedEntry("S4", away, _clock, ResolutionProvenance.NonVerifiee());
+        source.ApplyResolvedEntry("S3", home, _clock, ResolutionProvenance.Unverified());
+        source.ApplyResolvedEntry("S4", away, _clock, ResolutionProvenance.Unverified());
         source.Prepare(_clock);
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,

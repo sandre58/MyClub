@@ -52,7 +52,7 @@ describe('structureDiagnosticPresentationPolicy', () => {
       stageStatus: 'Draft',
       isEntryBaselineStage: false,
       hasInboundQualProgFeed: false,
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
     });
     expect(p.tone).toBe('progress');
   });

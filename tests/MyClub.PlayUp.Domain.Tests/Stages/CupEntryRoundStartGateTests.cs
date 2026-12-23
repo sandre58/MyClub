@@ -76,7 +76,7 @@ public sealed class CupEntryRoundStartGateTests
         var index = 0;
         foreach (var slot in stage.Slots.OrderBy(slot => slot.SlotKey, StringComparer.Ordinal))
         {
-            stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock, ResolutionProvenance.Unverified());
             index++;
         }
 

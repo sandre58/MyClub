@@ -29,7 +29,7 @@ internal static class DrawTestPoolSync
         }
 
         var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToHashSet();
-        var affectation = stage.AffectationAuthoring.Select(entry => entry.EntryId).ToHashSet();
+        var affectation = stage.ManualEntries.Select(entry => entry.EntryId).ToHashSet();
 
         if (affectation.Count == 0 && pool.All(composition.Contains))
         {
@@ -41,6 +41,6 @@ internal static class DrawTestPoolSync
             return;
         }
 
-        stage.ReplaceAffectationAuthoring([.. pool], clock);
+        stage.ReplaceManualEntries([.. pool], clock);
     }
 }

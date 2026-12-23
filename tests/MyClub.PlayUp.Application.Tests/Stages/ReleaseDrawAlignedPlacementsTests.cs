@@ -45,8 +45,8 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         stage.CancelDraw(draw.Id, _clock);
 
         var entryB = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
-        stage.ApplyResolvedEntry("S1", entryB, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ReplaceManualEntries([entryA, entryB], _clock);
+        stage.ApplyResolvedEntry("S1", entryB, _clock, ResolutionProvenance.Unverified());
         stage.ClearDomainEvents();
 
         var result = ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
@@ -65,7 +65,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         stage.CancelDraw(draw.Id, _clock);
 
         var entryB = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
+        stage.ReplaceManualEntries([entryA, entryB], _clock);
         stage.AssignEntryToSlot("S1", entryB, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var directs = stage.DirectAssignments.ToArray();
         stage.ClearDomainEvents();
@@ -85,7 +85,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         var stage = CreateStage();
         var group = stage.AddGroup("A", _clock);
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var draw = stage.CreateDraw(DrawResolutionKind.Group, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForGroup([entry]));
         stage.RecordDrawResolution(
@@ -110,7 +110,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         var stage = CreateStage();
         var group = stage.AddGroup("A", _clock);
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var cancelled = stage.CreateDraw(DrawResolutionKind.Group, _clock);
         stage.ConfigureDrawInputs(cancelled.Id, DrawInputs.ForGroup([entry]));
         stage.RecordDrawResolution(
@@ -238,7 +238,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         var pinned = EntryId.New();
         var drawnA = EntryId.New();
         var drawnB = EntryId.New();
-        stage.ReplaceAffectationAuthoring([pinned, drawnA, drawnB], _clock);
+        stage.ReplaceManualEntries([pinned, drawnA, drawnB], _clock);
         stage.AssignEntryToGroup(group.Id, pinned);
         var draw = stage.CreateDraw(DrawResolutionKind.Group, _clock);
         stage.ConfigureDrawInputs(
@@ -275,7 +275,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         var other = stage.AddGroup("B", _clock);
         var pinned = EntryId.New();
         var drawn = EntryId.New();
-        stage.ReplaceAffectationAuthoring([pinned, drawn], _clock);
+        stage.ReplaceManualEntries([pinned, drawn], _clock);
         stage.AssignEntryToGroup(group.Id, pinned);
         var draw = stage.CreateDraw(DrawResolutionKind.Group, _clock);
         stage.ConfigureDrawInputs(
@@ -310,7 +310,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         var home = stage.AddGroup("A", _clock);
         var away = stage.AddGroup("B", _clock);
         var drawn = EntryId.New();
-        stage.ReplaceAffectationAuthoring([drawn], _clock);
+        stage.ReplaceManualEntries([drawn], _clock);
         stage.AssignEntryToGroup(home.Id, drawn);
 
         // Domain create: the launch rule is not the subject; the resolution group differs from the occupant.
@@ -406,7 +406,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
     {
         stage.AddSlot(slotKey);
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entry]));
         stage.RecordDrawResolution(
@@ -427,7 +427,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
 
         var group = stage.AddGroup("A", _clock);
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var draw = stage.CreateDraw(DrawResolutionKind.Group, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForGroup([entry]));
         stage.RecordDrawResolution(

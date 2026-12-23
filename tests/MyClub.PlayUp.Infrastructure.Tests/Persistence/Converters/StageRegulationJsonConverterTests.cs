@@ -72,11 +72,11 @@ public sealed class StageRegulationJsonConverterTests
                         ProgressionOutcome.Loser,
                         PathDestination.ForPopulation(progressionStageId))
                 ]))
-            .WithPlacementAwardRules(
-                new PlacementAwardRules(
+            .WithFinalRankingRules(
+                new FinalRankingRules(
                 [
-                    new PlacementAwardPath("P1", ProgressionOutcome.Winner, rank: 3),
-                    new PlacementAwardPath("P1", ProgressionOutcome.Loser, rank: 4)
+                    new FinalRankingPath("P1", ProgressionOutcome.Winner, rank: 3),
+                    new FinalRankingPath("P1", ProgressionOutcome.Loser, rank: 4)
                 ]));
 
         var json = _converter.ConvertToProvider(regulation).Should().BeOfType<string>().Subject;
@@ -89,7 +89,7 @@ public sealed class StageRegulationJsonConverterTests
         json.Should().Contain("\"DrawRules\"");
         json.Should().Contain("\"QualificationRules\"");
         json.Should().Contain("\"ProgressionRules\"");
-        json.Should().Contain("\"PlacementAwardRules\"");
+        json.Should().Contain("\"FinalRankingRules\"");
         json.Should().Contain("\"SourcePairKey\"");
     }
 

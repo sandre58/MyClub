@@ -185,7 +185,7 @@ public sealed class PhaseRosterPresentationClassifierTests
             directIds.Add(competition.AddEntry(TeamId.New(), $"Direct{i}", _clock).Id);
         }
 
-        champ.ReplaceAffectationAuthoring(directIds, _clock);
+        champ.ReplaceManualEntries(directIds, _clock);
 
         ReplaceStageQualificationRules.Execute(
             groups,

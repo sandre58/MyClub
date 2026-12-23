@@ -20,7 +20,7 @@ export type StructureDiagnosticPresentationContext = {
   isEntryBaselineStage?: boolean;
   /** Qual or prog path targets this stage (mirrors HasInboundFeed). */
   hasInboundQualProgFeed?: boolean;
-  affectationEntryCount?: number;
+  manualEntryCount?: number;
   operationalImpact?: OperationalImpact;
 };
 
@@ -78,7 +78,7 @@ export function resolveIncompletenessExpectedNonRootUnfed(
   if (context.hasInboundQualProgFeed) {
     return false;
   }
-  if ((context.affectationEntryCount ?? 0) > 0) {
+  if ((context.manualEntryCount ?? 0) > 0) {
     return false;
   }
   return true;

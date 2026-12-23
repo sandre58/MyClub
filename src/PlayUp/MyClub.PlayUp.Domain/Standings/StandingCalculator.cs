@@ -11,7 +11,7 @@ namespace MyClub.PlayUp.Domain.Standings;
 
 /// <summary>
 /// Pure standing calculation from participants, finished match snapshots, rules, match filter, and optional penalties.
-/// Head-to-head ranking uses the same <see cref="MatchFilter"/> as global statistics.
+/// Head-to-head ranking uses the same <see cref="StandingVenueFilter"/> as global statistics.
 /// Penalties adjust global points only (not the head-to-head mini-table).
 /// </summary>
 public static class StandingCalculator
@@ -32,7 +32,7 @@ public static class StandingCalculator
         IReadOnlyList<EntryId> participants,
         IReadOnlyList<StandingMatch> matches,
         StandingRules rules,
-        MatchFilter filter = MatchFilter.All,
+        StandingVenueFilter filter = StandingVenueFilter.All,
         IReadOnlyList<StandingPenalty>? penalties = null)
     {
         ArgumentNullException.ThrowIfNull(participants);
@@ -57,7 +57,7 @@ public static class StandingCalculator
         {
             throw new DomainException(
                 "Match filter is unknown.",
-                StandingErrorCodes.MatchFilterInvalid);
+                StandingErrorCodes.StandingVenueFilterInvalid);
         }
 
         var participantSet = participants.ToHashSet();
@@ -123,7 +123,7 @@ public static class StandingCalculator
         Dictionary<EntryId, MutableStats> stats,
         HashSet<EntryId> participants,
         StandingMatch match,
-        MatchFilter filter,
+        StandingVenueFilter filter,
         PointsPolicy points)
     {
         var homeIn = participants.Contains(match.HomeEntryId);
@@ -148,7 +148,7 @@ public static class StandingCalculator
         IReadOnlyList<RankingCriterion> criteria,
         IReadOnlyList<StandingMatch> matches,
         PointsPolicy points,
-        MatchFilter filter,
+        StandingVenueFilter filter,
         HeadToHeadMode headToHeadMode)
     {
         var groups = new List<List<RankableRow>> { rows };
@@ -218,7 +218,7 @@ public static class StandingCalculator
         List<RankableRow> group,
         IReadOnlyList<StandingMatch> matches,
         PointsPolicy points,
-        MatchFilter filter,
+        StandingVenueFilter filter,
         HeadToHeadMode headToHeadMode)
     {
         if (headToHeadMode == HeadToHeadMode.Recursive && !AllPairsPlayed(group, matches, filter))
@@ -251,7 +251,7 @@ public static class StandingCalculator
         List<RankableRow> group,
         IReadOnlyList<StandingMatch> matches,
         PointsPolicy points,
-        MatchFilter filter)
+        StandingVenueFilter filter)
     {
         var tiedIds = group.Select(r => r.EntryId).ToHashSet();
         var miniStats = group.ToDictionary(r => r.EntryId, _ => new MutableStats());
@@ -263,7 +263,7 @@ public static class StandingCalculator
                 continue;
             }
 
-            // Same MatchFilter as global stats: H2H is an internal ranking step on filtered matches.
+            // Same StandingVenueFilter as global stats: H2H is an internal ranking step on filtered matches.
             ApplyMatch(miniStats, tiedIds, match, filter, points);
         }
 
@@ -286,7 +286,7 @@ public static class StandingCalculator
     private static bool AllPairsPlayed(
         List<RankableRow> group,
         IReadOnlyList<StandingMatch> matches,
-        MatchFilter filter)
+        StandingVenueFilter filter)
     {
         var tiedIds = group.Select(r => r.EntryId).ToHashSet();
         var played = new HashSet<(Guid Left, Guid Right)>();
@@ -323,15 +323,15 @@ public static class StandingCalculator
     private static bool MatchCountsTowardMiniTable(
         StandingMatch match,
         HashSet<EntryId> tiedIds,
-        MatchFilter filter) =>
+        StandingVenueFilter filter) =>
         (tiedIds.Contains(match.HomeEntryId) && CountsHome(filter))
         || (tiedIds.Contains(match.AwayEntryId) && CountsAway(filter));
 
-    private static bool CountsHome(MatchFilter filter) =>
-        filter is MatchFilter.All or MatchFilter.Home;
+    private static bool CountsHome(StandingVenueFilter filter) =>
+        filter is StandingVenueFilter.All or StandingVenueFilter.Home;
 
-    private static bool CountsAway(MatchFilter filter) =>
-        filter is MatchFilter.All or MatchFilter.Away;
+    private static bool CountsAway(StandingVenueFilter filter) =>
+        filter is StandingVenueFilter.All or StandingVenueFilter.Away;
 
     private static (Guid Left, Guid Right) OrderedPair(EntryId left, EntryId right) =>
         left.Value.CompareTo(right.Value) <= 0

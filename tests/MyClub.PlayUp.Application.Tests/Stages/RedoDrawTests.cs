@@ -38,7 +38,7 @@ public sealed class RedoDrawTests
     public void Redo_partial_blocked_when_latecomer_has_no_free_slot()
     {
         var stage = CreateStageWithSlots(2, 2, out var draw, true);
-        stage.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.Unverified());
         draw = stage.Draws.Single();
 
         var aligned = BuildAlignedSlotKeys(stage, draw);
@@ -61,7 +61,7 @@ public sealed class RedoDrawTests
         draw = stage.Draws.Single();
         stage.AddSlot("S3");
         var late = EntryId.New();
-        stage.AddResolvedPopulationEntry(late, _clock, ResolutionProvenance.NonVerifiee());
+        stage.AddResolvedPopulationEntry(late, _clock, ResolutionProvenance.Unverified());
 
         var result = RedoDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [stage]);
 
@@ -209,7 +209,7 @@ public sealed class RedoDrawTests
                         .ToArray();
                     var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty).Stage;
                     ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-                    stage.ReplaceAffectationAuthoring(ids, _clock);
+                    stage.ReplaceManualEntries(ids, _clock);
                     var first = PublishAndApplyDefaultSlotDraw(stage);
                     CancelDraw.Execute(stage, stage.DrawsOf(), first.Id, _clock);
                     var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
@@ -242,7 +242,7 @@ public sealed class RedoDrawTests
                         .ToArray();
                     var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty).Stage;
                     ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-                    stage.ReplaceAffectationAuthoring(ids, _clock);
+                    stage.ReplaceManualEntries(ids, _clock);
                     var first = PublishAndApplyDefaultSlotDraw(stage);
                     CancelDraw.Execute(stage, stage.DrawsOf(), first.Id, _clock);
                     var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
@@ -285,7 +285,7 @@ public sealed class RedoDrawTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var first = PublishAndApplyDefaultSlotDraw(stage);
         CancelDraw.Execute(stage, stage.DrawsOf(), first.Id, _clock);
 
@@ -328,7 +328,7 @@ public sealed class RedoDrawTests
         var round = stage.AddRound("Tour", _clock);
         var home = EntryId.New();
         var away = EntryId.New();
-        stage.ReplaceAffectationAuthoring([home, away], _clock);
+        stage.ReplaceManualEntries([home, away], _clock);
         var draw = ResolveSlotDraw(stage, [new SlotDrawPlacement(home, "S1"), new SlotDrawPlacement(away, "S2")]);
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
@@ -351,7 +351,7 @@ public sealed class RedoDrawTests
         var group = stage.AddGroup("A", _clock);
         var entry = EntryId.New();
         var other = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry, other], _clock);
+        stage.ReplaceManualEntries([entry, other], _clock);
         var draw = ResolveGroupDraw(stage, entry, group.Id);
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
@@ -375,7 +375,7 @@ public sealed class RedoDrawTests
         stage.AddRound("Tour", _clock);
         stage.AddSlot("S1");
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var draw = ResolveSlotDraw(stage, [new SlotDrawPlacement(entry, "S1")]);
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
@@ -394,7 +394,7 @@ public sealed class RedoDrawTests
         stage.AddSlot("S1");
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
 
         AssertBlocked(
@@ -411,7 +411,7 @@ public sealed class RedoDrawTests
         var stage = CreateStage();
         stage.AddSlot("S1");
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var draw = ResolveSlotDraw(stage, [new SlotDrawPlacement(entry, "S1")]);
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
@@ -439,7 +439,7 @@ public sealed class RedoDrawTests
         ReplaceStageDrawRules.Execute(target, target.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         var e1 = EntryId.New();
         var e2 = EntryId.New();
-        target.ReplaceAffectationAuthoring([e1, e2], _clock);
+        target.ReplaceManualEntries([e1, e2], _clock);
 
         var draw = ResolveSlotDraw(
             target,
@@ -483,7 +483,7 @@ public sealed class RedoDrawTests
         ReplaceStageDrawRules.Execute(target, target.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         var e1 = EntryId.New();
         var e2 = EntryId.New();
-        target.ReplaceAffectationAuthoring([e1, e2], _clock);
+        target.ReplaceManualEntries([e1, e2], _clock);
 
         var draw = ResolveSlotDraw(
             target,
@@ -527,7 +527,7 @@ public sealed class RedoDrawTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var first = PublishAndApplyDefaultSlotDraw(stage);
         CancelDraw.Execute(stage, stage.DrawsOf(), first.Id, _clock);
 
@@ -599,7 +599,7 @@ public sealed class RedoDrawTests
         var stage = CreateStageWithSlots(2, 2, out var draw, true);
         draw = stage.Draws.Single();
         var remaining = stage.CompositionEntries.Select(entry => entry.EntryId).Take(1).ToArray();
-        stage.ReplaceAffectationAuthoring(remaining, _clock);
+        stage.ReplaceManualEntries(remaining, _clock);
 
         AssertBlocked(
             () => RedoDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [stage]),
@@ -618,7 +618,7 @@ public sealed class RedoDrawTests
         stage.SeedEntryRoundBracketPairs();
         var daEntry = EntryId.New();
         var drawnEntry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([daEntry, drawnEntry], _clock);
+        stage.ReplaceManualEntries([daEntry, drawnEntry], _clock);
         stage.AssignEntryToSlot("S1", daEntry, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         ApplyPartialDrawPipelineToFillSlots(stage, draw, 1);
@@ -695,7 +695,7 @@ public sealed class RedoDrawTests
     {
         var (_, stage, ids) = AppliedGroups();
         var extra = EntryId.New();
-        stage.ReplaceAffectationAuthoring([.. ids, extra], _clock);
+        stage.ReplaceManualEntries([.. ids, extra], _clock);
         var applied = stage.Draws.Single();
         var before = stage.Groups.Select(group => group.EntryIds.ToArray()).ToArray();
 
@@ -730,7 +730,7 @@ public sealed class RedoDrawTests
         DeleteEntry.Execute(competition, removed, [stage], [], new Dictionary<StageId, StageSchedule>(), new Mock<IMatchRepository>().Object, _clock);
         var late = AddEntry.Execute(competition, "Late", _clock).Id;
         var remaining = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
-        stage.ReplaceAffectationAuthoring([.. remaining, late], _clock);
+        stage.ReplaceManualEntries([.. remaining, late], _clock);
 
         var redo = () => RedoDraw.Execute(stage, stage.DrawsOf(), applied.Id, _clock, [stage]);
         redo.Should().Throw<ApplicationFailureException>()
@@ -843,7 +843,7 @@ public sealed class RedoDrawTests
         }
 
         var entries = Enumerable.Range(0, teams).Select(_ => EntryId.New()).ToArray();
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         draw = null;
         if (!applyPartialFill) return stage;
@@ -883,7 +883,7 @@ public sealed class RedoDrawTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
@@ -913,7 +913,7 @@ public sealed class RedoDrawTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var older = PublishAndApplyDefaultSlotDraw(stage);
         CancelDraw.Execute(stage, stage.DrawsOf(), older.Id, _clock);
 

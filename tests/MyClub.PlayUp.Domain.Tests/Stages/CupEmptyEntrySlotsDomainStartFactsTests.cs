@@ -56,8 +56,8 @@ public sealed class CupEmptyEntrySlotsDomainStartFactsTests
         var pair = stage.BracketPairs[0];
         var entryA = EntryId.New();
         var entryB = EntryId.New();
-        stage.ApplyResolvedEntry(pair.SlotAKey, entryA, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(pair.SlotBKey, entryB, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(pair.SlotAKey, entryA, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(pair.SlotBKey, entryB, _clock, ResolutionProvenance.Unverified());
         _ = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
 
         stage.Prepare(_clock);

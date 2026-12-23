@@ -162,7 +162,7 @@ public sealed class ThinAuthoringTests
     }
 
     [Fact]
-    public void ReplacePlacementAwardRules_authors_final_ranks_on_PairKey()
+    public void ReplaceFinalRankingRules_authors_final_ranks_on_PairKey()
     {
         var competition = CreateCompetition.Execute("Cup-Awards", _clock);
         var stage = AddEmptyStage(competition, "Final");
@@ -172,25 +172,25 @@ public sealed class ThinAuthoringTests
         stage.ReplaceBracketPairs([new BracketPair("P1", "F-A", "F-B")]);
         var fixture = stage.AddFixture(round.Id, _clock, "F-A", "F-B", "P1");
 
-        ReplaceStagePlacementAwardRules.Execute(
+        ReplaceStageFinalRankingRules.Execute(
             stage,
             [
-                new PlacementAwardPathSpec(PathKey(fixture), ProgressionOutcome.Winner, 1),
-                new PlacementAwardPathSpec(PathKey(fixture), ProgressionOutcome.Loser, 2)
+                new FinalRankingPathSpec(PathKey(fixture), ProgressionOutcome.Winner, 1),
+                new FinalRankingPathSpec(PathKey(fixture), ProgressionOutcome.Loser, 2)
             ],
             _clock);
 
-        stage.Regulation.PlacementAwardRules.Should().NotBeNull();
-        stage.Regulation.PlacementAwardRules.Paths.Should().HaveCount(2);
-        stage.Regulation.PlacementAwardRules.Paths.Should().OnlyContain(p => p.SourcePairKey == "P1");
-        stage.Regulation.PlacementAwardRules.Paths.Should().Contain(p =>
+        stage.Regulation.FinalRankingRules.Should().NotBeNull();
+        stage.Regulation.FinalRankingRules.Paths.Should().HaveCount(2);
+        stage.Regulation.FinalRankingRules.Paths.Should().OnlyContain(p => p.SourcePairKey == "P1");
+        stage.Regulation.FinalRankingRules.Paths.Should().Contain(p =>
             p.Outcome == ProgressionOutcome.Winner && p.Rank == 1);
-        stage.Regulation.PlacementAwardRules.Paths.Should().Contain(p =>
+        stage.Regulation.FinalRankingRules.Paths.Should().Contain(p =>
             p.Outcome == ProgressionOutcome.Loser && p.Rank == 2);
     }
 
     [Fact]
-    public void ReplacePlacementAwardRules_clears_when_paths_empty()
+    public void ReplaceFinalRankingRules_clears_when_paths_empty()
     {
         var competition = CreateCompetition.Execute("Cup-Awards-Clear", _clock);
         var stage = AddEmptyStage(competition, "Final");
@@ -199,20 +199,20 @@ public sealed class ThinAuthoringTests
         AddStageSlot.Execute(stage, competition, "F-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "F-A", "F-B")]);
         var fixture = stage.AddFixture(round.Id, _clock, "F-A", "F-B", "P1");
-        ReplaceStagePlacementAwardRules.Execute(
+        ReplaceStageFinalRankingRules.Execute(
             stage,
             [
-                new PlacementAwardPathSpec(PathKey(fixture), ProgressionOutcome.Winner, 1)
+                new FinalRankingPathSpec(PathKey(fixture), ProgressionOutcome.Winner, 1)
             ],
             _clock);
 
-        ReplaceStagePlacementAwardRules.Execute(stage, [], _clock);
+        ReplaceStageFinalRankingRules.Execute(stage, [], _clock);
 
-        stage.Regulation.PlacementAwardRules.Should().BeNull();
+        stage.Regulation.FinalRankingRules.Should().BeNull();
     }
 
     [Fact]
-    public void ReplacePlacementAwardRules_rejects_when_stage_running()
+    public void ReplaceFinalRankingRules_rejects_when_stage_running()
     {
         var competition = CreateCompetition.Execute("Cup-Awards-Lock", _clock);
         var stage = AddEmptyStage(competition, "Final");
@@ -221,15 +221,15 @@ public sealed class ThinAuthoringTests
         AddStageSlot.Execute(stage, competition, "F-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "F-A", "F-B")]);
         var fixture = stage.AddFixture(round.Id, _clock, "F-A", "F-B", "P1");
-        stage.ApplyResolvedEntry("F-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("F-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("F-A", EntryId.New(), _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("F-B", EntryId.New(), _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
         stage.Start(_clock, []);
 
-        var act = () => ReplaceStagePlacementAwardRules.Execute(
+        var act = () => ReplaceStageFinalRankingRules.Execute(
             stage,
             [
-                new PlacementAwardPathSpec(PathKey(fixture), ProgressionOutcome.Winner, 1)
+                new FinalRankingPathSpec(PathKey(fixture), ProgressionOutcome.Winner, 1)
             ],
             _clock);
 

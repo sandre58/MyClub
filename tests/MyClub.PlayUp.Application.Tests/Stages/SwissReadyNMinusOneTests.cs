@@ -62,7 +62,7 @@ public sealed class SwissReadyNMinusOneTests
         var league = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
         league.AddMatchday(1, _clock);
         competition.AddStage(league.Id, _clock);
-        league.ReplaceAffectationAuthoring(entries, _clock);
+        league.ReplaceManualEntries(entries, _clock);
 
         var swiss = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
         swiss.SetSwissSettings(new SwissSettings(3, 4), competition.Regulation.EntryRules);

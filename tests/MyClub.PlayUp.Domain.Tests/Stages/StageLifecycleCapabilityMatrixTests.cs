@@ -217,13 +217,13 @@ public sealed class StageLifecycleCapabilityMatrixTests
             caps.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked);
 
         Expect(
-            "placement-award-rules",
-            () => Build(topology, status).Stage.ReplacePlacementAwardRules(null, _clock),
+            "final-ranking-rules",
+            () => Build(topology, status).Stage.ReplaceFinalRankingRules(null, _clock),
             caps.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked);
 
         Expect(
             "affectation-authoring",
-            () => Build(topology, status).Stage.ReplaceAffectationAuthoring([], _clock),
+            () => Build(topology, status).Stage.ReplaceManualEntries([], _clock),
             caps.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked);
 
         AssertMatchProduction(topology, status, caps);
@@ -385,7 +385,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
             caps.CanEditPenalties ? null : StageErrorCodes.PenaltiesLocked);
         Expect(
             "resolution",
-            () => Build(topology, status).Stage.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee()),
+            () => Build(topology, status).Stage.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.Unverified()),
             caps.CanEditResolution ? null : StageErrorCodes.ResolutionLocked);
     }
 
@@ -578,7 +578,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
         stage.SeedEntryRoundBracketPairs();
         foreach (var slot in stage.Slots)
         {
-            stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock, ResolutionProvenance.Unverified());
         }
 
         var pair = stage.BracketPairs[0];
@@ -592,7 +592,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
         CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(2, 2, false), _clock, [stage]);
         foreach (var slot in stage.Slots)
         {
-            stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock, ResolutionProvenance.Unverified());
         }
 
         var round = stage.Rounds.Single(item => item.CupTreeRoundNumber == 1);

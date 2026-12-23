@@ -43,7 +43,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
+        stage.ReplaceManualEntries([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
@@ -94,7 +94,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
+        stage.ReplaceManualEntries([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
 
@@ -118,17 +118,17 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
     {
         var competition = CreateCompetition.Execute("G-MAT1-N2", _clock);
         var stage = CreateSemiStage(competition.Id);
-        stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules(
+        stage.ReplaceFinalRankingRules(
+            new FinalRankingRules(
             [
-                new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1)
+                new FinalRankingPath("P1", ProgressionOutcome.Winner, 1)
             ]),
             _clock);
         stage.ReplaceBracketPairs([new BracketPair("P2", "SF2-A", "SF2-B")]);
         var home = EntryId.New();
         var away = EntryId.New();
-        stage.ApplyResolvedEntry("SF2-A", home, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("SF2-B", away, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF2-A", home, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("SF2-B", away, _clock, ResolutionProvenance.Unverified());
 
         CompetitionFlowAnalyzer.AnalyzeExecution([stage]).Should().BeEmpty();
 
@@ -173,7 +173,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
+        stage.ReplaceManualEntries([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(

@@ -104,7 +104,7 @@ function renderSchematic(
       attributionEditControl={null}
       attributionBanners={null}
       hasAttribution={false}
-      placementAwards={[]}
+      finalRankings={[]}
     />,
   );
 }
@@ -188,7 +188,7 @@ describe('StructurePhaseSchematicAndAside Swiss match reads', () => {
         attributionEditControl={null}
         attributionBanners={null}
         hasAttribution={false}
-        placementAwards={[]}
+        finalRankings={[]}
       />,
     );
 
@@ -243,7 +243,7 @@ describe('StructurePhaseSchematicAndAside Swiss match reads', () => {
         attributionEditControl={null}
         attributionBanners={null}
         hasAttribution={false}
-        placementAwards={[]}
+        finalRankings={[]}
       />,
     );
 
@@ -290,7 +290,7 @@ describe('StructurePhaseSchematicAndAside Swiss match reads', () => {
         attributionEditControl={null}
         attributionBanners={null}
         hasAttribution={false}
-        placementAwards={[]}
+        finalRankings={[]}
       />,
     );
 

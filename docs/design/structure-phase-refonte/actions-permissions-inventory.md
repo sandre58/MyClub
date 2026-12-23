@@ -22,7 +22,7 @@ Constants in `StructureViewAssembler.cs`.
 | `BindToCompetition` | `canRebind` | Regulation rebind when not specialized |
 | `ReplaceQualificationRules` | `canEditQualif`, exit menus | Sorties create/edit, inbound `ExitKindMenu` |
 | `ReplaceProgressionRules` | `canEditProg`, exit menus | Sorties create/edit |
-| `ReplacePlacementAwardRules` | `canEditPlacement`, `canCreateAttribution` | Attribution rail |
+| `ReplaceFinalRankingRules` | `canEditPlacement`, `canCreateAttribution` | Attribution rail |
 | `ReplaceStandingRules` | `canEditStanding` | Regulation strip |
 | `ReplaceDrawRules` | `canEditDraw`, activate/deactivate draw | Placement strip, draw dialog |
 | `ReplaceAffectationAuthoring` | `canCompose` | Équipes composition dialog |
@@ -43,7 +43,7 @@ Lifecycle transitions are **not** in `stage.actions`; they come from `stage.life
 |-----------|------------|---------|
 | `canManualPlace` | Cup && `AssignEntryToSlot` && schematic success && editable manual places | Placement primary/secondary, schematic click |
 | `canCreateExit` | `stages.length >= 2` && (Qual or Prog action) | Sorties “add” |
-| `canCreateAttribution` | `ReplacePlacementAwardRules` | Attribution “add” |
+| `canCreateAttribution` | `ReplaceFinalRankingRules` | Attribution “add” |
 | `showDrawCta` | `stage.hasDrawRules` | Draw workflow cluster |
 | `showActivateDrawCta` | !hasDrawRules && `ReplaceDrawRules` && (Cup or Groups) | Activate draw |
 | Peer exit edit | Peer must have matching Qual/Prog action | `renderAvalSourceAction` |

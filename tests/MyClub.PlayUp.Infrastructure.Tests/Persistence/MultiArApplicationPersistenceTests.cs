@@ -51,7 +51,7 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
             var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
             stage.AddSlot("S1");
             stage.AddSlot("S2");
-            stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
+            stage.ReplaceManualEntries([entryA, entryB], _clock);
             var draws = new StageDraws(stage.Id);
             var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
             StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entryA, entryB]));

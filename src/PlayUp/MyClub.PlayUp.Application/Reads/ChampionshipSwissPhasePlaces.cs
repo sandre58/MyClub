@@ -169,7 +169,7 @@ internal static class ChampionshipSwissPhasePlaces
                 continue;
             }
 
-            stage.AddResolvedPopulationEntry(entryId, clock, ResolutionProvenance.NonVerifiee());
+            stage.AddResolvedPopulationEntry(entryId, clock, ResolutionProvenance.Unverified());
         }
     }
 

@@ -232,10 +232,10 @@ export interface StructureStageHubSummary {
   rankingCriteria?: RankingCriterion[];
   /** Stage StandingRules head-to-head mode when hasStandingRules. */
   headToHeadMode?: HeadToHeadMode | null;
-  hasPlacementAwardRules?: boolean;
-  placementAwardCount?: number;
+  hasFinalRankingRules?: boolean;
+  finalRankingCount?: number;
   /** Placement paths (rank + outcome), ordered by rank. */
-  placementAwards?: StructurePlacementAward[];
+  finalRankings?: StructureFinalRanking[];
   /** Inferred structure format for schematic / badge context. */
   formatKind?: StructureFormatKind | null;
   /** Planned Swiss rounds when formatKind is Swiss. */
@@ -297,14 +297,14 @@ export interface StructureStageHubSummary {
   compositionIneligibleCount?: number;
   /** Composition band — resolved seat count (hub SoT). */
   compositionBandResolvedCount?: number;
-  /** Affectation authoring set size (Population tile). */
-  affectationEntryCount?: number;
-  /** Affectation authoring entry identities. */
-  affectationEntryIds?: string[] | null;
-  /** Display names for Affectation authoring. */
-  affectationPreviewNames?: string[] | null;
-  /** Affectation authoring entries that are no longer Active. */
-  affectationIneligibleCount?: number;
+  /** Manual entries set size (Population tile). */
+  manualEntryCount?: number;
+  /** Manual entry identities. */
+  manualEntryIds?: string[] | null;
+  /** Display names for manual entries. */
+  manualEntryPreviewNames?: string[] | null;
+  /** Manual entries that are no longer Active. */
+  manualEntryIneligibleCount?: number;
   /** True when the phase has no inbound Qualif/Prog feeds. */
   isRootComposition?: boolean;
   /** Stage regulation TieFormat (AddRound copy source); null/omitted when unset. */
@@ -359,7 +359,7 @@ export interface StructureResolutionOccupant {
   target: 'Slot' | 'Group' | 'Population';
   entryId: string;
   provenanceKind:
-    'Qualification' | 'Progression' | 'Directe' | 'Tirage' | 'NonVerifiee';
+    'Qualification' | 'Progression' | 'Direct' | 'Draw' | 'Unverified';
   sourcePathId: string;
   state: 'AJour' | 'Perime' | 'Indetermine' | 'NonVerifiee';
   slotKey?: string | null;
@@ -674,9 +674,9 @@ export type ReplaceQualificationRulesRequest =
 export type ReplaceProgressionRulesRequest =
   { intents: StructureProgressionIntent[] } | { clear: true };
 
-/** PUT /stages/{id}/placement-award-rules — non-empty paths, or an explicit clear. */
-export type ReplacePlacementAwardRulesRequest =
-  { paths: StructurePlacementAward[] } | { clear: true };
+/** PUT /stages/{id}/final-ranking-rules — non-empty paths, or an explicit clear. */
+export type ReplaceStageFinalRankingRulesRequest =
+  { paths: StructureFinalRanking[] } | { clear: true };
 
 /** PUT /stages/{id}/match-rules */
 export interface ReplaceStageMatchRulesRequest {
@@ -900,7 +900,7 @@ export interface StructureStageDefaultsBinding {
   rankingCriteria: StructureHeritablePartBinding | null;
 }
 
-export interface StructurePlacementAward {
+export interface StructureFinalRanking {
   rank: number;
   outcome: ProgressionOutcome;
   /** Structural source key (Cup = BracketPair.PairKey). */

@@ -31,7 +31,7 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
     private const string MigrationBefore = "20261123220016_AddSlotsStageEntryDeferrableUnique";
     private const string TargetMigration = "20261127212737_BackfillMaterializedRoundTieFormat";
 
-    private const string CurrentEfModelMigration = "20261219164951_MoveGroupCapacityToGroups";
+    private const string CurrentEfModelMigration = "20261222231001_RenameStageRegulationPlacementAwardRulesToFinalRankingRules";
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
         .Build();
@@ -97,8 +97,8 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
             stage.AddSlot(slotB);
             stage.SeedEntryRoundBracketPairs();
             var pairKey = stage.BracketPairs[0].PairKey;
-            stage.ApplyResolvedEntry(slotA, home, _clock, ResolutionProvenance.NonVerifiee());
-            stage.ApplyResolvedEntry(slotB, away, _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(slotA, home, _clock, ResolutionProvenance.Unverified());
+            stage.ApplyResolvedEntry(slotB, away, _clock, ResolutionProvenance.Unverified());
 
             var fixture = stage.AddFixture(
                 materializedRoundId,
@@ -285,8 +285,8 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         stage.SeedEntryRoundBracketPairs();
         var home = competition.AddEntry(TeamId.New(), $"{name}-H", clock).Id;
         var away = competition.AddEntry(TeamId.New(), $"{name}-A", clock).Id;
-        stage.ApplyResolvedEntry("S1", home, clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S2", away, clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", home, clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S2", away, clock, ResolutionProvenance.Unverified());
         stage.Prepare(clock);
         return stage;
     }
@@ -313,8 +313,8 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         var pairKey = stage.BracketPairs[0].PairKey;
         var home = competition.AddEntry(TeamId.New(), $"{name}-H", clock).Id;
         var away = competition.AddEntry(TeamId.New(), $"{name}-A", clock).Id;
-        stage.ApplyResolvedEntry("M1", home, clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("M2", away, clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("M1", home, clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("M2", away, clock, ResolutionProvenance.Unverified());
         var fixture = stage.AddFixture(round.Id, clock, "M1", "M2", pairKey);
         var match = Match.Create(competition.Id, stage.Id, home, away, clock);
         stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, clock);

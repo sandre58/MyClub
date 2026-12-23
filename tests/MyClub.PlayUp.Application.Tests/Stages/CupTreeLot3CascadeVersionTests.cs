@@ -28,9 +28,9 @@ public sealed class CupTreeLot3CascadeVersionTests
         var stages = new List<Stage> { stage };
 
         var tokenEmpty = CascadeReplaceVersion.Compute(stages, []);
-        stage.ApplyResolvedEntry("T2-S1", first, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("T2-S1", first, _clock, ResolutionProvenance.Unverified());
         var tokenFirst = CascadeReplaceVersion.Compute(stages, []);
-        stage.ApplyResolvedEntry("T2-S1", second, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("T2-S1", second, _clock, ResolutionProvenance.Unverified());
         var tokenSecond = CascadeReplaceVersion.Compute(stages, []);
 
         tokenEmpty.Should().NotBe(tokenFirst);
@@ -44,11 +44,11 @@ public sealed class CupTreeLot3CascadeVersionTests
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 8);
         var first = competition.Entries[0].Id;
         var second = competition.Entries[1].Id;
-        stage.ApplyResolvedEntry("PF-S1", first, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("PF-S1", first, _clock, ResolutionProvenance.Unverified());
 
         var stages = new List<Stage> { stage };
         var tokenBefore = CascadeReplaceVersion.Compute(stages, []);
-        stage.ApplyResolvedEntry("PF-S1", second, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("PF-S1", second, _clock, ResolutionProvenance.Unverified());
         var tokenAfter = CascadeReplaceVersion.Compute(stages, []);
 
         tokenBefore.Should().NotBe(tokenAfter);

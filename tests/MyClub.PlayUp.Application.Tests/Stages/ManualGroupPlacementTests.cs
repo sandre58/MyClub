@@ -97,7 +97,7 @@ public sealed class ManualGroupPlacementTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var outsider = AddEntry.Execute(competition, "Outside", _clock).Id;
 
         var act = () => AssignEntryToGroup.Execute(
@@ -158,7 +158,7 @@ public sealed class ManualGroupPlacementTests
             _clock,
             [],
             TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[1]);
         stage.AssignEntryToGroup(stage.Groups[1].Id, ids[2]);
@@ -246,7 +246,7 @@ public sealed class ManualGroupPlacementTests
         var ids = Enumerable.Range(0, 4)
             .Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id)
             .ToArray();
-        groups.ReplaceAffectationAuthoring(ids, _clock);
+        groups.ReplaceManualEntries(ids, _clock);
         groups.Prepare(_clock);
         var ready = StructureViewAssembler.Assemble(competition, [groups], new[] { groups }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         ready.Actions.Should().Contain(StructureViewAssembler.ActionAssignEntryToGroup);
@@ -265,7 +265,7 @@ public sealed class ManualGroupPlacementTests
             _clock,
             [],
             TestStageDraws.Empty).Stage;
-        producing.ReplaceAffectationAuthoring(producingIds, _clock);
+        producing.ReplaceManualEntries(producingIds, _clock);
         var producingDay = producing.Matchdays.Count == 0
             ? producing.AddMatchday(1, _clock)
             : producing.Matchdays[0];
@@ -317,7 +317,7 @@ public sealed class ManualGroupPlacementTests
             _clock,
             [],
             TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         stage.Prepare(_clock);
         return (competition, stage, ids[0]);
     }
@@ -337,7 +337,7 @@ public sealed class ManualGroupPlacementTests
             [],
             TestStageDraws.Empty).Stage;
         stage.SetPlacesPerGroup(Math.Max(4, counts.Max()));
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var cursor = 0;
         for (var groupIndex = 0; groupIndex < counts.Length; groupIndex++)
         {
@@ -371,7 +371,7 @@ public sealed class ManualGroupPlacementTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
 
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
@@ -405,7 +405,7 @@ public sealed class ManualGroupPlacementTests
             _clock,
             [],
             TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring([entryId], _clock);
+        stage.ReplaceManualEntries([entryId], _clock);
         var groupA = stage.Groups[0];
         AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, groupA.Id, entryId, [stage]);
         return (competition, stage, groupA, entryId);

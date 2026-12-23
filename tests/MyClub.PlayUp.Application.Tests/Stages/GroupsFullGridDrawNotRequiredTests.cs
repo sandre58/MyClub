@@ -75,7 +75,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
 
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. competition.Entries.Select(entry => entry.Id)],
             _clock);
 
@@ -138,7 +138,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(placeEveryone ? ids : [.. ids.Take(2)], _clock);
+        stage.ReplaceManualEntries(placeEveryone ? ids : [.. ids.Take(2)], _clock);
         if (!placeEveryone) return (competition, stage);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[2]);

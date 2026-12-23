@@ -111,7 +111,7 @@ public sealed class MatchProductionPresentationFrontendFixturesTests
             [],
             TestStageDraws.Empty);
         var stage = configured.Stage;
-        stage.ReplaceAffectationAuthoring([e1.Id, e2.Id, e3.Id, e4.Id], _clock);
+        stage.ReplaceManualEntries([e1.Id, e2.Id, e3.Id, e4.Id], _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
         stage.AssignEntryToGroup(stage.Groups[1].Id, e3.Id);
@@ -145,8 +145,8 @@ public sealed class MatchProductionPresentationFrontendFixturesTests
             .WithStructure(StructureIntent.Cup(2));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
         MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,

@@ -35,7 +35,7 @@ public sealed class MatchDeclaredParticipationsTests
         participation.CompositionStatus.Should().Be(CompositionStatus.Starter);
         participation.JerseyNumber.Should().Be(10);
         match.DeclaredParticipations.Should().ContainSingle();
-        match.DomainEvents.OfType<MatchDeclaredParticipationAdded>().Should().ContainSingle();
+        match.DomainEvents.OfType<MatchParticipationAdded>().Should().ContainSingle();
     }
 
     [Fact]
@@ -214,7 +214,7 @@ public sealed class MatchDeclaredParticipationsTests
         act.Should().NotThrow();
         match.DeclaredParticipations.Single(p => p.Id.Equals(benchC)).CompositionStatus
             .Should().Be(CompositionStatus.Starter);
-        match.DomainEvents.OfType<MatchDeclaredParticipationCompositionStatusChanged>().Should().ContainSingle();
+        match.DomainEvents.OfType<MatchParticipationStatusChanged>().Should().ContainSingle();
     }
 
     [Fact]
@@ -232,7 +232,7 @@ public sealed class MatchDeclaredParticipationsTests
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.SubstitutionPresenceInvalid);
         match.DeclaredParticipations.Single(p => p.Id.Equals(starterA)).CompositionStatus.Should().Be(CompositionStatus.Starter);
-        match.DomainEvents.OfType<MatchDeclaredParticipationCompositionStatusChanged>().Should().BeEmpty();
+        match.DomainEvents.OfType<MatchParticipationStatusChanged>().Should().BeEmpty();
     }
 
     [Fact]
@@ -250,7 +250,7 @@ public sealed class MatchDeclaredParticipationsTests
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.SubstitutionPresenceInvalid);
         match.DeclaredParticipations.Single(p => p.Id.Equals(benchB)).CompositionStatus.Should().Be(CompositionStatus.Bench);
-        match.DomainEvents.OfType<MatchDeclaredParticipationCompositionStatusChanged>().Should().BeEmpty();
+        match.DomainEvents.OfType<MatchParticipationStatusChanged>().Should().BeEmpty();
     }
 
     [Fact]

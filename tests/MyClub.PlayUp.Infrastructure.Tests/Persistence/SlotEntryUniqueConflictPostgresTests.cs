@@ -46,7 +46,7 @@ public sealed class SlotEntryUniqueConflictPostgresTests : IAsyncLifetime
         var stage = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
         stage.AddSlot("A");
         stage.AddSlot("B");
-        stage.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.NonVerifiee());
+        stage.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.Unverified());
         competition.AddStage(stage.Id, _clock);
         competitions.Add(competition);
         stages.Add(stage);
@@ -75,15 +75,15 @@ public sealed class SlotEntryUniqueConflictPostgresTests : IAsyncLifetime
         var stage = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
         stage.AddSlot("A");
         stage.AddSlot("B");
-        stage.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("A", entryId, _clock, ResolutionProvenance.NonVerifiee());
+        stage.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("A", entryId, _clock, ResolutionProvenance.Unverified());
         competition.AddStage(stage.Id, _clock);
         competitions.Add(competition);
         stages.Add(stage);
         await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
 
         var reloaded = await stages.GetByIdForUpdateAsync(stage.Id).ConfigureAwait(false);
-        var act = () => reloaded!.ApplyResolvedEntry("B", entryId, _clock, ResolutionProvenance.NonVerifiee());
+        var act = () => reloaded!.ApplyResolvedEntry("B", entryId, _clock, ResolutionProvenance.Unverified());
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
 
         reloaded!.FindSlot("A")!.EntryId.Should().Be(entryId);

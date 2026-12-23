@@ -24,13 +24,13 @@ public sealed class ScheduleGeneratorInterchangeabilityGuardTests
         var left = new MatchSchedulingContext(
             MatchId.New(),
             sharedDuration,
-            home: MatchParticipantRef.Known(EntryId.New()),
-            away: MatchParticipantRef.UnknownStructural());
+            home: ScheduledParticipantRef.Known(EntryId.New()),
+            away: ScheduledParticipantRef.UnknownStructural());
         var right = new MatchSchedulingContext(
             MatchId.New(),
             sharedDuration,
-            home: MatchParticipantRef.Known(EntryId.New()),
-            away: MatchParticipantRef.UnknownStructural());
+            home: ScheduledParticipantRef.Known(EntryId.New()),
+            away: ScheduledParticipantRef.UnknownStructural());
 
         ScheduleGenerator.HaveSameDomainInputs(left, right).Should().BeFalse();
     }
@@ -44,13 +44,13 @@ public sealed class ScheduleGeneratorInterchangeabilityGuardTests
         var left = new MatchSchedulingContext(
             MatchId.New(),
             sharedDuration,
-            home: MatchParticipantRef.Known(entryA),
-            away: MatchParticipantRef.Known(entryB));
+            home: ScheduledParticipantRef.Known(entryA),
+            away: ScheduledParticipantRef.Known(entryB));
         var right = new MatchSchedulingContext(
             MatchId.New(),
             sharedDuration,
-            home: MatchParticipantRef.Known(entryB),
-            away: MatchParticipantRef.Known(entryA));
+            home: ScheduledParticipantRef.Known(entryB),
+            away: ScheduledParticipantRef.Known(entryA));
 
         ScheduleGenerator.HaveSameDomainInputs(left, right).Should().BeTrue();
     }

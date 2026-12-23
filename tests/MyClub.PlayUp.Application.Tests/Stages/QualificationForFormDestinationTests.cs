@@ -35,7 +35,7 @@ public sealed class QualificationForFormDestinationTests
         champ.AddMatchday(1, _clock);
         var e1 = competition.AddEntry(TeamId.New(), "E1", _clock).Id;
         var e2 = competition.AddEntry(TeamId.New(), "E2", _clock).Id;
-        champ.ReplaceAffectationAuthoring([e1, e2], _clock);
+        champ.ReplaceManualEntries([e1, e2], _clock);
 
         ReplaceEachGroupTop1Form(source, groupA.Id, groupB.Id, champ.Id);
 
@@ -96,7 +96,7 @@ public sealed class QualificationForFormDestinationTests
 
         var pathA = source.Regulation.QualificationRules!.Paths
             .Single(p => p.Source.GroupId!.Equals(groupA.Id));
-        champ.AddResolvedPopulationEntry(tops[0], _clock, ResolutionProvenance.NonVerifiee());
+        champ.AddResolvedPopulationEntry(tops[0], _clock, ResolutionProvenance.Unverified());
         champ.RecordFormPathResolution(
             FormPathResolutionKey.FromQualification(source.Id, pathA),
             tops[0]);

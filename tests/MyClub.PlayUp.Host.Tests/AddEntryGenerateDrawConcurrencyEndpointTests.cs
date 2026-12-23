@@ -138,7 +138,7 @@ public sealed class AddEntryGenerateDrawConcurrencyEndpointTests(HostPostgresFix
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
         stage.AddSlot("A");
         stage.AddSlot("B");
-        stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
+        stage.ReplaceManualEntries([entryA, entryB], _clock);
         var draws = new StageDraws(stage.Id);
         var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
         StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entryA, entryB]));

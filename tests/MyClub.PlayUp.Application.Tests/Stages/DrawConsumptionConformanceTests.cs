@@ -28,7 +28,7 @@ public sealed class DrawConsumptionConformanceTests
     public void Published_resolved_draw_obsolete_when_effective_pool_shrinks_after_allowed_mutation()
     {
         var (stage, drawId, ids) = CreateGroupStageWithPublishedDraw();
-        stage.ReplaceAffectationAuthoring([ids[0], ids[1], ids[2]], _clock);
+        stage.ReplaceManualEntries([ids[0], ids[1], ids[2]], _clock);
 
         var draw = stage.GetDraw(drawId);
         DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage).Should().BeTrue();
@@ -45,9 +45,9 @@ public sealed class DrawConsumptionConformanceTests
         stage.AddSlot("A");
         stage.AddSlot("B");
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.AddResolvedPopulationEntry(ids[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.AddResolvedPopulationEntry(ids[1], _clock, ResolutionProvenance.NonVerifiee());
-        stage.AffectationAuthoring.Should().BeEmpty();
+        stage.AddResolvedPopulationEntry(ids[0], _clock, ResolutionProvenance.Unverified());
+        stage.AddResolvedPopulationEntry(ids[1], _clock, ResolutionProvenance.Unverified());
+        stage.ManualEntries.Should().BeEmpty();
 
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(stage, stage.DrawsOf(), draw.Id, DrawInputs.ForSlot(ids), [stage]);
@@ -83,7 +83,7 @@ public sealed class DrawConsumptionConformanceTests
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring([home, away], _clock);
+        stage.ReplaceManualEntries([home, away], _clock);
 
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
@@ -128,7 +128,7 @@ public sealed class DrawConsumptionConformanceTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
 
         var draw = PublishGroupDrawOnStage(stage);
         stage.ClearCompositionEntries(_clock);
@@ -140,7 +140,7 @@ public sealed class DrawConsumptionConformanceTests
     public void Same_entry_set_reordered_in_affectation_is_not_obsolete()
     {
         var (stage, drawId, ids) = CreateGroupStageWithPublishedDraw();
-        stage.ReplaceAffectationAuthoring([ids[3], ids[2], ids[1], ids[0]], _clock);
+        stage.ReplaceManualEntries([ids[3], ids[2], ids[1], ids[0]], _clock);
 
         var draw = stage.GetDraw(drawId);
         DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage).Should().BeFalse();
@@ -297,7 +297,7 @@ public sealed class DrawConsumptionConformanceTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         return stage;
     }
 
@@ -319,7 +319,7 @@ public sealed class DrawConsumptionConformanceTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var draw = PublishGroupDrawOnStage(stage);
         return (stage, draw.Id, ids);
     }

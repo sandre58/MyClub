@@ -13,14 +13,14 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </summary>
 /// <param name="CompetitionId">Competition that was processed.</param>
 /// <param name="BackfilledExact">Witnesses written with a verified Qual/Prog/Draw/Direct path.</param>
-/// <param name="NonVerifiee">Witnesses written as explicit non-verified.</param>
+/// <param name="Unverified">Witnesses written as explicit unverified.</param>
 /// <param name="Indeterminate">Qual/Prog replays that did not resolve to exactly one entry.</param>
 /// <param name="SkippedAlreadyPresent">Rows skipped because a non-placeholder provenance was already stored.</param>
 /// <param name="Categories">Breakdown of witnesses written by provenance kind.</param>
 public sealed record BackfillResolutionProvenanceReport(
     CompetitionId CompetitionId,
     int BackfilledExact,
-    int NonVerifiee,
+    int Unverified,
     int Indeterminate,
     int SkippedAlreadyPresent,
     BackfillResolutionProvenanceCategoryCounts Categories);
