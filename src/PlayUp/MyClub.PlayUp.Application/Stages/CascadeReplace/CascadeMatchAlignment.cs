@@ -11,73 +11,95 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Stages.CascadeReplace;
 
 /// <summary>
-/// Points attached match sides at the entry a cascade just selected.
+/// Collects the entry each match side of one stage must show after the replacements, then writes them together.
+/// Participants are read before any write, so two teams can exchange sides.
 /// A null side is filled. A known side that differs is replaced.
-/// A finished match is returned to not played before the side changes.
+/// A finished match is returned to not played before a side changes.
 /// </summary>
-internal static class CascadeMatchAlignment
+internal sealed class CascadeMatchAlignment
 {
-    public static void AlignSlot(
-        Stage stage,
-        SlotKey slotKey,
-        EntryId entryId,
-        IReadOnlyList<Match> matches,
-        IClock clock,
-        ICollection<CascadePlayedMatch> played)
+    private readonly Stage _stage;
+    private readonly IReadOnlyList<Match> _matches;
+    private readonly Dictionary<(MatchId Match, Side Side), EntryId> _targets = [];
+
+    public CascadeMatchAlignment(Stage stage, IReadOnlyList<Match> matches)
     {
-        var byId = matches
-            .Where(match => match.StageId.Equals(stage.Id))
-            .ToDictionary(match => match.Id);
-        foreach (var round in stage.Rounds)
+        _stage = stage;
+        _matches = [.. matches.Where(match => match.StageId.Equals(stage.Id))];
+    }
+
+    public bool HasMatchFor(EntryId entryId) =>
+        _matches.Any(match => Nullable.Equals(match.HomeEntryId, entryId) || Nullable.Equals(match.AwayEntryId, entryId));
+
+    /// <summary>
+    /// Points the sides attached to a case at its new occupant.
+    /// </summary>
+    public void TargetSlot(SlotKey slotKey, EntryId entryId)
+    {
+        var byId = _matches.ToDictionary(match => match.Id);
+        foreach (var fixture in _stage.Rounds.SelectMany(round => round.Fixtures))
         {
-            foreach (var fixture in round.Fixtures)
+            var onA = string.Equals(fixture.SlotAKey, slotKey.Value, StringComparison.Ordinal);
+            var onB = string.Equals(fixture.SlotBKey, slotKey.Value, StringComparison.Ordinal);
+            if (!onA && !onB)
             {
-                var onA = string.Equals(fixture.SlotAKey, slotKey.Value, StringComparison.Ordinal);
-                var onB = string.Equals(fixture.SlotBKey, slotKey.Value, StringComparison.Ordinal);
-                if (!onA && !onB)
-                {
-                    continue;
-                }
+                continue;
+            }
 
-                foreach (var attachment in fixture.Attachments)
+            foreach (var attachment in fixture.Attachments)
+            {
+                if (byId.ContainsKey(attachment.MatchId))
                 {
-                    if (!byId.TryGetValue(attachment.MatchId, out var match))
-                    {
-                        continue;
-                    }
-
-                    AlignSide(match, SideFor(attachment.LegIndex, onA), entryId, clock, played);
+                    _targets[(attachment.MatchId, SideFor(attachment.LegIndex, onA))] = entryId;
                 }
             }
         }
     }
 
-    public static void AlignEntry(
-        Stage stage,
-        EntryId previous,
-        EntryId next,
-        IReadOnlyList<Match> matches,
-        IClock clock,
-        ICollection<CascadePlayedMatch> played)
+    /// <summary>
+    /// Hands the sides of each leaving entry to its successor, on the matches accepted by <paramref name="scope" />.
+    /// A side already targeted by a case keeps that target.
+    /// </summary>
+    public void TargetSuccessors(IReadOnlyDictionary<EntryId, EntryId> successors, Func<Match, bool> scope)
     {
-        foreach (var match in matches.Where(match => match.StageId.Equals(stage.Id)))
+        foreach (var match in _matches.Where(scope))
         {
-            if (match.HomeEntryId is { } home && home.Equals(previous) && !home.Equals(next))
+            if (match.HomeEntryId is { } home && successors.TryGetValue(home, out var nextHome))
             {
-                AlignSide(match, Side.Home, next, clock, played);
+                _targets.TryAdd((match.Id, Side.Home), nextHome);
             }
 
-            if (match.AwayEntryId is { } away && away.Equals(previous) && !away.Equals(next))
+            if (match.AwayEntryId is { } away && successors.TryGetValue(away, out var nextAway))
             {
-                AlignSide(match, Side.Away, next, clock, played);
+                _targets.TryAdd((match.Id, Side.Away), nextAway);
             }
         }
     }
 
-    private static void AlignSide(
+    public void Apply(IClock clock, ICollection<CascadePlayedMatch> played)
+    {
+        foreach (var match in _matches)
+        {
+            var changes = new List<(Side Side, EntryId EntryId)>(2);
+            foreach (var side in new[] { Side.Home, Side.Away })
+            {
+                if (_targets.TryGetValue((match.Id, side), out var target)
+                    && !Nullable.Equals(EntryOn(match, side), target))
+                {
+                    changes.Add((side, target));
+                }
+            }
+
+            if (changes.Count > 0)
+            {
+                Write(match, changes, clock, played);
+            }
+        }
+    }
+
+    private static void Write(
         Match match,
-        Side side,
-        EntryId entryId,
+        List<(Side Side, EntryId EntryId)> changes,
         IClock clock,
         ICollection<CascadePlayedMatch> played)
     {
@@ -86,12 +108,6 @@ internal static class CascadeMatchAlignment
             throw new ApplicationFailureException(
                 $"Match '{match.Id}' is live and cannot change participant.",
                 ApplicationErrorCodes.CascadeReplaceLiveBlocked);
-        }
-
-        var current = side == Side.Home ? match.HomeEntryId : match.AwayEntryId;
-        if (current is { } known && known.Equals(entryId))
-        {
-            return;
         }
 
         if (match.Status == MatchStatus.Finished)
@@ -108,14 +124,33 @@ internal static class CascadeMatchAlignment
             match.InvalidateFinishedResult(clock);
         }
 
-        if (current is null)
+        // An entry moving to the other side cannot be written while it still holds its former side.
+        var crossing = changes.Any(change => Nullable.Equals(EntryOn(match, Opposite(change.Side)), change.EntryId));
+        if (crossing)
         {
-            match.ResolveParticipant(side, entryId, clock);
-            return;
+            foreach (var (side, _) in changes)
+            {
+                match.UnresolveParticipant(side, clock);
+            }
         }
 
-        match.ReplaceParticipant(side, entryId, clock);
+        foreach (var (side, entryId) in changes)
+        {
+            if (EntryOn(match, side) is null)
+            {
+                match.ResolveParticipant(side, entryId, clock);
+            }
+            else
+            {
+                match.ReplaceParticipant(side, entryId, clock);
+            }
+        }
     }
+
+    private static EntryId? EntryOn(Match match, Side side) =>
+        side == Side.Home ? match.HomeEntryId : match.AwayEntryId;
+
+    private static Side Opposite(Side side) => side == Side.Home ? Side.Away : Side.Home;
 
     /// <summary>
     /// Leg 1 keeps SlotA as home. Leg 2 mirrors home and away.
