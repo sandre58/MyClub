@@ -229,7 +229,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task Start_when_stage_ready_returns_400_StageExploitationNotOpenAsync()
+    public async Task Start_when_stage_ready_returns_409_StageExploitationNotOpenAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var matchId = await SeedMatchInStageStatusAsync(factory, StageStatus.Ready);
@@ -237,7 +237,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(StartUri(matchId), content: null);
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         problem.Should().NotBeNull();
         GetCode(problem).Should().Be(ApplicationErrorCodes.StageExploitationNotOpen);
@@ -248,7 +248,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task Start_when_stage_completed_returns_400_StageExploitationClosedAsync()
+    public async Task Start_when_stage_completed_returns_409_StageExploitationClosedAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var matchId = await SeedMatchInStageStatusAsync(factory, StageStatus.Completed);
@@ -256,14 +256,14 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(StartUri(matchId), content: null);
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         problem.Should().NotBeNull();
         GetCode(problem).Should().Be(ApplicationErrorCodes.StageExploitationClosed);
     }
 
     [IntegrationFact]
-    public async Task Finish_when_stage_ready_returns_400_StageExploitationNotOpenAsync()
+    public async Task Finish_when_stage_ready_returns_409_StageExploitationNotOpenAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var matchId = await SeedMatchInStageStatusAsync(factory, StageStatus.Ready, startMatch: true);
@@ -273,7 +273,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             FinishUri(matchId),
             new FinishMatchRequest(ResultType.Played, 1, 0));
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         problem.Should().NotBeNull();
         GetCode(problem).Should().Be(ApplicationErrorCodes.StageExploitationNotOpen);

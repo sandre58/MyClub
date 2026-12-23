@@ -43,7 +43,8 @@ public static class ReplaceRegulation
         {
             throw new ApplicationFailureException(
                 $"Cannot set maximum teams to {regulation.EntryRules.MaximumTeams}: existing cup structure requires {cupEntrySlots} entry slots.",
-                RulesErrorCodes.EntryRulesInvalid);
+                RulesErrorCodes.EntryRulesInvalid,
+                ApplicationErrorCategory.Conflict);
         }
 
         try

@@ -90,7 +90,7 @@ public sealed class GenerateNextRoundApplyScheduleConcurrencyEndpointTests(HostP
                 CompetitionOrderedWriterConcurrencySupport.AssertNoUnhandledPostgresContention(generateResponse);
                 CompetitionOrderedWriterConcurrencySupport.AssertNoUnhandledPostgresContention(dematerializeResponse);
 
-                generateResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+                generateResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
                 (await HostProblemDetails.ReadCodeAsync(generateResponse))
                     .Should()
                     .Be(ApplicationErrorCodes.SwissRoundGenerationFailure);

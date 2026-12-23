@@ -96,6 +96,7 @@ internal static class MatchSheetEligibility
         };
         return entryId ?? throw new ApplicationFailureException(
             "Match side has no entry yet.",
-            MatchErrorCodes.ParticipantsUnresolved);
+            MatchErrorCodes.ParticipantsUnresolved,
+            ApplicationErrorCategory.Conflict);
     }
 }

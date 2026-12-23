@@ -1,0 +1,42 @@
+﻿// -----------------------------------------------------------------------
+// <copyright file="ApplicationErrorCategoryTests.cs" company="Stéphane ANDRE">
+// Copyright (c) Stéphane ANDRE. All rights reserved.
+// </copyright>
+// -----------------------------------------------------------------------
+
+using System.Reflection;
+
+using FluentAssertions;
+
+using Xunit;
+
+namespace MyClub.PlayUp.Application.Tests;
+
+public sealed class ApplicationErrorCategoryTests
+{
+    [Fact]
+    public void Every_application_error_code_declares_a_category()
+    {
+        var missing = typeof(ApplicationErrorCodes)
+            .GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(field => field.GetCustomAttribute<ApplicationErrorCategoryAttribute>() is null)
+            .Select(field => field.Name);
+
+        missing.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(ApplicationErrorCodes.StageNotFound, ApplicationErrorCategory.NotFound)]
+    [InlineData(ApplicationErrorCodes.StageExploitationClosed, ApplicationErrorCategory.Conflict)]
+    [InlineData(ApplicationErrorCodes.MediaNotFound, ApplicationErrorCategory.Invalid)]
+    public void The_exception_takes_the_category_of_its_code(string code, ApplicationErrorCategory category) =>
+        new ApplicationFailureException("detail", code).Category.Should().Be(category);
+
+    [Fact]
+    public void A_code_without_category_is_refused()
+    {
+        var act = () => new ApplicationFailureException("detail", "Application.Unknown");
+
+        act.Should().Throw<InvalidOperationException>();
+    }
+}

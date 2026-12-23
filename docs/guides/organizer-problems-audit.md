@@ -344,7 +344,7 @@ Dematerialize: `DematerializeDisabledReasons` (+ POST mapping in `Dematerializat
 
 ### HTTP Application codes (T1)
 
-Full catalogue: `ApplicationErrorCodes.cs` (VERIFIED ~70+ constants, `Application.*` prefix). Host maps a **subset** to specific HTTP statuses; remainder → 400. SPA copy: `web/src/i18n/locales/*/errors.json` namespace `Application.*` via `apiErrorLabel`.
+Full catalogue: `ApplicationErrorCodes.cs` (VERIFIED ~70+ constants, `Application.*` prefix). Each code declares a category that the Host maps to the HTTP status (`docs/guides/http-api-contract.md`). SPA copy: `web/src/i18n/locales/*/errors.json` namespace `Application.*` via `apiErrorLabel`.
 
 ---
 

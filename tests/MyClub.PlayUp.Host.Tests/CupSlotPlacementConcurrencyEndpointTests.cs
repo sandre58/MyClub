@@ -143,7 +143,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         if (placement.Status != HttpStatusCode.NoContent)
         {
             // Generation first attaches matches. A complete cup then refuses the
-            // placement with StructureNotMutable (HTTP 400). A divergent occupant
+            // placement with StructureNotMutable (HTTP 409). A divergent occupant
             // on a still-editable cup is a 409 coherence code.
             placement.Code.Should().BeOneOf(
                 ApplicationErrorCodes.StructureNotMutable,

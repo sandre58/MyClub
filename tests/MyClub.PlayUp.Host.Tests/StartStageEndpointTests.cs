@@ -60,7 +60,7 @@ public sealed class StartStageEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task Start_when_unmaterialized_returns_400_StartBlockedUnmaterializedAsync()
+    public async Task Start_when_unmaterialized_returns_409_StartBlockedUnmaterializedAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var stageId = await SeedReadyUnmaterializedChampionshipAsync(factory);
@@ -68,13 +68,13 @@ public sealed class StartStageEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(StartUri(stageId), content: null);
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.StartBlockedUnmaterialized);
     }
 
     [IntegrationFact]
-    public async Task Start_when_cup_materialized_entry_match_incomplete_returns_400_StartBlockedIncompleteEntryRoundAsync()
+    public async Task Start_when_cup_materialized_entry_match_incomplete_returns_409_StartBlockedIncompleteEntryRoundAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var stageId = await SeedReadyCupWithPartialMaterializedEntryMatchAsync(factory);
@@ -82,13 +82,13 @@ public sealed class StartStageEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(StartUri(stageId), content: null);
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
     }
 
     [IntegrationFact]
-    public async Task Start_when_cup_entry_round_incomplete_returns_400_StartBlockedIncompleteEntryRoundAsync()
+    public async Task Start_when_cup_entry_round_incomplete_returns_409_StartBlockedIncompleteEntryRoundAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var stageId = await SeedReadyCupWithEmptyEntrySlotsAsync(factory);
@@ -96,7 +96,7 @@ public sealed class StartStageEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(StartUri(stageId), content: null);
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
     }
