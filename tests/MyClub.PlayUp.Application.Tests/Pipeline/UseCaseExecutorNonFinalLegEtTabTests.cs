@@ -44,7 +44,7 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
     [Fact]
     public async Task FinishMatchAsync_allows_extra_time_on_final_leg_and_savesAsync()
     {
-        var (competition, stage, _, second) = CreateTwoLegCup();
+        var (competition, stage, _, second) = CreateTwoLegCup(extraTimeRule: new ExtraTimeRule());
         second.Start(_clock);
         var result = new MatchResult(ResultType.Played, new Score(0, 0), true);
         var executor = CreateExecutor(competition, stage, second);
@@ -141,12 +141,16 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
             NullLogger<UseCaseExecutor>.Instance);
     }
 
-    private (Competition Competition, Stage Stage, DomainMatch First, DomainMatch Second) CreateTwoLegCup()
+    private (Competition Competition, Stage Stage, DomainMatch First, DomainMatch Second) CreateTwoLegCup(
+        ExtraTimeRule? extraTimeRule = null)
     {
         var competition = Competition.Create(new CompetitionName("Cup ET/TAB"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
         competition.AddStage(stage.Id, _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.TwoLegs, true), _clock);
+        stage.AddRound(
+            "R1",
+            new TieFormat(TieFormat.TwoLegs, true, extraTimeRule: extraTimeRule),
+            _clock);
         stage.AddSlot("A");
         stage.AddSlot("B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
