@@ -26,7 +26,7 @@ public sealed class ResourceSchedulingContext
         ArgumentNullException.ThrowIfNull(availabilityWindows);
 
         ResourceId = resourceId;
-        AvailabilityWindows = availabilityWindows;
+        AvailabilityWindows = [.. availabilityWindows];
     }
 
     /// <summary>

@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Diagnostics.CodeAnalysis;
 using MyClub.PlayUp.Domain.Common;
 
 namespace MyClub.PlayUp.Domain.Scheduling;
@@ -46,7 +47,7 @@ public sealed class Schedule
     /// <summary>
     /// Tries to get the assignment for a match.
     /// </summary>
-    public bool TryGet(MatchId matchId, out ScheduleAssignment assignment)
+    public bool TryGet(MatchId matchId, [NotNullWhen(true)] out ScheduleAssignment? assignment)
     {
         foreach (var item in _assignments)
         {
@@ -55,7 +56,7 @@ public sealed class Schedule
             return true;
         }
 
-        assignment = null!;
+        assignment = null;
         return false;
     }
 }

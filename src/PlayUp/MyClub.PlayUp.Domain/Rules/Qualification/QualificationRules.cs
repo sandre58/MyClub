@@ -20,7 +20,7 @@ public sealed record QualificationRules
 
     /// <summary>
     /// Initializes a new instance of the <see cref="QualificationRules"/> class.
-    /// Path-list constructor: ordered atomic paths (tests and legacy read models; authoring SoT is intents).
+    /// Path-list constructor: ordered atomic paths (authoring SoT is intents).
     /// </summary>
     /// <param name="paths">Ordered qualification paths (non-empty, unique orders; unique slot destinations).</param>
     public QualificationRules(IReadOnlyList<QualificationPath> paths)

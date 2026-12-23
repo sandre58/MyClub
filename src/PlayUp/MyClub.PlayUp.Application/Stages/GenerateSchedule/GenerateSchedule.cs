@@ -24,7 +24,6 @@ public static class GenerateSchedule
     /// <param name="targetMatchIds">Match identities to schedule (exploration order).</param>
     /// <param name="horizon">Scheduling horizon.</param>
     /// <param name="timeGranularity">Start grid step.</param>
-    /// <param name="timeZoneId">IANA time-zone id (not used for the grid).</param>
     /// <param name="matches">Match scheduling contexts (must cover Targets and Existing).</param>
     /// <param name="resources">Resource scheduling contexts.</param>
     /// <param name="minimumGapBetweenMatches">Optional same-resource gap.</param>
@@ -41,7 +40,6 @@ public static class GenerateSchedule
         IReadOnlyList<MatchId> targetMatchIds,
         Horizon horizon,
         TimeGranularity timeGranularity,
-        string timeZoneId,
         IReadOnlyList<MatchSchedulingContext> matches,
         IReadOnlyList<ResourceSchedulingContext> resources,
         MinimumGapBetweenMatches? minimumGapBetweenMatches = null,
@@ -78,7 +76,6 @@ public static class GenerateSchedule
         var request = new SchedulingRequest(
             horizon,
             timeGranularity,
-            timeZoneId,
             matches,
             resources,
             existing,

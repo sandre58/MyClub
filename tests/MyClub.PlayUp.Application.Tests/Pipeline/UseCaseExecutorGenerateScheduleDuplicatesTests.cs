@@ -36,7 +36,6 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
             H0,
             H0.AddDays(7),
             granularityMinutes: 5,
-            timeZoneId: "Europe/Paris",
             targetMatchIds: null,
             resourceIds: [resourceId, resourceId],
             matchDurationMinutes: 90);
@@ -69,7 +68,6 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
             H0,
             H0.AddDays(7),
             granularityMinutes: 5,
-            timeZoneId: "Europe/Paris",
             targetMatchIds: [matchId, matchId],
             resourceIds: [Guid.CreateVersion7()],
             matchDurationMinutes: 90);
@@ -103,7 +101,6 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
             H0,
             H0.AddDays(400),
             granularityMinutes: 1,
-            timeZoneId: "Europe/Paris",
             targetMatchIds: null,
             resourceIds: [resourceId, resourceId],
             matchDurationMinutes: 90);
@@ -131,7 +128,6 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
             H0,
             H0.AddDays(7),
             granularityMinutes: 5,
-            timeZoneId: "Europe/Paris",
             targetMatchIds: null,
             resourceIds: [Guid.CreateVersion7(), Guid.CreateVersion7()],
             matchDurationMinutes: 90);

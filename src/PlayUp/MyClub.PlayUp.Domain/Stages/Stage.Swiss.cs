@@ -191,7 +191,7 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Counts recorded byes for an entry (I6 pairing input).
+    /// Counts recorded byes for an entry (pairing input).
     /// </summary>
     /// <param name="entryId">Entry identity.</param>
     /// <returns>Number of byes in history.</returns>

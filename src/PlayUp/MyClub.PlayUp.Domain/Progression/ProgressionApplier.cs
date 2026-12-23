@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Diagnostics.CodeAnalysis;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Qualification;
 using MyClub.PlayUp.Domain.Rules;
@@ -28,7 +27,6 @@ public static class ProgressionApplier
     /// </param>
     /// <param name="outcome">Decided winner/loser of the confrontation.</param>
     /// <returns>Progression instruction (no Stage mutation).</returns>
-    [SuppressMessage("ReSharper", "ParameterOnlyUsedForPreconditionCheck.Global", Justification = "False positive")]
     public static ProgressionInstruction Apply(
         ProgressionPath path,
         PairKey sourcePairKey,

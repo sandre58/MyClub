@@ -7,7 +7,7 @@
 namespace MyClub.PlayUp.Domain.Rules;
 
 /// <summary>
-/// How strictly a draw constraint must be respected by a future generator.
+/// How strictly a draw constraint must be respected by draw resolution.
 /// </summary>
 public enum ConstraintEnforcement
 {

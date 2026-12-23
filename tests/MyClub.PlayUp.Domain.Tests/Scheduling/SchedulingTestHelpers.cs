@@ -60,7 +60,6 @@ internal static class SchedulingTestHelpers
         new(
             horizon ?? HorizonMinutes(240),
             granularity ?? Granularity(),
-            "UTC",
             matches,
             resources,
             existing ?? Schedule.Empty,
