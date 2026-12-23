@@ -10,7 +10,7 @@ using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
-namespace MyClub.PlayUp.Domain.Tests.Stages.Feed;
+namespace MyClub.PlayUp.Domain.Tests.Stages;
 
 public sealed class SlotFeedResolverTests
 {

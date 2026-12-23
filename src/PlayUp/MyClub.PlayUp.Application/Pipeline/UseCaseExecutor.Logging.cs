@@ -6,6 +6,7 @@
 
 using Microsoft.Extensions.Logging;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 
 namespace MyClub.PlayUp.Application.Pipeline;
 

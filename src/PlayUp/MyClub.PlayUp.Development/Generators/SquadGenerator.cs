@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 
 namespace MyClub.PlayUp.Development.Generators;

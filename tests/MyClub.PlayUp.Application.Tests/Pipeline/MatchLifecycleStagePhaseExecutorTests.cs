@@ -12,6 +12,7 @@ using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 using DomainMatch = MyClub.PlayUp.Domain.Matches.Match;

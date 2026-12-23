@@ -72,7 +72,7 @@
 
 | # | Fait | Source |
 |---|------|--------|
-| F9 | Règle **≤ 1 tirage non annulé** : refus domaine **`Stage.NonCancelledDrawAlreadyExists`** sur second `CreateDraw`. | [`Stage.CreateDraw`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs) · [`CreateDrawTests.Create_second_non_cancelled_draw_is_rejected`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/CreateDrawTests.cs) |
+| F9 | Règle **≤ 1 tirage non annulé** : refus domaine **`Stage.NonCancelledDrawAlreadyExists`** sur second `CreateDraw`. | [`Stage.CreateDraw`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs) · [`CreateDrawTests.Create_second_non_cancelled_draw_is_rejected`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/CreateDrawTests.cs) |
 | F10 | **SLICE-2** a livré l’enforcement domaine/Application ; réserve SPA consignée dans la fiche slice. | [slice-2-g-b-1-enf.md](./slice-2-g-b-1-enf.md) |
 | F11 | **Garde SPA** avant création : `resolveStageDrawCreateGate` → `hasActiveDraw` → `reason: 'active'` ; CTA désactivé ; **re-validation** dans `createMutation` avant `createAndGenerateDraw`. | [`drawUi.ts`](../../../src/PlayUp/web/src/pages/structure/drawUi.ts) · [`StructureDrawDialog.tsx`](../../../src/PlayUp/web/src/pages/structure/StructureDrawDialog.tsx) |
 | F12 | Copy FR préventive : *« Annulez d’abord l’exécution active. »* (`createBlocked.short.active`). Présentation **`quiet`** (tooltip), pas bandeau inline. | [`structure.json`](../../../src/PlayUp/web/src/i18n/locales/fr/structure.json) · `resolveDrawCreateBlockPresentation('active')` |

@@ -31,9 +31,9 @@ SLICE-2 couvre l’enforcement domaine et Application de la règle B-Q3a : un st
 
 ## Delivery proof (`c1a12ec4`)
 
-- Domain : [`Stage.CreateDraw`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs) · [`StageErrorCodes.NonCancelledDrawAlreadyExists`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/StageErrorCodes.cs)
+- Domain : [`Stage.CreateDraw`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs) · [`StageErrorCodes.NonCancelledDrawAlreadyExists`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/StageErrorCodes.cs)
 - Application : [`CreateDraw.Execute`](../../../src/PlayUp/MyClub.PlayUp.Application/Stages/CreateDraw/CreateDraw.cs) (domain failure surfaces on use case path)
-- Tests : [`StageDrawTests`](../../../tests/MyClub.PlayUp.Domain.Tests/Stages/StageDrawTests.cs) · [`CreateDrawTests.Create_second_non_cancelled_draw_is_rejected`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/CreateDrawTests.cs)
+- Tests : [`StageDrawTests`](../../../tests/MyClub.PlayUp.Domain.Tests/Stages/Draw/StageDrawTests.cs) · [`CreateDrawTests.Create_second_non_cancelled_draw_is_rejected`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/CreateDrawTests.cs)
 
 **Not claimed in this slice:** dedicated Host HTTP integration test; SPA create-button parity (see reserve above).
 

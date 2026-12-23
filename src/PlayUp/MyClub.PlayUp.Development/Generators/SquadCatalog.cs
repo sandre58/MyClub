@@ -8,7 +8,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Text.Json;
-using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 
 namespace MyClub.PlayUp.Development.Generators;
 

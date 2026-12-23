@@ -136,7 +136,7 @@ These points align with signed §11A / §11B and existing deferred work. They ar
 | Draw state | Product meaning | Consequence (orientation) |
 |------------|-----------------|-------------------------|
 | **Draft** | Tirage en préparation | `ConfigureDrawInputs`, `GenerateDrawResolution`, etc., per existing guards |
-| **Published**, not Applied | **Engagement métier** — published resolution is a committed outcome, not a silent preview | **No** silent rewrite of published resolution; domain immutability after `PublishDraw` ([`Stage.PublishDraw`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs)). Corrections use an **explicit** path (typically `CancelDraw` → new draw cycle), not “recalculate in place” UX |
+| **Published**, not Applied | **Engagement métier** — published resolution is a committed outcome, not a silent preview | **No** silent rewrite of published resolution; domain immutability after `PublishDraw` ([`Stage.PublishDraw`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs)). Corrections use an **explicit** path (typically `CancelDraw` → new draw cycle), not “recalculate in place” UX |
 | **Applied** | Resolution reflected on stage occupancy | Per-command post-Applied rules; **G-OPS3** + **C** still open; **R-Draw1-N2** remains reference |
 
 **B-Q1 provisional (workbook, not sign):** **Published = engagement métier**, not “aperçu recalculable”. Wording *publier* must match this semantics.
@@ -264,7 +264,7 @@ Reference: [`ReplaceStageAffectationAuthoringGOps3Tests`](../../../tests/MyClub.
 |--|--|
 | **Effect** | Stage-level **DrawRules** (mode, pots, constraints) — not draw entity resolution |
 | **R2 target** | **Deny** — consistent with B-Q1b Draft-only; on Draft, domain also blocks replace when non-cancelled draw has **generated** resolution (`HasDrawWithGeneratedResolution`) until cancel |
-| **Code** | `EnsureStructureMutable()` → fails on **Ready**; on Draft + generated draw → `DrawRulesReplaceBlockedAfterGenerate` ([`Stage.ReplaceDrawRules`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs)) |
+| **Code** | `EnsureStructureMutable()` → fails on **Ready**; on Draft + generated draw → `DrawRulesReplaceBlockedAfterGenerate` ([`Stage.ReplaceDrawRules`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs)) |
 | **Impact** | No G-OPS3/C for R2 specifically; **Aligned** with B-Q1b |
 
 #### 4.11.2 `ReplaceStageAffectationAuthoring` (order 2)
@@ -282,7 +282,7 @@ Reference: [`ReplaceStageAffectationAuthoringGOps3Tests`](../../../tests/MyClub.
 |--|--|
 | **Effect** | **Slot occupancy** + `DirectAssignment`; Cup **F1** coherence vs materialized participants |
 | **R2 target** | **Allow under condition:** no **D2** production on stage; coherent with materialized pairs; does not silently fix draw/group mismatch — independent manual edits **preserved** per future **C**, not auto-wiped |
-| **Code** | `EnsureOperationalExitRulesMutable` (Draft/Ready); app guard + `MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent` ([`AssignEntryToSlot`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs)); **D2** via guard when matches passed |
+| **Code** | `EnsureOperationalExitRulesMutable` (Draft/Ready); app guard + `MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent` ([`AssignEntryToSlot`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs)); **D2** via guard when matches passed |
 | **Impact** | Group draw Applied: placement model is **group** membership (Apply path), not Cup slots — format-specific UX; **C** may flag inconsistency with Applied resolution without global invalidate |
 
 #### 4.11.4 `CancelDraw` after Applied (order 4)
@@ -318,13 +318,13 @@ Covers **new draw cycle** after cancel and **re-apply**, plus preserving **R-Dra
 | **`ConfigureDrawInputs`** | Per-**draw** inputs used to **compute** resolution (entries subset, pots membership, fixed placements) | Configure = Apply; or that Published draw inputs can be reconfigured |
 | **`ReplaceStageAffectationAuthoring`** | Phase **composition pool** (`CompositionEntries` source) | Every pool change auto-invalidates all draws |
 
-**Consumption link (factual):** [`DrawInputsFactory`](../../../src/PlayUp/MyClub.PlayUp.Application/Stages/DrawInputsFactory.cs) builds default inputs from **`CompositionEntries`** (+ optional fixed from current form occupancy). **`DrawRules`** supply pot structure for generation; inputs are stored on the **draw entity** at configure time ([`Draw.ConfigureInputs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Draw.cs) resets resolution to NotResolved).
+**Consumption link (factual):** [`DrawInputsFactory`](../../../src/PlayUp/MyClub.PlayUp.Application/Stages/DrawInputsFactory.cs) builds default inputs from **`CompositionEntries`** (+ optional fixed from current form occupancy). **`DrawRules`** supply pot structure for generation; inputs are stored on the **draw entity** at configure time ([`Draw.ConfigureInputs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Draw/Draw.cs) resets resolution to NotResolved).
 
 #### 4.12.1 B-Q3a — Multiple non-cancelled draws (identity)
 
 | Scenario | Provisional product target | Code / UI today (verified 2026-10-15) | Gap |
 |----------|---------------------------|----------------------------------------|-----|
-| **Several `Draft` draws** | Do **not** assume uniqueness without semantics; product wants **one active execution** | Domain: `CreateDraw` **appends** — **no** max count ([`Stage.CreateDraw`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs)) | **Δ** API could create 2+ Draft if UI gate bypassed |
+| **Several `Draft` draws** | Do **not** assume uniqueness without semantics; product wants **one active execution** | Domain: `CreateDraw` **appends** — **no** max count ([`Stage.CreateDraw`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs)) | **Δ** API could create 2+ Draft if UI gate bypassed |
 | **Several `Published` (not Applied)** | **Do not allow** two concurrent Published resolutions per phase without explicit semantics | Domain: **no** guard preventing second `PublishDraw` while another Published exists | **Δ** — SPA blocks new create when any non-cancelled draw ([`drawUi.ts`](../../../src/PlayUp/web/src/pages/structure/drawUi.ts) `hasActiveDraw`) |
 | **Applied + another non-cancelled draw** | New cycle only after **Cancel** (cancelled history OK); not silent parallel Published competitor | Cancel then `CreateDraw` in tests ([`ReleaseDrawAlignedPlacementsTests`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/ReleaseDrawAlignedPlacementsTests.cs)); **Cancel does not unwind** Apply | List may hold **Cancelled** + **new** Published |
 | **Chrome / reads** | Single **active** draw for badges | Newest non-cancelled ([`StructureViewAssembler.ResolveDrawExecutionBadge`](../../../src/PlayUp/MyClub.PlayUp.Application/Reads/StructureViewAssembler.cs), `pickActiveDraw` SPA) | Cancelled draws retained in history |

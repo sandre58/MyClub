@@ -70,7 +70,7 @@
 **Test harness note:** Today `PrepareStage.Execute` prevents reaching Ready with this shape. For a **command test**, use a **Ready** stage in the undecidable state by:
 
 1. Building the same domain graph as the positive Prepare rejection test (occupied slots, bracket pair, progression on `P1`, round tie format `null` → effective default one leg without TAB).
-2. Calling **domain** [`Stage.Prepare`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs) after domain prepare preconditions are met (application Prepare gate intentionally **not** invoked — documents “Ready without application gate” / future post-Ready drift).
+2. Calling **domain** [`Stage.Prepare`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs) after domain prepare preconditions are met (application Prepare gate intentionally **not** invoked — documents “Ready without application gate” / future post-Ready drift).
 3. Invoking `MaterializeCupFromOccupiedSlots.Execute` with eligible pair keys for `P1`.
 
 This is **not** claiming product allows reaching Ready in this state through normal UX; it proves the **materialize command** enforces the predicate.
@@ -94,7 +94,7 @@ This is **not** claiming product allows reaching Ready in this state through nor
 ### EXEC-001 confirmation (C1 reserve)
 
 - **Intent:** Semi stage (`Demi-finales`) — winners progress to finale slots `F-A` / `F-B` via [`CompetitionSeed.SendWinnersToAsync`](../../../src/PlayUp/MyClub.PlayUp.Development/Pipeline/CompetitionSeed.cs). Each semi fixture’s `BracketPairKey` referenced in `ProgressionRules` is **necessary** for that outbound progression.
-- **Pair keys:** On a typical entry-round semi, [`SeedEntryRoundBracketPairs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs) yields **`P1`**, **`P2`** (same convention as [`MaterializeCupFromOccupiedSlotsTests`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/MaterializeCupFromOccupiedSlotsTests.cs)).
+- **Pair keys:** On a typical entry-round semi, [`SeedEntryRoundBracketPairs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs) yields **`P1`**, **`P2`** (same convention as [`MaterializeCupFromOccupiedSlotsTests`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/MaterializeCupFromOccupiedSlotsTests.cs)).
 - **Out of G-MAT1 scope:** the seed builds the graph through the product use cases and leaves the semis on their default two-legged format, with no shootout (no `UseSingleLegAsync`): the refusal comes at Prepare. Do **not** change EXEC-001 Dev in this slice. **Canonical command proof** = mono-phase graph in [`PrepareStageTests.Execute_rejects_when_necessary_progression_confrontation_cannot_decide_draw`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/PrepareStageTests.cs).
 
 ---

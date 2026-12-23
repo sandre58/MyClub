@@ -57,7 +57,7 @@ Constante : `ActionRenameStage = "RenameStage"` (L74). Branche Completed : L728.
 
 ## Domaine — `Stage.Rename`
 
-**Fichier** — `src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs` (L958–973)
+**Fichier** — `src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs` (L958–973)
 
 - Documentation domaine : renommage autorisé **à tout statut lifecycle** — « display name is not structure-critical ».
 - Validation : `StageName` uniquement ; no-op si nom inchangé.

@@ -10,7 +10,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Reads;
-using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Host.Contracts;
 using Xunit;
 

@@ -5,7 +5,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
-  <!-- Physical folders under Common / Rules organize files; they must not append namespace segments (convention B / Rider). -->
+  <!-- Physical folders organize files; they must not append namespace segments (convention B / Rider). -->
   <ItemGroup>
     <Folder Include="Common\Ids">
       <NamespaceProvider>False</NamespaceProvider>
@@ -13,10 +13,28 @@
     <Folder Include="Common\Enums">
       <NamespaceProvider>False</NamespaceProvider>
     </Folder>
+    <Folder Include="Rules\Disciplinary">
+      <NamespaceProvider>False</NamespaceProvider>
+    </Folder>
+    <Folder Include="Rules\Draw">
+      <NamespaceProvider>False</NamespaceProvider>
+    </Folder>
     <Folder Include="Rules\Entry">
       <NamespaceProvider>False</NamespaceProvider>
     </Folder>
+    <Folder Include="Rules\FinalRanking">
+      <NamespaceProvider>False</NamespaceProvider>
+    </Folder>
     <Folder Include="Rules\Match">
+      <NamespaceProvider>False</NamespaceProvider>
+    </Folder>
+    <Folder Include="Rules\Paths">
+      <NamespaceProvider>False</NamespaceProvider>
+    </Folder>
+    <Folder Include="Rules\Progression">
+      <NamespaceProvider>False</NamespaceProvider>
+    </Folder>
+    <Folder Include="Rules\Qualification">
       <NamespaceProvider>False</NamespaceProvider>
     </Folder>
     <Folder Include="Rules\Standing">
@@ -25,13 +43,19 @@
     <Folder Include="Rules\TieFormat">
       <NamespaceProvider>False</NamespaceProvider>
     </Folder>
-    <Folder Include="Rules\Draw">
+    <Folder Include="Scheduling\Constraints">
       <NamespaceProvider>False</NamespaceProvider>
     </Folder>
-    <Folder Include="Rules\Qualification">
+    <Folder Include="Scheduling\Request">
       <NamespaceProvider>False</NamespaceProvider>
     </Folder>
-    <Folder Include="Rules\Progression">
+    <Folder Include="Stages\Assignment">
+      <NamespaceProvider>False</NamespaceProvider>
+    </Folder>
+    <Folder Include="Stages\CupTree">
+      <NamespaceProvider>False</NamespaceProvider>
+    </Folder>
+    <Folder Include="Stages\Draw">
       <NamespaceProvider>False</NamespaceProvider>
     </Folder>
     <Folder Include="Stages\Feed">
@@ -40,10 +64,16 @@
     <Folder Include="Stages\Outcome">
       <NamespaceProvider>False</NamespaceProvider>
     </Folder>
-    <Folder Include="Stages\Draw">
+    <Folder Include="Stages\Resolution">
       <NamespaceProvider>False</NamespaceProvider>
     </Folder>
-    <Folder Include="Stages\Assignment">
+    <Folder Include="Stages\Stage">
+      <NamespaceProvider>False</NamespaceProvider>
+    </Folder>
+    <Folder Include="Stages\Structure">
+      <NamespaceProvider>False</NamespaceProvider>
+    </Folder>
+    <Folder Include="Stages\Swiss">
       <NamespaceProvider>False</NamespaceProvider>
     </Folder>
   </ItemGroup>

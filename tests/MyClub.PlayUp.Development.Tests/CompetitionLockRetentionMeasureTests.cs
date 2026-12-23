@@ -18,6 +18,7 @@ using MyClub.PlayUp.Development.Tests.Diagnostics;
 using MyClub.PlayUp.Development.Tests.Support;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.Persistence;
 using Npgsql;
 using Xunit;

@@ -4,10 +4,12 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Domain.Stages;
+
 namespace MyClub.PlayUp.Domain.Stages;
 
 /// <summary>
-/// Outcome of the draw resolution process (orthogonal to <see cref="Common.DrawStatus"/> lifecycle).
+/// Outcome of the draw resolution process (orthogonal to <see cref="DrawStatus"/> lifecycle).
 /// </summary>
 public enum DrawResolutionState
 {
