@@ -230,7 +230,7 @@ public sealed class StructureOperationalExitEditGuardDrawAndFinalRankingTests
         return (competition, stage, attached);
     }
 
-    private IReadOnlyList<Match> MaterializeAttachedMatches(Competition competition, Stage stage)
+    private List<Match> MaterializeAttachedMatches(Competition competition, Stage stage)
     {
         var materialize = MaterializeCupFromOccupiedSlots.Execute(
             competition,
