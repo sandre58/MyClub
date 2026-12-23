@@ -27,7 +27,8 @@ public static class ReplaceStageFinalRankingRules
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
-        StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Placement award rules");
+        var matches = stageMatches ?? [];
+        StructureOperationalExitEditGuard.Ensure(stage, matches, "Placement award rules");
 
         if (paths is null || paths.Count == 0)
         {

@@ -51,7 +51,8 @@ public static class GenerateDrawResolution
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(competitionStages);
-        StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw");
+        var matches = stageMatches ?? [];
+        StructureOperationalExitEditGuard.Ensure(stage, matches, "Draw");
 
         var draw = draws.GetDraw(drawId);
         EnsureDraftMutable(draw);

@@ -63,7 +63,7 @@ public static class ReplaceStageQualificationRules
         var applyWitness = QualificationResolutionApplyWitness.Verify(stage, competitionStages);
         if (stage.Status is StageStatus.Completed || !applyWitness.HasAppliedResolution)
         {
-            StructureOperationalExitEditGuard.Ensure(stage, upstreamMatches, "Qualification rules");
+            StructureOperationalExitEditGuard.Ensure(stage, upstreamMatches ?? [], "Qualification rules");
         }
 
         if (competitionStages is not null)

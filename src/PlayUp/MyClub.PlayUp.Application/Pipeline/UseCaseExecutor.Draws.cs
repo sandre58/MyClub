@@ -41,7 +41,9 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
 
                 var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
-                PublishDraw.Execute(stage, draws, drawId, clock);
+                var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
+                    .ConfigureAwait(false);
+                PublishDraw.Execute(stage, draws, drawId, clock, stageMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 competitionId = stage.CompetitionId.Value;
             },
@@ -79,7 +81,9 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
 
                 var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
-                PublishDraw.Execute(stage, draws, drawId, clock);
+                var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
+                    .ConfigureAwait(false);
+                PublishDraw.Execute(stage, draws, drawId, clock, stageMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 competitionId = stage.CompetitionId.Value;
             },
@@ -287,13 +291,16 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
                 var existingDraws = await stages.FindDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var draws = existingDraws ?? new StageDraws(stageId);
+                var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
+                    .ConfigureAwait(false);
                 var draw = CreateDraw.Execute(
                     stage,
                     draws,
                     kind,
                     clock,
                     competitionStages,
-                    intent: intent);
+                    stageMatches,
+                    intent);
                 if (existingDraws is null)
                 {
                     stages.AddDraws(draws);
@@ -336,10 +343,12 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
                 var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var draw = draws.GetDraw(drawId);
+                var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
+                    .ConfigureAwait(false);
                 var inputs = intent == DrawInputsIntent.Partial
                     ? DrawInputsFactory.CreatePartial(stage, draws, competitionStages, draw.Kind)
                     : DrawInputsFactory.CreateDefault(stage, draw.Kind, intent);
-                ConfigureDrawInputs.Execute(stage, draws, drawId, inputs, competitionStages, intent);
+                ConfigureDrawInputs.Execute(stage, draws, drawId, inputs, competitionStages, intent, stageMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 dto = ToDrawSummary(stage.Id, draws.GetDraw(drawId));
             },
@@ -374,6 +383,8 @@ public sealed partial class UseCaseExecutor
                 IReadOnlyList<GroupId>? groupTargets = draw.Kind == DrawResolutionKind.Group
                     ? stage.Groups.Select(group => group.Id).ToArray()
                     : null;
+                var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
+                    .ConfigureAwait(false);
                 var result = GenerateDrawResolution.Execute(
                     stage,
                     draws,
@@ -382,7 +393,8 @@ public sealed partial class UseCaseExecutor
                     competitionStages,
                     slotTargets,
                     groupTargets,
-                    randomSource: randomSource);
+                    randomSource: randomSource,
+                    stageMatches: stageMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 var updated = draws.GetDraw(drawId);
                 dto = new DrawGenerationDto(

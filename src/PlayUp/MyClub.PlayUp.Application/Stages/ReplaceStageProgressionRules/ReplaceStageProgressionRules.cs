@@ -104,7 +104,7 @@ public static class ReplaceStageProgressionRules
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(competitionStages);
-        StructureOperationalExitEditGuard.Ensure(stage, upstreamMatches, "Progression rules");
+        StructureOperationalExitEditGuard.Ensure(stage, upstreamMatches ?? [], "Progression rules");
         if (GroupReferences.HasMissingDestinationGroup(
                 afterRules?.Paths.Select(path => path.Destination) ?? [],
                 competitionStages))

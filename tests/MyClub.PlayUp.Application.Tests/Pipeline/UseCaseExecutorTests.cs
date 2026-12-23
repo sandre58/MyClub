@@ -586,6 +586,7 @@ public sealed class UseCaseExecutorTests
             .Returns(Task.CompletedTask);
         SetupExclusive(unitOfWork);
         SetupCompetitionId(stages, stage.Id, competition.Id);
+        SetupEmptyStageMatches(matches, stage.Id);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
         await executor.PublishDrawAsync(stage.Id, drawId);
@@ -736,6 +737,7 @@ public sealed class UseCaseExecutorTests
         SetupCompetitionLookup(competitions, scenario.Competition);
         SetupExclusive(unitOfWork);
         SetupCompetitionId(stages, scenario.Stage.Id, scenario.Competition.Id);
+        SetupEmptyStageMatches(matches, scenario.Stage.Id);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
         var act = async () => await executor.PublishDrawAsync(scenario.Stage.Id, draw.Id);
