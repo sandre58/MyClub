@@ -16,6 +16,11 @@ namespace MyClub.PlayUp.Application.Competitions;
 public static class ForfeitMatchResult
 {
     /// <summary>
+    /// Builds the forfeit result of a match both sides have withdrawn from: nil-nil.
+    /// </summary>
+    public static MatchResult ForBothSides() => new(ResultType.Forfeit, new Score(0, 0));
+
+    /// <summary>
     /// Builds a forfeit result: withdrawn side loses with policy loser goals; opponent gets winner goals.
     /// </summary>
     public static MatchResult ForWithdrawnSide(

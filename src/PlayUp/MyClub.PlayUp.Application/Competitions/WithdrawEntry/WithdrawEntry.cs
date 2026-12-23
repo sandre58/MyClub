@@ -13,12 +13,12 @@ namespace MyClub.PlayUp.Application.Competitions;
 
 /// <summary>
 /// Application use case: forfait (withdraw) an entry during Running/Suspended.
-/// Finishes unfinished matches as administrative forfeit, then marks the entry Withdrawn.
+/// Finishes unfinished matches with a known opponent as administrative forfeit, then marks the entry Withdrawn.
 /// </summary>
 public static class WithdrawEntry
 {
     /// <summary>
-    /// Finishes remaining matches involving the entry as forfeit, then withdraws the entry.
+    /// Finishes remaining matches with a known opponent as forfeit, then withdraws the entry.
     /// </summary>
     public static void Execute(
         Competition competition,
@@ -62,6 +62,12 @@ public static class WithdrawEntry
                 continue;
             }
 
+            // The forfeit is recorded when the opponent is placed.
+            if (!match.ParticipantsResolved)
+            {
+                continue;
+            }
+
             if (!stagesById.TryGetValue(match.StageId, out var stage))
             {
                 throw new ApplicationFailureException(
@@ -94,6 +100,6 @@ public static class WithdrawEntry
             return;
         }
 
-        match.CorrectMatchResult(new MatchResult(ResultType.Forfeit, new Score(0, 0)), clock);
+        match.CorrectMatchResult(ForfeitMatchResult.ForBothSides(), clock);
     }
 }
