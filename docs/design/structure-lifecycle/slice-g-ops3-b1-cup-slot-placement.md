@@ -32,7 +32,7 @@
 
 ### Clear behaviour (DM arbitration)
 
-Today, domain [`ClearSlotAssignment`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs) **no-ops** when there is no `DirectAssignment` even if the slot is occupied from **Apply** (`ApplyResolvedEntry`). **Target:** Application **refuses** with `AppliedDrawSlotPlacementProtected` when the clear would remove or break a protected pair — **before** that no-op path.
+Today, domain [`ClearSlotAssignment`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs) **no-ops** when there is no `DirectAssignment` even if the slot is occupied from **Apply** (`ApplyResolvedEntry`). **Target:** Application **refuses** with `AppliedDrawSlotPlacementProtected` when the clear would remove or break a protected pair — **before** that no-op path.
 
 ---
 

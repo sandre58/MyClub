@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace MyClub.PlayUp.Domain.Common;
+namespace MyClub.PlayUp.Domain.Stages;
 
 /// <summary>
 /// How Fixtures/Matches are generated for Championship / Groups stages (not scheduling).

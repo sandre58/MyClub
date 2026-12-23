@@ -6,7 +6,7 @@
 
 using MyClub.PlayUp.Domain.Common;
 
-namespace MyClub.PlayUp.Domain.Qualification;
+namespace MyClub.PlayUp.Domain.Rules;
 
 /// <summary>
 /// Why a pure selection did not resolve to one entry.

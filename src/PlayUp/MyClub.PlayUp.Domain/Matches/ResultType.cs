@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace MyClub.PlayUp.Domain.Common;
+namespace MyClub.PlayUp.Domain.Matches;
 
 /// <summary>
 /// How a match result was obtained.

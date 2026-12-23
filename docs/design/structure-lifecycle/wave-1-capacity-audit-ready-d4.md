@@ -22,7 +22,7 @@
 
 | Capacité D4 | Hub `Ready` | SPA strip (`StructurePhaseFiche`) | Domaine | Application / API | Aligné Δ-01 / D4 ? |
 |-------------|-------------|-----------------------------------|---------|-------------------|---------------------|
-| **Match rules** | Pas `ReplaceMatchRules` | `canEditMatch` false | `ReplaceMatchRules` → `StructureLocked` ([`StageStructureLockedInReadyTests`](../../../tests/MyClub.PlayUp.Domain.Tests/Stages/StageStructureLockedInReadyTests.cs)) | `EnsureStructureMutable` via use cases | **Oui** |
+| **Match rules** | Pas `ReplaceMatchRules` | `canEditMatch` false | `ReplaceMatchRules` → `StructureLocked` ([`StageStructureLockedInReadyTests`](../../../tests/MyClub.PlayUp.Domain.Tests/Stages/Stage/StageStructureLockedInReadyTests.cs)) | `EnsureStructureMutable` via use cases | **Oui** |
 | **Standing rules** | Pas `ReplaceStandingRules` | `canEditStanding` false | `ReplaceStandingRules` → `StandingRulesLocked` (**C-20**) | Host `PUT …/standing-rules` → 409 | **Oui** |
 | **Tie (default / round)** | Pas tokens tie | `canEditTie` false | `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` → `EnsureStructureMutable` → `StructureLocked` | Pas de test Host dédié Ready | **Oui** (domaine) |
 | **Draw rules (P1)** | Pas `ReplaceDrawRules` | `canAuthorDrawRulesP1` = Draft only (**C-19**) | `ReplaceStageDrawRules` Ready → `StructureLocked` ([`ReplaceStageDrawRulesTests`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/ReplaceStageDrawRulesTests.cs)) | — | **Oui** |

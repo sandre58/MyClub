@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace MyClub.PlayUp.Domain.Common;
+namespace MyClub.PlayUp.Domain.Competitions;
 
 /// <summary>
 /// How a competition was completed (manner of ending, not a causal status).

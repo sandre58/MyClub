@@ -1,6 +1,6 @@
 # Étude de découpage de `Stage` (lot 3 de l'audit)
 
-**Périmètre :** [`src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs`](../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs), agrégat racine d'une phase de compétition.
+**Périmètre :** [`src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs`](../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs), agrégat racine d'une phase de compétition.
 **Constat d'origine :** 5 038 lignes, une seule classe `sealed`, environ 180 membres publics ou internes (audit, point P4).
 **Statut :** découpage par cluster engagé en premier lot. Les étapes suivantes restent à arbitrer.
 

@@ -6,13 +6,12 @@
 
 using FluentAssertions;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Qualification;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Standings;
 using Xunit;
 
-namespace MyClub.PlayUp.Domain.Tests.Qualification;
+namespace MyClub.PlayUp.Domain.Tests.Rules;
 
 public sealed class QualificationApplierTests
 {

@@ -5,11 +5,10 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Qualification;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Domain.Progression;
+namespace MyClub.PlayUp.Domain.Rules;
 
 /// <summary>
 /// Pure progression helper: maps a path configuration and fixture outcome to an instruction

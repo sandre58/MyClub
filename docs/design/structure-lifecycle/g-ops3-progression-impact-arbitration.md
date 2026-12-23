@@ -154,7 +154,7 @@ Les matchs attachés seuls **ne suffisent pas** (audit A-4) — la condition (3)
 
 #### 2b — Form
 
-- `FormPathResolutions` + empreinte [`FormPathResolutionKey.FromProgression`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/FormPathResolutionKey.cs) du chemin `before`.
+- `FormPathResolutions` + empreinte [`FormPathResolutionKey.FromProgression`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Resolution/FormPathResolutionKey.cs) du chemin `before`.
 - Refuser si entrée encore liée à l’empreinte `before` et que la mutation rompt cette satisfaction ([`DestinationSatisfaction.EvaluateProgression`](../../../src/PlayUp/MyClub.PlayUp.Application/Reads/DestinationSatisfaction.cs)).
 
 #### 2b-pop — Population (sans provenance persistée)
@@ -279,12 +279,12 @@ Audit ciblé dépôt MyClub — lecture et traces d’exécution uniquement.
 | Symbole | Fichier |
 |---------|---------|
 | `ApplyProgressionOutcome.Execute` | [`ApplyProgressionOutcome.cs`](../../../src/PlayUp/MyClub.PlayUp.Application/Stages/ApplyProgressionOutcome/ApplyProgressionOutcome.cs) |
-| `AddResolvedPopulationEntry`, `RecordFormPathResolution`, `ApplyResolvedEntry` | [`Stage.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs) |
-| `CompositionEntry` | [`CompositionEntry.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/CompositionEntry.cs) |
-| `FormPathResolutionKey.FromProgression` | [`FormPathResolutionKey.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/FormPathResolutionKey.cs) |
+| `AddResolvedPopulationEntry`, `RecordFormPathResolution`, `ApplyResolvedEntry` | [`Stage.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs) |
+| `CompositionEntry` | [`CompositionEntry.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Structure/CompositionEntry.cs) |
+| `FormPathResolutionKey.FromProgression` | [`FormPathResolutionKey.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Resolution/FormPathResolutionKey.cs) |
 | `InboundFeedSeatResolver.ResolveProgressionEntry`, `ProjectProgressionFromSourceFixture` | [`InboundFeedSeatResolver.cs`](../../../src/PlayUp/MyClub.PlayUp.Application/Reads/InboundFeedSeatResolver.cs) |
 | `DestinationSatisfaction.EvaluateProgression` | [`DestinationSatisfaction.cs`](../../../src/PlayUp/MyClub.PlayUp.Application/Reads/DestinationSatisfaction.cs) |
-| `ReplaceProgressionRulesOperationally` / `ApplyProgressionRulesReplacement` | [`Stage.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs) |
+| `ReplaceProgressionRulesOperationally` / `ApplyProgressionRulesReplacement` | [`Stage.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs) |
 
 **Constats vérifiés**
 

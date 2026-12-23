@@ -8,11 +8,11 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Domain.FinalRanking;
+namespace MyClub.PlayUp.Domain.Rules;
 
 /// <summary>
 /// Pure placement helper: maps an award path and confrontation outcome to a final-rank instruction.
-/// Distinct from <see cref="Progression.ProgressionApplier"/> (slot routing).
+/// Distinct from <see cref="ProgressionApplier"/> (slot routing).
 /// </summary>
 public static class FinalRankingApplier
 {

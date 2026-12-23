@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace MyClub.PlayUp.Domain.Common;
+namespace MyClub.PlayUp.Domain.Competitions;
 
 /// <summary>
 /// Lifecycle status of a Competition aggregate.

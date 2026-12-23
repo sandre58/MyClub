@@ -6,7 +6,7 @@
 
 using MyClub.PlayUp.Domain.Common;
 
-namespace MyClub.PlayUp.Domain.FinalRanking;
+namespace MyClub.PlayUp.Domain.Rules;
 
 /// <summary>
 /// Deterministic final-rank instruction from a placement award (no Stage mutation).

@@ -6,7 +6,6 @@
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence.Converters;

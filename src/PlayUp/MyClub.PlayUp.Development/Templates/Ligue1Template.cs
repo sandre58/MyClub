@@ -7,7 +7,7 @@
 using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
-using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Development.Templates;
 

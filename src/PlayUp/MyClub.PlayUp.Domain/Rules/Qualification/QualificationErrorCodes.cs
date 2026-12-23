@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace MyClub.PlayUp.Domain.Qualification;
+namespace MyClub.PlayUp.Domain.Rules;
 
 /// <summary>
 /// Stable machine-readable codes for Qualification application invariant violations.

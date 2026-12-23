@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace MyClub.PlayUp.Domain.Common;
+namespace MyClub.PlayUp.Domain.Competitions;
 
 /// <summary>
 /// Nature of a declared member within a competition entry (not a career profession).

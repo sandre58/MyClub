@@ -9,7 +9,7 @@ using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Standings;
 
-namespace MyClub.PlayUp.Domain.Qualification;
+namespace MyClub.PlayUp.Domain.Rules;
 
 /// <summary>
 /// Shared pure selector for qualification and progression paths (Apply, provenance backfill, freshness detection).

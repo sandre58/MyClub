@@ -175,7 +175,7 @@ Une ligne **Litigious** sans réserve écrite bloque **§11B**.
 | Diagnostic `NonRootUnfed` | Non-root, pas de qual/prog **entrant vers la phase**, `AffectationAuthoring` vide ([`AppendNonRootUnfed`](../../../src/PlayUp/MyClub.PlayUp.Application/Reads/CompetitionFlowAnalyzer.cs)) — **ne regarde pas** `Slot.EntryId` |
 | Éligibilité batch Cup | [`IsEligible`](../../../src/PlayUp/MyClub.PlayUp.Application/Stages/MaterializeCupFromOccupiedSlots/MaterializeCupFromOccupiedSlots.cs) : deux slots **occupés** (`EntryId` non null), entrées distinctes |
 | Materialize Cup | **N’appelle pas** [`SlotFeedResolver`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Feed/SlotFeedResolver.cs) ; copie les `EntryId` des slots dans les matchs |
-| Domaine slot | `EntryId` = résolution **seulement** — « never a feed » ([`Slot.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Slot.cs)) |
+| Domaine slot | `EntryId` = résolution **seulement** — « never a feed » ([`Slot.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Structure/Slot.cs)) |
 | Placement manuel | `AssignEntryToSlot` exige l’entrée dans **composition** de phase et crée souvent un `DirectAssignment` — occupation compatible materialize |
 
 **Conséquence :** avec le modèle **actuel**, la conjonction « `NonRootUnfed` sur la phase materialisée + au moins une paire `IsEligible` + alimentation impossible **au sens du diagnostic** » est **vide ou non démontrée** : slots vides ⇒ pas éligible ⇒ `MaterializationFailure` ; slots occupés (composition / direct / tirage / placement) ⇒ materialize **réussit** sans gate topology.

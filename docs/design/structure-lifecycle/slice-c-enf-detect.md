@@ -69,7 +69,7 @@ Downstream slices (Apply, Mat-Start) must call the **same** `IsObsoleteForConsum
 | # | Scenario | Expected | Application test (integration) |
 |---|----------|----------|--------------------------------|
 | 1 | Published + Resolved, not Applied; allowed pool shrink makes resolution incompatible | `true` | `Published_resolved_draw_obsolete_when_effective_pool_shrinks_after_allowed_mutation` |
-| 2 | Resolved entry ∉ `Inputs.Entries` (product rule) | `true` at read | **Domain proof:** [`RecordResolution_rejects_entry_outside_pool`](../../../tests/MyClub.PlayUp.Domain.Tests/Stages/StageDrawTests.cs). **Read:** defensive loop in predicate; **not** a separate integration test — Published+Resolved+missing input is **not constructible** via `PublishDraw` / `RecordDrawResolution`. **Happy path:** `Published_resolved_when_inputs_pool_and_resolution_align_is_not_obsolete`. |
+| 2 | Resolved entry ∉ `Inputs.Entries` (product rule) | `true` at read | **Domain proof:** [`RecordResolution_rejects_entry_outside_pool`](../../../tests/MyClub.PlayUp.Domain.Tests/Stages/Draw/StageDrawTests.cs). **Read:** defensive loop in predicate; **not** a separate integration test — Published+Resolved+missing input is **not constructible** via `PublishDraw` / `RecordDrawResolution`. **Happy path:** `Published_resolved_when_inputs_pool_and_resolution_align_is_not_obsolete`. |
 | 3 | Fixed slot or group removed from stage | `true` | `Removed_fixed_slot_reference_is_obsolete` |
 | 4 | Empty effective pool, non-empty resolution | `true` | `Empty_effective_pool_with_resolved_entries_is_obsolete` |
 | 5 | Same `EntryId` set, reorder only | `false` | `Same_entry_set_reordered_in_affectation_is_not_obsolete` |

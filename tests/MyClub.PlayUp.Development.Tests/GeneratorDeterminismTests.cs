@@ -7,7 +7,7 @@
 using FluentAssertions;
 using MyClub.PlayUp.Development.Generators;
 using MyClub.PlayUp.Development.Runtime;
-using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using Xunit;
 
 namespace MyClub.PlayUp.Development.Tests;

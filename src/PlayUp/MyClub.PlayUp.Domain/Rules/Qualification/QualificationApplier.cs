@@ -9,7 +9,7 @@ using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Standings;
 
-namespace MyClub.PlayUp.Domain.Qualification;
+namespace MyClub.PlayUp.Domain.Rules;
 
 /// <summary>
 /// Pure qualification helper: selects entries from a standing and maps a path to a population instruction.

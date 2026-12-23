@@ -19,13 +19,13 @@ Démontrer que le rejeu comparatif **before / after** peut attribuer une **perte
 
 | Rôle | Symbole | Fichier |
 |------|---------|---------|
-| Instruction pure | `ProgressionApplier.Apply` | [`ProgressionApplier.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Progression/ProgressionApplier.cs) |
+| Instruction pure | `ProgressionApplier.Apply` | [`ProgressionApplier.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Rules/Progression/ProgressionApplier.cs) |
 | Satisfaction par chemin | `DestinationSatisfaction.EvaluateProgression` | [`DestinationSatisfaction.cs`](../../../src/PlayUp/MyClub.PlayUp.Application/Reads/DestinationSatisfaction.cs) |
 | Rejeu population (fixture décidé) | `InboundFeedSeatResolver.ResolveProgressionEntry` → `ProjectProgressionFromSourceFixture` | [`InboundFeedSeatResolver.cs`](../../../src/PlayUp/MyClub.PlayUp.Application/Reads/InboundFeedSeatResolver.cs) |
 | Placement / siège | `InboundFeedSeatResolver.IsInboundSeatPlaced` | idem |
 | Modèle attention (boucle **par chemin**) | `NeedsAttentionAssembler.CollectProgressionAttentions` | [`NeedsAttentionAssembler.cs`](../../../src/PlayUp/MyClub.PlayUp.Application/Reads/NeedsAttentionAssembler.cs) |
 | Apply runtime | `ApplyProgressionOutcome.Execute` | [`ApplyProgressionOutcome.cs`](../../../src/PlayUp/MyClub.PlayUp.Application/Stages/ApplyProgressionOutcome/ApplyProgressionOutcome.cs) |
-| Form persisté | `FormPathResolutionKey.FromProgression`, `Stage.FormPathResolutions` | [`FormPathResolutionKey.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/FormPathResolutionKey.cs), [`Stage.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs) |
+| Form persisté | `FormPathResolutionKey.FromProgression`, `Stage.FormPathResolutions` | [`FormPathResolutionKey.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Resolution/FormPathResolutionKey.cs), [`Stage.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage/Stage.cs) |
 | Hub inbound (1 règle = 1 chemin) | `StructureInboundCompositionAssembler.ResolveSeat` | [`StructureInboundCompositionAssembler.cs`](../../../src/PlayUp/MyClub.PlayUp.Application/Reads/StructureInboundCompositionAssembler.cs) |
 | Identité chemin | `ProgressionPath` + invariant `(SourcePairKey, Outcome)` unique | [`ProgressionRules.cs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Rules/Progression/ProgressionRules.cs) |
 

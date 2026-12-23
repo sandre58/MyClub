@@ -6,7 +6,6 @@
 
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application.Stages;
-using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.TestKit;
