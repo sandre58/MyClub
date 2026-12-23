@@ -458,7 +458,7 @@ public static class CascadeReplace
     }
 
     // Cases and groups refuse a duplicate on their own. Two population paths would silently share one entry,
-    // so an unreadable one that still holds an arriving team blocks the replacement.
+    // so one without a readable successor that still holds an arriving team blocks the replacement.
     private static void EnsureNotClaimedElsewhere(
         Stage stage,
         IReadOnlyList<PathReplacement> paths,
@@ -478,12 +478,13 @@ public static class CascadeReplace
         if (assessments.Any(assessment =>
                 assessment.StageId == stage.Id.Value
                 && assessment.Kind is ResolutionProvenanceKind.Qualification or ResolutionProvenanceKind.Progression
-                && assessment.State == StructureResolutionFreshness.Indetermine
+                && (assessment.State == StructureResolutionFreshness.Indetermine
+                    || (assessment.State == StructureResolutionFreshness.Perime && assessment.ReplayEntryId is null))
                 && !placedPaths.Contains(assessment.SourcePathId)
                 && incoming.Contains(new EntryId(assessment.EntryId))))
         {
             throw Fail(
-                "A linked selection is indeterminate and cannot be replaced.",
+                "A linked selection has no readable successor and cannot be replaced.",
                 ApplicationErrorCodes.CascadeReplaceIndeterminate);
         }
     }

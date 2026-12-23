@@ -292,6 +292,21 @@ public sealed class CascadeReplacePermutationTests
         world.Stale(destination).Should().BeTrue();
     }
 
+    [Fact]
+    public void A_linked_path_whose_rule_was_split_blocks_the_replacement()
+    {
+        var world = CreateWorld(4);
+        var destination = world.AddDestination("Next");
+        world.Apply(destination, PathDestination.ForPopulation(destination.Id), PathDestination.ForPopulation(destination.Id));
+        world.ReplaceRanks(destination, 1, 3, 4);
+        world.SetScore(0, 1, 0, 9);
+
+        var act = () => world.Preview(destination, PopulationTarget(world.Entries[0]));
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.CascadeReplaceIndeterminate);
+    }
+
     private static CascadeReplaceTarget PopulationTarget(EntryId entryId) =>
         new(StructureResolutionOccupantTarget.Population, entryId.Value, null, null);
 
@@ -387,6 +402,18 @@ public sealed class CascadeReplacePermutationTests
                 new Dictionary<StageId, StageStandingPenalties>(),
                 clock);
         }
+
+        public void ReplaceRanks(Stage destination, params int[] ranks) =>
+            league.ReplaceQualificationRules(
+                new QualificationRules(
+                [
+                    .. ranks.Select((rank, index) => new QualificationPath(
+                        index + 1,
+                        QualificationSource.Overall(),
+                        new QualificationSelection(SelectionMode.Position, rank),
+                        PathDestination.ForPopulation(destination.Id)))
+                ]),
+                clock);
 
         public Match Attach(Stage stage, Fixture fixture, EntryId home, EntryId away)
         {
