@@ -231,7 +231,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task Redo_then_assign_on_preview_target_apply_returns_400_and_persists_nothingAsync()
+    public async Task Redo_then_assign_on_preview_target_apply_returns_409_and_persists_nothingAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var seed = await SeedAppliedPartialSlotDrawWithDirectAssignmentAsync(factory);
@@ -269,7 +269,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         }
 
         using var apply = await client.PostAsync(ApplyUri(seed.StageId, newDrawId), content: null);
-        apply.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        apply.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(apply)).Should().Be(ApplicationErrorCodes.DrawApplyFailure);
 
         var after = await ReloadAsync(factory, seed.StageId);

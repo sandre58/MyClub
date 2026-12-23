@@ -54,7 +54,7 @@ public sealed class StageSuspendStartConcurrencyEndpointTests(HostPostgresFixtur
                 CompetitionOrderedWriterConcurrencySupport.AssertNoUnhandledPostgresContention(suspendResponse);
 
                 startResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
-                suspendResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+                suspendResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
                 (await HostProblemDetails.ReadCodeAsync(suspendResponse))
                     .Should().Be(ApplicationErrorCodes.RevertToReadyBlocked);
 
