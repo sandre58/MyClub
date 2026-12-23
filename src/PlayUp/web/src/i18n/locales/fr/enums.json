@@ -92,6 +92,7 @@
     "DanglingQualificationTarget": "Destination qualification introuvable",
     "DanglingProgressionTarget": "Destination progression introuvable",
     "MissingQualificationDestinationSlot": "Place qualification manquante",
+    "MissingQualificationSourceGroup": "Groupe source de qualification manquant",
     "MissingQualificationDestinationGroup": "Groupe qualification manquant",
     "MissingProgressionDestinationSlot": "Place progression manquante",
     "MissingProgressionDestinationGroup": "Groupe progression manquant",

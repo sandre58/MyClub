@@ -77,6 +77,22 @@ public static class ReplaceStageQualificationRules
             SwissSlotDestinationAuthoring.EnsureQualification(stage, afterRules, competitionStages);
         }
 
+        if (GroupReferences.HasMissingSourceGroup(stage, afterRules))
+        {
+            throw new ApplicationFailureException(
+                $"Qualification rules use a group that stage '{stage.Id}' does not have.",
+                ApplicationErrorCodes.QualificationGroupNotFound);
+        }
+
+        if (GroupReferences.HasMissingDestinationGroup(
+                afterRules?.Paths.Select(path => path.Destination) ?? [],
+                competitionStages ?? []))
+        {
+            throw new ApplicationFailureException(
+                "Qualification rules target a group that does not exist.",
+                ApplicationErrorCodes.DanglingFeedTarget);
+        }
+
         StructureAppliedDrawFeedRulesChangeGate.EnsureQualificationReplaceAllowed(stage, draws, afterRules);
         stage.ReplaceQualificationRules(afterRules, clock, applyWitness);
     }

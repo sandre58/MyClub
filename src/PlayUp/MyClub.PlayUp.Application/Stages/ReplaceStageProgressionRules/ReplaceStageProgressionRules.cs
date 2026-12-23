@@ -105,6 +105,15 @@ public static class ReplaceStageProgressionRules
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(competitionStages);
         StructureOperationalExitEditGuard.Ensure(stage, upstreamMatches, "Progression rules");
+        if (GroupReferences.HasMissingDestinationGroup(
+                afterRules?.Paths.Select(path => path.Destination) ?? [],
+                competitionStages))
+        {
+            throw new ApplicationFailureException(
+                "Progression rules target a group that does not exist.",
+                ApplicationErrorCodes.DanglingFeedTarget);
+        }
+
         StructureReadyConsumerFeedGate.EnsureProgressionReplaceAllowed(stage, afterRules, competitionStages);
         StructureProgressionImpactGate.EnsureReplaceAllowed(
             stage,

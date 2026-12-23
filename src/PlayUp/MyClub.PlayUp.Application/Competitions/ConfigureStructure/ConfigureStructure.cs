@@ -112,19 +112,28 @@ public static class ConfigureStructure
             }
 
             StageStructureEditGuard.EnsureEditable(stage, competition);
-            rebuildImpact = StructureSkeleton.Clear(competition, stage, drawsByStage.For(stage.Id), clock, competitionStages);
+            rebuildImpact = StructureSkeleton.Rebuild(
+                competition,
+                stage,
+                drawsByStage.For(stage.Id),
+                intent,
+                clock,
+                competitionStages);
         }
 
-        var applyContext = stageCreated ? [stage] : competitionStages;
-        StructureSkeleton.Apply(
-            competition,
-            stage,
-            drawsByStage.For(stage.Id),
-            intent,
-            competition.Regulation.EntryRules,
-            competition.Regulation.StandingRules,
-            clock,
-            applyContext);
+        if (stageCreated)
+        {
+            StructureSkeleton.Apply(
+                competition,
+                stage,
+                drawsByStage.For(stage.Id),
+                intent,
+                competition.Regulation.EntryRules,
+                competition.Regulation.StandingRules,
+                clock,
+                [stage]);
+        }
+
         return new ConfigureStructureResult(stage, stageCreated, rebuildImpact);
     }
 }

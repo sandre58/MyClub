@@ -361,7 +361,8 @@ export function StructureQualificationDialog({
       (code) =>
         code === 'DanglingQualificationTarget' ||
         code === 'MissingQualificationDestinationSlot' ||
-        code === 'MissingQualificationDestinationGroup',
+        code === 'MissingQualificationDestinationGroup' ||
+        code === 'MissingQualificationSourceGroup',
     );
     return [...new Set(codes)].map((code) =>
       t(

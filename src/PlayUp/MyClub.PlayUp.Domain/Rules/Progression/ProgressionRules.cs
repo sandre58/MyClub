@@ -74,6 +74,47 @@ public sealed record ProgressionRules
     /// <summary>Gets atomic paths for Apply.</summary>
     public IReadOnlyList<ProgressionPath> Paths => _paths;
 
+    /// <summary>
+    /// Removes the intents and paths that target a removed group. An intent with at least one removed
+    /// destination group is removed as a whole. The other paths are kept as stored: nothing is
+    /// expanded again, so rounds that changed since authoring cannot make this fail.
+    /// </summary>
+    /// <param name="removed">Removed destination group identities.</param>
+    /// <returns>Remaining rules (null when nothing remains) and the number of paths removed.</returns>
+    public (ProgressionRules? Rules, int RemovedPaths) WithoutDestinationGroups(IReadOnlySet<GroupId> removed)
+    {
+        ArgumentNullException.ThrowIfNull(removed);
+
+        bool TargetsRemoved(ProgressionPath path) =>
+            path.Destination.GroupId is { } groupId && removed.Contains(groupId);
+
+        if (!_paths.Any(TargetsRemoved))
+        {
+            return (this, 0);
+        }
+
+        ProgressionIntent[] keptIntents =
+            [.. _intents.Where(intent => !intent.DestinationGroupIds.Any(removed.Contains))];
+        ProgressionPath[] keptPaths =
+        [
+            .. _paths.Where(path => !TargetsRemoved(path)
+                                    && (_intents.Length == 0 || keptIntents.Any(intent => Produces(intent, path))))
+        ];
+
+        return (keptPaths.Length == 0 ? null : FromPersisted(keptIntents, keptPaths), _paths.Length - keptPaths.Length);
+    }
+
+    private static bool Produces(ProgressionIntent intent, ProgressionPath path) =>
+        path.Destination.StageId.Equals(intent.DestinationStageId)
+        && path.Outcome == intent.Outcome
+        && (path.Destination.SlotKey is { } slotKey
+            ? intent.DestinationSlotKeys.Contains(slotKey, StringComparer.Ordinal)
+            : path.Destination.GroupId is { } groupId
+                ? intent.DestinationGroupIds.Contains(groupId)
+                : path.Destination.TargetsForm
+                    ? intent.TargetsForm
+                    : intent.TargetsPopulation);
+
     /// <inheritdoc />
     public bool Equals(ProgressionRules? other) =>
         other is not null

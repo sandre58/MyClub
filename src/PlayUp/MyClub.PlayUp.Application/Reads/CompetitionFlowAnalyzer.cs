@@ -35,6 +35,9 @@ public static class CompetitionFlowAnalyzer
     /// <summary>Topology: Qual/Prog stage graph contains a cycle.</summary>
     public const string CycleDetected = "CycleDetected";
 
+    /// <summary>Topology: a qualification path ranks a source group that does not exist.</summary>
+    public const string MissingQualificationSourceGroup = "MissingQualificationSourceGroup";
+
     /// <summary>Topology: non-entry phase has no inbound Qual/Prog and no affectation (Signal).</summary>
     public const string NonRootUnfed = "NonRootUnfed";
 
@@ -173,6 +176,7 @@ public static class CompetitionFlowAnalyzer
         AppendCycles(stages, diagnostics);
         AppendNonRootUnfed(stages, entryStageId, diagnostics);
         AppendRoutingNondeterminism(stages, drawsByStage, diagnostics);
+        AppendMissingQualificationSourceGroups(stages, diagnostics);
         return diagnostics;
     }
 
@@ -456,12 +460,21 @@ public static class CompetitionFlowAnalyzer
             SlotFeedMissing => false,
             CycleDetected => true,
             RoutingNondeterminism => true,
+            MissingQualificationSourceGroup => true,
             OverCapacityEdge => false,
             SameSourcePair => false,
             OverExtraction => true,
             ConfrontationUndecidable => true,
             _ => false
         };
+
+    private static void AppendMissingQualificationSourceGroups(
+        IReadOnlyList<Stage> stages,
+        List<CompetitionFlowDiagnostic> diagnostics) =>
+        diagnostics.AddRange(
+            from stage in stages
+            where GroupReferences.HasMissingSourceGroup(stage, stage.Regulation.QualificationRules)
+            select new CompetitionFlowDiagnostic(MissingQualificationSourceGroup, stage.Id.Value));
 
     private static void AppendCycles(
         IReadOnlyList<Stage> stages,

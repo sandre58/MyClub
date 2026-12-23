@@ -17,6 +17,8 @@ namespace MyClub.PlayUp.Application.Competitions;
 /// <param name="ClearedCompositionEntries">Root composition entry set cleared.</param>
 /// <param name="ClearedDrawRules">Whether DrawRules were cleared.</param>
 /// <param name="ClearedSwissSettings">Whether Swiss settings were cleared.</param>
+/// <param name="RemovedQualificationPaths">Qualification paths removed because they used a removed group.</param>
+/// <param name="RemovedProgressionPaths">Progression paths removed because they targeted a removed group.</param>
 public sealed record StructureRebuildImpact(
     int ClearedMatchdays,
     int ClearedGroups,
@@ -25,4 +27,6 @@ public sealed record StructureRebuildImpact(
     int ClearedDirectAssignments,
     int ClearedCompositionEntries,
     bool ClearedDrawRules,
-    bool ClearedSwissSettings);
+    bool ClearedSwissSettings,
+    int RemovedQualificationPaths = 0,
+    int RemovedProgressionPaths = 0);
