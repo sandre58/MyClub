@@ -389,7 +389,7 @@ Application `RevertToReady`: Domain `Running` \| `Suspended` → `Ready` when no
 
 ### `POST /competitions/{competitionId}/structure` → 200 `ConfigureStructureResponse`
 
-Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears topology then rebuilds). Rebuild is refused while matches are attached (`StructureNotMutable`). Response includes `stageCreated`, optional `rebuildImpact` counts, and refreshed `structure` (same `StructureViewDto` type).
+Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears topology then rebuilds). Rebuild is refused while matches are attached (`StructureNotMutable`). Response includes `stageCreated`, optional `rebuildImpact` counts, and refreshed `structure` (same `StructureViewDto` type). A rebuild keeps group identities by position. `rebuildImpact.removedQualificationPaths` and `removedProgressionPaths` count the exit paths removed with the groups that no longer exist. It is refused when another stage that is not Draft targets a removed group (`Application.StructureNotMutable`), or when the change would break the feed of a Ready stage (`Application.ReadyConsumerWouldBreak`). Rule writes refuse an unknown group (`Application.QualificationGroupNotFound` for a source, `Application.DanglingFeedTarget` for a destination), and Prepare refuses a missing source group (structure issue `MissingQualificationSourceGroup`).
 
 ```json
 {
@@ -510,7 +510,7 @@ Additional stages / rounds / slots / progression rules without Domain seeding. D
 
 #### `POST /competitions/{competitionId}/structure` → 200 `ConfigureStructureResponse`
 
-Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears topology then rebuilds). Rebuild is refused while matches are attached (`StructureNotMutable`). Response includes `stageCreated`, optional `rebuildImpact` counts, and refreshed `structure`.
+Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears topology then rebuilds). Rebuild is refused while matches are attached (`StructureNotMutable`). Response includes `stageCreated`, optional `rebuildImpact` counts, and refreshed `structure`. Group and exit-path behaviour is the same as for the configure route above.
 
 Locale non-destructive skeleton edits (Lot 3):
 
