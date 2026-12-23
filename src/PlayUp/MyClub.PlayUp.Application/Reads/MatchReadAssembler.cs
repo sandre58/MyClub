@@ -34,38 +34,7 @@ public static class MatchReadAssembler
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(matches);
-
-        var entries = EntryDisplayNames.ToEntries(competition);
-        var placement = BuildFixturePlacementIndex(stage);
-        var origins = BuildSlotOrigins(stage);
-
-        return
-        [
-            .. matches
-                .OrderBy(match => placement.TryGetValue(match.Id, out var info) ? info.Sequence : int.MaxValue)
-                .ThenBy(match => match.Id.Value)
-                .Select(match =>
-                {
-                    ResolveCalendarPlacement(schedule, match.Id, out var scheduledAt, out var resourceId);
-                    placement.TryGetValue(match.Id, out var info);
-                    origins.TryGetValue(match.Id, out var origin);
-
-                    return new MatchSummaryDto(
-                        match.Id.Value,
-                        match.StageId.Value,
-                        match.Status,
-                        EntryDisplayNames.ToSide(entries, match.HomeEntryId, origin.HomeSlotKey),
-                        EntryDisplayNames.ToSide(entries, match.AwayEntryId, origin.AwaySlotKey),
-                        MapScore(match.Result),
-                        info.FixtureId?.Value,
-                        info.RoundId?.Value,
-                        scheduledAt,
-                        resourceId,
-                        info.MatchdayNumber,
-                        info.RoundName,
-                        match.Result?.Type);
-                })
-        ];
+        return Summarize(stage, schedule, competition, matches.Select(MatchFacts.From));
     }
 
     /// <summary>
@@ -85,38 +54,7 @@ public static class MatchReadAssembler
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(rows);
-
-        var entries = EntryDisplayNames.ToEntries(competition);
-        var placement = BuildFixturePlacementIndex(stage);
-        var origins = BuildSlotOrigins(stage);
-
-        return
-        [
-            .. rows
-                .OrderBy(row => placement.TryGetValue(row.Id, out var info) ? info.Sequence : int.MaxValue)
-                .ThenBy(row => row.Id.Value)
-                .Select(row =>
-                {
-                    ResolveCalendarPlacement(schedule, row.Id, out var scheduledAt, out var resourceId);
-                    placement.TryGetValue(row.Id, out var info);
-                    origins.TryGetValue(row.Id, out var origin);
-
-                    return new MatchSummaryDto(
-                        row.Id.Value,
-                        row.StageId.Value,
-                        row.Status,
-                        EntryDisplayNames.ToSide(entries, row.HomeEntryId, origin.HomeSlotKey),
-                        EntryDisplayNames.ToSide(entries, row.AwayEntryId, origin.AwaySlotKey),
-                        MapScore(row.Result),
-                        info.FixtureId?.Value,
-                        info.RoundId?.Value,
-                        scheduledAt,
-                        resourceId,
-                        info.MatchdayNumber,
-                        info.RoundName,
-                        row.Result?.Type);
-                })
-        ];
+        return Summarize(stage, schedule, competition, rows.Select(MatchFacts.From));
     }
 
     /// <summary>
@@ -511,4 +449,43 @@ public static class MatchReadAssembler
         RoundId? RoundId,
         int? MatchdayNumber,
         string? RoundName);
+
+    private static IReadOnlyList<MatchSummaryDto> Summarize(
+        Stage stage,
+        StageSchedule? schedule,
+        Competition competition,
+        IEnumerable<MatchFacts> matches)
+    {
+        var entries = EntryDisplayNames.ToEntries(competition);
+        var placement = BuildFixturePlacementIndex(stage);
+        var origins = BuildSlotOrigins(stage);
+
+        return
+        [
+            .. matches
+                .OrderBy(match => placement.TryGetValue(match.Id, out var info) ? info.Sequence : int.MaxValue)
+                .ThenBy(match => match.Id.Value)
+                .Select(match =>
+                {
+                    ResolveCalendarPlacement(schedule, match.Id, out var scheduledAt, out var resourceId);
+                    placement.TryGetValue(match.Id, out var info);
+                    origins.TryGetValue(match.Id, out var origin);
+
+                    return new MatchSummaryDto(
+                        match.Id.Value,
+                        match.StageId.Value,
+                        match.Status,
+                        EntryDisplayNames.ToSide(entries, match.HomeEntryId, origin.HomeSlotKey),
+                        EntryDisplayNames.ToSide(entries, match.AwayEntryId, origin.AwaySlotKey),
+                        MapScore(match.Result),
+                        info.FixtureId?.Value,
+                        info.RoundId?.Value,
+                        scheduledAt,
+                        resourceId,
+                        info.MatchdayNumber,
+                        info.RoundName,
+                        match.Result?.Type);
+                })
+        ];
+    }
 }

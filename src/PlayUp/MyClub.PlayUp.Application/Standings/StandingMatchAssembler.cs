@@ -17,75 +17,33 @@ namespace MyClub.PlayUp.Application.Standings;
 public static class StandingMatchAssembler
 {
     /// <summary>
-    /// Converts finished matches to standing snapshots; skips non-finished matches.
+    /// Converts finished matches to standing snapshots; skips non-finished matches
+    /// and matches that still have an unknown side.
     /// </summary>
     /// <param name="matches">Already-loaded matches.</param>
     /// <returns>Standing match snapshots.</returns>
     public static IReadOnlyList<StandingMatch> Assemble(IEnumerable<Match> matches)
     {
         ArgumentNullException.ThrowIfNull(matches);
-
-        var result = new List<StandingMatch>();
-        foreach (var match in matches)
-        {
-            if (!TryFinishedParticipants(
-                    match.Status,
-                    match.Result,
-                    match.HomeEntryId,
-                    match.AwayEntryId,
-                    out var home,
-                    out var away))
-            {
-                continue;
-            }
-
-            result.Add(new StandingMatch(
-                home,
-                away,
-                match.Result!.Score.HomeGoals,
-                match.Result.Score.AwayGoals));
-        }
-
-        return result;
+        return Assemble(matches.Select(MatchFacts.From));
     }
 
-    /// <summary>
-    /// Converts finished attention slices to standing snapshots; skips non-finished slices
-    /// and matches that still have an unknown side.
-    /// </summary>
+    /// <inheritdoc cref="Assemble(IEnumerable{Match})" />
     public static IReadOnlyList<StandingMatch> Assemble(IEnumerable<MatchAttentionSlice> matches)
     {
         ArgumentNullException.ThrowIfNull(matches);
-
-        var result = new List<StandingMatch>();
-        foreach (var match in matches)
-        {
-            if (!TryFinishedParticipants(
-                    match.Status,
-                    match.Result,
-                    match.HomeEntryId,
-                    match.AwayEntryId,
-                    out var home,
-                    out var away))
-            {
-                continue;
-            }
-
-            result.Add(new StandingMatch(
-                home,
-                away,
-                match.Result!.Score.HomeGoals,
-                match.Result.Score.AwayGoals));
-        }
-
-        return result;
+        return Assemble(matches.Select(MatchFacts.From));
     }
 
-    /// <summary>
-    /// Converts finished summary rows to standing snapshots; skips non-finished rows
-    /// and matches that still have an unknown side.
-    /// </summary>
+    /// <inheritdoc cref="Assemble(IEnumerable{Match})" />
     public static IReadOnlyList<StandingMatch> Assemble(IEnumerable<MatchSummaryRow> matches)
+    {
+        ArgumentNullException.ThrowIfNull(matches);
+        return Assemble(matches.Select(MatchFacts.From));
+    }
+
+    /// <inheritdoc cref="Assemble(IEnumerable{Match})" />
+    public static IReadOnlyList<StandingMatch> Assemble(IEnumerable<MatchFacts> matches)
     {
         ArgumentNullException.ThrowIfNull(matches);
 
