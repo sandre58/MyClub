@@ -183,7 +183,7 @@ public sealed class StructurePopulationRecetteTests
         ChampionshipSwissPhasePlaces.IsRosterComplete(
             situation.Competition,
             situation.RequirePrimaryStage(),
-            situation.Stages).Should().BeFalse();
+            situation.Stages).Should().BeTrue();
 
         AssertPresentationParity(view, hub);
     }

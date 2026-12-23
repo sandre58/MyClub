@@ -151,7 +151,7 @@ public static class MaterializeMatches
             return 0;
         }
 
-        var entries = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
+        var entries = ChampionshipSwissPhasePlaces.ResolveOccupyingRoster(competition, stage);
         return entries.Count < 2
             ? 0
             : CountMissingPairs(BuildRoundRobinRounds(entries, stage.MatchGenerationFormat), existingByPair);
@@ -216,11 +216,11 @@ public static class MaterializeMatches
                 ApplicationErrorCodes.MaterializationFailure);
         }
 
-        var entries = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
+        var entries = ChampionshipSwissPhasePlaces.ResolveOccupyingRoster(competition, stage);
         if (entries.Count < 2)
         {
             throw new ApplicationFailureException(
-                "Championship materialization requires at least two active composition entries.",
+                "Championship materialization requires at least two composition entries.",
                 ApplicationErrorCodes.MaterializationFailure);
         }
 
