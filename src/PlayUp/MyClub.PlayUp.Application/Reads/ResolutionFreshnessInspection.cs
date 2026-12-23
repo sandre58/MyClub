@@ -23,13 +23,17 @@ public sealed class ResolutionFreshnessInspection
     /// </summary>
     internal static int FullAnalysisCountForTests { get; private set; }
 
-    [ThreadStatic]
-    private static bool countFullAnalysisOnThisThreadForTests;
+    internal static readonly object FullAnalysisCountGateForTests = new();
+
+    internal static bool IsMeasuringFullAnalysisCountForTests { get; private set; }
 
     internal static void ResetFullAnalysisCountForTests() => FullAnalysisCountForTests = 0;
 
-    internal static void SetCountFullAnalysisOnThisThreadForTests(bool enabled) =>
-        countFullAnalysisOnThisThreadForTests = enabled;
+    internal static void BeginMeasuringFullAnalysisCountForTests() =>
+        IsMeasuringFullAnalysisCountForTests = true;
+
+    internal static void EndMeasuringFullAnalysisCountForTests() =>
+        IsMeasuringFullAnalysisCountForTests = false;
 
     private ResolutionFreshnessInspection(ResolutionFreshnessSession session) => Session = session;
 
@@ -52,9 +56,12 @@ public sealed class ResolutionFreshnessInspection
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
-        if (countFullAnalysisOnThisThreadForTests)
+        lock (FullAnalysisCountGateForTests)
         {
-            FullAnalysisCountForTests++;
+            if (IsMeasuringFullAnalysisCountForTests)
+            {
+                FullAnalysisCountForTests++;
+            }
         }
 
         var session = ResolutionFreshnessSession.BeginFull(

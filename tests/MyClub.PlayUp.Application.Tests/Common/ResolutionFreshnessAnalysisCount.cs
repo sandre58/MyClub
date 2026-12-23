@@ -9,26 +9,25 @@ using MyClub.PlayUp.Application.Reads;
 namespace MyClub.PlayUp.Application.Tests.Common;
 
 /// <summary>
-/// Serializes full-analysis counting across test classes.
+/// Measures <see cref="ResolutionFreshnessInspection.Inspect"/> calls during an action while
+/// holding the same gate Inspect uses, so parallel test threads cannot inflate the count.
 /// </summary>
 internal static class ResolutionFreshnessAnalysisCount
 {
-    private static readonly object Gate = new();
-
     internal static int Measure(Action action)
     {
-        lock (Gate)
+        lock (ResolutionFreshnessInspection.FullAnalysisCountGateForTests)
         {
             ResolutionFreshnessInspection.ResetFullAnalysisCountForTests();
-            ResolutionFreshnessInspection.SetCountFullAnalysisOnThisThreadForTests(true);
             try
             {
+                ResolutionFreshnessInspection.BeginMeasuringFullAnalysisCountForTests();
                 action();
                 return ResolutionFreshnessInspection.FullAnalysisCountForTests;
             }
             finally
             {
-                ResolutionFreshnessInspection.SetCountFullAnalysisOnThisThreadForTests(false);
+                ResolutionFreshnessInspection.EndMeasuringFullAnalysisCountForTests();
             }
         }
     }
