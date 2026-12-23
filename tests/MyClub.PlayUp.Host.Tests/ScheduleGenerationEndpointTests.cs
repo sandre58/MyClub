@@ -236,6 +236,34 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         GetProblemReasons(problem).Should().HaveCount(4);
     }
 
+    [IntegrationFact]
+    public async Task Apply_with_overlapping_matches_returns_400_with_reasons_and_saves_nothingAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
+        var resourceId = Guid.CreateVersion7();
+        var proposal = await GenerateAsync(client, stageId, [resourceId], null);
+        ScheduleAssignmentDto[] edited = [.. proposal.Assignments.Select(a => a with { Start = HorizonStart })];
+
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/schedule/apply",
+            new ApplyScheduleRequest(edited, [.. edited.Select(a => a.MatchId)]));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetProblemCode(problem!).Should().Be(ApplicationErrorCodes.ScheduleApplyConflict);
+        GetProblemReasons(problem!).Should().NotBeEmpty();
+
+        // Nothing was stored: generating on another resource is not blocked by any placement.
+        var regenerated = await GenerateAsync(
+            client,
+            stageId,
+            [Guid.CreateVersion7()],
+            [proposal.Assignments[0].MatchId]);
+        regenerated.Outcome.Should().Be(SchedulingOutcome.Success);
+    }
+
     private static async Task<ScheduleProposalDto> GenerateAsync(
         HttpClient client,
         Guid stageId,

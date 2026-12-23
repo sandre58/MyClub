@@ -761,7 +761,16 @@ public sealed class CompetitionSeed
     public async Task<CompetitionSeed> ScheduleKickoffsAsync(CancellationToken cancellationToken = default)
     {
         var competition = await RequireCompetitionAsync(cancellationToken).ConfigureAwait(false);
-        var matches = await UnplayedMatchIdsAsync(cancellationToken).ConfigureAwait(false);
+        var stage = await _context.Stages
+                        .GetByIdReadOnlyAsync(RequireStage(), StageLoadProfile.Full, cancellationToken)
+                        .ConfigureAwait(false)
+                    ?? throw new InvalidOperationException("Stage not found.");
+        var positions = StageMatchOrder.Positions(stage);
+        MatchId[] matches =
+        [
+            .. (await UnplayedMatchIdsAsync(cancellationToken).ConfigureAwait(false))
+            .OrderBy(id => positions.GetValueOrDefault(id))
+        ];
         var start = competition.ScheduledStart ?? new DateTimeOffset(2025, 8, 16, 0, 0, 0, TimeSpan.Zero);
         var end = competition.ScheduledEnd is { } scheduledEnd && scheduledEnd > start
             ? scheduledEnd
@@ -769,6 +778,7 @@ public sealed class CompetitionSeed
         var span = Math.Max(TimeSpan.FromDays(1).Ticks, (end - start).Ticks);
         var pitch = _context.Ids.Resource("pitch-1").Value;
         var assignments = new List<ScheduleAssignmentDto>();
+        var pitchFreeAt = DateTimeOffset.MinValue;
         for (var index = 0; index < matches.Length; index++)
         {
             if (!_context.Entropy.Chance(70))
@@ -779,10 +789,16 @@ public sealed class CompetitionSeed
             var day = start.AddTicks(span * index / matches.Length);
             var saturday = day.Date.AddDays(((int)DayOfWeek.Saturday - (int)day.DayOfWeek + 7) % 7);
             var time = KickoffTimes[_context.Entropy.Next(KickoffTimes.Length)];
-            assignments.Add(new ScheduleAssignmentDto(
-                matches[index].Value,
-                new DateTimeOffset(saturday + time, TimeSpan.Zero),
-                pitch));
+
+            // One pitch, matches in sporting order: a kickoff never precedes the end of the previous one.
+            var kickoff = new DateTimeOffset(saturday + time, TimeSpan.Zero);
+            if (kickoff < pitchFreeAt)
+            {
+                kickoff = pitchFreeAt;
+            }
+
+            pitchFreeAt = kickoff.AddMinutes(ScheduleGenerationLimits.DefaultMatchDurationMinutes);
+            assignments.Add(new ScheduleAssignmentDto(matches[index].Value, kickoff, pitch));
         }
 
         if (assignments.Count > 0)
@@ -791,7 +807,7 @@ public sealed class CompetitionSeed
                     RequireStage(),
                     assignments,
                     [.. assignments.Select(a => a.MatchId)],
-                    cancellationToken)
+                    cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
         }
 
