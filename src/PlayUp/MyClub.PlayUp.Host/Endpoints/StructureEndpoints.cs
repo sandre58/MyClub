@@ -44,12 +44,11 @@ internal static class StructureEndpoints
                 CancellationToken cancellationToken) =>
             {
                 ArgumentNullException.ThrowIfNull(request);
-                var maximumTeams = await EndpointHttpHelpers
-                    .GetCompetitionMaximumTeamsAsync(competitionId, executor, cancellationToken)
-                    .ConfigureAwait(false);
-                var intent = StructureRequestMapper.ToStructureIntent(request, maximumTeams);
                 var (stage, view) = await executor
-                    .AddCompetitionStageAsync(new CompetitionId(competitionId), intent, cancellationToken)
+                    .AddCompetitionStageAsync(
+                        new CompetitionId(competitionId),
+                        maximumTeams => StructureRequestMapper.ToStructureIntent(request, maximumTeams),
+                        cancellationToken)
                     .ConfigureAwait(false);
                 return Results.Created(
                     $"/stages/{stage.Id.Value}",
@@ -65,15 +64,11 @@ internal static class StructureEndpoints
                 CancellationToken cancellationToken) =>
             {
                 ArgumentNullException.ThrowIfNull(request);
-                var maximumTeams = await EndpointHttpHelpers
-                    .GetCompetitionMaximumTeamsAsync(competitionId, executor, cancellationToken)
-                    .ConfigureAwait(false);
-                var intent = StructureRequestMapper.ToStructureIntent(request, maximumTeams);
                 var position = StructureRequestMapper.ToStageInsertPosition(request.Position);
                 var (stage, view) = await executor
                     .InsertCompetitionStageAsync(
                         new CompetitionId(competitionId),
-                        intent,
+                        maximumTeams => StructureRequestMapper.ToStructureIntent(request, maximumTeams),
                         new StageId(request.AnchorStageId),
                         position,
                         cancellationToken)
