@@ -224,9 +224,6 @@ public static partial class ScheduleGenerator
             return SchedulingResult.Success(ToSchedule());
         }
 
-        private static bool HaveSameDomainInputs(MatchSchedulingContext a, MatchSchedulingContext b) =>
-            ScheduleGenerator.HaveSameDomainInputs(a, b);
-
         /// <summary>
         /// Gathers groups with the same candidate domain; only classes of two or more groups are kept, a single
         /// group being already checked on its own.

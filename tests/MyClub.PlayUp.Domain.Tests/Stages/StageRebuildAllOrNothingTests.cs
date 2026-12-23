@@ -30,7 +30,7 @@ public sealed class StageRebuildAllOrNothingTests
         var act = () => CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 2, false), _clock, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
-        StageStructuralFingerprint.Capture(stage).Should().BeEquivalentTo(before);
+        AssertStructuralFingerprintUnchanged(before, stage);
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class StageRebuildAllOrNothingTests
             null);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
-        StageStructuralFingerprint.Capture(stage).Should().BeEquivalentTo(before);
+        AssertStructuralFingerprintUnchanged(before, stage);
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class StageRebuildAllOrNothingTests
         var act = () => stage.InstallSwissEntryRound(257, null, null);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SwissSettingsInvalid);
-        StageStructuralFingerprint.Capture(stage).Should().BeEquivalentTo(before);
+        AssertStructuralFingerprintUnchanged(before, stage);
     }
 
     [Fact]
@@ -77,7 +77,18 @@ public sealed class StageRebuildAllOrNothingTests
         var act = () => CompetitionStructureFixture.ReplaceCupTreeShape(stage, CupShape.Create(4, 3, false), _clock, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.EntryNotInPopulation);
-        StageStructuralFingerprint.Capture(stage).Should().BeEquivalentTo(before);
+        AssertStructuralFingerprintUnchanged(before, stage);
+    }
+
+    private static void AssertStructuralFingerprintUnchanged(StageStructuralFingerprint before, Stage stage)
+    {
+        var after = StageStructuralFingerprint.Capture(stage);
+        after.CupShape.Should().BeEquivalentTo(before.CupShape);
+        after.SwissSettings.Should().BeEquivalentTo(before.SwissSettings);
+        after.RoundNumbers.Should().Equal(before.RoundNumbers);
+        after.PairKeys.Should().Equal(before.PairKeys);
+        after.Slots.Should().Equal(before.Slots);
+        after.DirectAssignments.Should().Equal(before.DirectAssignments);
     }
 
     private Stage CreateCup(CompetitionId? competitionId = null) =>

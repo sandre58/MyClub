@@ -84,7 +84,7 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
 
         builder.Property(message => message.LastError)
             .HasColumnName("last_error")
-            .HasColumnType("text")
+            .HasMaxLength(4096)
             .IsRequired(false);
     }
 }

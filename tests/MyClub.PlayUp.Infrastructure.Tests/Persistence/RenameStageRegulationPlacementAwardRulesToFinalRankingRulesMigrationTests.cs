@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -201,5 +202,6 @@ public sealed class RenameStageRegulationPlacementAwardRulesToFinalRankingRulesM
         return stage.Id.Value;
     }
 
+    [SuppressMessage("ReSharper", "ClassNeverInstantiated.Local", Justification = "SQL projection")]
     private sealed record StageRegulationRow(string Json);
 }

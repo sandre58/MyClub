@@ -323,7 +323,7 @@ internal static class DrawActionEvaluator
         }
         catch (DomainException exception)
         {
-            return exception.Code ?? StageErrorCodes.MaterializedOpponentConflict;
+            return exception.Code;
         }
     }
 

@@ -51,12 +51,11 @@ public static class ResolutionDefinitiveness
         ArgumentNullException.ThrowIfNull(occupant);
 
         var definitive = IsDefinitive(competition, source, qualificationPath, occupant);
-        if (destination is null || destinationMatches is null)
+        if (destination is null || destinationMatches is null || draws is null)
         {
             return new ResolutionDefinitivenessVerdict(definitive, false);
         }
 
-        ArgumentNullException.ThrowIfNull(draws);
         var refusal = ResolutionReleaseRules.Refusal(
             destination,
             draws,

@@ -87,7 +87,7 @@ public static class StageLifecycleTransitions
     /// <see cref="StageErrorCodes.RevertToReadyNotAllowed"/>.
     /// </returns>
     public static string RefusalCode(StageTransition transition) =>
-        Require(transition).RefusalCode;
+        Require(transition).RefusalErrorCode;
 
     /// <summary>
     /// Throws when <paramref name="status"/> cannot apply <paramref name="transition"/>.
@@ -102,7 +102,7 @@ public static class StageLifecycleTransitions
             return;
         }
 
-        throw new DomainException(definition.RefusalMessage(status), definition.RefusalCode);
+        throw new DomainException(definition.RefusalMessage(status), definition.RefusalErrorCode);
     }
 
     private static TransitionDefinition Require(StageTransition transition) =>
@@ -127,7 +127,7 @@ public static class StageLifecycleTransitions
         StageTransition Transition,
         StageStatus[] Sources,
         StageStatus Target,
-        string RefusalCode,
+        string RefusalErrorCode,
         string MessageFormat)
     {
         public string RefusalMessage(StageStatus status) =>

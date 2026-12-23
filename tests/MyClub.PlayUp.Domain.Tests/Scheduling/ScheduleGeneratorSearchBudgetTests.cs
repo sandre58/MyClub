@@ -115,10 +115,9 @@ public sealed class ScheduleGeneratorSearchBudgetTests
     public void Cancelled_token_stops_generation()
     {
         var request = WeekRequest(targetCount: 30, availabilityMinutes: 600, budget: null);
-        using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        var cancelled = new CancellationToken(canceled: true);
 
-        var act = () => ScheduleGenerator.Generate(request, cancellation.Token);
+        var act = () => ScheduleGenerator.Generate(request, cancelled);
 
         act.Should().Throw<OperationCanceledException>();
     }
@@ -315,11 +314,20 @@ public sealed class ScheduleGeneratorSearchBudgetTests
         var targets = Enumerable.Range(0, targetCount).Select(_ => MatchId.New()).ToArray();
         var matches = targets.Select(id => Match(id, durationMinutes: 90)).ToList();
         var existing = Schedule.Empty;
-        if (fixedMatch is { } placed)
+        if (fixedMatch is not { } placed)
         {
-            matches.Add(Match(placed.Id, durationMinutes: 90));
-            existing = ScheduleOf(Assignment(placed.Id, placed.Resource, placed.Start));
+            return new SchedulingRequest(
+                HorizonMinutes(WeekMinutes),
+                Granularity(5),
+                matches,
+                [.. resources.Select(id => Resource(id, H0, availabilityMinutes))],
+                existing,
+                targets,
+                searchBudget: budget);
         }
+
+        matches.Add(Match(placed.Id, durationMinutes: 90));
+        existing = ScheduleOf(Assignment(placed.Id, placed.Resource, placed.Start));
 
         return new SchedulingRequest(
             HorizonMinutes(WeekMinutes),
@@ -414,7 +422,7 @@ public sealed class ScheduleGeneratorSearchBudgetTests
 
         return new SchedulingRequest(
             HorizonMinutes(horizonMinutes),
-            Granularity(30),
+            Granularity(),
             matches,
             [.. resources.Select(id => Resource(id, H0, horizonMinutes))],
             new Schedule(assignments),

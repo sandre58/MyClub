@@ -218,6 +218,7 @@ public static class StructureViewAssembler
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Stages loaded for <see cref="Competition.StageIds"/> (same order).</param>
     /// <param name="drawsByStage">Draws keyed by stage.</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <param name="sheetMemberRefs">
     /// Optional sheet member references. When provided, declared members get
     /// <see cref="DeclaredMemberDto.ReferencedOnMatchSheet"/> without loading full matches.
@@ -226,7 +227,6 @@ public static class StructureViewAssembler
     /// Optional match list rows (home/away) for Structure materialize coverage. Empty when omitted.
     /// </param>
     /// <param name="resolutionByStage">
-    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// Optional precomputed resolution occupants (one pass shared with Needs Attention).
     /// </param>
     /// <returns>Structure view DTO.</returns>

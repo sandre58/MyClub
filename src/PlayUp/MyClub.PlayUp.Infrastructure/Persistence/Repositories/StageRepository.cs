@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
@@ -300,7 +299,6 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
         return stage;
     }
 
-    [SuppressMessage("ReSharper", "EntityFramework.ClientSideDbFunctionCall", Justification = "It's for test")]
     private async Task HydrateOrderedCollectionsAsync(List<Stage> stages, CancellationToken cancellationToken)
     {
         if (stages.Count == 0)
@@ -344,13 +342,19 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
 
         // Read sort_order from SQL — Entry().Property is unreliable for AsNoTracking graphs
         // and can leave rounds in PK/heap order (Finale appearing before Quarts).
-        var stageIds = stages.Select(stage => stage.Id).ToArray();
-        var roundSortOrders = await context.Set<Round>()
-            .AsNoTracking()
-            .Where(round => stageIds.AsEnumerable().Contains(EF.Property<StageId>(round, "stage_id")))
-            .Select(round => new { round.Id, SortOrder = EF.Property<int>(round, "SortOrder") })
-            .ToDictionaryAsync(row => row.Id, row => row.SortOrder, cancellationToken)
-            .ConfigureAwait(false);
+        var roundIds = stages
+            .SelectMany(StageOrderedCollectionsAccessor.GetRounds)
+            .Select(round => round.Id)
+            .Distinct()
+            .ToArray();
+        var roundSortOrders = roundIds.Length == 0
+            ? []
+            : await context.Set<Round>()
+                .AsNoTracking()
+                .Where(round => roundIds.Contains(round.Id))
+                .Select(round => new { round.Id, SortOrder = EF.Property<int>(round, "SortOrder") })
+                .ToDictionaryAsync(row => row.Id, row => row.SortOrder, cancellationToken)
+                .ConfigureAwait(false);
 
         var fixturesForAttachments = new List<Fixture>();
 
@@ -509,10 +513,16 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
         CancellationToken cancellationToken = default)
     {
         var tracked = context.Set<StageDraws>().Local.FirstOrDefault(candidate => candidate.Id.Equals(stageId));
-        return tracked ?? await context.Set<StageDraws>()
-            .Include(candidate => candidate.Draws.OrderBy(draw => EF.Property<int>(draw, "SortOrder")))
+        var draws = tracked ?? await context.Set<StageDraws>()
+            .Include(candidate => candidate.Draws)
             .SingleOrDefaultAsync(candidate => candidate.Id == stageId, cancellationToken)
             .ConfigureAwait(false);
+        if (draws is not null)
+        {
+            await ApplyDrawSortOrderAsync(draws, cancellationToken).ConfigureAwait(false);
+        }
+
+        return draws;
     }
 
     /// <inheritdoc />
@@ -542,9 +552,14 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
             }
         }
 
-        if (missing.Count == 0) return result;
+        if (missing.Count == 0)
+        {
+            await ApplyDrawSortOrderAsync([.. result.Values], cancellationToken).ConfigureAwait(false);
+            return result;
+        }
+
         var rows = await context.Set<StageDraws>()
-            .Include(candidate => candidate.Draws.OrderBy(draw => EF.Property<int>(draw, "SortOrder")))
+            .Include(candidate => candidate.Draws)
             .Where(candidate => missing.Contains(candidate.Id))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -554,6 +569,7 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
             result[row.Id] = row;
         }
 
+        await ApplyDrawSortOrderAsync([.. result.Values], cancellationToken).ConfigureAwait(false);
         return result;
     }
 
@@ -570,11 +586,12 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
         var ids = stageIds.Distinct().ToArray();
         var rows = await context.Set<StageDraws>()
             .AsNoTracking()
-            .Include(candidate => candidate.Draws.OrderBy(draw => EF.Property<int>(draw, "SortOrder")))
+            .Include(candidate => candidate.Draws)
             .Where(candidate => ids.Contains(candidate.Id))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+        await ApplyDrawSortOrderAsync(rows, cancellationToken).ConfigureAwait(false);
         return rows.ToDictionary(row => row.Id);
     }
 
@@ -591,10 +608,16 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
         CancellationToken cancellationToken = default)
     {
         var tracked = context.Set<StageStandingPenalties>().Local.FirstOrDefault(candidate => candidate.Id.Equals(stageId));
-        return tracked ?? await context.Set<StageStandingPenalties>()
-            .Include(candidate => candidate.Penalties.OrderBy(penalty => EF.Property<int>(penalty, "SortOrder")))
+        var penalties = tracked ?? await context.Set<StageStandingPenalties>()
+            .Include(candidate => candidate.Penalties)
             .SingleOrDefaultAsync(candidate => candidate.Id == stageId, cancellationToken)
             .ConfigureAwait(false);
+        if (penalties is not null)
+        {
+            await ApplyPenaltySortOrderAsync(penalties, cancellationToken).ConfigureAwait(false);
+        }
+
+        return penalties;
     }
 
     /// <inheritdoc />
@@ -610,11 +633,12 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
         var ids = stageIds.Distinct().ToArray();
         var rows = await context.Set<StageStandingPenalties>()
             .AsNoTracking()
-            .Include(candidate => candidate.Penalties.OrderBy(penalty => EF.Property<int>(penalty, "SortOrder")))
+            .Include(candidate => candidate.Penalties)
             .Where(candidate => ids.Contains(candidate.Id))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+        await ApplyPenaltySortOrderAsync(rows, cancellationToken).ConfigureAwait(false);
         return rows.ToDictionary(row => row.Id);
     }
 
@@ -623,5 +647,83 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
     {
         ArgumentNullException.ThrowIfNull(penalties);
         context.Set<StageStandingPenalties>().Add(penalties);
+    }
+
+    private Task ApplyDrawSortOrderAsync(StageDraws stageDraws, CancellationToken cancellationToken) =>
+        ApplyDrawSortOrderAsync([stageDraws], cancellationToken);
+
+    private async Task ApplyDrawSortOrderAsync(
+        List<StageDraws> stageDrawsCollection,
+        CancellationToken cancellationToken)
+    {
+        if (stageDrawsCollection.Count == 0)
+        {
+            return;
+        }
+
+        var drawIds = stageDrawsCollection
+            .SelectMany(StageOrderedCollectionsAccessor.GetDraws)
+            .Select(draw => draw.Id)
+            .Distinct()
+            .ToArray();
+        if (drawIds.Length == 0)
+        {
+            return;
+        }
+
+        var sortOrders = await context.Set<Draw>()
+            .AsNoTracking()
+            .Where(draw => drawIds.Contains(draw.Id))
+            .Select(draw => new { draw.Id, SortOrder = EF.Property<int>(draw, "SortOrder") })
+            .ToDictionaryAsync(row => row.Id, row => row.SortOrder, cancellationToken)
+            .ConfigureAwait(false);
+
+        foreach (var stageDraws in stageDrawsCollection)
+        {
+            var ordered = StageOrderedCollectionsAccessor.GetDraws(stageDraws)
+                .OrderBy(draw => sortOrders.GetValueOrDefault(draw.Id, int.MaxValue))
+                .ToList();
+            StageOrderedCollectionsAccessor.ReorderDraws(stageDraws, ordered);
+        }
+    }
+
+    private Task ApplyPenaltySortOrderAsync(
+        StageStandingPenalties penalties,
+        CancellationToken cancellationToken) =>
+        ApplyPenaltySortOrderAsync([penalties], cancellationToken);
+
+    private async Task ApplyPenaltySortOrderAsync(
+        List<StageStandingPenalties> penaltiesCollection,
+        CancellationToken cancellationToken)
+    {
+        if (penaltiesCollection.Count == 0)
+        {
+            return;
+        }
+
+        var penaltyIds = penaltiesCollection
+            .SelectMany(StageOrderedCollectionsAccessor.GetPenalties)
+            .Select(penalty => penalty.Id)
+            .Distinct()
+            .ToArray();
+        if (penaltyIds.Length == 0)
+        {
+            return;
+        }
+
+        var sortOrders = await context.Set<Penalty>()
+            .AsNoTracking()
+            .Where(penalty => penaltyIds.Contains(penalty.Id))
+            .Select(penalty => new { penalty.Id, SortOrder = EF.Property<int>(penalty, "SortOrder") })
+            .ToDictionaryAsync(row => row.Id, row => row.SortOrder, cancellationToken)
+            .ConfigureAwait(false);
+
+        foreach (var penalties in penaltiesCollection)
+        {
+            var ordered = StageOrderedCollectionsAccessor.GetPenalties(penalties)
+                .OrderBy(penalty => sortOrders.GetValueOrDefault(penalty.Id, int.MaxValue))
+                .ToList();
+            StageOrderedCollectionsAccessor.ReorderPenalties(penalties, ordered);
+        }
     }
 }
