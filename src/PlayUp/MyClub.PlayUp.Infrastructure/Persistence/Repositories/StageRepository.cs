@@ -254,9 +254,9 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
             StageLoadProfile.Structure => query
                 .Include(candidate => candidate.Groups.OrderBy(group => EF.Property<int>(group, "SortOrder")))
                 .Include(candidate => candidate.Rounds.OrderBy(round => EF.Property<int>(round, "SortOrder")))
-                .ThenInclude(round => round.Fixtures)
-                .Include(candidate => candidate.Matchdays)
-                .ThenInclude(matchday => matchday.Fixtures)
+                .ThenInclude(round => round.Fixtures.OrderBy(fixture => EF.Property<int>(fixture, "SortOrder")))
+                .Include(candidate => candidate.Matchdays.OrderBy(matchday => EF.Property<int>(matchday, "SortOrder")))
+                .ThenInclude(matchday => matchday.Fixtures.OrderBy(fixture => EF.Property<int>(fixture, "SortOrder")))
                 .Include(candidate => candidate.ManualEntries)
                 .Include(candidate => candidate.CompositionEntries)
                 .Include(candidate => candidate.FormPathResolutions)
@@ -264,9 +264,9 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
             StageLoadProfile.Full => query
                 .Include(candidate => candidate.Groups.OrderBy(group => EF.Property<int>(group, "SortOrder")))
                 .Include(candidate => candidate.Rounds.OrderBy(round => EF.Property<int>(round, "SortOrder")))
-                .ThenInclude(round => round.Fixtures)
-                .Include(candidate => candidate.Matchdays)
-                .ThenInclude(matchday => matchday.Fixtures)
+                .ThenInclude(round => round.Fixtures.OrderBy(fixture => EF.Property<int>(fixture, "SortOrder")))
+                .Include(candidate => candidate.Matchdays.OrderBy(matchday => EF.Property<int>(matchday, "SortOrder")))
+                .ThenInclude(matchday => matchday.Fixtures.OrderBy(fixture => EF.Property<int>(fixture, "SortOrder")))
                 .Include(candidate => candidate.Slots.OrderBy(slot => slot.SlotKey))
                 .Include(candidate => candidate.DirectAssignments)
                 .Include(candidate => candidate.ManualEntries)
@@ -372,6 +372,37 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
                 .ToDictionaryAsync(row => row.Id, row => row.SortOrder, cancellationToken)
                 .ConfigureAwait(false);
 
+        var matchdayIds = stages
+            .SelectMany(StageOrderedCollectionsAccessor.GetMatchdays)
+            .Select(matchday => matchday.Id)
+            .Distinct()
+            .ToArray();
+        var matchdaySortOrders = matchdayIds.Length == 0
+            ? []
+            : await context.Set<Matchday>()
+                .AsNoTracking()
+                .Where(matchday => matchdayIds.Contains(matchday.Id))
+                .Select(matchday => new { matchday.Id, SortOrder = EF.Property<int>(matchday, "SortOrder") })
+                .ToDictionaryAsync(row => row.Id, row => row.SortOrder, cancellationToken)
+                .ConfigureAwait(false);
+
+        var fixtureIds = stages
+            .SelectMany(stage => StageOrderedCollectionsAccessor.GetRounds(stage)
+                .SelectMany(StageOrderedCollectionsAccessor.GetRoundFixtures)
+                .Concat(StageOrderedCollectionsAccessor.GetMatchdays(stage)
+                    .SelectMany(StageOrderedCollectionsAccessor.GetMatchdayFixtures)))
+            .Select(fixture => fixture.Id)
+            .Distinct()
+            .ToArray();
+        var fixtureSortOrders = fixtureIds.Length == 0
+            ? []
+            : await context.Set<Fixture>()
+                .AsNoTracking()
+                .Where(fixture => fixtureIds.Contains(fixture.Id))
+                .Select(fixture => new { fixture.Id, SortOrder = EF.Property<int>(fixture, "SortOrder") })
+                .ToDictionaryAsync(row => row.Id, row => row.SortOrder, cancellationToken)
+                .ConfigureAwait(false);
+
         var fixturesForAttachments = new List<Fixture>();
 
         foreach (var stage in stages)
@@ -384,21 +415,21 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
             foreach (var round in rounds)
             {
                 var fixtures = StageOrderedCollectionsAccessor.GetRoundFixtures(round)
-                    .OrderBy(fixture => context.Entry(fixture).Property<int>("SortOrder").CurrentValue)
+                    .OrderBy(fixture => fixtureSortOrders.GetValueOrDefault(fixture.Id, int.MaxValue))
                     .ToList();
                 StageOrderedCollectionsAccessor.ReorderRoundFixtures(round, fixtures);
                 fixturesForAttachments.AddRange(fixtures);
             }
 
             var matchdays = StageOrderedCollectionsAccessor.GetMatchdays(stage)
-                .OrderBy(matchday => context.Entry(matchday).Property<int>("SortOrder").CurrentValue)
+                .OrderBy(matchday => matchdaySortOrders.GetValueOrDefault(matchday.Id, int.MaxValue))
                 .ToList();
             StageOrderedCollectionsAccessor.ReorderMatchdays(stage, matchdays);
 
             foreach (var matchday in matchdays)
             {
                 var fixtures = StageOrderedCollectionsAccessor.GetMatchdayFixtures(matchday)
-                    .OrderBy(fixture => context.Entry(fixture).Property<int>("SortOrder").CurrentValue)
+                    .OrderBy(fixture => fixtureSortOrders.GetValueOrDefault(fixture.Id, int.MaxValue))
                     .ToList();
                 StageOrderedCollectionsAccessor.ReorderMatchdayFixtures(matchday, fixtures);
                 fixturesForAttachments.AddRange(fixtures);
