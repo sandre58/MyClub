@@ -10,7 +10,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Stages.ApplyStageTieFormatEdits;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Application use case: atomically apply default and per-round TieFormat edits.

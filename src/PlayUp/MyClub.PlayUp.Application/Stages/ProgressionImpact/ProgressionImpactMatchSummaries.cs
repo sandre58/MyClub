@@ -9,7 +9,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Stages.ProgressionImpact;
+namespace MyClub.PlayUp.Application.Stages;
 
 internal static class ProgressionImpactMatchSummaries
 {

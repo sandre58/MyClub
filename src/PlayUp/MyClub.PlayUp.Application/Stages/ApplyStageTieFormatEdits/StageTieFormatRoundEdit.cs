@@ -7,7 +7,7 @@
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 
-namespace MyClub.PlayUp.Application.Stages.ApplyStageTieFormatEdits;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// One round TieFormat replace or clear (inherit default).

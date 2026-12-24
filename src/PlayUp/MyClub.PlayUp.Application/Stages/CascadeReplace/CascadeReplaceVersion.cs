@@ -12,7 +12,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Stages.CascadeReplace;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Fingerprint of every input a cascade or grouped release confirmation is allowed to rewrite against.

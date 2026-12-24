@@ -6,14 +6,13 @@
 
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Stages;
-using MyClub.PlayUp.Application.Stages.CascadeReplace;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
-using CascadeReplaceUseCase = MyClub.PlayUp.Application.Stages.CascadeReplace.CascadeReplace;
+using CascadeReplaceUseCase = MyClub.PlayUp.Application.Stages.CascadeReplace;
 
-namespace MyClub.PlayUp.Application.Stages.ReleaseResolution;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Clears one unconfirmed qualification or progression place and the path witness that would put the team back.

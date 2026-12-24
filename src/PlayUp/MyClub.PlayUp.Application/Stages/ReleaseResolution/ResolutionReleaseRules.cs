@@ -7,9 +7,9 @@
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
-using CascadeReplaceUseCase = MyClub.PlayUp.Application.Stages.CascadeReplace.CascadeReplace;
+using CascadeReplaceUseCase = MyClub.PlayUp.Application.Stages.CascadeReplace;
 
-namespace MyClub.PlayUp.Application.Stages.ReleaseResolution;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// The occupant a release preview, a confirmation, and the structure read all judge the same way.

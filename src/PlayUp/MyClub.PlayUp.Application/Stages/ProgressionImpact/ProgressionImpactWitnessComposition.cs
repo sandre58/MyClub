@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace MyClub.PlayUp.Application.Stages.ProgressionImpact;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Combines consumption and downstream-production witnesses for the progression impact gate.
