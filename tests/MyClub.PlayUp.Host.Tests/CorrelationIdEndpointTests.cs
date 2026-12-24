@@ -10,7 +10,10 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
 using MyClub.Media.Application;
+using MyClub.Media.Application.Abstractions;
 using MyClub.PlayUp.Host.Contracts;
 using Xunit;
 
@@ -75,14 +78,24 @@ public sealed class CorrelationIdEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task Storage_delete_failure_returns_500_with_matching_correlation_idsAsync()
+    public async Task Mapped_server_failure_returns_500_with_matching_correlation_idsAsync()
     {
-        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString, failMediaDelete: true);
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString, configureServices: services =>
+        {
+            // Raised from a read because no route can trigger the only failure mapped to 500.
+            var storage = new Mock<IMediaStorage>();
+            storage
+                .Setup(candidate => candidate.OpenReadAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new ApplicationFailureException(
+                    "Simulated storage failure.",
+                    MediaApplicationErrorCodes.StorageDeleteFailed));
+            services.AddSingleton(storage.Object);
+        });
         using var client = factory.CreateClient();
 
         var mediaId = await UploadPngAsync(client).ConfigureAwait(false);
 
-        using var response = await client.DeleteAsync($"/media/{mediaId}");
+        using var response = await client.GetAsync($"/media/{mediaId}/content");
         response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
 
         var headerId = AssertCorrelationHeader(response);
