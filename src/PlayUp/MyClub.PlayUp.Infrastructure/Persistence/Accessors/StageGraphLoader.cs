@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
@@ -361,6 +362,8 @@ internal sealed class StageGraphLoader(PlayUpDbContext context)
         return (roundSortOrders, matchdaySortOrders, fixtureSortOrders);
     }
 
+    [SuppressMessage("ReSharper", "ClassNeverInstantiated.Local", Justification = "Instantiated by the runtime.")]
+    [SuppressMessage("ReSharper", "UnusedAutoPropertyAccessor.Local", Justification = "Instantiated by the runtime.")]
     private sealed class StructureChildSortOrderRow
     {
         public Guid Id { get; init; }
