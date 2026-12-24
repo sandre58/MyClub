@@ -5,7 +5,7 @@
 // -----------------------------------------------------------------------
 
 using Microsoft.AspNetCore.Mvc;
-using MyClub.Media.Application.Media;
+using MyClub.Media.Application;
 using MyClub.Media.Domain;
 using MyClub.PlayUp.Host.Contracts;
 
@@ -38,14 +38,7 @@ internal static class MediaEndpoints
                 var metadata = await mediaService
                     .CreateAsync(stream, file.ContentType, file.Length, file.FileName, cancellationToken);
 
-                return Results.Created(
-                    $"/media/{metadata.Id}",
-                    new MediaMetadataResponse(
-                        metadata.Id,
-                        metadata.ContentType,
-                        metadata.ByteSize,
-                        metadata.OriginalName,
-                        metadata.CreatedAt));
+                return Results.Created($"/media/{metadata.Id}", metadata);
             })
             .WithMetadata(new RequestSizeLimitAttribute(MediaPolicies.MaxByteSize + MultipartEnvelopeAllowance));
 
@@ -56,13 +49,7 @@ internal static class MediaEndpoints
                 var metadata = await mediaService
                     .GetMetadataAsync(new MediaId(mediaId), cancellationToken);
 
-                return Results.Ok(
-                    new MediaMetadataResponse(
-                        metadata.Id,
-                        metadata.ContentType,
-                        metadata.ByteSize,
-                        metadata.OriginalName,
-                        metadata.CreatedAt));
+                return Results.Ok(metadata);
             });
 
         app.MapGet(

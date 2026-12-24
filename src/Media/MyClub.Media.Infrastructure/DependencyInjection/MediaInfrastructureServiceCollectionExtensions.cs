@@ -6,8 +6,8 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MyClub.Media.Application;
 using MyClub.Media.Application.Abstractions;
-using MyClub.Media.Application.Media;
 using MyClub.Media.Infrastructure.Persistence;
 using MyClub.Media.Infrastructure.Persistence.Repositories;
 using MyClub.Media.Infrastructure.Storage;
@@ -20,7 +20,7 @@ namespace MyClub.Media.Infrastructure.DependencyInjection;
 public static class MediaInfrastructureServiceCollectionExtensions
 {
     /// <summary>
-    /// Adds Media DbContext (PostgreSQL schema <c>media</c>), local file storage, repository, and application service.
+    /// Adds Media DbContext (PostgreSQL schema <c>media</c>), local file storage, repository, and application services.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <param name="connectionString">PostgreSQL connection string for Media metadata.</param>
@@ -39,7 +39,11 @@ public static class MediaInfrastructureServiceCollectionExtensions
             connectionString,
             npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history", "media")));
 
-        services.AddSingleton<IMediaStorage>(_ => new LocalFileMediaStorage(storageRoot));
+        services.AddSingleton(_ => new LocalFileMediaStorage(storageRoot));
+        services.AddSingleton<IMediaStorage>(provider => provider.GetRequiredService<LocalFileMediaStorage>());
+        services.AddSingleton<IMediaStorageInventory>(provider => provider.GetRequiredService<LocalFileMediaStorage>());
+        services.AddScoped<IMediaRetentionStore, MediaRetentionStore>();
+        services.AddScoped<MediaRetentionService>();
         services.AddScoped<IMediaRepository, MediaRepository>();
         services.AddScoped<MediaService>();
 

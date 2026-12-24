@@ -1691,7 +1691,7 @@ Removes a disciplinary event. No request body.
 
 Full storage behaviour is documented in [`media.md`](media.md). The Host exposes:
 
-### `POST /media` → 201 `MediaMetadataResponse`
+### `POST /media` → 201 `MediaMetadataDto`
 
 Upload binary media. `multipart/form-data` with non-empty field `file`. Response metadata includes `id`, `contentType`, `byteSize`, `originalName`, `createdAt`. `Location` `/media/{mediaId}`.
 
@@ -1700,7 +1700,7 @@ Upload binary media. `multipart/form-data` with non-empty field `file`. Response
 | **201** | Stored |
 | **400** | Invalid content type, size, signature mismatch, or unreadable multipart (see `media.md`) |
 
-### `GET /media/{mediaId}` → 200 `MediaMetadataResponse`
+### `GET /media/{mediaId}` → 200 `MediaMetadataDto`
 
 Metadata for one item. No request body.
 

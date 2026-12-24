@@ -16,6 +16,11 @@ namespace MyClub.Media.Infrastructure.Persistence.Configurations;
 /// </summary>
 internal sealed class MediaConfiguration : IEntityTypeConfiguration<MediaItem>
 {
+    /// <summary>
+    /// Shadow property: since when no product data references the media, or null.
+    /// </summary>
+    internal const string UnreferencedSince = "UnreferencedSince";
+
     /// <inheritdoc />
     public void Configure(EntityTypeBuilder<MediaItem> builder)
     {
@@ -49,6 +54,10 @@ internal sealed class MediaConfiguration : IEntityTypeConfiguration<MediaItem>
         builder.Property(media => media.CreatedAt)
             .HasColumnName("created_at")
             .IsRequired();
+
+        builder.Property<DateTimeOffset?>(UnreferencedSince)
+            .HasColumnName("unreferenced_since")
+            .IsRequired(false);
 
         builder.HasIndex(media => media.StorageKey).IsUnique();
     }

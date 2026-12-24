@@ -7,6 +7,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using FluentAssertions;
+using MyClub.Media.Application;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Host.Contracts;
 using Xunit;
@@ -209,7 +210,7 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
 
         using var response = await client.PostAsync("/media", form);
         response.StatusCode.Should().Be(HttpStatusCode.Created);
-        var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataResponse>(HostJson.Options);
+        var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataDto>(HostJson.Options);
         metadata.Should().NotBeNull();
         return metadata.Id;
     }

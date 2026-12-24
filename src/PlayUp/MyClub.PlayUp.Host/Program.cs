@@ -10,7 +10,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using MyClub.Media.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
-using MyClub.PlayUp.Host;
+using MyClub.PlayUp.Host.Adapters;
 using MyClub.PlayUp.Host.Correlation;
 using MyClub.PlayUp.Host.Endpoints;
 using MyClub.PlayUp.Host.Errors;
@@ -74,6 +74,15 @@ try
     builder.Services.AddHostedService<OutboxRetentionHostedService>();
     builder.Services.AddMediaInfrastructure(mediaConnectionString, mediaStorageRoot);
     builder.Services.AddScoped<IMediaReferenceChecker, MediaReferenceChecker>();
+    var mediaPurge = new MediaPurgeOptions();
+    builder.Configuration.GetSection(MediaPurgeOptions.ConfigKey).Bind(mediaPurge);
+    mediaPurge.Validate();
+    if (mediaPurge.Enabled)
+    {
+        builder.Services.AddSingleton(mediaPurge);
+        builder.Services.AddHostedService<MediaPurgeHostedService>();
+    }
+
     builder.Services.AddScoped<UseCaseExecutor>();
     builder.Services.ConfigureHttpJsonOptions(static options =>
     {

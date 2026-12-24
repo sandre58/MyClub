@@ -9,6 +9,10 @@ namespace MyClub.PlayUp.Application.Abstractions;
 /// <summary>
 /// Application port: verifies that a Media Guid exists (no cross-schema FK).
 /// </summary>
+/// <remarks>
+/// Call it before storing the reference: a successful check also protects the media from the purge of
+/// unreferenced media.
+/// </remarks>
 public interface IMediaReferenceChecker
 {
     /// <summary>

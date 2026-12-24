@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace MyClub.Media.Application.Media;
+namespace MyClub.Media.Application;
 
 /// <summary>
 /// Opened Media binary content.
