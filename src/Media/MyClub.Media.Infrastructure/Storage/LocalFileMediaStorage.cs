@@ -11,7 +11,7 @@ namespace MyClub.Media.Infrastructure.Storage;
 /// <summary>
 /// Stores Media binaries on the local filesystem under a configured root directory.
 /// </summary>
-public sealed class LocalFileMediaStorage : IMediaStorage
+public sealed class LocalFileMediaStorage : IMediaStorage, IMediaStorageInventory
 {
     private readonly string _storageRoot;
 
@@ -23,7 +23,6 @@ public sealed class LocalFileMediaStorage : IMediaStorage
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(storageRoot);
         _storageRoot = Path.GetFullPath(storageRoot);
-        Directory.CreateDirectory(_storageRoot);
     }
 
     /// <inheritdoc />
@@ -93,6 +92,15 @@ public sealed class LocalFileMediaStorage : IMediaStorage
 
         File.Delete(path);
         return Task.FromResult(true);
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<StoredMediaFile> ListFiles()
+    {
+        var root = new DirectoryInfo(_storageRoot);
+        return !root.Exists
+            ? []
+            : [.. root.EnumerateFiles().Select(file => new StoredMediaFile(file.Name, file.LastWriteTimeUtc))];
     }
 
     private static void TryDeletePartialFile(string path)

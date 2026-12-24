@@ -9,7 +9,7 @@ Play’Up composition root hosts the HTTP endpoints today. Competition / entry l
 | Project | Role |
 | :------ | :--- |
 | `MyClub.Media.Domain` | `MediaItem`, `MediaId`, allowlist / size / dimension policies |
-| `MyClub.Media.Application` | `MediaService`, `IMediaRepository`, `IMediaStorage` |
+| `MyClub.Media.Application` | `MediaService`, `MediaRetentionService`, repository, storage and retention ports |
 | `MyClub.Media.Infrastructure` | `MediaDbContext` (schema `media`), `LocalFileMediaStorage`, DI |
 
 ## Configuration (Host)
@@ -18,6 +18,9 @@ Play’Up composition root hosts the HTTP endpoints today. Competition / entry l
 | :-- | :------ |
 | `ConnectionStrings:Media` | PostgreSQL for Media metadata (falls back to `ConnectionStrings:PlayUp` when omitted) |
 | `Media:StorageRoot` | Local filesystem root for binaries (default `.local/media` under the Host content root; gitignored via `.local/`). **DevRunner must use the same root** (default resolves to the Host `.local/media`) so seeded files are visible via `GET /media/{id}/content`. |
+| `Media:Purge:Enabled` | Purge of unreferenced media (default `true`, in every environment) |
+| `Media:Purge:Delay` | How long a media stays unreferenced before it is deleted (default 24 hours, minimum 1 hour) |
+| `Media:Purge:Interval` | Time between two passes (default 24 hours). A pass also runs at startup |
 
 The Host creates the storage folder at startup. If it cannot, it still starts, logs a warning with the cause, and `GET /health/ready` answers **503** until the folder exists and is writable. Readiness does not create the folder: restart the Host, or create the folder, after fixing the cause.
 
@@ -66,11 +69,34 @@ Known limits: a second image embedded in a JPEG (gain map, multi-picture) is not
 
 **Delete** (`MediaService.DeleteAsync`; PostgreSQL and filesystem are not one transaction)
 
-No product code calls this operation. Do not expose it without a guard that refuses referenced media, including a logo assigned at the same time.
+No product code calls this operation (the purge below does not go through it). Do not expose it without a guard that refuses referenced media, including a logo assigned at the same time.
 
 1. Load metadata (`Media.NotFound` if missing)
 2. Delete metadata and save
-3. Delete file — already missing = success; filesystem failure after metadata commit = `Media.StorageDeleteFailed` (orphan file; no GC in v1)
+3. Delete file — already missing = success; filesystem failure after metadata commit = `Media.StorageDeleteFailed` (orphan file, removed later by the purge)
+
+## Purge of unreferenced media
+
+The web client uploads a file as soon as it is chosen, so a cancelled form or a replaced logo leaves a media that nothing uses. The Host deletes it, row and file, once it has stayed unreferenced for the delay. This also applies to media uploaded directly through `POST /media`.
+
+Each pass:
+
+1. Reads the identities Play’Up references: competition and entry logos (`LogoMediaReferences`). If this fails, the pass stops and deletes nothing.
+2. Records `unreferenced_since` on media that are not referenced, and clears it on those that are.
+3. Deletes each media whose mark is older than the delay: the row first, then the file.
+4. Deletes files named like a storage key that have no row and were last written before the delay. It skips this step when the table has no row at all.
+
+The delay is counted from the first pass that sees the media unreferenced, and only a pass deletes, so with the default settings (both 24 hours) a media is typically deleted two to three days after its last use, never before 24 hours. The mark is stored, so restarting the Host does not reset it.
+
+Assigning a logo clears the mark in the same statement that checks the media exists. PostgreSQL serializes it with the deletion: either the media is kept, or the assignment is refused with `Application.MediaNotFound`. A form left open longer than the delay with an unsaved upload gets that refusal.
+
+A file that cannot be deleted is logged and does not stop the pass; a later pass retries it as a file without a row, once the table has at least one row (step 4).
+
+Keep these in mind:
+
+- A new place that stores a media identity must be added to `LogoMediaReferences`, or its media are deleted.
+- The storage folder must belong to one Media database. Files from another database that shares the folder count as files without a row.
+- A Play’Up database restored from a backup may point to media purged since that backup.
 
 ## Provisional policies (v1)
 
@@ -83,11 +109,11 @@ Not formal product Décisions yet:
 - Public read by id (Host has no auth yet)
 - The original file name is informative only: directory parts and control characters are removed
 - Successful `GET /media/{id}/content` responses send `X-Content-Type-Options: nosniff`. Error responses (`404` / `500`) on that route are not required to carry it. Media stored before this check remain served unchanged, with `nosniff` on new `200` responses. Responses already cached by clients (`Cache-Control: public, max-age=31536000, immutable`) do not gain `nosniff` until they are fetched again.
-- No retention / soft-delete / thumbnails
+- Unreferenced media are purged (see above); no soft-delete or thumbnails
 
 ## Play’Up logos
 
-Competition and entry logos are `LogoMediaId` (Guid) in Play’Up Domain — **no** project reference to `Media.Domain`. Existence is checked at the Application boundary (`IMediaReferenceChecker`). Seeds import PNGs from `Development/Assets/seed-logos/` via Media create; the SPA uses `TeamCrest` → `/media/{id}/content` only.
+Competition and entry logos are `LogoMediaId` (Guid) in Play’Up Domain — **no** project reference to `Media.Domain`. Existence is checked at the Application boundary (`IMediaReferenceChecker`), which also protects the media from the purge. Seeds import PNGs from `Development/Assets/seed-logos/` via Media create; the SPA uses `TeamCrest` → `/media/{id}/content` only.
 
 Before upload, the web client re-encodes a chosen logo in the browser (`resizeLogo`): at most 256 px on the longest side, ratio kept, never enlarged, photo orientation applied. JPEG stays JPEG; PNG and WebP become PNG, so transparency is kept and an animation is reduced to one frame. Re-encoding drops photo metadata such as the GPS position. This is a client behaviour, not a server rule: `POST /media` still accepts any file within the policies above, and media already stored are unchanged.
 
