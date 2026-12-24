@@ -98,13 +98,29 @@ try
         .AddCheck<MediaDatabaseHealthCheck>(
             "media-database",
             HealthStatus.Unhealthy,
-            ["ready"]);
+            ["ready"])
+        .AddTypeActivatedCheck<MediaStorageHealthCheck>(
+            "media-storage",
+            HealthStatus.Unhealthy,
+            ["ready"],
+            mediaStorageRoot);
 
     var app = builder.Build();
 
     HostListenExposureGuard.Register(app);
 
     Log.Information("Play'Up Host starting");
+
+    // Created here so a new installation is ready before its first upload. A failure does not stop
+    // the Host: /health stays up and /health/ready reports the folder.
+    try
+    {
+        Directory.CreateDirectory(mediaStorageRoot);
+    }
+    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+    {
+        Log.Warning(exception, "Media storage folder {StorageRoot} could not be created", mediaStorageRoot);
+    }
 
     // Request logging wraps ExceptionHandler so completed status (incl. mapped 4xx/5xx) is logged once
     // at Information — handlers own Error for server failures; avoids a second Error from Serilog.

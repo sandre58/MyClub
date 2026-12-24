@@ -19,6 +19,8 @@ Play’Up composition root hosts the HTTP endpoints today. Competition / entry l
 | `ConnectionStrings:Media` | PostgreSQL for Media metadata (falls back to `ConnectionStrings:PlayUp` when omitted) |
 | `Media:StorageRoot` | Local filesystem root for binaries (default `.local/media` under the Host content root; gitignored via `.local/`). **DevRunner must use the same root** (default resolves to the Host `.local/media`) so seeded files are visible via `GET /media/{id}/content`. |
 
+The Host creates the storage folder at startup. If it cannot, it still starts, logs a warning with the cause, and `GET /health/ready` answers **503** until the folder exists and is writable. Readiness does not create the folder: restart the Host, or create the folder, after fixing the cause.
+
 Apply migrations:
 
 ```bash
