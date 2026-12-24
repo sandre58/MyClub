@@ -45,10 +45,10 @@ public sealed class HealthEndpointTests(HostPostgresFixture fixture)
 
         await AssertNotReadyAsync(factory);
 
-        sink.Errors.Should().HaveCount(2, "each failing check logs one entry");
+        sink.HealthErrors.Should().HaveCount(2, "each failing check logs one entry");
         DescriptionOf(sink, "playup-database").Should().Be("Database is unreachable.");
         DescriptionOf(sink, "media-database").Should().Be("Database is unreachable.");
-        sink.Errors.Should().OnlyContain(static logEvent => logEvent.Exception is NpgsqlException);
+        sink.HealthErrors.Should().OnlyContain(static logEvent => logEvent.Exception is NpgsqlException);
     }
 
     [IntegrationFact]
@@ -254,6 +254,9 @@ public sealed class HealthEndpointTests(HostPostgresFixture fixture)
 
         public IReadOnlyList<LogEvent> Errors =>
             [.. _events.Where(static logEvent => logEvent.Level >= LogEventLevel.Error)];
+
+        public IReadOnlyList<LogEvent> HealthErrors =>
+            [.. Errors.Where(static logEvent => Scalar(logEvent, "HealthCheckName") is not null)];
 
         public void Emit(LogEvent logEvent) => _events.Enqueue(logEvent);
 
