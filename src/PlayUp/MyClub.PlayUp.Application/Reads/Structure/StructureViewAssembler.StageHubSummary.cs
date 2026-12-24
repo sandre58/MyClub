@@ -52,7 +52,6 @@ public static partial class StructureViewAssembler
         int? SchematicOccupiedPlaceCount,
         PhaseRosterPresentationKind? PhaseRosterPresentation,
         StructureDematerializeDto? Dematerialize,
-        bool HasDrawRules,
         StructureMatchProductionPresentationDto? MatchProductionPresentation,
         int? CupEntryRoundConfrontationCount);
 
@@ -106,7 +105,6 @@ public static partial class StructureViewAssembler
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var regulation = stage.Regulation;
-        var draw = regulation.DrawRules;
         var qualificationIntents = StructureQualProgHubIntentsMapper.MapQualificationIntents(
             stage,
             regulation.QualificationRules);
@@ -361,7 +359,6 @@ public static partial class StructureViewAssembler
             schematicOccupiedPlaceCount,
             phaseRosterPresentation,
             dematerialize,
-            hasDrawRules,
             matchProductionPresentation,
             cupEntryRoundConfrontationCount);
     }
@@ -431,7 +428,7 @@ public static partial class StructureViewAssembler
             rankingsSlice.DrawConstraints,
             MapDefaultsBinding(stage),
             regulationSlice.ConfrontationSegments,
-            BuildStageActions(competition, stage, drawsByStage.For(stage.Id), competitionStages, penaltiesByStage),
+            BuildStageActions(competition, stage, drawsByStage.For(stage.Id), competitionStages),
             regulationSlice.QualificationIntents,
             regulationSlice.ProgressionIntents,
             workspaceSlice.StructureIssues,

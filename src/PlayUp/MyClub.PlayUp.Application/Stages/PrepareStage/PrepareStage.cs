@@ -121,17 +121,13 @@ public static class PrepareStage
         var failures = resolutions
             .Where(r => r.Status is FeedResolutionStatus.InvalidFeed or FeedResolutionStatus.MultipleFeeds)
             .ToArray();
-        if (failures.Length > 0)
-        {
-            var summary = string.Join(
-                ", ",
-                failures.Select(f => $"{f.SlotKey}:{f.Status}"));
-            throw new ApplicationFailureException(
-                $"Stage '{target.Id}' slot feeds are invalid: {summary}.",
-                ApplicationErrorCodes.SlotFeedsInvalid);
-        }
-
-        return resolutions;
+        if (failures.Length == 0) return resolutions;
+        var summary = string.Join(
+            ", ",
+            failures.Select(f => $"{f.SlotKey}:{f.Status}"));
+        throw new ApplicationFailureException(
+            $"Stage '{target.Id}' slot feeds are invalid: {summary}.",
+            ApplicationErrorCodes.SlotFeedsInvalid);
     }
 
     private static void EnsureStructureGraph(

@@ -4,8 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Application.Abstractions;
-using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
@@ -30,7 +28,6 @@ internal static class CascadeReplaceDownstreamRelease
         IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match> matches,
         IClock clock,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IReadOnlyList<ResolutionOccupantAssessment> assessments)
     {
         if (stageIds.Count == 0)
@@ -123,20 +120,4 @@ internal static class CascadeReplaceDownstreamRelease
             return false;
         }
     }
-
-    private static Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> Summaries(IReadOnlyList<Match> matches) =>
-        matches
-            .GroupBy(match => match.StageId)
-            .ToDictionary(
-                group => group.Key,
-                group => (IReadOnlyList<MatchSummaryRow>)[
-                    .. group.Select(match => new MatchSummaryRow(
-                        match.Id,
-                        match.StageId,
-                        match.Status,
-                        match.HomeEntryId,
-                        match.AwayEntryId,
-                        match.Result,
-                        match.HasObservedLive))
-                ]);
 }

@@ -14,7 +14,6 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
-using MyClub.PlayUp.TestKit;
 using Xunit;
 using Match = MyClub.PlayUp.Domain.Matches.Match;
 
@@ -39,7 +38,7 @@ public sealed class WithdrawnChampionshipEntryTests
         var withdrawn = competition.Entries[0].Id;
         WithdrawEntry.Execute(competition, withdrawn, [stage], [], _clock);
 
-        var read = MaterializeRead(competition, stage, []);
+        var read = MaterializeRead(competition, stage);
         var matches = Materialize(competition, stage);
 
         read.CommandEnabled.Should().BeTrue();
@@ -84,7 +83,7 @@ public sealed class WithdrawnChampionshipEntryTests
 
         var matches = Materialize(competition, stage);
 
-        var between = matches.Where(match => match.Involves(withdrawn[0]) && match.Involves(withdrawn[1])).Single();
+        var between = matches.Single(match => match.Involves(withdrawn[0]) && match.Involves(withdrawn[1]));
         between.Result!.Type.Should().Be(ResultType.Forfeit);
         between.Result.Score.Should().Be(new Score(0, 0));
         DisabledStartReason(competition, stage, matches).Should().BeNull();
@@ -137,8 +136,7 @@ public sealed class WithdrawnChampionshipEntryTests
 
     private static StructureMaterializeDto MaterializeRead(
         Competition competition,
-        Stage stage,
-        IReadOnlyList<Match> matches) =>
+        Stage stage) =>
         StructureViewAssembler.Assemble(
                 competition,
                 [stage],

@@ -102,7 +102,7 @@ internal static class ScheduleOrderConstraints
 
         var positions = StageMatchOrder.Positions(stage);
         return (
-            [.. targets.OrderBy(id => positions.GetValueOrDefault(id))],
+            [.. targets.OrderBy(positions.GetValueOrDefault)],
             [.. precedences],
             windows,
             isFeasible);

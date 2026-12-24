@@ -87,10 +87,10 @@ public sealed class CompetitionFlowAnalyzerTests
         var topology = CompetitionFlowAnalyzer.AnalyzeTopology(stages, draws, a.Id);
 
         var cycleStages = topology
-            .Where(d => d.Code == CompetitionFlowAnalyzer.CycleDetected && d.StageId is not null)
+            .Where(d => d is { Code: CompetitionFlowAnalyzer.CycleDetected, StageId: not null })
             .Select(d => d.StageId!.Value)
             .ToHashSet();
-        cycleStages.Should().BeEquivalentTo(new[] { b.Id.Value, c.Id.Value });
+        cycleStages.Should().BeEquivalentTo([b.Id.Value, c.Id.Value]);
         cycleStages.Should().NotContain(a.Id.Value);
 
         var prepareFeeder = () => PrepareStage.Execute(a, draws, stages, _clock);
@@ -493,8 +493,7 @@ public sealed class CompetitionFlowAnalyzerTests
         return stage;
     }
 
-    private void WirePopulationQualification(Stage source, Stage destination, int position)
-    {
+    private void WirePopulationQualification(Stage source, Stage destination, int position) =>
         source.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -505,5 +504,4 @@ public sealed class CompetitionFlowAnalyzerTests
                     PathDestination.ForPopulation(destination.Id))
             ]),
             _clock);
-    }
 }

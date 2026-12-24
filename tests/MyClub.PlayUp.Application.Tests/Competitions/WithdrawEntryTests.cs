@@ -7,7 +7,6 @@
 using System.Globalization;
 using FluentAssertions;
 using MyClub.PlayUp.Application.Competitions;
-using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
@@ -168,7 +167,7 @@ public sealed class WithdrawEntryTests
     [Fact]
     public void Sequential_withdrawal_converts_beneficiary_walkover_to_forfeit_nil_nil()
     {
-        var (competition, stage, home, away, match) = CreateRunningWithMatch();
+        var (competition, stage, _, away, match) = CreateRunningWithMatch();
         match.Finish(new MatchResult(ResultType.WalkOver, new Score(0, 3)), _clock);
 
         WithdrawEntry.Execute(competition, away.Id, [stage], [match], _clock);

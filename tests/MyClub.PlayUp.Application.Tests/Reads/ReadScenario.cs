@@ -24,7 +24,8 @@ namespace MyClub.PlayUp.Application.Tests.Reads;
 /// </summary>
 internal sealed class ReadScenario
 {
-    private static readonly Dictionary<StageId, StageStandingPenalties> NoPenalties = [];
+    private static readonly IReadOnlyDictionary<StageId, StageStandingPenalties> NoPenalties =
+        new Dictionary<StageId, StageStandingPenalties>();
 
     private readonly Competition _competition;
     private readonly Stage[] _stages;
@@ -101,12 +102,10 @@ internal sealed class ReadScenario
         competition.Start(clock);
         source.Prepare(clock);
         StartStageTestSupport.ExecuteForLoadedMatches(source, clock, matches);
-        if (applied)
-        {
-            var standings = PhaseStandings.From(competition, source, matches, NoPenalties);
-            var (overall, groups) = standings.ForQualification();
-            ApplyQualification.Execute(source, overall, groups, matches, stages, NoPenalties, clock);
-        }
+        if (!applied) return scenario;
+        var standings = PhaseStandings.From(competition, source, matches, NoPenalties);
+        var (overall, groups) = standings.ForQualification();
+        ApplyQualification.Execute(source, overall, groups, matches, stages, NoPenalties, clock);
 
         return scenario;
     }

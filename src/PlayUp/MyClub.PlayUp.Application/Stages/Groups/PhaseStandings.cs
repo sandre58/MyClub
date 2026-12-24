@@ -172,12 +172,10 @@ public sealed class PhaseStandings
             IsGroupScoped(path) || path.Source.Scope == RankingScope.AcrossGroups);
 
         var groups = new Dictionary<GroupId, Standing>();
-        if (needsGroups)
+        if (!needsGroups) return (needsOverall ? Eligible(Overall()) : null, groups);
+        foreach (var group in _stage.Groups)
         {
-            foreach (var group in _stage.Groups)
-            {
-                groups[group.Id] = Eligible(Group(group.Id));
-            }
+            groups[group.Id] = Eligible(Group(group.Id));
         }
 
         return (needsOverall ? Eligible(Overall()) : null, groups);

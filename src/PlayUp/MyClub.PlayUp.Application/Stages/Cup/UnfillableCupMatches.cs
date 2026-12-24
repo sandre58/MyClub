@@ -99,7 +99,7 @@ internal static class UnfillableCupMatches
             var decidedForGood = source.Status == StageStatus.Completed
                                  || legs.Any(leg => leg.Result?.Type is ResultType.Forfeit or ResultType.WalkOver);
             if (!decidedForGood
-                || source.Rounds.FirstOrDefault(round => round.Fixtures.Any(f => f.Id.Equals(fixture.Id)))
+                || source.Rounds.FirstOrDefault(round1 => round1.Fixtures.Any(f => f.Id.Equals(fixture.Id)))
                     is not { } round)
             {
                 return false;

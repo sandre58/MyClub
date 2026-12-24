@@ -289,7 +289,7 @@ public sealed class GenerateDrawResolutionTests
         DrawTestPoolSync.EnsureEffectivePool(stage, entries, _clock);
         stage.PublishDraw(draw.Id, _clock);
 
-        var applied = ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         groupA.EntryIds.Should().HaveCount(2);
         groupB.EntryIds.Should().HaveCount(2);

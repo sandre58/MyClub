@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Abstractions;
-using MyClub.PlayUp.Application.Standings;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
@@ -97,14 +96,11 @@ public static class ResolutionFreshnessDetector
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
-    {
-        return
-        [
-            .. Analyze(competition, stages, drawsByStage, matchSummariesByStage, penaltiesByStage)
-                .Select(occupant => occupant.ToAssessment())
-        ];
-    }
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage) =>
+    [
+        .. Analyze(competition, stages, drawsByStage, matchSummariesByStage, penaltiesByStage)
+            .Select(occupant => occupant.ToAssessment())
+    ];
 
     private static List<WorkingOccupant> Analyze(
         Competition competition,

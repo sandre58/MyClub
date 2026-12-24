@@ -408,7 +408,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         problem.Should().NotBeNull();
-        GetCode(problem!).Should().Be(ApplicationErrorCodes.ExtraTimeNotAllowedByTieFormat);
+        GetCode(problem).Should().Be(ApplicationErrorCodes.ExtraTimeNotAllowedByTieFormat);
     }
 
     [IntegrationFact]
@@ -429,7 +429,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         problem.Should().NotBeNull();
-        GetCode(problem!).Should().Be(ApplicationErrorCodes.PenaltyShootoutNotAllowedByTieFormat);
+        GetCode(problem).Should().Be(ApplicationErrorCodes.PenaltyShootoutNotAllowedByTieFormat);
     }
 
     [IntegrationFact]

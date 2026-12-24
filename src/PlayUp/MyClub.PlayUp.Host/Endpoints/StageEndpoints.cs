@@ -1356,23 +1356,19 @@ internal static class StageEndpoints
                         occupant.PlaceLabel))
             ]);
 
-    private static TieFormat MapTieFormatRequest(ReplaceStageDefaultTieFormatRequest request)
-    {
-        return StructureRequestMapper.ToTieFormat(
+    private static TieFormat MapTieFormatRequest(ReplaceStageDefaultTieFormatRequest request) =>
+        StructureRequestMapper.ToTieFormat(
             request.NumberOfLegs,
             request.HasAwayGoalsRule,
             request.HasExtraTimeRule,
             request.HasPenaltyShootoutRule);
-    }
 
-    private static TieFormat MapTieFormatRequest(ApplyStageTieFormatRoundEditRequest request)
-    {
-        return StructureRequestMapper.ToTieFormat(
+    private static TieFormat MapTieFormatRequest(ApplyStageTieFormatRoundEditRequest request) =>
+        StructureRequestMapper.ToTieFormat(
             request.NumberOfLegs,
             request.HasAwayGoalsRule,
             request.HasExtraTimeRule,
             request.HasPenaltyShootoutRule);
-    }
 
     private static IResult InvalidReleaseBody() =>
         Results.BadRequest(new { code = ApplicationErrorCodes.InvalidStructureIntent });

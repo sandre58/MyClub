@@ -11,16 +11,13 @@ using Moq;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Pipeline;
-using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
-using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
-using DomainMatch = MyClub.PlayUp.Domain.Matches.Match;
 
 namespace MyClub.PlayUp.Application.Tests.Pipeline;
 
@@ -35,67 +32,67 @@ public sealed class UseCaseExecutorClosedCompetitionStageWriteTests
 
     private static readonly Dictionary<string, StageWrite> StageWrites = new()
     {
-        ["ConfigureStructureAsync"] = new(Structure, w => w.Executor.ConfigureStructureAsync(w.Competition.Id, StructureIntent.Championship())),
-        ["AddCompetitionStageAsync"] = new(Structure, w => w.Executor.AddCompetitionStageAsync(w.Competition.Id, StructureIntent.Championship())),
-        ["InsertCompetitionStageAsync"] = new(Structure, w => w.Executor.InsertCompetitionStageAsync(w.Competition.Id, StructureIntent.Championship(), w.League.Id, StageInsertPosition.After)),
-        ["SetCompetitionStageOrderAsync"] = new(Structure, w => w.Executor.SetCompetitionStageOrderAsync(w.Competition.Id, [.. w.Competition.StageIds])),
-        ["RebuildStageStructureAsync"] = new(Structure, w => w.Executor.RebuildStageStructureAsync(w.League.Id, (_, _) => StructureIntent.Championship())),
-        ["RemoveCompetitionStageAsync"] = new(Structure, w => w.Executor.RemoveCompetitionStageAsync(w.Competition.Id, w.League.Id)),
-        ["ReplaceCupShapeAsync"] = new(Structure, w => w.Executor.ReplaceCupShapeAsync(w.Cup.Id, 2, false)),
-        ["AddStageRoundAsync"] = new(Closed, w => w.Executor.AddStageRoundAsync(w.League.Id, "Round", null, null)),
-        ["AddStageSlotAsync"] = new(Closed, w => w.Executor.AddStageSlotAsync(w.League.Id, SlotKey.Create("S1"))),
-        ["AddStageMatchdayAsync"] = new(Closed, w => w.Executor.AddStageMatchdayAsync(w.League.Id, null)),
-        ["AddStageGroupAsync"] = new(Closed, w => w.Executor.AddStageGroupAsync(w.League.Id, "G")),
-        ["ReplaceStageMatchGenerationFormatAsync"] = new(Closed, w => w.Executor.ReplaceStageMatchGenerationFormatAsync(w.League.Id, MatchGenerationFormat.DoubleRoundRobin)),
-        ["ReplaceStageSwissSettingsAsync"] = new(Closed, w => w.Executor.ReplaceStageSwissSettingsAsync(w.Swiss.Id, 3)),
-        ["ReplaceStageStandingRulesAsync"] = new(Closed, w => w.Executor.ReplaceStageStandingRulesAsync(w.League.Id, new StandingRules(new PointsPolicy(2, 1, 0), [RankingCriterion.Points]))),
-        ["ReplaceStageMatchRulesAsync"] = new(Closed, w => w.Executor.ReplaceStageMatchRulesAsync(w.League.Id, w.Competition.Regulation.MatchRules)),
-        ["BindStageRegulationAsync"] = new(Closed, w => w.Executor.BindStageRegulationAsync(w.League.Id, "Match")),
-        ["ReplaceStageDrawRulesAsync"] = new(Closed, w => w.Executor.ReplaceStageDrawRulesAsync(w.League.Id, null)),
-        ["ReplaceStageDefaultTieFormatAsync"] = new(Closed, w => w.Executor.ReplaceStageDefaultTieFormatAsync(w.Cup.Id, null)),
-        ["ReplaceRoundTieFormatAsync"] = new(Closed, w => w.Executor.ReplaceRoundTieFormatAsync(w.Cup.Id, w.Cup.Rounds[0].Id, null)),
-        ["ApplyStageTieFormatEditsAsync"] = new(Closed, w => w.Executor.ApplyStageTieFormatEditsAsync(w.Cup.Id, null, true, [])),
-        ["ReplaceStageProgressionRulesAsync"] = new(Closed, w => w.Executor.ReplaceStageProgressionRulesAsync(w.Cup.Id, null)),
-        ["ReplaceStageProgressionIntentsAsync"] = new(Closed, w => w.Executor.ReplaceStageProgressionIntentsAsync(w.Cup.Id, null)),
-        ["ReplaceStageQualificationIntentsAsync"] = new(Closed, w => w.Executor.ReplaceStageQualificationIntentsAsync(w.League.Id, null)),
-        ["ReplaceStageFinalRankingRulesAsync"] = new(Closed, w => w.Executor.ReplaceStageFinalRankingRulesAsync(w.Cup.Id, null)),
-        ["RenameStageAsync"] = new(Closed, w => w.Executor.RenameStageAsync(w.League.Id, "Renamed")),
-        ["PrepareStageAsync"] = new(Closed, w => w.Executor.PrepareStageAsync(w.League.Id)),
-        ["StartStageAsync"] = new(Closed, w => w.Executor.StartStageAsync(w.League.Id)),
-        ["CompleteStageAsync"] = new(Closed, w => w.Executor.CompleteStageAsync(w.League.Id)),
-        ["RevertStageToDraftAsync"] = new(Closed, w => w.Executor.RevertStageToDraftAsync(w.League.Id)),
-        ["RevertStageToReadyAsync"] = new(Closed, w => w.Executor.RevertStageToReadyAsync(w.League.Id)),
-        ["SuspendStageAsync"] = new(Closed, w => w.Executor.SuspendStageAsync(w.League.Id)),
-        ["ResumeStageAsync"] = new(Closed, w => w.Executor.ResumeStageAsync(w.League.Id)),
-        ["AssignEntryToSlotAsync"] = new(Closed, w => w.Executor.AssignEntryToSlotAsync(w.Cup.Id, SlotKey.Create("S1"), EntryId.New(), null)),
-        ["ClearSlotAssignmentAsync"] = new(Closed, w => w.Executor.ClearSlotAssignmentAsync(w.Cup.Id, SlotKey.Create("S1"), null)),
-        ["AssignEntryToGroupAsync"] = new(Closed, w => w.Executor.AssignEntryToGroupAsync(w.League.Id, GroupId.New(), EntryId.New())),
-        ["ClearEntryFromGroupAsync"] = new(Closed, w => w.Executor.ClearEntryFromGroupAsync(w.League.Id, GroupId.New(), EntryId.New())),
-        ["ReplaceEntryInGroupAsync"] = new(Closed, w => w.Executor.ReplaceEntryInGroupAsync(w.League.Id, GroupId.New(), EntryId.New(), EntryId.New())),
-        ["AssignEntriesToGroupAsync"] = new(Closed, w => w.Executor.AssignEntriesToGroupAsync(w.League.Id, GroupId.New(), [EntryId.New()])),
-        ["SetGroupEntriesAsync"] = new(Closed, w => w.Executor.SetGroupEntriesAsync(w.League.Id, GroupId.New(), [], null)),
-        ["SetGroupCapacityAsync"] = new(Closed, w => w.Executor.SetGroupCapacityAsync(w.League.Id, GroupId.New(), 4)),
-        ["ReplaceStageManualEntriesAsync"] = new(Closed, w => w.Executor.ReplaceStageManualEntriesAsync(w.League.Id, [])),
-        ["CreateDrawAsync"] = new(Closed, w => w.Executor.CreateDrawAsync(w.League.Id, DrawResolutionKind.Group)),
-        ["ConfigureDrawInputsAsync"] = new(Closed, w => w.Executor.ConfigureDrawInputsAsync(w.League.Id, DrawId.New())),
-        ["GenerateDrawAsync"] = new(Closed, w => w.Executor.GenerateDrawAsync(w.League.Id, DrawId.New())),
-        ["PublishDrawAsync"] = new(Closed, w => w.Executor.PublishDrawAsync(w.League.Id, DrawId.New())),
-        ["PublishAndApplyDrawAsync"] = new(Closed, w => w.Executor.PublishAndApplyDrawAsync(w.League.Id, DrawId.New())),
-        ["ApplyDrawAsync"] = new(Closed, w => w.Executor.ApplyDrawAsync(w.League.Id, DrawId.New())),
-        ["RedoDrawAsync"] = new(Closed, w => w.Executor.RedoDrawAsync(w.League.Id, DrawId.New())),
-        ["CancelDrawAsync"] = new(Closed, w => w.Executor.CancelDrawAsync(w.League.Id, DrawId.New())),
-        ["ReleaseDrawAlignedPlacementsAsync"] = new(Closed, w => w.Executor.ReleaseDrawAlignedPlacementsAsync(w.League.Id, DrawId.New())),
-        ["MaterializeMatchesAsync"] = new(Structure, w => w.Executor.MaterializeMatchesAsync(w.League.Id)),
-        ["MaterializeCupFromOccupiedSlotsAsync"] = new(Structure, w => w.Executor.MaterializeCupFromOccupiedSlotsAsync(w.Cup.Id, null)),
-        ["DematerializePhaseAsync"] = new(Structure, w => w.Executor.DematerializePhaseAsync(w.League.Id), "lifecycle"),
-        ["GenerateNextRoundAsync"] = new(ApplicationErrorCodes.SwissRoundGenerationFailure, w => w.Executor.GenerateNextRoundAsync(w.Swiss.Id), SwissGenerateNextRoundBlockers.CompetitionLifecycleBlocked),
-        ["ApplyScheduleAsync"] = new(Closed, w => w.Executor.ApplyScheduleAsync(w.League.Id, [], [])),
-        ["ApplyProgressionOutcomeAsync"] = new(Consequence, w => w.Executor.ApplyProgressionOutcomeAsync(w.Cup.Id, FixtureId.New())),
-        ["ApplyQualificationAsync"] = new(Consequence, w => w.Executor.ApplyQualificationAsync(w.League.Id)),
-        ["ConfirmCascadeReplaceAsync"] = new(Consequence, w => w.Executor.ConfirmCascadeReplaceAsync(w.Cup.Id, null!, "v")),
-        ["ConfirmResolutionReleaseAsync"] = new(Consequence, w => w.Executor.ConfirmResolutionReleaseAsync(w.Cup.Id, null!, "v")),
-        ["ConfirmDefinitiveResolutionReleaseAsync"] = new(Consequence, w => w.Executor.ConfirmDefinitiveResolutionReleaseAsync(w.League.Id, null, "v", [])),
-        ["ConfirmDeletedSourceDefinitiveReleaseAsync"] = new(Consequence, w => w.Executor.ConfirmDeletedSourceDefinitiveReleaseAsync(w.League.Id, "v", [])),
+        ["ConfigureStructureAsync"] = new StageWrite(Structure, w => w.Executor.ConfigureStructureAsync(w.Competition.Id, StructureIntent.Championship())),
+        ["AddCompetitionStageAsync"] = new StageWrite(Structure, w => w.Executor.AddCompetitionStageAsync(w.Competition.Id, StructureIntent.Championship())),
+        ["InsertCompetitionStageAsync"] = new StageWrite(Structure, w => w.Executor.InsertCompetitionStageAsync(w.Competition.Id, StructureIntent.Championship(), w.League.Id, StageInsertPosition.After)),
+        ["SetCompetitionStageOrderAsync"] = new StageWrite(Structure, w => w.Executor.SetCompetitionStageOrderAsync(w.Competition.Id, [.. w.Competition.StageIds])),
+        ["RebuildStageStructureAsync"] = new StageWrite(Structure, w => w.Executor.RebuildStageStructureAsync(w.League.Id, (_, _) => StructureIntent.Championship())),
+        ["RemoveCompetitionStageAsync"] = new StageWrite(Structure, w => w.Executor.RemoveCompetitionStageAsync(w.Competition.Id, w.League.Id)),
+        ["ReplaceCupShapeAsync"] = new StageWrite(Structure, w => w.Executor.ReplaceCupShapeAsync(w.Cup.Id, 2, false)),
+        ["AddStageRoundAsync"] = new StageWrite(Closed, w => w.Executor.AddStageRoundAsync(w.League.Id, "Round", null, null)),
+        ["AddStageSlotAsync"] = new StageWrite(Closed, w => w.Executor.AddStageSlotAsync(w.League.Id, SlotKey.Create("S1"))),
+        ["AddStageMatchdayAsync"] = new StageWrite(Closed, w => w.Executor.AddStageMatchdayAsync(w.League.Id, null)),
+        ["AddStageGroupAsync"] = new StageWrite(Closed, w => w.Executor.AddStageGroupAsync(w.League.Id, "G")),
+        ["ReplaceStageMatchGenerationFormatAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageMatchGenerationFormatAsync(w.League.Id, MatchGenerationFormat.DoubleRoundRobin)),
+        ["ReplaceStageSwissSettingsAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageSwissSettingsAsync(w.Swiss.Id, 3)),
+        ["ReplaceStageStandingRulesAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageStandingRulesAsync(w.League.Id, new StandingRules(new PointsPolicy(2, 1, 0), [RankingCriterion.Points]))),
+        ["ReplaceStageMatchRulesAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageMatchRulesAsync(w.League.Id, w.Competition.Regulation.MatchRules)),
+        ["BindStageRegulationAsync"] = new StageWrite(Closed, w => w.Executor.BindStageRegulationAsync(w.League.Id, "Match")),
+        ["ReplaceStageDrawRulesAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageDrawRulesAsync(w.League.Id, null)),
+        ["ReplaceStageDefaultTieFormatAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageDefaultTieFormatAsync(w.Cup.Id, null)),
+        ["ReplaceRoundTieFormatAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceRoundTieFormatAsync(w.Cup.Id, w.Cup.Rounds[0].Id, null)),
+        ["ApplyStageTieFormatEditsAsync"] = new StageWrite(Closed, w => w.Executor.ApplyStageTieFormatEditsAsync(w.Cup.Id, null, true, [])),
+        ["ReplaceStageProgressionRulesAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageProgressionRulesAsync(w.Cup.Id, null)),
+        ["ReplaceStageProgressionIntentsAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageProgressionIntentsAsync(w.Cup.Id, null)),
+        ["ReplaceStageQualificationIntentsAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageQualificationIntentsAsync(w.League.Id, null)),
+        ["ReplaceStageFinalRankingRulesAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageFinalRankingRulesAsync(w.Cup.Id, null)),
+        ["RenameStageAsync"] = new StageWrite(Closed, w => w.Executor.RenameStageAsync(w.League.Id, "Renamed")),
+        ["PrepareStageAsync"] = new StageWrite(Closed, w => w.Executor.PrepareStageAsync(w.League.Id)),
+        ["StartStageAsync"] = new StageWrite(Closed, w => w.Executor.StartStageAsync(w.League.Id)),
+        ["CompleteStageAsync"] = new StageWrite(Closed, w => w.Executor.CompleteStageAsync(w.League.Id)),
+        ["RevertStageToDraftAsync"] = new StageWrite(Closed, w => w.Executor.RevertStageToDraftAsync(w.League.Id)),
+        ["RevertStageToReadyAsync"] = new StageWrite(Closed, w => w.Executor.RevertStageToReadyAsync(w.League.Id)),
+        ["SuspendStageAsync"] = new StageWrite(Closed, w => w.Executor.SuspendStageAsync(w.League.Id)),
+        ["ResumeStageAsync"] = new StageWrite(Closed, w => w.Executor.ResumeStageAsync(w.League.Id)),
+        ["AssignEntryToSlotAsync"] = new StageWrite(Closed, w => w.Executor.AssignEntryToSlotAsync(w.Cup.Id, SlotKey.Create("S1"), EntryId.New(), null)),
+        ["ClearSlotAssignmentAsync"] = new StageWrite(Closed, w => w.Executor.ClearSlotAssignmentAsync(w.Cup.Id, SlotKey.Create("S1"), null)),
+        ["AssignEntryToGroupAsync"] = new StageWrite(Closed, w => w.Executor.AssignEntryToGroupAsync(w.League.Id, GroupId.New(), EntryId.New())),
+        ["ClearEntryFromGroupAsync"] = new StageWrite(Closed, w => w.Executor.ClearEntryFromGroupAsync(w.League.Id, GroupId.New(), EntryId.New())),
+        ["ReplaceEntryInGroupAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceEntryInGroupAsync(w.League.Id, GroupId.New(), EntryId.New(), EntryId.New())),
+        ["AssignEntriesToGroupAsync"] = new StageWrite(Closed, w => w.Executor.AssignEntriesToGroupAsync(w.League.Id, GroupId.New(), [EntryId.New()])),
+        ["SetGroupEntriesAsync"] = new StageWrite(Closed, w => w.Executor.SetGroupEntriesAsync(w.League.Id, GroupId.New(), [], null)),
+        ["SetGroupCapacityAsync"] = new StageWrite(Closed, w => w.Executor.SetGroupCapacityAsync(w.League.Id, GroupId.New(), 4)),
+        ["ReplaceStageManualEntriesAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageManualEntriesAsync(w.League.Id, [])),
+        ["CreateDrawAsync"] = new StageWrite(Closed, w => w.Executor.CreateDrawAsync(w.League.Id, DrawResolutionKind.Group)),
+        ["ConfigureDrawInputsAsync"] = new StageWrite(Closed, w => w.Executor.ConfigureDrawInputsAsync(w.League.Id, DrawId.New())),
+        ["GenerateDrawAsync"] = new StageWrite(Closed, w => w.Executor.GenerateDrawAsync(w.League.Id, DrawId.New())),
+        ["PublishDrawAsync"] = new StageWrite(Closed, w => w.Executor.PublishDrawAsync(w.League.Id, DrawId.New())),
+        ["PublishAndApplyDrawAsync"] = new StageWrite(Closed, w => w.Executor.PublishAndApplyDrawAsync(w.League.Id, DrawId.New())),
+        ["ApplyDrawAsync"] = new StageWrite(Closed, w => w.Executor.ApplyDrawAsync(w.League.Id, DrawId.New())),
+        ["RedoDrawAsync"] = new StageWrite(Closed, w => w.Executor.RedoDrawAsync(w.League.Id, DrawId.New())),
+        ["CancelDrawAsync"] = new StageWrite(Closed, w => w.Executor.CancelDrawAsync(w.League.Id, DrawId.New())),
+        ["ReleaseDrawAlignedPlacementsAsync"] = new StageWrite(Closed, w => w.Executor.ReleaseDrawAlignedPlacementsAsync(w.League.Id, DrawId.New())),
+        ["MaterializeMatchesAsync"] = new StageWrite(Structure, w => w.Executor.MaterializeMatchesAsync(w.League.Id)),
+        ["MaterializeCupFromOccupiedSlotsAsync"] = new StageWrite(Structure, w => w.Executor.MaterializeCupFromOccupiedSlotsAsync(w.Cup.Id, null)),
+        ["DematerializePhaseAsync"] = new StageWrite(Structure, w => w.Executor.DematerializePhaseAsync(w.League.Id), "lifecycle"),
+        ["GenerateNextRoundAsync"] = new StageWrite(ApplicationErrorCodes.SwissRoundGenerationFailure, w => w.Executor.GenerateNextRoundAsync(w.Swiss.Id), SwissGenerateNextRoundBlockers.CompetitionLifecycleBlocked),
+        ["ApplyScheduleAsync"] = new StageWrite(Closed, w => w.Executor.ApplyScheduleAsync(w.League.Id, [], [])),
+        ["ApplyProgressionOutcomeAsync"] = new StageWrite(Consequence, w => w.Executor.ApplyProgressionOutcomeAsync(w.Cup.Id, FixtureId.New())),
+        ["ApplyQualificationAsync"] = new StageWrite(Consequence, w => w.Executor.ApplyQualificationAsync(w.League.Id)),
+        ["ConfirmCascadeReplaceAsync"] = new StageWrite(Consequence, w => w.Executor.ConfirmCascadeReplaceAsync(w.Cup.Id, null!, "v")),
+        ["ConfirmResolutionReleaseAsync"] = new StageWrite(Consequence, w => w.Executor.ConfirmResolutionReleaseAsync(w.Cup.Id, null!, "v")),
+        ["ConfirmDefinitiveResolutionReleaseAsync"] = new StageWrite(Consequence, w => w.Executor.ConfirmDefinitiveResolutionReleaseAsync(w.League.Id, null, "v", [])),
+        ["ConfirmDeletedSourceDefinitiveReleaseAsync"] = new StageWrite(Consequence, w => w.Executor.ConfirmDeletedSourceDefinitiveReleaseAsync(w.League.Id, "v", []))
     };
 
     /// <summary>Reads, previews, competition and entry commands, and match commands.</summary>
@@ -288,7 +285,7 @@ public sealed class UseCaseExecutorClosedCompetitionStageWriteTests
 
         var matches = new Mock<IMatchRepository> { DefaultValue = DefaultValue.Mock };
         matches.Setup(r => r.ListByStageForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<DomainMatch>());
+            .ReturnsAsync([]);
 
         var competitions = new Mock<ICompetitionRepository>();
         competitions.Setup(r => r.GetByIdForUpdateAsync(competition.Id, It.IsAny<CancellationToken>()))

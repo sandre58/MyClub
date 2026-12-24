@@ -103,25 +103,26 @@ internal sealed class CascadeMatchAlignment
         IClock clock,
         ICollection<CascadePlayedMatch> played)
     {
-        if (match.Status == MatchStatus.Live)
+        switch (match.Status)
         {
-            throw new ApplicationFailureException(
-                $"Match '{match.Id}' is live and cannot change participant.",
-                ApplicationErrorCodes.CascadeReplaceLiveBlocked);
-        }
+            case MatchStatus.Live:
+                throw new ApplicationFailureException(
+                    $"Match '{match.Id}' is live and cannot change participant.",
+                    ApplicationErrorCodes.CascadeReplaceLiveBlocked);
+            case MatchStatus.Finished:
+                {
+                    if (played.All(row => row.MatchId != match.Id.Value))
+                    {
+                        played.Add(new CascadePlayedMatch(
+                            match.Id.Value,
+                            match.StageId.Value,
+                            match.HomeEntryId?.Value,
+                            match.AwayEntryId?.Value));
+                    }
 
-        if (match.Status == MatchStatus.Finished)
-        {
-            if (played.All(row => row.MatchId != match.Id.Value))
-            {
-                played.Add(new CascadePlayedMatch(
-                    match.Id.Value,
-                    match.StageId.Value,
-                    match.HomeEntryId?.Value,
-                    match.AwayEntryId?.Value));
-            }
-
-            match.InvalidateFinishedResult(clock);
+                    match.InvalidateFinishedResult(clock);
+                    break;
+                }
         }
 
         // An entry moving to the other side cannot be written while it still holds its former side.

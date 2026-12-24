@@ -69,22 +69,7 @@ public static class FixtureOutcomeResolver
 
         var allowsCancelledRemainder = legs.Count == TieFormat.TwoLegs
             && legs.Any(IsFinishedWithdrawal);
-        foreach (var leg in legs)
-        {
-            if (leg.Status == MatchStatus.Finished)
-            {
-                continue;
-            }
-
-            if (leg.Status == MatchStatus.Cancelled && allowsCancelledRemainder)
-            {
-                continue;
-            }
-
-            return false;
-        }
-
-        return true;
+        return legs.Where(leg => leg.Status != MatchStatus.Finished).All(leg => leg.Status == MatchStatus.Cancelled && allowsCancelledRemainder);
     }
 
     private static FixtureLegSnapshot[] ValidateAndOrderLegs(
@@ -202,8 +187,7 @@ public static class FixtureOutcomeResolver
     }
 
     private static bool IsFinishedWithdrawal(FixtureLegSnapshot leg) =>
-        leg.Status == MatchStatus.Finished
-        && leg.ResultType is ResultType.Forfeit or ResultType.WalkOver;
+        leg is { Status: MatchStatus.Finished, ResultType: ResultType.Forfeit or ResultType.WalkOver };
 
     private static void EnsureNonFinalWithoutConfrontationResolution(
         TieFormat tieFormat,

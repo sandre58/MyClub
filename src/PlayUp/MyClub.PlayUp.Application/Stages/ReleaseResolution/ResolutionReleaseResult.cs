@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Matches;
 
 namespace MyClub.PlayUp.Application.Stages;

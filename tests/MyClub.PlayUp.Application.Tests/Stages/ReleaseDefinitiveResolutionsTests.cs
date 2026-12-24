@@ -547,8 +547,8 @@ public sealed class ReleaseDefinitiveResolutionsTests
             ]
         };
 
-        var scratchStages = stages.Select(CascadeAggregateCopy.Copy).ToList();
-        var scratchMatches = matches.Select(CascadeAggregateCopy.Copy).ToList();
+        var scratchStages = stages.ConvertAll(CascadeAggregateCopy.Copy);
+        var scratchMatches = matches.ConvertAll(CascadeAggregateCopy.Copy);
         var before = ResolutionFreshnessInspection.Inspect(
             competition,
             scratchStages,
@@ -566,9 +566,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var after = before.Refresh(
             competition,
             scratchStages,
-            stages.DrawsByStage(),
-            summaries,
-            new Dictionary<StageId, StageStandingPenalties>());
+            summaries);
 
         after.Assessments.Should().NotContain(row =>
             row.Target == StructureResolutionOccupantTarget.Slot

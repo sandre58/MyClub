@@ -51,15 +51,13 @@ public static class WithdrawEntry
                 continue;
             }
 
-            if (match.Status is MatchStatus.Cancelled)
+            switch (match.Status)
             {
-                continue;
-            }
-
-            if (match.Status is MatchStatus.Finished)
-            {
-                ConvertBeneficiaryWithdrawalToDoubleForfeit(match, entryId, clock);
-                continue;
+                case MatchStatus.Cancelled:
+                    continue;
+                case MatchStatus.Finished:
+                    ConvertBeneficiaryWithdrawalToDoubleForfeit(match, entryId, clock);
+                    continue;
             }
 
             // The forfeit is recorded when the opponent is placed.
@@ -86,8 +84,7 @@ public static class WithdrawEntry
         EntryId withdrawingEntryId,
         IClock clock)
     {
-        if (match.Result is not { } result
-            || result.Type is not (ResultType.Forfeit or ResultType.WalkOver)
+        if (match.Result is not { Type: ResultType.Forfeit or ResultType.WalkOver } result
             || result.Score.HomeGoals == result.Score.AwayGoals)
         {
             return;

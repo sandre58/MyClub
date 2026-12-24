@@ -10,7 +10,6 @@ using Moq;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Application.Reads;
-using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -127,9 +126,10 @@ public sealed class UseCaseExecutorScheduleOrderTests
     {
         var world = CreateLeague(2, sharedHome: true);
 
-        var act = () => ApplyAsync(world, (0, H0, Pitch), (1, H0.AddMinutes(30), OtherPitch));
-
         await AssertConflictAsync(act, world);
+        return;
+
+        Task act() => ApplyAsync(world, (0, H0, Pitch), (1, H0.AddMinutes(30), OtherPitch));
     }
 
     [Fact]
@@ -138,9 +138,10 @@ public sealed class UseCaseExecutorScheduleOrderTests
         var world = CreateLeague(2);
         world.Place(0, H0, Pitch);
 
-        var act = () => ApplyAsync(world, (1, H0.AddMinutes(60), Pitch));
-
         await AssertConflictAsync(act, world);
+        return;
+
+        Task act() => ApplyAsync(world, (1, H0.AddMinutes(60), Pitch));
     }
 
     [Fact]
@@ -159,9 +160,10 @@ public sealed class UseCaseExecutorScheduleOrderTests
     {
         var world = CreateTwoLegTie();
 
-        var act = () => ApplyAsync(world, (0, H0.AddDays(2), Pitch), (1, H0, Pitch));
-
         await AssertConflictAsync(act, world);
+        return;
+
+        Task act() => ApplyAsync(world, (0, H0.AddDays(2), Pitch), (1, H0, Pitch));
     }
 
     [Fact]
@@ -172,9 +174,10 @@ public sealed class UseCaseExecutorScheduleOrderTests
         world.Matches[0].Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         world.Place(0, H0, Pitch);
 
-        var act = () => ApplyAsync(world, (0, H0.AddDays(1), Pitch));
-
         await AssertConflictAsync(act, world);
+        return;
+
+        Task act() => ApplyAsync(world, (0, H0.AddDays(1), Pitch));
     }
 
     [Fact]
@@ -339,7 +342,7 @@ public sealed class UseCaseExecutorScheduleOrderTests
         return Finish(
             competition,
             stage,
-            [Attach(competition, stage, fixture, home, away, 1), Attach(competition, stage, fixture, away, home, 2)]);
+            [Attach(competition, stage, fixture, home, away), Attach(competition, stage, fixture, away, home, 2)]);
     }
 
     // Matches: two semi-finals, final, third place. Distinct entries, so only the round order links them.

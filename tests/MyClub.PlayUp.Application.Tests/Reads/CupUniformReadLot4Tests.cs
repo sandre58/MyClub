@@ -54,7 +54,7 @@ public sealed class CupUniformReadLot4Tests
     [Fact]
     public void Canonical_entry_pair_display_counts_all_expected_pairs_not_started_only()
     {
-        var (competition, stage) = CreateMultiTreeCup(8);
+        var (_, stage) = CreateMultiTreeCup(8);
         var pairs = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
         pairs.Should().HaveCount(4);
 

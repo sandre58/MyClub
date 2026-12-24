@@ -131,23 +131,23 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var competitionId = await CreateCompetitionAsync(client, "Values");
         var stageId = await CreateStageAsync(client, new ConfigureStructureRequest("Championship"));
-        var regulation = new ReplaceRegulationRequest(2, 16, 45, 2, 15, 3, 1, 0);
-        var matchRules = new ReplaceStageMatchRulesRequest(45, 2, 15);
-        var standingRules = new ReplaceStageStandingRulesRequest(3, 1, 0, [RankingCriterion.Points]);
+        var regulationRequest = new ReplaceRegulationRequest(2, 16, 45, 2, 15, 3, 1, 0);
+        var matchRulesRequest = new ReplaceStageMatchRulesRequest(45, 2, 15);
+        var replaceStageStandingRulesRequest = new ReplaceStageStandingRulesRequest(3, 1, 0, [RankingCriterion.Points]);
 
         var cases = new (string Url, object Body, string Code)[]
         {
-            (Regulation(), regulation with { DurationPerPeriod = 0 }, RulesErrorCodes.MatchDurationInvalid),
-            (Regulation(), regulation with { NumberOfPeriods = 0 }, RulesErrorCodes.MatchDurationInvalid),
-            (Regulation(), regulation with { ForfeitWinnerGoals = -1 }, RulesErrorCodes.AdministrativeResultPolicyInvalid),
-            (Regulation(), regulation with { HasPenaltyShootout = true, PenaltyInitialKicksPerTeam = 0 }, RulesErrorCodes.PenaltyShootoutPolicyInvalid),
-            (Regulation(), regulation with { HasExtraTime = true, ExtraTimeDurationPerPeriod = 0, ExtraTimeNumberOfPeriods = 2 }, RulesErrorCodes.ExtraTimePolicyInvalid),
-            (Regulation(), regulation with { RankingCriteria = [RankingCriterion.Points, RankingCriterion.Points] }, RulesErrorCodes.RankingCriteriaInvalid),
-            (Regulation(), regulation with { HeadToHeadMode = (HeadToHeadMode)99 }, RulesErrorCodes.HeadToHeadModeInvalid),
-            (Regulation(), regulation with { AllowedTypes = [DisciplinaryType.Red, DisciplinaryType.Red] }, RulesErrorCodes.DisciplinaryRulesInvalid),
-            (Stage("match-rules"), matchRules with { HalfTimeDuration = -1 }, RulesErrorCodes.MatchDurationInvalid),
-            (Stage("standing-rules"), standingRules with { RankingCriteria = [] }, RulesErrorCodes.RankingCriteriaInvalid),
-            (Stage("standing-rules"), new { winPoints = 3, drawPoints = 1, lossPoints = 0 }, RulesErrorCodes.RankingCriteriaInvalid),
+            (regulation(), regulationRequest with { DurationPerPeriod = 0 }, RulesErrorCodes.MatchDurationInvalid),
+            (regulation(), regulationRequest with { NumberOfPeriods = 0 }, RulesErrorCodes.MatchDurationInvalid),
+            (regulation(), regulationRequest with { ForfeitWinnerGoals = -1 }, RulesErrorCodes.AdministrativeResultPolicyInvalid),
+            (regulation(), regulationRequest with { HasPenaltyShootout = true, PenaltyInitialKicksPerTeam = 0 }, RulesErrorCodes.PenaltyShootoutPolicyInvalid),
+            (regulation(), regulationRequest with { HasExtraTime = true, ExtraTimeDurationPerPeriod = 0, ExtraTimeNumberOfPeriods = 2 }, RulesErrorCodes.ExtraTimePolicyInvalid),
+            (regulation(), regulationRequest with { RankingCriteria = [RankingCriterion.Points, RankingCriterion.Points] }, RulesErrorCodes.RankingCriteriaInvalid),
+            (regulation(), regulationRequest with { HeadToHeadMode = (HeadToHeadMode)99 }, RulesErrorCodes.HeadToHeadModeInvalid),
+            (regulation(), regulationRequest with { AllowedTypes = [DisciplinaryType.Red, DisciplinaryType.Red] }, RulesErrorCodes.DisciplinaryRulesInvalid),
+            (stage("match-rules"), matchRulesRequest with { HalfTimeDuration = -1 }, RulesErrorCodes.MatchDurationInvalid),
+            (stage("standing-rules"), replaceStageStandingRulesRequest with { RankingCriteria = [] }, RulesErrorCodes.RankingCriteriaInvalid),
+            (stage("standing-rules"), new { winPoints = 3, drawPoints = 1, lossPoints = 0 }, RulesErrorCodes.RankingCriteriaInvalid)
         };
 
         foreach (var (url, body, code) in cases)
@@ -158,8 +158,10 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
             (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(code);
         }
 
-        string Regulation() => $"/competitions/{competitionId}/regulation";
-        string Stage(string rules) => $"/stages/{stageId}/{rules}";
+        return;
+
+        string regulation() => $"/competitions/{competitionId}/regulation";
+        string stage(string rules) => $"/stages/{stageId}/{rules}";
     }
 
     [IntegrationFact]

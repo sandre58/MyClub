@@ -524,21 +524,18 @@ public static class CompetitionFlowAnalyzer
             return;
         }
 
-        if (visiting.Contains(node))
+        if (!visiting.Add(node))
         {
             var cycleStart = stack.IndexOf(node);
-            if (cycleStart >= 0)
+            if (cycleStart < 0) return;
+            for (var i = cycleStart; i < stack.Count; i++)
             {
-                for (var i = cycleStart; i < stack.Count; i++)
-                {
-                    cycleStages.Add(stack[i]);
-                }
+                cycleStages.Add(stack[i]);
             }
 
             return;
         }
 
-        visiting.Add(node);
         stack.Add(node);
         foreach (var next in adjacency[node])
         {

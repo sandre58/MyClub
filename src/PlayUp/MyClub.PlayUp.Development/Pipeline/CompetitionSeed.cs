@@ -769,7 +769,7 @@ public sealed class CompetitionSeed
         MatchId[] matches =
         [
             .. (await UnplayedMatchIdsAsync(cancellationToken).ConfigureAwait(false))
-            .OrderBy(id => positions.GetValueOrDefault(id))
+            .OrderBy(positions.GetValueOrDefault)
         ];
         var start = competition.ScheduledStart ?? new DateTimeOffset(2025, 8, 16, 0, 0, 0, TimeSpan.Zero);
         var end = competition.ScheduledEnd is { } scheduledEnd && scheduledEnd > start
