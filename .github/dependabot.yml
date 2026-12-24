@@ -13,9 +13,7 @@ updates:
       day: monday
     open-pull-requests-limit: 8
     labels:
-      - dependencies
-      - nuget
-      - backend
+      - "⚙️ repo"
     groups:
       analyzers:
         patterns:
@@ -65,9 +63,7 @@ updates:
       interval: weekly
       day: monday
     labels:
-      - dependencies
-      - dotnet-sdk
-      - backend
+      - "⚙️ repo"
 
   - package-ecosystem: github-actions
     directory: /
@@ -75,8 +71,8 @@ updates:
       interval: weekly
       day: monday
     labels:
-      - dependencies
-      - github-actions
+      - "⚙️ repo"
+      - "🔧 ci"
     groups:
       github-actions:
         patterns:
@@ -89,9 +85,7 @@ updates:
       day: monday
     open-pull-requests-limit: 4
     labels:
-      - dependencies
-      - npm
-      - frontend
+      - "⚙️ repo"
     groups:
       react-runtime:
         patterns:
