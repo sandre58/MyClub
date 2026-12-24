@@ -135,7 +135,9 @@ public sealed class ReadPerformanceBaselineTests(
             });
 
         matchesSql.Should().BeGreaterThan(3, "list endpoint loads stage + competition + matches");
-        matchesSql.Should().BeLessThanOrEqualTo(21, "D2-B batch attachment hydration (+1 group provenance include), competition split query");
+        matchesSql.Should().BeLessThanOrEqualTo(
+            22,
+            "D2-B batch attachment hydration (+1 group provenance include, +1 matchday/fixture sort_order SQL #530), competition split query");
         structureSql.Should().BeLessThanOrEqualTo(
             24,
             "structure hub (+1 group provenance include), competition split query");
@@ -173,8 +175,8 @@ public sealed class ReadPerformanceBaselineTests(
 
         overviewSql.Should().BeGreaterThan(3, "overview still loads competition, stages, and match rows");
         overviewSql.Should().BeLessThanOrEqualTo(
-            23,
-            "running championship warm overview (+1 group provenance include), competition split query");
+            24,
+            "running championship warm overview (+1 group provenance include, +1 matchday/fixture sort_order SQL #530), competition split query");
 
         var combinedSql = string.Join('\n', sqlTexts);
         combinedSql.Should().NotContain("match_declared_participations");
@@ -226,7 +228,9 @@ public sealed class ReadPerformanceBaselineTests(
             new Dictionary<string, int> { ["GET /overview"] = overviewSql, ["GET /stages/{id}/matches"] = matchesSql });
 
         matchesSql.Should().BeGreaterThan(10, "heavy match list should issue many SQL commands today");
-        matchesSql.Should().BeLessThanOrEqualTo(21, "D2-B batch attachment hydration (+1 group provenance include), competition split query");
+        matchesSql.Should().BeLessThanOrEqualTo(
+            22,
+            "D2-B batch attachment hydration (+1 group provenance include, +1 matchday/fixture sort_order SQL #530), competition split query");
     }
 
     private async Task<CompetitionId> SeedAsync(string seedSpec)

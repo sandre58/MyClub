@@ -32,8 +32,13 @@ public sealed class PlayUpOutboxRetentionOptions
     public int BatchSize { get; set; } = 1000;
 
     /// <summary>
-    /// Gets or sets the optional consumer watermark. When set, unprocessed rows after this position are kept.
+    /// Gets or sets the optional consumer watermark (last contiguous processed position). When set, unprocessed rows with a greater position are kept.
     /// </summary>
+    /// <remarks>
+    /// Must use the same contiguous frontier as <c>OutboxConsumerReadingRule</c> (processed rows and permanently
+    /// skipped IDENTITY or purged gaps). Purge may remove unprocessed rows at or below this position when they are
+    /// older than <see cref="RetentionDays"/>.
+    /// </remarks>
     public long? ConsumerWatermark { get; set; }
 
     /// <summary>

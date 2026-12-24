@@ -28,13 +28,30 @@ public sealed class MatchListSplitQueryPersistenceTests(PostgresFixture fixture)
 {
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 10, 29, 12, 0, 0, TimeSpan.Zero));
 
+    private static void AssertOwnedCollectionOrder(
+        Match? loaded,
+        GoalId firstGoal,
+        GoalId secondGoal,
+        SubstitutionId firstSub,
+        SubstitutionId secondSub)
+    {
+        loaded.Should().NotBeNull();
+        loaded!.RecordedGoals.Select(goal => goal.Id).Should().Equal(firstGoal, secondGoal);
+        loaded.RecordedSubstitutions.Select(sub => sub.Id).Should().Equal(firstSub, secondSub);
+        loaded.DeclaredParticipations.Should().HaveCount(4);
+        loaded.DeclaredParticipations.Select(participation => participation.JerseyNumber)
+            .Should().Equal(9, 10, 11, 12);
+    }
+
     [IntegrationTheory]
     [InlineData(nameof(IMatchRepository.ListByStageForUpdateAsync))]
     [InlineData(nameof(IMatchRepository.ListByStageIdsForUpdateAsync))]
     [InlineData(nameof(IMatchRepository.ListByStageIdsReadOnlyAsync))]
+    [InlineData(nameof(IMatchRepository.GetByIdForUpdateAsync))]
+    [InlineData(nameof(IMatchRepository.GetByIdReadOnlyAsync))]
     public async Task List_loads_do_not_emit_MultipleCollectionIncludeWarningAsync(string method)
     {
-        var stageId = await SeedMatchWithSheetFactsAsync();
+        var (stageId, matchId) = await SeedMatchWithSheetFactsAsync();
 
         using var scope = CreateScope(throwOnCartesianInclude: true);
         var repository = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
@@ -44,6 +61,8 @@ public sealed class MatchListSplitQueryPersistenceTests(PostgresFixture fixture)
             nameof(IMatchRepository.ListByStageForUpdateAsync) => async () => _ = await repository.ListByStageForUpdateAsync(stageId),
             nameof(IMatchRepository.ListByStageIdsForUpdateAsync) => async () => _ = await repository.ListByStageIdsForUpdateAsync([stageId]),
             nameof(IMatchRepository.ListByStageIdsReadOnlyAsync) => async () => _ = await repository.ListByStageIdsReadOnlyAsync([stageId]),
+            nameof(IMatchRepository.GetByIdForUpdateAsync) => async () => _ = await repository.GetByIdForUpdateAsync(matchId),
+            nameof(IMatchRepository.GetByIdReadOnlyAsync) => async () => _ = await repository.GetByIdReadOnlyAsync(matchId),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
         };
 
@@ -80,9 +99,69 @@ public sealed class MatchListSplitQueryPersistenceTests(PostgresFixture fixture)
     }
 
     [IntegrationFact]
+    public async Task GetByIdReadOnlyAsync_preserves_owned_collection_order_after_splitAsync()
+    {
+        var (_, matchId, firstGoal, secondGoal, firstSub, secondSub) = await SeedOrderedSheetFactsAsync();
+
+        using var scope = CreateScope(throwOnCartesianInclude: true);
+        var loaded = await scope.ServiceProvider
+            .GetRequiredService<IMatchRepository>()
+            .GetByIdReadOnlyAsync(matchId);
+
+        AssertOwnedCollectionOrder(loaded, firstGoal, secondGoal, firstSub, secondSub);
+    }
+
+    [IntegrationFact]
+    public async Task GetByIdForUpdateAsync_preserves_owned_collection_order_after_splitAsync()
+    {
+        var (_, matchId, firstGoal, secondGoal, firstSub, secondSub) = await SeedOrderedSheetFactsAsync();
+
+        using var scope = CreateScope(throwOnCartesianInclude: true);
+        var loaded = await scope.ServiceProvider
+            .GetRequiredService<IMatchRepository>()
+            .GetByIdForUpdateAsync(matchId);
+
+        AssertOwnedCollectionOrder(loaded, firstGoal, secondGoal, firstSub, secondSub);
+    }
+
+    [IntegrationFact]
+    public async Task GetByIdReadOnlyAsync_issues_split_query_round_tripsAsync()
+    {
+        var (_, matchId, _, _, _, _) = await SeedOrderedSheetFactsAsync();
+        var counter = new SqlCommandCounterInterceptor();
+
+        using var scope = CreateScope(sqlCounter: counter);
+        counter.Reset();
+        _ = await scope.ServiceProvider
+            .GetRequiredService<IMatchRepository>()
+            .GetByIdReadOnlyAsync(matchId);
+
+        counter.CommandCount.Should().BeGreaterThanOrEqualTo(
+            5,
+            "one principal query plus one split query per owned collection");
+    }
+
+    [IntegrationFact]
+    public async Task GetByIdForUpdateAsync_issues_split_query_round_tripsAsync()
+    {
+        var (_, matchId, _, _, _, _) = await SeedOrderedSheetFactsAsync();
+        var counter = new SqlCommandCounterInterceptor();
+
+        using var scope = CreateScope(sqlCounter: counter);
+        counter.Reset();
+        _ = await scope.ServiceProvider
+            .GetRequiredService<IMatchRepository>()
+            .GetByIdForUpdateAsync(matchId);
+
+        counter.CommandCount.Should().BeGreaterThanOrEqualTo(
+            5,
+            "one principal query plus one split query per owned collection");
+    }
+
+    [IntegrationFact]
     public async Task ListByStageForUpdateAsync_issues_split_query_round_tripsAsync()
     {
-        var stageId = await SeedMatchWithSheetFactsAsync();
+        var (stageId, _) = await SeedMatchWithSheetFactsAsync();
         var counter = new SqlCommandCounterInterceptor();
 
         using var scope = CreateScope(sqlCounter: counter);
@@ -96,7 +175,7 @@ public sealed class MatchListSplitQueryPersistenceTests(PostgresFixture fixture)
             "one principal query plus one split query per owned collection");
     }
 
-    private async Task<StageId> SeedMatchWithSheetFactsAsync()
+    private async Task<(StageId StageId, MatchId MatchId)> SeedMatchWithSheetFactsAsync()
     {
         using var scope = fixture.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -109,9 +188,9 @@ public sealed class MatchListSplitQueryPersistenceTests(PostgresFixture fixture)
         var stage = StageSeed.CreateDraft(competition.Id, _clock);
         var stageId = stage.Id;
         stages.Add(stage);
-        SeedMatchWithSheetFacts(competition.Id, stageId, matches);
+        var matchId = SeedMatchWithSheetFacts(competition.Id, stageId, matches);
         await unitOfWork.SaveChangesAsync();
-        return stageId;
+        return (stageId, matchId);
     }
 
     private async Task<(StageId StageId, MatchId MatchId, GoalId FirstGoal, GoalId SecondGoal, SubstitutionId FirstSub, SubstitutionId SecondSub)>
@@ -173,7 +252,7 @@ public sealed class MatchListSplitQueryPersistenceTests(PostgresFixture fixture)
         return services.BuildServiceProvider(validateScopes: true).CreateScope();
     }
 
-    private void SeedMatchWithSheetFacts(CompetitionId competitionId, StageId stageId, IMatchRepository repository)
+    private MatchId SeedMatchWithSheetFacts(CompetitionId competitionId, StageId stageId, IMatchRepository repository)
     {
         var match = Match.Create(competitionId, stageId, EntryId.New(), EntryId.New(), _clock);
         var homeStarter = MemberId.New();
@@ -187,6 +266,7 @@ public sealed class MatchListSplitQueryPersistenceTests(PostgresFixture fixture)
         match.RecordSubstitution(homeStarter, homeBench, Side.Home, _clock);
         match.RecordDisciplinaryEvent(homeStarter, DisciplinaryType.Yellow, _clock);
         repository.Add(match);
+        return match.Id;
     }
 
     private sealed class SqlCommandCounterInterceptor : DbCommandInterceptor

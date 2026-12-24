@@ -75,7 +75,7 @@ public sealed class PlayUpCompetitionLockOptions
 
         return timeout <= TimeSpan.Zero
             ? throw new InvalidOperationException(
-                "PlayUp:CompetitionLockTimeout must be strictly positive. PostgreSQL lock_timeout = 0 means no waiting.")
+                "PlayUp:CompetitionLockTimeout must be strictly positive. PostgreSQL lock_timeout = 0 disables the timeout (unlimited wait).")
             : timeout > MaximumLockTimeout
                 ? throw new InvalidOperationException(
                     $"PlayUp:CompetitionLockTimeout must not exceed {MaximumLockTimeout.TotalSeconds:0} seconds.")

@@ -18,7 +18,8 @@ internal sealed class PlayUpWebApplicationFactory(
     bool failMediaDelete = false,
     string environment = "Development",
     Action<IServiceCollection>? configureServices = null,
-    string? competitionLockTimeout = null)
+    string? competitionLockTimeout = null,
+    string? mediaConnectionString = null)
     : WebApplicationFactory<Program>
 {
     private readonly string _mediaStorageRoot = Path.Combine(
@@ -30,7 +31,7 @@ internal sealed class PlayUpWebApplicationFactory(
     {
         ArgumentNullException.ThrowIfNull(builder);
         builder.UseSetting("ConnectionStrings:PlayUp", connectionString);
-        builder.UseSetting("ConnectionStrings:Media", connectionString);
+        builder.UseSetting("ConnectionStrings:Media", mediaConnectionString ?? connectionString);
         builder.UseSetting("Media:StorageRoot", _mediaStorageRoot);
         builder.UseSetting(
             "PlayUp:CompetitionLockTimeout",
