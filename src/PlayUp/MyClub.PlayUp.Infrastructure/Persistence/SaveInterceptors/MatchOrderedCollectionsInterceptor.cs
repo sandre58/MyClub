@@ -39,6 +39,11 @@ internal sealed class MatchOrderedCollectionsInterceptor : SaveChangesIntercepto
             return;
         }
 
+        OrderedCollectionSaveSync.Run(context, () => SyncCore(context));
+    }
+
+    private static void SyncCore(DbContext context)
+    {
         var matches = context.ChangeTracker.Entries<Match>()
             .Where(entry => entry.State is not (EntityState.Deleted or EntityState.Detached))
             .Select(entry => entry.Entity)
@@ -51,8 +56,6 @@ internal sealed class MatchOrderedCollectionsInterceptor : SaveChangesIntercepto
             SyncSortOrder(context, match.RecordedSubstitutions);
             SyncSortOrder(context, match.RecordedDisciplinaryEvents);
         }
-
-        context.ChangeTracker.DetectChanges();
     }
 
     private static void SyncSortOrder<TEntity>(DbContext context, IReadOnlyList<TEntity> items)
