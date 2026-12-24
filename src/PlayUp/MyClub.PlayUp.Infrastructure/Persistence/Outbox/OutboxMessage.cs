@@ -16,6 +16,7 @@ internal sealed class OutboxMessage
     /// </summary>
     /// <remarks>
     /// Limit: <see cref="OutboxConsumerReadingRule.PositionLimit"/>
+    /// Permanent gaps: <see cref="OutboxConsumerReadingRule.PermanentGapSources"/>
     /// Future consumers must follow <see cref="OutboxConsumerReadingRule.Rule"/> (<see cref="OutboxConsumerReadingRule.Name"/>).
     /// </remarks>
     public long Position { get; set; }
