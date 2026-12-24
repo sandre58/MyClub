@@ -14,31 +14,19 @@ namespace MyClub.PlayUp.Infrastructure.Persistence;
 /// </summary>
 internal static class CompetitionEntriesAccessor
 {
-    private static readonly FieldInfo EntriesField = typeof(Competition).GetField(
-                                                         "_entries",
-                                                         BindingFlags.Instance | BindingFlags.NonPublic)
-                                                     ?? throw new InvalidOperationException(
-                                                         "Competition._entries backing field was not found.");
+    private static readonly FieldInfo EntriesField =
+        ReflectionOrderedCollectionAccessor.RequireBackingField(typeof(Competition), "_entries");
 
     internal static List<CompetitionEntry> GetList(Competition competition)
     {
         ArgumentNullException.ThrowIfNull(competition);
-        return (List<CompetitionEntry>)EntriesField.GetValue(competition)!;
+        return ReflectionOrderedCollectionAccessor.GetList<CompetitionEntry>(competition, EntriesField);
     }
 
     internal static void Hydrate(Competition competition, IEnumerable<CompetitionEntry> entries)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(entries);
-
-        var list = GetList(competition);
-        var ordered = entries as IList<CompetitionEntry> ?? [.. entries];
-        if (list.Count == ordered.Count && list.SequenceEqual(ordered))
-        {
-            return;
-        }
-
-        list.Clear();
-        list.AddRange(ordered);
+        ReflectionOrderedCollectionAccessor.ReplaceIfOrderChanged(competition, EntriesField, entries);
     }
 }

@@ -14,31 +14,19 @@ namespace MyClub.PlayUp.Infrastructure.Persistence;
 /// </summary>
 internal static class MatchRecordedSubstitutionsAccessor
 {
-    private static readonly FieldInfo RecordedSubstitutionsField = typeof(Match).GetField(
-                                                                       "_recordedSubstitutions",
-                                                                       BindingFlags.Instance | BindingFlags.NonPublic)
-                                                                   ?? throw new InvalidOperationException(
-                                                                       "Match._recordedSubstitutions backing field was not found.");
+    private static readonly FieldInfo RecordedSubstitutionsField =
+        ReflectionOrderedCollectionAccessor.RequireBackingField(typeof(Match), "_recordedSubstitutions");
 
     internal static List<RecordedSubstitution> GetList(Match match)
     {
         ArgumentNullException.ThrowIfNull(match);
-        return (List<RecordedSubstitution>)RecordedSubstitutionsField.GetValue(match)!;
+        return ReflectionOrderedCollectionAccessor.GetList<RecordedSubstitution>(match, RecordedSubstitutionsField);
     }
 
     internal static void Hydrate(Match match, IEnumerable<RecordedSubstitution> substitutions)
     {
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(substitutions);
-
-        var list = GetList(match);
-        var ordered = substitutions as IList<RecordedSubstitution> ?? [.. substitutions];
-        if (list.Count == ordered.Count && list.SequenceEqual(ordered))
-        {
-            return;
-        }
-
-        list.Clear();
-        list.AddRange(ordered);
+        ReflectionOrderedCollectionAccessor.ReplaceIfOrderChanged(match, RecordedSubstitutionsField, substitutions);
     }
 }

@@ -30,6 +30,18 @@ public sealed class OutboxEventContractTests
     ];
 
     [Fact]
+    public void Registry_logical_names_match_frozen_v1_contract()
+    {
+        var actualByTypeName = OutboxEventRegistry.EventTypes
+            .ToDictionary(static pair => pair.Key.Name, static pair => pair.Value, StringComparer.Ordinal);
+
+        actualByTypeName.Should().BeEquivalentTo(OutboxFrozenLogicalNamesV1.EventNameByDomainTypeName);
+        OutboxEventRegistry.EventTypes.Values
+            .Should()
+            .BeEquivalentTo(OutboxFrozenLogicalNamesV1.AllLogicalNames);
+    }
+
+    [Fact]
     public void Registry_maps_every_domain_event_to_a_unique_v1_name()
     {
         var domainEvents = typeof(IDomainEvent).Assembly

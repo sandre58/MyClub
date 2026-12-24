@@ -14,31 +14,19 @@ namespace MyClub.PlayUp.Infrastructure.Persistence;
 /// </summary>
 internal static class MatchRecordedGoalsAccessor
 {
-    private static readonly FieldInfo RecordedGoalsField = typeof(Match).GetField(
-                                                               "_recordedGoals",
-                                                               BindingFlags.Instance | BindingFlags.NonPublic)
-                                                           ?? throw new InvalidOperationException(
-                                                               "Match._recordedGoals backing field was not found.");
+    private static readonly FieldInfo RecordedGoalsField =
+        ReflectionOrderedCollectionAccessor.RequireBackingField(typeof(Match), "_recordedGoals");
 
     internal static List<RecordedGoal> GetList(Match match)
     {
         ArgumentNullException.ThrowIfNull(match);
-        return (List<RecordedGoal>)RecordedGoalsField.GetValue(match)!;
+        return ReflectionOrderedCollectionAccessor.GetList<RecordedGoal>(match, RecordedGoalsField);
     }
 
     internal static void Hydrate(Match match, IEnumerable<RecordedGoal> goals)
     {
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(goals);
-
-        var list = GetList(match);
-        var ordered = goals as IList<RecordedGoal> ?? [.. goals];
-        if (list.Count == ordered.Count && list.SequenceEqual(ordered))
-        {
-            return;
-        }
-
-        list.Clear();
-        list.AddRange(ordered);
+        ReflectionOrderedCollectionAccessor.ReplaceIfOrderChanged(match, RecordedGoalsField, goals);
     }
 }

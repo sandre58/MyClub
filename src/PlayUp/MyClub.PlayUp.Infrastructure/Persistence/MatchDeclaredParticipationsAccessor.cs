@@ -14,31 +14,19 @@ namespace MyClub.PlayUp.Infrastructure.Persistence;
 /// </summary>
 internal static class MatchDeclaredParticipationsAccessor
 {
-    private static readonly FieldInfo DeclaredParticipationsField = typeof(Match).GetField(
-                                                                        "_declaredParticipations",
-                                                                        BindingFlags.Instance | BindingFlags.NonPublic)
-                                                                    ?? throw new InvalidOperationException(
-                                                                        "Match._declaredParticipations backing field was not found.");
+    private static readonly FieldInfo DeclaredParticipationsField =
+        ReflectionOrderedCollectionAccessor.RequireBackingField(typeof(Match), "_declaredParticipations");
 
     internal static List<DeclaredParticipation> GetList(Match match)
     {
         ArgumentNullException.ThrowIfNull(match);
-        return (List<DeclaredParticipation>)DeclaredParticipationsField.GetValue(match)!;
+        return ReflectionOrderedCollectionAccessor.GetList<DeclaredParticipation>(match, DeclaredParticipationsField);
     }
 
     internal static void Hydrate(Match match, IEnumerable<DeclaredParticipation> participations)
     {
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(participations);
-
-        var list = GetList(match);
-        var ordered = participations as IList<DeclaredParticipation> ?? [.. participations];
-        if (list.Count == ordered.Count && list.SequenceEqual(ordered))
-        {
-            return;
-        }
-
-        list.Clear();
-        list.AddRange(ordered);
+        ReflectionOrderedCollectionAccessor.ReplaceIfOrderChanged(match, DeclaredParticipationsField, participations);
     }
 }
