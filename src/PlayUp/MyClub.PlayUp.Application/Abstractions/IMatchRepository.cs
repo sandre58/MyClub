@@ -31,16 +31,6 @@ public interface IMatchRepository
     Task<Match?> GetByIdForUpdateAsync(MatchId id, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Loads multiple tracked matches in one query for command paths.
-    /// </summary>
-    /// <param name="ids">Match identities (caller order preserved for found rows).</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>Matches found, in the same order as <paramref name="ids" /> (missing ids omitted).</returns>
-    Task<IReadOnlyList<Match>> GetByIdsForUpdateAsync(
-        IReadOnlyList<MatchId> ids,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
     /// Loads a match without change tracking for read-only queries.
     /// </summary>
     /// <param name="id">The match identity.</param>

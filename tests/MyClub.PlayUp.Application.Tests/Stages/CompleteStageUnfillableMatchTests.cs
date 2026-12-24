@@ -423,8 +423,6 @@ public sealed class CompleteStageUnfillableMatchTests
             matches.Setup(r => r.Add(It.IsAny<Match>())).Callback((Match match) => Matches.Add(match));
             matches.Setup(r => r.ListByStageForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => [.. Matches]);
-            matches.Setup(r => r.GetByIdsForUpdateAsync(It.IsAny<IReadOnlyList<MatchId>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((IReadOnlyList<MatchId> ids, CancellationToken _) => [.. Matches.Where(m => ids.Contains(m.Id))]);
             matches.Setup(r => r.ListSummaryRowsByStageIdsReadOnlyAsync(It.IsAny<IReadOnlyList<StageId>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
                 {

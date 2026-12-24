@@ -290,8 +290,6 @@ public sealed class WithdrawalDeferredOpponentTests
                 .ReturnsAsync(() => [.. Matches]);
             matches.Setup(r => r.ListByStageIdsForUpdateAsync(It.IsAny<IReadOnlyList<StageId>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [.. Matches] });
-            matches.Setup(r => r.GetByIdsForUpdateAsync(It.IsAny<IReadOnlyList<MatchId>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((IReadOnlyList<MatchId> ids, CancellationToken _) => [.. Matches.Where(m => ids.Contains(m.Id))]);
             matches.Setup(r => r.ListSummaryRowsByStageIdsReadOnlyAsync(It.IsAny<IReadOnlyList<StageId>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
                 {

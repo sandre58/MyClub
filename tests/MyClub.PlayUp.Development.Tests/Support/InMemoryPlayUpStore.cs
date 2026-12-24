@@ -117,11 +117,6 @@ internal sealed class InMemoryPlayUpStore :
     public Task<Match?> GetByIdForUpdateAsync(MatchId id, CancellationToken cancellationToken = default) =>
         Track(_matches.GetValueOrDefault(id));
 
-    public Task<IReadOnlyList<Match>> GetByIdsForUpdateAsync(
-        IReadOnlyList<MatchId> ids,
-        CancellationToken cancellationToken = default) =>
-        Track<IReadOnlyList<Match>>([.. ids.Where(_matches.ContainsKey).Select(id => _matches[id])]);
-
     public Task<Match?> GetByIdReadOnlyAsync(MatchId id, CancellationToken cancellationToken = default) =>
         Task.FromResult(_matches.GetValueOrDefault(id));
 

@@ -285,11 +285,6 @@ public sealed class DeleteEntryTests
             CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<IReadOnlyList<Match>> GetByIdsForUpdateAsync(
-            IReadOnlyList<MatchId> ids,
-            CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-
         public Task<Match?> GetByIdReadOnlyAsync(MatchId id, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
