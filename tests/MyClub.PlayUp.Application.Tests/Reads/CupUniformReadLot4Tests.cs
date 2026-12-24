@@ -41,11 +41,9 @@ public sealed class CupUniformReadLot4Tests
         pairs.Should().NotBeEmpty();
 
         CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundDisplayProgress(
-                competition,
                 stage,
                 stage.DrawsOf(),
                 [stage],
-                new Dictionary<StageId, StageStandingPenalties>(),
                 out var canonical,
                 out _)
             .Should()
@@ -61,22 +59,18 @@ public sealed class CupUniformReadLot4Tests
         pairs.Should().HaveCount(4);
 
         CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundProgress(
-                competition,
                 stage,
                 stage.DrawsOf(),
                 [stage],
-                new Dictionary<StageId, StageStandingPenalties>(),
                 out _,
                 out _)
             .Should()
             .BeFalse("legacy started-pair-only progress hides unscaffolded pairs");
 
         CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundDisplayProgress(
-                competition,
                 stage,
                 stage.DrawsOf(),
                 [stage],
-                new Dictionary<StageId, StageStandingPenalties>(),
                 out var canonical,
                 out var incomplete)
             .Should()

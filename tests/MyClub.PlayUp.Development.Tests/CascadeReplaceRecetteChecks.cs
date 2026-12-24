@@ -7,7 +7,7 @@
 using FluentAssertions;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
-using MyClub.PlayUp.Application.Reads;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Stages.CascadeReplace;
 using MyClub.PlayUp.Development.Scenarios;
 using MyClub.PlayUp.Domain.Common;

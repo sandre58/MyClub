@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Text.Json.Serialization;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -296,21 +297,6 @@ public sealed record StageDrawGroupPlacementDto(
     Guid? LogoMediaId = null,
     string? PrimaryColor = null,
     DrawPlacementOrigin Origin = DrawPlacementOrigin.Draw);
-
-/// <summary>
-/// Whether a projected draw action is offered.
-/// </summary>
-public enum StageDrawActionState
-{
-    /// <summary>The action is not offered.</summary>
-    Hidden,
-
-    /// <summary>The action is offered. Success is not guaranteed.</summary>
-    Available,
-
-    /// <summary>The action is offered and disabled. <c>blockCode</c> explains why.</summary>
-    Blocked
-}
 
 /// <summary>
 /// One projected draw action.

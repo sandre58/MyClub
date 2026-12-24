@@ -287,11 +287,9 @@ internal static class StructureMaterializeAssembler
             penaltiesByStage,
             pairContext);
         var hasCanonicalEntryRound = CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundDisplayProgress(
-            competition,
             stage,
             draws,
             competitionStages,
-            penaltiesByStage,
             out var canonicalEntryPairCount,
             out var undeterminedCanonicalEntryPairCount);
         var canonicalCount = hasCanonicalEntryRound ? canonicalEntryPairCount : 0;

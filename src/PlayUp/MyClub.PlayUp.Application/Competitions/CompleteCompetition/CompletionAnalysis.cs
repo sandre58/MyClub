@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace MyClub.PlayUp.Application.Reads;
+namespace MyClub.PlayUp.Application.Competitions;
 
 /// <summary>
 /// Derived sporting-completeness diagnostic (never persisted).

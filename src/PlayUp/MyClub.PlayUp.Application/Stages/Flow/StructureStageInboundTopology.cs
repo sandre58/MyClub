@@ -6,7 +6,7 @@
 
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Reads;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Inbound Qual/Prog feed topology for Structure hub and Places N.

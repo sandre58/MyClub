@@ -8,7 +8,6 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using MyClub.PlayUp.Application.Abstractions;
-using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Standings;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;

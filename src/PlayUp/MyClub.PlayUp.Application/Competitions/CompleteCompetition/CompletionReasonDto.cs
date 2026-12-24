@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace MyClub.PlayUp.Application.Reads;
+namespace MyClub.PlayUp.Application.Competitions;
 
 /// <summary>
 /// Explains why a competition is not sportively complete (Application/Read — not Domain).

@@ -40,7 +40,7 @@ public sealed class StructurePopulationRecetteTests
 
         hub.Status.Should().Be(StageStatus.Running);
         hub.IsRootComposition.Should().BeTrue();
-        var u1 = StructurePopulationVolume.ExpectedOccupancy(view, hub);
+        var u1 = StructurePopulationPresentation.ExpectedOccupancy(view, hub);
 
         AssertOccupationEligibilityWitness(
             view,
@@ -81,8 +81,8 @@ public sealed class StructurePopulationRecetteTests
         view.Participants.ActiveCount.Should().Be(8);
         view.Participants.OccupyingCount.Should().Be(8);
 
-        var u1 = StructurePopulationVolume.ExpectedOccupancy(view, hub);
-        var places = StructurePopulationVolume.ResolvePlacesN(hub);
+        var u1 = StructurePopulationPresentation.ExpectedOccupancy(view, hub);
+        var places = StructurePopulationPresentation.ResolvePlacesN(hub);
         u1.Should().Be(7);
         places.Should().Be(8);
         (u1 - places).Should().Be(-1);
@@ -127,8 +127,8 @@ public sealed class StructurePopulationRecetteTests
         hub.CompositionEntryCount.Should().Be(8);
         hub.CompositionCapacity.Should().Be(8);
 
-        var u1 = StructurePopulationVolume.ExpectedOccupancy(view, hub);
-        var places = StructurePopulationVolume.ResolvePlacesN(hub);
+        var u1 = StructurePopulationPresentation.ExpectedOccupancy(view, hub);
+        var places = StructurePopulationPresentation.ResolvePlacesN(hub);
         u1.Should().Be(7);
         places.Should().Be(8);
         (u1 - places).Should().Be(-1);
@@ -137,7 +137,7 @@ public sealed class StructurePopulationRecetteTests
         hub.StructureIssues.Should().NotContain(CompetitionFlowAnalyzer.PopulationShortfall);
         hub.PresentedIssueCodes.Should().Contain(CompetitionFlowAnalyzer.PopulationShortfall);
         CodesOnlyInPresentation(hub).Should().Equal(CompetitionFlowAnalyzer.PopulationShortfall);
-        StructurePopulationVolume.ShouldSynthesizePopulationShortfall(
+        StructurePopulationPresentation.ShouldSynthesizePopulationShortfall(
             view,
             hub,
             hub.StructureIssues ?? []).Should().BeTrue();
@@ -163,8 +163,8 @@ public sealed class StructurePopulationRecetteTests
         TestCompetition situation,
         bool expectPopulationShortfall)
     {
-        var places = StructurePopulationVolume.ResolvePlacesN(hub);
-        var u1 = StructurePopulationVolume.ExpectedOccupancy(view, hub);
+        var places = StructurePopulationPresentation.ResolvePlacesN(hub);
+        var u1 = StructurePopulationPresentation.ExpectedOccupancy(view, hub);
         places.Should().Be(8);
         u1.Should().Be(places);
         view.Participants.OccupyingCount.Should().Be(places.Value);
@@ -209,7 +209,7 @@ public sealed class StructurePopulationRecetteTests
         int inboundConfiguredVolume,
         bool isRosterComplete)
     {
-        var places = StructurePopulationVolume.ResolvePlacesN(hub) ?? 0;
+        var places = StructurePopulationPresentation.ResolvePlacesN(hub) ?? 0;
         var raw = hub.StructureIssues?.ToArray() ?? [];
         var presented = hub.PresentedIssueCodes?.ToArray() ?? [];
         return new PopulationRecetteObservationDto(

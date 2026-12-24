@@ -6,6 +6,7 @@
 
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
@@ -526,11 +527,9 @@ internal static class StructureMatchProductionPresentationAssembler
         StructureMaterializeDto materialize)
     {
         if (CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundDisplayProgress(
-                input.Competition,
                 input.Stage,
                 input.Draws,
                 input.CompetitionStages,
-                input.PenaltiesByStage,
                 out var canonicalPairs,
                 out var incompletePairs)
             && canonicalPairs > 0)
@@ -539,11 +538,9 @@ internal static class StructureMatchProductionPresentationAssembler
         }
 
         if (CupEntryRoundPairPlacementGauge.TryMeasure(
-                input.Competition,
                 input.Stage,
                 input.Draws,
-                input.CompetitionStages,
-                input.PenaltiesByStage) is { } placement)
+                input.CompetitionStages) is { } placement)
         {
             return placement;
         }

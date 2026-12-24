@@ -5,7 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Text.Json.Serialization;
-using MyClub.PlayUp.Application.Reads;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Matches;
 
 namespace MyClub.PlayUp.Host.Contracts;

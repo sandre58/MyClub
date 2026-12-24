@@ -7,7 +7,7 @@
 using System.Diagnostics.CodeAnalysis;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Reads;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Where a resolution occupant is stored on a phase.

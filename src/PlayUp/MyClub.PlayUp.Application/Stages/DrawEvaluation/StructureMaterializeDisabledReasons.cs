@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace MyClub.PlayUp.Application.Reads;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Minimal causal codes for Structure workspace materialize when the command is disabled (not terminal).
@@ -17,4 +17,5 @@ public static class StructureMaterializeDisabledReasons
     public const string GroupsNotReady = "GroupsNotReady";
     public const string NoEligibleConfrontations = "NoEligibleConfrontations";
     public const string DrawObsoleteForConsumption = "DrawObsoleteForConsumption";
+    public const string StageNotReady = "StageNotReady";
 }
