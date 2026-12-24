@@ -466,6 +466,20 @@ public sealed class CupTreeLot2ApplicationTests
     }
 
     [Fact]
+    public void ReplaceCupShape_on_a_running_stage_reports_the_locked_stage_before_an_impossible_shape()
+    {
+        var (competition, stage) = ConfigureCupTree(8, 4, false);
+        FillEntryRoundSlots(competition, stage, 8);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
+        StartCupStage(stage);
+
+        var act = () => ReplaceCupShape.Execute(competition, stage, 0, false, _clock, [stage]);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
+    }
+
+    [Fact]
     public void MaterializeMatches_rejects_championship_running_stage()
     {
         var situation = TestCompetition.Create("Ch-Run", _clock)

@@ -50,6 +50,14 @@ public static class SetGroupCapacity
         var pending = GroupPendingFeeds.CountUnresolved(stage, competitionStages, groupId);
         var snapshots = MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []);
         var appliedDrawExists = draws.Draws.Any(draw => DrawAppliedState.IsApplied(draw, stage));
-        stage.SetGroupCapacity(groupId, capacity, pending, snapshots, appliedDrawExists);
+        try
+        {
+            stage.SetGroupCapacity(groupId, capacity, pending, snapshots, appliedDrawExists);
+        }
+        catch (DomainException ex) when (capacity < Group.MinimumCapacity
+                                         && ex.Code == StageErrorCodes.GroupConfigurationInvalid)
+        {
+            throw new ApplicationFailureException(ex.Message, ApplicationErrorCodes.GroupCapacityOutOfRange, ex);
+        }
     }
 }

@@ -505,7 +505,6 @@ internal static class StageEndpoints
                 CancellationToken cancellationToken) =>
             {
                 ArgumentNullException.ThrowIfNull(request);
-                ArgumentNullException.ThrowIfNull(request.RankingCriteria);
 
                 await executor
                     .ReplaceStageStandingRulesAsync(
@@ -566,16 +565,12 @@ internal static class StageEndpoints
                             ApplicationErrorCodes.InvalidStructureIntent);
                     }
 
-                    var seeding = request.NumberOfSeeds is null
-                        ? null
-                        : new SeedingRules(request.NumberOfSeeds.Value);
-                    var pots = request.NumberOfPots is null
-                        ? null
-                        : new PotRules(request.NumberOfPots.Value);
-
                     // Constraints omitted from the write contract — Application preserves
                     // any existing constraints on replace (see ReplaceStageDrawRules).
-                    drawRules = new DrawRules(request.Mode.Value, seeding, pots);
+                    drawRules = StructureRequestMapper.ToDrawRules(
+                        request.Mode.Value,
+                        request.NumberOfSeeds,
+                        request.NumberOfPots);
                 }
 
                 await executor
@@ -614,13 +609,11 @@ internal static class StageEndpoints
                 TieFormat? tieFormat = null;
                 if (!request.Clear)
                 {
-                    var aggregate = request.NumberOfLegs == TieFormat.TwoLegs;
-                    tieFormat = new TieFormat(
+                    tieFormat = StructureRequestMapper.ToTieFormat(
                         request.NumberOfLegs,
-                        aggregate,
-                        request.HasAwayGoalsRule ? new AwayGoalsRule() : null,
-                        request.HasExtraTimeRule ? new ExtraTimeRule() : null,
-                        request.HasPenaltyShootoutRule ? new PenaltyShootoutRule() : null);
+                        request.HasAwayGoalsRule,
+                        request.HasExtraTimeRule,
+                        request.HasPenaltyShootoutRule);
                 }
 
                 await executor
@@ -642,13 +635,11 @@ internal static class StageEndpoints
                 TieFormat? tieFormat = null;
                 if (!request.Clear)
                 {
-                    var aggregate = request.NumberOfLegs == TieFormat.TwoLegs;
-                    tieFormat = new TieFormat(
+                    tieFormat = StructureRequestMapper.ToTieFormat(
                         request.NumberOfLegs,
-                        aggregate,
-                        request.HasAwayGoalsRule ? new AwayGoalsRule() : null,
-                        request.HasExtraTimeRule ? new ExtraTimeRule() : null,
-                        request.HasPenaltyShootoutRule ? new PenaltyShootoutRule() : null);
+                        request.HasAwayGoalsRule,
+                        request.HasExtraTimeRule,
+                        request.HasPenaltyShootoutRule);
                 }
 
                 await executor
@@ -1358,24 +1349,20 @@ internal static class StageEndpoints
 
     private static TieFormat MapTieFormatRequest(ReplaceStageDefaultTieFormatRequest request)
     {
-        var aggregate = request.NumberOfLegs == TieFormat.TwoLegs;
-        return new TieFormat(
+        return StructureRequestMapper.ToTieFormat(
             request.NumberOfLegs,
-            aggregate,
-            request.HasAwayGoalsRule ? new AwayGoalsRule() : null,
-            request.HasExtraTimeRule ? new ExtraTimeRule() : null,
-            request.HasPenaltyShootoutRule ? new PenaltyShootoutRule() : null);
+            request.HasAwayGoalsRule,
+            request.HasExtraTimeRule,
+            request.HasPenaltyShootoutRule);
     }
 
     private static TieFormat MapTieFormatRequest(ApplyStageTieFormatRoundEditRequest request)
     {
-        var aggregate = request.NumberOfLegs == TieFormat.TwoLegs;
-        return new TieFormat(
+        return StructureRequestMapper.ToTieFormat(
             request.NumberOfLegs,
-            aggregate,
-            request.HasAwayGoalsRule ? new AwayGoalsRule() : null,
-            request.HasExtraTimeRule ? new ExtraTimeRule() : null,
-            request.HasPenaltyShootoutRule ? new PenaltyShootoutRule() : null);
+            request.HasAwayGoalsRule,
+            request.HasExtraTimeRule,
+            request.HasPenaltyShootoutRule);
     }
 
     private static IResult InvalidReleaseBody() =>

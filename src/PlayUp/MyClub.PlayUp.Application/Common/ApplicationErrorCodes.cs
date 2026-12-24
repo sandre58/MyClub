@@ -303,6 +303,18 @@ public static class ApplicationErrorCodes
     public const string EntryRulesOutOfRange = "Application.EntryRulesOutOfRange";
 
     /// <summary>
+    /// Gets the code when a requested group capacity is below the static minimum.
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Invalid)]
+    public const string GroupCapacityOutOfRange = "Application.GroupCapacityOutOfRange";
+
+    /// <summary>
+    /// Gets the code when a requested cup shape is impossible for every cup tree.
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Invalid)]
+    public const string CupShapeOutOfRange = "Application.CupShapeOutOfRange";
+
+    /// <summary>
     /// Gets the code when a cup shape edit targets a stage that is not a cup tree.
     /// </summary>
     [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
