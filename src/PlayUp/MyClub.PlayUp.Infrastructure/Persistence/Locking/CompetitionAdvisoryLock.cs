@@ -6,7 +6,7 @@
 
 using MyClub.PlayUp.Domain.Common;
 
-namespace MyClub.PlayUp.Infrastructure.Persistence;
+namespace MyClub.PlayUp.Infrastructure.Persistence.Locking;
 
 /// <summary>
 /// Derives the PostgreSQL advisory lock key for a competition write.

@@ -6,6 +6,8 @@
 
 using System.Diagnostics;
 
+using MyClub.PlayUp.Infrastructure.Persistence.Locking;
+
 namespace MyClub.PlayUp.Development.Tests.Diagnostics;
 
 internal static class CompetitionAdvisoryLockTimingState

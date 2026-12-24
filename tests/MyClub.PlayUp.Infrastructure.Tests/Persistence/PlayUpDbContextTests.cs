@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence;
+using MyClub.PlayUp.Infrastructure.Persistence.Locking;
 using Xunit;
 
 namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;

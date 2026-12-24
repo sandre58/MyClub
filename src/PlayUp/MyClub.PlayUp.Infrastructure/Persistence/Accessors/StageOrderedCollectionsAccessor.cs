@@ -9,7 +9,7 @@ using System.Reflection;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Infrastructure.Persistence;
+namespace MyClub.PlayUp.Infrastructure.Persistence.Accessors;
 
 /// <summary>
 /// Reflection helpers to reorder Stage structure collections without Domain persistence APIs.

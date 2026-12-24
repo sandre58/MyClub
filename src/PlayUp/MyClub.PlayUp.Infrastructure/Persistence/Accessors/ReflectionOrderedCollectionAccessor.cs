@@ -6,7 +6,7 @@
 
 using System.Reflection;
 
-namespace MyClub.PlayUp.Infrastructure.Persistence;
+namespace MyClub.PlayUp.Infrastructure.Persistence.Accessors;
 
 /// <summary>
 /// Shared reflection helpers for Domain ordered collections backed by private <see cref="List{T}" /> fields.

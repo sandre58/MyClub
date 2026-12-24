@@ -6,7 +6,7 @@
 
 using System.Globalization;
 
-namespace MyClub.PlayUp.Infrastructure.DependencyInjection;
+namespace MyClub.PlayUp.Infrastructure.Persistence.Locking;
 
 /// <summary>
 /// PostgreSQL <c>lock_timeout</c> for competition exclusive writes.

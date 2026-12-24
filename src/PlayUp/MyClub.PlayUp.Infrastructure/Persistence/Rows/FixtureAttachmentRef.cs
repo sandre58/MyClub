@@ -6,7 +6,7 @@
 
 using MyClub.PlayUp.Domain.Common;
 
-namespace MyClub.PlayUp.Infrastructure.Persistence;
+namespace MyClub.PlayUp.Infrastructure.Persistence.Rows;
 
 /// <summary>
 /// Infrastructure row for fixture match attachments (Domain Fixture.Attachments).

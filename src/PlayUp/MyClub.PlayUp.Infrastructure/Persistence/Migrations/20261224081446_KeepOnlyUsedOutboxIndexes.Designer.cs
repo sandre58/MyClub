@@ -456,7 +456,7 @@ partial class _20261224081446_KeepOnlyUsedOutboxIndexes
                 b.ToTable("stage_standing_penalties");
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.CompetitionStageRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.CompetitionStageRef", b =>
             {
                 b.Property<Guid>("CompetitionId")
                     .HasColumnType("uuid")
@@ -477,7 +477,7 @@ partial class _20261224081446_KeepOnlyUsedOutboxIndexes
                 b.ToTable("competition_stage_refs");
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.FixtureAttachmentRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.FixtureAttachmentRef", b =>
             {
                 b.Property<Guid>("FixtureId")
                     .HasColumnType("uuid")
@@ -498,7 +498,7 @@ partial class _20261224081446_KeepOnlyUsedOutboxIndexes
                 b.ToTable("fixture_attachments");
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.GroupEntryRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.GroupEntryRef", b =>
             {
                 b.Property<Guid>("GroupId")
                     .HasColumnType("uuid")
@@ -1213,7 +1213,7 @@ partial class _20261224081446_KeepOnlyUsedOutboxIndexes
                     .IsRequired();
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.CompetitionStageRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.CompetitionStageRef", b =>
             {
                 b.HasOne("MyClub.PlayUp.Domain.Competitions.Competition", null)
                     .WithMany()
@@ -1228,7 +1228,7 @@ partial class _20261224081446_KeepOnlyUsedOutboxIndexes
                     .IsRequired();
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.FixtureAttachmentRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.FixtureAttachmentRef", b =>
             {
                 b.HasOne("MyClub.PlayUp.Domain.Stages.Fixture", null)
                     .WithMany()
@@ -1243,7 +1243,7 @@ partial class _20261224081446_KeepOnlyUsedOutboxIndexes
                     .IsRequired();
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.GroupEntryRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.GroupEntryRef", b =>
             {
                 b.HasOne("MyClub.PlayUp.Domain.Stages.Group", null)
                     .WithMany()

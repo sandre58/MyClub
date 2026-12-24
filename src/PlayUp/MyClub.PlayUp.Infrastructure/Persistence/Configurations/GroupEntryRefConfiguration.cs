@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.Persistence.Converters;
+using MyClub.PlayUp.Infrastructure.Persistence.Rows;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence.Configurations;
 

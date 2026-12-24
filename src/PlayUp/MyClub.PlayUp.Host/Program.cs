@@ -14,6 +14,8 @@ using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Host;
 using MyClub.PlayUp.Host.Endpoints;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
+using MyClub.PlayUp.Infrastructure.Persistence.Locking;
+using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Compact;

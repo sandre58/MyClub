@@ -6,7 +6,7 @@
 
 using Npgsql;
 
-namespace MyClub.PlayUp.Infrastructure.Persistence;
+namespace MyClub.PlayUp.Infrastructure.Persistence.Errors;
 
 /// <summary>
 /// Detects a PostgreSQL unique violation (23505) on slot entry-occupancy constraints.

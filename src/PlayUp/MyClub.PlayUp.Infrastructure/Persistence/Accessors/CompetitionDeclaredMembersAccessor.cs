@@ -7,7 +7,7 @@
 using System.Reflection;
 using MyClub.PlayUp.Domain.Competitions;
 
-namespace MyClub.PlayUp.Infrastructure.Persistence;
+namespace MyClub.PlayUp.Infrastructure.Persistence.Accessors;
 
 /// <summary>
 /// Reads and reorders CompetitionEntry._declaredMembers without exposing a Domain persistence API.

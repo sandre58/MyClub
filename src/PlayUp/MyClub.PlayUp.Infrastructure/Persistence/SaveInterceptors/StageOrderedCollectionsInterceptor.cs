@@ -10,6 +10,8 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.Infrastructure.Persistence.Accessors;
+using MyClub.PlayUp.Infrastructure.Persistence.Rows;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence.SaveInterceptors;
 
