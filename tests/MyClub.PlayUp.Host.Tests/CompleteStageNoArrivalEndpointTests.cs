@@ -89,7 +89,7 @@ public sealed class CompleteStageNoArrivalEndpointTests(HostPostgresFixture fixt
         }
 
         using var client = factory.CreateClient();
-        (await ReadCanCompleteAsync(client, competitionId, destinationId.Value).ConfigureAwait(false)).Should().BeTrue();
+        (await ReadCanCompleteAsync(client, competitionId, destinationId.Value)).Should().BeTrue();
 
         using var response = await client.PostAsync(
             new Uri($"/stages/{destinationId.Value}/complete", UriKind.Relative),
@@ -108,9 +108,9 @@ public sealed class CompleteStageNoArrivalEndpointTests(HostPostgresFixture fixt
     private static async Task<bool> ReadCanCompleteAsync(HttpClient client, Guid competitionId, Guid stageId)
     {
         using var response = await client.GetAsync(
-            new Uri($"/competitions/{competitionId}/structure", UriKind.Relative)).ConfigureAwait(false);
+            new Uri($"/competitions/{competitionId}/structure", UriKind.Relative));
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         return document.RootElement.GetProperty("stages").EnumerateArray()
             .Single(stage => stage.GetProperty("stageId").GetGuid() == stageId)
             .GetProperty("lifecycle")

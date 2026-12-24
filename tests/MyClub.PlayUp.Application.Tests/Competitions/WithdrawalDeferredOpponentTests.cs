@@ -32,8 +32,8 @@ public sealed class WithdrawalDeferredOpponentTests
     [InlineData(true)]
     public async Task Withdrawal_with_unknown_opponent_succeeds_and_forfeits_once_opponent_progressesAsync(bool batch)
     {
-        var cup = await CreateCupAsync().ConfigureAwait(false);
-        var finalist = await cup.PlayAndProgressAsync("P1").ConfigureAwait(false);
+        var cup = await CreateCupAsync();
+        var finalist = await cup.PlayAndProgressAsync("P1");
 
         if (batch)
         {
@@ -49,7 +49,7 @@ public sealed class WithdrawalDeferredOpponentTests
         cup.Competition.GetEntry(finalist).Status.Should().Be(EntryStatus.Withdrawn);
 
         cup.Persisted();
-        var opponent = await cup.PlayAndProgressAsync("P2").ConfigureAwait(false);
+        var opponent = await cup.PlayAndProgressAsync("P2");
 
         AssertForfeit(final, finalist, opponent);
     }
@@ -57,16 +57,16 @@ public sealed class WithdrawalDeferredOpponentTests
     [Fact]
     public async Task Withdrawn_semi_final_loser_forfeits_the_third_place_matchAsync()
     {
-        var cup = await CreateCupAsync().ConfigureAwait(false);
+        var cup = await CreateCupAsync();
         var withdrawn = cup.MatchOf("P1").HomeEntryId!.Value;
         WithdrawEntry.Execute(cup.Competition, withdrawn, [cup.Stage], cup.Matches, _clock);
         cup.Persisted();
 
-        await cup.ProgressAsync("P1").ConfigureAwait(false);
+        await cup.ProgressAsync("P1");
         var thirdPlace = cup.MatchOf("PF-P1");
         thirdPlace.Status.Should().Be(MatchStatus.Scheduled);
         cup.Persisted();
-        await cup.PlayAndProgressAsync("P2").ConfigureAwait(false);
+        await cup.PlayAndProgressAsync("P2");
 
         var opponent = thirdPlace.HomeEntryId == withdrawn
             ? thirdPlace.AwayEntryId!.Value
@@ -78,15 +78,15 @@ public sealed class WithdrawalDeferredOpponentTests
     [Fact]
     public async Task Both_withdrawn_finalists_get_a_nil_nil_forfeitAsync()
     {
-        var cup = await CreateCupAsync().ConfigureAwait(false);
-        var first = await cup.PlayAndProgressAsync("P1").ConfigureAwait(false);
+        var cup = await CreateCupAsync();
+        var first = await cup.PlayAndProgressAsync("P1");
         WithdrawEntry.Execute(cup.Competition, first, [cup.Stage], cup.Matches, _clock);
         var second = cup.MatchOf("P2").HomeEntryId!.Value;
         cup.MatchOf("P2").Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
         WithdrawEntry.Execute(cup.Competition, second, [cup.Stage], cup.Matches, _clock);
         cup.Persisted();
 
-        await cup.ProgressAsync("P2").ConfigureAwait(false);
+        await cup.ProgressAsync("P2");
 
         var final = cup.MatchOf("T2-P1");
         final.Result!.Type.Should().Be(ResultType.Forfeit);
@@ -96,7 +96,7 @@ public sealed class WithdrawalDeferredOpponentTests
     [Fact]
     public async Task Materialization_after_withdrawal_records_the_forfeitAsync()
     {
-        var cup = await CreateCupAsync(materialize: false).ConfigureAwait(false);
+        var cup = await CreateCupAsync(materialize: false);
         var withdrawn = cup.Stage.FindSlot("S1")!.EntryId!.Value;
         WithdrawEntry.Execute(cup.Competition, withdrawn, [cup.Stage], cup.Matches, _clock);
 
@@ -113,7 +113,7 @@ public sealed class WithdrawalDeferredOpponentTests
     [InlineData(2)]
     public async Task Manual_placement_against_a_withdrawn_entry_records_the_forfeit_on_every_legAsync(int legs)
     {
-        var cup = await CreateCupAsync(started: false, legs: legs).ConfigureAwait(false);
+        var cup = await CreateCupAsync(started: false, legs: legs);
         var withdrawn = cup.Stage.FindSlot("S1")!.EntryId!.Value;
         var opponent = cup.Stage.FindSlot("S2")!.EntryId!.Value;
 
@@ -136,11 +136,11 @@ public sealed class WithdrawalDeferredOpponentTests
     [Fact]
     public async Task Cascade_replacement_of_the_opponent_records_the_forfeit_againAsync()
     {
-        var cup = await CreateCupAsync().ConfigureAwait(false);
-        var finalist = await cup.PlayAndProgressAsync("P1").ConfigureAwait(false);
+        var cup = await CreateCupAsync();
+        var finalist = await cup.PlayAndProgressAsync("P1");
         WithdrawEntry.Execute(cup.Competition, finalist, [cup.Stage], cup.Matches, _clock);
         cup.Persisted();
-        var firstOpponent = await cup.PlayAndProgressAsync("P2").ConfigureAwait(false);
+        var firstOpponent = await cup.PlayAndProgressAsync("P2");
         var semi = cup.MatchOf("P2");
         semi.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 1)), _clock);
         var newOpponent = semi.AwayEntryId!.Value;
@@ -200,11 +200,11 @@ public sealed class WithdrawalDeferredOpponentTests
     [Fact]
     public async Task An_already_placed_match_is_left_as_it_isAsync()
     {
-        var cup = await CreateCupAsync().ConfigureAwait(false);
+        var cup = await CreateCupAsync();
         var withdrawn = cup.MatchOf("P1").HomeEntryId!.Value;
         cup.Competition.WithdrawEntry(withdrawn, _clock);
 
-        await cup.PlayAndProgressAsync("P2").ConfigureAwait(false);
+        await cup.PlayAndProgressAsync("P2");
 
         cup.MatchOf("P1").Status.Should().Be(MatchStatus.Scheduled);
     }
@@ -338,7 +338,7 @@ public sealed class WithdrawalDeferredOpponentTests
         {
             var match = MatchOf(pairKey);
             match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-            await ProgressAsync(pairKey).ConfigureAwait(false);
+            await ProgressAsync(pairKey);
             return match.HomeEntryId!.Value;
         }
 
