@@ -32,6 +32,7 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
             create.StatusCode.Should().Be(HttpStatusCode.Created);
             summary = (await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options))!;
         }
+
         var id = summary.Id;
 
         var competitionLogoId = await UploadPngAsync(factory, "competition.png");
