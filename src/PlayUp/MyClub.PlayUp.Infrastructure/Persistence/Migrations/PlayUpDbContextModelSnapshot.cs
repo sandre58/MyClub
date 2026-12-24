@@ -16,7 +16,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224081446_KeepOnlyUsedOutboxIndexes";
+    public override string LastMigrationId => "20261224102102_InitialPlayUp";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -458,67 +458,6 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("stage_standing_penalties");
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.CompetitionStageRef", b =>
-            {
-                b.Property<Guid>("CompetitionId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("competition_id");
-
-                b.Property<Guid>("StageId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("stage_id");
-
-                b.Property<int>("SortOrder")
-                    .HasColumnType("integer")
-                    .HasColumnName("sort_order");
-
-                b.HasKey("CompetitionId", "StageId");
-
-                b.HasIndex("StageId");
-
-                b.ToTable("competition_stage_refs");
-            });
-
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.FixtureAttachmentRef", b =>
-            {
-                b.Property<Guid>("FixtureId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("fixture_id");
-
-                b.Property<int>("LegIndex")
-                    .HasColumnType("integer")
-                    .HasColumnName("leg_index");
-
-                b.Property<Guid>("MatchId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("match_id");
-
-                b.HasKey("FixtureId", "LegIndex");
-
-                b.HasIndex("MatchId");
-
-                b.ToTable("fixture_attachments");
-            });
-
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.GroupEntryRef", b =>
-            {
-                b.Property<Guid>("GroupId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("group_id");
-
-                b.Property<Guid>("EntryId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("entry_id");
-
-                b.Property<int>("SortOrder")
-                    .HasColumnType("integer")
-                    .HasColumnName("sort_order");
-
-                b.HasKey("GroupId", "EntryId");
-
-                b.ToTable("group_entries");
-            });
-
         modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Outbox.OutboxMessage", b =>
             {
                 var position = b.Property<long>("Position")
@@ -586,6 +525,67 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_outbox_messages_occurred_on");
 
                 b.ToTable("outbox_messages");
+            });
+
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.CompetitionStageRef", b =>
+            {
+                b.Property<Guid>("CompetitionId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("competition_id");
+
+                b.Property<Guid>("StageId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("stage_id");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("integer")
+                    .HasColumnName("sort_order");
+
+                b.HasKey("CompetitionId", "StageId");
+
+                b.HasIndex("StageId");
+
+                b.ToTable("competition_stage_refs");
+            });
+
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.FixtureAttachmentRef", b =>
+            {
+                b.Property<Guid>("FixtureId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("fixture_id");
+
+                b.Property<int>("LegIndex")
+                    .HasColumnType("integer")
+                    .HasColumnName("leg_index");
+
+                b.Property<Guid>("MatchId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("match_id");
+
+                b.HasKey("FixtureId", "LegIndex");
+
+                b.HasIndex("MatchId");
+
+                b.ToTable("fixture_attachments");
+            });
+
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.GroupEntryRef", b =>
+            {
+                b.Property<Guid>("GroupId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("group_id");
+
+                b.Property<Guid>("EntryId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("entry_id");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("integer")
+                    .HasColumnName("sort_order");
+
+                b.HasKey("GroupId", "EntryId");
+
+                b.ToTable("group_entries");
             });
 
         modelBuilder.Entity("MyClub.PlayUp.Domain.Competitions.Competition", b =>

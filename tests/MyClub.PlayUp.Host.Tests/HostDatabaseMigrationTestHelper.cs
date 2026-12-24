@@ -34,22 +34,19 @@ internal static class HostDatabaseMigrationTestHelper
             await using var provider = services.BuildServiceProvider();
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
-            var migrations = context.Database.GetMigrations().ToArray();
-            if (migrations.Length < 2)
-            {
-                throw new InvalidOperationException("PlayUp requires at least two migrations for this scenario.");
-            }
 
-            var target = migrations[^2];
-            var migrator = context.Database.GetInfrastructure().GetRequiredService<IMigrator>();
+            // Forgetting the latest history row makes it pending while the schema stays in place.
+            var latest = context.Database.GetMigrations().Last();
+            var history = context.GetService<IHistoryRepository>();
+            await context.Database.ExecuteSqlRawAsync(history.GetDeleteScript(latest)).ConfigureAwait(false);
             try
             {
-                await migrator.MigrateAsync(target).ConfigureAwait(false);
                 await action().ConfigureAwait(false);
             }
             finally
             {
-                await context.Database.MigrateAsync().ConfigureAwait(false);
+                var row = new HistoryRow(latest, ProductInfo.GetVersion());
+                await context.Database.ExecuteSqlRawAsync(history.GetInsertScript(row)).ConfigureAwait(false);
             }
         }
         finally
