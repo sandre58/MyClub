@@ -19,8 +19,13 @@ namespace MyClub.Media.Application.Media;
 /// Delete order: load → remove metadata + save → delete file (missing file = success;
 /// filesystem failure after metadata commit = operational error).
 /// </remarks>
-public sealed class MediaService(IMediaRepository repository, IMediaStorage storage)
+public sealed class MediaService(
+    IMediaRepository repository,
+    IMediaStorage storage,
+    TimeProvider? timeProvider = null)
 {
+    private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
+
     /// <summary>
     /// Creates a Media item from an uploaded payload.
     /// </summary>
@@ -43,7 +48,7 @@ public sealed class MediaService(IMediaRepository repository, IMediaStorage stor
             contentType,
             byteSize,
             originalName,
-            DateTimeOffset.UtcNow);
+            _timeProvider.GetUtcNow());
 
         using var payload = await ReadPayloadAsync(content, byteSize, cancellationToken).ConfigureAwait(false);
         EnsureContentAllowed(media.ContentType, payload.GetBuffer().AsSpan(0, (int)payload.Length));

@@ -90,6 +90,23 @@ public sealed class MediaServiceTests
     }
 
     [Fact]
+    public async Task CreateAsync_DatesTheMediaFromTheTimeProviderAsync()
+    {
+        var now = new DateTimeOffset(2026, 3, 14, 9, 26, 53, TimeSpan.Zero);
+        var timeProvider = new Mock<TimeProvider>();
+        timeProvider.Setup(candidate => candidate.GetUtcNow()).Returns(now);
+        var service = new MediaService(
+            new Mock<IMediaRepository>().Object,
+            new Mock<IMediaStorage>().Object,
+            timeProvider.Object);
+        await using var stream = new MemoryStream(Png1X1);
+
+        var metadata = await service.CreateAsync(stream, MediaContentTypes.Png, Png1X1.Length, "a.png");
+
+        metadata.CreatedAt.Should().Be(now);
+    }
+
+    [Fact]
     public async Task CreateAsync_WhenStreamCannotSeek_StoresTheFullPayloadAsync()
     {
         var png = Png1X1;

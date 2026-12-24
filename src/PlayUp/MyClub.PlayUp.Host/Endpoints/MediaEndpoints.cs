@@ -78,7 +78,6 @@ internal static class MediaEndpoints
 
                 httpContext.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
                 httpContext.Response.Headers.XContentTypeOptions = "nosniff";
-                httpContext.Response.ContentLength = content.ByteSize;
 
                 return Results.File(
                     content.Content,
