@@ -85,10 +85,6 @@ try
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<MediaExceptionHandler>();
     builder.Services.AddExceptionHandler<PlayUpExceptionHandler>();
-    var healthCheckOptions = new HealthCheckOptions
-    {
-        ResponseWriter = MinimalHealthCheckResponseWriter.WriteAsync
-    };
 
     builder.Services.AddHealthChecks()
         .AddCheck<PlayUpDatabaseHealthCheck>(
@@ -121,7 +117,14 @@ try
     // Gives a body to the statuses the framework sets without one (unknown route, 405, 415, binding).
     app.UseStatusCodePages();
 
-    app.MapHealthChecks("/health", healthCheckOptions);
+    // Liveness runs no check: a database outage must not make the process look dead.
+    app.MapHealthChecks(
+        "/health",
+        new HealthCheckOptions
+        {
+            Predicate = static _ => false,
+            ResponseWriter = MinimalHealthCheckResponseWriter.WriteAsync
+        });
     app.MapHealthChecks(
         "/health/ready",
         new HealthCheckOptions

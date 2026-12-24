@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Matches;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -15,6 +16,6 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="InMemberId">Member entering the field.</param>
 /// <param name="Side">Match side for this substitution.</param>
 public sealed record RecordSubstitutionRequest(
-    Guid OutMemberId,
-    Guid InMemberId,
-    Side Side);
+    [property: JsonRequired] Guid OutMemberId,
+    [property: JsonRequired] Guid InMemberId,
+    [property: JsonRequired] Side Side);

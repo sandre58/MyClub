@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -27,10 +28,10 @@ public sealed record ReplaceStageProgressionRulesRequest(
 /// </summary>
 public sealed record ProgressionIntentRequest(
     Guid? IntentId,
-    int Order,
-    Guid RoundId,
-    ProgressionOutcome Outcome,
-    Guid DestinationStageId,
+    [property: JsonRequired] int Order,
+    [property: JsonRequired] Guid RoundId,
+    [property: JsonRequired] ProgressionOutcome Outcome,
+    [property: JsonRequired] Guid DestinationStageId,
     IReadOnlyList<string>? DestinationSlotKeys = null,
     IReadOnlyList<Guid>? DestinationGroupIds = null,
     bool DestinationForm = false);

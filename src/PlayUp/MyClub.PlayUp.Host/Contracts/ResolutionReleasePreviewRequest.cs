@@ -24,8 +24,8 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <see cref="StructureResolutionOccupantTarget.Group"/>.
 /// </param>
 public sealed record ResolutionReleasePreviewRequest(
-    StructureResolutionOccupantTarget Target,
-    Guid EntryId,
+    [property: JsonRequired] StructureResolutionOccupantTarget Target,
+    [property: JsonRequired] Guid EntryId,
     string? SlotKey,
     Guid? GroupId);
 
@@ -38,8 +38,8 @@ public sealed record ResolutionReleasePreviewRequest(
 /// <param name="GroupId">Group id when <paramref name="Target" /> is a group.</param>
 /// <param name="VersionToken">Token returned by the preview.</param>
 public sealed record ResolutionReleaseConfirmRequest(
-    StructureResolutionOccupantTarget Target,
-    Guid EntryId,
+    [property: JsonRequired] StructureResolutionOccupantTarget Target,
+    [property: JsonRequired] Guid EntryId,
     string? SlotKey,
     Guid? GroupId,
     [property: JsonRequired] string VersionToken);

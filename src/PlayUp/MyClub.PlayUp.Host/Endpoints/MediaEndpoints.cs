@@ -83,14 +83,6 @@ internal static class MediaEndpoints
                     enableRangeProcessing: false);
             });
 
-        app.MapDelete(
-            "/media/{mediaId:guid}",
-            async (Guid mediaId, MediaService mediaService, CancellationToken cancellationToken) =>
-            {
-                await mediaService.DeleteAsync(new MediaId(mediaId), cancellationToken).ConfigureAwait(false);
-                return Results.NoContent();
-            });
-
         return app;
     }
 

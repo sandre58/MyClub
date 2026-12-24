@@ -87,6 +87,89 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="));
     }
 
+    [IntegrationFact]
+    public async Task Presentation_and_schedule_are_cleared_by_null_and_kept_when_a_member_is_omittedAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        using var create = await client.PostAsJsonAsync(
+            "/competitions",
+            new CreateCompetitionRequest($"Clear {Guid.CreateVersion7():N}"));
+        create.EnsureSuccessStatusCode();
+        var competition = $"/competitions/{(await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options))!.Id}";
+        var start = new DateTimeOffset(2026, 8, 15, 0, 0, 0, TimeSpan.Zero);
+        var end = start.AddDays(30);
+        await PostAsync($"{competition}/presentation", new UpdateCompetitionPresentationRequest("META", null), HttpStatusCode.OK);
+        await PostAsync($"{competition}/schedule", new SetCompetitionScheduleRequest(start, end), HttpStatusCode.OK);
+        await PostAsync($"{competition}/entries", new AddEntryRequest("Paris", ShortName: "PSG", PrimaryColor: "#004170"), HttpStatusCode.OK);
+        var entryId = (await ReadAsync()).Participants.Entries.Single().EntryId;
+        var entryPresentation = $"{competition}/entries/{entryId}/presentation";
+
+        await PostAsync($"{competition}/presentation", new { logoMediaId = (Guid?)null }, HttpStatusCode.BadRequest);
+        await PostAsync($"{competition}/schedule", new { scheduledStart = start }, HttpStatusCode.BadRequest);
+        await PostAsync(entryPresentation, new { shortName = "PSG" }, HttpStatusCode.BadRequest);
+
+        var kept = await ReadAsync();
+        kept.ShortName.Should().Be("META");
+        kept.ScheduledStart.Should().Be(start);
+        kept.ScheduledEnd.Should().Be(end);
+        kept.Participants.Entries.Single().PrimaryColor.Should().Be("#004170");
+
+        await PostAsync($"{competition}/presentation", new UpdateCompetitionPresentationRequest(null, null), HttpStatusCode.OK);
+        await PostAsync($"{competition}/schedule", new SetCompetitionScheduleRequest(null, null), HttpStatusCode.OK);
+        await PostAsync(entryPresentation, new UpdateEntryPresentationRequest("PSG", null, null, null), HttpStatusCode.OK);
+
+        var cleared = await ReadAsync();
+        cleared.ShortName.Should().BeNull();
+        cleared.ScheduledStart.Should().BeNull();
+        cleared.ScheduledEnd.Should().BeNull();
+        cleared.Participants.Entries.Single().PrimaryColor.Should().BeNull();
+
+        async Task PostAsync(string url, object body, HttpStatusCode expected)
+        {
+            using var response = await client.PostAsJsonAsync(url, body, HostJson.Options);
+            response.StatusCode.Should().Be(expected, url);
+        }
+
+        async Task<StructureViewDto> ReadAsync() =>
+            (await client.GetFromJsonAsync<StructureViewDto>($"{competition}/structure", HostJson.Options))!;
+    }
+
+    [IntegrationFact]
+    public async Task Referenced_logo_media_cannot_be_deleted_over_httpAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        using var create = await client.PostAsJsonAsync(
+            "/competitions",
+            new CreateCompetitionRequest($"Logos {Guid.CreateVersion7():N}"));
+        create.StatusCode.Should().Be(HttpStatusCode.Created);
+        var summary = await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
+        summary.Should().NotBeNull();
+
+        var competitionLogoId = await UploadPngAsync(client, "competition.png");
+        var entryLogoId = await UploadPngAsync(client, "entry.png");
+
+        using var presentation = await client.PostAsJsonAsync(
+            $"/competitions/{summary.Id}/presentation",
+            new UpdateCompetitionPresentationRequest("LOGO", competitionLogoId));
+        presentation.EnsureSuccessStatusCode();
+        using var add = await client.PostAsJsonAsync(
+            $"/competitions/{summary.Id}/entries",
+            new AddEntryRequest("Paris Saint-Germain", ShortName: "PSG", LogoMediaId: entryLogoId));
+        add.EnsureSuccessStatusCode();
+
+        foreach (var logoId in new[] { competitionLogoId, entryLogoId })
+        {
+            using var delete = await client.DeleteAsync($"/media/{logoId}");
+            delete.StatusCode.Should().Be(HttpStatusCode.MethodNotAllowed);
+
+            using var content = await client.GetAsync($"/media/{logoId}/content");
+            content.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+    }
+
     private static async Task<Guid> UploadPngAsync(HttpClient client, string fileName)
     {
         // Minimal valid 1×1 PNG

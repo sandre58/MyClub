@@ -29,7 +29,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 public sealed record InsertCompetitionStageRequest(
     [property: JsonRequired] string Format,
     string? Name,
-    Guid AnchorStageId,
+    [property: JsonRequired] Guid AnchorStageId,
     string? Position,
     int? GroupCount = null,
     int? ParticipantsPerGroup = null,

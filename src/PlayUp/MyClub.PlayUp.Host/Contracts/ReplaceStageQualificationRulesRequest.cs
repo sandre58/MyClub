@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -26,12 +27,12 @@ public sealed record ReplaceStageQualificationRulesRequest(
 /// One HTTP qualification authoring intent (destination = peer Population or Place).
 /// </summary>
 public sealed record QualificationIntentRequest(
-    Guid IntentId,
-    int Order,
-    QualificationIntentSourceKind SourceKind,
-    int PositionFrom,
-    int PositionTo,
-    Guid DestinationStageId,
+    [property: JsonRequired] Guid IntentId,
+    [property: JsonRequired] int Order,
+    [property: JsonRequired] QualificationIntentSourceKind SourceKind,
+    [property: JsonRequired] int PositionFrom,
+    [property: JsonRequired] int PositionTo,
+    [property: JsonRequired] Guid DestinationStageId,
     Guid? GroupId = null,
     int? AcrossGroupsPosition = null,
     int? MinimumPoints = null,

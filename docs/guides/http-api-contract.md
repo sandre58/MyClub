@@ -1348,6 +1348,23 @@ Body: `{ assignments: [{ matchId, start, resourceId }], targetMatchIds, matchDur
 
 The calendar that would result is checked. **409** `Application.ScheduleApplyConflict`, with one `reasons` entry per conflict and nothing saved, when a changed placement: belongs to a match that is not `Scheduled` or `Postponed`; overlaps another match on the same resource or for the same participant; or breaks the sporting order described above. Conflicts between placements that the request leaves unchanged are not reported. Placements of cancelled matches are ignored.
 
+## Health endpoints
+
+Both answer in `text/plain` with only `Healthy` (**200**) or `Unhealthy` (**503**).
+
+| Endpoint | Answers | Checks |
+| :--- | :--- | :--- |
+| `GET /health` | Is the process alive? | None: it stays **200** when a database is down |
+| `GET /health/ready` | Can the Host serve requests? | Play'Up and Media databases are reachable and have no pending migration |
+
+The cause of a **503** is only in the Host logs: one `Error` entry per failing check (`playup-database`, `media-database`), with the exception when there is one. EF Core may add its own entry when a query fails.
+
+| Log message | Cause |
+| :--- | :--- |
+| `Database is unreachable.` | The connection failed |
+| `Database has pending migrations: <names>.` | The schema is behind the code |
+| `Database migration state could not be read.` | The connection works but reading the applied migrations failed |
+
 ## Error contract (`ProblemDetails`)
 
 Every 4xx and 5xx API response is `application/problem+json`, whatever the request `Accept` header, with `status`, `title` and `correlationId`. `code` is present when the refusal has one; `detail`, when present, is an English diagnostic. This includes the responses no endpoint writes, such as an unknown route or an unsupported method.
@@ -1407,6 +1424,47 @@ The same holds for these values, which keep their Domain code:
 Where the value is checked while the operation runs, a phase or competition state that refuses the operation first still answers **409**.
 
 A request body that omits a required member, sends `null` for a non-nullable one, or cannot be read is **400** without `code`. So is a `POST /media` request that is not multipart, cannot be read, or has no non-empty `file` field. A `null` element in `intents`, `paths`, `roundEdits`, `assignments` or `places` is **400** `Application.InvalidStructureIntent`.
+
+#### Required and optional request members
+
+Every member of a request body is required, has a default, or is refused by the endpoint with its own code when it is absent. The refusal of an omitted required member comes before the resource is read, so it also precedes **404** and **409**, and nothing is written. It has no `code`, except on `PUT /stages/{stageId}/slots/{slotKey}/assignment`, which returns `Application.InvalidStructureIntent`. An unknown member is ignored: a misspelled required member is **400**, a misspelled optional one takes its default.
+
+**Set or clear.** These members are required and accept `null`, which clears the stored value. Omitting one is **400**:
+
+| Route | Members |
+| :--- | :--- |
+| `POST /competitions/{id}/presentation` | `shortName`, `logoMediaId` |
+| `POST /competitions/{id}/schedule` | `scheduledStart`, `scheduledEnd` |
+| `POST /competitions/{id}/entries/{entryId}/presentation` | `logoMediaId`, `primaryColor`, `secondaryColor` (`shortName` is required and cannot be cleared: `null` is `Competition.InvalidShortName`) |
+| `PUT /matches/{id}/declared-participations/{memberId}/jersey-number` | `jerseyNumber` |
+
+**Defaults.** A replace route writes the default over the stored value when the member is omitted, unless the table says that the stored value is kept:
+
+| Body | Omitted member | Default |
+| :--- | :--- | :--- |
+| Match `finish`, `result` | `extraTimePlayed` | `false` |
+| | `penaltyShootoutHomeGoals`, `penaltyShootoutAwayGoals` | no shootout |
+| Match `declared-participations` | `jerseyNumber` | no number |
+| Match `recorded-goals`, record and correct | `assisterMemberId` | no assister |
+| Competition `entries` | `teamId` | generated |
+| Competition `regulation`, stage `match-rules` | `forfeitWinnerGoals`, `forfeitLoserGoals` | `3`, `0` |
+| | `hasExtraTime`, `hasPenaltyShootout` | `false` |
+| Competition `regulation` | `allowedTypes`, `headToHeadMode` | stored value kept |
+| | `rankingCriteria` | `Points`, `GoalDifference`, `GoalsFor`, `HeadToHead` |
+| Stage `standing-rules` | `headToHeadMode` | stored value kept |
+| Stage and round `tie-format`, `tie-format-edits` entries | `clear` | `false` |
+| | `numberOfLegs` | `1` |
+| | `hasAwayGoalsRule`, `hasExtraTimeRule`, `hasPenaltyShootoutRule` | `false` |
+| `tie-format-edits` | `replaceDefault` | `false` |
+| Stage `draw-rules` | `clear` | `false` (`mode` is then required, otherwise `Application.InvalidStructureIntent`) |
+| | `numberOfPots`, `numberOfSeeds` | none |
+| Qualification, progression and final ranking rules | `clear` | `false` |
+| Qualification and progression intents | `destinationForm` | `false` |
+| `schedule/generate`, `schedule/apply` | `matchDurationMinutes` | `90` |
+| `schedule/generate` | `targetMatchIds` | every schedulable match |
+| `materialize-from-slots` | `planEntireRound` | `false` |
+
+For any other nullable member, omitting it is the same as sending `null`: the value is absent, or the endpoint refuses it with its own code. `replacementEntryId` is refused with `Application.InvalidStructureIntent` when omitted, and without `code` when `null`.
 
 Other codes thrown as Application failures but declared by the Domain (`Rules.EntryRulesInvalid`, `Match.ParticipantsUnresolved`, cup capacity refusals) are 409. A Swiss `teamCount` outside 2–256 on `POST /competitions/{id}/structure` → **400** `Application.InvalidStructureIntent`; a count above the competition maximum stays **409** `Rules.EntryRulesInvalid`.
 
