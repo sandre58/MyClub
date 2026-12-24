@@ -44,17 +44,23 @@ public static class MatchRulesAssembly
         }
 
         PenaltyShootoutPolicy? shootout = null;
-        if (hasPenaltyShootout)
+        if (!hasPenaltyShootout)
         {
-            if (penaltyInitialKicksPerTeam is null)
-            {
-                throw new ApplicationFailureException(
-                    "HasPenaltyShootout requires PenaltyInitialKicksPerTeam.",
-                    ApplicationErrorCodes.InvalidStructureIntent);
-            }
-
-            shootout = new PenaltyShootoutPolicy(penaltyInitialKicksPerTeam.Value);
+            return new MatchRules(
+                new MatchDuration(durationPerPeriod, numberOfPeriods, halfTimeDuration),
+                new AdministrativeResultPolicy(forfeitWinnerGoals, forfeitLoserGoals),
+                extraTime,
+                shootout);
         }
+
+        if (penaltyInitialKicksPerTeam is null)
+        {
+            throw new ApplicationFailureException(
+                "HasPenaltyShootout requires PenaltyInitialKicksPerTeam.",
+                ApplicationErrorCodes.InvalidStructureIntent);
+        }
+
+        shootout = new PenaltyShootoutPolicy(penaltyInitialKicksPerTeam.Value);
 
         return new MatchRules(
             new MatchDuration(durationPerPeriod, numberOfPeriods, halfTimeDuration),

@@ -11,10 +11,7 @@ namespace MyClub.PlayUp.Host.Tests;
 
 public sealed class IntegrationFactAttribute : FactAttribute
 {
-    public IntegrationFactAttribute()
-    {
-        Skip = SkipReason();
-    }
+    public IntegrationFactAttribute() => Skip = SkipReason();
 
     internal static string? SkipReason()
     {
@@ -52,8 +49,5 @@ public sealed class IntegrationFactAttribute : FactAttribute
 
 public sealed class IntegrationTheoryAttribute : TheoryAttribute
 {
-    public IntegrationTheoryAttribute()
-    {
-        Skip = IntegrationFactAttribute.SkipReason();
-    }
+    public IntegrationTheoryAttribute() => Skip = IntegrationFactAttribute.SkipReason();
 }
