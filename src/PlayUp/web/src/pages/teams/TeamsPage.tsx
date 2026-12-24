@@ -33,6 +33,7 @@ import { TeamCrest } from '../../playup-ui/TeamCrest';
 import { useDismissLayer } from '@myclub/design-system';
 import { deriveShortName, SHORT_NAME_MAX_LENGTH } from './deriveShortName';
 import { LogoMediaField } from './LogoMediaField';
+import { useLogoUpload, type LogoUpload } from './useLogoUpload';
 import { CloseIcon } from '../../playup-ui/icons/shellIcons';
 import {
   CheckIcon,
@@ -691,8 +692,10 @@ function AddEntryDialog({
   const [primaryColor, setPrimaryColor] = useState('');
   const [secondaryColor, setSecondaryColor] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const logoUpload = useLogoUpload(open, setLogoMediaId);
 
   const isDirty =
+    logoUpload.uploading ||
     displayName.trim().length > 0 ||
     shortName.trim().length > 0 ||
     logoMediaId != null ||
@@ -754,6 +757,7 @@ function AddEntryDialog({
     displayName.trim().length > 0 &&
     shortName.trim().length > 0 &&
     shortName.trim().length <= SHORT_NAME_MAX_LENGTH &&
+    !logoUpload.uploading &&
     !addMutation.isPending;
 
   function requestClose() {
@@ -842,7 +846,7 @@ function AddEntryDialog({
               setShortNameTouched(true);
               setShortName(value);
             }}
-            onLogo={setLogoMediaId}
+            logoUpload={logoUpload}
             onPrimary={setPrimaryColor}
             onSecondary={setSecondaryColor}
           />
@@ -897,8 +901,10 @@ function IdentityDialog({
   const baselineLogo = entry?.logoMediaId ?? null;
   const baselinePrimary = entry?.primaryColor ?? '';
   const baselineSecondary = entry?.secondaryColor ?? '';
+  const logoUpload = useLogoUpload(open, setLogoMediaId);
 
   const isDirty =
+    logoUpload.uploading ||
     name.trim() !== baselineName.trim() ||
     shortName.trim() !== baselineShort.trim() ||
     logoMediaId !== baselineLogo ||
@@ -974,6 +980,7 @@ function IdentityDialog({
     name.trim().length > 0 &&
     shortName.trim().length > 0 &&
     shortName.trim().length <= SHORT_NAME_MAX_LENGTH &&
+    !logoUpload.uploading &&
     !saveMutation.isPending;
 
   function requestClose() {
@@ -1059,7 +1066,7 @@ function IdentityDialog({
               setShortNameTouched(true);
               setShortName(value);
             }}
-            onLogo={setLogoMediaId}
+            logoUpload={logoUpload}
             onPrimary={setPrimaryColor}
             onSecondary={setSecondaryColor}
           />
@@ -1108,7 +1115,7 @@ function IdentityFields({
   shortNameMessageTone = 'hint',
   onName,
   onShortName,
-  onLogo,
+  logoUpload,
   onPrimary,
   onSecondary,
 }: {
@@ -1124,7 +1131,7 @@ function IdentityFields({
   shortNameMessageTone?: FieldMessageTone;
   onName: (value: string) => void;
   onShortName: (value: string) => void;
-  onLogo: (value: string | null) => void;
+  logoUpload: LogoUpload;
   onPrimary: (value: string) => void;
   onSecondary: (value: string) => void;
 }) {
@@ -1180,7 +1187,7 @@ function IdentityFields({
       </Field>
       <LogoMediaField
         value={logoMediaId}
-        onChange={onLogo}
+        upload={logoUpload}
         disabled={disabled}
         label={t('logo')}
       />
