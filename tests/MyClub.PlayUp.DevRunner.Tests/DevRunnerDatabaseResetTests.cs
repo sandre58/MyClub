@@ -12,22 +12,15 @@ using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.DevRunner;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
-using Npgsql;
+using Testcontainers.PostgreSql;
 using Xunit;
 
 namespace MyClub.PlayUp.DevRunner.Tests;
 
-/// <summary>
-/// Exercises <see cref="PostgresWorkspaceStore"/> reset against local Compose PostgreSQL (same stack as DevRunner).
-/// Testcontainers default databases reject <c>DROP DATABASE</c> while the EF session is attached.
-/// </summary>
 [Trait("Category", "Integration")]
 public sealed class DevRunnerDatabaseResetTests : IAsyncLifetime
 {
-    private const string AdminConnectionString =
-        "Host=127.0.0.1;Port=5432;Database=postgres;Username=myclub;Password=postgres;Pooling=false";
-
-    private const string DatabaseName = "myclub_dev_runner_reset_test";
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
 
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 1, 12, 0, 0, TimeSpan.Zero));
 
@@ -40,28 +33,10 @@ public sealed class DevRunnerDatabaseResetTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        if (!IntegrationTestGate.CheckDockerSocket())
-        {
-            return;
-        }
-
-        await using (var admin = new NpgsqlConnection(AdminConnectionString))
-        {
-            await admin.OpenAsync().ConfigureAwait(false);
-#pragma warning disable CA2100
-            await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{DatabaseName}\";", admin);
-#pragma warning restore CA2100
-            await drop.ExecuteNonQueryAsync().ConfigureAwait(false);
-#pragma warning disable CA2100
-            await using var create = new NpgsqlCommand($"CREATE DATABASE \"{DatabaseName}\";", admin);
-#pragma warning restore CA2100
-            await create.ExecuteNonQueryAsync().ConfigureAwait(false);
-        }
-
-        var connectionString =
-            $"Host=127.0.0.1;Port=5432;Database={DatabaseName};Username=myclub;Password=postgres;Pooling=false";
+        await _container.StartAsync().ConfigureAwait(false);
         Directory.CreateDirectory(_mediaStorageRoot);
 
+        var connectionString = _container.GetConnectionString();
         var services = new ServiceCollection();
         services.AddPlayUpInfrastructure(connectionString);
         services.AddDevRunnerPlayUpDatabaseReset();
@@ -81,34 +56,20 @@ public sealed class DevRunnerDatabaseResetTests : IAsyncLifetime
             await _provider.DisposeAsync().ConfigureAwait(false);
         }
 
+        await _container.DisposeAsync().ConfigureAwait(false);
+
         if (Directory.Exists(_mediaStorageRoot))
         {
             Directory.Delete(_mediaStorageRoot, true);
         }
-
-        if (!IntegrationTestGate.CheckDockerSocket())
-        {
-            return;
-        }
-
-        NpgsqlConnection.ClearAllPools();
-        await using var admin = new NpgsqlConnection(AdminConnectionString);
-        await admin.OpenAsync().ConfigureAwait(false);
-#pragma warning disable CA2100
-        await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{DatabaseName}\";", admin);
-#pragma warning restore CA2100
-        await drop.ExecuteNonQueryAsync().ConfigureAwait(false);
     }
 
     [IntegrationFact]
     public async Task DevRunner_workspace_reset_clears_play_up_data()
     {
-        if (_provider is null)
-        {
-            return;
-        }
+        var provider = _provider ?? throw new InvalidOperationException("Fixture is not initialized.");
 
-        await using (var seedScope = _provider.CreateAsyncScope())
+        await using (var seedScope = provider.CreateAsyncScope())
         {
             var competitions = seedScope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
             var unitOfWork = seedScope.ServiceProvider.GetRequiredService<IUnitOfWork>();
@@ -119,9 +80,9 @@ public sealed class DevRunnerDatabaseResetTests : IAsyncLifetime
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
         }
 
-        await _provider.GetRequiredService<IWorkspaceStore>().ResetAsync().ConfigureAwait(false);
+        await provider.GetRequiredService<IWorkspaceStore>().ResetAsync().ConfigureAwait(false);
 
-        await using (var verifyScope = _provider.CreateAsyncScope())
+        await using (var verifyScope = provider.CreateAsyncScope())
         {
             var competitions = verifyScope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
             (await competitions.ListAsync().ConfigureAwait(false)).Should().BeEmpty();
