@@ -44,9 +44,11 @@ public static class AddStageRound
             ? throw new ApplicationFailureException(
                 "Manual round addition is not allowed on a multi-round cup tree.",
                 ApplicationErrorCodes.CupTreeManualRoundForbidden)
-            : tieFormat is null
-                ? stage.AddRound(name, clock)
-                : stage.AddRound(name, tieFormat, clock);
+            : RequestedRuleValue.Build(
+                () => tieFormat is null
+                    ? stage.AddRound(name, clock)
+                    : stage.AddRound(name, tieFormat, clock),
+                StageErrorCodes.InvalidDisplayName);
     }
 
     /// <summary>

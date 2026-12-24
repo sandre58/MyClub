@@ -29,6 +29,8 @@ public static class AddStageMatchday
         var resolved = number ?? (stage.Matchdays.Count == 0
             ? 1
             : stage.Matchdays.Max(matchday => matchday.Number) + 1);
-        return stage.AddMatchday(resolved, clock);
+        return RequestedRuleValue.Build(
+            () => stage.AddMatchday(resolved, clock),
+            StageErrorCodes.MatchdayInvalid);
     }
 }

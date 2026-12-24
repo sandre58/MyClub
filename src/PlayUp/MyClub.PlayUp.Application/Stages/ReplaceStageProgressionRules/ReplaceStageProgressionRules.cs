@@ -49,6 +49,7 @@ public static class ReplaceStageProgressionRules
                 domainIntents.Add(ToDomainIntent(stage, spec));
             }
 
+            EnsureConsistentIntents(domainIntents);
             afterRules = ProgressionRules.FromIntents(domainIntents, stage.Rounds, stage.BracketPairs, stage.CupShape);
         }
 
@@ -206,15 +207,32 @@ public static class ReplaceStageProgressionRules
             ? spec.DestinationGroupIds
             : null;
 
-        return new ProgressionIntent(
-            intentId,
-            spec.Order,
-            spec.RoundId,
-            spec.Outcome,
-            spec.DestinationStageId,
-            slotKeys,
-            groupIds,
-            spec.DestinationForm);
+        return RequestedRuleValue.Build(
+            () => new ProgressionIntent(
+                intentId,
+                spec.Order,
+                spec.RoundId,
+                spec.Outcome,
+                spec.DestinationStageId,
+                slotKeys,
+                groupIds,
+                spec.DestinationForm));
+    }
+
+    // Refusals that the intents alone decide; expansion repeats them next to tree-dependent ones.
+    private static void EnsureConsistentIntents(List<ProgressionIntent> intents)
+    {
+        var slots = intents
+            .SelectMany(intent => intent.DestinationSlotKeys.Select(key => (intent.DestinationStageId, key)))
+            .ToArray();
+        if (intents.DistinctBy(intent => intent.Order).Count() != intents.Count
+            || slots.Distinct().Count() != slots.Length)
+        {
+            throw new ApplicationFailureException(
+                "Progression intents require unique orders and unique slot destinations.",
+                RulesErrorCodes.ProgressionRulesInvalid,
+                ApplicationErrorCategory.Invalid);
+        }
     }
 }
 

@@ -26,6 +26,8 @@ public static class RenameDeclaredMember
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(clock);
-        competition.RenameDeclaredMember(entryId, memberId, displayName, clock);
+        RequestedRuleValue.Run(
+            () => competition.RenameDeclaredMember(entryId, memberId, displayName, clock),
+            CompetitionErrorCodes.InvalidMemberDisplayName);
     }
 }

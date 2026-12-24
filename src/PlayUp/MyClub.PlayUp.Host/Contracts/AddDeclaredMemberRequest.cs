@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Competitions;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -13,4 +14,4 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// </summary>
 /// <param name="DisplayName">Member display name.</param>
 /// <param name="Role">Player or staff for this participation.</param>
-public sealed record AddDeclaredMemberRequest(string DisplayName, DeclaredMemberRole Role);
+public sealed record AddDeclaredMemberRequest([property: JsonRequired] string DisplayName, DeclaredMemberRole Role);

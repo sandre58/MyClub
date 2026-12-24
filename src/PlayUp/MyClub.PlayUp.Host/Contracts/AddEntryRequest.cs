@@ -4,6 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
+
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
@@ -16,7 +18,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="PrimaryColor">Optional primary kit color (#RRGGBB).</param>
 /// <param name="SecondaryColor">Optional secondary kit color (#RRGGBB).</param>
 public sealed record AddEntryRequest(
-    string DisplayName,
+    [property: JsonRequired] string DisplayName,
     Guid? TeamId = null,
     string? ShortName = null,
     Guid? LogoMediaId = null,

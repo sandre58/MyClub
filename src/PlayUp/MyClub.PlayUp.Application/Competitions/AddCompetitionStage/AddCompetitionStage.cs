@@ -43,7 +43,7 @@ public static class AddCompetitionStage
         var isClassifying = intent.Format is not StructureFormatKind.Cup;
         var stage = Stage.Create(
             competition.Id,
-            new StageName(intent.StageName),
+            RequestedRuleValue.Build(() => new StageName(intent.StageName)),
             StageRegulation.MaterializeFrom(competition.Regulation, isClassifying),
             DefaultsBinding.AllBound(isClassifying),
             clock);

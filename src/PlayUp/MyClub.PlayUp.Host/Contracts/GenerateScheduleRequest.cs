@@ -4,6 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
+
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
@@ -14,7 +16,7 @@ public sealed record GenerateScheduleRequest(
     DateTimeOffset HorizonStart,
     DateTimeOffset HorizonEnd,
     int GranularityMinutes,
-    string TimeZoneId,
-    IReadOnlyList<Guid> ResourceIds,
+    string? TimeZoneId,
+    [property: JsonRequired] IReadOnlyList<Guid> ResourceIds,
     IReadOnlyList<Guid>? TargetMatchIds = null,
     int MatchDurationMinutes = 90);

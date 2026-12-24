@@ -54,10 +54,12 @@ public static class ReplaceStageFinalRankingRules
                     ApplicationErrorCodes.InvalidStructureIntent);
             }
 
-            domainPaths.Add(new FinalRankingPath(spec.SourcePairKey, spec.Outcome, spec.Rank));
+            domainPaths.Add(
+                RequestedRuleValue.Build(() => new FinalRankingPath(spec.SourcePairKey, spec.Outcome, spec.Rank)));
         }
 
-        stage.ReplaceFinalRankingRules(new FinalRankingRules(domainPaths), clock);
+        var rules = RequestedRuleValue.Build(() => new FinalRankingRules(domainPaths));
+        stage.ReplaceFinalRankingRules(rules, clock);
     }
 }
 

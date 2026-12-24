@@ -29,6 +29,8 @@ public static class SetCompetitionSchedule
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(clock);
-        competition.SetSchedule(scheduledStart, scheduledEnd, clock);
+        RequestedRuleValue.Run(
+            () => competition.SetSchedule(scheduledStart, scheduledEnd, clock),
+            CompetitionErrorCodes.InvalidSchedule);
     }
 }

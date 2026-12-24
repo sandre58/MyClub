@@ -89,6 +89,10 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
             GroupPlacementRejectedException rejected => MapCategory(rejected.Category, rejected.Code),
             DomainException { Code: { } code } domain when IsNotFoundCode(code) =>
                 (StatusCodes.Status404NotFound, "Not found", domain.Code),
+
+            // Stored identifiers are never empty: only a request can supply one.
+            DomainException { Code: CommonErrorCodes.IdEmpty } domain =>
+                (StatusCodes.Status400BadRequest, "Invalid request", domain.Code),
             DomainException domain =>
                 (StatusCodes.Status409Conflict, "Domain rule violation", domain.Code),
             _ => (null, null, null)

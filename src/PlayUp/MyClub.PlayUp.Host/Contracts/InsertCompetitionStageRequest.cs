@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Application.Reads;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -26,10 +27,10 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="SwissRoundCount">Swiss planned rounds K (≥ 1).</param>
 /// <param name="SwissTeamCount">Swiss team count N (2 ≤ N ≤ entry-rules maximum).</param>
 public sealed record InsertCompetitionStageRequest(
-    string Format,
-    string Name,
+    [property: JsonRequired] string Format,
+    string? Name,
     Guid AnchorStageId,
-    string Position,
+    string? Position,
     int? GroupCount = null,
     int? ParticipantsPerGroup = null,
     int[]? GroupCapacities = null,

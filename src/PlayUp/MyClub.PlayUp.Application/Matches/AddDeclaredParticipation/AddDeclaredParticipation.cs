@@ -62,6 +62,8 @@ public static class AddDeclaredParticipation
         int? jerseyNumber)
     {
         MatchSheetEligibility.EnsurePlayerEligible(entry, memberId);
-        return match.AddDeclaredParticipation(memberId, side, compositionStatus, clock, jerseyNumber);
+        return RequestedRuleValue.Build(
+            () => match.AddDeclaredParticipation(memberId, side, compositionStatus, clock, jerseyNumber),
+            MatchErrorCodes.InvalidJerseyNumber);
     }
 }

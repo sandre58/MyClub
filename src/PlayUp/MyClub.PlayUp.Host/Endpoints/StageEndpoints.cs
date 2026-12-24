@@ -85,7 +85,7 @@ internal static class StageEndpoints
             {
                 ArgumentNullException.ThrowIfNull(request);
                 var slot = await executor
-                    .AddStageSlotAsync(new StageId(stageId), request.SlotKey, cancellationToken)
+                    .AddStageSlotAsync(new StageId(stageId), ToSlotKey(request.SlotKey), cancellationToken)
                     .ConfigureAwait(false);
                 return Results.Created(
                     $"/stages/{stageId}/slots/{Uri.EscapeDataString(slot.SlotKey)}",
@@ -113,7 +113,7 @@ internal static class StageEndpoints
                 await executor
                     .AssignEntryToSlotAsync(
                         new StageId(stageId),
-                        slotKey,
+                        ToSlotKey(slotKey),
                         new EntryId(request.EntryId),
                         request.ExpectedEntryId is { } expected ? new EntryId(expected) : null,
                         cancellationToken)
@@ -140,7 +140,7 @@ internal static class StageEndpoints
                 await executor
                     .ClearSlotAssignmentAsync(
                         new StageId(stageId),
-                        slotKey,
+                        ToSlotKey(slotKey),
                         expectedEntryId is { } expected ? new EntryId(expected) : null,
                         cancellationToken)
                     .ConfigureAwait(false);
@@ -390,6 +390,7 @@ internal static class StageEndpoints
             {
                 ArgumentNullException.ThrowIfNull(request);
                 RulesReplaceBodyGuard.EnsureListOrClear(request.Clear, request.Intents?.Count);
+                RequestElements.EnsureNoNull(request.Intents);
                 if (request.Intents is { Count: > 0 })
                 {
                     IReadOnlyList<ProgressionIntentSpec> intents =
@@ -432,6 +433,7 @@ internal static class StageEndpoints
             {
                 ArgumentNullException.ThrowIfNull(request);
                 RulesReplaceBodyGuard.EnsureListOrClear(request.Clear, request.Intents?.Count);
+                RequestElements.EnsureNoNull(request.Intents);
                 if (request.Intents is { Count: > 0 })
                 {
                     IReadOnlyList<QualificationIntentSpec> intents =
@@ -472,6 +474,7 @@ internal static class StageEndpoints
             {
                 ArgumentNullException.ThrowIfNull(request);
                 RulesReplaceBodyGuard.EnsureListOrClear(request.Clear, request.Paths?.Count);
+                RequestElements.EnsureNoNull(request.Paths);
                 IReadOnlyList<FinalRankingPathSpec>? paths = null;
                 if (request.Paths is { Count: > 0 })
                 {
@@ -679,6 +682,7 @@ internal static class StageEndpoints
                     defaultTieFormat = defaultRequest.Clear ? null : MapTieFormatRequest(defaultRequest);
                 }
 
+                RequestElements.EnsureNoNull(request.RoundEdits);
                 var roundEdits = (request.RoundEdits ?? [])
                     .Select(edit =>
                     {
@@ -899,6 +903,8 @@ internal static class StageEndpoints
                     return InvalidReleaseBody();
                 }
 
+                RequestElements.EnsureNoNull(request.Places);
+
                 var result = await executor.ConfirmDefinitiveResolutionReleaseAsync(
                     new StageId(sourceId),
                     request.DestinationStageId is { } destination ? new StageId(destination) : null,
@@ -942,6 +948,8 @@ internal static class StageEndpoints
                 {
                     return InvalidReleaseBody();
                 }
+
+                RequestElements.EnsureNoNull(request.Places);
 
                 var result = await executor.ConfirmDeletedSourceDefinitiveReleaseAsync(
                     new StageId(destinationId),
@@ -1211,6 +1219,7 @@ internal static class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
+                RequestElements.EnsureNoNull(request.Assignments);
                 await executor
                     .ApplyScheduleAsync(
                         new StageId(stageId),
@@ -1222,6 +1231,9 @@ internal static class StageEndpoints
                 return Results.NoContent();
             });
     }
+
+    private static SlotKey ToSlotKey(string slotKey) =>
+        RequestedRuleValue.Build(() => SlotKey.Create(slotKey));
 
     private static CascadeReplaceResponse ToCascadeReplaceResponse(CascadeReplaceResult result) =>
         new(

@@ -4,6 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
+
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
@@ -22,7 +24,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="SwissRoundCount">Swiss planned rounds K (≥ 1). Round 1 matches are created from the cases.</param>
 /// <param name="SwissTeamCount">Swiss team count N (2 ≤ N ≤ entry-rules maximum).</param>
 public sealed record ConfigureStructureRequest(
-    string Format,
+    [property: JsonRequired] string Format,
     string? StageName = null,
     int? GroupCount = null,
     int? ParticipantsPerGroup = null,

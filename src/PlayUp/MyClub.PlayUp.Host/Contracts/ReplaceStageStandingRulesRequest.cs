@@ -22,5 +22,5 @@ public sealed record ReplaceStageStandingRulesRequest(
     int WinPoints,
     int DrawPoints,
     int LossPoints,
-    IReadOnlyList<RankingCriterion> RankingCriteria,
+    IReadOnlyList<RankingCriterion>? RankingCriteria,
     HeadToHeadMode? HeadToHeadMode = null);

@@ -205,14 +205,14 @@ public sealed partial class UseCaseExecutor
             {
                 loaded = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
                 await EnsureLogoMediaExistsAsync(logoMediaId, innerToken).ConfigureAwait(false);
-                var resolvedShortName = string.IsNullOrWhiteSpace(shortName)
-                    ? ShortName.FromDisplayName(displayName)
-                    : ShortName.CreateRequired(shortName);
-                var presentation = new EntryPresentation(
-                    resolvedShortName,
-                    LogoMediaId.Create(logoMediaId),
-                    TeamColor.Create(primaryColor),
-                    TeamColor.Create(secondaryColor));
+                var presentation = RequestedRuleValue.Build(
+                    () => new EntryPresentation(
+                        string.IsNullOrWhiteSpace(shortName)
+                            ? ShortName.FromDisplayName(displayName)
+                            : ShortName.CreateRequired(shortName),
+                        LogoMediaId.Create(logoMediaId),
+                        TeamColor.Create(primaryColor),
+                        TeamColor.Create(secondaryColor)));
                 AddEntry.Execute(
                     loaded,
                     displayName,

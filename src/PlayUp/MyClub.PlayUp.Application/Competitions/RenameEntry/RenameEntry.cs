@@ -25,6 +25,8 @@ public static class RenameEntry
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(clock);
-        competition.RenameEntry(entryId, displayName, clock);
+        RequestedRuleValue.Run(
+            () => competition.RenameEntry(entryId, displayName, clock),
+            CompetitionErrorCodes.InvalidDisplayName);
     }
 }

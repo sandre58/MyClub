@@ -4,11 +4,13 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
+
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>HTTP body for renaming a stage.</summary>
 /// <param name="Name">New display name.</param>
-public sealed record RenameStageRequest(string Name);
+public sealed record RenameStageRequest([property: JsonRequired] string Name);
 
 /// <summary>HTTP body for adding a matchday.</summary>
 /// <param name="Number">Optional 1-based number; next available when omitted.</param>
@@ -31,7 +33,7 @@ public sealed record SetGroupCapacityRequest(int Capacity);
 
 /// <summary>HTTP body for match generation format.</summary>
 /// <param name="Format">SingleRoundRobin | DoubleRoundRobin.</param>
-public sealed record ReplaceStageMatchGenerationFormatRequest(string Format);
+public sealed record ReplaceStageMatchGenerationFormatRequest(string? Format);
 
 /// <summary>HTTP body for Swiss planned rounds.</summary>
 /// <param name="RoundCount">Planned Swiss rounds K (≥ 1).</param>

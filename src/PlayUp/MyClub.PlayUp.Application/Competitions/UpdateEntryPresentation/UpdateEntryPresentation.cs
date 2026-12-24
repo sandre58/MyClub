@@ -35,13 +35,12 @@ public static class UpdateEntryPresentation
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(clock);
-        competition.UpdateEntryPresentation(
-            entryId,
-            new EntryPresentation(
+        var presentation = RequestedRuleValue.Build(
+            () => new EntryPresentation(
                 ShortName.CreateRequired(shortName),
                 LogoMediaId.Create(logoMediaId),
                 TeamColor.Create(primaryColor),
-                TeamColor.Create(secondaryColor)),
-            clock);
+                TeamColor.Create(secondaryColor)));
+        competition.UpdateEntryPresentation(entryId, presentation, clock);
     }
 }

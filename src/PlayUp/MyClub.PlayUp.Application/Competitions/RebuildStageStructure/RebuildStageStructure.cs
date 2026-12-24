@@ -74,7 +74,7 @@ public static class RebuildStageStructure
 
         if (!string.Equals(stage.Name.Value, intent.StageName, StringComparison.Ordinal))
         {
-            stage.Rename(new StageName(intent.StageName));
+            stage.Rename(RequestedRuleValue.Build(() => new StageName(intent.StageName)));
         }
 
         return StructureSkeleton.Rebuild(competition, stage, draws, intent, clock, competitionStages);
