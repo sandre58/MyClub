@@ -84,10 +84,6 @@ try
             context.ProblemDetails.Extensions["correlationId"] = context.HttpContext.GetCorrelationId());
     builder.Services.AddExceptionHandler<MediaExceptionHandler>();
     builder.Services.AddExceptionHandler<PlayUpExceptionHandler>();
-    var healthCheckOptions = new HealthCheckOptions
-    {
-        ResponseWriter = MinimalHealthCheckResponseWriter.WriteAsync
-    };
 
     builder.Services.AddHealthChecks()
         .AddCheck<PlayUpDatabaseHealthCheck>(
@@ -117,7 +113,14 @@ try
     });
     app.UseExceptionHandler();
 
-    app.MapHealthChecks("/health", healthCheckOptions);
+    // Liveness runs no check: a database outage must not make the process look dead.
+    app.MapHealthChecks(
+        "/health",
+        new HealthCheckOptions
+        {
+            Predicate = static _ => false,
+            ResponseWriter = MinimalHealthCheckResponseWriter.WriteAsync
+        });
     app.MapHealthChecks(
         "/health/ready",
         new HealthCheckOptions
