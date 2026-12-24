@@ -40,6 +40,26 @@ public sealed class MediaItemTests
         act.Should().Throw<DomainException>().Which.Code.Should().Be(MediaErrorCodes.PayloadTooLarge);
     }
 
+    [Theory]
+    [InlineData("a\0b.png", "ab.png")]
+    [InlineData("cr\r\nest\t.png", "crest.png")]
+    [InlineData("\u007fcrest\u0085.png", "crest.png")]
+    [InlineData("\0 crest.png", "crest.png")]
+    public void Create_WithControlCharactersInOriginalName_RemovesThem(string originalName, string expected)
+    {
+        var media = MediaItem.Create(MediaContentTypes.Png, 128, originalName, DateTimeOffset.UtcNow);
+
+        media.OriginalName.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Create_WithOnlyControlCharactersInOriginalName_StoresNoName()
+    {
+        var media = MediaItem.Create(MediaContentTypes.Png, 128, "\0\u0001", DateTimeOffset.UtcNow);
+
+        media.OriginalName.Should().BeNull();
+    }
+
     [Fact]
     public void MediaId_Empty_Throws()
     {
