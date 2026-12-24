@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MyClub.PlayUp.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(PlayUpDbContext))]
-[Migration("20261222231001_RenameStageRegulationPlacementAwardRulesToFinalRankingRules")]
-partial class _20261222231001_RenameStageRegulationPlacementAwardRulesToFinalRankingRules
+[Migration("20261224102102_InitialPlayUp")]
+partial class _20261224102102_InitialPlayUp
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -456,7 +456,76 @@ partial class _20261222231001_RenameStageRegulationPlacementAwardRulesToFinalRan
                 b.ToTable("stage_standing_penalties");
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.CompetitionStageRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Outbox.OutboxMessage", b =>
+            {
+                var position = b.Property<long>("Position")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint")
+                    .HasColumnName("position");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(position);
+
+                b.Property<Guid>("AggregateId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("aggregate_id");
+
+                b.Property<string>("AggregateType")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("aggregate_type");
+
+                b.Property<int>("AttemptCount")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0)
+                    .HasColumnName("attempt_count");
+
+                b.Property<Guid?>("CompetitionId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("competition_id");
+
+                b.Property<Guid>("EventId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("event_id");
+
+                b.Property<string>("EventType")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)")
+                    .HasColumnName("event_type");
+
+                b.Property<string>("LastError")
+                    .HasMaxLength(4096)
+                    .HasColumnType("character varying(4096)")
+                    .HasColumnName("last_error");
+
+                b.Property<DateTimeOffset>("OccurredOn")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("occurred_on");
+
+                b.Property<string>("Payload")
+                    .IsRequired()
+                    .HasColumnType("jsonb")
+                    .HasColumnName("payload");
+
+                b.Property<DateTimeOffset?>("ProcessedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("processed_at");
+
+                b.HasKey("Position");
+
+                b.HasIndex("EventId")
+                    .IsUnique()
+                    .HasDatabaseName("ux_outbox_messages_event_id");
+
+                b.HasIndex("OccurredOn")
+                    .HasDatabaseName("ix_outbox_messages_occurred_on");
+
+                b.ToTable("outbox_messages");
+            });
+
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.CompetitionStageRef", b =>
             {
                 b.Property<Guid>("CompetitionId")
                     .HasColumnType("uuid")
@@ -477,7 +546,7 @@ partial class _20261222231001_RenameStageRegulationPlacementAwardRulesToFinalRan
                 b.ToTable("competition_stage_refs");
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.FixtureAttachmentRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.FixtureAttachmentRef", b =>
             {
                 b.Property<Guid>("FixtureId")
                     .HasColumnType("uuid")
@@ -498,7 +567,7 @@ partial class _20261222231001_RenameStageRegulationPlacementAwardRulesToFinalRan
                 b.ToTable("fixture_attachments");
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.GroupEntryRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.GroupEntryRef", b =>
             {
                 b.Property<Guid>("GroupId")
                     .HasColumnType("uuid")
@@ -1144,7 +1213,7 @@ partial class _20261222231001_RenameStageRegulationPlacementAwardRulesToFinalRan
                     .IsRequired();
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.CompetitionStageRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.CompetitionStageRef", b =>
             {
                 b.HasOne("MyClub.PlayUp.Domain.Competitions.Competition", null)
                     .WithMany()
@@ -1159,7 +1228,7 @@ partial class _20261222231001_RenameStageRegulationPlacementAwardRulesToFinalRan
                     .IsRequired();
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.FixtureAttachmentRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.FixtureAttachmentRef", b =>
             {
                 b.HasOne("MyClub.PlayUp.Domain.Stages.Fixture", null)
                     .WithMany()
@@ -1174,7 +1243,7 @@ partial class _20261222231001_RenameStageRegulationPlacementAwardRulesToFinalRan
                     .IsRequired();
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.GroupEntryRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.GroupEntryRef", b =>
             {
                 b.HasOne("MyClub.PlayUp.Domain.Stages.Group", null)
                     .WithMany()
