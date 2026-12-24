@@ -57,7 +57,6 @@ export interface OverviewView {
   availableActions: OverviewAction[];
   naturalProgression: OverviewNaturalProgression | null;
   closureHint: OverviewClosureHint;
-  navigationHints: OverviewNavigationHint[];
 }
 
 /** Read projection — competition final placements (not Domain). */
@@ -303,12 +302,4 @@ export interface OverviewNaturalProgression {
 export interface OverviewClosureHint {
   canCompleteNormally: boolean;
   blockerCodes: string[];
-}
-
-export interface OverviewNavigationHint {
-  targetType: string;
-  targetId: string;
-  matchId: string | null;
-  stageId: string | null;
-  competitionId: string | null;
 }

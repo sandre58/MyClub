@@ -35,4 +35,37 @@ public sealed class ProgressionImpactWitnessCompositionTests
                 ProgressionPathProductionParticipationWitness.Verdict.ParticipationAmbiguous)
             .Should()
             .Be(ProgressionImpactWitnessComposition.CombinedBlockReason.DownstreamProductionAmbiguous);
+
+    /// <summary>
+    /// Test-local mirror of the former production helper (G-OPS3 WC2 contract).
+    /// </summary>
+    private static class ProgressionImpactWitnessComposition
+    {
+        internal static CombinedBlockReason Combine(
+            ProgressionPathConsumptionWitness.Verdict wc1,
+            ProgressionPathProductionParticipationWitness.Verdict wc2) =>
+            wc1 switch
+            {
+                ProgressionPathConsumptionWitness.Verdict.ConsumedLoss => CombinedBlockReason.FeedConsumed,
+                ProgressionPathConsumptionWitness.Verdict.ConsumedAmbiguous => CombinedBlockReason
+                    .FeedConsumedAmbiguous,
+                _ => wc2 switch
+                {
+                    ProgressionPathProductionParticipationWitness.Verdict.Participating => CombinedBlockReason
+                        .DownstreamProduction,
+                    ProgressionPathProductionParticipationWitness.Verdict.ParticipationAmbiguous => CombinedBlockReason
+                        .DownstreamProductionAmbiguous,
+                    _ => CombinedBlockReason.None
+                }
+            };
+
+        internal enum CombinedBlockReason
+        {
+            None,
+            FeedConsumed,
+            FeedConsumedAmbiguous,
+            DownstreamProduction,
+            DownstreamProductionAmbiguous
+        }
+    }
 }

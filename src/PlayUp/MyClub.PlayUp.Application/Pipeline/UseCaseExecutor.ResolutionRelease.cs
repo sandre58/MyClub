@@ -16,44 +16,6 @@ namespace MyClub.PlayUp.Application.Pipeline;
 public sealed partial class UseCaseExecutor
 {
     /// <summary>
-    /// Backfills persisted resolution provenance for all stages of a competition (idempotent rattrapage).
-    /// </summary>
-    /// <param name="competitionId">Competition identity.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>Counter report for the run.</returns>
-    public async Task<BackfillResolutionProvenanceReport> BackfillResolutionProvenanceAsync(
-        CompetitionId competitionId,
-        CancellationToken cancellationToken = default)
-    {
-        BackfillResolutionProvenanceReport? report = null;
-        await ExecuteOnCompetitionAsync(
-            competitionId,
-            async innerToken =>
-            {
-                var competition = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
-                CompetitionStageGuard.EnsureStagesWritable(competition);
-                var competitionStages =
-                    await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
-                var stageIds = competitionStages.Select(stage => stage.Id).ToArray();
-                var matchesByStage = stageIds.Length == 0
-                    ? new Dictionary<StageId, IReadOnlyList<Match>>()
-                    : await matches.ListByStageIdsForUpdateAsync(stageIds, innerToken).ConfigureAwait(false);
-
-                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
-                var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
-                report = BackfillResolutionProvenance.Execute(
-                    competition,
-                    competitionStages,
-                    drawsByStage,
-                    penaltiesByStage,
-                    matchesByStage);
-                await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
-            },
-            cancellationToken).ConfigureAwait(false);
-        return report!;
-    }
-
-    /// <summary>
     /// Previews a cascade replacement without persisting it.
     /// </summary>
     public async Task<CascadeReplaceResult> PreviewCascadeReplaceAsync(

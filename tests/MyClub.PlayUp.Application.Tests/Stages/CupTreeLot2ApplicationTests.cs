@@ -1132,7 +1132,7 @@ public sealed class CupTreeLot2ApplicationTests
     }
 
     private void StartCupStage(Stage stage) =>
-        StartStage.ExecuteForLoadedMatches(stage, _clock, _matches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, _matches);
 
     private MaterializeCupFromOccupiedSlotsResult Track(MaterializeCupFromOccupiedSlotsResult result)
     {

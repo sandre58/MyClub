@@ -123,7 +123,6 @@ export function overviewView(
     availableActions: [],
     naturalProgression: null,
     closureHint: { canCompleteNormally: false, blockerCodes: [] },
-    navigationHints: [],
     ...overrides,
   };
 }

@@ -155,16 +155,9 @@ public static class GenerateNextRound
         }
         else if (existingRound is not null)
         {
-            return TryReturnAlreadyCompleteRoundWithoutFingerprint(stage, existingRound, participants, existingMatches)
-                ? BuildAlreadyCompleteResult(stage, existingRound, participants.Count, existingMatches)
-                : throw new ApplicationFailureException(
-                    "Swiss round already generated; reload the preview before retrying.",
-                    ApplicationErrorCodes.SwissRoundAlreadyGenerated);
-        }
-
-        if (existingRound is not null)
-        {
-            return BuildAlreadyCompleteResult(stage, existingRound, participants.Count, existingMatches);
+            throw new ApplicationFailureException(
+                "Swiss round already generated; reload the preview before retrying.",
+                ApplicationErrorCodes.SwissRoundAlreadyGenerated);
         }
 
         var nextNumber = stage.Matchdays.Count == 0
@@ -244,13 +237,6 @@ public static class GenerateNextRound
         existingRound is not null && !pairingPreview.IsNoSolution
             && string.Equals(previewFingerprint, expectedFingerprint, StringComparison.Ordinal)
               && IsRoundComplete(stage, existingRound, participants.Count, existingMatches);
-
-    private static bool TryReturnAlreadyCompleteRoundWithoutFingerprint(
-        Stage stage,
-        Matchday existingRound,
-        IReadOnlyList<EntryId> participants,
-        IReadOnlyList<Match> existingMatches) =>
-        IsRoundComplete(stage, existingRound, participants.Count, existingMatches);
 
     private static GenerateNextRoundResult BuildAlreadyCompleteResult(
         Stage stage,

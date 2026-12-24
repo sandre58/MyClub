@@ -400,7 +400,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             [stage],
             new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
-        StartStage.ExecuteForLoadedMatches(stage, _clock, semiMaterialized.CreatedMatches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, semiMaterialized.CreatedMatches);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,

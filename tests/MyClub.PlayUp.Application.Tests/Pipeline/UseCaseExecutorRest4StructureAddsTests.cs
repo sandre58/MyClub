@@ -15,6 +15,7 @@ using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Pipeline;
@@ -469,7 +470,7 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
             [scenario.Stage],
             new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
-        StartStage.ExecuteForLoadedMatches(scenario.Stage, _clock, materialized.CreatedMatches);
+        StartStageTestSupport.ExecuteForLoadedMatches(scenario.Stage, _clock, materialized.CreatedMatches);
         return scenario;
     }
 

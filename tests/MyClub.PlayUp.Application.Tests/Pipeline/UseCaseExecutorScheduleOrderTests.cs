@@ -277,7 +277,7 @@ public sealed class UseCaseExecutorScheduleOrderTests
     private World Finish(Competition competition, Stage stage, List<DomainMatch> matches)
     {
         stage.Prepare(_clock);
-        StartStage.ExecuteForLoadedMatches(stage, _clock, matches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, matches);
         competition.Prepare(_clock);
         competition.Start(_clock);
         return new World(competition, stage, matches);

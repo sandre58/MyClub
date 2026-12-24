@@ -74,13 +74,6 @@ public static class ApplicationErrorCodes
     public const string ProgressionRequiresRound = "Application.ProgressionRequiresRound";
 
     /// <summary>
-    /// Historical code: group-scoped paths once rejected before multi-Standing orchestration (7.0.9.2).
-    /// Prefer <see cref="QualificationStandingMissing"/> / <see cref="QualificationGroupNotFound"/>.
-    /// </summary>
-    [ApplicationErrorCategory(ApplicationErrorCategory.Invalid)]
-    public const string QualificationSourceNotSupported = "Application.QualificationSourceNotSupported";
-
-    /// <summary>
     /// Gets the code when a qualification path needs a standing that was not supplied.
     /// </summary>
     [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]

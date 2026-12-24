@@ -14,15 +14,9 @@ public enum MatchLoadProfile
     /// <summary>No match data.</summary>
     None = 0,
 
-    /// <summary>Status-only rows for completion diagnostics.</summary>
-    StatusOnly = 1,
-
     /// <summary>Minimal slice for Needs Attention (status, sides, result when finished).</summary>
-    AttentionSlice = 2,
+    AttentionSlice = 1,
 
     /// <summary>List projection without sheet owned collections.</summary>
-    SummaryRow = 3,
-
-    /// <summary>Full match aggregates (sheet collections hydrated).</summary>
-    Full = 4
+    SummaryRow = 2,
 }

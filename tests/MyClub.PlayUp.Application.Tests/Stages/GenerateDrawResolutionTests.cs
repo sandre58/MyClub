@@ -291,7 +291,6 @@ public sealed class GenerateDrawResolutionTests
 
         var applied = ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
-        applied.CreatedMatches.Should().BeEmpty();
         groupA.EntryIds.Should().HaveCount(2);
         groupB.EntryIds.Should().HaveCount(2);
         groupA.EntryIds.Concat(groupB.EntryIds).Should().BeEquivalentTo(entries);

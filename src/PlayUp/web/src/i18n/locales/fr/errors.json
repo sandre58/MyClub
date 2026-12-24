@@ -97,7 +97,6 @@
     "QualificationCandidatesEmpty": "Aucune équipe n’est qualifiable pour ce chemin.",
     "QualificationGroupNotFound": "Le groupe source de cette qualification est introuvable.",
     "QualificationMatchesRequired": "Terminez les matchs de la phase source avant d’appliquer la qualification.",
-    "QualificationSourceNotSupported": "Cette source de qualification n’est pas prise en charge.",
     "QualificationStandingMissing": "Le classement source est introuvable pour cette qualification.",
     "ReadyConsumerWouldBreak": "Cette modification casserait une phase aval déjà prête avec des équipes placées via la qualification — ajustez la phase aval ou repassez-la en brouillon.",
     "ResolutionReleaseBlockedByDraw": "L’équipe est encore dans un tirage dont les placements restent.",

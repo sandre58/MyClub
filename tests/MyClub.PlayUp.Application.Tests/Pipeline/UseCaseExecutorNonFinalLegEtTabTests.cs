@@ -166,7 +166,7 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
         stage.AttachMatch(fixture.Id, first.Id, 1, _clock);
         stage.AttachMatch(fixture.Id, second.Id, 2, _clock);
         stage.Prepare(_clock);
-        StartStage.ExecuteForLoadedMatches(stage, _clock, [first, second]);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, [first, second]);
         competition.Prepare(_clock);
         competition.Start(_clock);
         return (competition, stage, first, second);

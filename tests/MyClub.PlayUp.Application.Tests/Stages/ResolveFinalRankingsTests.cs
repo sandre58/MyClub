@@ -11,6 +11,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -126,7 +127,7 @@ public sealed class ResolveFinalRankingsTests
             ]),
             _clock);
 
-        var results = ResolveFinalRankings.ExecuteForFixture(stage, fixture.Id, [first, second]);
+        var results = ResolveFinalRankingsTestSupport.ExecuteForFixture(stage, fixture.Id, [first, second]);
 
         results.Should().ContainSingle(r => r.Rank == 1 && r.EntryId.Equals(away));
         results.Should().ContainSingle(r => r.Rank == 2 && r.EntryId.Equals(home));
@@ -138,7 +139,7 @@ public sealed class ResolveFinalRankingsTests
         var (stage, fixtureId, winner, _, match) = CreateAwardStage(1, 2, 3, 1);
         stage.AddSlot("Unused");
 
-        var results = ResolveFinalRankings.ExecuteForFixture(stage, fixtureId, [match]);
+        var results = ResolveFinalRankingsTestSupport.ExecuteForFixture(stage, fixtureId, [match]);
 
         results.Should().ContainSingle(r => r.Rank == 1 && r.EntryId.Equals(winner));
         stage.FindSlot("Unused")!.EntryId.Should().BeNull();

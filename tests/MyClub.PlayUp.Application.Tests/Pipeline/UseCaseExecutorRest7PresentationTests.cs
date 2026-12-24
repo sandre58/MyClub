@@ -365,53 +365,6 @@ public sealed class UseCaseExecutorRest7PresentationTests
         Task<StructureViewDto> act() => executor.ReplaceRegulationAsync(missingId, regulation => regulation);
     }
 
-    [Fact]
-    public async Task BackfillResolutionProvenanceAsync_persists_once_under_competition_lockAsync()
-    {
-        var competition = CreateCompetition.Execute("Backfill", _clock);
-        var (executor, unitOfWork) = CreateExecutor(competition);
-
-        var report = await executor.BackfillResolutionProvenanceAsync(competition.Id);
-
-        report.Should().NotBeNull();
-        unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
-        unitOfWork.Verify(
-            uow => uow.ExecuteExclusiveAsync(
-                competition.Id,
-                It.IsAny<Func<CancellationToken, Task>>(),
-                It.IsAny<CancellationToken>()),
-            Times.Once);
-    }
-
-    [Fact]
-    public async Task BackfillResolutionProvenanceAsync_when_missing_throws_after_entering_exclusive_writeAsync()
-    {
-        var missingId = CompetitionId.New();
-        var (executor, unitOfWork, matches, stages) = CreateConfiguredExecutor(null, null, missingId);
-
-        var act = () => executor.BackfillResolutionProvenanceAsync(missingId);
-
-        await act.Should().ThrowAsync<ApplicationFailureException>()
-            .Where(ex => ex.Code == ApplicationErrorCodes.CompetitionNotFound);
-        unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
-        unitOfWork.Verify(
-            uow => uow.ExecuteExclusiveAsync(
-                missingId,
-                It.IsAny<Func<CancellationToken, Task>>(),
-                It.IsAny<CancellationToken>()),
-            Times.Once);
-        matches.Verify(
-            repository => repository.ListByStageIdsForUpdateAsync(
-                It.IsAny<IReadOnlyList<StageId>>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
-        stages.Verify(
-            repository => repository.GetByIdsForUpdateAsync(
-                It.IsAny<IReadOnlyList<StageId>>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
-    }
-
     private static void SetupStructureReads(
         Mock<IMatchRepository> matches,
         Mock<IStageRepository> stages,

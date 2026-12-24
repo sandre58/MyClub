@@ -13,6 +13,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 using ReleaseDefinitiveResolutionsUseCase = MyClub.PlayUp.Application.Stages.ReleaseDefinitiveResolutions;
 
@@ -468,7 +469,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
             MaterializeCupFromOccupiedSlots.Execute(competition, stage, stage.DrawsOf(), ["T2-P1"], _matches, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
             competition, stage, "T2-P1", _clock, _matches, [stage], 2, 1);
-        StartStage.ExecuteForLoadedMatches(stage, _clock, _matches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, _matches);
         stage.Complete(_clock);
 
         var quarterFixture = stage.FindFixtureByBracketPairKey("P1")!;
@@ -578,7 +579,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
             quarter.InvalidateFinishedResult(_clock);
         }
 
-        StartStage.ExecuteForLoadedMatches(stage, _clock, _matches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, _matches);
         var stages = new List<Stage> { stage };
         var summaries = CupTreeLot3TestScaffold.Summaries(_matches);
         var releasable = ResolutionFreshnessDetector

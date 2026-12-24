@@ -64,11 +64,9 @@ public static class ApplyDraw
         return draw.Kind switch
         {
             DrawResolutionKind.Slot => new ApplyDrawResult(
-                ApplySlot(stage, draws, draw, clock, snapshots, stageMatches),
-                []),
+                ApplySlot(stage, draws, draw, clock, snapshots, stageMatches)),
             DrawResolutionKind.Group => new ApplyDrawResult(
-                ApplyGroup(stage, draws, draw, stageMatches),
-                []),
+                ApplyGroup(stage, draws, draw, stageMatches)),
             _ => throw new ApplicationFailureException(
                 $"ApplyDraw does not support draw kind '{draw.Kind}'.",
                 ApplicationErrorCodes.DrawKindNotSupported)

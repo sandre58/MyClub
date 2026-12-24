@@ -87,7 +87,6 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
             var result = ApplyDraw.Execute(stage, draws, drawId, _clock);
 
             result.SlotInstructions.Should().HaveCount(2);
-            result.CreatedMatches.Should().BeEmpty();
             await unitOfWork.SaveChangesAsync();
         }
 

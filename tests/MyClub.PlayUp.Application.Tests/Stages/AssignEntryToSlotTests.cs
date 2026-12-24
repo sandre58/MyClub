@@ -260,7 +260,7 @@ public sealed class AssignEntryToSlotTests
             [stage],
             new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
-        StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
     }
 
     private (Stage Stage, string ProtectedSlot, EntryId Occupant, EntryId Other) SeedAppliedDrawSlot()

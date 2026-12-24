@@ -398,7 +398,7 @@ public sealed class TestCompetition
     public TestCompetition StartPrimaryStage()
     {
         var stage = EnsurePrimaryStage();
-        StartStage.ExecuteForLoadedMatches(
+        StartStageTestSupport.ExecuteForLoadedMatches(
             stage,
             Clock,
             _matches.Where(match => match.StageId.Equals(stage.Id)));

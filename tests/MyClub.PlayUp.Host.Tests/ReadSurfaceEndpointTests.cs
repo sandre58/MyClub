@@ -216,7 +216,6 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         body.AvailableActions.Should().NotBeNull();
         body.NaturalProgression.Should().NotBeNull();
         body.ClosureHint.Should().NotBeNull();
-        body.NavigationHints.Should().Contain(hint => hint.TargetType == "Competition");
         await AssertNoWinnerPropertyAsync(response);
     }
 
@@ -294,38 +293,6 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.CompetitionNotFound);
-    }
-
-    [IntegrationFact]
-    public async Task Get_overview_resolves_fixture_to_match_navigationAsync()
-    {
-        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
-        var seed = await SeedCompetitionWithStageAsync(factory);
-
-        MatchId matchId;
-        using (var scope = factory.Services.CreateScope())
-        {
-            var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
-            var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
-            var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-            var stage = await stages.GetByIdForUpdateAsync(seed.StageId);
-            var match = Match.Create(seed.CompetitionId, seed.StageId, seed.HomeEntryId, seed.AwayEntryId, _clock);
-            matchId = match.Id;
-            matches.Add(match);
-            stage!.AttachMatch(seed.FixtureId, match.Id, legIndex: 1, _clock);
-            await unitOfWork.SaveChangesAsync();
-        }
-
-        using var client = factory.CreateClient();
-        using var response = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/overview");
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var body = await response.Content.ReadFromJsonAsync<OverviewViewDto>(HostJson.Options);
-        body.Should().NotBeNull();
-        body.NavigationHints.Should().Contain(hint =>
-            hint.TargetType == "Fixture"
-            && hint.TargetId == seed.FixtureId.Value.ToString()
-            && hint.MatchId == matchId.Value);
-        body.OperationalFocus.MatchCounts.Scheduled.Should().Be(1);
     }
 
     private async Task<ReadSeed> SeedCompetitionWithStageAsync(PlayUpWebApplicationFactory factory)

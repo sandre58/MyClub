@@ -186,7 +186,6 @@ function overviewView(options: StubPlayUpApiOptions) {
     availableActions,
     naturalProgression,
     closureHint: { canCompleteNormally: false, blockerCodes: [] },
-    navigationHints: [],
   };
 }
 
