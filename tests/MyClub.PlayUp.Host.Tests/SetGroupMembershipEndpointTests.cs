@@ -40,12 +40,14 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
 
         using var first = await client.PutAsJsonAsync(
             MembershipUri(seed),
-            new SetGroupEntriesRequest([seed.Entries[2].Value], current));
+            new SetGroupEntriesRequest([seed.Entries[2].Value], current),
+            HostJson.Options);
         first.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         using var stale = await client.PutAsJsonAsync(
             MembershipUri(seed),
-            new SetGroupEntriesRequest([seed.Entries[1].Value], current));
+            new SetGroupEntriesRequest([seed.Entries[1].Value], current),
+            HostJson.Options);
 
         stale.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(stale)).Should().Be(ApplicationErrorCodes.GroupMembershipStale);
@@ -65,7 +67,8 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             MembershipUri(seed),
             new SetGroupEntriesRequest(
                 [seed.Entries[0].Value, seed.Entries[1].Value, seed.Entries[2].Value],
-                [current[1], current[0]]));
+                [current[1], current[0]]),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
@@ -82,7 +85,8 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             MembershipUri(seed),
             new SetGroupEntriesRequest(
                 [seed.Entries[0].Value, seed.Entries[1].Value],
-                current));
+                current),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var rows = await ReadSortOrdersAsync(seed.GroupId);
@@ -99,7 +103,8 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PutAsJsonAsync(
             MembershipUri(seed),
-            new SetGroupEntriesRequest(members, members));
+            new SetGroupEntriesRequest(members, members),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var rows = await ReadSortOrdersAsync(seed.GroupId);
@@ -116,7 +121,8 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PutAsJsonAsync(
             MembershipUri(seed),
-            new SetGroupEntriesRequest(member, member));
+            new SetGroupEntriesRequest(member, member),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(StageErrorCodes.StructureLocked);
@@ -135,12 +141,14 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
                 MembershipUri(seed),
                 new SetGroupEntriesRequest(
                     [seed.Entries[0].Value, seed.Entries[1].Value],
-                    [])),
+                    []),
+                HostJson.Options),
             () => client.PutAsJsonAsync(
                 MembershipUri(seed),
                 new SetGroupEntriesRequest(
                     [seed.Entries[2].Value, seed.Entries[3].Value],
-                    [])));
+                    []),
+                HostJson.Options));
 
         responses.Select(response => response.StatusCode).Should().BeEquivalentTo(
             [HttpStatusCode.NoContent, HttpStatusCode.Conflict]);
@@ -162,7 +170,8 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PutAsJsonAsync(
             MembershipUri(seed),
-            new SetGroupEntriesRequest(next, current));
+            new SetGroupEntriesRequest(next, current),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.AppliedDrawGroupPlacementProtected);
@@ -180,21 +189,26 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
 
         using var missingExpected = await client.PutAsJsonAsync(
             MembershipUri(seed),
-            new SetGroupEntriesRequest([seed.Entries[2].Value], null));
+            new SetGroupEntriesRequest([seed.Entries[2].Value], null),
+            HostJson.Options);
         using var clearWithoutExpected = await client.PutAsJsonAsync(
             MembershipUri(seed),
-            new SetGroupEntriesRequest([], null));
+            new SetGroupEntriesRequest([], null),
+            HostJson.Options);
         using var duplicate = await client.PutAsJsonAsync(
             MembershipUri(seed),
             new SetGroupEntriesRequest(
                 [seed.Entries[0].Value, seed.Entries[0].Value],
-                current));
+                current),
+            HostJson.Options);
         using var emptyGuid = await client.PutAsJsonAsync(
             MembershipUri(seed),
-            new SetGroupEntriesRequest([Guid.Empty], current));
+            new SetGroupEntriesRequest([Guid.Empty], current),
+            HostJson.Options);
         using var tooMany = await client.PutAsJsonAsync(
             MembershipUri(seed),
-            new SetGroupEntriesRequest([.. Enumerable.Repeat(seed.Entries[0].Value, 65)], current));
+            new SetGroupEntriesRequest([.. Enumerable.Repeat(seed.Entries[0].Value, 65)], current),
+            HostJson.Options);
 
         missingExpected.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         clearWithoutExpected.StatusCode.Should().Be(HttpStatusCode.BadRequest);

@@ -50,7 +50,8 @@ public sealed class StageCompleteFinishConcurrencyEndpointTests(HostPostgresFixt
                     seed.CompetitionId,
                     () => client.PostAsJsonAsync(
                         FinishUri(seed.LiveMatchId),
-                        new FinishMatchRequest(ResultType.Played, HomeGoals: 1, AwayGoals: 0)),
+                        new FinishMatchRequest(ResultType.Played, HomeGoals: 1, AwayGoals: 0),
+                        HostJson.Options),
                     () => client.PostAsync(CompleteUri(seed.StageId), content: null));
 
             using (finishResponse)
@@ -86,7 +87,8 @@ public sealed class StageCompleteFinishConcurrencyEndpointTests(HostPostgresFixt
                     () => client.PostAsync(CompleteUri(seed.StageId), content: null),
                     () => client.PostAsJsonAsync(
                         FinishUri(seed.LiveMatchId),
-                        new FinishMatchRequest(ResultType.Played, HomeGoals: 2, AwayGoals: 1)));
+                        new FinishMatchRequest(ResultType.Played, HomeGoals: 2, AwayGoals: 1),
+                        HostJson.Options));
 
             using (completeResponse)
             using (finishResponse)

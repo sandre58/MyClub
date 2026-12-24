@@ -33,10 +33,11 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         using var configure = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(
-                Format: "Cup",
+                Format: StructureFormatKind.Cup,
                 FirstRoundConfrontations: 8,
                 RoundCount: 4,
-                ThirdPlace: true));
+                ThirdPlace: true),
+            HostJson.Options);
         configure.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await configure.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options);
         body!.Structure.Format.Kind.Should().Be(StructureFormatKind.Cup);
@@ -63,17 +64,19 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         using var configure = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(
-                Format: "Cup",
+                Format: StructureFormatKind.Cup,
                 FirstRoundConfrontations: 8,
                 RoundCount: 3,
-                ThirdPlace: false));
+                ThirdPlace: false),
+            HostJson.Options);
         configure.StatusCode.Should().Be(HttpStatusCode.OK);
         var stageId = (await configure.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Stages.Single().StageId;
 
         using var response = await client.PutAsJsonAsync(
             $"/stages/{stageId}/cup-shape",
-            new ReplaceCupShapeRequest(RoundCount: 4, ThirdPlace: true));
+            new ReplaceCupShapeRequest(RoundCount: 4, ThirdPlace: true),
+            HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         using var scope = factory.Services.CreateScope();
@@ -94,15 +97,17 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         using var first = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(
-                Format: "Cup",
+                Format: StructureFormatKind.Cup,
                 FirstRoundConfrontations: 4,
                 RoundCount: 2,
-                ThirdPlace: false));
+                ThirdPlace: false),
+            HostJson.Options);
         first.StatusCode.Should().Be(HttpStatusCode.OK);
 
         using var rebuild = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
-            new ConfigureStructureRequest(Format: "Cup", BracketSize: 8));
+            new ConfigureStructureRequest(Format: StructureFormatKind.Cup, BracketSize: 8),
+            HostJson.Options);
         rebuild.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await rebuild.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.CupTreeRebuildRequiresShape);
@@ -118,17 +123,19 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         using var configure = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(
-                Format: "Cup",
+                Format: StructureFormatKind.Cup,
                 FirstRoundConfrontations: 4,
                 RoundCount: 2,
-                ThirdPlace: false));
+                ThirdPlace: false),
+            HostJson.Options);
         configure.StatusCode.Should().Be(HttpStatusCode.OK);
         var stageId = (await configure.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Stages.Single().StageId;
 
         using var response = await client.PostAsJsonAsync(
             $"/stages/{stageId}/rounds",
-            new AddStageRoundRequest("Extra"));
+            new AddStageRoundRequest("Extra"),
+            HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.CupTreeManualRoundForbidden);
@@ -144,10 +151,11 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         using var configure = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(
-                Format: "Cup",
+                Format: StructureFormatKind.Cup,
                 FirstRoundConfrontations: 4,
                 RoundCount: 2,
-                ThirdPlace: false));
+                ThirdPlace: false),
+            HostJson.Options);
         configure.StatusCode.Should().Be(HttpStatusCode.OK);
         var stageId = (await configure.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Stages.Single().StageId;
@@ -159,7 +167,8 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PostAsJsonAsync(
             $"/stages/{stageId}/matches/materialize-from-slots",
-            new MaterializeCupFromOccupiedSlotsRequest(["P1", "P1"]));
+            new MaterializeCupFromOccupiedSlotsRequest(["P1", "P1"]),
+            HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.MaterializationPairKeyInvalid);
@@ -169,7 +178,8 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
     {
         using var create = await client.PostAsJsonAsync(
             "/competitions",
-            new CreateCompetitionRequest($"Cup tree {Guid.CreateVersion7():N}"));
+            new CreateCompetitionRequest($"Cup tree {Guid.CreateVersion7():N}"),
+            HostJson.Options);
         create.StatusCode.Should().Be(HttpStatusCode.Created);
         var created = await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
         return created!.Id;

@@ -24,7 +24,7 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
         Exception exception,
         CancellationToken cancellationToken)
     {
-        var (statusCode, title, code) = Map(exception);
+        var (statusCode, title, code) = Map(httpContext, exception);
         if (statusCode is null)
         {
             return false;
@@ -80,7 +80,7 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
         int statusCode,
         string? requestPath);
 
-    private static (int? StatusCode, string? Title, string? Code) Map(Exception exception) =>
+    private static (int? StatusCode, string? Title, string? Code) Map(HttpContext httpContext, Exception exception) =>
         exception switch
         {
             ApplicationFailureException application => MapCategory(application.Category, application.Code),
@@ -96,9 +96,21 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
 
             // Carries its own status (400, 413). Handling it keeps a client error out of the unhandled-exception log.
             BadHttpRequestException badRequest =>
-                (badRequest.StatusCode, ReasonPhrases.GetReasonPhrase(badRequest.StatusCode), null),
+                (badRequest.StatusCode, ReasonPhrases.GetReasonPhrase(badRequest.StatusCode), EnumReadCode(httpContext, badRequest)),
             _ => (null, null, null)
         };
+
+    private static string? EnumReadCode(HttpContext httpContext, BadHttpRequestException badRequest)
+    {
+        if (!RequestEnumErrorMapping.TryFindEnumException(badRequest, out _))
+        {
+            return null;
+        }
+
+        return RequestEnumErrorMapping.FindCode(
+            httpContext.Request,
+            RequestEnumErrorMapping.FindJsonPath(badRequest));
+    }
 
     private static (int? StatusCode, string? Title, string? Code) MapCategory(
         ApplicationErrorCategory category,

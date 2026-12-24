@@ -6,6 +6,7 @@
 
 using FluentAssertions;
 using MyClub.PlayUp.Application;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Host.Contracts;
 using MyClub.PlayUp.Host.Mapping;
@@ -19,7 +20,7 @@ public sealed class StructureRequestMapperCupTests
     public void ToStructureIntent_rejects_cup_tree_when_first_round_exceeds_competition_maximum_teams()
     {
         var request = new AddCompetitionStageRequest(
-            Format: "Cup",
+            Format: StructureFormatKind.Cup,
             Name: "Coupe",
             GroupCount: null,
             ParticipantsPerGroup: null,
@@ -40,7 +41,7 @@ public sealed class StructureRequestMapperCupTests
     public void ToStructureIntent_rejects_legacy_bracket_when_size_exceeds_competition_maximum_teams()
     {
         var request = new ConfigureStructureRequest(
-            Format: "Cup",
+            Format: StructureFormatKind.Cup,
             StageName: "Coupe",
             GroupCount: null,
             ParticipantsPerGroup: null,

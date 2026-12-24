@@ -110,10 +110,12 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                var kind = EndpointHttpHelpers.ParseDrawKind(request.Kind);
-                var intent = EndpointHttpHelpers.ParseDrawInputsIntent(request.Intent);
                 var summary = await executor
-                    .CreateDrawAsync(new StageId(stageId), kind, intent, cancellationToken)
+                    .CreateDrawAsync(
+                        new StageId(stageId),
+                        request.Kind,
+                        request.Intent ?? DrawInputsIntent.Default,
+                        cancellationToken)
                     .ConfigureAwait(false);
                 return Results.Created($"/stages/{stageId}/draws/{summary.DrawId}", summary);
             });
@@ -127,12 +129,11 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                var intent = EndpointHttpHelpers.ParseDrawInputsIntent(request?.Intent);
                 var summary = await executor
                     .ConfigureDrawInputsAsync(
                         new StageId(stageId),
                         new DrawId(drawId),
-                        intent,
+                        request?.Intent ?? DrawInputsIntent.Default,
                         cancellationToken)
                     .ConfigureAwait(false);
                 return Results.Ok(summary);

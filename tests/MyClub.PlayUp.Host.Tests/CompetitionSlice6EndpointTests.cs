@@ -35,7 +35,8 @@ public sealed class CompetitionSlice6EndpointTests(HostPostgresFixture fixture)
 
         using var completeResponse = await client.PostAsJsonAsync(
             $"/competitions/{seed.CompetitionId.Value}/complete",
-            new { mode = "Normal" });
+            new { mode = "Normal" },
+            HostJson.Options);
         completeResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         using var workspaceCompleted = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/workspace");
@@ -75,7 +76,8 @@ public sealed class CompetitionSlice6EndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PostAsJsonAsync(
             $"/competitions/{seed.CompetitionId.Value}/complete",
-            new { mode = "Normal" });
+            new { mode = "Normal" },
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -103,7 +105,8 @@ public sealed class CompetitionSlice6EndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PostAsJsonAsync(
             $"/competitions/{seed.CompetitionId.Value}/complete",
-            new { mode });
+            new { mode },
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
@@ -152,7 +155,8 @@ public sealed class CompetitionSlice6EndpointTests(HostPostgresFixture fixture)
                     }
                 },
                 targetMatchIds = new[] { seed.MatchId.Value }
-            });
+            },
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -167,7 +171,8 @@ public sealed class CompetitionSlice6EndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PostAsJsonAsync(
             $"/competitions/{Guid.NewGuid()}/complete",
-            new { mode = "Normal" });
+            new { mode = "Normal" },
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }

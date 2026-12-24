@@ -10,6 +10,7 @@ using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using MyClub.PlayUp.Application;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Scheduling;
 using MyClub.PlayUp.Host.Contracts;
@@ -39,7 +40,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 GranularityMinutes: 5,
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: [Guid.CreateVersion7()],
-                MatchDurationMinutes: 60));
+                MatchDurationMinutes: 60),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var proposal = await ReadScheduleProposalAsync(response, "\"outcome\":\"NoSolution\"");
@@ -65,7 +67,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 GranularityMinutes: 5,
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: [Guid.CreateVersion7(), Guid.CreateVersion7()],
-                MatchDurationMinutes: 90));
+                MatchDurationMinutes: 90),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var proposal = await ReadScheduleProposalAsync(response, "\"outcome\":\"Success\"");
@@ -91,7 +94,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 GranularityMinutes: 5,
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: [resourceId, resourceId],
-                MatchDurationMinutes: 90));
+                MatchDurationMinutes: 90),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -118,7 +122,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: [Guid.CreateVersion7()],
                 TargetMatchIds: [matchId, matchId],
-                MatchDurationMinutes: 90));
+                MatchDurationMinutes: 90),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -144,7 +149,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 GranularityMinutes: 1,
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: [resourceId, resourceId],
-                MatchDurationMinutes: 90));
+                MatchDurationMinutes: 90),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -167,7 +173,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 GranularityMinutes: 1,
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: [Guid.CreateVersion7()],
-                MatchDurationMinutes: 90));
+                MatchDurationMinutes: 90),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -197,7 +204,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 GranularityMinutes: 5,
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: [secondResource],
-                MatchDurationMinutes: 90));
+                MatchDurationMinutes: 90),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var regenerated = await ReadScheduleProposalAsync(response, "\"outcome\":\"Success\"");
@@ -227,7 +235,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: [Guid.CreateVersion7()],
                 TargetMatchIds: someTargets,
-                MatchDurationMinutes: 90));
+                MatchDurationMinutes: 90),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -248,7 +257,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PostAsJsonAsync(
             $"/stages/{stageId}/schedule/apply",
-            new ApplyScheduleRequest(edited, [.. edited.Select(a => a.MatchId)]));
+            new ApplyScheduleRequest(edited, [.. edited.Select(a => a.MatchId)]),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -279,7 +289,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 GranularityMinutes: 5,
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: [],
-                MatchDurationMinutes: 90));
+                MatchDurationMinutes: 90),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -303,7 +314,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 GranularityMinutes: 5,
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: [Guid.CreateVersion7()],
-                MatchDurationMinutes: 90));
+                MatchDurationMinutes: 90),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -325,7 +337,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: resourceIds,
                 TargetMatchIds: targetMatchIds,
-                MatchDurationMinutes: 90));
+                MatchDurationMinutes: 90),
+            HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         return await ReadScheduleProposalAsync(response, "\"outcome\":\"Success\"");
     }
@@ -336,7 +349,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
             $"/stages/{stageId}/schedule/apply",
             new ApplyScheduleRequest(
                 proposal.Assignments,
-                [.. proposal.Assignments.Select(a => a.MatchId)]));
+                [.. proposal.Assignments.Select(a => a.MatchId)]),
+            HostJson.Options);
         response.IsSuccessStatusCode.Should().BeTrue();
     }
 
@@ -344,7 +358,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
     {
         using var createResponse = await client.PostAsJsonAsync(
             "/competitions",
-            new CreateCompetitionRequest($"Schedule {Guid.CreateVersion7():N}"));
+            new CreateCompetitionRequest($"Schedule {Guid.CreateVersion7():N}"),
+            HostJson.Options);
         createResponse.IsSuccessStatusCode.Should().BeTrue();
         var competitionId = (await createResponse.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options))!.Id;
 
@@ -352,13 +367,15 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         {
             using var entryResponse = await client.PostAsJsonAsync(
                 $"/competitions/{competitionId}/entries",
-                new AddEntryRequest($"Team {i}"));
+                new AddEntryRequest($"Team {i}"),
+                HostJson.Options);
             entryResponse.IsSuccessStatusCode.Should().BeTrue();
         }
 
         using var structureResponse = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
-            new ConfigureStructureRequest("Championship"));
+            new ConfigureStructureRequest(StructureFormatKind.Championship),
+            HostJson.Options);
         structureResponse.IsSuccessStatusCode.Should().BeTrue();
         var stageId = (await structureResponse.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Format.PrimaryStageId!.Value;

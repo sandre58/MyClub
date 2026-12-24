@@ -5,7 +5,10 @@
 // -----------------------------------------------------------------------
 
 using System.Text.Json.Serialization;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
+using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.Host.Serialization;
 
 namespace MyClub.PlayUp.Host.Contracts;
 
@@ -25,7 +28,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="SwissRoundCount">Swiss K.</param>
 /// <param name="SwissTeamCount">Swiss team count N (2 ≤ N ≤ entry-rules maximum).</param>
 public sealed record RebuildStageStructureRequest(
-    [property: JsonRequired] string Format,
+    [property: JsonRequired] StructureFormatKind Format,
     string? StageName = null,
     int? GroupCount = null,
     int? ParticipantsPerGroup = null,
@@ -34,7 +37,8 @@ public sealed record RebuildStageStructureRequest(
     int? FirstRoundConfrontations = null,
     int? RoundCount = null,
     bool? ThirdPlace = null,
-    string? MatchGenerationFormat = null,
+    [property: JsonConverter(typeof(StructureMatchGenerationFormatJsonConverter))]
+    MatchGenerationFormat? MatchGenerationFormat = null,
     int? SwissRoundCount = null,
     int? SwissTeamCount = null);
 

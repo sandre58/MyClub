@@ -17,28 +17,17 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class BindStageRegulation
 {
     /// <summary>
-    /// Match bundle: duration, extra time, shootout, administrative result.
-    /// </summary>
-    public const string ScopeMatch = "Match";
-
-    /// <summary>
-    /// Standing bundle: points + ranking criteria.
-    /// </summary>
-    public const string ScopeStanding = "Standing";
-
-    /// <summary>
     /// Rebinds the requested bundle from competition regulation into the stage.
     /// </summary>
     public static void Execute(
         Stage stage,
         Competition competition,
-        string scope,
+        BindStageRegulationScope scope,
         IClock clock)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(clock);
-        ArgumentException.ThrowIfNullOrWhiteSpace(scope);
 
         StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stage.Capabilities.CanEditStructure);
 
@@ -49,6 +38,23 @@ public static class BindStageRegulation
         }
     }
 
-    private static IReadOnlyList<HeritableRegulationPart> ResolveParts(string scope) =>
-        string.Equals(scope, ScopeMatch, StringComparison.OrdinalIgnoreCase) ? [HeritableRegulationPart.MatchDuration, HeritableRegulationPart.ExtraTime, HeritableRegulationPart.PenaltyShootout, HeritableRegulationPart.AdministrativeResult] : string.Equals(scope, ScopeStanding, StringComparison.OrdinalIgnoreCase) ? [HeritableRegulationPart.Points, HeritableRegulationPart.RankingCriteria] : throw new ApplicationFailureException( $"Unknown bind scope '{scope}'. Expected '{ScopeMatch}' or '{ScopeStanding}'.", ApplicationErrorCodes.InvalidStructureIntent);
+    private static IReadOnlyList<HeritableRegulationPart> ResolveParts(BindStageRegulationScope scope) =>
+        scope switch
+        {
+            BindStageRegulationScope.Match =>
+            [
+                HeritableRegulationPart.MatchDuration,
+                HeritableRegulationPart.ExtraTime,
+                HeritableRegulationPart.PenaltyShootout,
+                HeritableRegulationPart.AdministrativeResult
+            ],
+            BindStageRegulationScope.Standing =>
+            [
+                HeritableRegulationPart.Points,
+                HeritableRegulationPart.RankingCriteria
+            ],
+            _ => throw new ApplicationFailureException(
+                $"Unknown bind scope '{scope}'. Expected '{BindStageRegulationScope.Match}' or '{BindStageRegulationScope.Standing}'.",
+                ApplicationErrorCodes.InvalidStructureIntent)
+        };
 }

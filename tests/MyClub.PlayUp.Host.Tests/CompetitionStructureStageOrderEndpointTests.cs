@@ -9,6 +9,7 @@ using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using MyClub.PlayUp.Application;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
@@ -29,9 +30,9 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
         var competitionId = await CreateCompetitionAsync(client);
 
         var anchor = await AppendChampionshipAsync(client, competitionId, "C");
-        var first = await InsertChampionshipAsync(client, competitionId, "A", anchor.StageId, "Before");
-        var middle = await InsertChampionshipAsync(client, competitionId, "B", anchor.StageId, "Before");
-        var after = await InsertChampionshipAsync(client, competitionId, "D", anchor.StageId, "After");
+        var first = await InsertChampionshipAsync(client, competitionId, "A", anchor.StageId, StageInsertPosition.Before);
+        var middle = await InsertChampionshipAsync(client, competitionId, "B", anchor.StageId, StageInsertPosition.Before);
+        var after = await InsertChampionshipAsync(client, competitionId, "D", anchor.StageId, StageInsertPosition.After);
         var appended = await AppendChampionshipAsync(client, competitionId, "E");
 
         first.Structure.Stages.Select(stage => stage.Name).Should().Equal("A", "C");
@@ -42,7 +43,8 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
         var ids = appended.Structure.Stages.ToDictionary(stage => stage.Name, stage => stage.StageId);
         using var reorder = await client.PutAsJsonAsync(
             $"/competitions/{competitionId}/stages/order",
-            new SetCompetitionStageOrderRequest([ids["E"], ids["A"], ids["B"], ids["C"], ids["D"]]));
+            new SetCompetitionStageOrderRequest([ids["E"], ids["A"], ids["B"], ids["C"], ids["D"]]),
+            HostJson.Options);
         reorder.StatusCode.Should().Be(HttpStatusCode.OK);
         var reordered = await reorder.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         reordered!.Stages.Select(stage => stage.Name).Should().Equal("E", "A", "B", "C", "D");
@@ -67,10 +69,11 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
         using var response = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/stages/insert",
             new InsertCompetitionStageRequest(
-                "Championship",
+                StructureFormatKind.Championship,
                 "Ghost",
                 Guid.CreateVersion7(),
-                "Before"));
+                StageInsertPosition.Before),
+            HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.StageNotInCompetition);
@@ -89,7 +92,14 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
 
         using var response = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/stages/insert",
-            new InsertCompetitionStageRequest("Championship", "B", anchor.StageId, "Beside"));
+            new
+            {
+                format = "Championship",
+                name = "B",
+                anchorStageId = anchor.StageId,
+                position = "Beside"
+            },
+            HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
@@ -106,14 +116,16 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
         var competitionId = await CreateCompetitionAsync(client);
         using (var alpha = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/entries",
-            new AddEntryRequest("Alpha")))
+            new AddEntryRequest("Alpha"),
+            HostJson.Options))
         {
             alpha.StatusCode.Should().Be(HttpStatusCode.OK);
         }
 
         using (var bravo = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/entries",
-            new AddEntryRequest("Bravo")))
+            new AddEntryRequest("Bravo"),
+            HostJson.Options))
         {
             bravo.StatusCode.Should().Be(HttpStatusCode.OK);
         }
@@ -131,14 +143,16 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
 
         using var insert = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/stages/insert",
-            new InsertCompetitionStageRequest("Championship", "Late", only.StageId, "After"));
+            new InsertCompetitionStageRequest(StructureFormatKind.Championship, "Late", only.StageId, StageInsertPosition.After),
+            HostJson.Options);
         insert.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode((await insert.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))!)
             .Should().Be(ApplicationErrorCodes.StructureNotMutable);
 
         using var reorder = await client.PutAsJsonAsync(
             $"/competitions/{competitionId}/stages/order",
-            new SetCompetitionStageOrderRequest([only.StageId]));
+            new SetCompetitionStageOrderRequest([only.StageId]),
+            HostJson.Options);
         reorder.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode((await reorder.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))!)
             .Should().Be(ApplicationErrorCodes.StructureNotMutable);
@@ -157,7 +171,8 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
 
         using var groupsResponse = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/stages",
-            new AddCompetitionStageRequest("Groups", "Groups", GroupCount: 2, ParticipantsPerGroup: 2));
+            new AddCompetitionStageRequest(StructureFormatKind.Groups, "Groups", GroupCount: 2, ParticipantsPerGroup: 2),
+            HostJson.Options);
         groupsResponse.StatusCode.Should().Be(HttpStatusCode.Created);
         var groups = (await groupsResponse.Content.ReadFromJsonAsync<AddCompetitionStageResponse>(HostJson.Options))!;
 
@@ -175,7 +190,8 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
                     1,
                     final.StageId,
                     DestinationForm: true)
-            ]));
+            ]),
+            HostJson.Options);
         rules.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         var before = await GetStructureAsync(client, competitionId);
@@ -183,7 +199,8 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
 
         using var reorder = await client.PutAsJsonAsync(
             $"/competitions/{competitionId}/stages/order",
-            new SetCompetitionStageOrderRequest([final.StageId, groups.StageId]));
+            new SetCompetitionStageOrderRequest([final.StageId, groups.StageId]),
+            HostJson.Options);
         reorder.StatusCode.Should().Be(HttpStatusCode.OK);
 
         var after = await GetStructureAsync(client, competitionId);
@@ -199,7 +216,8 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
     {
         using var createResponse = await client.PostAsJsonAsync(
             "/competitions",
-            new CreateCompetitionRequest($"StageOrder {Guid.CreateVersion7():N}"));
+            new CreateCompetitionRequest($"StageOrder {Guid.CreateVersion7():N}"),
+            HostJson.Options);
         createResponse.EnsureSuccessStatusCode();
         var created = await createResponse.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
         return created!.Id;
@@ -212,7 +230,8 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
     {
         using var response = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/stages",
-            new AddCompetitionStageRequest("Championship", name));
+            new AddCompetitionStageRequest(StructureFormatKind.Championship, name),
+            HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.Created);
         var body = await response.Content.ReadFromJsonAsync<AddCompetitionStageResponse>(HostJson.Options);
         return body!;
@@ -223,11 +242,12 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
         Guid competitionId,
         string name,
         Guid anchorStageId,
-        string position)
+        StageInsertPosition position)
     {
         using var response = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/stages/insert",
-            new InsertCompetitionStageRequest("Championship", name, anchorStageId, position));
+            new InsertCompetitionStageRequest(StructureFormatKind.Championship, name, anchorStageId, position),
+            HostJson.Options);
         var payload = await response.Content.ReadAsStringAsync();
         response.StatusCode.Should().Be(HttpStatusCode.Created, because: payload);
         return JsonSerializer.Deserialize<InsertCompetitionStageResponse>(payload, HostJson.Options)!;
