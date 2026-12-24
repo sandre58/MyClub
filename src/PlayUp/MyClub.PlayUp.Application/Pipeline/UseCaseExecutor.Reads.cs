@@ -103,7 +103,7 @@ public sealed partial class UseCaseExecutor
             competitionId,
             CompetitionReadBundleSpec.Overview,
             cancellationToken).ConfigureAwait(false);
-        var schedulesByStage = await stages
+        var schedulesByStage = await stageSchedules
             .GetSchedulesReadOnlyAsync(bundle.Competition.StageIds, cancellationToken)
             .ConfigureAwait(false);
         var penaltiesByStage = await LoadStandingPenaltiesAsync(bundle.Competition, cancellationToken).ConfigureAwait(false);
@@ -121,7 +121,7 @@ public sealed partial class UseCaseExecutor
         CancellationToken cancellationToken = default)
     {
         var bundle = await LoadConsultationReadBundleAsync(competitionId, cancellationToken).ConfigureAwait(false);
-        var schedulesByStage = await stages
+        var schedulesByStage = await stageSchedules
             .GetSchedulesReadOnlyAsync(bundle.Competition.StageIds, cancellationToken)
             .ConfigureAwait(false);
         var penaltiesByStage = await LoadStandingPenaltiesAsync(bundle.Competition, cancellationToken).ConfigureAwait(false);
@@ -164,7 +164,7 @@ public sealed partial class UseCaseExecutor
             .ListSummaryRowsByStageIdsReadOnlyAsync(competition.StageIds, cancellationToken)
             .ConfigureAwait(false);
 
-        var schedulesByStage = await stages
+        var schedulesByStage = await stageSchedules
             .GetSchedulesReadOnlyAsync(competition.StageIds, cancellationToken)
             .ConfigureAwait(false);
 
@@ -225,7 +225,7 @@ public sealed partial class UseCaseExecutor
         var (stage, competitionStages) =
             await LoadStageWithSiblingsReadOnlyAsync(stageId, competition, cancellationToken).ConfigureAwait(false);
 
-        var draws = (await stages.GetDrawsReadOnlyAsync([stage.Id], cancellationToken).ConfigureAwait(false)).For(stage.Id);
+        var draws = (await stageDraws.GetDrawsReadOnlyAsync([stage.Id], cancellationToken).ConfigureAwait(false)).For(stage.Id);
         var snapshots = Array.Empty<MatchParticipantSnapshot>();
         if (!DrawActionEvaluator.NeedsGroupDraftParticipantRows(stage, draws))
         {
@@ -314,10 +314,10 @@ public sealed partial class UseCaseExecutor
 
         matchSummariesByStage.TryGetValue(stageId, out var matchRows);
         var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
-        var stageDraws = (await stages.GetDrawsReadOnlyAsync([stage.Id], cancellationToken).ConfigureAwait(false)).For(stage.Id);
+        var drawsAggregate = (await stageDraws.GetDrawsReadOnlyAsync([stage.Id], cancellationToken).ConfigureAwait(false)).For(stage.Id);
         return StageSchematicAssembler.Assemble(
             stage,
-            stageDraws,
+            drawsAggregate,
             competition,
             competitionStages,
             penaltiesByStage,

@@ -34,23 +34,16 @@ public sealed class InsertCompetitionStageExecutorTests
         competitions
             .Setup(repository => repository.GetByIdForUpdateAsync(competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(competition);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
-        stages
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         SetupExclusive(unitOfWork);
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
-            _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
+            _clock);
 
         var act = () => executor.InsertCompetitionStageAsync(
             competition.Id,
@@ -80,23 +73,16 @@ public sealed class InsertCompetitionStageExecutorTests
         competitions
             .Setup(repository => repository.GetByIdForUpdateAsync(competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(competition);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
-        stages
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         SetupExclusive(unitOfWork);
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
-            _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
+            _clock);
 
         var act = () => executor.SetCompetitionStageOrderAsync(competition.Id, [second.Id, first.Id]);
 

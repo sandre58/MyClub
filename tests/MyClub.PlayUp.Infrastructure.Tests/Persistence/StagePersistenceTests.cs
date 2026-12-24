@@ -299,10 +299,10 @@ public sealed class StagePersistenceTests
                 .Which.Should().Be(new DirectAssignment("W1", entryA));
             loaded.ManualEntries.Should().ContainSingle().Which.EntryId.Should().Be(entryA);
             loaded.CompositionEntries.Should().ContainSingle().Which.EntryId.Should().Be(entryA);
-            (await new StageRepository(context).FindDrawsForUpdateAsync(loaded.Id)).Should().BeNull();
-            var loadedPenalties = await new StageRepository(context).FindStandingPenaltiesForUpdateAsync(loaded.Id);
+            (await new StageDrawsRepository(context).FindDrawsForUpdateAsync(loaded.Id)).Should().BeNull();
+            var loadedPenalties = await new StageStandingPenaltiesRepository(context).FindStandingPenaltiesForUpdateAsync(loaded.Id);
             (loadedPenalties?.Penalties ?? []).Should().BeEmpty();
-            (await new StageRepository(context).FindScheduleForUpdateAsync(loaded.Id)).Should().BeNull();
+            (await new StageScheduleRepository(context).FindScheduleForUpdateAsync(loaded.Id)).Should().BeNull();
         }
     }
 

@@ -100,6 +100,9 @@ public sealed class RebuildGroupReferencesPersistenceTests : IAsyncLifetime
     private UseCaseExecutor CreateExecutor(IServiceScope scope) =>
         new(
             scope.ServiceProvider.GetRequiredService<IStageRepository>(),
+            scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>(),
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>(),
+            scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>(),
             scope.ServiceProvider.GetRequiredService<IMatchRepository>(),
             scope.ServiceProvider.GetRequiredService<ICompetitionRepository>(),
             scope.ServiceProvider.GetRequiredService<IUnitOfWork>(),

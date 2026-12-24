@@ -433,16 +433,12 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
         var (stages, matches, competitions, unitOfWork) = CreateRepositories();
         SetupCompetitionId(stages, stageId, null);
 
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
-            new FakeClock(new DateTimeOffset(2026, 11, 23, 19, 0, 0, TimeSpan.Zero)),
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
+            new FakeClock(new DateTimeOffset(2026, 11, 23, 19, 0, 0, TimeSpan.Zero)));
         var act = () => invoke(stageId)(executor);
 
         (await act.Should().ThrowAsync<ApplicationFailureException>()).Which.Code
@@ -462,10 +458,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
         Mock<ICompetitionRepository> Competitions,
         Mock<IUnitOfWork> UnitOfWork) CreateRepositories()
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
-        stages
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
@@ -480,16 +473,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
         Mock<IMatchRepository> matches,
         Mock<ICompetitionRepository> competitions,
         Mock<IUnitOfWork> unitOfWork) =>
-        new(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
-            _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        UseCaseExecutorTestFactory.Create(stages, matches, competitions, unitOfWork, _clock);
 
     private StageScenario CreateDraftCupStage()
     {

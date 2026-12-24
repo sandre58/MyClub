@@ -49,7 +49,7 @@ public sealed class StageRuntimePersistenceTests
             stageId = stage.Id;
             drawId = draw.Id;
             new StageRepository(context).Add(stage);
-            new StageRepository(context).AddDraws(draws);
+            new StageDrawsRepository(context).AddDraws(draws);
             await ((IUnitOfWork)context).SaveChangesAsync();
         }
 
@@ -57,7 +57,7 @@ public sealed class StageRuntimePersistenceTests
         {
             var loaded = await new StageRepository(context).GetByIdForUpdateAsync(stageId);
             loaded.Should().NotBeNull();
-            var loadedStageDraws = await new StageRepository(context).FindDrawsForUpdateAsync(stageId);
+            var loadedStageDraws = await new StageDrawsRepository(context).FindDrawsForUpdateAsync(stageId);
             loadedStageDraws.Should().NotBeNull();
             var draw = loadedStageDraws.Draws.Should().ContainSingle(candidate => candidate.Id == drawId).Subject;
             draw.Status.Should().Be(DrawStatus.Published);
@@ -97,7 +97,7 @@ public sealed class StageRuntimePersistenceTests
             noSolutionId = noSolution.Id;
             cancelledId = cancelled.Id;
             new StageRepository(context).Add(stage);
-            new StageRepository(context).AddDraws(draws);
+            new StageDrawsRepository(context).AddDraws(draws);
             await ((IUnitOfWork)context).SaveChangesAsync();
         }
 
@@ -105,7 +105,7 @@ public sealed class StageRuntimePersistenceTests
         {
             var loaded = await new StageRepository(context).GetByIdForUpdateAsync(stageId);
             loaded.Should().NotBeNull();
-            var loadedStageDraws = await new StageRepository(context).FindDrawsForUpdateAsync(stageId);
+            var loadedStageDraws = await new StageDrawsRepository(context).FindDrawsForUpdateAsync(stageId);
             loadedStageDraws.Should().NotBeNull();
             loadedStageDraws.Draws.Single(draw => draw.Id == noSolutionId).Resolution.State.Should().Be(DrawResolutionState.NoSolution);
             loadedStageDraws.Draws.Single(draw => draw.Id == cancelledId).Status.Should().Be(DrawStatus.Cancelled);
@@ -130,7 +130,7 @@ public sealed class StageRuntimePersistenceTests
             stageId = stage.Id;
             keptId = kept.Id;
             new StageRepository(context).Add(stage);
-            new StageRepository(context).AddStandingPenalties(penalties);
+            new StageStandingPenaltiesRepository(context).AddStandingPenalties(penalties);
             await ((IUnitOfWork)context).SaveChangesAsync();
         }
 
@@ -138,7 +138,7 @@ public sealed class StageRuntimePersistenceTests
         {
             var loaded = await new StageRepository(context).GetByIdForUpdateAsync(stageId);
             loaded.Should().NotBeNull();
-            var loadedPenalties = await new StageRepository(context).FindStandingPenaltiesForUpdateAsync(stageId);
+            var loadedPenalties = await new StageStandingPenaltiesRepository(context).FindStandingPenaltiesForUpdateAsync(stageId);
             loadedPenalties.Should().NotBeNull();
             var penalty = loadedPenalties.Penalties.Should().ContainSingle().Subject;
             penalty.Id.Should().Be(keptId);
@@ -175,7 +175,7 @@ public sealed class StageRuntimePersistenceTests
             stageId = stage.Id;
             drawId = draw.Id;
             new StageRepository(context).Add(stage);
-            new StageRepository(context).AddDraws(stageDraws);
+            new StageDrawsRepository(context).AddDraws(stageDraws);
             await ((IUnitOfWork)context).SaveChangesAsync();
         }
 
@@ -183,7 +183,7 @@ public sealed class StageRuntimePersistenceTests
         {
             var loaded = await new StageRepository(context).GetByIdForUpdateAsync(stageId);
             loaded.Should().NotBeNull();
-            var loadedDraws = await new StageRepository(context).FindDrawsForUpdateAsync(stageId);
+            var loadedDraws = await new StageDrawsRepository(context).FindDrawsForUpdateAsync(stageId);
             loadedDraws.Should().NotBeNull();
             StageDrawService.ConfigureDrawInputs(loaded, loadedDraws, drawId, inputs);
             StageDrawService.RecordDrawResolution(loaded, loadedDraws, drawId, resolution, _clock);
@@ -201,7 +201,7 @@ public sealed class StageRuntimePersistenceTests
         {
             var reloaded = await new StageRepository(context).GetByIdForUpdateAsync(stageId);
             reloaded.Should().NotBeNull();
-            var reloadedStageDraws = await new StageRepository(context).FindDrawsForUpdateAsync(stageId);
+            var reloadedStageDraws = await new StageDrawsRepository(context).FindDrawsForUpdateAsync(stageId);
             reloadedStageDraws.Should().NotBeNull();
             var draw = reloadedStageDraws.Draws.Single(candidate => candidate.Id == drawId);
             draw.Status.Should().Be(DrawStatus.Published);
@@ -234,7 +234,7 @@ public sealed class StageRuntimePersistenceTests
                 stage.AttachedMatchIds);
             stageId = stage.Id;
             new StageRepository(context).Add(stage);
-            new StageRepository(context).AddSchedule(schedule);
+            new StageScheduleRepository(context).AddSchedule(schedule);
             await ((IUnitOfWork)context).SaveChangesAsync();
         }
 
@@ -242,7 +242,7 @@ public sealed class StageRuntimePersistenceTests
         {
             var loaded = await new StageRepository(context).GetByIdForUpdateAsync(stageId);
             loaded.Should().NotBeNull();
-            var loadedSchedule = await new StageRepository(context).FindScheduleForUpdateAsync(stageId);
+            var loadedSchedule = await new StageScheduleRepository(context).FindScheduleForUpdateAsync(stageId);
             loadedSchedule.Should().NotBeNull();
             loadedSchedule.Placements.Should().ContainSingle()
                 .Which.Should().Be(new MatchPlacement(matchId, start, resourceId));

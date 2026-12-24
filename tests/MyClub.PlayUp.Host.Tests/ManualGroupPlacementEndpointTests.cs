@@ -338,10 +338,13 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
         stages.Add(stage);
-        stages.AddDraws(draws);
+        stageDrawsRepository.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new GroupSeed(
@@ -381,6 +384,8 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
@@ -425,6 +430,8 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
         stages.Add(source);
@@ -464,6 +471,8 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
         stages.Add(source);
@@ -514,10 +523,12 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
         stages.Add(stage);
-        stages.AddDraws(draws);
+        stageDrawsRepository.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new GroupSeed(
@@ -577,6 +588,8 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
         stages.Add(source);
@@ -602,6 +615,8 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
         stages.Add(stage);

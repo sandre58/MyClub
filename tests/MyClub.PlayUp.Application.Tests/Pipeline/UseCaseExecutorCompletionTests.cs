@@ -127,13 +127,7 @@ public sealed class UseCaseExecutorCompletionTests
             .Setup(repository => repository.GetByIdReadOnlyAsync(competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(competition);
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
-
-        stages
-
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         if (stage is not null)
         {
             stages
@@ -225,16 +219,13 @@ public sealed class UseCaseExecutorCompletionTests
                 It.IsAny<CancellationToken>()))
             .Returns((CompetitionId _, Func<CancellationToken, Task> write, CancellationToken token) => write(token));
 
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            matchRepo.Object,
-            competitions.Object,
-            unitOfWork.Object,
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matchRepo,
+            competitions,
+            unitOfWork,
             _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+            randomSource: new SystemRandomSource());
         return (executor, unitOfWork);
     }
 

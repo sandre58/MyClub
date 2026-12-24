@@ -432,7 +432,7 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
         scope.ServiceProvider.GetRequiredService<IStageRepository>().Add(stage);
         if (draws is not null)
         {
-            scope.ServiceProvider.GetRequiredService<IStageRepository>().AddDraws(draws);
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>().AddDraws(draws);
         }
 
         await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();

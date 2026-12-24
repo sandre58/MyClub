@@ -25,6 +25,9 @@ namespace MyClub.PlayUp.Application.Pipeline;
 /// mapped HTTP 4xx stay silent in Host handlers.
 /// </remarks>
 /// <param name="stages">Stage persistence port.</param>
+/// <param name="stageSchedules">Stage schedule persistence port.</param>
+/// <param name="stageDraws">Stage draws persistence port.</param>
+/// <param name="stageStandingPenalties">Stage standing penalties persistence port.</param>
 /// <param name="matches">Match persistence port.</param>
 /// <param name="competitions">Competition persistence port (StageIds for multi-stage load).</param>
 /// <param name="unitOfWork">Unit of work for a single commit after the use case.</param>
@@ -35,6 +38,9 @@ namespace MyClub.PlayUp.Application.Pipeline;
 /// <param name="logger">Structured logger for lifecycle milestones.</param>
 public sealed partial class UseCaseExecutor(
     IStageRepository stages,
+    IStageScheduleRepository stageSchedules,
+    IStageDrawsRepository stageDraws,
+    IStageStandingPenaltiesRepository stageStandingPenalties,
     IMatchRepository matches,
     ICompetitionRepository competitions,
     IUnitOfWork unitOfWork,

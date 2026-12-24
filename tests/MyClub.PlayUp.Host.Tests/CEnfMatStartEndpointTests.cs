@@ -73,6 +73,9 @@ public sealed class CEnfMatStartEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var competition = CreateCompetition.Execute("C-ENF-mat-host", _clock);
@@ -121,7 +124,7 @@ public sealed class CEnfMatStartEndpointTests(HostPostgresFixture fixture)
 
         competitions.Add(competition);
         stages.Add(stage);
-        stages.AddDraws(draws);
+        stageDrawsRepository.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new GroupsDrawSeed(stage.Id, ids);

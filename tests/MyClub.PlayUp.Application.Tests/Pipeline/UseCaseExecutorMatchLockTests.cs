@@ -59,26 +59,19 @@ public sealed class UseCaseExecutorMatchLockTests
         Mock<IMatchRepository> matches,
         Mock<ICompetitionRepository> competitions,
         Mock<IUnitOfWork> unitOfWork) =>
-        new(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
-            new FakeClock(new DateTimeOffset(2026, 11, 23, 12, 0, 0, TimeSpan.Zero)),
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
+            new FakeClock(new DateTimeOffset(2026, 11, 23, 12, 0, 0, TimeSpan.Zero)));
 
     [Fact]
     public async Task Match_write_when_missing_does_not_acquire_exclusive_lockAsync()
     {
         var matchId = MatchId.New();
         var matchRepo = new Mock<IMatchRepository>(MockBehavior.Strict);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
-        stages
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
 
@@ -155,7 +148,7 @@ public sealed class UseCaseExecutorMatchLockTests
             Match = DomainMatch.Create(Competition.Id, Stage.Id, home.Id, away.Id, clock);
             PrepareMatchState(clock);
 
-            Stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
+            Stages = new Mock<IStageRepository>(MockBehavior.Strict);
             Matches = new Mock<IMatchRepository>(MockBehavior.Strict);
             Competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
             UnitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);

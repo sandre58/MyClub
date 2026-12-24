@@ -50,10 +50,11 @@ public sealed class CupEntryRoundSlotMatchSyncIntegrationFactsTests(DevelopmentP
             var unitOfWork = services.GetRequiredService<IUnitOfWork>();
             unitOfWork.ClearTrackedChanges();
             var stages = services.GetRequiredService<IStageRepository>();
+            var stageDrawsRepository = services.GetRequiredService<IStageDrawsRepository>();
             var matches = services.GetRequiredService<IMatchRepository>();
             var stage = (await stages.GetByIdForUpdateAsync(seed.StageId))!;
             var stageMatches = await matches.ListByStageForUpdateAsync(seed.StageId);
-            var draws = await stages.FindDrawsForUpdateAsync(seed.StageId) ?? new StageDraws(seed.StageId);
+            var draws = await stageDrawsRepository.FindDrawsForUpdateAsync(seed.StageId) ?? new StageDraws(seed.StageId);
 
             foreach (var placement in seed.Placements)
             {
@@ -81,10 +82,11 @@ public sealed class CupEntryRoundSlotMatchSyncIntegrationFactsTests(DevelopmentP
             var unitOfWork = services.GetRequiredService<IUnitOfWork>();
             unitOfWork.ClearTrackedChanges();
             var stages = services.GetRequiredService<IStageRepository>();
+            var stageDrawsRepository = services.GetRequiredService<IStageDrawsRepository>();
             var matches = services.GetRequiredService<IMatchRepository>();
             var stage = (await stages.GetByIdForUpdateAsync(seed.StageId))!;
             var stageMatches = await matches.ListByStageForUpdateAsync(seed.StageId);
-            var draws = await stages.FindDrawsForUpdateAsync(seed.StageId) ?? new StageDraws(seed.StageId);
+            var draws = await stageDrawsRepository.FindDrawsForUpdateAsync(seed.StageId) ?? new StageDraws(seed.StageId);
             var first = seed.Placements[0];
 
             ClearSlotAssignment.Execute(stage, draws, first.SlotKey, first.EntryId, _clock, stageMatches)

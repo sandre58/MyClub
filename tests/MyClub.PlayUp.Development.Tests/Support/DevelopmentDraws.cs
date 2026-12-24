@@ -19,6 +19,6 @@ internal static class DevelopmentDraws
     public static Task<IReadOnlyDictionary<StageId, StageDraws>> LoadDrawsAsync(
         this IServiceScope scope,
         IEnumerable<Stage> stages) =>
-        scope.ServiceProvider.GetRequiredService<IStageRepository>()
+        scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>()
             .GetDrawsForUpdateAsync([.. stages.Select(stage => stage.Id)]);
 }

@@ -74,6 +74,7 @@ public sealed class PublishAndApplyGroupReloadTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var competition = CreateCompetition.Execute("Publish apply reload", _clock);
@@ -117,7 +118,7 @@ public sealed class PublishAndApplyGroupReloadTests(HostPostgresFixture fixture)
 
         competitions.Add(competition);
         stages.Add(stage);
-        stages.AddDraws(draws);
+        stageDrawsRepository.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new Seed(stage.Id, draw.Id, outsider, [.. draw.Resolution.GroupResults]);
