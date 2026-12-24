@@ -12,7 +12,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Stages.CascadeReplace;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Replaces one stale resolution and the stale resolutions that depend on it, in topological order.

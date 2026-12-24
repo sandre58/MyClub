@@ -7,7 +7,7 @@
 using System.Collections;
 using System.Reflection;
 
-namespace MyClub.PlayUp.Application.Stages.CascadeReplace;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Scratch copy of a stage or match graph so a cascade plan can replay selection

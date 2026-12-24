@@ -5,7 +5,7 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application.Stages.ProgressionImpact;
+using MyClub.PlayUp.Application.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;

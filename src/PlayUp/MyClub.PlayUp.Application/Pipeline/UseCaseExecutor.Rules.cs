@@ -6,7 +6,6 @@
 
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Stages;
-using MyClub.PlayUp.Application.Stages.ApplyStageTieFormatEdits;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;

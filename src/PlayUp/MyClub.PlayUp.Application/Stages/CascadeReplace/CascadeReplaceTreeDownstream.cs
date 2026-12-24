@@ -8,7 +8,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Stages.CascadeReplace;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// When a cup-tree confrontation returns to not played, clears finished results further downstream in the tree.

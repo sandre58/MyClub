@@ -10,7 +10,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Stages.ProgressionImpact;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Whether a touched progression path participates in downstream attached matches. Evaluated by

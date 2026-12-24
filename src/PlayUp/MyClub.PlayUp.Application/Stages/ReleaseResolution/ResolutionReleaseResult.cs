@@ -7,7 +7,7 @@
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Matches;
 
-namespace MyClub.PlayUp.Application.Stages.ReleaseResolution;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Preview or confirmation of one release.

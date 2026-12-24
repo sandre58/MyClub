@@ -7,8 +7,6 @@
 using FluentAssertions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
-using MyClub.PlayUp.Application.Stages.CascadeReplace;
-using MyClub.PlayUp.Application.Stages.ReleaseResolution;
 using MyClub.PlayUp.Application.Tests;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
@@ -16,8 +14,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
-using ReleaseDefinitiveResolutionsUseCase =
-    MyClub.PlayUp.Application.Stages.ReleaseResolution.ReleaseDefinitiveResolutions;
+using ReleaseDefinitiveResolutionsUseCase = MyClub.PlayUp.Application.Stages.ReleaseDefinitiveResolutions;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
 

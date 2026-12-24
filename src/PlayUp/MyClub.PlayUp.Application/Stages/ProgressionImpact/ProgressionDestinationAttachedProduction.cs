@@ -7,7 +7,7 @@
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Stages.ProgressionImpact;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Helpers for attached match production on a destination stage.

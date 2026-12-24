@@ -10,9 +10,9 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
-using ReleaseUseCase = MyClub.PlayUp.Application.Stages.ReleaseResolution.ReleaseResolution;
+using ReleaseUseCase = MyClub.PlayUp.Application.Stages.ReleaseResolution;
 
-namespace MyClub.PlayUp.Application.Stages.CascadeReplace;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Releases tree places that lost their basis after an upstream match result was removed during a cascade.

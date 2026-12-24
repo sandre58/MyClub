@@ -6,7 +6,7 @@
 
 using MyClub.PlayUp.Application.Stages;
 
-namespace MyClub.PlayUp.Application.Stages.CascadeReplace;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Outcome of a cascade preview or confirmation. The version token is the state before mutation.

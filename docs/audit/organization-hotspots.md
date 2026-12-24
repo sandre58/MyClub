@@ -47,10 +47,37 @@ Page shell stays at the folder root: `StructurePage*`, page-head readiness, navi
 | `problems/` | 10 |
 | `regulation/` | 6 |
 
+## Application Reads and Stages (#477)
+
+Organizational moves only: namespaces stay flat (`MyClub.PlayUp.Application.Reads`, `MyClub.PlayUp.Application.Stages`, `MyClub.PlayUp.Application` for `Common/`). Physical subfolders do not add nested namespaces (same rule as Domain organizational folders in `csharp.mdc`).
+
+`Application/Reads/` (84 files, was flat):
+
+| Folder | Files | View / theme |
+| --- | ---: | --- |
+| `Overview/` | 10 | Competition list/detail, completion, workspace summary |
+| `Structure/` | 41 | Structure page read model, schematic, lifecycle, match production on structure |
+| `Consultation/` | 2 | Consultation view |
+| `Attention/` | 7 | Needs attention, organizer problem semantics |
+| `Cup/` | 6 | Cup read helpers |
+| `Swiss/` | 6 | Swiss next-round preview |
+| `Matches/` | 12 | Match hub/detail DTOs and assemblers |
+
+`Application/Stages/` — 58 former root `.cs` files grouped by theme (use-case folders such as `ApplyDraw/` unchanged):
+
+| Folder | Files | Theme |
+| --- | ---: | --- |
+| `Cup/` | 18 | Cup materialization, bracket, slot placement |
+| `Swiss/` | 4 | Swiss round-one and form paths |
+| `Draw/` | 10 | Draw inputs, scope, provenance, partial draw |
+| `Groups/` | 7 | Group draw seats, standings, snapshots |
+| `Guards/` | 19 | Stage/structure gates and operational guards |
+
+Previously nested namespaces on `ReleaseResolution/`, `ProgressionImpact/`, `CascadeReplace/`, and `ApplyStageTieFormatEdits/` were flattened to `Application.Stages` for consistency with `Flow/`, `Feeds/`, and the other use-case folders.
+
 ## Still open
 
 - F-02 — split `StructurePhaseOperationalStrip`, `StructurePhaseFiche`, `phaseSchematic`, `CompetitionOverviewPage`.
-- `Application/Reads/` subgroups.
 - F-01 — `Stage.cs`, `OverviewAssembler`, `StructureViewAssembler`, `UseCaseExecutor.Stages`.
 - S5 — Structure fixtures stay colocalized under `pages/structure/`.
 - Host/Contracts, design-system components, shell, `docs/design` — unchanged.
