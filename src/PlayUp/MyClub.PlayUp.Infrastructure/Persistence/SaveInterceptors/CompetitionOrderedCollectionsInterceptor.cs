@@ -40,6 +40,11 @@ internal sealed class CompetitionOrderedCollectionsInterceptor : SaveChangesInte
             return;
         }
 
+        OrderedCollectionSaveSync.Run(context, () => SyncCore(context));
+    }
+
+    private static void SyncCore(DbContext context)
+    {
         var competitions = context.ChangeTracker.Entries<Competition>()
             .Where(entry => entry.State is not (EntityState.Deleted or EntityState.Detached))
             .ToList();
@@ -50,8 +55,6 @@ internal sealed class CompetitionOrderedCollectionsInterceptor : SaveChangesInte
             SyncEntrySortOrder(context, entry.Entity);
             SyncDeclaredMemberSortOrder(context, entry.Entity);
         }
-
-        context.ChangeTracker.DetectChanges();
     }
 
     private static void SyncStageIds(DbContext context, EntityEntry<Competition> entry)
