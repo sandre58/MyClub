@@ -19,8 +19,13 @@ namespace MyClub.Media.Application.Media;
 /// Delete order: load → remove metadata + save → delete file (missing file = success;
 /// filesystem failure after metadata commit = operational error).
 /// </remarks>
-public sealed class MediaService(IMediaRepository repository, IMediaStorage storage)
+public sealed class MediaService(
+    IMediaRepository repository,
+    IMediaStorage storage,
+    TimeProvider? timeProvider = null)
 {
+    private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
+
     /// <summary>
     /// Creates a Media item from an uploaded payload.
     /// </summary>
@@ -43,14 +48,14 @@ public sealed class MediaService(IMediaRepository repository, IMediaStorage stor
             contentType,
             byteSize,
             originalName,
-            DateTimeOffset.UtcNow);
+            _timeProvider.GetUtcNow());
 
         using var payload = await ReadPayloadAsync(content, byteSize, cancellationToken).ConfigureAwait(false);
         EnsureContentAllowed(media.ContentType, payload.GetBuffer().AsSpan(0, (int)payload.Length));
         payload.Position = 0;
 
         await storage
-            .SaveAsync(media.StorageKey, payload, media.ContentType, cancellationToken)
+            .SaveAsync(media.StorageKey, payload, cancellationToken)
             .ConfigureAwait(false);
 
         try
@@ -90,6 +95,15 @@ public sealed class MediaService(IMediaRepository repository, IMediaStorage stor
 
         return ToDto(media);
     }
+
+    /// <summary>
+    /// Tells whether a Media item exists.
+    /// </summary>
+    /// <param name="id">Media identity.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns><see langword="true" /> when the media exists.</returns>
+    public Task<bool> ExistsAsync(MediaId id, CancellationToken cancellationToken = default) =>
+        repository.ExistsAsync(id, cancellationToken);
 
     /// <summary>
     /// Opens Media binary content by identity.

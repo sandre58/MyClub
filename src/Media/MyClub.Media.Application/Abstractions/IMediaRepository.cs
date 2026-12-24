@@ -22,6 +22,14 @@ public interface IMediaRepository
     Task<MediaItem?> GetByIdAsync(MediaId id, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Tells whether media metadata exists for the identity, without loading it.
+    /// </summary>
+    /// <param name="id">Media identity.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns><see langword="true" /> when the media exists.</returns>
+    Task<bool> ExistsAsync(MediaId id, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Adds media metadata to the current unit of work.
     /// </summary>
     /// <param name="media">The media item.</param>

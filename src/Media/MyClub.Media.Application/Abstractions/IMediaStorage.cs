@@ -16,14 +16,9 @@ public interface IMediaStorage
     /// </summary>
     /// <param name="storageKey">Internal storage key.</param>
     /// <param name="content">Payload stream.</param>
-    /// <param name="contentType">Validated content type.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that completes when the payload is stored.</returns>
-    Task SaveAsync(
-        string storageKey,
-        Stream content,
-        string contentType,
-        CancellationToken cancellationToken = default);
+    Task SaveAsync(string storageKey, Stream content, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Opens a readable stream for the stored payload.

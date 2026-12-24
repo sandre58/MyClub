@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Field } from '@myclub/design-system';
+import { Alert, Field } from '@myclub/design-system';
 import { Upload } from '@myclub/design-system';
 import { mediaContentUrl } from '../../playup-ui/mediaContentUrl';
 import { MutationError } from '../../ui';
+import { UnreadableImageError } from './resizeLogo';
 import type { LogoUpload } from './useLogoUpload';
 
 type LogoMediaFieldProps = {
@@ -42,7 +43,13 @@ export function LogoMediaField({
           }
         }}
       />
-      {upload.error ? <MutationError error={upload.error} /> : null}
+      {upload.error instanceof UnreadableImageError ? (
+        <Alert tone="danger" role="alert">
+          <span>{t('logo.unreadable')}</span>
+        </Alert>
+      ) : upload.error ? (
+        <MutationError error={upload.error} />
+      ) : null}
     </Field>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { uploadMedia } from '../../api';
 import { ApiError } from '../../api/http';
+import { resizeLogo } from './resizeLogo';
 
 /** Mirrors the Media size limit, to refuse a file before sending it. */
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
@@ -59,7 +60,11 @@ export function useLogoUpload(
     setUploading(true);
     setError(null);
     try {
-      const metadata = await uploadMedia(file, controller.signal);
+      const logo = await resizeLogo(file);
+      if (controller.signal.aborted) {
+        return;
+      }
+      const metadata = await uploadMedia(logo, controller.signal);
       if (!controller.signal.aborted) {
         onChange(metadata.id);
       }

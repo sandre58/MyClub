@@ -36,9 +36,8 @@ public sealed class MediaServiceTests
             .Setup(candidate => candidate.SaveAsync(
                 It.IsAny<string>(),
                 It.IsAny<Stream>(),
-                MediaContentTypes.Png,
                 It.IsAny<CancellationToken>()))
-            .Callback<string, Stream, string, CancellationToken>((key, _, _, _) => savedKey = key)
+            .Callback<string, Stream, CancellationToken>((key, _, _) => savedKey = key)
             .Returns(Task.CompletedTask);
 
         repository.Setup(candidate => candidate.Add(It.IsAny<MediaItem>()));
@@ -83,10 +82,43 @@ public sealed class MediaServiceTests
             candidate => candidate.SaveAsync(
                 It.IsAny<string>(),
                 It.IsAny<Stream>(),
-                It.IsAny<string>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
         repository.Verify(candidate => candidate.Add(It.IsAny<MediaItem>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task CreateAsync_DatesTheMediaFromTheTimeProviderAsync()
+    {
+        var now = new DateTimeOffset(2026, 3, 14, 9, 26, 53, TimeSpan.Zero);
+        var timeProvider = new Mock<TimeProvider>();
+        timeProvider.Setup(candidate => candidate.GetUtcNow()).Returns(now);
+        var service = new MediaService(
+            new Mock<IMediaRepository>().Object,
+            new Mock<IMediaStorage>().Object,
+            timeProvider.Object);
+        await using var stream = new MemoryStream(Png1X1);
+
+        var metadata = await service.CreateAsync(stream, MediaContentTypes.Png, Png1X1.Length, "a.png");
+
+        metadata.CreatedAt.Should().Be(now);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ExistsAsync_ReturnsTheRepositoryAnswerAsync(bool exists)
+    {
+        var id = new MediaId(Guid.NewGuid());
+        var repository = new Mock<IMediaRepository>(MockBehavior.Strict);
+        repository
+            .Setup(candidate => candidate.ExistsAsync(id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(exists);
+        var service = new MediaService(repository.Object, new Mock<IMediaStorage>(MockBehavior.Strict).Object);
+
+        var result = await service.ExistsAsync(id);
+
+        result.Should().Be(exists);
     }
 
     [Fact]
@@ -100,9 +132,8 @@ public sealed class MediaServiceTests
             .Setup(candidate => candidate.SaveAsync(
                 It.IsAny<string>(),
                 It.IsAny<Stream>(),
-                MediaContentTypes.Png,
                 It.IsAny<CancellationToken>()))
-            .Returns<string, Stream, string, CancellationToken>(async (_, content, _, _) =>
+            .Returns<string, Stream, CancellationToken>(async (_, content, _) =>
             {
                 await using var buffer = new MemoryStream();
                 await content.CopyToAsync(buffer, CancellationToken.None);

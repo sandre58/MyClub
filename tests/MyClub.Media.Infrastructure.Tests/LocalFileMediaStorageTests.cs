@@ -6,7 +6,6 @@
 
 using System.Diagnostics.CodeAnalysis;
 using FluentAssertions;
-using MyClub.Media.Domain;
 using MyClub.Media.Infrastructure.Storage;
 using Xunit;
 
@@ -26,7 +25,7 @@ public sealed class LocalFileMediaStorageTests
 
             await using (var input = new MemoryStream(payload))
             {
-                await storage.SaveAsync(key, input, MediaContentTypes.Png);
+                await storage.SaveAsync(key, input);
             }
 
             await using (var output = await storage.OpenReadAsync(key))
@@ -62,7 +61,7 @@ public sealed class LocalFileMediaStorageTests
             var storage = new LocalFileMediaStorage(root);
             await using var input = new MemoryStream([1, 2, 3]);
 
-            var act = () => storage.SaveAsync("../escape.png", input, MediaContentTypes.Png);
+            var act = () => storage.SaveAsync("../escape.png", input);
 
             await act.Should().ThrowAsync<ArgumentException>();
         }
@@ -91,7 +90,7 @@ public sealed class LocalFileMediaStorageTests
             var path = Path.Combine(root, key);
             await using var input = new FailingAfterBytesStream([1, 2, 3, 4, 5], failAfterBytesRead: 2);
 
-            var act = () => storage.SaveAsync(key, input, MediaContentTypes.Png);
+            var act = () => storage.SaveAsync(key, input);
 
             await act.Should().ThrowAsync<IOException>();
             File.Exists(path).Should().BeFalse("a failed upload must not leave a partial file on disk");
@@ -125,7 +124,7 @@ public sealed class LocalFileMediaStorageTests
                 cancelAfterBytesRead: 3,
                 cancellationTokenSource: cts);
 
-            var act = () => storage.SaveAsync(key, input, MediaContentTypes.Png, cts.Token);
+            var act = () => storage.SaveAsync(key, input, cts.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();
             File.Exists(path).Should().BeFalse("a cancelled upload must not leave a partial file on disk");

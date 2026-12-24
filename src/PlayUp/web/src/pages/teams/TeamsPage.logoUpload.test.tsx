@@ -11,6 +11,7 @@ import {
 } from '../../api';
 import type { StructureView } from '../../types';
 import { structureReadiness } from '../../test/structureTestFixtures';
+import { resizeLogo, UnreadableImageError } from './resizeLogo';
 import { TeamsPage } from './TeamsPage';
 
 vi.mock('../../api', async (importOriginal) => {
@@ -21,6 +22,15 @@ vi.mock('../../api', async (importOriginal) => {
     addCompetitionEntry: vi.fn(),
     updateEntryPresentation: vi.fn(),
     uploadMedia: vi.fn(),
+  };
+});
+
+// jsdom cannot decode images; resizeLogo has its own tests.
+vi.mock('./resizeLogo', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./resizeLogo')>();
+  return {
+    ...actual,
+    resizeLogo: vi.fn((file: File) => Promise.resolve(file)),
   };
 });
 
@@ -197,6 +207,37 @@ describe.each(dialogs)('logo upload in the $label', (kind) => {
 
     await waitFor(() => expect(kind.save).toHaveBeenCalledTimes(1));
     expect(kind.savedLogo()).toBe(mediaId);
+  });
+
+  it('sends the resized logo, not the chosen file', async () => {
+    const user = userEvent.setup();
+    const resized = new File(['small'], 'logo.png', { type: 'image/png' });
+    vi.mocked(resizeLogo).mockResolvedValueOnce(resized);
+    holdUploads();
+    renderTeamsPage();
+
+    const dialog = await openDialog(user);
+    await chooseLogo(user, dialog);
+
+    expect(vi.mocked(uploadMedia).mock.calls[0]?.[0]).toBe(resized);
+  });
+
+  it('explains an unreadable image and sends nothing', async () => {
+    const user = userEvent.setup();
+    vi.mocked(resizeLogo).mockRejectedValueOnce(new UnreadableImageError());
+    renderTeamsPage();
+
+    const dialog = await openDialog(user);
+    await kind.fill(user, dialog);
+    await chooseLogo(user, dialog);
+
+    expect(
+      within(dialog).getByText(/Impossible de lire cette image/),
+    ).toBeInTheDocument();
+    expect(uploadMedia).not.toHaveBeenCalled();
+    expect(
+      within(dialog).getByRole('button', { name: kind.submitName }),
+    ).toBeEnabled();
   });
 
   it('sends a file of exactly 2 MiB', async () => {

@@ -35,7 +35,7 @@ dotnet ef database update --project src/Media/MyClub.Media.Infrastructure --star
 | `GET` | `/media/{id}` | Metadata JSON |
 | `GET` | `/media/{id}/content` | Binary stream + `Content-Type` + `X-Content-Type-Options: nosniff` on `200` responses |
 
-`POST /media` limits the whole request body to the maximum file size plus 64 KiB for the multipart envelope. A larger request is refused without being read in full. Both that refusal and a file just over the maximum return HTTP 400 with `Media.PayloadTooLarge`. The Play’Up web client also checks the file size and does not send a file over the maximum; keep its value in sync with `MediaPolicies.MaxByteSize`.
+`POST /media` limits the whole request body to the maximum file size plus 64 KiB for the multipart envelope. A larger request is refused without being read in full. Both that refusal and a file just over the maximum return HTTP 400 with `Media.PayloadTooLarge`. The Play’Up web client also checks the size of the chosen file and does not send anything for a file over the maximum; keep its value in sync with `MediaPolicies.MaxByteSize`.
 
 There is no delete route: Media does not know which product data references an item, so deleting one could leave a broken logo.
 
@@ -88,6 +88,8 @@ Not formal product Décisions yet:
 ## Play’Up logos
 
 Competition and entry logos are `LogoMediaId` (Guid) in Play’Up Domain — **no** project reference to `Media.Domain`. Existence is checked at the Application boundary (`IMediaReferenceChecker`). Seeds import PNGs from `Development/Assets/seed-logos/` via Media create; the SPA uses `TeamCrest` → `/media/{id}/content` only.
+
+Before upload, the web client re-encodes a chosen logo in the browser (`resizeLogo`): at most 256 px on the longest side, ratio kept, never enlarged, photo orientation applied. JPEG stays JPEG; PNG and WebP become PNG, so transparency is kept and an animation is reduced to one frame. Re-encoding drops photo metadata such as the GPS position. This is a client behaviour, not a server rule: `POST /media` still accepts any file within the policies above, and media already stored are unchanged.
 
 ## Decoupling note
 
