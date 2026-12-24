@@ -288,23 +288,13 @@ internal sealed class MatchRepository(PlayUpDbContext context) : IMatchRepositor
         bool trackChanges,
         CancellationToken cancellationToken)
     {
-        var query = context.Set<Match>().AsQueryable();
-        if (!trackChanges)
-        {
-            query = query.AsNoTracking();
-        }
-
-        var match = await query
-            .SingleOrDefaultAsync(candidate => candidate.Id == id, cancellationToken)
+        var matches = await QueryMatchListGraphAsync(
+                context.Set<Match>().Where(candidate => candidate.Id == id),
+                trackChanges,
+                cancellationToken)
             .ConfigureAwait(false);
 
-        if (match is null)
-        {
-            return null;
-        }
-
-        HydrateOrderedCollections(match);
-        return match;
+        return matches.Count == 0 ? null : matches[0];
     }
 
     private async Task<IReadOnlyList<Match>> ListByStageAsync(
