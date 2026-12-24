@@ -4,8 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Infrastructure.Persistence;
-
 namespace MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 
 /// <summary>

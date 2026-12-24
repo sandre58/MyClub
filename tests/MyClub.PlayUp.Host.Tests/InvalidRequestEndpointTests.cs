@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using FluentAssertions;
 using MyClub.PlayUp.Application.Reads;
@@ -181,6 +182,56 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
         return;
 
         static ReplaceStageQualificationRulesRequest qualification(params QualificationIntentRequest[] intents) => new(intents);
+    }
+
+    [IntegrationFact]
+    public async Task Slot_assignment_refuses_a_body_that_is_not_json_like_other_endpoints_in_developmentAsync() =>
+        await AssertSlotAssignmentRefusesNonJsonBodiesAsync("Development");
+
+    [IntegrationFact]
+    public async Task Slot_assignment_refuses_a_body_that_is_not_json_like_other_endpoints_in_productionAsync() =>
+        await AssertSlotAssignmentRefusesNonJsonBodiesAsync("Production");
+
+    private async Task AssertSlotAssignmentRefusesNonJsonBodiesAsync(string environment)
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString, environment: environment);
+        using var client = factory.CreateClient();
+        var (_, cup, entryId) = await CreateStageAsync(client, new ConfigureStructureRequest("Cup", BracketSize: 4));
+        var body = $$"""{"entryId":"{{entryId}}","expectedEntryId":null}""";
+
+        var cases = new (string? Body, string? ContentType, HttpStatusCode Expected)[]
+        {
+            (body, null, HttpStatusCode.UnsupportedMediaType),
+            (body, "text/plain", HttpStatusCode.UnsupportedMediaType),
+            ("entryId=1", "application/x-www-form-urlencoded", HttpStatusCode.UnsupportedMediaType),
+            (null, null, HttpStatusCode.BadRequest)
+        };
+
+        foreach (var (content, contentType, expected) in cases)
+        {
+            using var assignment = await SendRawAsync(client, "PUT", $"/stages/{cup}/slots/S1/assignment", content, contentType);
+            using var standard = await SendRawAsync(client, "PUT", $"/stages/{cup}/cup-shape", content, contentType);
+
+            standard.StatusCode.Should().Be(expected, $"standard binding, content type '{contentType}'");
+            assignment.StatusCode.Should().Be(expected, $"slot assignment, content type '{contentType}'");
+        }
+    }
+
+    private static async Task<HttpResponseMessage> SendRawAsync(
+        HttpClient client,
+        string method,
+        string url,
+        string? body,
+        string? contentType)
+    {
+        using var request = new HttpRequestMessage(new HttpMethod(method), url);
+        if (body is not null)
+        {
+            request.Content = new ByteArrayContent(Encoding.UTF8.GetBytes(body));
+            request.Content.Headers.ContentType = contentType is null ? null : new MediaTypeHeaderValue(contentType);
+        }
+
+        return await client.SendAsync(request);
     }
 
     private static async Task<HttpResponseMessage> SendAsync(HttpClient client, string method, string url, string body)
