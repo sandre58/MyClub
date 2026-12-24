@@ -266,7 +266,7 @@ internal static class StageEndpoints
             {
                 if (request is null || request.ReplacementEntryId == Guid.Empty)
                 {
-                    return Results.BadRequest(new { code = ApplicationErrorCodes.InvalidStructureIntent });
+                    throw InvalidRequestBody();
                 }
 
                 await executor
@@ -294,7 +294,7 @@ internal static class StageEndpoints
                     || entryIds.Any(id => id == Guid.Empty)
                     || entryIds.Distinct().Count() != entryIds.Count)
                 {
-                    return Results.BadRequest(new { code = ApplicationErrorCodes.InvalidStructureIntent });
+                    throw InvalidRequestBody();
                 }
 
                 await executor
@@ -326,7 +326,7 @@ internal static class StageEndpoints
                                                                              || expected.Distinct().Count() !=
                                                                              expected.Count)))
                 {
-                    return Results.BadRequest(new { code = ApplicationErrorCodes.InvalidStructureIntent });
+                    throw InvalidRequestBody();
                 }
 
                 await executor
@@ -355,7 +355,7 @@ internal static class StageEndpoints
                 if (!Enum.TryParse<MatchGenerationFormat>(request.Format, true, out var format)
                     || !Enum.IsDefined(format))
                 {
-                    return Results.BadRequest(new { code = ApplicationErrorCodes.InvalidStructureIntent });
+                    throw InvalidRequestBody();
                 }
 
                 await executor
@@ -903,7 +903,7 @@ internal static class StageEndpoints
                 ArgumentNullException.ThrowIfNull(request);
                 if (request.Places is null || string.IsNullOrWhiteSpace(request.VersionToken))
                 {
-                    return InvalidReleaseBody();
+                    throw InvalidRequestBody();
                 }
 
                 RequestElements.EnsureNoNull(request.Places);
@@ -949,7 +949,7 @@ internal static class StageEndpoints
                 ArgumentNullException.ThrowIfNull(request);
                 if (request.Places is null || string.IsNullOrWhiteSpace(request.VersionToken))
                 {
-                    return InvalidReleaseBody();
+                    throw InvalidRequestBody();
                 }
 
                 RequestElements.EnsureNoNull(request.Places);
@@ -1376,8 +1376,8 @@ internal static class StageEndpoints
             request.HasExtraTimeRule,
             request.HasPenaltyShootoutRule);
 
-    private static IResult InvalidReleaseBody() =>
-        Results.BadRequest(new { code = ApplicationErrorCodes.InvalidStructureIntent });
+    private static ApplicationFailureException InvalidRequestBody() =>
+        new("The request body is missing values or carries invalid ones.", ApplicationErrorCodes.InvalidStructureIntent);
 
     private static bool HasBody(HttpRequest httpRequest) =>
         httpRequest.HttpContext.Features.Get<IHttpRequestBodyDetectionFeature>()?.CanHaveBody == true;

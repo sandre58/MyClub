@@ -20,14 +20,14 @@ internal static class MediaEndpoints
             {
                 if (!request.HasFormContentType)
                 {
-                    return Results.BadRequest(new { title = "Expected multipart/form-data with a 'file' field." });
+                    throw new BadHttpRequestException("Expected multipart/form-data with a 'file' field.");
                 }
 
-                var form = await request.ReadFormAsync(cancellationToken).ConfigureAwait(false);
+                var form = await ReadUploadFormAsync(request, cancellationToken).ConfigureAwait(false);
                 var file = form.Files.GetFile("file");
                 if (file is null || file.Length == 0)
                 {
-                    return Results.BadRequest(new { title = "A non-empty 'file' form field is required." });
+                    throw new BadHttpRequestException("A non-empty 'file' form field is required.");
                 }
 
                 await using var stream = file.OpenReadStream();
@@ -85,4 +85,25 @@ internal static class MediaEndpoints
 
         return app;
     }
+
+    private static async Task<IFormCollection> ReadUploadFormAsync(
+        HttpRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await request.ReadFormAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (IsMalformedBody(exception))
+        {
+            throw new BadHttpRequestException("The multipart body could not be read.", exception);
+        }
+    }
+
+    // The form reader reports a truncated body as a plain IOException with the default HResult. A server
+    // failure while buffering the file (disk full, missing temp directory) carries another type or HResult
+    // and must stay a logged 500.
+    private static bool IsMalformedBody(Exception exception) =>
+        exception is InvalidDataException
+        || (exception.GetType() == typeof(IOException) && exception.HResult == new IOException().HResult);
 }

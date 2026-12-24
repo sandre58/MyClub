@@ -56,6 +56,7 @@ internal static class EndpointHttpHelpers
                 ? DrawInputsIntent.Rerun
                 : intent.Equals("Partial", StringComparison.OrdinalIgnoreCase)
                     ? DrawInputsIntent.Partial
-                    : throw new BadHttpRequestException(
-                        $"Unknown draw inputs intent '{intent}'. Expected Default, Rerun, or Partial.");
+                    : throw new ApplicationFailureException(
+                        $"Unknown draw inputs intent '{intent}'. Expected Default, Rerun, or Partial.",
+                        ApplicationErrorCodes.DrawInputsIntentNotSupported);
 }

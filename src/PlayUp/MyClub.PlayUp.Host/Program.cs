@@ -79,9 +79,10 @@ try
         // An explicit null on a non-nullable member is a malformed body (400).
         options.SerializerOptions.RespectNullableAnnotations = true;
     });
-    builder.Services.AddProblemDetails(static options =>
-        options.CustomizeProblemDetails = static context =>
-            context.ProblemDetails.Extensions["correlationId"] = context.HttpContext.GetCorrelationId());
+
+    // Registered before AddProblemDetails so it takes precedence over the framework writer.
+    builder.Services.AddSingleton<IProblemDetailsWriter, ProblemResponseWriter>();
+    builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<MediaExceptionHandler>();
     builder.Services.AddExceptionHandler<PlayUpExceptionHandler>();
 
@@ -112,6 +113,9 @@ try
             "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000} ms";
     });
     app.UseExceptionHandler();
+
+    // Gives a body to the statuses the framework sets without one (unknown route, 405, 415, binding).
+    app.UseStatusCodePages();
 
     // Liveness runs no check: a database outage must not make the process look dead.
     app.MapHealthChecks(

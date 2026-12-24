@@ -29,14 +29,12 @@ internal sealed partial class MediaExceptionHandler(ILogger<MediaExceptionHandle
             return false;
         }
 
-        var correlationId = httpContext.GetCorrelationId();
         var problem = new ProblemDetails
         {
             Status = statusCode,
             Title = title,
             Detail = exception.Message,
-            Instance = httpContext.Request.Path,
-            Extensions = { ["correlationId"] = correlationId }
+            Instance = httpContext.Request.Path
         };
         if (code is not null)
         {
@@ -48,8 +46,7 @@ internal sealed partial class MediaExceptionHandler(ILogger<MediaExceptionHandle
             LogServerFailure(logger, exception, code, statusCode.Value, httpContext.Request.Path.Value);
         }
 
-        httpContext.Response.StatusCode = statusCode.Value;
-        await httpContext.Response.WriteAsJsonAsync(problem, cancellationToken).ConfigureAwait(false);
+        await ProblemResponseWriter.WriteAsync(httpContext, problem, cancellationToken).ConfigureAwait(false);
         return true;
     }
 

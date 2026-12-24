@@ -1367,11 +1367,17 @@ The cause of a **503** is only in the Host logs: one `Error` entry per failing c
 
 ## Error contract (`ProblemDetails`)
 
+Every 4xx and 5xx API response is `application/problem+json`, whatever the request `Accept` header, with `status`, `title` and `correlationId`. `code` is present when the refusal has one; `detail`, when present, is an English diagnostic. This includes the responses no endpoint writes, such as an unknown route or an unsupported method.
+
+Health probes (`/health`, `/health/ready`) and the rejection of an invalid `Host` header are not API responses and keep their own body.
+
 | HTTP | When |
 | :--- | :--- |
 | **404** | Missing resource — `ApplicationFailureException` in the `NotFound` category, or a `DomainException` whose code ends with `NotFound` |
 | **409** | The current state refuses the request — `ApplicationFailureException` in the `Conflict` category, or any other `DomainException` (`extensions.code` = Domain code) |
 | **400** | The request is wrong whatever the current state — `ApplicationFailureException` in the `Invalid` category, or an unreadable request |
+| **405** | The route exists but not for this method |
+| **413** | The request body exceeds the server limit |
 | **415** | An endpoint with a JSON body receives a body whose `Content-Type` is absent or not JSON |
 | **500** | Unhandled exception, or mapped server failure (e.g. Media `Media.StorageDeleteFailed`) |
 
@@ -1417,7 +1423,7 @@ The same holds for these values, which keep their Domain code:
 
 Where the value is checked while the operation runs, a phase or competition state that refuses the operation first still answers **409**.
 
-A request body that omits a required member, sends `null` for a non-nullable one, or cannot be read is **400** without `code`. A `null` element in `intents`, `paths`, `roundEdits`, `assignments` or `places` is **400** `Application.InvalidStructureIntent`.
+A request body that omits a required member, sends `null` for a non-nullable one, or cannot be read is **400** without `code`. So is a `POST /media` request that is not multipart, cannot be read, or has no non-empty `file` field. A `null` element in `intents`, `paths`, `roundEdits`, `assignments` or `places` is **400** `Application.InvalidStructureIntent`.
 
 #### Required and optional request members
 
@@ -1478,6 +1484,7 @@ Partial draw inputs are built by the server from the unplaced teams. The `Applic
 - `Application.StageNotInCompetition`
 - `Application.TieFormatRequired`
 - `Application.DrawKindNotSupported`
+- `Application.DrawInputsIntentNotSupported`
 - `Application.ScheduleGenerationLimitExceeded`
 - `Application.ScheduleRequestDuplicateId`
 - `Application.ScheduleApplyFailure`
