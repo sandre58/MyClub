@@ -790,6 +790,16 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
             return ([], [], []);
         }
 
+        if (!context.Database.IsRelational())
+        {
+            return await LoadStructureChildSortOrdersWithEfAsync(
+                    roundIds,
+                    matchdayIds,
+                    fixtureIds,
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
+
         var roundGuids = roundIds.Select(id => id.Value).ToArray();
         var matchdayGuids = matchdayIds.Select(id => id.Value).ToArray();
         var fixtureGuids = fixtureIds.Select(id => id.Value).ToArray();
@@ -833,6 +843,45 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
                     break;
             }
         }
+
+        return (roundSortOrders, matchdaySortOrders, fixtureSortOrders);
+    }
+
+    private async Task<(
+        Dictionary<RoundId, int> Rounds,
+        Dictionary<MatchdayId, int> Matchdays,
+        Dictionary<FixtureId, int> Fixtures)> LoadStructureChildSortOrdersWithEfAsync(
+        RoundId[] roundIds,
+        MatchdayId[] matchdayIds,
+        FixtureId[] fixtureIds,
+        CancellationToken cancellationToken)
+    {
+        var roundSortOrders = roundIds.Length == 0
+            ? []
+            : await context.Set<Round>()
+                .AsNoTracking()
+                .Where(round => roundIds.Contains(round.Id))
+                .Select(round => new { round.Id, SortOrder = EF.Property<int>(round, "SortOrder") })
+                .ToDictionaryAsync(row => row.Id, row => row.SortOrder, cancellationToken)
+                .ConfigureAwait(false);
+
+        var matchdaySortOrders = matchdayIds.Length == 0
+            ? []
+            : await context.Set<Matchday>()
+                .AsNoTracking()
+                .Where(matchday => matchdayIds.Contains(matchday.Id))
+                .Select(matchday => new { matchday.Id, SortOrder = EF.Property<int>(matchday, "SortOrder") })
+                .ToDictionaryAsync(row => row.Id, row => row.SortOrder, cancellationToken)
+                .ConfigureAwait(false);
+
+        var fixtureSortOrders = fixtureIds.Length == 0
+            ? []
+            : await context.Set<Fixture>()
+                .AsNoTracking()
+                .Where(fixture => fixtureIds.Contains(fixture.Id))
+                .Select(fixture => new { fixture.Id, SortOrder = EF.Property<int>(fixture, "SortOrder") })
+                .ToDictionaryAsync(row => row.Id, row => row.SortOrder, cancellationToken)
+                .ConfigureAwait(false);
 
         return (roundSortOrders, matchdaySortOrders, fixtureSortOrders);
     }
