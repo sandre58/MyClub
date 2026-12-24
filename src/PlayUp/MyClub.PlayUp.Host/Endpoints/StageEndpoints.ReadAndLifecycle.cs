@@ -29,8 +29,7 @@ internal static partial class StageEndpoints
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var overview = await executor
-                    .GetStageOverviewAsync(new StageId(stageId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .GetStageOverviewAsync(new StageId(stageId), cancellationToken);
                 return Results.Ok(overview);
             });
 
@@ -39,8 +38,7 @@ internal static partial class StageEndpoints
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var schematic = await executor
-                    .GetStageSchematicAsync(new StageId(stageId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .GetStageSchematicAsync(new StageId(stageId), cancellationToken);
                 return Results.Ok(schematic);
             });
 
@@ -49,8 +47,7 @@ internal static partial class StageEndpoints
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var matches = await executor
-                    .ListMatchesByStageAsync(new StageId(stageId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .ListMatchesByStageAsync(new StageId(stageId), cancellationToken);
                 return Results.Ok(matches);
             });
 
@@ -58,7 +55,7 @@ internal static partial class StageEndpoints
             "/stages/{stageId:guid}/prepare",
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
-                await executor.PrepareStageAsync(new StageId(stageId), cancellationToken).ConfigureAwait(false);
+                await executor.PrepareStageAsync(new StageId(stageId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -66,7 +63,7 @@ internal static partial class StageEndpoints
             "/stages/{stageId:guid}/start",
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
-                await executor.StartStageAsync(new StageId(stageId), cancellationToken).ConfigureAwait(false);
+                await executor.StartStageAsync(new StageId(stageId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -74,7 +71,7 @@ internal static partial class StageEndpoints
             "/stages/{stageId:guid}/complete",
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
-                await executor.CompleteStageAsync(new StageId(stageId), cancellationToken).ConfigureAwait(false);
+                await executor.CompleteStageAsync(new StageId(stageId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -82,7 +79,7 @@ internal static partial class StageEndpoints
             "/stages/{stageId:guid}/revert-to-draft",
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
-                await executor.RevertStageToDraftAsync(new StageId(stageId), cancellationToken).ConfigureAwait(false);
+                await executor.RevertStageToDraftAsync(new StageId(stageId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -90,7 +87,7 @@ internal static partial class StageEndpoints
             "/stages/{stageId:guid}/suspend",
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
-                await executor.SuspendStageAsync(new StageId(stageId), cancellationToken).ConfigureAwait(false);
+                await executor.SuspendStageAsync(new StageId(stageId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -98,7 +95,7 @@ internal static partial class StageEndpoints
             "/stages/{stageId:guid}/resume",
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
-                await executor.ResumeStageAsync(new StageId(stageId), cancellationToken).ConfigureAwait(false);
+                await executor.ResumeStageAsync(new StageId(stageId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -106,7 +103,7 @@ internal static partial class StageEndpoints
             "/stages/{stageId:guid}/revert-to-ready",
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
-                await executor.RevertStageToReadyAsync(new StageId(stageId), cancellationToken).ConfigureAwait(false);
+                await executor.RevertStageToReadyAsync(new StageId(stageId), cancellationToken);
                 return Results.NoContent();
             });
     }

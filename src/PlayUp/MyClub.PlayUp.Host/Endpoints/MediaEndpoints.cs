@@ -23,7 +23,7 @@ internal static class MediaEndpoints
                     throw new BadHttpRequestException("Expected multipart/form-data with a 'file' field.");
                 }
 
-                var form = await ReadUploadFormAsync(request, cancellationToken).ConfigureAwait(false);
+                var form = await ReadUploadFormAsync(request, cancellationToken);
                 var file = form.Files.GetFile("file");
                 if (file is null || file.Length == 0)
                 {
@@ -32,8 +32,7 @@ internal static class MediaEndpoints
 
                 await using var stream = file.OpenReadStream();
                 var metadata = await mediaService
-                    .CreateAsync(stream, file.ContentType, file.Length, file.FileName, cancellationToken)
-                    .ConfigureAwait(false);
+                    .CreateAsync(stream, file.ContentType, file.Length, file.FileName, cancellationToken);
 
                 return Results.Created(
                     $"/media/{metadata.Id}",
@@ -50,8 +49,7 @@ internal static class MediaEndpoints
             async (Guid mediaId, MediaService mediaService, CancellationToken cancellationToken) =>
             {
                 var metadata = await mediaService
-                    .GetMetadataAsync(new MediaId(mediaId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .GetMetadataAsync(new MediaId(mediaId), cancellationToken);
 
                 return Results.Ok(
                     new MediaMetadataResponse(
@@ -71,8 +69,7 @@ internal static class MediaEndpoints
                 CancellationToken cancellationToken) =>
             {
                 var content = await mediaService
-                    .OpenContentAsync(new MediaId(mediaId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .OpenContentAsync(new MediaId(mediaId), cancellationToken);
 
                 httpContext.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
                 httpContext.Response.ContentLength = content.ByteSize;
@@ -92,7 +89,7 @@ internal static class MediaEndpoints
     {
         try
         {
-            return await request.ReadFormAsync(cancellationToken).ConfigureAwait(false);
+            return await request.ReadFormAsync(cancellationToken);
         }
         catch (Exception exception) when (IsMalformedBody(exception))
         {

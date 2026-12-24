@@ -26,8 +26,7 @@ internal static class EndpointHttpHelpers
             .ConfigureStructureAsync(
                 new CompetitionId(competitionId),
                 maximumTeams => StructureRequestMapper.ToStructureIntent(request, maximumTeams),
-                cancellationToken)
-            .ConfigureAwait(false);
+                cancellationToken);
         var impact = result.RebuildImpact is null
             ? null
             : new StructureRebuildImpactDto(
