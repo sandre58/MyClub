@@ -113,9 +113,8 @@ public sealed class WritePerformanceBaselineTests(
     {
         using var scope = fixture.Services.CreateScope();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
-        var stage = await stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Summary);
-        stage.Should().NotBeNull();
-        stage.Status.Should().Be(StageStatus.Running, "refused replace must not mutate stage status");
+        var status = await stages.GetStatusReadOnlyAsync(stageId);
+        status.Should().Be(StageStatus.Running, "refused replace must not mutate stage status");
     }
 
     private async Task<RefusalCallSample> MeasureRefusalCallAsync(StageId stageId)

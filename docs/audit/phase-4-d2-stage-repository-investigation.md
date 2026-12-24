@@ -4,7 +4,7 @@
 
 ## 1. Summary
 
-`StageRepository` is the persistence port for the **Stage** aggregate. Command paths load **`StageLoadProfile.Full`** (tracked). Read paths use **`Summary`**, **`Structure`**, or **`Full`**, plus optional flags on `StageReadCapabilities` (draws, slots, penalties).
+`StageRepository` is the persistence port for the **Stage** aggregate. Command paths load **`StageLoadProfile.Full`** (tracked). Read paths use **`Structure`** or **`Full`**, plus optional flags on `StageReadCapabilities` (draws, slots). Lightweight summaries use **`ListSummariesReadOnlyAsync`** or **`GetStatusReadOnlyAsync`**, not a graph profile.
 
 EF uses **`AsSplitQuery()`** on graph loads to avoid cartesian explosion. **`HydrateOrderedCollectionsAsync`** runs after Structure/Full loads to fix collection ordering and fixture attachments via **additional SQL** (not expressed in the initial `Include` tree).
 
@@ -12,7 +12,7 @@ EF uses **`AsSplitQuery()`** on graph loads to avoid cartesian explosion. **`Hyd
 
 **Registre:** delivering this investigation **does not** close AUD-0012. The finding stays **dette acceptée** until an optimization decision is taken and documented (or explicitly deferred with updated registre status).
 
-**Interpreting SQL counts:** a higher command count on `Full` vs `Summary` (e.g. 8 → 17 on cup-qf-sf) shows **load-shape cost**, not incorrectness of `Full` for tracked command paths. Latency, allocations, and hydration work may dominate; D2-B must define acceptance criteria per hypothesis.
+**Interpreting SQL counts:** a higher command count on `Full` vs `Structure` shows **load-shape cost**, not incorrectness of `Full` for tracked command paths. Latency, allocations, and hydration work may dominate; D2-B must define acceptance criteria per hypothesis.
 
 ## 2. Entry points
 
@@ -25,10 +25,6 @@ EF uses **`AsSplitQuery()`** on graph loads to avoid cartesian explosion. **`Hyd
 | `ListSummariesReadOnlyAsync` | No | Projection only | Cheap; no graph |
 
 ## 3. Include graphs (`ApplyProfile`)
-
-### `Summary`
-
-- Stage root only (no collection `Include`s).
 
 ### `Structure`
 
@@ -109,7 +105,7 @@ For ad-hoc analysis (local only), enable EF logging on the fixture `DbContext` o
 
 | Scenario | Operation | SQL commands @ 2026-10-22 (local Testcontainers) |
 | --- | --- | ---: |
-| cup-qf-sf | `GetByIdReadOnly(Summary)` | 8 |
+| cup-qf-sf | `GetStatusReadOnly` | 1 |
 | cup-qf-sf | `GetByIdReadOnly(Structure)` | 14 |
 | cup-qf-sf | `GetByIdReadOnly(Full)` | 17 |
 | cup-qf-sf | `GetByIdForUpdate(Full)` | 17 |

@@ -11,12 +11,9 @@ namespace MyClub.PlayUp.Application.Abstractions;
 /// </summary>
 public enum StageLoadProfile
 {
-    /// <summary>Root properties only (Id, Name, Status, …).</summary>
-    Summary = 0,
-
     /// <summary>Structure + calendar placement (rounds, matchdays, fixtures, match placements).</summary>
-    Structure = 1,
+    Structure = 0,
 
     /// <summary>Full aggregate graph (commands and competition-scoped reads).</summary>
-    Full = 2
+    Full = 1
 }

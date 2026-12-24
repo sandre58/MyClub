@@ -39,7 +39,6 @@ internal sealed class StageGraphLoader(PlayUpDbContext context)
     private static IQueryable<Stage> ApplyProfile(IQueryable<Stage> query, StageLoadProfile profile) =>
         profile switch
         {
-            StageLoadProfile.Summary => query,
             StageLoadProfile.Structure => query
                 .Include(candidate => candidate.Groups.OrderBy(group => EF.Property<int>(group, "SortOrder")))
                 .Include(candidate => candidate.Rounds.OrderBy(round => EF.Property<int>(round, "SortOrder")))
