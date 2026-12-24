@@ -12,8 +12,12 @@ namespace MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 internal sealed class OutboxMessage
 {
     /// <summary>
-    /// Gets or sets the monotonic identity assigned by PostgreSQL.
+    /// Gets or sets the monotonic identity assigned by PostgreSQL at row insert inside the transaction.
     /// </summary>
+    /// <remarks>
+    /// Limit: <see cref="OutboxConsumerReadingRule.PositionLimit"/>
+    /// Future consumers must follow <see cref="OutboxConsumerReadingRule.Rule"/> (<see cref="OutboxConsumerReadingRule.Name"/>).
+    /// </remarks>
     public long Position { get; set; }
 
     /// <summary>

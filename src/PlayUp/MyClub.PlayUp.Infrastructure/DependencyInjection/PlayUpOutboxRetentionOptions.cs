@@ -32,8 +32,11 @@ public sealed class PlayUpOutboxRetentionOptions
     public int BatchSize { get; set; } = 1000;
 
     /// <summary>
-    /// Gets or sets the optional consumer watermark. When set, unprocessed rows after this position are kept.
+    /// Gets or sets the optional consumer watermark (last contiguous processed position). When set, unprocessed rows with a greater position are kept.
     /// </summary>
+    /// <remarks>
+    /// Must use the same contiguous cursor discipline as <c>OutboxConsumerReadingRule</c> in Persistence.Outbox.
+    /// </remarks>
     public long? ConsumerWatermark { get; set; }
 
     /// <summary>
