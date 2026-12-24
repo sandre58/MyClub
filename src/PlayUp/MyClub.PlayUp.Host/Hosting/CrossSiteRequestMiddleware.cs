@@ -5,8 +5,9 @@
 // -----------------------------------------------------------------------
 
 using Microsoft.AspNetCore.Mvc;
+using MyClub.PlayUp.Host.Errors;
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Hosting;
 
 /// <summary>
 /// Refuses state-changing requests that the browser marks as <c>cross-site</c>.
