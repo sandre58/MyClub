@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Matches;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -16,7 +17,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="CompositionStatus">Starter or bench status.</param>
 /// <param name="JerseyNumber">Optional jersey number for this match.</param>
 public sealed record AddDeclaredParticipationRequest(
-    Guid MemberId,
-    Side Side,
-    CompositionStatus CompositionStatus,
+    [property: JsonRequired] Guid MemberId,
+    [property: JsonRequired] Side Side,
+    [property: JsonRequired] CompositionStatus CompositionStatus,
     int? JerseyNumber = null);

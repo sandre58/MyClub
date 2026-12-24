@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Matches;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -15,6 +16,6 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="CreditedSide">Side credited with the goal.</param>
 /// <param name="AssisterMemberId">Optional assister member identity.</param>
 public sealed record RecordGoalRequest(
-    Guid ScorerMemberId,
-    Side CreditedSide,
+    [property: JsonRequired] Guid ScorerMemberId,
+    [property: JsonRequired] Side CreditedSide,
     Guid? AssisterMemberId = null);

@@ -4,6 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
+
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
@@ -11,4 +13,6 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// </summary>
 /// <param name="RoundCount">Competitive round count (first-round confrontations unchanged).</param>
 /// <param name="ThirdPlace">Whether to include the third-place match when structurally valid.</param>
-public sealed record ReplaceCupShapeRequest(int RoundCount, bool ThirdPlace);
+public sealed record ReplaceCupShapeRequest(
+    [property: JsonRequired] int RoundCount,
+    [property: JsonRequired] bool ThirdPlace);

@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Scheduling;
 
 namespace MyClub.PlayUp.Application.Reads;
@@ -24,7 +25,10 @@ public sealed record ScheduleProposalDto(
     IReadOnlyList<ScheduleValidationErrorDto> Errors);
 
 /// <summary>One proposed placement.</summary>
-public sealed record ScheduleAssignmentDto(Guid MatchId, DateTimeOffset Start, Guid ResourceId);
+public sealed record ScheduleAssignmentDto(
+    [property: JsonRequired] Guid MatchId,
+    [property: JsonRequired] DateTimeOffset Start,
+    [property: JsonRequired] Guid ResourceId);
 
 /// <summary>
 /// One reason a schedule generation request is invalid.

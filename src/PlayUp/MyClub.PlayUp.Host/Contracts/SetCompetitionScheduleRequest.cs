@@ -4,6 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
+
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
@@ -11,4 +13,6 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// </summary>
 /// <param name="ScheduledStart">Declared start.</param>
 /// <param name="ScheduledEnd">Declared end.</param>
-public sealed record SetCompetitionScheduleRequest(DateTimeOffset? ScheduledStart, DateTimeOffset? ScheduledEnd);
+public sealed record SetCompetitionScheduleRequest(
+    [property: JsonRequired] DateTimeOffset? ScheduledStart,
+    [property: JsonRequired] DateTimeOffset? ScheduledEnd);

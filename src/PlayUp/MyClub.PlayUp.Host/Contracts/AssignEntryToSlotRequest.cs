@@ -17,5 +17,5 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <see langword="null" /> means the slot was free. A missing property is not that value.
 /// </param>
 public sealed record AssignEntryToSlotRequest(
-    Guid EntryId,
+    [property: JsonRequired] Guid EntryId,
     [property: JsonRequired] Guid? ExpectedEntryId);

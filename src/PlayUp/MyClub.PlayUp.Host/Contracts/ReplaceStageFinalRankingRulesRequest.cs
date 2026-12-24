@@ -30,6 +30,6 @@ public sealed record ReplaceStageFinalRankingRulesRequest(
 /// <param name="Rank">1-based final competition rank.</param>
 /// <param name="SourcePairKey">Structural source key (Cup = PairKey). Required.</param>
 public sealed record FinalRankingPathRequest(
-    ProgressionOutcome Outcome,
-    int Rank,
+    [property: JsonRequired] ProgressionOutcome Outcome,
+    [property: JsonRequired] int Rank,
     [property: JsonRequired] string SourcePairKey);

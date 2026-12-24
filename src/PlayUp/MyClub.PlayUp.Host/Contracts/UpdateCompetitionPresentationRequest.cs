@@ -4,6 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
+
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
@@ -11,4 +13,6 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// </summary>
 /// <param name="ShortName">Short name, or null to clear.</param>
 /// <param name="LogoMediaId">Logo Media Guid, or null to clear.</param>
-public sealed record UpdateCompetitionPresentationRequest(string? ShortName, Guid? LogoMediaId);
+public sealed record UpdateCompetitionPresentationRequest(
+    [property: JsonRequired] string? ShortName,
+    [property: JsonRequired] Guid? LogoMediaId);
