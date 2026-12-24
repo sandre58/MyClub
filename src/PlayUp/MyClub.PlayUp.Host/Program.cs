@@ -82,9 +82,18 @@ try
             context.ProblemDetails.Extensions["correlationId"] = context.HttpContext.GetCorrelationId());
     builder.Services.AddExceptionHandler<MediaExceptionHandler>();
     builder.Services.AddExceptionHandler<PlayUpExceptionHandler>();
+    var healthCheckOptions = new HealthCheckOptions
+    {
+        ResponseWriter = MinimalHealthCheckResponseWriter.WriteAsync
+    };
+
     builder.Services.AddHealthChecks()
         .AddCheck<PlayUpDatabaseHealthCheck>(
             "playup-database",
+            HealthStatus.Unhealthy,
+            ["ready"])
+        .AddCheck<MediaDatabaseHealthCheck>(
+            "media-database",
             HealthStatus.Unhealthy,
             ["ready"]);
 
@@ -106,10 +115,14 @@ try
     });
     app.UseExceptionHandler();
 
-    app.MapHealthChecks("/health");
+    app.MapHealthChecks("/health", healthCheckOptions);
     app.MapHealthChecks(
         "/health/ready",
-        new HealthCheckOptions { Predicate = static registration => registration.Tags.Contains("ready") });
+        new HealthCheckOptions
+        {
+            Predicate = static registration => registration.Tags.Contains("ready"),
+            ResponseWriter = MinimalHealthCheckResponseWriter.WriteAsync
+        });
 
     app.MapMediaEndpoints();
     app.MapCompetitionEndpoints();
