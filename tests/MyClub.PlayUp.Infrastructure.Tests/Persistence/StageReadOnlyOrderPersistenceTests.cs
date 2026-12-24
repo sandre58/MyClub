@@ -106,13 +106,13 @@ public sealed class StageReadOnlyOrderPersistenceTests(PostgresFixture fixture)
             {
                 var expectedFixtureIds = await db.Set<Fixture>()
                     .AsNoTracking()
-                    .Where(fixture => EF.Property<MatchdayId>(fixture, "matchday_id") == matchdayId)
-                    .OrderBy(fixture => EF.Property<int>(fixture, "SortOrder"))
-                    .Select(fixture => fixture.Id)
+                    .Where(instance => EF.Property<MatchdayId>(instance, "matchday_id") == matchdayId)
+                    .OrderBy(instance => EF.Property<int>(instance, "SortOrder"))
+                    .Select(fixture1 => fixture1.Id)
                     .ToListAsync();
 
                 var matchday = loaded.Matchdays.Single(candidate => candidate.Id.Equals(matchdayId));
-                matchday.Fixtures.Select(fixture => fixture.Id).Should().Equal(expectedFixtureIds);
+                matchday.Fixtures.Select(fixture1 => fixture1.Id).Should().Equal(expectedFixtureIds);
             }
 
             var forUpdate = await stages.GetByIdForUpdateAsync(stageId);
