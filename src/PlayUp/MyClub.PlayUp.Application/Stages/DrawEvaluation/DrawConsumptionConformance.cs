@@ -7,7 +7,7 @@
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Reads;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Whether a draw resolution is obsolete for consumption (stored inputs and the effective entry pool).

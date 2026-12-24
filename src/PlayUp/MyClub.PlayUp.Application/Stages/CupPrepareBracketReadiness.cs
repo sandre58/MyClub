@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Competitions;
-using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Stages;
@@ -46,7 +45,7 @@ internal static class CupPrepareBracketReadiness
     }
 
     /// <summary>
-    /// Same entry-place rule as <see cref="StructureViewAssembler"/> readiness (mono-round: slot count).
+    /// Same entry-place rule as <c>StructureViewAssembler</c> readiness (mono-round: slot count).
     /// </summary>
     private static bool RejectsLegacyCupEntryPlaces(Stage stage)
     {

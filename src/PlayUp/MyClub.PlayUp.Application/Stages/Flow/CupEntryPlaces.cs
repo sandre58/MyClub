@@ -6,7 +6,7 @@
 
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Reads;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Cup Places N (entry-round team cardinality). Uses persisted <see cref="CupShape"/> when present;

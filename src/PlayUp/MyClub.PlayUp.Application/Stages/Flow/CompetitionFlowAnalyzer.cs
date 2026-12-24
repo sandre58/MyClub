@@ -6,13 +6,12 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Reads;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Pure Application analyzer: competition flow facts (Feed / Topology / Capacity / Execution / Result).

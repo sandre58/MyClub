@@ -10,7 +10,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Standings;
 
-namespace MyClub.PlayUp.Application.Reads;
+namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// One full resolution-freshness replay, then incremental recomputes on the same loaded graph.

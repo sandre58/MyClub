@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Application.Reads;
+using MyClub.PlayUp.Application.Stages;
 
 namespace MyClub.PlayUp.Application.Tests.Common;
 

@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Domain.Competitions;
 
 namespace MyClub.PlayUp.Application.Reads;

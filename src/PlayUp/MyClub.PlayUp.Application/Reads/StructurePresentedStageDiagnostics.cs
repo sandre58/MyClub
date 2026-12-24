@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Competitions;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Reads;
@@ -100,7 +101,7 @@ public static class StructurePresentedStageDiagnostics
         StructureStageHubSummaryDto stage)
     {
         var raw = stage.StructureIssues?.ToList() ?? [];
-        if (StructurePopulationVolume.ShouldSynthesizePopulationShortfall(view, stage, raw))
+        if (StructurePopulationPresentation.ShouldSynthesizePopulationShortfall(view, stage, raw))
         {
             raw.Add(CompetitionFlowAnalyzer.PopulationShortfall);
         }

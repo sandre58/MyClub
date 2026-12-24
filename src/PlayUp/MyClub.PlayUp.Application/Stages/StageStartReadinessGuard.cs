@@ -156,7 +156,7 @@ internal static class StageStartReadinessGuard
         }
         catch (DomainException)
         {
-            return StructureStageLifecycleAssembler.DisabledStageNotReady;
+            return StructureMaterializeDisabledReasons.StageNotReady;
         }
     }
 
@@ -317,7 +317,7 @@ internal static class StageStartReadinessGuard
             ApplicationErrorCodes.StartBlockedIncompleteEntryRound => DisabledIncompleteEntryRound,
             ApplicationErrorCodes.DrawObsoleteForConsumption => DisabledDrawObsoleteForConsumption,
             ApplicationErrorCodes.SwissCompositionSlotMismatch => errorCode,
-            _ => StructureStageLifecycleAssembler.DisabledStageNotReady
+            _ => StructureMaterializeDisabledReasons.StageNotReady
         };
 
     private static void ThrowStartBlocked(string reason) =>
