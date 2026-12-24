@@ -16,7 +16,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223093220_OutboxLastErrorMaxLength";
+    public override string LastMigrationId => "20261224081446_KeepOnlyUsedOutboxIndexes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -584,16 +584,6 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("OccurredOn")
                     .HasDatabaseName("ix_outbox_messages_occurred_on");
-
-                b.HasIndex("Position")
-                    .HasDatabaseName("ix_outbox_messages_unprocessed")
-                    .HasFilter("processed_at IS NULL");
-
-                b.HasIndex("CompetitionId", "Position")
-                    .HasDatabaseName("ix_outbox_messages_competition_position");
-
-                b.HasIndex("AggregateType", "AggregateId", "Position")
-                    .HasDatabaseName("ix_outbox_messages_aggregate_position");
 
                 b.ToTable("outbox_messages");
             });
