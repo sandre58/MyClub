@@ -66,6 +66,11 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
             return;
         }
 
+        OrderedCollectionSaveSync.Run(context, () => SyncCore(context));
+    }
+
+    private static void SyncCore(DbContext context)
+    {
         var stages = context.ChangeTracker.Entries<Stage>()
             .Where(entry => entry.State is not (EntityState.Deleted or EntityState.Detached))
             .Select(entry => entry.Entity)
@@ -131,8 +136,6 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
         }
 
         DeleteFixturesWithoutParent(context);
-
-        context.ChangeTracker.DetectChanges();
     }
 
     /// <summary>
