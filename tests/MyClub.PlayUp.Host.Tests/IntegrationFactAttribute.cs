@@ -13,11 +13,18 @@ public sealed class IntegrationFactAttribute : FactAttribute
 {
     public IntegrationFactAttribute()
     {
+        Skip = SkipReason();
+    }
+
+    internal static string? SkipReason()
+    {
         // On CI the tests must run (and fail loudly if Docker is missing), never report a silent skip.
         if (!IsDockerAvailable() && !IsContinuousIntegration())
         {
-            Skip = "Docker is required for PostgreSQL integration tests.";
+            return "Docker is required for PostgreSQL integration tests.";
         }
+
+        return null;
     }
 
     private static bool IsContinuousIntegration() =>
@@ -40,5 +47,13 @@ public sealed class IntegrationFactAttribute : FactAttribute
         {
             return false;
         }
+    }
+}
+
+public sealed class IntegrationTheoryAttribute : TheoryAttribute
+{
+    public IntegrationTheoryAttribute()
+    {
+        Skip = IntegrationFactAttribute.SkipReason();
     }
 }
