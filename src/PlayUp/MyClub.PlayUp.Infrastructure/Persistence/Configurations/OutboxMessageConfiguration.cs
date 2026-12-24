@@ -21,6 +21,7 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
         builder.ToTable("outbox_messages");
         builder.HasKey(message => message.Position);
 
+        // Limit: position is IDENTITY at INSERT, not COMMIT — see OutboxConsumerReadingRule.
         builder.Property(message => message.Position)
             .HasColumnName("position")
             .UseIdentityAlwaysColumn();
