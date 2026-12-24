@@ -11,7 +11,7 @@ using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Mapping;
 
 /// <summary>
 /// Maps Structure HTTP contracts to Application commands (no business logic).

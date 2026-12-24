@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Correlation;
 
 /// <summary>
 /// Reads the correlation id resolved for the current HTTP request.

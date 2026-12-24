@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Health;
 
 internal static class DatabaseReadinessProbe
 {
