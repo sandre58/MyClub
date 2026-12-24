@@ -295,6 +295,35 @@ public sealed class HeterogeneousGroupCapacityTests
     }
 
     [Fact]
+    public void Group_capacity_below_two_on_a_running_stage_reports_the_locked_stage_first()
+    {
+        var competition = CreateCompetition.Execute("CapLocked", _clock);
+        var stage = ConfigureStructure.Execute(
+                competition,
+                null,
+                StructureIntent.Groups([3, 4]),
+                _clock,
+                [],
+                TestStageDraws.Empty)
+            .Stage;
+        stage.Prepare(_clock);
+        stage.Start(_clock, []);
+
+        var set = () => SetGroupCapacity.Execute(
+            stage,
+            stage.DrawsOf(),
+            competition,
+            stage.Groups[0].Id,
+            1,
+            [stage]);
+        var add = () => AddStageGroup.Execute(stage, competition, "C", _clock, 1);
+
+        set.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+        add.Should().Throw<ApplicationFailureException>()
+            .Which.Category.Should().Be(ApplicationErrorCategory.Conflict);
+    }
+
+    [Fact]
     public void SetGroupCapacity_refuses_mismatched_competition()
     {
         var owned = CreateCompetition.Execute("Owned", _clock);

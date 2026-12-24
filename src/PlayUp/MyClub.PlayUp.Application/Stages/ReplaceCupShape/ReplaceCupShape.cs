@@ -46,11 +46,32 @@ public static class ReplaceCupShape
         }
 
         StageStructureEditGuard.EnsureEditable(stage, competition);
+        EnsureRequestedShapeInRange(roundCount, thirdPlaceEnabled);
         var newShape = CupShape.Create(
             stage.CupShape.FirstRoundConfrontations,
             roundCount,
             thirdPlaceEnabled);
         CompetitionStructure.Create(competition, competitionStages)
             .ReplaceCupTreeShape(stage, newShape, clock);
+    }
+
+    // Bounds that hold for every cup tree; the ones set by the stored first round stay Domain refusals.
+    private static void EnsureRequestedShapeInRange(int roundCount, bool thirdPlaceEnabled)
+    {
+        var maximumRoundCount =
+            CupShape.ComputeMaxCompetitiveRoundCount(CupShape.MaxFirstRoundConfrontations);
+        if (roundCount < 1 || roundCount > maximumRoundCount)
+        {
+            throw new ApplicationFailureException(
+                $"Cup round count must be between 1 and {maximumRoundCount}.",
+                ApplicationErrorCodes.CupShapeOutOfRange);
+        }
+
+        if (thirdPlaceEnabled && roundCount < 2)
+        {
+            throw new ApplicationFailureException(
+                "A third-place match requires at least two rounds.",
+                ApplicationErrorCodes.CupShapeOutOfRange);
+        }
     }
 }

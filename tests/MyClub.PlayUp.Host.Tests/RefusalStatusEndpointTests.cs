@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
 using Xunit;
@@ -121,6 +122,116 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.ProgressionRequiresRound);
+    }
+
+    [IntegrationFact]
+    public async Task Static_match_and_standing_rule_values_return_400Async()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client, "Values");
+        var stageId = await CreateStageAsync(client, new ConfigureStructureRequest("Championship"));
+        var regulation = new ReplaceRegulationRequest(2, 16, 45, 2, 15, 3, 1, 0);
+        var matchRules = new ReplaceStageMatchRulesRequest(45, 2, 15);
+        var standingRules = new ReplaceStageStandingRulesRequest(3, 1, 0, [RankingCriterion.Points]);
+
+        var cases = new (string Url, object Body, string Code)[]
+        {
+            (Regulation(), regulation with { DurationPerPeriod = 0 }, RulesErrorCodes.MatchDurationInvalid),
+            (Regulation(), regulation with { NumberOfPeriods = 0 }, RulesErrorCodes.MatchDurationInvalid),
+            (Regulation(), regulation with { ForfeitWinnerGoals = -1 }, RulesErrorCodes.AdministrativeResultPolicyInvalid),
+            (Regulation(), regulation with { HasPenaltyShootout = true, PenaltyInitialKicksPerTeam = 0 }, RulesErrorCodes.PenaltyShootoutPolicyInvalid),
+            (Regulation(), regulation with { HasExtraTime = true, ExtraTimeDurationPerPeriod = 0, ExtraTimeNumberOfPeriods = 2 }, RulesErrorCodes.ExtraTimePolicyInvalid),
+            (Regulation(), regulation with { RankingCriteria = [RankingCriterion.Points, RankingCriterion.Points] }, RulesErrorCodes.RankingCriteriaInvalid),
+            (Regulation(), regulation with { HeadToHeadMode = (HeadToHeadMode)99 }, RulesErrorCodes.HeadToHeadModeInvalid),
+            (Regulation(), regulation with { AllowedTypes = [DisciplinaryType.Red, DisciplinaryType.Red] }, RulesErrorCodes.DisciplinaryRulesInvalid),
+            (Stage("match-rules"), matchRules with { HalfTimeDuration = -1 }, RulesErrorCodes.MatchDurationInvalid),
+            (Stage("standing-rules"), standingRules with { RankingCriteria = [] }, RulesErrorCodes.RankingCriteriaInvalid),
+            (Stage("standing-rules"), new { winPoints = 3, drawPoints = 1, lossPoints = 0 }, RulesErrorCodes.RankingCriteriaInvalid),
+        };
+
+        foreach (var (url, body, code) in cases)
+        {
+            using var response = await client.PutAsJsonAsync(url, body);
+
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest, code);
+            (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(code);
+        }
+
+        string Regulation() => $"/competitions/{competitionId}/regulation";
+        string Stage(string rules) => $"/stages/{stageId}/{rules}";
+    }
+
+    [IntegrationFact]
+    public async Task Static_tie_format_and_draw_rule_values_return_400Async()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await CreateStageAsync(client, new ConfigureStructureRequest("Cup", BracketSize: 8));
+
+        using var tieFormat = await client.PutAsJsonAsync(
+            $"/stages/{stageId}/tie-format",
+            new ReplaceStageDefaultTieFormatRequest(NumberOfLegs: 3));
+        using var edits = await client.PutAsJsonAsync(
+            $"/stages/{stageId}/tie-format-edits",
+            new ApplyStageTieFormatEditsRequest(true, new ReplaceStageDefaultTieFormatRequest(HasAwayGoalsRule: true)));
+        using var round = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/rounds",
+            new AddStageRoundRequest("Extra", 2, false));
+        using var drawRules = await client.PutAsJsonAsync(
+            $"/stages/{stageId}/draw-rules",
+            new ReplaceStageDrawRulesRequest(Mode: DrawMode.Random, NumberOfPots: 1));
+
+        foreach (var response in new[] { tieFormat, edits, round })
+        {
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(RulesErrorCodes.TieFormatInvalid);
+        }
+
+        drawRules.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await HostProblemDetails.ReadCodeAsync(drawRules)).Should().Be(RulesErrorCodes.DrawRulesInvalid);
+    }
+
+    [IntegrationFact]
+    public async Task Add_group_returns_400_for_a_capacity_below_twoAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await CreateStageAsync(
+            client,
+            new ConfigureStructureRequest("Groups", GroupCount: 2, ParticipantsPerGroup: 4));
+
+        using var response = await client.PostAsJsonAsync($"/stages/{stageId}/groups", new AddStageGroupRequest("C", 1));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.GroupCapacityOutOfRange);
+    }
+
+    [IntegrationFact]
+    public async Task Put_cup_shape_separates_impossible_shapes_from_the_stored_tree_limitsAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await CreateStageAsync(
+            client,
+            new ConfigureStructureRequest("Cup", FirstRoundConfrontations: 4, RoundCount: 3));
+
+        foreach (var (roundCount, thirdPlace) in new[] { (0, false), (9, false), (1, true) })
+        {
+            using var invalid = await client.PutAsJsonAsync(
+                $"/stages/{stageId}/cup-shape",
+                new ReplaceCupShapeRequest(roundCount, thirdPlace));
+
+            invalid.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            (await HostProblemDetails.ReadCodeAsync(invalid)).Should().Be(ApplicationErrorCodes.CupShapeOutOfRange);
+        }
+
+        using var refused = await client.PutAsJsonAsync(
+            $"/stages/{stageId}/cup-shape",
+            new ReplaceCupShapeRequest(4, false));
+
+        refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await HostProblemDetails.ReadCodeAsync(refused)).Should().Be(StageErrorCodes.CupTreeInvalid);
     }
 
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client, string prefix)
