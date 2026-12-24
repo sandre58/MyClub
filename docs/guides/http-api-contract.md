@@ -55,6 +55,43 @@ Organizer list, name then id order. `scheduledStart` / `scheduledEnd` are the **
 }
 ```
 
+### `POST /competitions` → 201 `WorkspaceSummaryDto`
+
+Creates a competition in `Draft`. Body: `CreateCompetitionRequest` `{ "name": "…" }`. Response body is `WorkspaceSummaryDto`. `Location` is `/competitions/{competitionId}/workspace`.
+
+| HTTP | When |
+| :--- | :--- |
+| **201** | Created |
+| **400** | Invalid name (`Competition.NameInvalid`) or unreadable body |
+| **409** | — |
+
+### `GET /competitions/{competitionId}/workspace` → 200 `WorkspaceSummaryDto`
+
+Organizer workspace summary (lifecycle, next action codes). No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Found |
+| **404** | Competition not found (`Application.CompetitionNotFound`) |
+
+### `GET /competitions/{competitionId}/matches-hub` → 200 `MatchHubViewDto`
+
+Match hub read for the organizer. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Found |
+| **404** | Competition not found (`Application.CompetitionNotFound`) |
+
+### `GET /competitions/{competitionId}/attention` → 200 `NeedsAttentionDto`
+
+Needs-attention situations for the organizer (blocking subset used by Overview `attentionSummary`). No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Found |
+| **404** | Competition not found (`Application.CompetitionNotFound`) |
+
 ### `GET /competitions/{competitionId}` → `CompetitionDetailDto`
 
 Stages + entries for the organizer. **Not** the Vue d'ensemble hub — that is `GET …/overview`.
@@ -394,6 +431,26 @@ Application `RevertToReady`: Domain `Running` \| `Suspended` → `Ready` when no
 | **409** | Match engaged (`Application.RevertToReadyBlocked`) |
 | **409** | Invalid transition or `Application.CompetitionClosed` |
 
+#### `POST /stages/{stageId}/suspend` → 204 No Content
+
+Stage lifecycle: Domain `Running → Suspended`. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Suspended |
+| **404** | Stage or competition not found |
+| **409** | Invalid transition or `Application.CompetitionClosed` |
+
+#### `POST /stages/{stageId}/resume` → 204 No Content
+
+Stage lifecycle: Domain `Suspended → Running`. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Resumed |
+| **404** | Stage or competition not found |
+| **409** | Invalid transition or `Application.CompetitionClosed` |
+
 ### `POST /competitions/{competitionId}/structure` → 200 `ConfigureStructureResponse`
 
 Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears topology then rebuilds). Rebuild is refused while matches are attached (`StructureNotMutable`). Response includes `stageCreated`, optional `rebuildImpact` counts, and refreshed `structure` (same `StructureViewDto` type). A rebuild keeps group identities by position. `rebuildImpact.removedQualificationPaths` and `removedProgressionPaths` count the exit paths removed with the groups that no longer exist. It is refused when another stage that is not Draft targets a removed group (`Application.StructureNotMutable`), or when the change would break the feed of a Ready stage (`Application.ReadyConsumerWouldBreak`). Rule writes refuse an unknown group (`Application.QualificationGroupNotFound` for a source, `Application.DanglingFeedTarget` for a destination), and Prepare refuses a missing source group (structure issue `MissingQualificationSourceGroup`).
@@ -511,6 +568,180 @@ Competition lifecycle: Domain `Suspended → Running`. No request body. Does not
 | **404** | Competition not found (`Application.CompetitionNotFound`) |
 | **409** | Invalid transition / closed competition (`Competition.InvalidTransition` or `Application.CompetitionClosed`) |
 
+### `POST /competitions/{competitionId}/complete` → 204 No Content
+
+Competition lifecycle: closes the competition with the requested completion mode. Body: `CompleteCompetitionRequest` `{ "mode": "Normal" | "Administrative" | "Abandoned" }` (enum string).
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Completed |
+| **400** | Invalid mode (`Application.InvalidCompletionMode`) or unreadable body |
+| **404** | Competition not found (`Application.CompetitionNotFound`) |
+| **409** | Blockers remain (`Application.CompetitionCompletionBlocked`, `reasons`), invalid transition, or closed competition |
+
+### `POST /competitions/{competitionId}/archive` → 204 No Content
+
+Competition lifecycle: Domain `Completed → Archived`. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Archived |
+| **404** | Competition not found (`Application.CompetitionNotFound`) |
+| **409** | Invalid transition or closed competition (`Competition.InvalidTransition` or `Application.CompetitionClosed`) |
+
+### Competition entries, presentation, and regulation
+
+### `POST /competitions/{competitionId}/entries` → 200 `StructureViewDto`
+
+Adds an entry to the competition composition. Body: `AddEntryRequest` (`displayName`, optional `teamId`, `shortName`, `logoMediaId`, `primaryColor`, `secondaryColor`).
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Entry added; refreshed structure |
+| **400** | Invalid display metadata or unreadable body |
+| **404** | Competition not found (`Application.CompetitionNotFound`) |
+| **409** | Closed competition or domain conflict |
+
+### `POST /competitions/{competitionId}/presentation` → 200 `StructureViewDto`
+
+Updates competition presentation fields. Body: `UpdateCompetitionPresentationRequest` — `shortName` and `logoMediaId` are required members and may be `null` to clear.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Updated structure |
+| **400** | Invalid short name / missing required members |
+| **404** | Competition not found |
+| **409** | Closed competition |
+
+### `POST /competitions/{competitionId}/schedule` → 200 `StructureViewDto`
+
+Sets declared competition schedule bounds. Body: `SetCompetitionScheduleRequest` — `scheduledStart` and `scheduledEnd` required members; `null` clears.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Updated structure |
+| **400** | Invalid schedule (`Competition.InvalidSchedule`) |
+| **404** | Competition not found |
+| **409** | Closed competition |
+
+### `POST /competitions/{competitionId}/entries/{entryId}/presentation` → 200 `StructureViewDto`
+
+Updates entry presentation. Body: `UpdateEntryPresentationRequest` — `logoMediaId`, `primaryColor`, `secondaryColor` may be `null` to clear; `shortName` is required and cannot be cleared.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Updated structure |
+| **400** | Invalid presentation fields |
+| **404** | Competition or entry not found |
+| **409** | Closed competition |
+
+### `POST /competitions/{competitionId}/entries/{entryId}/rename` → 200 `StructureViewDto`
+
+Renames an entry. Body: `RenameEntryRequest` `{ "displayName": "…" }`.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Updated structure |
+| **400** | Invalid display name |
+| **404** | Competition or entry not found |
+| **409** | Closed competition |
+
+### `POST /competitions/{competitionId}/entries/{entryId}/withdraw` → 200 `StructureViewDto`
+
+Withdraws an entry from the active composition. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Updated structure |
+| **404** | Competition or entry not found |
+| **409** | Closed competition or withdrawal blocked |
+
+### `POST /competitions/{competitionId}/entries/{entryId}/delete` → 200 `StructureViewDto`
+
+Deletes an entry when allowed. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Updated structure |
+| **404** | Competition or entry not found |
+| **409** | Closed competition or deletion blocked |
+
+### `POST /competitions/{competitionId}/entry-lots/delete` → 200 `StructureViewDto`
+
+Batch delete entries. Body: `EntryIdsRequest` `{ "entryIds": ["<guid>", …] }`.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Updated structure |
+| **400** | Invalid id list |
+| **404** | Competition not found |
+| **409** | Closed competition or deletion blocked |
+
+### `POST /competitions/{competitionId}/entry-lots/withdraw` → 200 `StructureViewDto`
+
+Batch withdraw entries. Body: `EntryIdsRequest` `{ "entryIds": ["<guid>", …] }`.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Updated structure |
+| **400** | Invalid id list |
+| **404** | Competition not found |
+| **409** | Closed competition or withdrawal blocked |
+
+### `POST /competitions/{competitionId}/entries/{entryId}/declared-members` → 200 `StructureViewDto`
+
+Adds a declared member on an entry. Body: `AddDeclaredMemberRequest` (`displayName`, optional `shortName`).
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Updated structure |
+| **400** | Invalid member name |
+| **404** | Competition or entry not found |
+| **409** | Closed competition |
+
+### `DELETE /competitions/{competitionId}/entries/{entryId}/declared-members/{memberId}` → 200 `StructureViewDto`
+
+Removes a declared member. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Updated structure |
+| **404** | Competition, entry, or member not found |
+| **409** | Closed competition |
+
+### `POST /competitions/{competitionId}/entries/{entryId}/declared-member-lots/remove` → 200 `StructureViewDto`
+
+Batch remove declared members. Body: `MemberIdsRequest` `{ "memberIds": ["<guid>", …] }`.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Updated structure |
+| **400** | Invalid id list |
+| **404** | Competition or entry not found |
+| **409** | Closed competition |
+
+### `POST /competitions/{competitionId}/entries/{entryId}/declared-members/{memberId}/rename` → 200 `StructureViewDto`
+
+Renames a declared member. Body: `RenameDeclaredMemberRequest` `{ "displayName": "…" }`.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Updated structure |
+| **400** | Invalid member name |
+| **404** | Competition, entry, or member not found |
+| **409** | Closed competition |
+
+### `PUT /competitions/{competitionId}/regulation` → 200 `StructureViewDto`
+
+Replaces competition-level game and standing rules. Body: `ReplaceRegulationRequest` (team limits, periods, points, optional `rankingCriteria`, `headToHeadMode`, forfeit goals, extra-time flags).
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Updated structure |
+| **400** | Out-of-range limits (`Application.EntryRulesOutOfRange`) or invalid rule values |
+| **404** | Competition not found |
+| **409** | Maximum below current entry count or closed competition |
+
 ### Thin authoring (multi-stage Cup)
 
 Additional stages / rounds / slots / progression rules without Domain seeding. Does **not** author Fixtures (Cup confrontations use BracketPair → `materialize-from-slots`).
@@ -521,8 +752,8 @@ Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears 
 
 Locale non-destructive skeleton edits (Lot 3):
 
-- `POST /stages/{stageId}/rename` → 204
-- `POST /stages/{stageId}/matchdays` → 201
+- `POST /stages/{stageId}/rename` → 204, body `RenameStageRequest` `{ "name": "…" }`. **404** stage or competition not found; **409** closed competition or `Stage.StructureLocked` when the phase cannot be edited; **400** invalid name (`Stage.NameInvalid`).
+- `POST /stages/{stageId}/matchdays` → 201 `AddStageMatchdayResponse`, optional body `AddStageMatchdayRequest` `{ "number": 1 }` (auto-numbered when omitted). `Location` `/stages/{stageId}/matchdays/{matchdayId}`. **404** not found; **409** closed competition or structure locked; **400** invalid matchday (`Stage.MatchdayInvalid`).
 - `POST /stages/{stageId}/groups` → 201, body `AddStageGroupRequest` `{ "name": "C", "capacity": 5 }`. `name` is optional (A/B/… when omitted). `capacity` (≥ 2) is required when existing groups already have different capacities; otherwise the shared capacity is reused. A requested capacity `< 2` is **400** `Application.GroupCapacityOutOfRange`. Response includes `groupId`, `name`, and `capacity`.
 - `PUT /stages/{stageId}/groups/{groupId}/capacity` → 204, body `SetGroupCapacityRequest` `{ "capacity": 3 }`. Allowed in Draft and Ready before any match is attached to that group and before an applied draw exists on the stage. A capacity `< 2` is **400** `Application.GroupCapacityOutOfRange`. Refuses with **409** a capacity below occupied seats (`Stage.GroupCapacityBelowAssignedEntries`), capacity below occupied seats plus unresolved inbound feeds (`Stage.GroupCapacityBelowReservedSeats`), attached group matches (`Stage.GroupCapacityLockedByGroupMatches`), and an applied draw (`Stage.GroupCapacityLockedByAppliedDraw`).
 - `PUT /stages/{stageId}/groups/{groupId}/entries/{entryId}` → 204 (no body; assigning an entry that is already in that group is idempotent)
@@ -530,8 +761,8 @@ Locale non-destructive skeleton edits (Lot 3):
 - `POST /stages/{stageId}/groups/{groupId}/entries/{entryId}/replace` → 204, body `ReplaceEntryInGroupRequest` `{ "replacementEntryId": "<guid>" }`. Replaces the occupant of that seat and keeps the seat index. The same team is 204 with no effect only after the lifecycle, active-draw, and match guards pass. Those guards still apply when the replacement is the occupant: a phase that already has a match returns `Stage.GroupClearLockedByStageMatches` (409). A second identical POST is 204 when the occupant is already absent and the replacement is already in this group, and only after those lifecycle and active-draw checks. In Running or Suspended that replay returns `Stage.StructureLocked` (409). While a non-cancelled, non-applied group draw exists it returns `Application.ManualGroupPlacementBlockedByActiveDraw` (409). When the occupant is absent and the replacement is not in this group, the route returns `Stage.EntryNotFound` (409). A missing or empty `replacementEntryId` is `Application.InvalidStructureIntent` (400).
 - `POST /stages/{stageId}/groups/{groupId}/entries` → 204, body `AssignEntriesToGroupRequest` `{ "entryIds": ["<guid>", ...] }`. Places the list in body order after the current members, all or nothing. An entry already in this group is ignored and does not consume a seat. A missing body, an empty list, a duplicate in the list, `Guid.Empty`, or more than 64 ids is `Application.InvalidStructureIntent` (400). A lot on a Running or Suspended phase returns `Stage.StructureLocked` (409) first. A refusal of one entry carries `code` and `entryId` (the refused entry). An unknown group is `Stage.GroupNotFound` (409) and does not name an `entryId`.
 - `PUT /stages/{stageId}/groups/{groupId}/membership` → 204, body `SetGroupEntriesRequest` `{ "entryIds": ["<guid>", ...], "expectedEntryIds": ["<guid>", ...] }`. Atomically sets the group membership, all or nothing. An empty `entryIds` list clears the group when allowed. Evaluation order: (1) lifecycle — `Stage.StructureLocked` (409) on Running or Suspended, including a set noop; (2) when the set of `entryIds` equals the current membership set → 204 with no `SaveChanges`, regardless of `expectedEntryIds` (sort order is not updated); (3) when `expectedEntryIds` is missing or `null` on a mutation → `Application.InvalidStructureIntent` (400); (4) when the set of `expectedEntryIds` differs from the current membership set → `Application.GroupMembershipStale` (409), with no `entryId` and no write; (5) removal and addition guards on the initial state, then the net capacity ceiling (conserved members are exempt from the inbound-feed reserve); first refusal writes nothing. Conserved members keep their current order; removals compact; additions append in `entryIds` body order. A missing body, a missing `entryIds`, a duplicate in either list, `Guid.Empty`, or more than 64 ids in either list is `Application.InvalidStructureIntent` (400). Refusals reuse the manual placement codes with `entryId` when applicable (`Stage.GroupFull`, `Application.GroupSeatReservedByInboundFeed`, draw and match locks, and so on). Unknown group → `Stage.GroupNotFound` (409) without `entryId`.
-- `PUT /stages/{stageId}/match-generation-format` → 204
-- `PUT /stages/{stageId}/swiss-settings` → 204
+- `PUT /stages/{stageId}/match-generation-format` → 204, body `ReplaceStageMatchGenerationFormatRequest` `{ "format": "SingleRoundRobin" | "DoubleRoundRobin" }`. Championship phases only. **404** not found; **409** closed competition or structure locked; **400** missing or unknown enum.
+- `PUT /stages/{stageId}/swiss-settings` → 204, body `ReplaceStageSwissSettingsRequest` `{ "roundCount", "teamCount" }`. Swiss phases only. **404** not found; **409** closed competition or structure locked (**409** before **400** when not editable); **400** `teamCount` outside 2–256 (`Application.InvalidStructureIntent`).
 
 Stage hub `actions` may include `RebuildStructure`, `RenameStage`, `AddMatchday`, `AddGroup`, `AddRound`, `AddSlot`, `ReplaceMatchGenerationFormat`, `ReplaceSwissSettings`, `AssignEntryToGroup`, `ClearEntryFromGroup`, `ReplaceEntryInGroup`, `AssignEntriesToGroup`, `SetGroupEntries`.
 
@@ -540,6 +771,15 @@ Stage hub `actions` may include `RebuildStructure`, `RenameStage`, `AddMatchday`
 A batch is refused with no mutation when one entry would make the group full or would take a seat reserved for an unresolved feed. Entries already in the group do not count toward that ceiling. The refused entry is named by `entryId` on the problem. A unique violation on `group_entries` (Postgres `23505`, including the deferred `(group_id, sort_order)` key) is `Application.GroupMembershipConflict` (409). Other unique violations are not rewritten to that code. These group writes take the competition advisory lock and load the stage inside that lock: assign, clear, replace, batch place, set membership, draw apply, draw release, draw redo, publish-and-apply, withdraw, delete, structure configure, structure rebuild, stage removal, affectation replace, qualification apply, and progression apply. Publish-and-apply publishes inside the lock and commits, clears tracked entities, then applies inside a second lock and a second commit. An apply failure leaves the draw published. A stage or match already tracked when the lock is taken is a programmer error: the write loads those aggregates after the lock is held.
 
 Manual assign and clear are also refused while a non-cancelled, non-applied **Group** draw exists on the phase. That includes a draft, a published draw that is not applied yet, and a published draw that no longer matches the groups (for example after a pinned team leaves). The route returns `Application.ManualGroupPlacementBlockedByActiveDraw` (409). Cancel that draw, including a draft, or apply it only when it can still be applied, before placing or removing a team. After a pinned team leaves the composition, apply is refused as obsolete and cancel remains available in Draft and Ready. In Running or Suspended the first refusal is `Stage.StructureLocked`, including when such a draw remains. Assign (not clear, and not qualification or progression apply) is refused when the free places in the target group are fewer than or equal to the unresolved qualification/progression feeds into that group (`Application.GroupSeatReservedByInboundFeed`, 409). Free places are the group's `capacity` minus current members. A feed is unresolved until that group still contains a member whose provenance source path id is that ForGroup path. The schematic paints those unresolved paths on empty seats. When free places exceed that count, assign stays allowed.
+
+### `GET /stages/{stageId}/schematic` → 200 `StageSchematicDto`
+
+Group-placement schematic read (seat modes, feed origins, draw badges). No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Found |
+| **404** | Stage or competition not found |
 
 `GET /stages/{stageId}/schematic` adds four optional fields on each `GroupPlace` case. They are omitted for Cup and roster cases.
 
@@ -716,6 +956,94 @@ A **no-effect** edit leaves the effective stage default and each round's effecti
 ```json
 { "slotKey": "SF1-A" }
 ```
+
+#### `PUT /stages/{stageId}/standing-rules` → 204 No Content
+
+Replaces stage standing rules. Body: `ReplaceStageStandingRulesRequest` (points, `rankingCriteria`, optional `headToHeadMode`, forfeit goals).
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Replaced |
+| **400** | Invalid ranking or rule values |
+| **404** | Stage or competition not found |
+| **409** | Closed competition or structure locked |
+
+#### `PUT /stages/{stageId}/match-rules` → 204 No Content
+
+Replaces stage match rules (duration, extra time, shootout, administrative result). Body: `ReplaceStageMatchRulesRequest`.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Replaced |
+| **400** | Invalid rule values |
+| **404** | Stage or competition not found |
+| **409** | Closed competition or structure locked |
+
+#### `POST /stages/{stageId}/bind-to-competition` → 204 No Content
+
+Binds stage regulation to competition defaults. Body: `BindStageRegulationRequest` with bind flags for match / standing / disciplinary rules.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Bound |
+| **400** | Invalid request |
+| **404** | Stage or competition not found |
+| **409** | Closed competition or structure locked |
+
+#### `PUT /stages/{stageId}/draw-rules` → 204 No Content
+
+Replaces draw rules or clears them. Body: `ReplaceStageDrawRulesRequest` (`clear`, optional `mode`, `numberOfPots`, `numberOfSeeds`).
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Replaced |
+| **400** | Invalid draw rules (`Rules.DrawRulesInvalid`) |
+| **404** | Stage or competition not found |
+| **409** | Closed competition or structure locked |
+
+#### `PUT /stages/{stageId}/manual-entries` → 204 No Content
+
+Sets the stage manual-entry subset. Body: `EntryIdsRequest` `{ "entryIds": ["<guid>", …] }`.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Updated |
+| **400** | Invalid id list |
+| **404** | Stage or competition not found |
+| **409** | Closed competition, unknown entry, or structure locked |
+
+#### `PUT /stages/{stageId}/slots/{slotKey}/assignment` → 204 No Content
+
+Assigns an entry to a Cup/Swiss slot. Body: `AssignEntryToSlotRequest` `{ "entryId", "expectedEntryId"? }` (JSON). Omitted `entryId` or `expectedEntryId` when empty → **400** `Application.InvalidStructureIntent`.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Assigned |
+| **400** | Invalid ids or intent |
+| **404** | Stage or competition not found |
+| **409** | Closed competition, slot conflict, or structure locked |
+
+#### `DELETE /stages/{stageId}/slots/{slotKey}/assignment` → 204 No Content
+
+Clears a slot assignment. Optional query `expectedEntryId` for optimistic concurrency; `Guid.Empty` → **400** `Application.InvalidStructureIntent`. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Cleared |
+| **400** | Invalid `expectedEntryId` |
+| **404** | Stage or competition not found |
+| **409** | Closed competition or structure locked |
+
+#### `PUT /stages/{stageId}/structure` → 200 `RebuildStageStructureResponse`
+
+Rebuilds a single stage skeleton in place. Body: `RebuildStageStructureRequest` (same shape family as `ConfigureStructureRequest`). Response includes `rebuildImpact` counts and refreshed `StructureViewDto`.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Rebuilt |
+| **400** | Invalid structure intent |
+| **404** | Stage or competition not found |
+| **409** | Matches attached (`Application.StructureNotMutable`) or closed competition |
 
 #### `PUT /stages/{stageId}/progression-rules` → 204 No Content
 
@@ -1150,6 +1478,247 @@ Response shape is the same `MaterializeMatchesResponse` as materialize.
 | Target stage `Running` | Rejected (`Application.StructureNotMutable`) |
 | StructureLocked / AttachMatch on Running stage | Unchanged — not unlocked by this endpoint |
 
+### `GET /stages/{stageId}/matches` → 200 `MatchSummaryDto[]`
+
+Lists matches for the stage. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Found |
+| **404** | Stage or competition not found |
+
+### `POST /stages/{stageId}/matches/dematerialize` → 200 `DematerializePhaseResponse`
+
+Removes generated matches for the phase when structure mutation requires it (Championship dematerialize). No request body. Response: `removedMatchCount`, `removedRoundNumber`.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Dematerialized (or nothing to remove) |
+| **404** | Stage or competition not found |
+| **409** | Closed competition or structure not mutable |
+
+### Match sheet
+
+### `GET /matches/{matchId}` → 200 `MatchDetailDto`
+
+Match sheet read. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Found |
+| **404** | Match not found (`Application.MatchNotFound`) |
+
+### `POST /matches/{matchId}/start` → 204 No Content
+
+Starts the match (Domain → `Live`). No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Started |
+| **404** | Match not found |
+| **409** | Unresolved participants (`Match.ParticipantsUnresolved`), invalid transition, or closed competition |
+
+### `POST /matches/{matchId}/finish` → 204 No Content
+
+Finishes the match. Body: `FinishMatchRequest` (scores, `resultType`, optional shootout fields).
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Finished |
+| **400** | Invalid result (`Match.InvalidResult`) |
+| **404** | Match not found |
+| **409** | Unresolved participants or invalid transition |
+
+### `PUT /matches/{matchId}/result` → 204 No Content
+
+Corrects a finished match result. Body: `FinishMatchRequest` (same as finish).
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Corrected |
+| **400** | Invalid result |
+| **404** | Match not found |
+| **409** | Match not finished or domain conflict |
+
+### `POST /matches/{matchId}/declared-participations` → 204 No Content
+
+Adds a declared participation on the match sheet. Body: `AddDeclaredParticipationRequest` (`memberId`, `side`, `compositionStatus`, optional `jerseyNumber`).
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Added |
+| **400** | Invalid jersey number |
+| **404** | Match not found |
+| **409** | Member or composition conflict |
+
+### `DELETE /matches/{matchId}/declared-participations/{memberId}` → 204 No Content
+
+Removes a declared participation. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Removed |
+| **404** | Match or member not found |
+| **409** | Domain conflict |
+
+### `PUT /matches/{matchId}/declared-participations/{memberId}/composition-status` → 204 No Content
+
+Changes composition status for a declared participation. Body: `ChangeDeclaredParticipationCompositionStatusRequest` `{ "compositionStatus": "…" }`.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Updated |
+| **404** | Match or member not found |
+| **409** | Domain conflict |
+
+### `PUT /matches/{matchId}/declared-participations/{memberId}/jersey-number` → 204 No Content
+
+Sets jersey number; `jerseyNumber` required member may be `null` to clear. Body: `SetDeclaredParticipationJerseyNumberRequest`.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Updated |
+| **400** | Invalid jersey number |
+| **404** | Match or member not found |
+| **409** | Domain conflict |
+
+### `PUT /matches/{matchId}/running-score` → 204 No Content
+
+Sets in-play running score. Body: `SetRunningScoreRequest` (`homeGoals`, `awayGoals`).
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Updated |
+| **400** | Invalid running score |
+| **404** | Match not found |
+| **409** | Match not live or domain conflict |
+
+### `POST /matches/{matchId}/recorded-goals` → 204 No Content
+
+Records a goal. Body: `RecordGoalRequest` (scorer, period, minute, optional assister).
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Recorded |
+| **400** | Invalid goal data |
+| **404** | Match not found |
+| **409** | Match state conflict |
+
+### `PUT /matches/{matchId}/recorded-goals/{goalId}` → 204 No Content
+
+Corrects a recorded goal. Body: `RecordGoalRequest`.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Updated |
+| **400** | Invalid goal data |
+| **404** | Match or goal not found |
+| **409** | Domain conflict |
+
+### `DELETE /matches/{matchId}/recorded-goals/{goalId}` → 204 No Content
+
+Removes a recorded goal. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Removed |
+| **404** | Match or goal not found |
+| **409** | Domain conflict |
+
+### `POST /matches/{matchId}/recorded-substitutions` → 204 No Content
+
+Records a substitution. Body: `RecordSubstitutionRequest`.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Recorded |
+| **400** | Invalid substitution |
+| **404** | Match not found |
+| **409** | Domain conflict |
+
+### `PUT /matches/{matchId}/recorded-substitutions/{substitutionId}` → 204 No Content
+
+Corrects a substitution. Body: `RecordSubstitutionRequest`.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Updated |
+| **404** | Match or substitution not found |
+| **409** | Domain conflict |
+
+### `DELETE /matches/{matchId}/recorded-substitutions/{substitutionId}` → 204 No Content
+
+Removes a substitution. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Removed |
+| **404** | Match or substitution not found |
+| **409** | Domain conflict |
+
+### `POST /matches/{matchId}/recorded-disciplinary-events` → 204 No Content
+
+Records a disciplinary event. Body: `RecordDisciplinaryEventRequest`.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Recorded |
+| **400** | Invalid event |
+| **404** | Match not found |
+| **409** | Domain conflict |
+
+### `PUT /matches/{matchId}/recorded-disciplinary-events/{disciplinaryEventId}` → 204 No Content
+
+Corrects a disciplinary event. Body: `RecordDisciplinaryEventRequest`.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Updated |
+| **404** | Match or event not found |
+| **409** | Domain conflict |
+
+### `DELETE /matches/{matchId}/recorded-disciplinary-events/{disciplinaryEventId}` → 204 No Content
+
+Removes a disciplinary event. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Removed |
+| **404** | Match or event not found |
+| **409** | Domain conflict |
+
+### Media (Play'Up Host)
+
+Full storage behaviour is documented in [`media.md`](media.md). The Host exposes:
+
+### `POST /media` → 201 `MediaMetadataResponse`
+
+Upload binary media. `multipart/form-data` with non-empty field `file`. Response metadata includes `id`, `contentType`, `byteSize`, `originalName`, `createdAt`. `Location` `/media/{mediaId}`.
+
+| HTTP | When |
+| :--- | :--- |
+| **201** | Stored |
+| **400** | Invalid content type, size, signature mismatch, or unreadable multipart (see `media.md`) |
+
+### `GET /media/{mediaId}` → 200 `MediaMetadataResponse`
+
+Metadata for one item. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Found |
+| **404** | `Media.NotFound` |
+
+### `GET /media/{mediaId}/content` → 200 (binary)
+
+Streams bytes with stored `Content-Type`. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Found |
+| **404** | `Media.NotFound` |
+| **500** | Storage read failure (`Media.StorageReadFailed`) |
+
 Typical product flow (Overview is readiness + navigation only):
 
 ```text
@@ -1160,6 +1729,87 @@ Overview (MaterializeFromOccupiedSlots)
 ```
 
 These DTOs live in `MyClub.PlayUp.Host/Contracts`. They expose Guids only — no Domain aggregates.
+
+### `POST /stages/{stageId}/draws` → 201 `DrawSummaryDto`
+
+Creates a draw on the stage. Body: `CreateDrawRequest` (`kind`, optional `intent`). `Location` `/stages/{stageId}/draws/{drawId}`.
+
+| HTTP | When |
+| :--- | :--- |
+| **201** | Created |
+| **400** | Invalid kind or intent |
+| **404** | Stage or competition not found |
+| **409** | Launch blocked (grid not vacant, active draw, inbound feed reserve, …) or closed competition |
+
+### `POST /stages/{stageId}/draws/{drawId}/inputs` → 200 `DrawSummaryDto`
+
+Configures draw inputs. Body: optional `ConfigureDrawInputsRequest` `{ "intent": "Default" | "Rerun" | "Partial" }` (omitted → `Default`).
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Configured |
+| **404** | Stage, draw, or competition not found |
+| **409** | Configure blocked or closed competition |
+
+### `POST /stages/{stageId}/draws/{drawId}/generate` → 200 `DrawGenerationDto`
+
+Generates draw resolution candidates. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Generated (or existing resolution returned per use case) |
+| **404** | Stage or draw not found |
+| **409** | No solution, invalid draw state, or closed competition |
+
+### `POST /stages/{stageId}/draws/{drawId}/publish` → 204 No Content
+
+Publishes the draw resolution. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Published |
+| **404** | Stage or draw not found |
+| **409** | Invalid draw transition or closed competition |
+
+### `POST /stages/{stageId}/draws/{drawId}/publish-and-apply` → 204 No Content
+
+Publishes then applies the draw in sequence. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Published and applied (apply failure leaves draw published) |
+| **404** | Stage or draw not found |
+| **409** | Invalid draw transition or closed competition |
+
+### `POST /stages/{stageId}/draws/{drawId}/apply` → 204 No Content
+
+Applies a published draw to structure. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Applied |
+| **404** | Stage or draw not found |
+| **409** | Draw not publishable/applicable or closed competition |
+
+### `POST /stages/{stageId}/draws/{drawId}/cancel` → 204 No Content
+
+Cancels the draw. No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Cancelled |
+| **404** | Stage or draw not found |
+| **409** | Invalid transition or closed competition |
+
+### `POST /stages/{stageId}/fixtures/{fixtureId}/apply-progression` → 204 No Content
+
+Applies progression for one fixture (Cup / bracket). No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Applied |
+| **404** | Stage or fixture not found |
+| **409** | Progression pending/conflict, fixture without round (`Application.ProgressionRequiresRound`), or closed competition |
 
 ### Slot draw inputs — `Partial`
 
@@ -1173,7 +1823,16 @@ These DTOs live in `MyClub.PlayUp.Host/Contracts`. They expose Guids only — no
 
 `Partial` refusals are HTTP 409: `Application.DrawNoFreeSlot` (no free slot, even if extra teams remain), `Application.DrawNotEnoughTeams`, `Application.DrawTooManyTeams`. Generate does not write slot occupants. Publish-and-apply is what fills the free slots. Cup redo on a Partial draw (no fixed slots) re-runs the same Partial after releasing only aligned draw placements; Default + fixed Cup redo stays a `Rerun`. Redo stays hidden until the draw is applied (`Application.DrawRedoRequiresApplied`).
 
-### Tirage read model — `GET /stages/{stageId}`
+### `GET /stages/{stageId}` → 200 `StageOverviewDto`
+
+Stage hub read (draws, lifecycle, tirage display metrics). No request body.
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Found |
+| **404** | Stage or competition not found |
+
+Tirage read model (cup draw display derived at read time):
 
 Cup draw display is derived at read time. It is not a stored provenance (“this team came from draw #2”).
 

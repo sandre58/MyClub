@@ -66,10 +66,8 @@ public sealed class CrossSiteRequestEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var before = await CountMediaAsync(factory);
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/media")
-        {
-            Content = PngForm("cross-site.png")
-        };
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/media");
+        request.Content = PngForm("cross-site.png");
         request.Headers.TryAddWithoutValidation(FetchSiteHeader, "cross-site");
 
         await AssertForbiddenProblemAsync(client, request);
@@ -86,10 +84,8 @@ public sealed class CrossSiteRequestEndpointTests(HostPostgresFixture fixture)
         unknown.Headers.TryAddWithoutValidation(FetchSiteHeader, "cross-site");
         await AssertForbiddenProblemAsync(client, unknown);
 
-        using var invalidBody = new HttpRequestMessage(HttpMethod.Post, "/competitions")
-        {
-            Content = JsonBody("{")
-        };
+        using var invalidBody = new HttpRequestMessage(HttpMethod.Post, "/competitions");
+        invalidBody.Content = JsonBody("{");
         invalidBody.Headers.TryAddWithoutValidation(FetchSiteHeader, "cross-site");
         await AssertForbiddenProblemAsync(client, invalidBody);
     }
@@ -113,10 +109,8 @@ public sealed class CrossSiteRequestEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/competitions")
-        {
-            Content = JsonBody($$"""{"name":"Cross-site {{Guid.CreateVersion7():N}}"}""")
-        };
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/competitions");
+        request.Content = JsonBody($$"""{"name":"Cross-site {{Guid.CreateVersion7():N}}"}""");
         if (fetchSite is not null)
         {
             request.Headers.TryAddWithoutValidation(FetchSiteHeader, fetchSite);
@@ -131,10 +125,8 @@ public sealed class CrossSiteRequestEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/competitions")
-        {
-            Content = JsonBody($$"""{"name":"Origin only {{Guid.CreateVersion7():N}}"}""")
-        };
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/competitions");
+        request.Content = JsonBody($$"""{"name":"Origin only {{Guid.CreateVersion7():N}}"}""");
         request.Headers.TryAddWithoutValidation("Origin", "https://evil.example");
 
         using var response = await client.SendAsync(request);

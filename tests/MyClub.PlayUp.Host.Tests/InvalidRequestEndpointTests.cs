@@ -263,11 +263,9 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
         string? contentType)
     {
         using var request = new HttpRequestMessage(new HttpMethod(method), url);
-        if (body is not null)
-        {
-            request.Content = new ByteArrayContent(Encoding.UTF8.GetBytes(body));
-            request.Content.Headers.ContentType = contentType is null ? null : new MediaTypeHeaderValue(contentType);
-        }
+        if (body is null) return await client.SendAsync(request);
+        request.Content = new ByteArrayContent(Encoding.UTF8.GetBytes(body));
+        request.Content.Headers.ContentType = contentType is null ? null : new MediaTypeHeaderValue(contentType);
 
         return await client.SendAsync(request);
     }
