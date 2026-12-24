@@ -40,16 +40,24 @@ public sealed class LocalFileMediaStorage : IMediaStorage
         var path = ResolvePath(storageKey);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
-        var file = new FileStream(
-            path,
-            FileMode.CreateNew,
-            FileAccess.Write,
-            FileShare.None,
-            81920,
-            FileOptions.Asynchronous | FileOptions.SequentialScan);
-        await using (file.ConfigureAwait(false))
+        try
         {
-            await content.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
+            var file = new FileStream(
+                path,
+                FileMode.CreateNew,
+                FileAccess.Write,
+                FileShare.None,
+                81920,
+                FileOptions.Asynchronous | FileOptions.SequentialScan);
+            await using (file.ConfigureAwait(false))
+            {
+                await content.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        catch
+        {
+            TryDeletePartialFile(path);
+            throw;
         }
     }
 
@@ -90,6 +98,21 @@ public sealed class LocalFileMediaStorage : IMediaStorage
 
         File.Delete(path);
         return Task.FromResult(true);
+    }
+
+    private static void TryDeletePartialFile(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+        catch
+        {
+            // Best-effort cleanup; caller rethrows the original storage failure.
+        }
     }
 
     private string ResolvePath(string storageKey)
