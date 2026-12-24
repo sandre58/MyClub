@@ -4,8 +4,10 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Host.Contracts;
 
 namespace MyClub.PlayUp.Host.Endpoints;
@@ -18,6 +20,7 @@ internal static class CompetitionEndpoints
             "/competitions",
             async (CreateCompetitionRequest request, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
+                RequestedRuleValue.Build(() => new CompetitionName(request.Name));
                 var summary = await executor
                     .CreateCompetitionAsync(request.Name, cancellationToken)
                     .ConfigureAwait(false);

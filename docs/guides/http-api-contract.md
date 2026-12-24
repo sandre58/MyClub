@@ -1386,6 +1386,7 @@ The same holds for these values, which keep their Domain code:
 
 | Value | Code |
 | :--- | :--- |
+| Blank or too long competition name | `Competition.NameInvalid` |
 | Blank or too long entry name, declared member name | `Competition.InvalidDisplayName`, `Competition.InvalidMemberDisplayName` |
 | Too long short name (or blank where it is required), malformed team color | `Competition.InvalidShortName`, `Competition.InvalidTeamColor` |
 | Scheduled start after scheduled end | `Competition.InvalidSchedule` |
@@ -1399,7 +1400,7 @@ The same holds for these values, which keep their Domain code:
 | Progression intents: order below 1, two destination kinds, duplicate order, blank or repeated slot key, a slot targeted twice | `Rules.ProgressionRulesInvalid` |
 | Final ranking paths: rank below 1, duplicate rank or source and outcome, too long `sourcePairKey` | `Rules.FinalRankingRulesInvalid`, `Stage.CupTreeInvalid` |
 
-Where the value is checked while the operation runs, a phase or competition state that refuses the operation first still answers **409**. A blank or too long competition name is **409** `Competition.NameInvalid`.
+Where the value is checked while the operation runs, a phase or competition state that refuses the operation first still answers **409**.
 
 A request body that omits a required member, sends `null` for a non-nullable one, or cannot be read is **400** without `code`. A `null` element in `intents`, `paths`, `roundEdits`, `assignments` or `places` is **400** `Application.InvalidStructureIntent`.
 

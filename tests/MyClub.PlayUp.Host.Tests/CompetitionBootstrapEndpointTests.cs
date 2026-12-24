@@ -79,7 +79,7 @@ public sealed class CompetitionBootstrapEndpointTests(HostPostgresFixture fixtur
         using var response = await client.PostAsJsonAsync(
             "/competitions",
             new CreateCompetitionRequest("  "));
-        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
     private static string? GetCode(ProblemDetails problem) =>

@@ -109,6 +109,8 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
 
         var cases = new (string Method, string Url, object Body, string Code)[]
         {
+            ("POST", "/competitions", new CreateCompetitionRequest(" "), CompetitionErrorCodes.NameInvalid),
+            ("POST", "/competitions", new CreateCompetitionRequest(longName), CompetitionErrorCodes.NameInvalid),
             ("POST", $"{competition}/entries", new AddEntryRequest(longName), CompetitionErrorCodes.InvalidDisplayName),
             ("POST", $"{competition}/entries", new AddEntryRequest("A", ShortName: "ABCDEF"), CompetitionErrorCodes.InvalidShortName),
             ("POST", $"{competition}/entries", new AddEntryRequest("A", PrimaryColor: "red"), CompetitionErrorCodes.InvalidTeamColor),
