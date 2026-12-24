@@ -20,6 +20,10 @@ internal sealed class MediaRepository(MediaDbContext context) : IMediaRepository
         context.Set<MediaItem>().SingleOrDefaultAsync(media => media.Id == id, cancellationToken);
 
     /// <inheritdoc />
+    public Task<bool> ExistsAsync(MediaId id, CancellationToken cancellationToken = default) =>
+        context.Set<MediaItem>().AnyAsync(media => media.Id == id, cancellationToken);
+
+    /// <inheritdoc />
     public void Add(MediaItem media)
     {
         ArgumentNullException.ThrowIfNull(media);

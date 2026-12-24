@@ -27,15 +27,10 @@ public sealed class LocalFileMediaStorage : IMediaStorage
     }
 
     /// <inheritdoc />
-    public async Task SaveAsync(
-        string storageKey,
-        Stream content,
-        string contentType,
-        CancellationToken cancellationToken = default)
+    public async Task SaveAsync(string storageKey, Stream content, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(storageKey);
         ArgumentNullException.ThrowIfNull(content);
-        _ = contentType;
 
         var path = ResolvePath(storageKey);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);

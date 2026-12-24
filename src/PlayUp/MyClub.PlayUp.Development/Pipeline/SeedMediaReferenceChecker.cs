@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.Media.Application.Abstractions;
+using MyClub.Media.Application.Media;
 using MyClub.Media.Domain;
 using MyClub.PlayUp.Application.Abstractions;
 
@@ -13,9 +13,9 @@ namespace MyClub.PlayUp.Development.Pipeline;
 /// <summary>
 /// Media existence check for the seed pipeline (same rule as the Host checker).
 /// </summary>
-internal sealed class SeedMediaReferenceChecker(IMediaRepository mediaRepository) : IMediaReferenceChecker
+internal sealed class SeedMediaReferenceChecker(MediaService mediaService) : IMediaReferenceChecker
 {
     /// <inheritdoc />
-    public async Task<bool> ExistsAsync(Guid mediaId, CancellationToken cancellationToken = default) =>
-        await mediaRepository.GetByIdAsync(new MediaId(mediaId), cancellationToken).ConfigureAwait(false) is not null;
+    public Task<bool> ExistsAsync(Guid mediaId, CancellationToken cancellationToken = default) =>
+        mediaService.ExistsAsync(new MediaId(mediaId), cancellationToken);
 }

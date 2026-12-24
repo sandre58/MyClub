@@ -36,9 +36,8 @@ public sealed class MediaServiceTests
             .Setup(candidate => candidate.SaveAsync(
                 It.IsAny<string>(),
                 It.IsAny<Stream>(),
-                MediaContentTypes.Png,
                 It.IsAny<CancellationToken>()))
-            .Callback<string, Stream, string, CancellationToken>((key, _, _, _) => savedKey = key)
+            .Callback<string, Stream, CancellationToken>((key, _, _) => savedKey = key)
             .Returns(Task.CompletedTask);
 
         repository.Setup(candidate => candidate.Add(It.IsAny<MediaItem>()));
@@ -83,7 +82,6 @@ public sealed class MediaServiceTests
             candidate => candidate.SaveAsync(
                 It.IsAny<string>(),
                 It.IsAny<Stream>(),
-                It.IsAny<string>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
         repository.Verify(candidate => candidate.Add(It.IsAny<MediaItem>()), Times.Never);
@@ -106,6 +104,23 @@ public sealed class MediaServiceTests
         metadata.CreatedAt.Should().Be(now);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ExistsAsync_ReturnsTheRepositoryAnswerAsync(bool exists)
+    {
+        var id = new MediaId(Guid.NewGuid());
+        var repository = new Mock<IMediaRepository>(MockBehavior.Strict);
+        repository
+            .Setup(candidate => candidate.ExistsAsync(id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(exists);
+        var service = new MediaService(repository.Object, new Mock<IMediaStorage>(MockBehavior.Strict).Object);
+
+        var result = await service.ExistsAsync(id);
+
+        result.Should().Be(exists);
+    }
+
     [Fact]
     public async Task CreateAsync_WhenStreamCannotSeek_StoresTheFullPayloadAsync()
     {
@@ -117,9 +132,8 @@ public sealed class MediaServiceTests
             .Setup(candidate => candidate.SaveAsync(
                 It.IsAny<string>(),
                 It.IsAny<Stream>(),
-                MediaContentTypes.Png,
                 It.IsAny<CancellationToken>()))
-            .Returns<string, Stream, string, CancellationToken>(async (_, content, _, _) =>
+            .Returns<string, Stream, CancellationToken>(async (_, content, _) =>
             {
                 await using var buffer = new MemoryStream();
                 await content.CopyToAsync(buffer, CancellationToken.None);

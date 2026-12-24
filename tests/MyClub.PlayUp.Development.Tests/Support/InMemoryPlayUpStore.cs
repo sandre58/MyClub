@@ -313,6 +313,9 @@ internal sealed class InMemoryPlayUpStore :
         public Task<MediaItem?> GetByIdAsync(MediaId id, CancellationToken cancellationToken = default) =>
             Task.FromResult(_items.GetValueOrDefault(id));
 
+        public Task<bool> ExistsAsync(MediaId id, CancellationToken cancellationToken = default) =>
+            Task.FromResult(_items.ContainsKey(id));
+
         public void Add(MediaItem media) => _items[media.Id] = media;
 
         public void Remove(MediaItem media) => _items.Remove(media.Id);
@@ -322,7 +325,6 @@ internal sealed class InMemoryPlayUpStore :
         public async Task SaveAsync(
             string storageKey,
             Stream content,
-            string contentType,
             CancellationToken cancellationToken = default)
         {
             await using var buffer = new MemoryStream();

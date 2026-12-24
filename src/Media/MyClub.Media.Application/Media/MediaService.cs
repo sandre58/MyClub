@@ -55,7 +55,7 @@ public sealed class MediaService(
         payload.Position = 0;
 
         await storage
-            .SaveAsync(media.StorageKey, payload, media.ContentType, cancellationToken)
+            .SaveAsync(media.StorageKey, payload, cancellationToken)
             .ConfigureAwait(false);
 
         try
@@ -95,6 +95,15 @@ public sealed class MediaService(
 
         return ToDto(media);
     }
+
+    /// <summary>
+    /// Tells whether a Media item exists.
+    /// </summary>
+    /// <param name="id">Media identity.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns><see langword="true" /> when the media exists.</returns>
+    public Task<bool> ExistsAsync(MediaId id, CancellationToken cancellationToken = default) =>
+        repository.ExistsAsync(id, cancellationToken);
 
     /// <summary>
     /// Opens Media binary content by identity.
