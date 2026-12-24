@@ -28,8 +28,8 @@ namespace MyClub.PlayUp.Development.Tests;
 [Trait("Category", "PerformanceBaseline")]
 public sealed class MatchSheetCommandSqlBaselineTests(LockMeasurePostgresFixture fixture, ITestOutputHelper output)
 {
-    // Lock setup, match, competition status, stage status and save.
-    private const int MaxStatusOnlySql = 7;
+    // Lock setup, match split load (principal + four owned collections), status reads and save.
+    private const int MaxStatusOnlySql = 11;
 
     // One more read: the disciplinary rules, or the roster of the entry.
     private const int MaxSqlWithOneProjection = MaxStatusOnlySql + 1;

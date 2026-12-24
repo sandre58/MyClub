@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
@@ -170,17 +171,17 @@ public sealed class PlayUpDbContext(
     }
 
     /// <summary>
-    /// A stage or match loaded before the lock is the instance the repositories return.
-    /// The write must load those aggregates after the lock is held.
+    /// Competition and stage-scoped aggregates loaded before the lock stay the instances repositories return.
+    /// The write must load them after the lock is held.
     /// </summary>
     private void EnsureExclusiveWriteStartsUntracked()
     {
         foreach (var entry in ChangeTracker.Entries())
         {
-            if (entry.Entity is Stage or StageDraws or Match)
+            if (entry.Entity is Competition or Stage or StageDraws or StageSchedule or StageStandingPenalties or Match)
             {
                 throw new InvalidOperationException(
-                    "An exclusive competition write must load its stage and matches inside the lock. A tracked stage, stage draws or match is already present.");
+                    "An exclusive competition write must load its aggregates inside the lock. A tracked competition, stage, stage draws, stage schedule, stage standing penalties, or match is already present.");
             }
         }
     }
