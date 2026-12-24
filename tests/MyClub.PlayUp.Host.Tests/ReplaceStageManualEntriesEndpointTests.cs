@@ -108,7 +108,7 @@ public sealed class ReplaceStageManualEntriesEndpointTests(HostPostgresFixture f
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
         var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
-        var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         competitions.Add(competition);

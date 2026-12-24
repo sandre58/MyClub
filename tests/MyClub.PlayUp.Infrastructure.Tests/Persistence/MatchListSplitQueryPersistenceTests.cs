@@ -36,7 +36,7 @@ public sealed class MatchListSplitQueryPersistenceTests(PostgresFixture fixture)
         SubstitutionId secondSub)
     {
         loaded.Should().NotBeNull();
-        loaded!.RecordedGoals.Select(goal => goal.Id).Should().Equal(firstGoal, secondGoal);
+        loaded.RecordedGoals.Select(goal => goal.Id).Should().Equal(firstGoal, secondGoal);
         loaded.RecordedSubstitutions.Select(sub => sub.Id).Should().Equal(firstSub, secondSub);
         loaded.DeclaredParticipations.Should().HaveCount(4);
         loaded.DeclaredParticipations.Select(participation => participation.JerseyNumber)

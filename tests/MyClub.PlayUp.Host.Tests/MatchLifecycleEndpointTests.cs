@@ -553,8 +553,8 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-        var stageSchedulesRepository = scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
-        var stageSchedules = scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
@@ -593,7 +593,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-        var stageSchedulesRepository = scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
@@ -652,7 +652,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-        var stageSchedulesRepository = scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
@@ -692,7 +692,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-        var stageSchedulesRepository = scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
@@ -749,7 +749,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-        var stageSchedulesRepository = scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
@@ -800,7 +800,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-        var stageSchedulesRepository = scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 

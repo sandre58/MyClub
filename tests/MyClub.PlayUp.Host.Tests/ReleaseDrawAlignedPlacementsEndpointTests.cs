@@ -122,7 +122,7 @@ public sealed class ReleaseDrawAlignedPlacementsEndpointTests(HostPostgresFixtur
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
         var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
-        var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var competition = Competition.Create(new CompetitionName("Release Draw"), SampleRegulations.Standard(), _clock);

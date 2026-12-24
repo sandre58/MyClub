@@ -11,8 +11,6 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Development.Tests.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
 
-using MyClub.PlayUp.Infrastructure.Persistence.Locking;
-
 namespace MyClub.PlayUp.Development.Tests;
 
 internal static class CompetitionLockRetentionMeasureSupport

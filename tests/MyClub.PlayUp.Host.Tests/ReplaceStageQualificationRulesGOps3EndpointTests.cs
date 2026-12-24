@@ -107,7 +107,7 @@ public sealed class ReplaceStageQualificationRulesGOps3EndpointTests(HostPostgre
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
         var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
-        var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         competitions.Add(competition);

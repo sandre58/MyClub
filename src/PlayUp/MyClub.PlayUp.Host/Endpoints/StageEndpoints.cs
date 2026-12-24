@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Text.Json;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using MyClub.PlayUp.Application;
@@ -98,6 +99,11 @@ internal static class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
+                if (HasBody(httpRequest) && !httpRequest.HasJsonContentType())
+                {
+                    return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType);
+                }
+
                 var request = await ReadAssignEntryToSlotRequestAsync(httpRequest, cancellationToken)
                     .ConfigureAwait(false);
                 if (request.EntryId == Guid.Empty || request.ExpectedEntryId == Guid.Empty)
@@ -1373,6 +1379,9 @@ internal static class StageEndpoints
     private static IResult InvalidReleaseBody() =>
         Results.BadRequest(new { code = ApplicationErrorCodes.InvalidStructureIntent });
 
+    private static bool HasBody(HttpRequest httpRequest) =>
+        httpRequest.HttpContext.Features.Get<IHttpRequestBodyDetectionFeature>()?.CanHaveBody == true;
+
     private static async Task<AssignEntryToSlotRequest> ReadAssignEntryToSlotRequestAsync(
         HttpRequest httpRequest,
         CancellationToken cancellationToken)
@@ -1383,9 +1392,12 @@ internal static class StageEndpoints
             .SerializerOptions;
         try
         {
-            var request = await httpRequest
-                .ReadFromJsonAsync<AssignEntryToSlotRequest>(options, cancellationToken)
-                .ConfigureAwait(false);
+            // Without a body there is no Content-Type to require, and ReadFromJsonAsync would throw on its absence.
+            var request = HasBody(httpRequest)
+                ? await httpRequest
+                    .ReadFromJsonAsync<AssignEntryToSlotRequest>(options, cancellationToken)
+                    .ConfigureAwait(false)
+                : null;
             return request ?? throw new ApplicationFailureException(
                 "Slot assignment requires entryId and expectedEntryId.",
                 ApplicationErrorCodes.InvalidStructureIntent);

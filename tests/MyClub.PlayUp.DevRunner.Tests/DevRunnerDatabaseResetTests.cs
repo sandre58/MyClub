@@ -9,7 +9,6 @@ using Microsoft.Extensions.DependencyInjection;
 using MyClub.Media.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Development.Runtime;
-using MyClub.PlayUp.DevRunner;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using Testcontainers.PostgreSql;
@@ -65,7 +64,7 @@ public sealed class DevRunnerDatabaseResetTests : IAsyncLifetime
     }
 
     [IntegrationFact]
-    public async Task DevRunner_workspace_reset_clears_play_up_data()
+    public async Task DevRunner_workspace_reset_clears_play_up_dataAsync()
     {
         var provider = _provider ?? throw new InvalidOperationException("Fixture is not initialized.");
 

@@ -135,6 +135,41 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
             (await client.GetFromJsonAsync<StructureViewDto>($"{competition}/structure", HostJson.Options))!;
     }
 
+    [IntegrationFact]
+    public async Task Referenced_logo_media_cannot_be_deleted_over_httpAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        using var create = await client.PostAsJsonAsync(
+            "/competitions",
+            new CreateCompetitionRequest($"Logos {Guid.CreateVersion7():N}"));
+        create.StatusCode.Should().Be(HttpStatusCode.Created);
+        var summary = await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
+        summary.Should().NotBeNull();
+
+        var competitionLogoId = await UploadPngAsync(client, "competition.png");
+        var entryLogoId = await UploadPngAsync(client, "entry.png");
+
+        using var presentation = await client.PostAsJsonAsync(
+            $"/competitions/{summary.Id}/presentation",
+            new UpdateCompetitionPresentationRequest("LOGO", competitionLogoId));
+        presentation.EnsureSuccessStatusCode();
+        using var add = await client.PostAsJsonAsync(
+            $"/competitions/{summary.Id}/entries",
+            new AddEntryRequest("Paris Saint-Germain", ShortName: "PSG", LogoMediaId: entryLogoId));
+        add.EnsureSuccessStatusCode();
+
+        foreach (var logoId in new[] { competitionLogoId, entryLogoId })
+        {
+            using var delete = await client.DeleteAsync($"/media/{logoId}");
+            delete.StatusCode.Should().Be(HttpStatusCode.MethodNotAllowed);
+
+            using var content = await client.GetAsync($"/media/{logoId}/content");
+            content.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+    }
+
     private static async Task<Guid> UploadPngAsync(HttpClient client, string fileName)
     {
         // Minimal valid 1×1 PNG
