@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Matches;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -18,9 +19,9 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="PenaltyShootoutHomeGoals">Optional shootout home kicks; both shootout fields required together.</param>
 /// <param name="PenaltyShootoutAwayGoals">Optional shootout away kicks; both shootout fields required together.</param>
 public sealed record FinishMatchRequest(
-    ResultType Type,
-    int HomeGoals,
-    int AwayGoals,
+    [property: JsonRequired] ResultType Type,
+    [property: JsonRequired] int HomeGoals,
+    [property: JsonRequired] int AwayGoals,
     bool ExtraTimePlayed = false,
     int? PenaltyShootoutHomeGoals = null,
     int? PenaltyShootoutAwayGoals = null);

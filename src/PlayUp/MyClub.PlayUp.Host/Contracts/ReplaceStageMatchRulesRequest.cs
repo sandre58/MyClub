@@ -4,6 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
+
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
@@ -11,9 +13,9 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// Extra time / shootout: omit or false = disabled; send values when enabled.
 /// </summary>
 public sealed record ReplaceStageMatchRulesRequest(
-    int DurationPerPeriod,
-    int NumberOfPeriods,
-    int HalfTimeDuration,
+    [property: JsonRequired] int DurationPerPeriod,
+    [property: JsonRequired] int NumberOfPeriods,
+    [property: JsonRequired] int HalfTimeDuration,
     int ForfeitWinnerGoals = 3,
     int ForfeitLoserGoals = 0,
     bool HasExtraTime = false,

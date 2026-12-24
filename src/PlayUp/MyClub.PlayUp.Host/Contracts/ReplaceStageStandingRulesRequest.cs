@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -19,8 +20,8 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// Head-to-head application mode. Omit to keep the stage's current mode for older clients.
 /// </param>
 public sealed record ReplaceStageStandingRulesRequest(
-    int WinPoints,
-    int DrawPoints,
-    int LossPoints,
+    [property: JsonRequired] int WinPoints,
+    [property: JsonRequired] int DrawPoints,
+    [property: JsonRequired] int LossPoints,
     IReadOnlyList<RankingCriterion>? RankingCriteria,
     HeadToHeadMode? HeadToHeadMode = null);
