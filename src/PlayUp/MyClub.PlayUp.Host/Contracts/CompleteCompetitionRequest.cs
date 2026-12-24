@@ -5,11 +5,12 @@
 // -----------------------------------------------------------------------
 
 using System.Text.Json.Serialization;
+using MyClub.PlayUp.Domain.Competitions;
 
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
 /// Request body for <c>POST /competitions/{id}/complete</c>.
 /// </summary>
-/// <param name="Mode">Completion manner: Normal, Administrative, or Abandoned.</param>
-public sealed record CompleteCompetitionRequest([property: JsonRequired] string Mode);
+/// <param name="Mode">Completion manner: Normal, Administrative, or Abandoned (member name; surrounding spaces tolerated).</param>
+public sealed record CompleteCompetitionRequest([property: JsonRequired] CompletionMode Mode);

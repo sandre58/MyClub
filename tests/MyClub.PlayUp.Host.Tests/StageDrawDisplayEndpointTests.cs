@@ -40,7 +40,8 @@ public sealed class StageDrawDisplayEndpointTests(HostPostgresFixture fixture)
 
         using (var inputs = await client.PostAsJsonAsync(
             $"/stages/{seed.StageId.Value}/draws/{drawId.Value}/inputs",
-            new ConfigureDrawInputsRequest("Partial")))
+            new ConfigureDrawInputsRequest(DrawInputsIntent.Partial),
+            HostJson.Options))
         {
             inputs.EnsureSuccessStatusCode();
         }
@@ -93,7 +94,8 @@ public sealed class StageDrawDisplayEndpointTests(HostPostgresFixture fixture)
 
         using (var inputs = await client.PostAsJsonAsync(
             $"/stages/{seed.StageId.Value}/draws/{drawId.Value}/inputs",
-            new ConfigureDrawInputsRequest("Partial")))
+            new ConfigureDrawInputsRequest(DrawInputsIntent.Partial),
+            HostJson.Options))
         {
             inputs.EnsureSuccessStatusCode();
         }
@@ -193,7 +195,8 @@ public sealed class StageDrawDisplayEndpointTests(HostPostgresFixture fixture)
     {
         using var create = await client.PostAsJsonAsync(
             $"/stages/{stageId.Value}/draws",
-            new CreateDrawRequest("Slot", "Partial"));
+            new CreateDrawRequest(DrawResolutionKind.Slot, DrawInputsIntent.Partial),
+            HostJson.Options);
         create.EnsureSuccessStatusCode();
         var summary = await create.Content.ReadFromJsonAsync<DrawSummaryDto>(HostJson.Options);
         return new DrawId(summary!.DrawId);

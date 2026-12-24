@@ -9,6 +9,7 @@ using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
@@ -33,7 +34,8 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
         {
             using var response = await client.PutAsJsonAsync(
                 $"/competitions/{competitionId}/regulation",
-                new ReplaceRegulationRequest(minimum, maximum, 45, 2, 15, 3, 1, 0));
+                new ReplaceRegulationRequest(minimum, maximum, 45, 2, 15, 3, 1, 0),
+                HostJson.Options);
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.EntryRulesOutOfRange);
@@ -47,13 +49,14 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var stageId = await CreateStageAsync(
             client,
-            new ConfigureStructureRequest("Swiss", SwissRoundCount: 3, SwissTeamCount: 8));
+            new ConfigureStructureRequest(StructureFormatKind.Swiss, SwissRoundCount: 3, SwissTeamCount: 8));
 
         foreach (var teamCount in new[] { 1, 257 })
         {
             using var response = await client.PutAsJsonAsync(
                 $"/stages/{stageId}/swiss-settings",
-                new ReplaceStageSwissSettingsRequest(3, teamCount));
+                new ReplaceStageSwissSettingsRequest(3, teamCount),
+                HostJson.Options);
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
@@ -65,11 +68,12 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var stageId = await CreateStageAsync(client, new ConfigureStructureRequest("Cup", BracketSize: 8));
+        var stageId = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 8));
 
         using var response = await client.PutAsJsonAsync(
             $"/stages/{stageId}/cup-shape",
-            new ReplaceCupShapeRequest(2, false));
+            new ReplaceCupShapeRequest(2, false),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.CupShapeNotApplicable);
@@ -86,7 +90,8 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
         {
             using var added = await client.PostAsJsonAsync(
                 $"/competitions/{competitionId}/entries",
-                new AddEntryRequest($"Team {index}"));
+                new AddEntryRequest($"Team {index}"),
+                HostJson.Options);
             added.EnsureSuccessStatusCode();
             view = await added.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         }
@@ -94,23 +99,26 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
         var entries = view!.Participants.Entries.Select(entry => entry.EntryId).ToArray();
         using var configured = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
-            new ConfigureStructureRequest("Swiss", SwissRoundCount: 3, SwissTeamCount: 4));
+            new ConfigureStructureRequest(StructureFormatKind.Swiss, SwissRoundCount: 3, SwissTeamCount: 4),
+            HostJson.Options);
         configured.EnsureSuccessStatusCode();
         var stageId = (await configured.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Format.PrimaryStageId!.Value;
-        (await client.PutAsJsonAsync($"/stages/{stageId}/manual-entries", new EntryIdsRequest(entries)))
+        (await client.PutAsJsonAsync($"/stages/{stageId}/manual-entries", new EntryIdsRequest(entries), HostJson.Options))
             .EnsureSuccessStatusCode();
         for (var index = 0; index < entries.Length; index++)
         {
             (await client.PutAsJsonAsync(
                 $"/stages/{stageId}/slots/S{index + 1}/assignment",
-                new AssignEntryToSlotRequest(entries[index], null))).EnsureSuccessStatusCode();
+                new AssignEntryToSlotRequest(entries[index], null),
+                HostJson.Options)).EnsureSuccessStatusCode();
         }
 
         (await HostStageHttpHelpers.PostPrepareAsync(client, stageId)).EnsureSuccessStatusCode();
         (await client.PostAsJsonAsync(
             $"/stages/{stageId}/matches/materialize-from-slots",
-            new MaterializeCupFromOccupiedSlotsRequest(null, true))).EnsureSuccessStatusCode();
+            new MaterializeCupFromOccupiedSlotsRequest(null, true),
+            HostJson.Options)).EnsureSuccessStatusCode();
         using var scope = factory.Services.CreateScope();
         var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>()
             .GetByIdForUpdateAsync(new StageId(stageId));
@@ -130,7 +138,7 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
         var competitionId = await CreateCompetitionAsync(client, "Values");
-        var stageId = await CreateStageAsync(client, new ConfigureStructureRequest("Championship"));
+        var stageId = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Championship));
         var regulationRequest = new ReplaceRegulationRequest(2, 16, 45, 2, 15, 3, 1, 0);
         var matchRulesRequest = new ReplaceStageMatchRulesRequest(45, 2, 15);
         var replaceStageStandingRulesRequest = new ReplaceStageStandingRulesRequest(3, 1, 0, [RankingCriterion.Points]);
@@ -152,7 +160,7 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
 
         foreach (var (url, body, code) in cases)
         {
-            using var response = await client.PutAsJsonAsync(url, body);
+            using var response = await client.PutAsJsonAsync(url, body, HostJson.Options);
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest, code);
             (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(code);
@@ -169,20 +177,24 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var stageId = await CreateStageAsync(client, new ConfigureStructureRequest("Cup", BracketSize: 8));
+        var stageId = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 8));
 
         using var tieFormat = await client.PutAsJsonAsync(
             $"/stages/{stageId}/tie-format",
-            new ReplaceStageDefaultTieFormatRequest(NumberOfLegs: 3));
+            new ReplaceStageDefaultTieFormatRequest(NumberOfLegs: 3),
+            HostJson.Options);
         using var edits = await client.PutAsJsonAsync(
             $"/stages/{stageId}/tie-format-edits",
-            new ApplyStageTieFormatEditsRequest(true, new ReplaceStageDefaultTieFormatRequest(HasAwayGoalsRule: true)));
+            new ApplyStageTieFormatEditsRequest(true, new ReplaceStageDefaultTieFormatRequest(HasAwayGoalsRule: true)),
+            HostJson.Options);
         using var round = await client.PostAsJsonAsync(
             $"/stages/{stageId}/rounds",
-            new AddStageRoundRequest("Extra", 2, false));
+            new AddStageRoundRequest("Extra", 2, false),
+            HostJson.Options);
         using var drawRules = await client.PutAsJsonAsync(
             $"/stages/{stageId}/draw-rules",
-            new ReplaceStageDrawRulesRequest(Mode: DrawMode.Random, NumberOfPots: 1));
+            new ReplaceStageDrawRulesRequest(Mode: DrawMode.Random, NumberOfPots: 1),
+            HostJson.Options);
 
         foreach (var response in new[] { tieFormat, edits, round })
         {
@@ -201,9 +213,9 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var stageId = await CreateStageAsync(
             client,
-            new ConfigureStructureRequest("Groups", GroupCount: 2, ParticipantsPerGroup: 4));
+            new ConfigureStructureRequest(StructureFormatKind.Groups, GroupCount: 2, ParticipantsPerGroup: 4));
 
-        using var response = await client.PostAsJsonAsync($"/stages/{stageId}/groups", new AddStageGroupRequest("C", 1));
+        using var response = await client.PostAsJsonAsync($"/stages/{stageId}/groups", new AddStageGroupRequest("C", 1), HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.GroupCapacityOutOfRange);
@@ -216,13 +228,14 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var stageId = await CreateStageAsync(
             client,
-            new ConfigureStructureRequest("Cup", FirstRoundConfrontations: 4, RoundCount: 3));
+            new ConfigureStructureRequest(StructureFormatKind.Cup, FirstRoundConfrontations: 4, RoundCount: 3));
 
         foreach (var (roundCount, thirdPlace) in new[] { (0, false), (9, false), (1, true) })
         {
             using var invalid = await client.PutAsJsonAsync(
                 $"/stages/{stageId}/cup-shape",
-                new ReplaceCupShapeRequest(roundCount, thirdPlace));
+                new ReplaceCupShapeRequest(roundCount, thirdPlace),
+                HostJson.Options);
 
             invalid.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             (await HostProblemDetails.ReadCodeAsync(invalid)).Should().Be(ApplicationErrorCodes.CupShapeOutOfRange);
@@ -230,7 +243,8 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
 
         using var refused = await client.PutAsJsonAsync(
             $"/stages/{stageId}/cup-shape",
-            new ReplaceCupShapeRequest(4, false));
+            new ReplaceCupShapeRequest(4, false),
+            HostJson.Options);
 
         refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(refused)).Should().Be(StageErrorCodes.CupTreeInvalid);
@@ -240,15 +254,16 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
     {
         using var response = await client.PostAsJsonAsync(
             "/competitions",
-            new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"));
+            new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"),
+            HostJson.Options);
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options))!.Id;
     }
 
     private static async Task<Guid> CreateStageAsync(HttpClient client, ConfigureStructureRequest request)
     {
-        var competitionId = await CreateCompetitionAsync(client, request.Format);
-        using var response = await client.PostAsJsonAsync($"/competitions/{competitionId}/structure", request);
+        var competitionId = await CreateCompetitionAsync(client, request.Format.ToString());
+        using var response = await client.PostAsJsonAsync($"/competitions/{competitionId}/structure", request, HostJson.Options);
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Format.PrimaryStageId!.Value;

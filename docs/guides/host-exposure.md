@@ -13,8 +13,41 @@ Git audit context: `docs/audit/phase-1-wave-5.md` §1, lot **C1** (`docs/audit/p
 | Play'Up API | **No ASP.NET authentication or authorization** — all mapped competition, structure, stage, match endpoints are anonymous. |
 | Media API | **Anonymous** `POST /media` (type/size allowlist) and public `GET /media/{id}/content` (long cache). |
 | TLS / HSTS / CORS | Not configured in Host; local dev typically uses HTTP + Vite proxy. |
+| Cross-site mutations | `POST`, `PUT`, `PATCH` and `DELETE` with `Sec-Fetch-Site: cross-site` are refused with **403**. See [Cross-site request refusal](#cross-site-request-refusal). |
 
 Treating the Host as “safe because it is dev” is only valid when **only trusted local clients** can open a TCP connection to the listening address.
+
+## Cross-site request refusal
+
+The Host has no authentication. A page on another site can still cause the organizer's browser to send some state-changing requests. The Host therefore refuses a request when **both** of the following hold:
+
+- the method is `POST`, `PUT`, `PATCH` or `DELETE`;
+- the `Sec-Fetch-Site` header equals `cross-site` (comparison is case-insensitive).
+
+The refusal is **403** `application/problem+json` with `status`, `title` and `correlationId`, and no `code`. It runs after correlation-id assignment and after status-code pages, and before any endpoint, including `POST /media`.
+
+These requests are accepted:
+
+| Signal | Behaviour |
+| --- | --- |
+| `Sec-Fetch-Site` absent | Accepted, including non-browser clients (curl, Host tests, Playwright API seed). |
+| `same-origin`, `same-site`, `none` | Accepted. |
+| `GET`, `HEAD`, `OPTIONS` | Accepted even when `Sec-Fetch-Site` is `cross-site`, so logos and other reads can be opened from another site. |
+| Foreign `Origin` without `Sec-Fetch-Site` | Accepted. The Host does not decide from `Origin`. |
+
+The Vite development proxy (`changeOrigin: true`) rewrites `Host` and forwards `Sec-Fetch-Site` unchanged, so a same-origin SPA call through Vite still arrives as `same-origin`.
+
+### Known limits
+
+This check is partial. It does **not** cover:
+
+- **`same-site`**. Two ports of `localhost` are same-site. A page served on another local port sends `Sec-Fetch-Site: same-site`, which the Host accepts.
+- **Vite development CORS**. `server.cors` is unset, so Vite's default allows other `localhost` / `127.0.0.1` / `*.localhost` origins. That CORS behaviour is outside this refusal.
+- **Missing `Sec-Fetch-Site` on non-loopback HTTP**. A recent browser talking to the Host over HTTP on a LAN address or hostname may omit `Sec-Fetch-*`. The request can carry a foreign `Origin` and still be accepted.
+- **Older browsers** that do not send `Sec-Fetch-Site`.
+- **DNS rebinding**. Outside Development and Production, `AllowedHosts` is `*`. A rebound name can make a hostile page appear same-origin, so reads and writes are not refused by this check.
+
+Authentication, TLS and a CORS policy for remote hosting remain out of scope; see [Explicitly not covered here](#explicitly-not-covered-here).
 
 ## Default listen URL
 

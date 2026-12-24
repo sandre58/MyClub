@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -57,7 +58,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                        HomeGoals: 1,
                        AwayGoals: 0,
                        PenaltyShootoutHomeGoals: 5,
-                       PenaltyShootoutAwayGoals: 4)))
+                       PenaltyShootoutAwayGoals: 4),
+                   HostJson.Options))
         {
             finishLeg2.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
@@ -99,7 +101,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 HomeGoals: 1,
                 AwayGoals: 0,
                 PenaltyShootoutHomeGoals: 5,
-                PenaltyShootoutAwayGoals: 4));
+                PenaltyShootoutAwayGoals: 4),
+            HostJson.Options);
         finishLeg2.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await finishLeg2.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(MatchErrorCodes.InvalidResult);
@@ -119,7 +122,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 NumberOfLegs: 2,
                 HasAwayGoalsRule: true,
                 HasExtraTimeRule: true,
-                HasPenaltyShootoutRule: true));
+                HasPenaltyShootoutRule: true),
+            HostJson.Options);
         await CupTwoLegHttpSeed.WireSemiWinnerToFinalAsync(client, seed);
         await CupTwoLegHttpSeed.RunSlotDrawAndMaterializeP1Async(client, seed.SemiStageId);
         await CupTwoLegHttpSeed.StartExploitationAsync(client, seed.CompetitionId, seed.SemiStageId);
@@ -135,7 +139,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 HomeGoals: 1,
                 AwayGoals: 0,
                 PenaltyShootoutHomeGoals: 5,
-                PenaltyShootoutAwayGoals: 4));
+                PenaltyShootoutAwayGoals: 4),
+            HostJson.Options);
         finishLeg2.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await finishLeg2.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(MatchErrorCodes.InvalidResult);
@@ -155,7 +160,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 HomeGoals: 2,
                 AwayGoals: 1,
                 PenaltyShootoutHomeGoals: 5,
-                PenaltyShootoutAwayGoals: 4));
+                PenaltyShootoutAwayGoals: 4),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
@@ -182,7 +188,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 HomeGoals: 1,
                 AwayGoals: 1,
                 PenaltyShootoutHomeGoals: 5,
-                PenaltyShootoutAwayGoals: 4));
+                PenaltyShootoutAwayGoals: 4),
+            HostJson.Options);
         finishLeg1.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await finishLeg1.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(ApplicationErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
@@ -205,7 +212,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 HomeGoals: 1,
                 AwayGoals: 0,
                 PenaltyShootoutHomeGoals: 5,
-                PenaltyShootoutAwayGoals: 4));
+                PenaltyShootoutAwayGoals: 4),
+            HostJson.Options);
         finishLeg2.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await finishLeg2.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(MatchErrorCodes.InvalidResult);
@@ -225,7 +233,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 HomeGoals: 2,
                 AwayGoals: 1,
                 PenaltyShootoutHomeGoals: 5,
-                PenaltyShootoutAwayGoals: 4));
+                PenaltyShootoutAwayGoals: 4),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
@@ -244,7 +253,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             new ReplaceStageDefaultTieFormatRequest(
                 Clear: false,
                 NumberOfLegs: 1,
-                HasPenaltyShootoutRule: true));
+                HasPenaltyShootoutRule: true),
+            HostJson.Options);
         tie.StatusCode.Should().Be(HttpStatusCode.NoContent);
         await CupTwoLegHttpSeed.WireSemiWinnerToFinalAsync(client, seed);
         await CupTwoLegHttpSeed.RunSlotDrawAndMaterializeP1Async(client, seed.SemiStageId);
@@ -260,7 +270,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 HomeGoals: 2,
                 AwayGoals: 1,
                 PenaltyShootoutHomeGoals: 5,
-                PenaltyShootoutAwayGoals: 4));
+                PenaltyShootoutAwayGoals: 4),
+            HostJson.Options);
         finish.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await finish.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(MatchErrorCodes.InvalidResult);
@@ -283,7 +294,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 HomeGoals: 1,
                 AwayGoals: 0,
                 PenaltyShootoutHomeGoals: 5,
-                PenaltyShootoutAwayGoals: 4));
+                PenaltyShootoutAwayGoals: 4),
+            HostJson.Options);
         finish.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await finish.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(MatchErrorCodes.InvalidResult);
@@ -307,7 +319,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 HomeGoals: 0,
                 AwayGoals: 3,
                 PenaltyShootoutHomeGoals: 5,
-                PenaltyShootoutAwayGoals: 4));
+                PenaltyShootoutAwayGoals: 4),
+            HostJson.Options);
         finish.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await finish.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(MatchErrorCodes.InvalidResult);
@@ -332,7 +345,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 AwayGoals: 0,
                 ExtraTimePlayed: true,
                 PenaltyShootoutHomeGoals: 5,
-                PenaltyShootoutAwayGoals: 4));
+                PenaltyShootoutAwayGoals: 4),
+            HostJson.Options);
         finish.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
@@ -354,7 +368,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 HomeGoals: 1,
                 AwayGoals: 0,
                 PenaltyShootoutHomeGoals: 4,
-                PenaltyShootoutAwayGoals: 3));
+                PenaltyShootoutAwayGoals: 3),
+            HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
@@ -376,7 +391,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 HomeGoals: 1,
                 AwayGoals: 0,
                 PenaltyShootoutHomeGoals: 5,
-                PenaltyShootoutAwayGoals: 4));
+                PenaltyShootoutAwayGoals: 4),
+            HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await correct.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(MatchErrorCodes.InvalidResult);
@@ -396,7 +412,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 HomeGoals: 2,
                 AwayGoals: 1,
                 PenaltyShootoutHomeGoals: 5,
-                PenaltyShootoutAwayGoals: 4));
+                PenaltyShootoutAwayGoals: 4),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
@@ -419,19 +436,20 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             PenaltyShootoutHomeGoals: 5,
             PenaltyShootoutAwayGoals: 4);
         await client.PostAsync($"/matches/{legs.Leg2MatchId}/start", null);
-        using (var finish = await client.PostAsJsonAsync($"/matches/{legs.Leg2MatchId}/finish", returnBody))
+        using (var finish = await client.PostAsJsonAsync($"/matches/{legs.Leg2MatchId}/finish", returnBody, HostJson.Options))
         {
             finish.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         using (var correctFirst = await client.PutAsJsonAsync(
                    $"/matches/{legs.Leg1MatchId}/result",
-                   new FinishMatchRequest(ResultType.Played, HomeGoals: 2, AwayGoals: 0)))
+                   new FinishMatchRequest(ResultType.Played, HomeGoals: 2, AwayGoals: 0),
+                   HostJson.Options))
         {
             correctFirst.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
-        using var replayReturn = await client.PutAsJsonAsync($"/matches/{legs.Leg2MatchId}/result", returnBody);
+        using var replayReturn = await client.PutAsJsonAsync($"/matches/{legs.Leg2MatchId}/result", returnBody, HostJson.Options);
         replayReturn.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await replayReturn.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(MatchErrorCodes.InvalidResult);
@@ -459,7 +477,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 ResultType.Played,
                 HomeGoals: 1,
                 AwayGoals: 1,
-                ExtraTimePlayed: true));
+                ExtraTimePlayed: true),
+            HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await correct.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(ApplicationErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
@@ -483,7 +502,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                        HomeGoals: 1,
                        AwayGoals: 0,
                        PenaltyShootoutHomeGoals: 5,
-                       PenaltyShootoutAwayGoals: 4)))
+                       PenaltyShootoutAwayGoals: 4),
+                   HostJson.Options))
         {
             finish.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
@@ -509,7 +529,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 NumberOfLegs: 2,
                 HasAwayGoalsRule: awayGoals,
                 HasExtraTimeRule: requireExtraTime,
-                HasPenaltyShootoutRule: true));
+                HasPenaltyShootoutRule: true),
+            HostJson.Options);
         tie.StatusCode.Should().Be(HttpStatusCode.NoContent);
         await CupTwoLegHttpSeed.WireSemiWinnerToFinalAsync(client, seed);
         await CupTwoLegHttpSeed.RunSlotDrawAndMaterializeP1Async(client, seed.SemiStageId);
@@ -530,7 +551,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
 
         using var finish = await client.PostAsJsonAsync(
             $"/matches/{matchId}/finish",
-            new FinishMatchRequest(ResultType.Played, homeGoals, awayGoals));
+            new FinishMatchRequest(ResultType.Played, homeGoals, awayGoals),
+            HostJson.Options);
         finish.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
@@ -552,7 +574,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 HomeGoals: 1,
                 AwayGoals: 0,
                 PenaltyShootoutHomeGoals: shootoutHome,
-                PenaltyShootoutAwayGoals: shootoutAway));
+                PenaltyShootoutAwayGoals: shootoutAway),
+            HostJson.Options);
         finish.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
@@ -725,7 +748,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         {
             using var create = await client.PostAsJsonAsync(
                 "/competitions",
-                new CreateCompetitionRequest($"Cup-TAB {Guid.CreateVersion7():N}"));
+                new CreateCompetitionRequest($"Cup-TAB {Guid.CreateVersion7():N}"),
+                HostJson.Options);
             create.EnsureSuccessStatusCode();
             var competitionId =
                 (await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options))!.Id;
@@ -734,20 +758,23 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             {
                 using var entry = await client.PostAsJsonAsync(
                     $"/competitions/{competitionId}/entries",
-                    new AddEntryRequest($"Équipe {i + 1}"));
+                    new AddEntryRequest($"Équipe {i + 1}"),
+                    HostJson.Options);
                 entry.EnsureSuccessStatusCode();
             }
 
             using var structure = await client.PostAsJsonAsync(
                 $"/competitions/{competitionId}/structure",
-                new ConfigureStructureRequest("Cup", BracketSize: 4));
+                new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4),
+                HostJson.Options);
             structure.EnsureSuccessStatusCode();
             var semiStageId = (await structure.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
                 .Structure.Format.PrimaryStageId!.Value;
 
             using var finalStage = await client.PostAsJsonAsync(
                 $"/competitions/{competitionId}/stages",
-                new AddCompetitionStageRequest("Cup", "Finale", BracketSize: 2));
+                new AddCompetitionStageRequest(StructureFormatKind.Cup, "Finale", BracketSize: 2),
+                HostJson.Options);
             finalStage.StatusCode.Should().Be(HttpStatusCode.Created);
             var finalStageId = (await finalStage.Content.ReadFromJsonAsync<AddCompetitionStageResponse>(HostJson.Options))!
                 .StageId;
@@ -771,7 +798,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                     Clear: false,
                     NumberOfLegs: 2,
                     HasExtraTimeRule: requireExtraTime,
-                    HasPenaltyShootoutRule: true));
+                    HasPenaltyShootoutRule: true),
+                HostJson.Options);
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
@@ -788,12 +816,14 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                         Outcome: ProgressionOutcome.Winner,
                         DestinationStageId: seed.FinalStageId,
                         DestinationSlotKeys: ["S1", "S2"])
-                ]));
+                ]),
+                HostJson.Options);
             progression.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
             using var affectation = await client.PutAsJsonAsync(
                 $"/stages/{seed.SemiStageId}/manual-entries",
-                new EntryIdsRequest(await ReadActiveEntryIdsAsync(client, seed.CompetitionId)));
+                new EntryIdsRequest(await ReadActiveEntryIdsAsync(client, seed.CompetitionId)),
+                HostJson.Options);
             affectation.EnsureSuccessStatusCode();
         }
 
@@ -801,14 +831,16 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         {
             using (var drawRules = await client.PutAsJsonAsync(
                        $"/stages/{semiStageId}/draw-rules",
-                       new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random)))
+                       new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random),
+                       HostJson.Options))
             {
                 drawRules.EnsureSuccessStatusCode();
             }
 
             using var createDraw = await client.PostAsJsonAsync(
                 $"/stages/{semiStageId}/draws",
-                new CreateDrawRequest("Slot"));
+                new CreateDrawRequest(DrawResolutionKind.Slot),
+                HostJson.Options);
             createDraw.EnsureSuccessStatusCode();
             var draw = await createDraw.Content.ReadFromJsonAsync<DrawSummaryDto>(HostJson.Options);
 
@@ -841,7 +873,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
 
             using var materialize = await client.PostAsJsonAsync(
                 $"/stages/{semiStageId}/matches/materialize-from-slots",
-                new MaterializeCupFromOccupiedSlotsRequest(["P1", "P2"]));
+                new MaterializeCupFromOccupiedSlotsRequest(["P1", "P2"]),
+                HostJson.Options);
             materialize.StatusCode.Should().Be(HttpStatusCode.OK);
         }
 

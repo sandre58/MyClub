@@ -183,10 +183,12 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             [
                 seed.ThirdEntryId.Value,
                 seed.FourthEntryId.Value
-            ]));
+            ]),
+            HostJson.Options);
         using var one = await client.PostAsJsonAsync(
             batchUri,
-            new AssignEntriesToGroupRequest([seed.ThirdEntryId.Value]));
+            new AssignEntriesToGroupRequest([seed.ThirdEntryId.Value]),
+            HostJson.Options);
 
         two.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await ReadCodeAsync(two)).Should().Be(ApplicationErrorCodes.GroupSeatReservedByInboundFeed);

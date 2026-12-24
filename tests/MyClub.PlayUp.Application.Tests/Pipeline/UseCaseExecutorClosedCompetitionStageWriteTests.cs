@@ -45,7 +45,7 @@ public sealed class UseCaseExecutorClosedCompetitionStageWriteTests
         ["ReplaceStageSwissSettingsAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageSwissSettingsAsync(w.Swiss.Id, 3)),
         ["ReplaceStageStandingRulesAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageStandingRulesAsync(w.League.Id, new StandingRules(new PointsPolicy(2, 1, 0), [RankingCriterion.Points]))),
         ["ReplaceStageMatchRulesAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageMatchRulesAsync(w.League.Id, w.Competition.Regulation.MatchRules)),
-        ["BindStageRegulationAsync"] = new StageWrite(Closed, w => w.Executor.BindStageRegulationAsync(w.League.Id, "Match")),
+        ["BindStageRegulationAsync"] = new StageWrite(Closed, w => w.Executor.BindStageRegulationAsync(w.League.Id, BindStageRegulationScope.Match)),
         ["ReplaceStageDrawRulesAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageDrawRulesAsync(w.League.Id, null)),
         ["ReplaceStageDefaultTieFormatAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceStageDefaultTieFormatAsync(w.Cup.Id, null)),
         ["ReplaceRoundTieFormatAsync"] = new StageWrite(Closed, w => w.Executor.ReplaceRoundTieFormatAsync(w.Cup.Id, w.Cup.Rounds[0].Id, null)),

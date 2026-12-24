@@ -348,7 +348,7 @@ public sealed class DraftUnderRunningAuthoringTests
                 [draft]),
             () => RemoveCompetitionStage.Execute(competition, draft, peers, _clock),
             () => ReplaceStageMatchRules.Execute(draft, competition, draft.Regulation.MatchRules, _clock),
-            () => BindStageRegulation.Execute(draft, competition, BindStageRegulation.ScopeMatch, _clock),
+            () => BindStageRegulation.Execute(draft, competition, BindStageRegulationScope.Match, _clock),
             () => ReplaceStageDefaultTieFormat.Execute(draft, competition, tie, [], _clock),
             () => ReplaceRoundTieFormat.Execute(draft, competition, roundId, tie, [], _clock),
             () => ReplaceStageStandingRules.Execute(draft, competition, standing, _clock),

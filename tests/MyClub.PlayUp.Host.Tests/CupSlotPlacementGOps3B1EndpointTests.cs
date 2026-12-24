@@ -51,7 +51,8 @@ public sealed class CupSlotPlacementGOps3B1EndpointTests(HostPostgresFixture fix
 
         using var response = await client.PutAsJsonAsync(
             AssignmentUri(seed.StageId, seed.ProtectedSlot),
-            new AssignEntryToSlotRequest(seed.OtherEntry.Value, seed.ProtectedEntry.Value));
+            new AssignEntryToSlotRequest(seed.OtherEntry.Value, seed.ProtectedEntry.Value),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);

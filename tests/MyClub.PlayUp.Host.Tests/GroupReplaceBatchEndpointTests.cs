@@ -38,7 +38,8 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PostAsJsonAsync(
             ReplaceUri(seed, seed.Entries[1]),
-            new { replacementEntryId = seed.Entries[3].Value });
+            new { replacementEntryId = seed.Entries[3].Value },
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var reloaded = await ReloadAsync(factory, seed.StageId);
@@ -53,8 +54,8 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var body = new { replacementEntryId = seed.Entries[1].Value };
 
-        using var first = await client.PostAsJsonAsync(ReplaceUri(seed, seed.Entries[0]), body);
-        using var second = await client.PostAsJsonAsync(ReplaceUri(seed, seed.Entries[0]), body);
+        using var first = await client.PostAsJsonAsync(ReplaceUri(seed, seed.Entries[0]), body, HostJson.Options);
+        using var second = await client.PostAsJsonAsync(ReplaceUri(seed, seed.Entries[0]), body, HostJson.Options);
 
         first.StatusCode.Should().Be(HttpStatusCode.NoContent);
         second.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -69,13 +70,15 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedAsync(factory, places: 2, entryCount: 2, members: [0]);
         using var client = factory.CreateClient();
 
-        using var missing = await client.PostAsJsonAsync(ReplaceUri(seed, seed.Entries[0]), new { });
+        using var missing = await client.PostAsJsonAsync(ReplaceUri(seed, seed.Entries[0]), new { }, HostJson.Options);
         using var empty = await client.PostAsJsonAsync(
             ReplaceUri(seed, seed.Entries[0]),
-            new { replacementEntryId = Guid.Empty });
+            new { replacementEntryId = Guid.Empty },
+            HostJson.Options);
         using var unknown = await client.PostAsJsonAsync(
             $"/stages/{Guid.NewGuid()}/groups/{seed.GroupId.Value}/entries/{seed.Entries[0].Value}/replace",
-            new { replacementEntryId = seed.Entries[1].Value });
+            new { replacementEntryId = seed.Entries[1].Value },
+            HostJson.Options);
 
         missing.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await HostProblemDetails.ReadCodeAsync(missing)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
@@ -95,10 +98,12 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
 
         using var absent = await client.PostAsJsonAsync(
             ReplaceUri(seed, seed.Entries[1]),
-            new { replacementEntryId = seed.Entries[3].Value });
+            new { replacementEntryId = seed.Entries[3].Value },
+            HostJson.Options);
         using var duplicate = await client.PostAsJsonAsync(
             ReplaceUri(seed, seed.Entries[0]),
-            new { replacementEntryId = seed.Entries[2].Value });
+            new { replacementEntryId = seed.Entries[2].Value },
+            HostJson.Options);
 
         absent.StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await HostProblemDetails.ReadCodeAsync(absent)).Should().Be(StageErrorCodes.EntryNotFound);
@@ -108,14 +113,16 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         var matched = await SeedWithMatchAsync(factory);
         using var locked = await client.PostAsJsonAsync(
             ReplaceUri(matched, matched.Entries[0]),
-            new { replacementEntryId = matched.Entries[2].Value });
+            new { replacementEntryId = matched.Entries[2].Value },
+            HostJson.Options);
         locked.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(locked)).Should().Be(StageErrorCodes.GroupClearLockedByStageMatches);
 
         var drafted = await SeedWithDraftDrawAsync(factory);
         using var draw = await client.PostAsJsonAsync(
             ReplaceUri(drafted, drafted.Entries[0]),
-            new { replacementEntryId = drafted.Entries[1].Value });
+            new { replacementEntryId = drafted.Entries[1].Value },
+            HostJson.Options);
         draw.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(draw)).Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
     }
@@ -129,14 +136,17 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
 
         using var placed = await client.PostAsJsonAsync(
             BatchUri(seed),
-            new { entryIds = new[] { seed.Entries[2].Value, seed.Entries[0].Value, seed.Entries[1].Value } });
-        using var empty = await client.PostAsJsonAsync(BatchUri(seed), new { entryIds = Array.Empty<Guid>() });
+            new { entryIds = new[] { seed.Entries[2].Value, seed.Entries[0].Value, seed.Entries[1].Value } },
+            HostJson.Options);
+        using var empty = await client.PostAsJsonAsync(BatchUri(seed), new { entryIds = Array.Empty<Guid>() }, HostJson.Options);
         using var duplicate = await client.PostAsJsonAsync(
             BatchUri(seed),
-            new { entryIds = new[] { seed.Entries[1].Value, seed.Entries[1].Value } });
+            new { entryIds = new[] { seed.Entries[1].Value, seed.Entries[1].Value } },
+            HostJson.Options);
         using var tooMany = await client.PostAsJsonAsync(
             BatchUri(seed),
-            new { entryIds = Enumerable.Range(0, 65).Select(_ => Guid.NewGuid()).ToArray() });
+            new { entryIds = Enumerable.Range(0, 65).Select(_ => Guid.NewGuid()).ToArray() },
+            HostJson.Options);
 
         placed.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var reloaded = await ReloadAsync(factory, seed.StageId);
@@ -157,7 +167,8 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PostAsJsonAsync(
             BatchUri(seed),
-            new { entryIds = seed.Entries.Select(id => id.Value).ToArray() });
+            new { entryIds = seed.Entries.Select(id => id.Value).ToArray() },
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await ReadProblemAsync(response);
@@ -177,10 +188,12 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
             seed.CompetitionId,
             () => client.PostAsJsonAsync(
                 BatchUri(seed),
-                new { entryIds = new[] { seed.Entries[0].Value, seed.Entries[1].Value } }),
+                new { entryIds = new[] { seed.Entries[0].Value, seed.Entries[1].Value } },
+                HostJson.Options),
             () => client.PostAsJsonAsync(
                 BatchUri(seed),
-                new { entryIds = new[] { seed.Entries[2].Value, seed.Entries[3].Value } }));
+                new { entryIds = new[] { seed.Entries[2].Value, seed.Entries[3].Value } },
+                HostJson.Options));
 
         responses.Select(response => response.StatusCode).Should().BeEquivalentTo(
             [HttpStatusCode.NoContent, HttpStatusCode.Conflict]);
@@ -208,7 +221,8 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
             seed.CompetitionId,
             () => client.PostAsJsonAsync(
                 BatchUri(seed),
-                new { entryIds = new[] { seed.Entries[1].Value, seed.Entries[2].Value } }),
+                new { entryIds = new[] { seed.Entries[1].Value, seed.Entries[2].Value } },
+                HostJson.Options),
             () => client.PostAsync(DeleteUri(seed.CompetitionId, deleted), null));
 
         raced.Should().OnlyContain(response => (int)response.StatusCode < 500);
@@ -295,7 +309,8 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PostAsJsonAsync(
             $"/stages/{seed.StageId.Value}/groups/{Guid.NewGuid()}/entries",
-            new { entryIds = new[] { seed.Entries[0].Value } });
+            new { entryIds = new[] { seed.Entries[0].Value } },
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await ReadProblemAsync(response);

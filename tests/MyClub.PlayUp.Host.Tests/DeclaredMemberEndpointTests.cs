@@ -37,7 +37,8 @@ public sealed class DeclaredMemberEndpointTests(HostPostgresFixture fixture)
         StructureViewDto? view;
         using (var add = await client.PostAsJsonAsync(
             DeclaredMembersUri(seed.CompetitionId, seed.EntryId),
-            new AddDeclaredMemberRequest("Dupont", DeclaredMemberRole.Player)))
+            new AddDeclaredMemberRequest("Dupont", DeclaredMemberRole.Player),
+            HostJson.Options))
         {
             add.StatusCode.Should().Be(HttpStatusCode.OK);
             view = await add.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
@@ -52,7 +53,8 @@ public sealed class DeclaredMemberEndpointTests(HostPostgresFixture fixture)
 
         using (var rename = await client.PostAsJsonAsync(
             RenameUri(seed.CompetitionId, seed.EntryId, memberId),
-            new RenameDeclaredMemberRequest("Jean Dupont")))
+            new RenameDeclaredMemberRequest("Jean Dupont"),
+            HostJson.Options))
         {
             rename.StatusCode.Should().Be(HttpStatusCode.OK);
             view = await rename.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
@@ -80,7 +82,8 @@ public sealed class DeclaredMemberEndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PostAsJsonAsync(
             DeclaredMembersUri(CompetitionId.New(), EntryId.New()),
-            new AddDeclaredMemberRequest("Dupont", DeclaredMemberRole.Player));
+            new AddDeclaredMemberRequest("Dupont", DeclaredMemberRole.Player),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -111,7 +114,8 @@ public sealed class DeclaredMemberEndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PostAsJsonAsync(
             DeclaredMembersUri(seed.CompetitionId, seed.EntryId),
-            new { displayName = "Dupont" });
+            new { displayName = "Dupont" },
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var view = await client.GetFromJsonAsync<StructureViewDto>(

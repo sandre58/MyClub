@@ -242,7 +242,7 @@ public sealed class GenerateNextRoundApplyScheduleConcurrencyEndpointTests(HostP
         HttpClient client,
         StageId stageId,
         ApplyScheduleRequest request) =>
-        client.PostAsJsonAsync(new Uri($"/stages/{stageId.Value}/schedule/apply", UriKind.Relative), request);
+        client.PostAsJsonAsync(new Uri($"/stages/{stageId.Value}/schedule/apply", UriKind.Relative), request, HostJson.Options);
 
     private static Uri GenerateNextRoundUri(StageId stageId) =>
         new($"/stages/{stageId.Value}/swiss/generate-next-round", UriKind.Relative);

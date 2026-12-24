@@ -8,6 +8,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using FluentAssertions;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -35,8 +36,8 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString, environment: environment);
         using var client = factory.CreateClient();
-        var (competitionId, championship, entryId) = await CreateStageAsync(client, new ConfigureStructureRequest("Championship"));
-        var (_, cup, _) = await CreateStageAsync(client, new ConfigureStructureRequest("Cup", BracketSize: 4));
+        var (competitionId, championship, entryId) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Championship));
+        var (_, cup, _) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4));
         var competition = $"/competitions/{competitionId}";
         var entry = $"{competition}/entries/{entryId}";
 
@@ -137,9 +138,9 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var (competitionId, championship, entryId) = await CreateStageAsync(client, new ConfigureStructureRequest("Championship"));
-        var (_, cup, _) = await CreateStageAsync(client, new ConfigureStructureRequest("Cup", BracketSize: 4));
-        var (_, groups, _) = await CreateStageAsync(client, new ConfigureStructureRequest("Groups", GroupCount: 2, ParticipantsPerGroup: 2));
+        var (competitionId, championship, entryId) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Championship));
+        var (_, cup, _) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4));
+        var (_, groups, _) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Groups, GroupCount: 2, ParticipantsPerGroup: 2));
         var competition = $"/competitions/{competitionId}";
         var entry = $"{competition}/entries/{entryId}";
         var longName = new string('a', 101);
@@ -157,7 +158,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             ("POST", $"{competition}/presentation", new UpdateCompetitionPresentationRequest("ABCDEF", null), CompetitionErrorCodes.InvalidShortName),
             ("POST", $"{competition}/schedule", new SetCompetitionScheduleRequest(DateTimeOffset.UnixEpoch.AddDays(1), DateTimeOffset.UnixEpoch), CompetitionErrorCodes.InvalidSchedule),
             ("POST", $"/stages/{championship}/rename", new RenameStageRequest(longName), StageErrorCodes.NameInvalid),
-            ("POST", $"{competition}/stages", new AddCompetitionStageRequest("Championship", longName), StageErrorCodes.NameInvalid),
+            ("POST", $"{competition}/stages", new AddCompetitionStageRequest(StructureFormatKind.Championship, longName), StageErrorCodes.NameInvalid),
             ("POST", $"/stages/{championship}/matchdays", new AddStageMatchdayRequest(0), StageErrorCodes.MatchdayInvalid),
             ("POST", $"/stages/{cup}/slots", new AddStageSlotRequest(longName), StageErrorCodes.SlotKeyInvalid),
             ("PUT", $"/stages/{cup}/slots/{longName}/assignment", new AssignEntryToSlotRequest(entryId, null), StageErrorCodes.SlotKeyInvalid),
@@ -183,9 +184,9 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var (_, championship, _) = await CreateStageAsync(client, new ConfigureStructureRequest("Championship"));
-        var (_, cup, _) = await CreateStageAsync(client, new ConfigureStructureRequest("Cup", BracketSize: 4));
-        using var overview = await client.PostAsJsonAsync($"/stages/{cup}/rounds", new AddStageRoundRequest("Extra"));
+        var (_, championship, _) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Championship));
+        var (_, cup, _) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4));
+        using var overview = await client.PostAsJsonAsync($"/stages/{cup}/rounds", new AddStageRoundRequest("Extra"), HostJson.Options);
         overview.EnsureSuccessStatusCode();
         var roundId = (await overview.Content.ReadFromJsonAsync<AddStageRoundResponse>(HostJson.Options))!.RoundId;
         var intent = new QualificationIntentRequest(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 2, cup);
@@ -210,7 +211,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
 
         foreach (var (url, body, code) in cases)
         {
-            using var response = await client.PutAsJsonAsync(url, body);
+            using var response = await client.PutAsJsonAsync(url, body, HostJson.Options);
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest, code);
             (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(code);
@@ -233,7 +234,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString, environment: environment);
         using var client = factory.CreateClient();
-        var (_, cup, entryId) = await CreateStageAsync(client, new ConfigureStructureRequest("Cup", BracketSize: 4));
+        var (_, cup, entryId) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4));
         var body = $$"""{"entryId":"{{entryId}}","expectedEntryId":null}""";
 
         var cases = new (string? Body, string? ContentType, HttpStatusCode Expected)[]
@@ -282,7 +283,8 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
     {
         using var response = await client.PostAsJsonAsync(
             "/competitions",
-            new CreateCompetitionRequest($"Invalid {Guid.CreateVersion7():N}"));
+            new CreateCompetitionRequest($"Invalid {Guid.CreateVersion7():N}"),
+            HostJson.Options);
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options))!.Id;
     }
@@ -292,10 +294,10 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
         ConfigureStructureRequest request)
     {
         var competitionId = await CreateCompetitionAsync(client);
-        using var added = await client.PostAsJsonAsync($"/competitions/{competitionId}/entries", new AddEntryRequest("Team"));
+        using var added = await client.PostAsJsonAsync($"/competitions/{competitionId}/entries", new AddEntryRequest("Team"), HostJson.Options);
         added.EnsureSuccessStatusCode();
         var view = (await added.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options))!;
-        using var response = await client.PostAsJsonAsync($"/competitions/{competitionId}/structure", request);
+        using var response = await client.PostAsJsonAsync($"/competitions/{competitionId}/structure", request, HostJson.Options);
         response.EnsureSuccessStatusCode();
         var stageId = (await response.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Format.PrimaryStageId!.Value;

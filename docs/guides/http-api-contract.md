@@ -7,10 +7,10 @@ Stable conventions for the Play'Up Minimal API consumed by the Phase 13 frontend
 | Kind | JSON representation |
 | :--- | :--- |
 | `Guid` | string |
-| Enums | **string** (enum member name), e.g. `"Running"` — not numeric |
+| Enums | **string** (enum member name only), e.g. `"Running"` — not numeric |
 | Property names | camelCase (ASP.NET Core defaults) |
 
-Host configures `JsonStringEnumConverter` via `ConfigureHttpJsonOptions`. Domain enum numeric values are unchanged and unused on the wire.
+Host configures a dedicated enum converter via `ConfigureHttpJsonOptions`. Request enums accept the member name only (any casing; surrounding spaces tolerated). Integers, numeric strings, and comma-separated lists are refused. Domain enum numeric values are unchanged and unused on the wire.
 
 ### Enums exposed on HTTP responses / request bodies
 
@@ -413,7 +413,7 @@ Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears 
 
 | Field | Notes |
 | :--- | :--- |
-| `format` | `Championship` \| `Groups` \| `Cup` \| `Swiss` (case-insensitive) |
+| `format` | `Championship` \| `Groups` \| `Cup` \| `Swiss` (case-insensitive member name only; integers, numeric strings and comma lists refused) |
 | `groupCount` / `participantsPerGroup` | Uniform Groups birth. `participantsPerGroup` is copied onto every group as `Group.Capacity`. |
 | `groupCapacities` | Optional Groups birth list (`int[]`, each ≥ 2). Length is the group count. When set, `participantsPerGroup` is ignored. Read models expose `groupCapacities` and `hasHeterogeneousGroupCapacities` when those capacities differ, so AcrossGroups comparisons can warn that groups did not play the same number of matches. |
 | `bracketSize` | Mono-round Cup only: power of two (2–64). Creates a single round with `bracketSize / 2` confrontations. **Ignored** when `firstRoundConfrontations` is set (multi-round cup tree). |
@@ -1373,6 +1373,7 @@ Health probes (`/health`, `/health/ready`) and the rejection of an invalid `Host
 
 | HTTP | When |
 | :--- | :--- |
+| **403** | A `POST`, `PUT`, `PATCH` or `DELETE` whose `Sec-Fetch-Site` header is `cross-site` (case-insensitive). No `code`. See [host-exposure.md](host-exposure.md). |
 | **404** | Missing resource — `ApplicationFailureException` in the `NotFound` category, or a `DomainException` whose code ends with `NotFound` |
 | **409** | The current state refuses the request — `ApplicationFailureException` in the `Conflict` category, or any other `DomainException` (`extensions.code` = Domain code) |
 | **400** | The request is wrong whatever the current state — `ApplicationFailureException` in the `Invalid` category, or an unreadable request |
@@ -1423,7 +1424,7 @@ The same holds for these values, which keep their Domain code:
 
 Where the value is checked while the operation runs, a phase or competition state that refuses the operation first still answers **409**.
 
-A request body that omits a required member, sends `null` for a non-nullable one, or cannot be read is **400** without `code`. So is a `POST /media` request that is not multipart, cannot be read, or has no non-empty `file` field. A `null` element in `intents`, `paths`, `roundEdits`, `assignments` or `places` is **400** `Application.InvalidStructureIntent`.
+A request body that omits a required member, sends `null` for a non-nullable one, or cannot be read is **400** without `code`, except that an enum value refused while reading carries the field's existing business `code` when that field has one. Other unreadable bodies stay without `code`. So is a `POST /media` request that is not multipart, cannot be read, or has no non-empty `file` field. A `null` element in `intents`, `paths`, `roundEdits`, `assignments` or `places` is **400** `Application.InvalidStructureIntent`.
 
 #### Required and optional request members
 

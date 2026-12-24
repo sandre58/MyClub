@@ -46,7 +46,8 @@ public sealed class CompleteCompetitionStartMatchConcurrencyEndpointTests(HostPo
                     seed.CompetitionId,
                     () => client.PostAsJsonAsync(
                         CompleteUri(seed.CompetitionId),
-                        new CompleteCompetitionRequest("Administrative")),
+                        new CompleteCompetitionRequest(CompletionMode.Administrative),
+                        HostJson.Options),
                     () => client.PostAsync(StartUri(seed.MatchId), content: null));
 
             using (completeResponse)
@@ -88,7 +89,8 @@ public sealed class CompleteCompetitionStartMatchConcurrencyEndpointTests(HostPo
                     () => client.PostAsync(StartUri(seed.MatchId), content: null),
                     () => client.PostAsJsonAsync(
                         CompleteUri(seed.CompetitionId),
-                        new CompleteCompetitionRequest("Administrative")));
+                        new CompleteCompetitionRequest(CompletionMode.Administrative),
+                        HostJson.Options));
 
             using (startResponse)
             using (completeResponse)

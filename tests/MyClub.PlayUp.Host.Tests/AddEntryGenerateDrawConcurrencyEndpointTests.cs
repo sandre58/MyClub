@@ -44,7 +44,8 @@ public sealed class AddEntryGenerateDrawConcurrencyEndpointTests(HostPostgresFix
                     seed.CompetitionId,
                     () => client.PostAsJsonAsync(
                         AddEntryUri(seed.CompetitionId),
-                        new AddEntryRequest(ExtraEntryDisplayName)),
+                        new AddEntryRequest(ExtraEntryDisplayName),
+                        HostJson.Options),
                     () => client.PostAsync(GenerateUri(seed.StageId, seed.DrawId), null));
 
             using (addResponse)
@@ -89,7 +90,8 @@ public sealed class AddEntryGenerateDrawConcurrencyEndpointTests(HostPostgresFix
                     () => client.PostAsync(GenerateUri(seed.StageId, seed.DrawId), null),
                     () => client.PostAsJsonAsync(
                         AddEntryUri(seed.CompetitionId),
-                        new AddEntryRequest(ExtraEntryDisplayName)));
+                        new AddEntryRequest(ExtraEntryDisplayName),
+                        HostJson.Options));
 
             using (generateResponse)
             using (addResponse)

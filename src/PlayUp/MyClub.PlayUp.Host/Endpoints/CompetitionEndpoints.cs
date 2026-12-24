@@ -406,9 +406,8 @@ internal static class CompetitionEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                var mode = EndpointHttpHelpers.ParseCompletionMode(request.Mode);
                 await executor
-                    .CompleteCompetitionAsync(new CompetitionId(competitionId), mode, cancellationToken);
+                    .CompleteCompetitionAsync(new CompetitionId(competitionId), request.Mode, cancellationToken);
                 return Results.NoContent();
             });
 

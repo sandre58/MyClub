@@ -13,7 +13,7 @@ namespace MyClub.Media.Application.Media;
 /// Orchestrates Media metadata persistence and binary storage.
 /// </summary>
 /// <remarks>
-/// Upload order: validate → create aggregate → save bytes → save metadata;
+/// Upload order: validate → create aggregate → check content signature → save bytes → save metadata;
 /// on metadata failure after a successful storage write, the use case deletes the orphan file.
 /// Delete order: load → remove metadata + save → delete file (missing file = success;
 /// filesystem failure after metadata commit = operational error).
@@ -44,8 +44,14 @@ public sealed class MediaService(IMediaRepository repository, IMediaStorage stor
             originalName,
             DateTimeOffset.UtcNow);
 
+        var payload = await EnsureContentMatchesDeclaredTypeAsync(
+                content,
+                media.ContentType,
+                cancellationToken)
+            .ConfigureAwait(false);
+
         await storage
-            .SaveAsync(media.StorageKey, content, media.ContentType, cancellationToken)
+            .SaveAsync(media.StorageKey, payload, media.ContentType, cancellationToken)
             .ConfigureAwait(false);
 
         try
@@ -148,4 +154,129 @@ public sealed class MediaService(IMediaRepository repository, IMediaStorage stor
 
     private static MediaMetadataDto ToDto(MediaItem media) =>
         new(media.Id.Value, media.ContentType, media.ByteSize, media.OriginalName, media.CreatedAt);
+
+    private static async Task<Stream> EnsureContentMatchesDeclaredTypeAsync(
+        Stream content,
+        string contentType,
+        CancellationToken cancellationToken)
+    {
+        var header = new byte[MediaContentSignature.HeaderLength];
+        var origin = content.CanSeek ? content.Position : 0;
+        var read = await ReadHeaderAsync(content, header, cancellationToken).ConfigureAwait(false);
+
+        if (!MediaContentSignature.Matches(contentType, header.AsSpan(0, read)))
+        {
+            throw new DomainException(
+                "Uploaded content does not match the declared content type.",
+                MediaErrorCodes.ContentTypeMismatch);
+        }
+
+        if (content.CanSeek)
+        {
+            content.Position = origin;
+            return content;
+        }
+
+        return new PrefixReadStream(header, read, content);
+    }
+
+    private static async Task<int> ReadHeaderAsync(
+        Stream content,
+        byte[] header,
+        CancellationToken cancellationToken)
+    {
+        var total = 0;
+        while (total < header.Length)
+        {
+            var read = await content
+                .ReadAsync(header.AsMemory(total, header.Length - total), cancellationToken)
+                .ConfigureAwait(false);
+            if (read == 0)
+            {
+                break;
+            }
+
+            total += read;
+        }
+
+        return total;
+    }
+
+    /// <summary>
+    /// Replays a probed header, then continues with the original unread remainder.
+    /// </summary>
+    private sealed class PrefixReadStream(byte[] prefix, int prefixLength, Stream inner) : Stream
+    {
+        private int _prefixPosition;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override void Flush()
+        {
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            ArgumentNullException.ThrowIfNull(buffer);
+            ArgumentOutOfRangeException.ThrowIfNegative(offset);
+            ArgumentOutOfRangeException.ThrowIfNegative(count);
+            if (buffer.Length - offset < count)
+            {
+                throw new ArgumentException("The sum of offset and count is larger than the buffer length.");
+            }
+
+            return Read(buffer.AsSpan(offset, count));
+        }
+
+        public override int Read(Span<byte> buffer)
+        {
+            var copied = CopyPrefix(buffer);
+            return copied == buffer.Length ? copied : copied + inner.Read(buffer[copied..]);
+        }
+
+        public override async ValueTask<int> ReadAsync(
+            Memory<byte> buffer,
+            CancellationToken cancellationToken = default)
+        {
+            var copied = CopyPrefix(buffer.Span);
+            if (copied == buffer.Length)
+            {
+                return copied;
+            }
+
+            return copied + await inner.ReadAsync(buffer[copied..], cancellationToken).ConfigureAwait(false);
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        private int CopyPrefix(Span<byte> destination)
+        {
+            var remaining = prefixLength - _prefixPosition;
+            if (remaining <= 0 || destination.Length == 0)
+            {
+                return 0;
+            }
+
+            var toCopy = Math.Min(remaining, destination.Length);
+            prefix.AsSpan(_prefixPosition, toCopy).CopyTo(destination);
+            _prefixPosition += toCopy;
+            return toCopy;
+        }
+    }
 }

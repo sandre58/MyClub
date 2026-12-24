@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using System.Globalization;
-using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using MyClub.Media.Infrastructure.DependencyInjection;
@@ -17,6 +16,7 @@ using MyClub.PlayUp.Host.Endpoints;
 using MyClub.PlayUp.Host.Errors;
 using MyClub.PlayUp.Host.Health;
 using MyClub.PlayUp.Host.Hosting;
+using MyClub.PlayUp.Host.Serialization;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence.Locking;
 using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
@@ -77,8 +77,8 @@ try
     builder.Services.AddScoped<UseCaseExecutor>();
     builder.Services.ConfigureHttpJsonOptions(static options =>
     {
-        // HTTP enums as JSON strings (camelCase property names unchanged).
-        options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        // HTTP enums as member-name strings (camelCase property names unchanged).
+        options.SerializerOptions.Converters.Add(new RequestEnumJsonConverterFactory());
 
         // An explicit null on a non-nullable member is a malformed body (400).
         options.SerializerOptions.RespectNullableAnnotations = true;
@@ -120,6 +120,9 @@ try
 
     // Gives a body to the statuses the framework sets without one (unknown route, 405, 415, binding).
     app.UseStatusCodePages();
+
+    // After StatusCodePages so a cross-site refusal keeps the common problem+json body.
+    app.UseMiddleware<CrossSiteRequestMiddleware>();
 
     // Liveness runs no check: a database outage must not make the process look dead.
     app.MapHealthChecks(

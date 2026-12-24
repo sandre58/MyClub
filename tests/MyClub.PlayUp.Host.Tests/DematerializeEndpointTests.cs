@@ -6,8 +6,10 @@
 
 using System.Net;
 using FluentAssertions;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
 using Xunit;
 
@@ -28,7 +30,8 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
 
         using var structureResponse = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
-            new ConfigureStructureRequest("Championship"));
+            new ConfigureStructureRequest(StructureFormatKind.Championship),
+            HostJson.Options);
         structureResponse.EnsureSuccessStatusCode();
         var stageId = (await structureResponse.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Format.PrimaryStageId!.Value;
@@ -71,7 +74,8 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
 
         using var structureResponse = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
-            new ConfigureStructureRequest("Cup", BracketSize: 4));
+            new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4),
+            HostJson.Options);
         structureResponse.EnsureSuccessStatusCode();
         var stageId = (await structureResponse.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Format.PrimaryStageId!.Value;
@@ -80,14 +84,16 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
 
         using (var drawRules = await client.PutAsJsonAsync(
                    $"/stages/{stageId}/draw-rules",
-                   new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random)))
+                   new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random),
+                   HostJson.Options))
         {
             drawRules.EnsureSuccessStatusCode();
         }
 
         using var createDraw = await client.PostAsJsonAsync(
             $"/stages/{stageId}/draws",
-            new CreateDrawRequest("Slot"));
+            new CreateDrawRequest(DrawResolutionKind.Slot),
+            HostJson.Options);
         createDraw.EnsureSuccessStatusCode();
         var draw = await createDraw.Content.ReadFromJsonAsync<DrawSummaryDto>(HostJson.Options);
 
@@ -120,7 +126,8 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
 
         using (var materialize = await client.PostAsJsonAsync(
                    $"/stages/{stageId}/matches/materialize-from-slots",
-                   new MaterializeCupFromOccupiedSlotsRequest(["P1", "P2"])))
+                   new MaterializeCupFromOccupiedSlotsRequest(["P1", "P2"]),
+                   HostJson.Options))
         {
             materialize.StatusCode.Should().Be(HttpStatusCode.OK);
         }
@@ -140,7 +147,8 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
     {
         using var createResponse = await client.PostAsJsonAsync(
             "/competitions",
-            new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"));
+            new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"),
+            HostJson.Options);
         createResponse.EnsureSuccessStatusCode();
         var created = await createResponse.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
         return created!.Id;
@@ -153,7 +161,8 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
         {
             using var response = await client.PostAsJsonAsync(
                 $"/competitions/{competitionId}/entries",
-                new AddEntryRequest($"Team {i}"));
+                new AddEntryRequest($"Team {i}"),
+                HostJson.Options);
             response.EnsureSuccessStatusCode();
             view = await response.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         }
@@ -165,7 +174,8 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
     {
         using var affectation = await client.PutAsJsonAsync(
             $"/stages/{stageId}/manual-entries",
-            new EntryIdsRequest(entryIds));
+            new EntryIdsRequest(entryIds),
+            HostJson.Options);
         affectation.EnsureSuccessStatusCode();
     }
 }

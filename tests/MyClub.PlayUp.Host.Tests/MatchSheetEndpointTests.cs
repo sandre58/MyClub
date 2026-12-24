@@ -41,7 +41,8 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
                 seed.DupontId.Value,
                 Side.Home,
                 CompositionStatus.Starter,
-                JerseyNumber: 9)))
+                JerseyNumber: 9),
+            HostJson.Options))
         {
             addStarter.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
@@ -51,7 +52,8 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
             new AddDeclaredParticipationRequest(
                 seed.MartinId.Value,
                 Side.Home,
-                CompositionStatus.Bench)))
+                CompositionStatus.Bench),
+            HostJson.Options))
         {
             addBench.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
@@ -61,7 +63,8 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
             new AddDeclaredParticipationRequest(
                 seed.RivalId.Value,
                 Side.Away,
-                CompositionStatus.Starter)))
+                CompositionStatus.Starter),
+            HostJson.Options))
         {
             addAway.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
@@ -73,28 +76,32 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
 
         using (var runningScore = await client.PutAsJsonAsync(
             RunningScoreUri(seed.MatchId),
-            new SetRunningScoreRequest(2, 0)))
+            new SetRunningScoreRequest(2, 0),
+            HostJson.Options))
         {
             runningScore.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         using (var goal = await client.PostAsJsonAsync(
             RecordedGoalsUri(seed.MatchId),
-            new RecordGoalRequest(seed.DupontId.Value, Side.Home, seed.MartinId.Value)))
+            new RecordGoalRequest(seed.DupontId.Value, Side.Home, seed.MartinId.Value),
+            HostJson.Options))
         {
             goal.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         using (var substitution = await client.PostAsJsonAsync(
             RecordedSubstitutionsUri(seed.MatchId),
-            new RecordSubstitutionRequest(seed.DupontId.Value, seed.MartinId.Value, Side.Home)))
+            new RecordSubstitutionRequest(seed.DupontId.Value, seed.MartinId.Value, Side.Home),
+            HostJson.Options))
         {
             substitution.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         using (var disciplinary = await client.PostAsJsonAsync(
             RecordedDisciplinaryEventsUri(seed.MatchId),
-            new RecordDisciplinaryEventRequest(seed.RivalId.Value, DisciplinaryType.Yellow)))
+            new RecordDisciplinaryEventRequest(seed.RivalId.Value, DisciplinaryType.Yellow),
+            HostJson.Options))
         {
             disciplinary.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
@@ -128,12 +135,13 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var seed = await SeedLiveMatchWithSheetAsync(factory);
         using var client = factory.CreateClient();
-        using var set = await client.PutAsJsonAsync(RunningScoreUri(seed.MatchId), new SetRunningScoreRequest(2, 1));
+        using var set = await client.PutAsJsonAsync(RunningScoreUri(seed.MatchId), new SetRunningScoreRequest(2, 1), HostJson.Options);
         set.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         using var response = await client.PutAsJsonAsync(
             RunningScoreUri(seed.MatchId),
-            new { homeGoals = 3, away = 1 });
+            new { homeGoals = 3, away = 1 },
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await ReloadAsync(factory, seed.MatchId)).RunningScore.Should().Be(new RunningScore(2, 1));
@@ -148,16 +156,16 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
         var uri = new Uri(
             $"/matches/{seed.MatchId.Value}/declared-participations/{seed.DupontId.Value}/jersey-number",
             UriKind.Relative);
-        using var set = await client.PutAsJsonAsync(uri, new SetDeclaredParticipationJerseyNumberRequest(9));
+        using var set = await client.PutAsJsonAsync(uri, new SetDeclaredParticipationJerseyNumberRequest(9), HostJson.Options);
         set.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        using var omitted = await client.PutAsJsonAsync(uri, new { });
+        using var omitted = await client.PutAsJsonAsync(uri, new { }, HostJson.Options);
 
         omitted.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await ReloadAsync(factory, seed.MatchId)).DeclaredParticipations
             .Single(p => p.Id == seed.DupontId).JerseyNumber.Should().NotBeNull();
 
-        using var cleared = await client.PutAsJsonAsync(uri, new SetDeclaredParticipationJerseyNumberRequest(null));
+        using var cleared = await client.PutAsJsonAsync(uri, new SetDeclaredParticipationJerseyNumberRequest(null), HostJson.Options);
 
         cleared.StatusCode.Should().Be(HttpStatusCode.NoContent);
         (await ReloadAsync(factory, seed.MatchId)).DeclaredParticipations
@@ -175,7 +183,8 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
             new AddDeclaredParticipationRequest(
                 Guid.CreateVersion7(),
                 Side.Home,
-                CompositionStatus.Starter));
+                CompositionStatus.Starter),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -194,7 +203,8 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
             new AddDeclaredParticipationRequest(
                 Guid.CreateVersion7(),
                 Side.Home,
-                CompositionStatus.Starter));
+                CompositionStatus.Starter),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -210,7 +220,8 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PutAsJsonAsync(
             RunningScoreUri(seed.MatchId),
-            new SetRunningScoreRequest(1, 0));
+            new SetRunningScoreRequest(1, 0),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -256,14 +267,16 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
 
         using (var changeStatus = await client.PutAsJsonAsync(
             CompositionStatusUri(seed.MatchId, seed.DupontId),
-            new ChangeDeclaredParticipationCompositionStatusRequest(CompositionStatus.Bench)))
+            new ChangeDeclaredParticipationCompositionStatusRequest(CompositionStatus.Bench),
+            HostJson.Options))
         {
             changeStatus.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         using (var jersey = await client.PutAsJsonAsync(
             JerseyNumberUri(seed.MatchId, seed.DupontId),
-            new SetDeclaredParticipationJerseyNumberRequest(10)))
+            new SetDeclaredParticipationJerseyNumberRequest(10),
+            HostJson.Options))
         {
             jersey.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }

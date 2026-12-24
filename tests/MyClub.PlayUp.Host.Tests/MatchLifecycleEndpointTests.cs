@@ -89,7 +89,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var body = new FinishMatchRequest(ResultType.Played, HomeGoals: 2, AwayGoals: 1);
 
         using var client = factory.CreateClient();
-        using var response = await client.PostAsJsonAsync(FinishUri(matchId), body);
+        using var response = await client.PostAsJsonAsync(FinishUri(matchId), body, HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
@@ -112,7 +112,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var body = new FinishMatchRequest(ResultType.Played, 1, 0);
 
         using var client = factory.CreateClient();
-        using var response = await client.PostAsJsonAsync(FinishUri(MatchId.New()), body);
+        using var response = await client.PostAsJsonAsync(FinishUri(MatchId.New()), body, HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -128,7 +128,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var body = new FinishMatchRequest(ResultType.Played, 1, 0);
 
         using var client = factory.CreateClient();
-        using var response = await client.PostAsJsonAsync(FinishUri(matchId), body);
+        using var response = await client.PostAsJsonAsync(FinishUri(matchId), body, HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -155,7 +155,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             PenaltyShootoutAwayGoals: 4);
 
         using var client = factory.CreateClient();
-        using var response = await client.PostAsJsonAsync(FinishUri(matchId), body);
+        using var response = await client.PostAsJsonAsync(FinishUri(matchId), body, HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -194,7 +194,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             mid!.Status.Should().Be(MatchStatus.Live);
         }
 
-        using (var finish = await client.PostAsJsonAsync(FinishUri(matchId), body))
+        using (var finish = await client.PostAsJsonAsync(FinishUri(matchId), body, HostJson.Options))
         {
             finish.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
@@ -272,7 +272,8 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var response = await client.PostAsJsonAsync(
             FinishUri(matchId),
-            new FinishMatchRequest(ResultType.Played, 1, 0));
+            new FinishMatchRequest(ResultType.Played, 1, 0),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -294,7 +295,8 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var response = await client.PostAsJsonAsync(
             FinishUri(matchId),
-            new FinishMatchRequest(ResultType.Played, 1, 0));
+            new FinishMatchRequest(ResultType.Played, 1, 0),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -350,7 +352,8 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
 
         using (var finish = await client.PostAsJsonAsync(
             FinishUri(seed.MatchId),
-            new FinishMatchRequest(ResultType.Played, 2, 0)))
+            new FinishMatchRequest(ResultType.Played, 2, 0),
+            HostJson.Options))
         {
             finish.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
@@ -378,7 +381,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             ExtraTimePlayed: true);
 
         using var client = factory.CreateClient();
-        using var response = await client.PostAsJsonAsync(FinishUri(seed.FirstLegId), body);
+        using var response = await client.PostAsJsonAsync(FinishUri(seed.FirstLegId), body, HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -404,7 +407,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             ExtraTimePlayed: true);
 
         using var client = factory.CreateClient();
-        using var response = await client.PostAsJsonAsync(FinishUri(matchId), body);
+        using var response = await client.PostAsJsonAsync(FinishUri(matchId), body, HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -448,7 +451,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             ExtraTimePlayed: true);
 
         using var client = factory.CreateClient();
-        using var response = await client.PostAsJsonAsync(FinishUri(seed.SecondLegId), body);
+        using var response = await client.PostAsJsonAsync(FinishUri(seed.SecondLegId), body, HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
