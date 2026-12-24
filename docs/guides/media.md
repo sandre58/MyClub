@@ -33,6 +33,8 @@ dotnet ef database update --project src/Media/MyClub.Media.Infrastructure --star
 | `GET` | `/media/{id}` | Metadata JSON |
 | `GET` | `/media/{id}/content` | Binary stream + `Content-Type` + `X-Content-Type-Options: nosniff` on `200` responses |
 
+`POST /media` limits the whole request body to the maximum file size plus 64 KiB for the multipart envelope. A larger request is refused without being read in full. Both that refusal and a file just over the maximum return HTTP 400 with `Media.PayloadTooLarge`. The Play’Up web client also checks the file size and does not send a file over the maximum; keep its value in sync with `MediaPolicies.MaxByteSize`.
+
 There is no delete route: Media does not know which product data references an item, so deleting one could leave a broken logo.
 
 Metadata JSON shape: `id`, `contentType`, `byteSize`, `originalName`, `createdAt`.

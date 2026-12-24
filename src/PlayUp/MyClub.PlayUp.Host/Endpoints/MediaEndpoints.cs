@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using Microsoft.AspNetCore.Mvc;
 using MyClub.Media.Application.Media;
 using MyClub.Media.Domain;
 using MyClub.PlayUp.Host.Contracts;
@@ -12,6 +13,9 @@ namespace MyClub.PlayUp.Host.Endpoints;
 
 internal static class MediaEndpoints
 {
+    // The request body also carries the multipart boundaries and part headers.
+    private const long MultipartEnvelopeAllowance = 64 * 1024;
+
     public static IEndpointRouteBuilder MapMediaEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost(
@@ -42,7 +46,8 @@ internal static class MediaEndpoints
                         metadata.ByteSize,
                         metadata.OriginalName,
                         metadata.CreatedAt));
-            });
+            })
+            .WithMetadata(new RequestSizeLimitAttribute(MediaPolicies.MaxByteSize + MultipartEnvelopeAllowance));
 
         app.MapGet(
             "/media/{mediaId:guid}",
@@ -91,6 +96,14 @@ internal static class MediaEndpoints
         try
         {
             return await request.ReadFormAsync(cancellationToken);
+        }
+        catch (BadHttpRequestException exception) when (exception.StatusCode == StatusCodes.Status413PayloadTooLarge)
+        {
+            // Same refusal as a file that is read and then measured, so clients get one code.
+            throw new DomainException(
+                $"Media payload exceeds the maximum of {MediaPolicies.MaxByteSize} bytes.",
+                MediaErrorCodes.PayloadTooLarge,
+                exception);
         }
         catch (Exception exception) when (IsMalformedBody(exception))
         {

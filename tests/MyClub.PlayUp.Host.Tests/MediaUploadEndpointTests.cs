@@ -146,6 +146,36 @@ public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
         AssertNosniff(legacyContent);
     }
 
+    // The request body limit is enforced by Kestrel, not by the in-memory test server.
+    [IntegrationFact]
+    public async Task Upload_AroundTheSizeLimit_AcceptsTheMaximumAndRefusesLargerWithOneCodeAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        factory.UseKestrel(0);
+        using var client = factory.CreateClient();
+
+        // Lets the server refuse on Content-Length before the body is sent.
+        client.DefaultRequestHeaders.ExpectContinue = true;
+
+        using var accepted = await UploadAsync(client, PngOfSize((int)MediaPolicies.MaxByteSize), "image/png", "max.png");
+        accepted.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        foreach (var size in new[] { (int)MediaPolicies.MaxByteSize + 1, 25_000_000, 35_000_000 })
+        {
+            using var refused = await UploadAsync(client, PngOfSize(size), "image/png", "large.png");
+            refused.StatusCode.Should().Be(HttpStatusCode.BadRequest, $"{size} bytes");
+            using var document = JsonDocument.Parse(await refused.Content.ReadAsStringAsync());
+            document.RootElement.GetProperty("code").GetString().Should().Be(MediaErrorCodes.PayloadTooLarge);
+        }
+    }
+
+    private static byte[] PngOfSize(int size)
+    {
+        var payload = new byte[size];
+        Png1X1.CopyTo(payload, 0);
+        return payload;
+    }
+
     private static async Task AssertStoredBytesAsync(
         HttpClient client,
         byte[] payload,
