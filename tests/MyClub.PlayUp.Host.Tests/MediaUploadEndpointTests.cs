@@ -1,0 +1,211 @@
+// -----------------------------------------------------------------------
+// <copyright file="MediaUploadEndpointTests.cs" company="Stéphane ANDRE">
+// Copyright (c) Stéphane ANDRE. All rights reserved.
+// </copyright>
+// -----------------------------------------------------------------------
+
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text.Json;
+using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using MyClub.Media.Domain;
+using MyClub.Media.Infrastructure.Persistence;
+using MyClub.PlayUp.Host.Contracts;
+using Xunit;
+
+namespace MyClub.PlayUp.Host.Tests;
+
+[Collection("host-postgres")]
+[Trait("Category", "Integration")]
+public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
+{
+    private static readonly byte[] Png1X1 = Convert.FromBase64String(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+
+    private static readonly byte[] Jpeg16X16 = Convert.FromBase64String(
+        "/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgEBAQEBAUFBQUFBQYGBgYGBgYGBgYGBgYHBwcICAgHBwcGBgcHCAgICAkJCQgICAgJCQoKCgwMCwsODg4RERT/xABMAAEBAAAAAAAAAAAAAAAAAAAABgEBAQAAAAAAAAAAAAAAAAAABgcQAQAAAAAAAAAAAAAAAAAAAAARAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAQABADASIAAhEAAxEA/9oADAMBAAIRAxEAPwCLAFF/f//Z");
+
+    private static readonly byte[] Webp16X16 = Convert.FromBase64String(
+        "UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoQABAAAgA0JaACdLoB+AADsAD+8Oj3/yC5YXXI1/8gP+QH/ID/+PIAAAA=");
+
+    [IntegrationFact]
+    public async Task Upload_WithNormalizedPngPartTypes_ReturnsCreatedAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        foreach (var partType in new[] { "IMAGE/PNG", "image/png; charset=binary" })
+        {
+            using var response = await UploadAsync(client, Png1X1, partType, "crest.png");
+            response.StatusCode.Should().Be(HttpStatusCode.Created, partType);
+            var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataResponse>(HostJson.Options);
+            metadata.Should().NotBeNull();
+            metadata.ContentType.Should().Be(MediaContentTypes.Png);
+        }
+    }
+
+    [IntegrationFact]
+    public async Task Upload_ValidPngJpegAndWebp_StoresIdenticalBytesAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        await AssertStoredBytesAsync(client, Png1X1, "image/png", "a.png");
+        await AssertStoredBytesAsync(client, Jpeg16X16, "image/jpeg", "a.jpg");
+        await AssertStoredBytesAsync(client, Webp16X16, "image/webp", "a.webp");
+    }
+
+    [IntegrationFact]
+    public async Task Upload_PolyglotPngWithTrailingHtml_IsAcceptedAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var payload = Png1X1.Concat("<script>alert(1)</script>"u8.ToArray()).ToArray();
+
+        using var response = await UploadAsync(client, payload, "image/png", "polyglot.png");
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataResponse>(HostJson.Options);
+        metadata.Should().NotBeNull();
+
+        using var content = await client.GetAsync($"/media/{metadata.Id}/content");
+        content.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await content.Content.ReadAsByteArrayAsync()).Should().Equal(payload);
+        AssertNosniff(content);
+    }
+
+    [IntegrationFact]
+    public async Task Upload_WhenBytesDoNotMatchDeclaredType_ReturnsMismatchAndWritesNothingAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var filesBefore = CountStoredFiles(factory.MediaStorageRoot);
+        var rowsBefore = await CountMediaRowsAsync(factory);
+
+        await AssertMismatchAsync(client, "<html>not-an-image</html>"u8.ToArray(), "image/png", "x.png");
+        await AssertMismatchAsync(client, Png1X1, "image/jpeg", "x.jpg");
+        await AssertMismatchAsync(client, Jpeg16X16, "image/png", "x.png");
+        await AssertMismatchAsync(client, "<html>not-an-image</html>"u8.ToArray(), "IMAGE/PNG", "x.png");
+
+        CountStoredFiles(factory.MediaStorageRoot).Should().Be(filesBefore);
+        (await CountMediaRowsAsync(factory)).Should().Be(rowsBefore);
+    }
+
+    [IntegrationFact]
+    public async Task Upload_WhenFileIsShorterThanTheSignature_ReturnsMismatchAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var filesBefore = CountStoredFiles(factory.MediaStorageRoot);
+        var rowsBefore = await CountMediaRowsAsync(factory);
+
+        foreach (var length in new[] { 1, 3, 6, 7 })
+        {
+            var payload = Png1X1.AsSpan(0, length).ToArray();
+            await AssertMismatchAsync(client, payload, "image/png", "short.png");
+        }
+
+        var shortWebp = Webp16X16.AsSpan(0, 11).ToArray();
+        await AssertMismatchAsync(client, shortWebp, "image/webp", "short.webp");
+
+        CountStoredFiles(factory.MediaStorageRoot).Should().Be(filesBefore);
+        (await CountMediaRowsAsync(factory)).Should().Be(rowsBefore);
+    }
+
+    [IntegrationFact]
+    public async Task GetContent_SendsNosniff_IncludingMediaInsertedWithoutUploadAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        using var uploaded = await UploadAsync(client, Png1X1, "image/png", "crest.png");
+        uploaded.StatusCode.Should().Be(HttpStatusCode.Created);
+        var metadata = await uploaded.Content.ReadFromJsonAsync<MediaMetadataResponse>(HostJson.Options);
+        metadata.Should().NotBeNull();
+
+        using var uploadedContent = await client.GetAsync($"/media/{metadata.Id}/content");
+        uploadedContent.StatusCode.Should().Be(HttpStatusCode.OK);
+        AssertNosniff(uploadedContent);
+
+        var legacyBytes = "<html>legacy-not-an-image</html>"u8.ToArray();
+        var legacy = MediaItem.Create(MediaContentTypes.Png, legacyBytes.Length, "legacy.png", DateTimeOffset.UtcNow);
+        Directory.CreateDirectory(factory.MediaStorageRoot);
+        await File.WriteAllBytesAsync(Path.Combine(factory.MediaStorageRoot, legacy.StorageKey), legacyBytes);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MediaDbContext>();
+            db.Set<MediaItem>().Add(legacy);
+            await db.SaveChangesAsync();
+        }
+
+        using var legacyContent = await client.GetAsync($"/media/{legacy.Id.Value}/content");
+        legacyContent.StatusCode.Should().Be(HttpStatusCode.OK);
+        legacyContent.Content.Headers.ContentType!.MediaType.Should().Be(MediaContentTypes.Png);
+        (await legacyContent.Content.ReadAsByteArrayAsync()).Should().Equal(legacyBytes);
+        AssertNosniff(legacyContent);
+    }
+
+    private static async Task AssertStoredBytesAsync(
+        HttpClient client,
+        byte[] payload,
+        string contentType,
+        string fileName)
+    {
+        using var response = await UploadAsync(client, payload, contentType, fileName);
+        response.StatusCode.Should().Be(HttpStatusCode.Created, contentType);
+        var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataResponse>(HostJson.Options);
+        metadata.Should().NotBeNull();
+        metadata.ContentType.Should().Be(contentType);
+        metadata.ByteSize.Should().Be(payload.Length);
+
+        using var content = await client.GetAsync($"/media/{metadata.Id}/content");
+        content.StatusCode.Should().Be(HttpStatusCode.OK);
+        content.Content.Headers.ContentLength.Should().Be(payload.Length);
+        (await content.Content.ReadAsByteArrayAsync()).Should().Equal(payload);
+        AssertNosniff(content);
+    }
+
+    private static async Task AssertMismatchAsync(
+        HttpClient client,
+        byte[] payload,
+        string contentType,
+        string fileName)
+    {
+        using var response = await UploadAsync(client, payload, contentType, fileName);
+        var scenario = $"{contentType} ({payload.Length} bytes)";
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest, scenario);
+        response.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json", scenario);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        document.RootElement.GetProperty("code").GetString().Should().Be(MediaErrorCodes.ContentTypeMismatch, scenario);
+    }
+
+    private static async Task<HttpResponseMessage> UploadAsync(
+        HttpClient client,
+        byte[] payload,
+        string contentType,
+        string fileName)
+    {
+        using var form = new MultipartFormDataContent();
+        var fileContent = new ByteArrayContent(payload);
+        fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse(contentType);
+        form.Add(fileContent, "file", fileName);
+        return await client.PostAsync("/media", form);
+    }
+
+    private static void AssertNosniff(HttpResponseMessage response)
+    {
+        response.Headers.TryGetValues("X-Content-Type-Options", out var values).Should().BeTrue();
+        values!.Single().Should().Be("nosniff");
+    }
+
+    private static int CountStoredFiles(string storageRoot) =>
+        Directory.Exists(storageRoot) ? Directory.GetFiles(storageRoot).Length : 0;
+
+    private static async Task<int> CountMediaRowsAsync(PlayUpWebApplicationFactory factory)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<MediaDbContext>();
+        return await db.Set<MediaItem>().CountAsync();
+    }
+}

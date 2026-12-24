@@ -31,22 +31,25 @@ dotnet ef database update --project src/Media/MyClub.Media.Infrastructure --star
 | :----- | :---- | :----------- |
 | `POST` | `/media` | `multipart/form-data` with field `file` → `201` + metadata |
 | `GET` | `/media/{id}` | Metadata JSON |
-| `GET` | `/media/{id}/content` | Binary stream + `Content-Type` |
+| `GET` | `/media/{id}/content` | Binary stream + `Content-Type` + `X-Content-Type-Options: nosniff` on `200` responses |
 
 There is no delete route: Media does not know which product data references an item, so deleting one could leave a broken logo.
 
 Metadata JSON shape: `id`, `contentType`, `byteSize`, `originalName`, `createdAt`.
 
-Failures use ProblemDetails with a `code` extension (e.g. `Media.InvalidContentType`, `Media.NotFound`).
+Failures use ProblemDetails with a `code` extension (e.g. `Media.InvalidContentType`, `Media.ContentTypeMismatch`, `Media.NotFound`).
 
 ## Orchestration rules
 
 **Create**
 
 1. Validate content type / size (`MediaItem.Create`)
-2. Write bytes via `IMediaStorage`
-3. Persist metadata via `IMediaRepository`
-4. If step 3 fails after step 2 succeeded → best-effort delete of the stored file
+2. Check that the leading bytes match the **normalized** type (`media.ContentType`), not the raw part Content-Type. Matching is strict: a real JPEG declared `image/png` is refused. Signatures: PNG `89 50 4E 47 0D 0A 1A 0A`, JPEG `FF D8 FF`, WebP `RIFF` at bytes 0–3 and `WEBP` at bytes 8–11. A payload shorter than the signature is refused. Mismatch → `Media.ContentTypeMismatch` (HTTP 400); nothing is written.
+3. Write bytes via `IMediaStorage`
+4. Persist metadata via `IMediaRepository`
+5. If step 4 fails after step 3 succeeded → best-effort delete of the stored file
+
+The check looks only at the signature. A polyglot file whose first bytes are a valid PNG, JPEG, or WebP signature is accepted even if later bytes are HTML or script.
 
 **Delete** (`MediaService.DeleteAsync`; PostgreSQL and filesystem are not one transaction)
 
@@ -64,6 +67,7 @@ Not formal product Décisions yet:
 - Max size: 2 MiB
 - Content is immutable (new upload = new `MediaId`)
 - Public read by id (Host has no auth yet)
+- Successful `GET /media/{id}/content` responses send `X-Content-Type-Options: nosniff`. Error responses (`404` / `500`) on that route are not required to carry it. Media stored before this check remain served unchanged, with `nosniff` on new `200` responses. Responses already cached by clients (`Cache-Control: public, max-age=31536000, immutable`) do not gain `nosniff` until they are fetched again.
 - No retention / soft-delete / thumbnails
 
 ## Play’Up logos
