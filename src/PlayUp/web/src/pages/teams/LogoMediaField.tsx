@@ -1,14 +1,13 @@
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { uploadMedia } from '../../api';
 import { Field } from '@myclub/design-system';
 import { Upload } from '@myclub/design-system';
 import { mediaContentUrl } from '../../playup-ui/mediaContentUrl';
 import { MutationError } from '../../ui';
+import type { LogoUpload } from './useLogoUpload';
 
 type LogoMediaFieldProps = {
   value: string | null;
-  onChange: (logoMediaId: string | null) => void;
+  upload: LogoUpload;
   disabled?: boolean;
   label: string;
 };
@@ -19,69 +18,31 @@ type LogoMediaFieldProps = {
  */
 export function LogoMediaField({
   value,
-  onChange,
+  upload,
   disabled = false,
   label,
 }: LogoMediaFieldProps) {
   const { t } = useTranslation('structure');
-  const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const [objectUrl, setObjectUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl);
-      }
-    };
-  }, [objectUrl]);
-
-  const previewUrl = objectUrl ?? (value ? mediaContentUrl(value) : null);
-
-  async function onUploadChange(nextUrl: string | null, file: File | null) {
-    if (!file || !nextUrl) {
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl);
-        setObjectUrl(null);
-      }
-      setError(null);
-      onChange(null);
-      return;
-    }
-
-    if (objectUrl) {
-      URL.revokeObjectURL(objectUrl);
-    }
-    setObjectUrl(nextUrl);
-    setUploading(true);
-    setError(null);
-    try {
-      const metadata = await uploadMedia(file);
-      onChange(metadata.id);
-      URL.revokeObjectURL(nextUrl);
-      setObjectUrl(null);
-    } catch (err) {
-      setError(err);
-      URL.revokeObjectURL(nextUrl);
-      setObjectUrl(null);
-    } finally {
-      setUploading(false);
-    }
-  }
+  const previewUrl =
+    upload.previewUrl ?? (value ? mediaContentUrl(value) : null);
 
   return (
     <Field label={label}>
       <Upload
         value={previewUrl}
-        uploading={uploading}
+        uploading={upload.uploading}
         disabled={disabled}
         emptyLabel={t('logo.add')}
         removeLabel={t('logo.clear')}
         onChange={(nextUrl, file) => {
-          void onUploadChange(nextUrl, file);
+          if (file && nextUrl) {
+            void upload.upload(file, nextUrl);
+          } else {
+            upload.clear();
+          }
         }}
       />
-      {error ? <MutationError error={error} /> : null}
+      {upload.error ? <MutationError error={upload.error} /> : null}
     </Field>
   );
 }

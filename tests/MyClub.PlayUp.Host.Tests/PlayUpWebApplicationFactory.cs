@@ -19,19 +19,17 @@ internal sealed class PlayUpWebApplicationFactory(
     string? mediaConnectionString = null)
     : WebApplicationFactory<Program>
 {
-    private readonly string _mediaStorageRoot = Path.Combine(
+    internal string MediaStorageRoot { get; } = Path.Combine(
         Path.GetTempPath(),
         "myclub-media-host-tests",
         Guid.NewGuid().ToString("N"));
-
-    internal string MediaStorageRoot => _mediaStorageRoot;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
         builder.UseSetting("ConnectionStrings:PlayUp", connectionString);
         builder.UseSetting("ConnectionStrings:Media", mediaConnectionString ?? connectionString);
-        builder.UseSetting("Media:StorageRoot", _mediaStorageRoot);
+        builder.UseSetting("Media:StorageRoot", MediaStorageRoot);
         builder.UseSetting(
             "PlayUp:CompetitionLockTimeout",
             competitionLockTimeout ?? "00:00:20");

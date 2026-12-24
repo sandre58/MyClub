@@ -69,7 +69,7 @@ public sealed class MediaServiceTests
         var repository = new Mock<IMediaRepository>(MockBehavior.Strict);
         var storage = new Mock<IMediaStorage>(MockBehavior.Strict);
         var service = new MediaService(repository.Object, storage.Object);
-        await using var stream = new MemoryStream("<html>not-an-image</html>"u8.ToArray());
+        await using var stream = new MemoryStream([.. "<html>not-an-image</html>"u8]);
 
         var act = () => service.CreateAsync(stream, MediaContentTypes.Png, stream.Length, "a.png");
 

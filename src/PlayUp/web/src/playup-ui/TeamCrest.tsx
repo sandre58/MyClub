@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { mediaContentUrl } from './mediaContentUrl';
 
 type CrestTone = 'a' | 'b' | 'c' | 'd' | 'e';
@@ -12,7 +13,7 @@ export type TeamCrestProps = {
 
 /**
  * Team crest: real logo via /media/{id}/content when logoMediaId is set,
- * otherwise letter-mark placeholder.
+ * letter-mark placeholder when it is absent or the logo fails to load.
  * No native `title` — wrap with Tooltip only when the crest is the sole name cue.
  */
 export function TeamCrest({
@@ -22,6 +23,7 @@ export function TeamCrest({
   className = '',
   size = 'md',
 }: TeamCrestProps) {
+  const [failedLogoId, setFailedLogoId] = useState<string | null>(null);
   const initial = crestInitials(name);
   const tone = crestTone(name);
   const sizeClass =
@@ -33,7 +35,7 @@ export function TeamCrest({
           ? 'team-crest--lg'
           : 'team-crest--md';
 
-  if (logoMediaId) {
+  if (logoMediaId && logoMediaId !== failedLogoId) {
     return (
       <span
         className={`team-crest team-crest--logo ${sizeClass} ${className}`.trim()}
@@ -43,6 +45,7 @@ export function TeamCrest({
           alt=""
           className="team-crest__img"
           loading="lazy"
+          onError={() => setFailedLogoId(logoMediaId)}
         />
       </span>
     );

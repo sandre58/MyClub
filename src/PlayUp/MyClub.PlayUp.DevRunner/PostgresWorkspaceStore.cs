@@ -6,6 +6,7 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MyClub.Media.Domain;
 using MyClub.Media.Infrastructure.Persistence;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Infrastructure.Persistence;
@@ -25,6 +26,10 @@ internal sealed class PostgresWorkspaceStore(IServiceScopeFactory scopeFactory, 
     /// <returns>A task that completes when the store is empty.</returns>
     public async Task ResetAsync(CancellationToken cancellationToken = default)
     {
+        // Refuse an unexpected media folder before anything is destroyed.
+        Directory.CreateDirectory(mediaStorageRoot);
+        _ = DevMediaStorageGuard.ListMediaFiles(mediaStorageRoot);
+
         var scope = scopeFactory.CreateAsyncScope();
         await using (scope.ConfigureAwait(false))
         {
@@ -33,6 +38,9 @@ internal sealed class PostgresWorkspaceStore(IServiceScopeFactory scopeFactory, 
 
             var mediaDb = scope.ServiceProvider.GetRequiredService<MediaDbContext>();
             await mediaDb.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
+
+            // A separate Media database is not dropped with the Play'Up one.
+            await mediaDb.Set<MediaItem>().ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         }
 
         ClearMediaStorage(mediaStorageRoot);
@@ -40,22 +48,9 @@ internal sealed class PostgresWorkspaceStore(IServiceScopeFactory scopeFactory, 
 
     private static void ClearMediaStorage(string root)
     {
-        if (!Directory.Exists(root))
+        foreach (var file in DevMediaStorageGuard.ListMediaFiles(root))
         {
-            Directory.CreateDirectory(root);
-            return;
-        }
-
-        foreach (var entry in Directory.EnumerateFileSystemEntries(root))
-        {
-            if (Directory.Exists(entry))
-            {
-                Directory.Delete(entry, true);
-            }
-            else
-            {
-                File.Delete(entry);
-            }
+            File.Delete(file);
         }
     }
 }

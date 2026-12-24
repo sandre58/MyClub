@@ -171,13 +171,9 @@ public sealed class MediaService(IMediaRepository repository, IMediaStorage stor
                 MediaErrorCodes.ContentTypeMismatch);
         }
 
-        if (content.CanSeek)
-        {
-            content.Position = origin;
-            return content;
-        }
-
-        return new PrefixReadStream(header, read, content);
+        if (!content.CanSeek) return new PrefixReadStream(header, read, content);
+        content.Position = origin;
+        return content;
     }
 
     private static async Task<int> ReadHeaderAsync(
@@ -232,12 +228,7 @@ public sealed class MediaService(IMediaRepository repository, IMediaStorage stor
             ArgumentNullException.ThrowIfNull(buffer);
             ArgumentOutOfRangeException.ThrowIfNegative(offset);
             ArgumentOutOfRangeException.ThrowIfNegative(count);
-            if (buffer.Length - offset < count)
-            {
-                throw new ArgumentException("The sum of offset and count is larger than the buffer length.");
-            }
-
-            return Read(buffer.AsSpan(offset, count));
+            return buffer.Length - offset < count ? throw new ArgumentException("The sum of offset and count is larger than the buffer length.") : Read(buffer.AsSpan(offset, count));
         }
 
         public override int Read(Span<byte> buffer)
