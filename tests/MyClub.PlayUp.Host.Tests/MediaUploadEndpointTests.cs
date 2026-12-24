@@ -62,7 +62,7 @@ public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var payload = Png1X1.Concat("<script>alert(1)</script>"u8.ToArray()).ToArray();
+        var payload = Png1X1.Concat([.. "<script>alert(1)</script>"u8]).ToArray();
 
         using var response = await UploadAsync(client, payload, "image/png", "polyglot.png");
         response.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -83,10 +83,10 @@ public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
         var filesBefore = CountStoredFiles(factory.MediaStorageRoot);
         var rowsBefore = await CountMediaRowsAsync(factory);
 
-        await AssertMismatchAsync(client, "<html>not-an-image</html>"u8.ToArray(), "image/png", "x.png");
+        await AssertMismatchAsync(client, [.. "<html>not-an-image</html>"u8], "image/png", "x.png");
         await AssertMismatchAsync(client, Png1X1, "image/jpeg", "x.jpg");
         await AssertMismatchAsync(client, Jpeg16X16, "image/png", "x.png");
-        await AssertMismatchAsync(client, "<html>not-an-image</html>"u8.ToArray(), "IMAGE/PNG", "x.png");
+        await AssertMismatchAsync(client, [.. "<html>not-an-image</html>"u8], "IMAGE/PNG", "x.png");
 
         CountStoredFiles(factory.MediaStorageRoot).Should().Be(filesBefore);
         (await CountMediaRowsAsync(factory)).Should().Be(rowsBefore);

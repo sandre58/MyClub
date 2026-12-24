@@ -42,7 +42,7 @@ public sealed class ErrorFormatEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var stage = $"/stages/{Guid.NewGuid()}";
         var group = $"{stage}/groups/{Guid.NewGuid()}";
-        const string Structure = ApplicationErrorCodes.InvalidStructureIntent;
+        const string structure = ApplicationErrorCodes.InvalidStructureIntent;
 
         var cases = new (HttpMethod Method, string Url, HttpContent? Content, HttpStatusCode Status, string? Code)[]
         {
@@ -52,10 +52,10 @@ public sealed class ErrorFormatEndpointTests(HostPostgresFixture fixture)
             (HttpMethod.Put, $"{stage}/slots/A/assignment", Text("x", "text/plain"), HttpStatusCode.UnsupportedMediaType, null),
             (HttpMethod.Post, "/competitions", Text(string.Empty, Json), HttpStatusCode.BadRequest, null),
             (HttpMethod.Post, "/competitions", Text("{", Json), HttpStatusCode.BadRequest, null),
-            (HttpMethod.Post, $"{group}/entries/{Guid.NewGuid()}/replace", Text($$"""{"replacementEntryId":"{{Guid.Empty}}"}""", Json), HttpStatusCode.BadRequest, Structure),
-            (HttpMethod.Post, $"{group}/entries", Text("""{"entryIds":[]}""", Json), HttpStatusCode.BadRequest, Structure),
-            (HttpMethod.Put, $"{group}/membership", Text("{}", Json), HttpStatusCode.BadRequest, Structure),
-            (HttpMethod.Put, $"{stage}/match-generation-format", Text("""{"format":"Unknown"}""", Json), HttpStatusCode.BadRequest, Structure),
+            (HttpMethod.Post, $"{group}/entries/{Guid.NewGuid()}/replace", Text($$"""{"replacementEntryId":"{{Guid.Empty}}"}""", Json), HttpStatusCode.BadRequest, structure),
+            (HttpMethod.Post, $"{group}/entries", Text("""{"entryIds":[]}""", Json), HttpStatusCode.BadRequest, structure),
+            (HttpMethod.Put, $"{group}/membership", Text("{}", Json), HttpStatusCode.BadRequest, structure),
+            (HttpMethod.Put, $"{stage}/match-generation-format", Text("""{"format":"Unknown"}""", Json), HttpStatusCode.BadRequest, structure),
             (HttpMethod.Post, $"{stage}/draws", Text("""{"kind":"Slot","intent":"Unknown"}""", Json), HttpStatusCode.BadRequest, ApplicationErrorCodes.DrawInputsIntentNotSupported),
             (HttpMethod.Post, "/media", Text("{}", Json), HttpStatusCode.BadRequest, null),
             (HttpMethod.Post, "/media", new MultipartFormDataContent { { new StringContent("x"), "other" } }, HttpStatusCode.BadRequest, null),
@@ -64,7 +64,8 @@ public sealed class ErrorFormatEndpointTests(HostPostgresFixture fixture)
 
         foreach (var (method, url, content, status, code) in cases)
         {
-            using var request = new HttpRequestMessage(method, url) { Content = content };
+            using var request = new HttpRequestMessage(method, url);
+            request.Content = content;
             await AssertProblemAsync(client, request, status, code);
         }
 
@@ -92,10 +93,10 @@ public sealed class ErrorFormatEndpointTests(HostPostgresFixture fixture)
     [IntegrationFact]
     public async Task An_unhandled_failure_is_a_problem_details_responseAsync()
     {
-        const string UnreachableMedia = "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none;Timeout=1";
+        const string unreachableMedia = "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none;Timeout=1";
         await using var factory = new PlayUpWebApplicationFactory(
             fixture.ConnectionString,
-            mediaConnectionString: UnreachableMedia);
+            mediaConnectionString: unreachableMedia);
         using var client = factory.CreateClient();
         using var request = new HttpRequestMessage(HttpMethod.Get, $"/media/{Guid.NewGuid()}");
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("image/png"));

@@ -23,16 +23,19 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var create = await client.PostAsJsonAsync(
-            "/competitions",
-            new CreateCompetitionRequest($"Meta {Guid.CreateVersion7():N}"));
-        create.StatusCode.Should().Be(HttpStatusCode.Created);
-        var summary = await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
-        summary.Should().NotBeNull();
+        WorkspaceSummaryDto summary;
+        using (var create = await client.PostAsJsonAsync(
+                   "/competitions",
+                   new CreateCompetitionRequest($"Meta {Guid.CreateVersion7():N}")))
+        {
+            create.StatusCode.Should().Be(HttpStatusCode.Created);
+            summary = (await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options))!;
+        }
+
         var id = summary.Id;
 
-        var competitionLogoId = await UploadPngAsync(client, "competition.png");
-        var entryLogoId = await UploadPngAsync(client, "psg.png");
+        var competitionLogoId = await UploadPngAsync(factory, "competition.png");
+        var entryLogoId = await UploadPngAsync(factory, "psg.png");
 
         using var presentation = await client.PostAsJsonAsync(
             $"/competitions/{id}/presentation",
@@ -91,48 +94,44 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
     public async Task Presentation_and_schedule_are_cleared_by_null_and_kept_when_a_member_is_omittedAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
-        using var client = factory.CreateClient();
-        using var create = await client.PostAsJsonAsync(
-            "/competitions",
-            new CreateCompetitionRequest($"Clear {Guid.CreateVersion7():N}"));
-        create.EnsureSuccessStatusCode();
-        var competition = $"/competitions/{(await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options))!.Id}";
+        Guid competitionId;
+        using (var client = factory.CreateClient())
+        using (var create = await client.PostAsJsonAsync(
+                   "/competitions",
+                   new CreateCompetitionRequest($"Clear {Guid.CreateVersion7():N}")))
+        {
+            create.EnsureSuccessStatusCode();
+            competitionId = (await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options))!.Id;
+        }
+
+        var competition = $"/competitions/{competitionId}";
         var start = new DateTimeOffset(2026, 8, 15, 0, 0, 0, TimeSpan.Zero);
         var end = start.AddDays(30);
-        await PostAsync($"{competition}/presentation", new UpdateCompetitionPresentationRequest("META", null), HttpStatusCode.OK);
-        await PostAsync($"{competition}/schedule", new SetCompetitionScheduleRequest(start, end), HttpStatusCode.OK);
-        await PostAsync($"{competition}/entries", new AddEntryRequest("Paris", ShortName: "PSG", PrimaryColor: "#004170"), HttpStatusCode.OK);
-        var entryId = (await ReadAsync()).Participants.Entries.Single().EntryId;
+        await PostJsonExpectingAsync(factory, $"{competition}/presentation", new UpdateCompetitionPresentationRequest("META", null), HttpStatusCode.OK);
+        await PostJsonExpectingAsync(factory, $"{competition}/schedule", new SetCompetitionScheduleRequest(start, end), HttpStatusCode.OK);
+        await PostJsonExpectingAsync(factory, $"{competition}/entries", new AddEntryRequest("Paris", ShortName: "PSG", PrimaryColor: "#004170"), HttpStatusCode.OK);
+        var entryId = (await ReadStructureAsync(factory, competition)).Participants.Entries.Single().EntryId;
         var entryPresentation = $"{competition}/entries/{entryId}/presentation";
 
-        await PostAsync($"{competition}/presentation", new { logoMediaId = (Guid?)null }, HttpStatusCode.BadRequest);
-        await PostAsync($"{competition}/schedule", new { scheduledStart = start }, HttpStatusCode.BadRequest);
-        await PostAsync(entryPresentation, new { shortName = "PSG" }, HttpStatusCode.BadRequest);
+        await PostJsonExpectingAsync(factory, $"{competition}/presentation", new { logoMediaId = (Guid?)null }, HttpStatusCode.BadRequest);
+        await PostJsonExpectingAsync(factory, $"{competition}/schedule", new { scheduledStart = start }, HttpStatusCode.BadRequest);
+        await PostJsonExpectingAsync(factory, entryPresentation, new { shortName = "PSG" }, HttpStatusCode.BadRequest);
 
-        var kept = await ReadAsync();
+        var kept = await ReadStructureAsync(factory, competition);
         kept.ShortName.Should().Be("META");
         kept.ScheduledStart.Should().Be(start);
         kept.ScheduledEnd.Should().Be(end);
         kept.Participants.Entries.Single().PrimaryColor.Should().Be("#004170");
 
-        await PostAsync($"{competition}/presentation", new UpdateCompetitionPresentationRequest(null, null), HttpStatusCode.OK);
-        await PostAsync($"{competition}/schedule", new SetCompetitionScheduleRequest(null, null), HttpStatusCode.OK);
-        await PostAsync(entryPresentation, new UpdateEntryPresentationRequest("PSG", null, null, null), HttpStatusCode.OK);
+        await PostJsonExpectingAsync(factory, $"{competition}/presentation", new UpdateCompetitionPresentationRequest(null, null), HttpStatusCode.OK);
+        await PostJsonExpectingAsync(factory, $"{competition}/schedule", new SetCompetitionScheduleRequest(null, null), HttpStatusCode.OK);
+        await PostJsonExpectingAsync(factory, entryPresentation, new UpdateEntryPresentationRequest("PSG", null, null, null), HttpStatusCode.OK);
 
-        var cleared = await ReadAsync();
+        var cleared = await ReadStructureAsync(factory, competition);
         cleared.ShortName.Should().BeNull();
         cleared.ScheduledStart.Should().BeNull();
         cleared.ScheduledEnd.Should().BeNull();
         cleared.Participants.Entries.Single().PrimaryColor.Should().BeNull();
-
-        async Task PostAsync(string url, object body, HttpStatusCode expected)
-        {
-            using var response = await client.PostAsJsonAsync(url, body, HostJson.Options);
-            response.StatusCode.Should().Be(expected, url);
-        }
-
-        async Task<StructureViewDto> ReadAsync() =>
-            (await client.GetFromJsonAsync<StructureViewDto>($"{competition}/structure", HostJson.Options))!;
     }
 
     [IntegrationFact]
@@ -148,8 +147,8 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         var summary = await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
         summary.Should().NotBeNull();
 
-        var competitionLogoId = await UploadPngAsync(client, "competition.png");
-        var entryLogoId = await UploadPngAsync(client, "entry.png");
+        var competitionLogoId = await UploadPngAsync(factory, "competition.png");
+        var entryLogoId = await UploadPngAsync(factory, "entry.png");
 
         using var presentation = await client.PostAsJsonAsync(
             $"/competitions/{summary.Id}/presentation",
@@ -170,11 +169,31 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         }
     }
 
-    private static async Task<Guid> UploadPngAsync(HttpClient client, string fileName)
+    private static async Task PostJsonExpectingAsync(
+        PlayUpWebApplicationFactory factory,
+        string url,
+        object body,
+        HttpStatusCode expected)
+    {
+        using var client = factory.CreateClient();
+        using var response = await client.PostAsJsonAsync(url, body, HostJson.Options);
+        response.StatusCode.Should().Be(expected, url);
+    }
+
+    private static async Task<StructureViewDto> ReadStructureAsync(
+        PlayUpWebApplicationFactory factory,
+        string competitionPath)
+    {
+        using var client = factory.CreateClient();
+        return (await client.GetFromJsonAsync<StructureViewDto>($"{competitionPath}/structure", HostJson.Options))!;
+    }
+
+    private static async Task<Guid> UploadPngAsync(PlayUpWebApplicationFactory factory, string fileName)
     {
         // Minimal valid 1×1 PNG
         var bytes = Convert.FromBase64String(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+        using var client = factory.CreateClient();
         using var form = new MultipartFormDataContent();
         var fileContent = new ByteArrayContent(bytes);
         fileContent.Headers.ContentType = new MediaTypeHeaderValue("image/png");
