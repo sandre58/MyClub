@@ -22,6 +22,16 @@ public static class MediaErrorCodes
     public const string ContentTypeMismatch = "Media.ContentTypeMismatch";
 
     /// <summary>
+    /// Image width or height exceeds the maximum.
+    /// </summary>
+    public const string ImageDimensionsTooLarge = "Media.ImageDimensionsTooLarge";
+
+    /// <summary>
+    /// Image width and height cannot be read from the payload.
+    /// </summary>
+    public const string ImageDimensionsUnreadable = "Media.ImageDimensionsUnreadable";
+
+    /// <summary>
     /// Payload exceeds the maximum allowed size.
     /// </summary>
     public const string PayloadTooLarge = "Media.PayloadTooLarge";

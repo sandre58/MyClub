@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Buffers.Binary;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -114,6 +115,26 @@ public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
+    public async Task Upload_WhenDimensionsAreRefused_ReturnsCodeAndWritesNothingAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var filesBefore = CountStoredFiles(factory.MediaStorageRoot);
+        var rowsBefore = await CountMediaRowsAsync(factory);
+
+        // Width field of the IHDR chunk.
+        var tooWide = Png1X1.ToArray();
+        BinaryPrimitives.WriteInt32BigEndian(tooWide.AsSpan(16), MediaPolicies.MaxImageDimension + 1);
+        var headerless = Png1X1.AsSpan(0, 8).ToArray();
+
+        await AssertRefusedAsync(client, tooWide, "image/png", "wide.png", MediaErrorCodes.ImageDimensionsTooLarge);
+        await AssertRefusedAsync(client, headerless, "image/png", "empty.png", MediaErrorCodes.ImageDimensionsUnreadable);
+
+        CountStoredFiles(factory.MediaStorageRoot).Should().Be(filesBefore);
+        (await CountMediaRowsAsync(factory)).Should().Be(rowsBefore);
+    }
+
+    [IntegrationFact]
     public async Task GetContent_SendsNosniff_IncludingMediaInsertedWithoutUploadAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
@@ -196,18 +217,26 @@ public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
         AssertNosniff(content);
     }
 
-    private static async Task AssertMismatchAsync(
+    private static Task AssertMismatchAsync(
         HttpClient client,
         byte[] payload,
         string contentType,
-        string fileName)
+        string fileName) =>
+        AssertRefusedAsync(client, payload, contentType, fileName, MediaErrorCodes.ContentTypeMismatch);
+
+    private static async Task AssertRefusedAsync(
+        HttpClient client,
+        byte[] payload,
+        string contentType,
+        string fileName,
+        string code)
     {
         using var response = await UploadAsync(client, payload, contentType, fileName);
         var scenario = $"{contentType} ({payload.Length} bytes)";
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest, scenario);
         response.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json", scenario);
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        document.RootElement.GetProperty("code").GetString().Should().Be(MediaErrorCodes.ContentTypeMismatch, scenario);
+        document.RootElement.GetProperty("code").GetString().Should().Be(code, scenario);
     }
 
     private static async Task<HttpResponseMessage> UploadAsync(

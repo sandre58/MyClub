@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using FluentAssertions;
 using Moq;
@@ -16,6 +17,9 @@ namespace MyClub.Media.Application.Tests;
 
 public sealed class MediaServiceTests
 {
+    private static readonly byte[] Png1X1 = Convert.FromBase64String(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+
     [SuppressMessage("ReSharper", "AccessToDisposedClosure", Justification = "Test")]
     [SuppressMessage(
         "Reliability",
@@ -47,9 +51,9 @@ public sealed class MediaServiceTests
             .ReturnsAsync(true);
 
         var service = new MediaService(repository.Object, storage.Object);
-        await using var stream = new MemoryStream([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+        await using var stream = new MemoryStream(Png1X1);
 
-        var act = () => service.CreateAsync(stream, MediaContentTypes.Png, 8, "a.png");
+        var act = () => service.CreateAsync(stream, MediaContentTypes.Png, Png1X1.Length, "a.png");
 
         await act.Should().ThrowAsync<InvalidOperationException>();
         savedKey.Should().NotBeNullOrWhiteSpace();
@@ -88,7 +92,7 @@ public sealed class MediaServiceTests
     [Fact]
     public async Task CreateAsync_WhenStreamCannotSeek_StoresTheFullPayloadAsync()
     {
-        var png = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x01, 0x02, 0x03, 0x04 };
+        var png = Png1X1;
         byte[]? stored = null;
         var repository = new Mock<IMediaRepository>();
         var storage = new Mock<IMediaStorage>();
@@ -116,6 +120,45 @@ public sealed class MediaServiceTests
 
         metadata.ByteSize.Should().Be(png.Length);
         stored.Should().Equal(png);
+    }
+
+    [Theory]
+    [InlineData(4097, 1, MediaErrorCodes.ImageDimensionsTooLarge)]
+    [InlineData(1, 30000, MediaErrorCodes.ImageDimensionsTooLarge)]
+    [InlineData(0, 1, MediaErrorCodes.ImageDimensionsUnreadable)]
+    public async Task CreateAsync_WhenDimensionsAreRefused_ThrowsWithoutPersistingAsync(int width, int height, string code)
+    {
+        var repository = new Mock<IMediaRepository>(MockBehavior.Strict);
+        var storage = new Mock<IMediaStorage>(MockBehavior.Strict);
+        var service = new MediaService(repository.Object, storage.Object);
+        var png = Png1X1.ToArray();
+        BinaryPrimitives.WriteInt32BigEndian(png.AsSpan(16), width);
+        BinaryPrimitives.WriteInt32BigEndian(png.AsSpan(20), height);
+
+        var act = async () =>
+        {
+            await using var stream = new MemoryStream(png);
+            await service.CreateAsync(stream, MediaContentTypes.Png, png.Length, "a.png");
+        };
+
+        (await act.Should().ThrowAsync<DomainException>()).Which.Code.Should().Be(code);
+    }
+
+    [Fact]
+    public async Task CreateAsync_WhenStreamIsLongerThanDeclared_ThrowsPayloadTooLargeAsync()
+    {
+        var repository = new Mock<IMediaRepository>(MockBehavior.Strict);
+        var storage = new Mock<IMediaStorage>(MockBehavior.Strict);
+        var service = new MediaService(repository.Object, storage.Object);
+
+        var act = async () =>
+        {
+            await using var stream = new MemoryStream(new byte[MediaPolicies.MaxByteSize + 1]);
+            await service.CreateAsync(stream, MediaContentTypes.Png, 8, "a.png");
+        };
+
+        (await act.Should().ThrowAsync<DomainException>())
+            .Which.Code.Should().Be(MediaErrorCodes.PayloadTooLarge);
     }
 
     [Fact]
