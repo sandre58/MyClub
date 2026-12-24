@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="MyClub.PlayUp.DevRunner.Tests" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <Description>CLI composition root for Play'Up Development Workspace (reset + scenario seed).</Description>
