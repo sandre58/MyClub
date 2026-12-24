@@ -31,6 +31,17 @@ public sealed class DevDatabaseGuardTests
     }
 
     [Fact]
+    public void Refusal_names_the_checked_connection_string()
+    {
+        var act = () => DevDatabaseGuard.ValidateForDestructiveUse(
+            "Host=localhost;Port=5432;Database=media;Username=myclub;Password=x",
+            "Media");
+
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("*'Media'*_dev*");
+    }
+
+    [Fact]
     public void Rejects_non_local_host()
     {
         var act = () => DevDatabaseGuard.ValidateForDestructiveUse(
