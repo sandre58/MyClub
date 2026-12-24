@@ -179,14 +179,21 @@ public static class StructureRequestMapper
         string? matchGenerationFormatRaw,
         int? swissRoundCount,
         int? swissTeamCount,
-        int? competitionMaximumTeams = null)
-    {
-        var format = formatRaw.Trim();
-        var matchGenerationFormat = ParseMatchGenerationFormat(matchGenerationFormatRaw);
-
-        return
-            format.Equals("Championship", StringComparison.OrdinalIgnoreCase) || format.Equals("Championnat", StringComparison.OrdinalIgnoreCase) ? StructureIntent.Championship(stageName, matchGenerationFormat) : format.Equals("Groups", StringComparison.OrdinalIgnoreCase) || format.Equals("Groupes", StringComparison.OrdinalIgnoreCase) ? groupCapacities is not { Length: > 0 } ? groupCount is null || participantsPerGroup is null ? throw new ApplicationFailureException( "Groups format requires GroupCount and ParticipantsPerGroup, or GroupCapacities.", ApplicationErrorCodes.InvalidStructureIntent) : StructureIntent.Groups( groupCount.Value, participantsPerGroup.Value, stageName, matchGenerationFormat) : groupCount is { } declaredCount && declaredCount != groupCapacities.Length ? throw new ApplicationFailureException( "Groups format GroupCount must match GroupCapacities length.", ApplicationErrorCodes.InvalidStructureIntent) : StructureIntent.Groups(groupCapacities, stageName, matchGenerationFormat) : format.Equals("Cup", StringComparison.OrdinalIgnoreCase) || format.Equals("Coupe", StringComparison.OrdinalIgnoreCase) ? StructureIntentCupResolver.Resolve( stageName, bracketSize, firstRoundConfrontations, roundCount, thirdPlace, competitionMaximumTeams) : !format.Equals("Swiss", StringComparison.OrdinalIgnoreCase) ? throw new ApplicationFailureException( $"Unknown structure format '{formatRaw}'. Expected Championship, Groups, Cup, or Swiss.", ApplicationErrorCodes.InvalidStructureIntent) : swissRoundCount is null ? throw new ApplicationFailureException("Swiss format requires SwissRoundCount (≥ 1).", ApplicationErrorCodes.InvalidStructureIntent) : swissTeamCount is null ? throw new ApplicationFailureException( "Swiss format requires SwissTeamCount (2 ≤ N ≤ entry-rules maximum).", ApplicationErrorCodes.InvalidStructureIntent) : StructureIntent.Swiss( swissRoundCount.Value, swissTeamCount.Value, stageName, competitionMaximumTeams);
-    }
+        int? competitionMaximumTeams = null) =>
+        StructureIntentWireResolver.Resolve(
+            formatRaw,
+            stageName,
+            groupCount,
+            participantsPerGroup,
+            groupCapacities,
+            bracketSize,
+            firstRoundConfrontations,
+            roundCount,
+            thirdPlace,
+            matchGenerationFormatRaw,
+            swissRoundCount,
+            swissTeamCount,
+            competitionMaximumTeams);
 
     /// <summary>
     /// Maps <see cref="ReplaceRegulationRequest"/> to Domain <see cref="Regulation"/>.
@@ -220,45 +227,23 @@ public static class StructureRequestMapper
             ? existingDisciplinaryRules
             : new DisciplinaryRules(request.AllowedTypes);
 
-        ExtraTimePolicy? extraTime = null;
-        if (request.HasExtraTime)
-        {
-            if (request.ExtraTimeDurationPerPeriod is null || request.ExtraTimeNumberOfPeriods is null)
-            {
-                throw new ApplicationFailureException(
-                    "HasExtraTime requires ExtraTimeDurationPerPeriod and ExtraTimeNumberOfPeriods.",
-                    ApplicationErrorCodes.InvalidStructureIntent);
-            }
+        var criteria = request.RankingCriteria is { Count: > 0 }
+            ? request.RankingCriteria
+            : RegulationWireDefaults.RankingCriteriaWhenOmitted;
 
-            extraTime = new ExtraTimePolicy(
-                request.ExtraTimeDurationPerPeriod.Value,
-                request.ExtraTimeNumberOfPeriods.Value);
-        }
-
-        PenaltyShootoutPolicy? shootout = null;
-        if (request.HasPenaltyShootout)
-        {
-            if (request.PenaltyInitialKicksPerTeam is null)
-            {
-                throw new ApplicationFailureException(
-                    "HasPenaltyShootout requires PenaltyInitialKicksPerTeam.",
-                    ApplicationErrorCodes.InvalidStructureIntent);
-            }
-
-            shootout = new PenaltyShootoutPolicy(request.PenaltyInitialKicksPerTeam.Value);
-        }
-
-        var criteria = request.RankingCriteria is { Count: > 0 } ? request.RankingCriteria : [RankingCriterion.Points, RankingCriterion.GoalDifference, RankingCriterion.GoalsFor, RankingCriterion.HeadToHead];
         return new Regulation(
             ToEntryRules(request),
-            new MatchRules(
-                new MatchDuration(
-                    request.DurationPerPeriod,
-                    request.NumberOfPeriods,
-                    request.HalfTimeDuration),
-                new AdministrativeResultPolicy(request.ForfeitWinnerGoals, request.ForfeitLoserGoals),
-                extraTime,
-                shootout),
+            MatchRulesAssembly.Build(
+                request.DurationPerPeriod,
+                request.NumberOfPeriods,
+                request.HalfTimeDuration,
+                request.ForfeitWinnerGoals,
+                request.ForfeitLoserGoals,
+                request.HasExtraTime,
+                request.ExtraTimeDurationPerPeriod,
+                request.ExtraTimeNumberOfPeriods,
+                request.HasPenaltyShootout,
+                request.PenaltyInitialKicksPerTeam),
             new StandingRules(
                 new PointsPolicy(request.WinPoints, request.DrawPoints, request.LossPoints),
                 criteria,
@@ -291,9 +276,9 @@ public static class StructureRequestMapper
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var headToHeadMode = request.HeadToHeadMode
-            ?? existingStandingRules?.HeadToHeadMode
-            ?? HeadToHeadMode.SinglePass;
+        var headToHeadMode = RegulationWireDefaults.ResolveStageHeadToHeadMode(
+            request.HeadToHeadMode,
+            existingStandingRules);
         return RequestedRuleValue.Build(
             () => new StandingRules(
                 new PointsPolicy(request.WinPoints, request.DrawPoints, request.LossPoints),
@@ -307,7 +292,18 @@ public static class StructureRequestMapper
     public static MatchRules ToMatchRules(ReplaceStageMatchRulesRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return RequestedRuleValue.Build(() => BuildMatchRules(request));
+        return RequestedRuleValue.Build(
+            () => MatchRulesAssembly.Build(
+                request.DurationPerPeriod,
+                request.NumberOfPeriods,
+                request.HalfTimeDuration,
+                request.ForfeitWinnerGoals,
+                request.ForfeitLoserGoals,
+                request.HasExtraTime,
+                request.ExtraTimeDurationPerPeriod,
+                request.ExtraTimeNumberOfPeriods,
+                request.HasPenaltyShootout,
+                request.PenaltyInitialKicksPerTeam));
     }
 
     /// <summary>
@@ -335,55 +331,4 @@ public static class StructureRequestMapper
                 mode,
                 numberOfSeeds is null ? null : new SeedingRules(numberOfSeeds.Value),
                 numberOfPots is null ? null : new PotRules(numberOfPots.Value)));
-
-    private static MatchRules BuildMatchRules(ReplaceStageMatchRulesRequest request)
-    {
-        ExtraTimePolicy? extraTime = null;
-        if (request.HasExtraTime)
-        {
-            if (request.ExtraTimeDurationPerPeriod is null || request.ExtraTimeNumberOfPeriods is null)
-            {
-                throw new ApplicationFailureException(
-                    "HasExtraTime requires ExtraTimeDurationPerPeriod and ExtraTimeNumberOfPeriods.",
-                    ApplicationErrorCodes.InvalidStructureIntent);
-            }
-
-            extraTime = new ExtraTimePolicy(
-                request.ExtraTimeDurationPerPeriod.Value,
-                request.ExtraTimeNumberOfPeriods.Value);
-        }
-
-        PenaltyShootoutPolicy? shootout = null;
-        if (!request.HasPenaltyShootout)
-        {
-            return new MatchRules(
-                new MatchDuration(
-                    request.DurationPerPeriod,
-                    request.NumberOfPeriods,
-                    request.HalfTimeDuration),
-                new AdministrativeResultPolicy(request.ForfeitWinnerGoals, request.ForfeitLoserGoals),
-                extraTime,
-                shootout);
-        }
-
-        if (request.PenaltyInitialKicksPerTeam is null)
-        {
-            throw new ApplicationFailureException(
-                "HasPenaltyShootout requires PenaltyInitialKicksPerTeam.",
-                ApplicationErrorCodes.InvalidStructureIntent);
-        }
-
-        shootout = new PenaltyShootoutPolicy(request.PenaltyInitialKicksPerTeam.Value);
-
-        return new MatchRules(
-            new MatchDuration(
-                request.DurationPerPeriod,
-                request.NumberOfPeriods,
-                request.HalfTimeDuration),
-            new AdministrativeResultPolicy(request.ForfeitWinnerGoals, request.ForfeitLoserGoals),
-            extraTime,
-            shootout);
-    }
-
-    private static MatchGenerationFormat ParseMatchGenerationFormat(string? value) => string.IsNullOrWhiteSpace(value) ? MatchGenerationFormat.SingleRoundRobin : Enum.TryParse<MatchGenerationFormat>(value.Trim(), true, out var parsed) && Enum.IsDefined(parsed) ? parsed : throw new ApplicationFailureException( $"Unknown MatchGenerationFormat '{value}'. Expected SingleRoundRobin or DoubleRoundRobin.", ApplicationErrorCodes.InvalidStructureIntent);
 }
