@@ -20,13 +20,6 @@ public sealed class CommandReadsIsolationArchitectureTests
     private static readonly string[] CommandFolders =
         ["Abstractions", "Common", "Competitions", "Matches", "Stages", "Standings"];
 
-    /// <summary>
-    /// Both start gates measure cup pair placement with <c>CupEntryRoundPairPlacementGauge</c>, which is computed
-    /// from the schematic read projection. Separating them requires a rewrite, not a move.
-    /// </summary>
-    private static readonly string[] JustifiedExceptions =
-        ["Stages/CupCanonicalEntryRoundStartGate.cs", "Stages/StageStartReadinessGuard.cs"];
-
     [Fact]
     public void Command_folders_do_not_reference_the_Reads_namespace()
     {
@@ -41,9 +34,7 @@ public sealed class CommandReadsIsolationArchitectureTests
             .Select(path => Path.GetRelativePath(applicationRoot, path).Replace('\\', '/'))
             .ToList();
 
-        references.Should().BeEquivalentTo(
-            JustifiedExceptions,
-            "logic used by commands belongs on the command side; remove an exception once it is no longer needed.");
+        references.Should().BeEmpty("logic used by commands belongs on the command side.");
     }
 
     private static bool ReferencesReads(string path)

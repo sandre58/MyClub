@@ -314,7 +314,7 @@ public sealed class StructureMaterializeAssemblerTests
         materialize.CanonicalEntryPairCount.Should().Be(1,
             "shared entry-round pair selection uses bracket round-1 pairs without CupShape");
         materialize.UndeterminedCanonicalEntryPairCount.Should().Be(0);
-        CupCanonicalEntryRoundStartGate.BlocksStart(competition, destination, destination.DrawsOf(), [source, destination], new Dictionary<StageId, StageStandingPenalties>())
+        CupCanonicalEntryRoundStartGate.BlocksStart(destination, destination.DrawsOf(), [source, destination])
             .Should()
             .BeFalse();
     }

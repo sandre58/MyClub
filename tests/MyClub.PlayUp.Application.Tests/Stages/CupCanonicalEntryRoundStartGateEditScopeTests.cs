@@ -48,7 +48,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     {
         var (competition, source, destination) = CreateExplicitSemiFinalCompetition(false);
 
-        CupCanonicalEntryRoundStartGate.BlocksStart(competition, destination, destination.DrawsOf(), [source, destination], new Dictionary<StageId, StageStandingPenalties>())
+        CupCanonicalEntryRoundStartGate.BlocksStart(destination, destination.DrawsOf(), [source, destination])
             .Should()
             .BeFalse();
     }

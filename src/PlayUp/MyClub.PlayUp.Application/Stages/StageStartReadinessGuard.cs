@@ -6,7 +6,6 @@
 
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
-using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
@@ -75,7 +74,7 @@ internal static class StageStartReadinessGuard
 
         EnsureCupEntryRoundReadyForStart(stage, matchSummaries);
 
-        if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(competition, stage, draws, competitionStages, penaltiesByStage))
+        if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(stage, draws, competitionStages))
         {
             throw new ApplicationFailureException(
                 "Start is blocked because canonical Cup entry-round pairs are not all placement-complete.",
@@ -89,7 +88,7 @@ internal static class StageStartReadinessGuard
             ThrowStartBlocked(productionGap);
         }
 
-        if (CupEntryRoundPairPlacementGauge.HasRemainingCanonicalEntryRoundPairs(competition, stage, draws, competitionStages, penaltiesByStage))
+        if (CupEntryRoundPairPlacementGauge.HasRemainingCanonicalEntryRoundPairs(stage, draws, competitionStages))
         {
             throw new ApplicationFailureException(
                 "Start is blocked because canonical Cup entry-round pairs are not all placement-complete.",
@@ -173,7 +172,7 @@ internal static class StageStartReadinessGuard
             return entryRoundBlocked;
         }
 
-        if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(competition, stage, draws, competitionStages, penaltiesByStage))
+        if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(stage, draws, competitionStages))
         {
             return DisabledIncompleteEntryRound;
         }
@@ -188,7 +187,7 @@ internal static class StageStartReadinessGuard
             return productionGap;
         }
 
-        if (CupEntryRoundPairPlacementGauge.HasRemainingCanonicalEntryRoundPairs(competition, stage, draws, competitionStages, penaltiesByStage))
+        if (CupEntryRoundPairPlacementGauge.HasRemainingCanonicalEntryRoundPairs(stage, draws, competitionStages))
         {
             return DisabledIncompleteEntryRound;
         }

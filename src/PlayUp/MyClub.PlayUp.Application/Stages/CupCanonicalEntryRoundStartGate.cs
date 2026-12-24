@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Competitions;
-using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
@@ -33,25 +32,20 @@ internal static class CupCanonicalEntryRoundStartGate
     }
 
     /// <summary>
-    /// Start gate with competition context: placement gauges count standing penalties.
+    /// Start gate with competition context: placement counts the feeds declared across the competition.
     /// </summary>
     internal static bool BlocksStart(
-        Competition competition,
         Stage stage,
         StageDraws draws,
-        IReadOnlyList<Stage> competitionStages,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+        IReadOnlyList<Stage> competitionStages)
     {
-        ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competitionStages);
 
         if (CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundDisplayProgress(
-                competition,
                 stage,
                 draws,
                 competitionStages,
-                penaltiesByStage,
                 out var canonicalPairCount,
                 out var incompleteCanonicalPairs)
             && canonicalPairCount > 0)
@@ -68,11 +62,9 @@ internal static class CupCanonicalEntryRoundStartGate
         }
 
         var explicitMeasure = CupEntryRoundPairPlacementGauge.TryMeasure(
-            competition,
             stage,
             draws,
-            competitionStages,
-            penaltiesByStage);
+            competitionStages);
         return explicitMeasure is { Capacity: > 0 } && explicitMeasure.Value.Filled < explicitMeasure.Value.Capacity;
     }
 
@@ -87,19 +79,15 @@ internal static class CupCanonicalEntryRoundStartGate
     /// Canonical mono-round Cup entry-round progress for Structure workspace advisories (UX tranche 2).
     /// </summary>
     internal static bool TryGetCanonicalEntryRoundProgress(
-        Competition competition,
         Stage stage,
         StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         out int canonicalPairCount,
         out int placementIncompletePairCount) =>
         CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundProgress(
-            competition,
             stage,
             draws,
             competitionStages,
-            penaltiesByStage,
             out canonicalPairCount,
             out placementIncompletePairCount);
 
