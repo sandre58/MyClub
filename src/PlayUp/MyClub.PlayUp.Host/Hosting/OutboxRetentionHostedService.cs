@@ -7,7 +7,7 @@
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Hosting;
 
 /// <summary>
 /// Background purge of expired transactional outbox rows, at startup and then at every configured interval.

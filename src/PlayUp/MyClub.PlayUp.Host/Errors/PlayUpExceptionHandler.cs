@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.WebUtilities;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Domain.Common;
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Errors;
 
 /// <summary>
 /// Maps Domain / Application failures and unreadable requests to minimal ProblemDetails responses.

@@ -9,6 +9,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using MyClub.PlayUp.Application;
+using MyClub.PlayUp.Host.Errors;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;

@@ -7,6 +7,7 @@
 using FluentAssertions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Mapping;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
