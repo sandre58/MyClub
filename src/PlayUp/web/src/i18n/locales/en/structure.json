@@ -119,7 +119,8 @@
   },
   "logo": {
     "clear": "Remove logo",
-    "add": "Upload"
+    "add": "Upload",
+    "unreadable": "This image cannot be read — choose another file."
   },
   "regulation": {
     "followFrame": "Follow the general regulation",

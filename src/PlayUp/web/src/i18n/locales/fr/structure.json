@@ -119,7 +119,8 @@
   },
   "logo": {
     "clear": "Retirer le logo",
-    "add": "Importer"
+    "add": "Importer",
+    "unreadable": "Impossible de lire cette image — choisissez un autre fichier."
   },
   "regulation": {
     "followFrame": "Suivre le règlement général",
