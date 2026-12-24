@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence.SaveInterceptors;
 

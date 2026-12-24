@@ -39,11 +39,11 @@ public sealed class PlayUpDatabaseReset(IServiceScopeFactory scopeFactory) : IPl
         await using (admin.ConfigureAwait(false))
         {
             await admin.OpenAsync(cancellationToken).ConfigureAwait(false);
-#pragma warning disable CA2100
+#pragma warning disable CA2100, CA2007
             await using var command = new NpgsqlCommand(
                 $"DROP DATABASE IF EXISTS \"{databaseName}\" WITH (FORCE); CREATE DATABASE \"{databaseName}\";",
                 admin);
-#pragma warning restore CA2100
+#pragma warning restore CA2007, CA2100
             await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         }
 
