@@ -8,7 +8,7 @@ Play’Up composition root hosts the HTTP endpoints today. Competition / entry l
 
 | Project | Role |
 | :------ | :--- |
-| `MyClub.Media.Domain` | `MediaItem`, `MediaId`, allowlist / size policies |
+| `MyClub.Media.Domain` | `MediaItem`, `MediaId`, allowlist / size / dimension policies |
 | `MyClub.Media.Application` | `MediaService`, `IMediaRepository`, `IMediaStorage` |
 | `MyClub.Media.Infrastructure` | `MediaDbContext` (schema `media`), `LocalFileMediaStorage`, DI |
 
@@ -37,19 +37,28 @@ There is no delete route: Media does not know which product data references an i
 
 Metadata JSON shape: `id`, `contentType`, `byteSize`, `originalName`, `createdAt`.
 
-Failures use ProblemDetails with a `code` extension (e.g. `Media.InvalidContentType`, `Media.ContentTypeMismatch`, `Media.NotFound`).
+Failures use ProblemDetails with a `code` extension (e.g. `Media.InvalidContentType`, `Media.ContentTypeMismatch`, `Media.ImageDimensionsTooLarge`, `Media.ImageDimensionsUnreadable`, `Media.NotFound`).
 
 ## Orchestration rules
 
 **Create**
 
-1. Validate content type / size (`MediaItem.Create`)
+1. Validate content type / size (`MediaItem.Create`), then read the whole payload into memory, never beyond the size limit
 2. Check that the leading bytes match the **normalized** type (`media.ContentType`), not the raw part Content-Type. Matching is strict: a real JPEG declared `image/png` is refused. Signatures: PNG `89 50 4E 47 0D 0A 1A 0A`, JPEG `FF D8 FF`, WebP `RIFF` at bytes 0–3 and `WEBP` at bytes 8–11. A payload shorter than the signature is refused. Mismatch → `Media.ContentTypeMismatch` (HTTP 400); nothing is written.
-3. Write bytes via `IMediaStorage`
-4. Persist metadata via `IMediaRepository`
-5. If step 4 fails after step 3 succeeded → best-effort delete of the stored file
+3. Read the image dimensions from the headers, without decoding (`MediaImageDimensions`). Unreadable → `Media.ImageDimensionsUnreadable`; a side above the maximum → `Media.ImageDimensionsTooLarge` (both HTTP 400); nothing is written.
+4. Write bytes via `IMediaStorage`
+5. Persist metadata via `IMediaRepository`
+6. If step 5 fails after step 4 succeeded → best-effort delete of the stored file
 
 The check looks only at the signature. A polyglot file whose first bytes are a valid PNG, JPEG, or WebP signature is accepted even if later bytes are HTML or script.
+
+Dimensions are those the headers declare:
+
+- PNG: `IHDR`, which must be the first chunk.
+- JPEG: the first baseline, extended, or progressive frame header, located the way libjpeg walks markers. Other frame types are refused.
+- WebP: `VP8`, `VP8L`, or the `VP8X` canvas. Under `VP8X`, every image and animation frame must fit the canvas.
+
+Known limits: a second image embedded in a JPEG (gain map, multi-picture) is not checked, and the number of frames of an animation is not bounded.
 
 **Delete** (`MediaService.DeleteAsync`; PostgreSQL and filesystem are not one transaction)
 
@@ -65,6 +74,7 @@ Not formal product Décisions yet:
 
 - Allowed types: `image/png`, `image/jpeg`, `image/webp`
 - Max size: 2 MiB
+- Max image dimensions: 4096 px per side, checked on upload only; media already stored are served unchanged
 - Content is immutable (new upload = new `MediaId`)
 - Public read by id (Host has no auth yet)
 - Successful `GET /media/{id}/content` responses send `X-Content-Type-Options: nosniff`. Error responses (`404` / `500`) on that route are not required to carry it. Media stored before this check remain served unchanged, with `nosniff` on new `200` responses. Responses already cached by clients (`Cache-Control: public, max-age=31536000, immutable`) do not gain `nosniff` until they are fetched again.

@@ -17,6 +17,11 @@ public static class MediaPolicies
     public const long MaxByteSize = 2L * 1024 * 1024;
 
     /// <summary>
+    /// Maximum width and height of an image, in pixels.
+    /// </summary>
+    public const int MaxImageDimension = 4096;
+
+    /// <summary>
     /// Maximum length of the sanitized original file name.
     /// </summary>
     public const int MaxOriginalNameLength = 255;
@@ -37,6 +42,21 @@ public static class MediaPolicies
                 throw new DomainException(
                     $"Media payload exceeds the maximum of {MaxByteSize} bytes.",
                     MediaErrorCodes.PayloadTooLarge);
+        }
+    }
+
+    /// <summary>
+    /// Validates that neither dimension exceeds <see cref="MaxImageDimension" />.
+    /// </summary>
+    /// <param name="width">Width in pixels.</param>
+    /// <param name="height">Height in pixels.</param>
+    public static void EnsureImageDimensionsAllowed(int width, int height)
+    {
+        if (width > MaxImageDimension || height > MaxImageDimension)
+        {
+            throw new DomainException(
+                $"Image dimensions {width}x{height} exceed the maximum of {MaxImageDimension} pixels per side.",
+                MediaErrorCodes.ImageDimensionsTooLarge);
         }
     }
 

@@ -217,6 +217,8 @@
   "Media": {
     "ContentUnavailable": "Impossible d’ouvrir le fichier.",
     "ContentTypeMismatch": "Le contenu du fichier ne correspond pas au type d’image déclaré.",
+    "ImageDimensionsTooLarge": "L’image est trop grande — sa largeur et sa hauteur ne doivent pas dépasser 4096 pixels.",
+    "ImageDimensionsUnreadable": "Les dimensions de l’image sont illisibles — choisissez un autre fichier.",
     "InvalidByteSize": "Le fichier est vide ou invalide.",
     "InvalidContentType": "Ce type de fichier n’est pas autorisé.",
     "InvalidMediaId": "Référence de fichier invalide.",
