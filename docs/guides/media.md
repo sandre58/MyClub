@@ -67,6 +67,7 @@ Not formal product Décisions yet:
 - Max size: 2 MiB
 - Content is immutable (new upload = new `MediaId`)
 - Public read by id (Host has no auth yet)
+- The original file name is informative only: directory parts and control characters are removed
 - Successful `GET /media/{id}/content` responses send `X-Content-Type-Options: nosniff`. Error responses (`404` / `500`) on that route are not required to carry it. Media stored before this check remain served unchanged, with `nosniff` on new `200` responses. Responses already cached by clients (`Cache-Control: public, max-age=31536000, immutable`) do not gain `nosniff` until they are fetched again.
 - No retention / soft-delete / thumbnails
 
