@@ -10,7 +10,7 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Abstractions;
 
 /// <summary>
-/// Persistence port for the Stage aggregate.
+/// Persistence port for the <see cref="Stage"/> aggregate (structure and runtime state).
 /// </summary>
 public interface IStageRepository
 {
@@ -90,103 +90,6 @@ public interface IStageRepository
     Task<IReadOnlyList<StageSummaryRow>> ListSummariesReadOnlyAsync(
         IReadOnlyList<StageId> ids,
         CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Loads the calendar schedule of a stage for update, or <see langword="null"/> when the stage has none.
-    /// Returns the tracked instance when it is already tracked by the current unit of work.
-    /// </summary>
-    /// <param name="stageId">The stage identity.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The tracked schedule, or <see langword="null"/>.</returns>
-    Task<StageSchedule?> FindScheduleForUpdateAsync(StageId stageId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Loads tracked calendar schedules keyed by stage identity. Stages without a schedule are absent.
-    /// </summary>
-    /// <param name="stageIds">Stage identities.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>Schedules by stage identity.</returns>
-    Task<IReadOnlyDictionary<StageId, StageSchedule>> GetSchedulesForUpdateAsync(
-        IReadOnlyCollection<StageId> stageIds,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Loads read-only calendar schedules keyed by stage identity. Stages without a schedule are absent.
-    /// </summary>
-    /// <param name="stageIds">Stage identities.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>Schedules by stage identity.</returns>
-    Task<IReadOnlyDictionary<StageId, StageSchedule>> GetSchedulesReadOnlyAsync(
-        IReadOnlyCollection<StageId> stageIds,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Adds a new calendar schedule to the current unit of work.
-    /// </summary>
-    /// <param name="schedule">The schedule to add.</param>
-    void AddSchedule(StageSchedule schedule);
-
-    /// <summary>
-    /// Loads the draws of a stage for update, or <see langword="null"/> when the stage has none.
-    /// Returns the tracked instance when the draws are already tracked by the current unit of work.
-    /// </summary>
-    /// <param name="stageId">The stage identity.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The tracked draws, or <see langword="null"/>.</returns>
-    Task<StageDraws?> FindDrawsForUpdateAsync(StageId stageId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Loads tracked draws keyed by stage identity. Stages without draws are absent.
-    /// </summary>
-    /// <param name="stageIds">Stage identities.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>Draws by stage identity.</returns>
-    Task<IReadOnlyDictionary<StageId, StageDraws>> GetDrawsForUpdateAsync(
-        IReadOnlyCollection<StageId> stageIds,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Loads read-only draws keyed by stage identity. Stages without draws are absent.
-    /// </summary>
-    /// <param name="stageIds">Stage identities.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>Draws by stage identity.</returns>
-    Task<IReadOnlyDictionary<StageId, StageDraws>> GetDrawsReadOnlyAsync(
-        IReadOnlyCollection<StageId> stageIds,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Adds the draws of a stage to the current unit of work.
-    /// </summary>
-    /// <param name="draws">The draws to add.</param>
-    void AddDraws(StageDraws draws);
-
-    /// <summary>
-    /// Loads the standing penalties of a stage for update, or <see langword="null"/> when the stage has none.
-    /// Returns the tracked instance when it is already tracked by the current unit of work.
-    /// </summary>
-    /// <param name="stageId">The stage identity.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The tracked penalties aggregate, or <see langword="null"/>.</returns>
-    Task<StageStandingPenalties?> FindStandingPenaltiesForUpdateAsync(
-        StageId stageId,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Loads read-only standing penalties keyed by stage identity. Stages without penalties are absent.
-    /// </summary>
-    /// <param name="stageIds">Stage identities.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>Penalties by stage identity.</returns>
-    Task<IReadOnlyDictionary<StageId, StageStandingPenalties>> GetStandingPenaltiesReadOnlyAsync(
-        IReadOnlyCollection<StageId> stageIds,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Adds a new standing penalties aggregate to the current unit of work.
-    /// </summary>
-    /// <param name="penalties">The penalties aggregate to add.</param>
-    void AddStandingPenalties(StageStandingPenalties penalties);
 
     /// <summary>
     /// Adds a new stage to the current unit of work.

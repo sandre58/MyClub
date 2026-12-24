@@ -64,24 +64,17 @@ public sealed class UseCaseExecutorGroupDrawLockTests
     public async Task Missing_stage_is_reported_without_taking_the_lockAsync()
     {
         var stageId = StageId.New();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
-        stages
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         stages
             .Setup(repository => repository.GetCompetitionIdReadOnlyAsync(stageId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((CompetitionId?)null);
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            new Mock<IMatchRepository>(MockBehavior.Strict).Object,
-            new Mock<ICompetitionRepository>(MockBehavior.Strict).Object,
-            unitOfWork.Object,
-            _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            new Mock<IMatchRepository>(MockBehavior.Strict),
+            new Mock<ICompetitionRepository>(MockBehavior.Strict),
+            unitOfWork,
+            _clock);
 
         var actions = new Func<Task>[]
         {
@@ -142,7 +135,7 @@ public sealed class UseCaseExecutorGroupDrawLockTests
         public Harness(Competition competition, Stage stage)
         {
             Competition = competition;
-            Stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
+            Stages = new Mock<IStageRepository>(MockBehavior.Strict);
             Competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
             UnitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
             Stages
@@ -178,16 +171,12 @@ public sealed class UseCaseExecutorGroupDrawLockTests
             matches
                 .Setup(repository => repository.ListByStageForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
                 .ReturnsAsync([]);
-            Executor = new UseCaseExecutor(
-                Stages.Object,
-                matches.Object,
-                Competitions.Object,
-                UnitOfWork.Object,
-                new FakeClock(new DateTimeOffset(2026, 11, 20, 12, 0, 0, TimeSpan.Zero)),
-                AlwaysExistingMedia.Instance,
-                VersionSevenIdentityGenerator.Instance,
-                new SystemRandomSource(),
-                NullLogger<UseCaseExecutor>.Instance);
+            Executor = UseCaseExecutorTestFactory.Create(
+                Stages,
+                matches,
+                Competitions,
+                UnitOfWork,
+                new FakeClock(new DateTimeOffset(2026, 11, 20, 12, 0, 0, TimeSpan.Zero)));
         }
 
         private Competition Competition { get; }

@@ -141,10 +141,7 @@ public sealed class UseCaseExecutorRest6LifecycleTests
     public async Task AddEntryAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
     {
         var missingId = CompetitionId.New();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
-        stages
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
         competitions
@@ -158,16 +155,12 @@ public sealed class UseCaseExecutorRest6LifecycleTests
                 It.IsAny<CancellationToken>()))
             .Returns((CompetitionId _, Func<CancellationToken, Task> write, CancellationToken token) => write(token));
 
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
-            _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
+            _clock);
 
         var act = () => executor.AddEntryAsync(missingId, "Late Team");
 
@@ -202,13 +195,7 @@ public sealed class UseCaseExecutorRest6LifecycleTests
                 .ReturnsAsync((Competition?)null);
         }
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
-
-        stages
-
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         unitOfWork
@@ -221,16 +208,12 @@ public sealed class UseCaseExecutorRest6LifecycleTests
                 It.IsAny<CancellationToken>()))
             .Returns((CompetitionId _, Func<CancellationToken, Task> write, CancellationToken token) => write(token));
 
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
-            _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
+            _clock);
         return (executor, unitOfWork);
     }
 

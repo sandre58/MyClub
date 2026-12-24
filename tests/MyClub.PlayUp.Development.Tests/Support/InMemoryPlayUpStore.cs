@@ -20,7 +20,14 @@ namespace MyClub.PlayUp.Development.Tests.Support;
 /// Aggregates are shared instances (no copy, no tracking): enough to exercise Domain/Application
 /// rules, not persistence mapping. Persistence stays covered by the Testcontainers suites.
 /// </summary>
-internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageRepository, IMatchRepository, IUnitOfWork
+internal sealed class InMemoryPlayUpStore :
+    ICompetitionRepository,
+    IStageRepository,
+    IStageScheduleRepository,
+    IStageDrawsRepository,
+    IStageStandingPenaltiesRepository,
+    IMatchRepository,
+    IUnitOfWork
 {
     private readonly Dictionary<CompetitionId, Competition> _competitions = [];
     private readonly Dictionary<MatchId, Match> _matches = [];

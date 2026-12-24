@@ -38,6 +38,8 @@ public sealed class OutboxRetentionPurge(PlayUpDbContext context, PlayUpOutboxRe
         }
     }
 
+    // Ordering by occurred_on first keeps the batch on ix_outbox_messages_occurred_on: ordering by position alone lets
+    // PostgreSQL walk the primary key and filter, which reads every row when statistics overestimate expired rows.
     private Task<int> DeleteBatchAsync(
         DateTimeOffset cutoff,
         long? watermark,
@@ -52,7 +54,7 @@ public sealed class OutboxRetentionPurge(PlayUpDbContext context, PlayUpOutboxRe
                      FROM outbox_messages
                      WHERE occurred_on < {cutoff}
                        AND (processed_at IS NOT NULL OR position <= {value})
-                     ORDER BY position
+                     ORDER BY occurred_on, position
                      LIMIT {batchSize}
                  )
                  """,
@@ -64,7 +66,7 @@ public sealed class OutboxRetentionPurge(PlayUpDbContext context, PlayUpOutboxRe
                      SELECT position
                      FROM outbox_messages
                      WHERE occurred_on < {cutoff}
-                     ORDER BY position
+                     ORDER BY occurred_on, position
                      LIMIT {batchSize}
                  )
                  """,

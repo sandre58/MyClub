@@ -33,6 +33,9 @@ internal static class SeedExecution
         await using var scope = scopeFactory.CreateAsyncScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var stageSchedules = scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>();
+        var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        var stageStandingPenalties = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
 
         // One scope for the whole seed: each locked write still starts untracked, as over HTTP.
@@ -59,6 +62,9 @@ internal static class SeedExecution
             // Same use-case pipeline as HTTP, bound to the scenario's controlled clock.
             UseCases = new UseCaseExecutor(
                 stages,
+                stageSchedules,
+                stageDraws,
+                stageStandingPenalties,
                 matches,
                 competitions,
                 unitOfWork,

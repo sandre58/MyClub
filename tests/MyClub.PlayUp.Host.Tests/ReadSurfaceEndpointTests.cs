@@ -102,6 +102,9 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         using (var scope = factory.Services.CreateScope())
         {
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
             var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             var stage = await stages.GetByIdForUpdateAsync(seed.StageId);
@@ -131,6 +134,8 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         using (var scope = factory.Services.CreateScope())
         {
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
             var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             var stage = await stages.GetByIdForUpdateAsync(seed.StageId);
@@ -300,6 +305,8 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var competition = Competition.Create(new CompetitionName("Read Cup"), SampleRegulations.Standard(), _clock);
@@ -329,7 +336,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         competition.AddStage(stage.Id, _clock);
         competitions.Add(competition);
         stages.Add(stage);
-        stages.AddDraws(draws);
+        stageDrawsRepository.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new ReadSeed(competition.Id, stage.Id, addFixture.Id, home.Id, away.Id);
@@ -340,6 +347,8 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
@@ -368,6 +377,8 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 

@@ -120,6 +120,9 @@ public sealed class ReleaseDrawAlignedPlacementsEndpointTests(HostPostgresFixtur
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var competition = Competition.Create(new CompetitionName("Release Draw"), SampleRegulations.Standard(), _clock);
@@ -154,7 +157,7 @@ public sealed class ReleaseDrawAlignedPlacementsEndpointTests(HostPostgresFixtur
 
         competition.AddStage(stage.Id, _clock);
         stages.Add(stage);
-        stages.AddDraws(draws);
+        stageDrawsRepository.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
         return new DrawSeed(stage.Id, draw.Id);
     }
@@ -164,6 +167,8 @@ public sealed class ReleaseDrawAlignedPlacementsEndpointTests(HostPostgresFixtur
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var competition = Competition.Create(new CompetitionName("Release collision"), SampleRegulations.Standard(), _clock);
@@ -200,7 +205,7 @@ public sealed class ReleaseDrawAlignedPlacementsEndpointTests(HostPostgresFixtur
 
         competition.AddStage(stage.Id, _clock);
         stages.Add(stage);
-        stages.AddDraws(draws);
+        stageDrawsRepository.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
         return new CollisionDrawSeed(stage.Id, older.Id);
     }

@@ -55,15 +55,11 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
             .HasColumnName("aggregate_id")
             .HasColumnType("uuid")
             .IsRequired();
-        builder.HasIndex(message => new { message.AggregateType, message.AggregateId, message.Position })
-            .HasDatabaseName("ix_outbox_messages_aggregate_position");
 
         builder.Property(message => message.CompetitionId)
             .HasColumnName("competition_id")
             .HasColumnType("uuid")
             .IsRequired(false);
-        builder.HasIndex(message => new { message.CompetitionId, message.Position })
-            .HasDatabaseName("ix_outbox_messages_competition_position");
 
         builder.Property(message => message.Payload)
             .HasColumnName("payload")
@@ -74,9 +70,6 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
             .HasColumnName("processed_at")
             .HasColumnType("timestamp with time zone")
             .IsRequired(false);
-        builder.HasIndex(message => message.Position)
-            .HasFilter("processed_at IS NULL")
-            .HasDatabaseName("ix_outbox_messages_unprocessed");
 
         builder.Property(message => message.AttemptCount)
             .HasColumnName("attempt_count")

@@ -23,10 +23,7 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
     [Fact]
     public async Task GenerateScheduleAsync_rejects_duplicate_resource_ids_before_stage_or_match_loadAsync()
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
-        stages
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var executor = CreateExecutor(stages, matches);
         var resourceId = Guid.CreateVersion7();
@@ -55,10 +52,7 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
     [Fact]
     public async Task GenerateScheduleAsync_rejects_duplicate_target_ids_before_stage_or_match_loadAsync()
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
-        stages
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var executor = CreateExecutor(stages, matches);
         var matchId = Guid.CreateVersion7();
@@ -87,10 +81,7 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
     [Fact]
     public async Task GenerateScheduleAsync_reports_duplicates_before_placement_limitsAsync()
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
-        stages
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var executor = CreateExecutor(stages, matches);
         var resourceId = Guid.CreateVersion7();
@@ -112,10 +103,7 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
     [Fact]
     public async Task GenerateScheduleAsync_ignores_null_target_list_when_checking_duplicatesAsync()
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
-        stages
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         stages
             .Setup(repository => repository.GetByIdReadOnlyAsync(It.IsAny<StageId>(), StageLoadProfile.Full, It.IsAny<CancellationToken>()))
@@ -140,14 +128,10 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
     }
 
     private static UseCaseExecutor CreateExecutor(Mock<IStageRepository> stages, Mock<IMatchRepository> matches) =>
-        new(
-            stages.Object,
-            matches.Object,
-            new Mock<ICompetitionRepository>(MockBehavior.Strict).Object,
-            new Mock<IUnitOfWork>(MockBehavior.Strict).Object,
-            new FakeClock(H0),
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            new Mock<ICompetitionRepository>(MockBehavior.Strict),
+            new Mock<IUnitOfWork>(MockBehavior.Strict),
+            new FakeClock(H0));
 }

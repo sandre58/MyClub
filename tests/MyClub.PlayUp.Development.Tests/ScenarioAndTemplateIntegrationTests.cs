@@ -296,7 +296,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         }
 
         sheeted.SelectMany(match => match.RecordedDisciplinaryEvents).Should().NotBeEmpty();
-        var schedule = await scope.ServiceProvider.GetRequiredService<IStageRepository>().FindScheduleForUpdateAsync(stage.Id);
+        var schedule = await scope.ServiceProvider.GetRequiredService<IStageScheduleRepository>().FindScheduleForUpdateAsync(stage.Id);
         schedule.Should().NotBeNull();
         schedule.Placements.Should().NotBeEmpty();
     }

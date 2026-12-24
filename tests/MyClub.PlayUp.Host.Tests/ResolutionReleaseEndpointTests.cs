@@ -186,9 +186,15 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
         using (var scope = factory.Services.CreateScope())
         {
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+
+            var stageStandingPenaltiesRepository = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
+            var stageStandingPenalties = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
+            var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             var league = await stages.GetByIdForUpdateAsync(new StageId(seeded.LeagueId));
-            var penalties = await stages.FindStandingPenaltiesForUpdateAsync(new StageId(seeded.LeagueId));
+            var penalties = await stageStandingPenaltiesRepository.FindStandingPenaltiesForUpdateAsync(new StageId(seeded.LeagueId));
             penalties!.RemovePenalty(league!.Capabilities, penalties.Penalties[0].Id, _clock);
             await unitOfWork.SaveChangesAsync();
         }
@@ -435,6 +441,8 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stageRepository = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        var stageStandingPenaltiesRepository = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
         var matchRepository = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
@@ -445,7 +453,7 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
 
         foreach (var standingPenalties in penalties ?? [])
         {
-            stageRepository.AddStandingPenalties(standingPenalties);
+            stageStandingPenaltiesRepository.AddStandingPenalties(standingPenalties);
         }
 
         foreach (var match in matches)
@@ -455,7 +463,7 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
 
         if (draws is not null)
         {
-            stageRepository.AddDraws(draws);
+            stageDrawsRepository.AddDraws(draws);
         }
 
         await unitOfWork.SaveChangesAsync();

@@ -272,7 +272,7 @@ public sealed class WithdrawalDeferredOpponentTests
             Competition = competition;
             Stage = stage;
 
-            var stages = new Mock<IStageRepository>().WithDraws();
+            var stages = new Mock<IStageRepository>();
             var matches = new Mock<IMatchRepository>();
             var competitions = new Mock<ICompetitionRepository>();
             var unitOfWork = new Mock<IUnitOfWork>();
@@ -283,8 +283,6 @@ public sealed class WithdrawalDeferredOpponentTests
                 .ReturnsAsync(stage);
             stages.Setup(r => r.GetByIdsForUpdateAsync(It.IsAny<IReadOnlyList<StageId>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([stage]);
-            stages.Setup(r => r.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
             competitions.Setup(r => r.GetByIdForUpdateAsync(competition.Id, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(competition);
             matches.Setup(r => r.Add(It.IsAny<Match>())).Callback((Match match) => Matches.Add(match));
@@ -300,16 +298,12 @@ public sealed class WithdrawalDeferredOpponentTests
             unitOfWork.Setup(u => u.ExecuteExclusiveAsync(competition.Id, It.IsAny<Func<CancellationToken, Task>>(), It.IsAny<CancellationToken>()))
                 .Returns((CompetitionId _, Func<CancellationToken, Task> write, CancellationToken token) => write(token));
 
-            Executor = new UseCaseExecutor(
-                stages.Object,
-                matches.Object,
-                competitions.Object,
-                unitOfWork.Object,
-                clock,
-                AlwaysExistingMedia.Instance,
-                VersionSevenIdentityGenerator.Instance,
-                new SystemRandomSource(),
-                NullLogger<UseCaseExecutor>.Instance);
+            Executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
+            clock);
         }
 
         public Competition Competition { get; }

@@ -57,13 +57,14 @@ public sealed class ApplyProgressionSqlCeilingTests(LockMeasurePostgresFixture f
         var created = await executor.CreateCompetitionAsync("ApplyProgression-SQL-measure");
         var competitionId = new CompetitionId(created.Id);
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        unitOfWork.ClearTrackedChanges();
         var (_, view) = await executor.ConfigureStructureAsync(
             competitionId,
             StructureIntent.CupTree(4, 2, false));
         var stageId = new StageId(view.Stages.Single().StageId);
-        unitOfWork.ClearTrackedChanges();
         for (var index = 0; index < 8; index++)
         {
+            unitOfWork.ClearTrackedChanges();
             await executor.AddEntryAsync(competitionId, $"Team {index + 1}");
         }
 

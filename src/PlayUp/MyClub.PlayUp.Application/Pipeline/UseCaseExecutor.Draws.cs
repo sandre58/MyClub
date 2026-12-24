@@ -265,7 +265,7 @@ public sealed partial class UseCaseExecutor
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
                     .ConfigureAwait(false);
-                var existingDraws = await stages.FindDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                var existingDraws = await stageDraws.FindDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var draws = existingDraws ?? new StageDraws(stageId);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
@@ -279,7 +279,7 @@ public sealed partial class UseCaseExecutor
                     intent);
                 if (existingDraws is null)
                 {
-                    stages.AddDraws(draws);
+                    stageDraws.AddDraws(draws);
                 }
 
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);

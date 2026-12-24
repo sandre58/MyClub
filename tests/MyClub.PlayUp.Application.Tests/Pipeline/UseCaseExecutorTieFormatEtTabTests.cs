@@ -79,10 +79,7 @@ public sealed class UseCaseExecutorTieFormatEtTabTests
 
     private UseCaseExecutor CreateExecutor(Competition competition, Stage stage, DomainMatch match)
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
-        stages
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matchRepo = new Mock<IMatchRepository>(MockBehavior.Strict);
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
@@ -110,16 +107,13 @@ public sealed class UseCaseExecutorTieFormatEtTabTests
             .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
-        return new UseCaseExecutor(
-            stages.Object,
-            matchRepo.Object,
-            competitions.Object,
-            unitOfWork.Object,
+        return UseCaseExecutorTestFactory.Create(
+            stages,
+            matchRepo,
+            competitions,
+            unitOfWork,
             _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+            randomSource: new SystemRandomSource());
     }
 
     private (Competition Competition, Stage Stage, DomainMatch Match) CreateSingleLegCup(TieFormat? tieFormat = null)

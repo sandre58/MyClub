@@ -43,7 +43,7 @@ public sealed partial class UseCaseExecutor
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
 
                 var target = RequireStageOfCompetition(competitionStages, stageId);
-                var drawsByStage = await stages.GetDrawsForUpdateAsync(competition.StageIds, innerToken).ConfigureAwait(false);
+                var drawsByStage = await stageDraws.GetDrawsForUpdateAsync(competition.StageIds, innerToken).ConfigureAwait(false);
                 PrepareStage.EnsureReady(competition, target, drawsByStage, competitionStages);
                 PrepareStage.Execute(target, drawsByStage, competitionStages, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
@@ -874,7 +874,7 @@ public sealed partial class UseCaseExecutor
             async innerToken =>
             {
                 var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
-                var schedule = await stages.FindScheduleForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                var schedule = await stageSchedules.FindScheduleForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var existing = await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var format = StructureSkeleton.InferFormat(stage)
                              ?? throw new ApplicationFailureException(
@@ -1138,7 +1138,7 @@ public sealed partial class UseCaseExecutor
                 ]);
                 var result = SchedulingResult.Success(schedule);
                 var targets = targetMatchIds.Select(id => new MatchId(id)).ToArray();
-                var stageSchedule = await stages.FindScheduleForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                var stageSchedule = await stageSchedules.FindScheduleForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var conflicts = ScheduleConflicts.Find(
                     stage,
@@ -1158,7 +1158,7 @@ public sealed partial class UseCaseExecutor
                 if (stageSchedule is null)
                 {
                     stageSchedule = new StageSchedule(stageId);
-                    stages.AddSchedule(stageSchedule);
+                    stageSchedules.AddSchedule(stageSchedule);
                 }
 
                 ApplySchedule.Execute(stage, stageSchedule, result, targets);

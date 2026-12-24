@@ -45,14 +45,17 @@ public sealed class StageDrawsPersistenceTests(PostgresFixture fixture)
             drawIds.Add(StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock).Id);
             stageId = stage.Id;
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
             stages.Add(stage);
-            stages.AddDraws(draws);
+            stageDrawsRepository.AddDraws(draws);
             await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
         }
 
         using (var scope = fixture.CreateScope())
         {
-            var loaded = await scope.ServiceProvider.GetRequiredService<IStageRepository>()
+            var loaded = await scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>()
                 .FindDrawsForUpdateAsync(stageId);
             loaded.Should().NotBeNull();
             loaded.Draws.Select(draw => draw.Id).Should().Equal(drawIds);

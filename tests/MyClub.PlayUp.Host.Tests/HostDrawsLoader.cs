@@ -24,8 +24,8 @@ internal static class HostDrawsLoader
         public async Task<StageDraws> LoadDrawsAsync(StageId stageId)
         {
             using var scope = factory.Services.CreateScope();
-            var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
-            return await stages.FindDrawsForUpdateAsync(stageId) ?? new StageDraws(stageId);
+            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            return await stageDrawsRepository.FindDrawsForUpdateAsync(stageId) ?? new StageDraws(stageId);
         }
     }
 }

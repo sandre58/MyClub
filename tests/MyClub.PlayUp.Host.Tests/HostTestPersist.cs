@@ -25,6 +25,8 @@ internal static class HostTestPersist
 
         var competitions = services.GetRequiredService<ICompetitionRepository>();
         var stages = services.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = services.GetRequiredService<IStageDrawsRepository>();
         var matches = services.GetRequiredService<IMatchRepository>();
         var unitOfWork = services.GetRequiredService<IUnitOfWork>();
 
@@ -44,7 +46,7 @@ internal static class HostTestPersist
 
         foreach (var draws in situation.DrawsByStage.Values)
         {
-            stages.AddDraws(draws);
+            stageDrawsRepository.AddDraws(draws);
         }
 
         foreach (var match in situation.Matches)

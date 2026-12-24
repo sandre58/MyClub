@@ -142,6 +142,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var competition = Competition.Create(new CompetitionName("Redo Partial Cup"), SampleRegulations.Standard(), _clock);
@@ -172,7 +173,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         competition.AddStage(stage.Id, _clock);
         competitions.Add(competition);
         stages.Add(stage);
-        stages.AddDraws(draws);
+        stageDrawsRepository.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new PartialSlotDrawSeed(competition.Id, stage.Id, draw.Id, manual);
@@ -325,6 +326,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var competition = Competition.Create(new CompetitionName("Redo Draw Cup"), SampleRegulations.Standard(), _clock);
@@ -360,7 +362,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         competition.AddStage(stage.Id, _clock);
         competitions.Add(competition);
         stages.Add(stage);
-        stages.AddDraws(draws);
+        stageDrawsRepository.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         // DrawMode.Random: capture the actual occupancy rather than assuming entryA -> S1.
@@ -374,6 +376,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var competition = Competition.Create(new CompetitionName("Redo Draw Cup"), SampleRegulations.Standard(), _clock);
@@ -394,7 +397,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         competition.AddStage(stage.Id, _clock);
         competitions.Add(competition);
         stages.Add(stage);
-        stages.AddDraws(draws);
+        stageDrawsRepository.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new SlotDrawSeed(stage.Id, draw.Id, SlotS1Entry: null, SlotS2Entry: null);
@@ -407,6 +410,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var competition = Competition.Create(new CompetitionName("Redo Draw Cup"), SampleRegulations.Standard(), _clock);
@@ -457,7 +461,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         competitions.Add(competition);
         stages.Add(source);
         stages.Add(target);
-        stages.AddDraws(draws);
+        stageDrawsRepository.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         // DrawMode.Random: capture the actual occupancy rather than assuming entryA -> SF1-A.

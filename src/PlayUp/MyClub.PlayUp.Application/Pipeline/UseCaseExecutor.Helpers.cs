@@ -373,7 +373,7 @@ public sealed partial class UseCaseExecutor
         var matchesByStage = await LoadAttentionSlicesByStageReadOnlyAsync(
             competitionStages,
             cancellationToken).ConfigureAwait(false);
-        var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken).ConfigureAwait(false);
+        var drawsByStage = await stageDraws.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken).ConfigureAwait(false);
         return new AttentionReadBundle(competition, competitionStages, matchesByStage, drawsByStage);
     }
 
@@ -418,7 +418,7 @@ public sealed partial class UseCaseExecutor
                 competitionStagesReadOnly,
                 cancellationToken)
             .ConfigureAwait(false);
-        var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken).ConfigureAwait(false);
+        var drawsByStage = await stageDraws.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken).ConfigureAwait(false);
         return new StructureReadBundle(
             competition,
             competitionStagesReadOnly,
@@ -428,25 +428,25 @@ public sealed partial class UseCaseExecutor
     }
 
     private async Task<StageDraws> LoadDrawsForUpdateAsync(StageId stageId, CancellationToken cancellationToken) =>
-        await stages.FindDrawsForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)
+        await stageDraws.FindDrawsForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)
         ?? new StageDraws(stageId);
 
     private Task<IReadOnlyDictionary<StageId, StageSchedule>> LoadSchedulesForUpdateAsync(
         IReadOnlyList<StageId> stageIds,
         CancellationToken cancellationToken) =>
-        stages.GetSchedulesForUpdateAsync(stageIds, cancellationToken);
+        stageSchedules.GetSchedulesForUpdateAsync(stageIds, cancellationToken);
 
     private async Task<IReadOnlyDictionary<StageId, StageStandingPenalties>> LoadStandingPenaltiesAsync(
         Competition competition,
         CancellationToken cancellationToken) =>
-        await stages.GetStandingPenaltiesReadOnlyAsync(competition.StageIds, cancellationToken)
+        await stageStandingPenalties.GetStandingPenaltiesReadOnlyAsync(competition.StageIds, cancellationToken)
             .ConfigureAwait(false);
 
     private async Task<StageSchedule?> LoadStageScheduleReadOnlyAsync(
         StageId stageId,
         CancellationToken cancellationToken)
     {
-        var schedules = await stages.GetSchedulesReadOnlyAsync([stageId], cancellationToken).ConfigureAwait(false);
+        var schedules = await stageSchedules.GetSchedulesReadOnlyAsync([stageId], cancellationToken).ConfigureAwait(false);
         return schedules.GetValueOrDefault(stageId);
     }
 
@@ -480,7 +480,7 @@ public sealed partial class UseCaseExecutor
         var matchesByStage =
             await LoadMatchesByStageReadOnlyAsync(competitionStages, spec.MatchProfile, cancellationToken)
                 .ConfigureAwait(false);
-        var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken).ConfigureAwait(false);
+        var drawsByStage = await stageDraws.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken).ConfigureAwait(false);
         return new CompetitionReadBundle(competition, competitionStages, matchesByStage, drawsByStage);
     }
 

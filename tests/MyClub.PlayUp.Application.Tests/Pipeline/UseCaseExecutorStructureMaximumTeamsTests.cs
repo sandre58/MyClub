@@ -169,15 +169,10 @@ public sealed class UseCaseExecutorStructureMaximumTeamsTests
             .ReturnsAsync(competition);
 
         var loadedStages = stagesOnCompetition.ToList();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         stages
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(
-                It.IsAny<IReadOnlyCollection<StageId>>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
-        stages
-            .Setup(repository => repository.Add(It.IsAny<Stage>()))
-            .Callback<Stage>(loadedStages.Add);
+                    .Setup(repository => repository.Add(It.IsAny<Stage>()))
+                    .Callback<Stage>(loadedStages.Add);
         stages
             .Setup(repository => repository.GetByIdsForUpdateAsync(
                 It.IsAny<IReadOnlyList<StageId>>(),
@@ -223,14 +218,5 @@ public sealed class UseCaseExecutorStructureMaximumTeamsTests
         Mock<IStageRepository> stages,
         Mock<IMatchRepository> matches,
         Mock<IUnitOfWork> unitOfWork) =>
-        new(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
-            _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        UseCaseExecutorTestFactory.Create(stages, matches, competitions, unitOfWork, _clock);
 }

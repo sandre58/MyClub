@@ -55,7 +55,7 @@ public sealed partial class UseCaseExecutor
                     ? competitionStages.First(candidate => candidate.Id.Equals(loaded.StageIds[0]))
                     : null;
 
-                var drawsByStage = await stages.GetDrawsForUpdateAsync(loaded.StageIds, innerToken).ConfigureAwait(false);
+                var drawsByStage = await stageDraws.GetDrawsForUpdateAsync(loaded.StageIds, innerToken).ConfigureAwait(false);
                 result = ConfigureStructure.Execute(loaded, primary, intent, clock, competitionStages, drawsByStage);
                 if (result.StageCreated)
                 {

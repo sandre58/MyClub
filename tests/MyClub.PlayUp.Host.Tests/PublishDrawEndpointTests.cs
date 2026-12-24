@@ -101,6 +101,7 @@ public sealed class PublishDrawEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var competition = Competition.Create(new CompetitionName("Publish Draw Cup"), SampleRegulations.Standard(), _clock);
@@ -124,7 +125,7 @@ public sealed class PublishDrawEndpointTests(HostPostgresFixture fixture)
 
         competition.AddStage(stage.Id, _clock);
         stages.Add(stage);
-        stages.AddDraws(draws);
+        stageDrawsRepository.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new DrawSeed(stage.Id, draw.Id);

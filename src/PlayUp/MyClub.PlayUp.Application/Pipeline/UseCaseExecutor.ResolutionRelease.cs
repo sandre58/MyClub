@@ -275,7 +275,7 @@ public sealed partial class UseCaseExecutor
         CancellationToken cancellationToken)
     {
         var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
-        var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken)
+        var drawsByStage = await stageDraws.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken)
             .ConfigureAwait(false);
         return new CascadeScope(
             competition,

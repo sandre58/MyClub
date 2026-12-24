@@ -27,7 +27,7 @@ public sealed class UseCaseExecutorReadTests
     public async Task GetCompetitionDetailAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         competitions
@@ -35,16 +35,12 @@ public sealed class UseCaseExecutorReadTests
                 repository.GetByIdReadOnlyAsync(It.IsAny<CompetitionId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Competition?)null);
 
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
-            _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
+            _clock);
         var act = async () => await executor.GetCompetitionDetailAsync(CompetitionId.New());
 
         (await act.Should().ThrowAsync<ApplicationFailureException>()).Which.Code
@@ -56,7 +52,7 @@ public sealed class UseCaseExecutorReadTests
     public async Task GetStageOverviewAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         stages
@@ -65,16 +61,12 @@ public sealed class UseCaseExecutorReadTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((CompetitionId?)null);
 
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
-            _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
+            _clock);
         var act = async () => await executor.GetStageOverviewAsync(StageId.New());
 
         (await act.Should().ThrowAsync<ApplicationFailureException>()).Which.Code
@@ -86,23 +78,19 @@ public sealed class UseCaseExecutorReadTests
     public async Task GetMatchDetailAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         matches
             .Setup(repository => repository.GetByIdReadOnlyAsync(It.IsAny<MatchId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((DomainMatch?)null);
 
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
-            _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
+            _clock);
         var act = async () => await executor.GetMatchDetailAsync(MatchId.New());
 
         (await act.Should().ThrowAsync<ApplicationFailureException>()).Which.Code
@@ -129,7 +117,7 @@ public sealed class UseCaseExecutorReadTests
             match.Result);
 
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
 
@@ -145,16 +133,12 @@ public sealed class UseCaseExecutorReadTests
                 repository.ListSummaryRowsByStageReadOnlyAsync(stage.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync([row]);
 
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
-            _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
+            _clock);
         var summaries = await executor.ListMatchesByStageAsync(stage.Id);
 
         summaries.Should().ContainSingle();
@@ -166,7 +150,7 @@ public sealed class UseCaseExecutorReadTests
     public async Task GetStageSchematicAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         stages
@@ -175,16 +159,12 @@ public sealed class UseCaseExecutorReadTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((CompetitionId?)null);
 
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
-            _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
+            _clock);
         var act = async () => await executor.GetStageSchematicAsync(StageId.New());
 
         (await act.Should().ThrowAsync<ApplicationFailureException>()).Which.Code
@@ -206,7 +186,7 @@ public sealed class UseCaseExecutorReadTests
         competition.AddStage(target.Id, _clock);
 
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
 
@@ -232,22 +212,20 @@ public sealed class UseCaseExecutorReadTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>());
 
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
+        var stageDraws = UseCaseExecutorTestFactory.CreateDefaultStageDrawsMock();
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
             _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+            stageDraws: stageDraws);
 
         var schematic = await executor.GetStageSchematicAsync(target.Id);
 
         schematic.StageId.Should().Be(target.Id.Value);
         schematic.Cases.Should().ContainSingle(c => c.FormPosition.SlotKey == "R16-A");
-        stages.Verify(
+        stageDraws.Verify(
             repository => repository.GetDrawsReadOnlyAsync(
                 It.IsAny<IReadOnlyCollection<StageId>>(),
                 It.IsAny<CancellationToken>()),
@@ -280,7 +258,7 @@ public sealed class UseCaseExecutorReadTests
         competition.AddStage(target.Id, _clock);
 
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
 
@@ -300,23 +278,21 @@ public sealed class UseCaseExecutorReadTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync([source, target]);
 
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
+        var stageDraws = UseCaseExecutorTestFactory.CreateDefaultStageDrawsMock();
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
             _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+            stageDraws: stageDraws);
 
         var overview = await executor.GetStageOverviewAsync(target.Id);
 
         overview.Id.Should().Be(target.Id.Value);
         overview.Name.Should().Be("SF");
         overview.Slots.Should().ContainSingle(slot => slot.SlotKey == "SF-A");
-        stages.Verify(
+        stageDraws.Verify(
             repository => repository.GetDrawsReadOnlyAsync(
                 It.IsAny<IReadOnlyCollection<StageId>>(),
                 It.IsAny<CancellationToken>()),
@@ -330,19 +306,5 @@ public sealed class UseCaseExecutorReadTests
             Times.Never);
     }
 
-    private static Mock<IStageRepository> WithoutStageSchedules(Mock<IStageRepository> stages)
-    {
-        stages
-            .Setup(repository => repository.FindScheduleForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((StageSchedule?)null);
-        stages
-            .Setup(repository => repository.GetSchedulesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, StageSchedule>());
-        stages
-            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
-        stages
-            .Setup(repository => repository.AddSchedule(It.IsAny<StageSchedule>()));
-        return stages;
-    }
+    private static Mock<IStageRepository> WithoutStageSchedules(Mock<IStageRepository> stages) => stages;
 }
