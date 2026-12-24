@@ -363,28 +363,11 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
             .Select(round => round.Id)
             .Distinct()
             .ToArray();
-        var roundSortOrders = roundIds.Length == 0
-            ? []
-            : await context.Set<Round>()
-                .AsNoTracking()
-                .Where(round => roundIds.Contains(round.Id))
-                .Select(round => new { round.Id, SortOrder = EF.Property<int>(round, "SortOrder") })
-                .ToDictionaryAsync(row => row.Id, row => row.SortOrder, cancellationToken)
-                .ConfigureAwait(false);
-
         var matchdayIds = stages
             .SelectMany(StageOrderedCollectionsAccessor.GetMatchdays)
             .Select(matchday => matchday.Id)
             .Distinct()
             .ToArray();
-        var matchdaySortOrders = matchdayIds.Length == 0
-            ? []
-            : await context.Set<Matchday>()
-                .AsNoTracking()
-                .Where(matchday => matchdayIds.Contains(matchday.Id))
-                .Select(matchday => new { matchday.Id, SortOrder = EF.Property<int>(matchday, "SortOrder") })
-                .ToDictionaryAsync(row => row.Id, row => row.SortOrder, cancellationToken)
-                .ConfigureAwait(false);
 
         var fixtureIds = stages
             .SelectMany(stage => StageOrderedCollectionsAccessor.GetRounds(stage)
@@ -394,14 +377,13 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
             .Select(fixture => fixture.Id)
             .Distinct()
             .ToArray();
-        var fixtureSortOrders = fixtureIds.Length == 0
-            ? []
-            : await context.Set<Fixture>()
-                .AsNoTracking()
-                .Where(fixture => fixtureIds.Contains(fixture.Id))
-                .Select(fixture => new { fixture.Id, SortOrder = EF.Property<int>(fixture, "SortOrder") })
-                .ToDictionaryAsync(row => row.Id, row => row.SortOrder, cancellationToken)
-                .ConfigureAwait(false);
+
+        var (roundSortOrders, matchdaySortOrders, fixtureSortOrders) = await LoadStructureChildSortOrdersAsync(
+                roundIds,
+                matchdayIds,
+                fixtureIds,
+                cancellationToken)
+            .ConfigureAwait(false);
 
         var fixturesForAttachments = new List<Fixture>();
 
@@ -792,5 +774,75 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
                 .ToList();
             StageOrderedCollectionsAccessor.ReorderPenalties(penalties, ordered);
         }
+    }
+
+    private async Task<(
+        Dictionary<RoundId, int> Rounds,
+        Dictionary<MatchdayId, int> Matchdays,
+        Dictionary<FixtureId, int> Fixtures)> LoadStructureChildSortOrdersAsync(
+        RoundId[] roundIds,
+        MatchdayId[] matchdayIds,
+        FixtureId[] fixtureIds,
+        CancellationToken cancellationToken)
+    {
+        if (roundIds.Length == 0 && matchdayIds.Length == 0 && fixtureIds.Length == 0)
+        {
+            return ([], [], []);
+        }
+
+        var roundGuids = roundIds.Select(id => id.Value).ToArray();
+        var matchdayGuids = matchdayIds.Select(id => id.Value).ToArray();
+        var fixtureGuids = fixtureIds.Select(id => id.Value).ToArray();
+
+        var rows = await context.Database
+            .SqlQueryRaw<StructureChildSortOrderRow>(
+                """
+                SELECT r.id AS "Id", r.sort_order AS "SortOrder", 0 AS "Kind"
+                FROM rounds AS r
+                WHERE r.id = ANY ({0})
+                UNION ALL
+                SELECT m.id, m.sort_order, 1
+                FROM matchdays AS m
+                WHERE m.id = ANY ({1})
+                UNION ALL
+                SELECT f.id, f.sort_order, 2
+                FROM fixtures AS f
+                WHERE f.id = ANY ({2})
+                """,
+                roundGuids,
+                matchdayGuids,
+                fixtureGuids)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        var roundSortOrders = new Dictionary<RoundId, int>(roundIds.Length);
+        var matchdaySortOrders = new Dictionary<MatchdayId, int>(matchdayIds.Length);
+        var fixtureSortOrders = new Dictionary<FixtureId, int>(fixtureIds.Length);
+        foreach (var row in rows)
+        {
+            switch (row.Kind)
+            {
+                case 0:
+                    roundSortOrders[new RoundId(row.Id)] = row.SortOrder;
+                    break;
+                case 1:
+                    matchdaySortOrders[new MatchdayId(row.Id)] = row.SortOrder;
+                    break;
+                case 2:
+                    fixtureSortOrders[new FixtureId(row.Id)] = row.SortOrder;
+                    break;
+            }
+        }
+
+        return (roundSortOrders, matchdaySortOrders, fixtureSortOrders);
+    }
+
+    private sealed class StructureChildSortOrderRow
+    {
+        public Guid Id { get; init; }
+
+        public int SortOrder { get; init; }
+
+        public int Kind { get; init; }
     }
 }
