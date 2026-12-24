@@ -23,8 +23,7 @@ internal static class CompetitionEndpoints
             {
                 RequestedRuleValue.Build(() => new CompetitionName(request.Name));
                 var summary = await executor
-                    .CreateCompetitionAsync(request.Name, cancellationToken)
-                    .ConfigureAwait(false);
+                    .CreateCompetitionAsync(request.Name, cancellationToken);
                 return Results.Created($"/competitions/{summary.Id}/workspace", summary);
             });
 
@@ -32,7 +31,7 @@ internal static class CompetitionEndpoints
             "/competitions",
             async (UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
-                var list = await executor.ListCompetitionsAsync(cancellationToken).ConfigureAwait(false);
+                var list = await executor.ListCompetitionsAsync(cancellationToken);
                 return Results.Ok(list);
             });
 
@@ -41,8 +40,7 @@ internal static class CompetitionEndpoints
             async (Guid competitionId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var summary = await executor
-                    .GetWorkspaceSummaryAsync(new CompetitionId(competitionId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .GetWorkspaceSummaryAsync(new CompetitionId(competitionId), cancellationToken);
                 return Results.Ok(summary);
             });
 
@@ -51,8 +49,7 @@ internal static class CompetitionEndpoints
             async (Guid competitionId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var overview = await executor
-                    .GetOverviewViewAsync(new CompetitionId(competitionId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .GetOverviewViewAsync(new CompetitionId(competitionId), cancellationToken);
                 return Results.Ok(overview);
             });
 
@@ -73,8 +70,7 @@ internal static class CompetitionEndpoints
                         request.LogoMediaId,
                         request.PrimaryColor,
                         request.SecondaryColor,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -91,8 +87,7 @@ internal static class CompetitionEndpoints
                         new CompetitionId(competitionId),
                         request.ShortName,
                         request.LogoMediaId,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -109,8 +104,7 @@ internal static class CompetitionEndpoints
                         new CompetitionId(competitionId),
                         request.ScheduledStart,
                         request.ScheduledEnd,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -131,8 +125,7 @@ internal static class CompetitionEndpoints
                         request.LogoMediaId,
                         request.PrimaryColor,
                         request.SecondaryColor,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -150,8 +143,7 @@ internal static class CompetitionEndpoints
                         new CompetitionId(competitionId),
                         new EntryId(entryId),
                         request.DisplayName,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -167,8 +159,7 @@ internal static class CompetitionEndpoints
                     .WithdrawEntryAsync(
                         new CompetitionId(competitionId),
                         new EntryId(entryId),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -184,8 +175,7 @@ internal static class CompetitionEndpoints
                     .DeleteEntryAsync(
                         new CompetitionId(competitionId),
                         new EntryId(entryId),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -201,8 +191,7 @@ internal static class CompetitionEndpoints
                     .DeleteEntriesAsync(
                         new CompetitionId(competitionId),
                         [.. request.EntryIds.Select(id => new EntryId(id))],
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -218,8 +207,7 @@ internal static class CompetitionEndpoints
                     .WithdrawEntriesAsync(
                         new CompetitionId(competitionId),
                         [.. request.EntryIds.Select(id => new EntryId(id))],
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -238,8 +226,7 @@ internal static class CompetitionEndpoints
                         new EntryId(entryId),
                         request.DisplayName,
                         request.Role,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -257,8 +244,7 @@ internal static class CompetitionEndpoints
                         new CompetitionId(competitionId),
                         new EntryId(entryId),
                         new MemberId(memberId),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -276,8 +262,7 @@ internal static class CompetitionEndpoints
                         new CompetitionId(competitionId),
                         new EntryId(entryId),
                         [.. request.MemberIds.Select(id => new MemberId(id))],
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -297,8 +282,7 @@ internal static class CompetitionEndpoints
                         new EntryId(entryId),
                         new MemberId(memberId),
                         request.DisplayName,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -317,8 +301,7 @@ internal static class CompetitionEndpoints
                             request,
                             existing.DisciplinaryRules,
                             existing.StandingRules),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -334,8 +317,7 @@ internal static class CompetitionEndpoints
                     .RemoveCompetitionStageAsync(
                         new CompetitionId(competitionId),
                         new StageId(stageId),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(
                     new RemoveCompetitionStageResponse(
                         impact.RemovedStageId.Value,
@@ -349,8 +331,7 @@ internal static class CompetitionEndpoints
             async (Guid competitionId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var overview = await executor
-                    .GetCompetitionDetailAsync(new CompetitionId(competitionId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .GetCompetitionDetailAsync(new CompetitionId(competitionId), cancellationToken);
                 return Results.Ok(overview);
             });
 
@@ -359,8 +340,7 @@ internal static class CompetitionEndpoints
             async (Guid competitionId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var hub = await executor
-                    .GetMatchHubViewAsync(new CompetitionId(competitionId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .GetMatchHubViewAsync(new CompetitionId(competitionId), cancellationToken);
                 return Results.Ok(hub);
             });
 
@@ -369,8 +349,7 @@ internal static class CompetitionEndpoints
             async (Guid competitionId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var attention = await executor
-                    .GetNeedsAttentionAsync(new CompetitionId(competitionId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .GetNeedsAttentionAsync(new CompetitionId(competitionId), cancellationToken);
                 return Results.Ok(attention);
             });
 
@@ -379,8 +358,7 @@ internal static class CompetitionEndpoints
             async (Guid competitionId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var consultation = await executor
-                    .GetConsultationAsync(new CompetitionId(competitionId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .GetConsultationAsync(new CompetitionId(competitionId), cancellationToken);
                 return Results.Ok(consultation);
             });
 
@@ -389,8 +367,7 @@ internal static class CompetitionEndpoints
             async (Guid competitionId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 await executor
-                    .PrepareCompetitionAsync(new CompetitionId(competitionId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .PrepareCompetitionAsync(new CompetitionId(competitionId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -399,8 +376,7 @@ internal static class CompetitionEndpoints
             async (Guid competitionId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 await executor
-                    .StartCompetitionAsync(new CompetitionId(competitionId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .StartCompetitionAsync(new CompetitionId(competitionId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -409,8 +385,7 @@ internal static class CompetitionEndpoints
             async (Guid competitionId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 await executor
-                    .SuspendCompetitionAsync(new CompetitionId(competitionId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .SuspendCompetitionAsync(new CompetitionId(competitionId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -419,8 +394,7 @@ internal static class CompetitionEndpoints
             async (Guid competitionId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 await executor
-                    .ResumeCompetitionAsync(new CompetitionId(competitionId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .ResumeCompetitionAsync(new CompetitionId(competitionId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -433,8 +407,7 @@ internal static class CompetitionEndpoints
                 CancellationToken cancellationToken) =>
             {
                 await executor
-                    .CompleteCompetitionAsync(new CompetitionId(competitionId), request.Mode, cancellationToken)
-                    .ConfigureAwait(false);
+                    .CompleteCompetitionAsync(new CompetitionId(competitionId), request.Mode, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -443,8 +416,7 @@ internal static class CompetitionEndpoints
             async (Guid competitionId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 await executor
-                    .ArchiveCompetitionAsync(new CompetitionId(competitionId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .ArchiveCompetitionAsync(new CompetitionId(competitionId), cancellationToken);
                 return Results.NoContent();
             });
 

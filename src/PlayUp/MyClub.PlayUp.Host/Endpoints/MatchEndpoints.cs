@@ -22,8 +22,7 @@ internal static class MatchEndpoints
             async (Guid matchId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var detail = await executor
-                    .GetMatchDetailAsync(new MatchId(matchId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .GetMatchDetailAsync(new MatchId(matchId), cancellationToken);
                 return Results.Ok(detail);
             });
 
@@ -31,7 +30,7 @@ internal static class MatchEndpoints
             "/matches/{matchId:guid}/start",
             async (Guid matchId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
-                await executor.StartMatchAsync(new MatchId(matchId), cancellationToken).ConfigureAwait(false);
+                await executor.StartMatchAsync(new MatchId(matchId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -44,8 +43,7 @@ internal static class MatchEndpoints
                 CancellationToken cancellationToken) =>
             {
                 await executor
-                    .FinishMatchFromEntryAsync(new MatchId(matchId), ToEntry(request), cancellationToken)
-                    .ConfigureAwait(false);
+                    .FinishMatchFromEntryAsync(new MatchId(matchId), ToEntry(request), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -58,8 +56,7 @@ internal static class MatchEndpoints
                 CancellationToken cancellationToken) =>
             {
                 await executor
-                    .CorrectMatchResultFromEntryAsync(new MatchId(matchId), ToEntry(request), cancellationToken)
-                    .ConfigureAwait(false);
+                    .CorrectMatchResultFromEntryAsync(new MatchId(matchId), ToEntry(request), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -78,8 +75,7 @@ internal static class MatchEndpoints
                         request.Side,
                         request.CompositionStatus,
                         request.JerseyNumber,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -88,8 +84,7 @@ internal static class MatchEndpoints
             async (Guid matchId, Guid memberId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 await executor
-                    .RemoveDeclaredParticipationAsync(new MatchId(matchId), new MemberId(memberId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .RemoveDeclaredParticipationAsync(new MatchId(matchId), new MemberId(memberId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -107,8 +102,7 @@ internal static class MatchEndpoints
                         new MatchId(matchId),
                         new MemberId(memberId),
                         request.CompositionStatus,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -126,8 +120,7 @@ internal static class MatchEndpoints
                         new MatchId(matchId),
                         new MemberId(memberId),
                         request.JerseyNumber,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -146,8 +139,7 @@ internal static class MatchEndpoints
                         new MatchId(matchId),
                         request.HomeGoals,
                         request.AwayGoals,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -165,8 +157,7 @@ internal static class MatchEndpoints
                         new MemberId(request.ScorerMemberId),
                         request.CreditedSide,
                         request.AssisterMemberId is { } assister ? new MemberId(assister) : null,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -186,8 +177,7 @@ internal static class MatchEndpoints
                         new MemberId(request.ScorerMemberId),
                         request.CreditedSide,
                         request.AssisterMemberId is { } assister ? new MemberId(assister) : null,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -196,8 +186,7 @@ internal static class MatchEndpoints
             async (Guid matchId, Guid goalId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 await executor
-                    .RemoveRecordedGoalAsync(new MatchId(matchId), new GoalId(goalId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .RemoveRecordedGoalAsync(new MatchId(matchId), new GoalId(goalId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -215,8 +204,7 @@ internal static class MatchEndpoints
                         new MemberId(request.OutMemberId),
                         new MemberId(request.InMemberId),
                         request.Side,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -236,8 +224,7 @@ internal static class MatchEndpoints
                         new MemberId(request.OutMemberId),
                         new MemberId(request.InMemberId),
                         request.Side,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -249,8 +236,7 @@ internal static class MatchEndpoints
                     .RemoveRecordedSubstitutionAsync(
                         new MatchId(matchId),
                         new SubstitutionId(substitutionId),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -267,8 +253,7 @@ internal static class MatchEndpoints
                         new MatchId(matchId),
                         new MemberId(request.MemberId),
                         request.Type,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -287,8 +272,7 @@ internal static class MatchEndpoints
                         new DisciplinaryEventId(disciplinaryEventId),
                         new MemberId(request.MemberId),
                         request.Type,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -304,8 +288,7 @@ internal static class MatchEndpoints
                     .RemoveRecordedDisciplinaryEventAsync(
                         new MatchId(matchId),
                         new DisciplinaryEventId(disciplinaryEventId),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 

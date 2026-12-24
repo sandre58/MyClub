@@ -33,15 +33,13 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 if (request.Format is not { } format || !Enum.IsDefined(format))
                 {
                     throw InvalidRequestBody();
                 }
 
                 await executor
-                    .ReplaceStageMatchGenerationFormatAsync(new StageId(stageId), format, cancellationToken)
-                    .ConfigureAwait(false);
+                    .ReplaceStageMatchGenerationFormatAsync(new StageId(stageId), format, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -53,14 +51,12 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 await executor
                     .ReplaceStageSwissSettingsAsync(
                         new StageId(stageId),
                         request.RoundCount,
                         request.TeamCount,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -72,7 +68,6 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 RulesReplaceBodyGuard.EnsureListOrClear(request.Clear, request.Intents?.Count);
                 RequestElements.EnsureNoNull(request.Intents);
                 if (request.Intents is { Count: > 0 })
@@ -96,14 +91,12 @@ internal static partial class StageEndpoints
                         })
                     ];
                     await executor
-                        .ReplaceStageProgressionIntentsAsync(new StageId(stageId), intents, cancellationToken)
-                        .ConfigureAwait(false);
+                        .ReplaceStageProgressionIntentsAsync(new StageId(stageId), intents, cancellationToken);
                     return Results.NoContent();
                 }
 
                 await executor
-                    .ReplaceStageProgressionRulesAsync(new StageId(stageId), null, cancellationToken)
-                    .ConfigureAwait(false);
+                    .ReplaceStageProgressionRulesAsync(new StageId(stageId), null, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -115,7 +108,6 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 RulesReplaceBodyGuard.EnsureListOrClear(request.Clear, request.Intents?.Count);
                 RequestElements.EnsureNoNull(request.Intents);
                 if (request.Intents is { Count: > 0 })
@@ -137,14 +129,12 @@ internal static partial class StageEndpoints
                             intent.DestinationForm))
                     ];
                     await executor
-                        .ReplaceStageQualificationIntentsAsync(new StageId(stageId), intents, cancellationToken)
-                        .ConfigureAwait(false);
+                        .ReplaceStageQualificationIntentsAsync(new StageId(stageId), intents, cancellationToken);
                     return Results.NoContent();
                 }
 
                 await executor
-                    .ReplaceStageQualificationIntentsAsync(new StageId(stageId), null, cancellationToken)
-                    .ConfigureAwait(false);
+                    .ReplaceStageQualificationIntentsAsync(new StageId(stageId), null, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -156,7 +146,6 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 RulesReplaceBodyGuard.EnsureListOrClear(request.Clear, request.Paths?.Count);
                 RequestElements.EnsureNoNull(request.Paths);
                 IReadOnlyList<FinalRankingPathSpec>? paths = null;
@@ -178,8 +167,7 @@ internal static partial class StageEndpoints
                 }
 
                 await executor
-                    .ReplaceStageFinalRankingRulesAsync(new StageId(stageId), paths, cancellationToken)
-                    .ConfigureAwait(false);
+                    .ReplaceStageFinalRankingRulesAsync(new StageId(stageId), paths, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -191,14 +179,11 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
-
                 await executor
                     .ReplaceStageStandingRulesAsync(
                         new StageId(stageId),
                         existing => StructureRequestMapper.ToStageStandingRules(request, existing),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -210,11 +195,9 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 var matchRules = StructureRequestMapper.ToMatchRules(request);
                 await executor
-                    .ReplaceStageMatchRulesAsync(new StageId(stageId), matchRules, cancellationToken)
-                    .ConfigureAwait(false);
+                    .ReplaceStageMatchRulesAsync(new StageId(stageId), matchRules, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -226,10 +209,8 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 await executor
-                    .BindStageRegulationAsync(new StageId(stageId), request.Scope, cancellationToken)
-                    .ConfigureAwait(false);
+                    .BindStageRegulationAsync(new StageId(stageId), request.Scope, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -241,7 +222,6 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 DrawRules? drawRules = null;
                 if (!request.Clear)
                 {
@@ -261,8 +241,7 @@ internal static partial class StageEndpoints
                 }
 
                 await executor
-                    .ReplaceStageDrawRulesAsync(new StageId(stageId), drawRules, cancellationToken)
-                    .ConfigureAwait(false);
+                    .ReplaceStageDrawRulesAsync(new StageId(stageId), drawRules, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -274,13 +253,11 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 var entryIds = request.EntryIds
                     .Select(id => new EntryId(id))
                     .ToArray();
                 await executor
-                    .ReplaceStageManualEntriesAsync(new StageId(stageId), entryIds, cancellationToken)
-                    .ConfigureAwait(false);
+                    .ReplaceStageManualEntriesAsync(new StageId(stageId), entryIds, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -292,7 +269,6 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 TieFormat? tieFormat = null;
                 if (!request.Clear)
                 {
@@ -304,8 +280,7 @@ internal static partial class StageEndpoints
                 }
 
                 await executor
-                    .ReplaceStageDefaultTieFormatAsync(new StageId(stageId), tieFormat, cancellationToken)
-                    .ConfigureAwait(false);
+                    .ReplaceStageDefaultTieFormatAsync(new StageId(stageId), tieFormat, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -318,7 +293,6 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 TieFormat? tieFormat = null;
                 if (!request.Clear)
                 {
@@ -334,8 +308,7 @@ internal static partial class StageEndpoints
                         new StageId(stageId),
                         new RoundId(roundId),
                         tieFormat,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -347,7 +320,6 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 TieFormat? defaultTieFormat = null;
                 if (request.ReplaceDefault)
                 {
@@ -388,8 +360,7 @@ internal static partial class StageEndpoints
                         defaultTieFormat,
                         request.ReplaceDefault,
                         roundEdits,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
     }
