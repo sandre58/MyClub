@@ -10,6 +10,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Mapping;
 
 namespace MyClub.PlayUp.Host.Endpoints;
 

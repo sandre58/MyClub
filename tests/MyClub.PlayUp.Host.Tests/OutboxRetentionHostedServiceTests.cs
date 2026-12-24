@@ -7,6 +7,7 @@
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using MyClub.PlayUp.Host.Hosting;
 using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 using Xunit;
 

@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.Host.Errors;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;

@@ -6,7 +6,7 @@
 
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Health;
 
 internal static class MinimalHealthCheckResponseWriter
 {

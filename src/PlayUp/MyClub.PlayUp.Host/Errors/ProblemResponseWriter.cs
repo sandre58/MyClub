@@ -6,8 +6,9 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
+using MyClub.PlayUp.Host.Correlation;
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Errors;
 
 /// <summary>
 /// Writes every error response, whether it comes from an exception handler or from the framework.

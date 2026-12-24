@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using MyClub.Media.Application;
 using MediaDomainException = MyClub.Media.Domain.DomainException;
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Errors;
 
 /// <summary>
 /// Maps Media Domain / Application failures to ProblemDetails (composition root for Media capability).

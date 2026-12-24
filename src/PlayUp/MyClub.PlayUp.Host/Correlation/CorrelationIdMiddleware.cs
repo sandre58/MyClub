@@ -6,7 +6,7 @@
 
 using Serilog.Context;
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Correlation;
 
 /// <summary>
 /// Accepts or generates <c>X-Correlation-Id</c>, enriches Serilog LogContext, and echoes the header on all responses.
