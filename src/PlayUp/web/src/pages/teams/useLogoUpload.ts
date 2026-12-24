@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { uploadMedia } from '../../api';
+import { ApiError } from '../../api/http';
+
+/** Mirrors the Media size limit, to refuse a file before sending it. */
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
 export type LogoUpload = ReturnType<typeof useLogoUpload>;
 
@@ -37,6 +41,18 @@ export function useLogoUpload(
   }, [active]);
 
   async function upload(file: File, objectUrl: string) {
+    if (file.size > MAX_LOGO_BYTES) {
+      URL.revokeObjectURL(objectUrl);
+      setError(
+        new ApiError(
+          400,
+          'Media payload too large',
+          undefined,
+          'Media.PayloadTooLarge',
+        ),
+      );
+      return;
+    }
     const controller = new AbortController();
     controllerRef.current = controller;
     setPreviewUrl(objectUrl);
