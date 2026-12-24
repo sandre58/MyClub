@@ -1348,6 +1348,23 @@ Body: `{ assignments: [{ matchId, start, resourceId }], targetMatchIds, matchDur
 
 The calendar that would result is checked. **409** `Application.ScheduleApplyConflict`, with one `reasons` entry per conflict and nothing saved, when a changed placement: belongs to a match that is not `Scheduled` or `Postponed`; overlaps another match on the same resource or for the same participant; or breaks the sporting order described above. Conflicts between placements that the request leaves unchanged are not reported. Placements of cancelled matches are ignored.
 
+## Health endpoints
+
+Both answer in `text/plain` with only `Healthy` (**200**) or `Unhealthy` (**503**).
+
+| Endpoint | Answers | Checks |
+| :--- | :--- | :--- |
+| `GET /health` | Is the process alive? | None: it stays **200** when a database is down |
+| `GET /health/ready` | Can the Host serve requests? | Play'Up and Media databases are reachable and have no pending migration |
+
+The cause of a **503** is only in the Host logs: one `Error` entry per failing check (`playup-database`, `media-database`), with the exception when there is one. EF Core may add its own entry when a query fails.
+
+| Log message | Cause |
+| :--- | :--- |
+| `Database is unreachable.` | The connection failed |
+| `Database has pending migrations: <names>.` | The schema is behind the code |
+| `Database migration state could not be read.` | The connection works but reading the applied migrations failed |
+
 ## Error contract (`ProblemDetails`)
 
 | HTTP | When |
