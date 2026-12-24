@@ -156,6 +156,6 @@ public sealed class WithdrawalDeferredOpponentEndpointTests(HostPostgresFixture 
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var match = await matches.GetByIdForUpdateAsync(matchId);
         match.Should().NotBeNull();
-        return match!;
+        return match;
     }
 }

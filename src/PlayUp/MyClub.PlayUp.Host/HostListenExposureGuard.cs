@@ -19,6 +19,8 @@ internal static partial class HostListenExposureGuard
 
     internal const string AllowNonLoopbackBindConfigKey = "PlayUp:Host:AllowNonLoopbackBind";
 
+    internal const int RefusedBindExitCode = 1;
+
     public static void Register(WebApplication app)
     {
         if (app.Environment.IsDevelopment())
@@ -41,6 +43,8 @@ internal static partial class HostListenExposureGuard
                 LogProductionNonLoopbackBindRefused(logger, listenUrl);
             }
 
+            // StopApplication alone is a graceful stop, which ends the process with exit code 0.
+            Environment.ExitCode = RefusedBindExitCode;
             app.Lifetime.StopApplication();
         });
     }

@@ -6,7 +6,6 @@
 
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
-using MyClub.PlayUp.DevRunner;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence;
 using Xunit;

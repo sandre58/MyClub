@@ -9,7 +9,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentAssertions;
 using MyClub.PlayUp.Application.Reads;
-using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Application.Tests.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
