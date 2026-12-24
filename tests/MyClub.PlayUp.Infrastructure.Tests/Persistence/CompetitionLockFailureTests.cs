@@ -6,6 +6,7 @@
 
 using FluentAssertions;
 using MyClub.PlayUp.Infrastructure.Persistence;
+using MyClub.PlayUp.Infrastructure.Persistence.Locking;
 using Npgsql;
 using Xunit;
 

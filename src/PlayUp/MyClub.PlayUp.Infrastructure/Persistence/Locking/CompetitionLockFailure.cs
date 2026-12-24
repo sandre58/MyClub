@@ -6,7 +6,7 @@
 
 using Npgsql;
 
-namespace MyClub.PlayUp.Infrastructure.Persistence;
+namespace MyClub.PlayUp.Infrastructure.Persistence.Locking;
 
 /// <summary>
 /// Detects PostgreSQL lock contention errors for competition exclusive writes.

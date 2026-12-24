@@ -9,6 +9,8 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Infrastructure.Persistence.Accessors;
+using MyClub.PlayUp.Infrastructure.Persistence.Rows;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence.Repositories;
 

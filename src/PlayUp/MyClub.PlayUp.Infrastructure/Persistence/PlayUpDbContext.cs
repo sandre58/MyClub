@@ -11,7 +11,8 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
-using MyClub.PlayUp.Infrastructure.DependencyInjection;
+using MyClub.PlayUp.Infrastructure.Persistence.Errors;
+using MyClub.PlayUp.Infrastructure.Persistence.Locking;
 using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence;

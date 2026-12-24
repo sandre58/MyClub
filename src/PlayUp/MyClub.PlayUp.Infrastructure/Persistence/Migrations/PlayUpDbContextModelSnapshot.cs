@@ -458,7 +458,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("stage_standing_penalties");
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.CompetitionStageRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.CompetitionStageRef", b =>
             {
                 b.Property<Guid>("CompetitionId")
                     .HasColumnType("uuid")
@@ -479,7 +479,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("competition_stage_refs");
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.FixtureAttachmentRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.FixtureAttachmentRef", b =>
             {
                 b.Property<Guid>("FixtureId")
                     .HasColumnType("uuid")
@@ -500,7 +500,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("fixture_attachments");
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.GroupEntryRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.GroupEntryRef", b =>
             {
                 b.Property<Guid>("GroupId")
                     .HasColumnType("uuid")
@@ -1215,7 +1215,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.CompetitionStageRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.CompetitionStageRef", b =>
             {
                 b.HasOne("MyClub.PlayUp.Domain.Competitions.Competition", null)
                     .WithMany()
@@ -1230,7 +1230,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.FixtureAttachmentRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.FixtureAttachmentRef", b =>
             {
                 b.HasOne("MyClub.PlayUp.Domain.Stages.Fixture", null)
                     .WithMany()
@@ -1245,7 +1245,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.GroupEntryRef", b =>
+        modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.Rows.GroupEntryRef", b =>
             {
                 b.HasOne("MyClub.PlayUp.Domain.Stages.Group", null)
                     .WithMany()

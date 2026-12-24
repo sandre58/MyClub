@@ -9,7 +9,7 @@ using System.Runtime.CompilerServices;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 
-namespace MyClub.PlayUp.Infrastructure.Persistence;
+namespace MyClub.PlayUp.Infrastructure.Persistence.Accessors;
 
 /// <summary>
 /// Reads and hydrates Competition._stageIds without exposing a Domain persistence API.

@@ -14,6 +14,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.Persistence;
+using MyClub.PlayUp.Infrastructure.Persistence.Locking;
 using MyClub.PlayUp.TestKit;
 using Npgsql;
 using Xunit;

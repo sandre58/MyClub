@@ -8,6 +8,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Infrastructure.Persistence.Accessors;
+using MyClub.PlayUp.Infrastructure.Persistence.Rows;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence.SaveInterceptors;
 
@@ -83,7 +85,9 @@ internal sealed class CompetitionOrderedCollectionsInterceptor : SaveChangesInte
             {
                 context.Add(new CompetitionStageRef
                 {
-                    CompetitionId = competition.Id, StageId = stageId, SortOrder = index
+                    CompetitionId = competition.Id,
+                    StageId = stageId,
+                    SortOrder = index
                 });
             }
             else

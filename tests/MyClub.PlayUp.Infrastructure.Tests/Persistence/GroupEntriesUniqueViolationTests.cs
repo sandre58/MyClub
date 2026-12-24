@@ -7,6 +7,7 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using MyClub.PlayUp.Infrastructure.Persistence;
+using MyClub.PlayUp.Infrastructure.Persistence.Errors;
 using Npgsql;
 using Xunit;
 

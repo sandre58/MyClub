@@ -8,8 +8,9 @@ using Microsoft.EntityFrameworkCore;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.Infrastructure.Persistence.Rows;
 
-namespace MyClub.PlayUp.Infrastructure.Persistence;
+namespace MyClub.PlayUp.Infrastructure.Persistence.Accessors;
 
 /// <summary>
 /// Shared EF Core loading and hydration for the <see cref="Stage"/> aggregate graph.

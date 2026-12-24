@@ -9,7 +9,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Infrastructure.Persistence;
+namespace MyClub.PlayUp.Infrastructure.Persistence.Accessors;
 
 /// <summary>
 /// Reorders owned collections on stage satellite aggregates from persisted <c>sort_order</c> columns.

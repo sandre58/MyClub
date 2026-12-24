@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Infrastructure.DependencyInjection;
+using MyClub.PlayUp.Infrastructure.Persistence;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 
@@ -77,11 +77,11 @@ internal static class OutboxConsumerReadingRule
     /// Minimum duration a gap observation must stay stable before <c>nextPosition</c> may advance across it.
     /// </summary>
     /// <remarks>
-    /// Set to <see cref="PlayUpInfrastructureServiceCollectionExtensions.DefaultNpgsqlCommandTimeoutSeconds"/> because
+    /// Set to <see cref="PlayUpNpgsqlDefaults.CommandTimeoutSeconds"/> because
     /// outbox rows are inserted during <c>SaveChanges</c> inside the same database transaction that must commit or
     /// roll back; a row invisible to other sessions therefore cannot legitimately outlast command timeout under
     /// normal Play'Up exclusive-write usage.
     /// </remarks>
     public static readonly TimeSpan GapSkipVisibilityGrace = TimeSpan.FromSeconds(
-        PlayUpInfrastructureServiceCollectionExtensions.DefaultNpgsqlCommandTimeoutSeconds);
+        PlayUpNpgsqlDefaults.CommandTimeoutSeconds);
 }

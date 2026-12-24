@@ -15,6 +15,7 @@ using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.Persistence;
 using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 using MyClub.PlayUp.Infrastructure.Persistence.Repositories;
+using MyClub.PlayUp.Infrastructure.Persistence.Rows;
 using MyClub.PlayUp.Infrastructure.Tests.Common;
 using Xunit;
 

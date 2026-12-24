@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace MyClub.PlayUp.Infrastructure.DependencyInjection;
+namespace MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 
 /// <summary>
 /// Outbox retention settings. <see cref="ConsumerWatermark"/> stays unset until a consumer exists.

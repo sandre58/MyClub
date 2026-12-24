@@ -10,6 +10,7 @@ using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Infrastructure.Persistence;
+using MyClub.PlayUp.Infrastructure.Persistence.Locking;
 using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 using MyClub.PlayUp.Infrastructure.Persistence.Repositories;
 using MyClub.PlayUp.Infrastructure.Persistence.SaveInterceptors;
@@ -25,7 +26,7 @@ public static class PlayUpInfrastructureServiceCollectionExtensions
     /// <summary>
     /// Default Npgsql command timeout in seconds for Play'Up infrastructure registration.
     /// </summary>
-    public const int DefaultNpgsqlCommandTimeoutSeconds = 30;
+    public const int DefaultNpgsqlCommandTimeoutSeconds = PlayUpNpgsqlDefaults.CommandTimeoutSeconds;
 
     /// <summary>
     /// Adds the Play'Up DbContext (PostgreSQL), ordered-collection interceptors, repositories, unit of work, and system

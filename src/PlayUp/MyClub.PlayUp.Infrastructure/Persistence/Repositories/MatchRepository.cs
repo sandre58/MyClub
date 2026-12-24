@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Infrastructure.Persistence.Accessors;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence.Repositories;
 

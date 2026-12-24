@@ -7,7 +7,7 @@
 using System.Reflection;
 using MyClub.PlayUp.Domain.Matches;
 
-namespace MyClub.PlayUp.Infrastructure.Persistence;
+namespace MyClub.PlayUp.Infrastructure.Persistence.Accessors;
 
 /// <summary>
 /// Reads and reorders Match._declaredParticipations without exposing a Domain persistence API.

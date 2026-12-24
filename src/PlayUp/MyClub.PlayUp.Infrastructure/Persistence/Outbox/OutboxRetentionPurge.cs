@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using Microsoft.EntityFrameworkCore;
-using MyClub.PlayUp.Infrastructure.DependencyInjection;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 
