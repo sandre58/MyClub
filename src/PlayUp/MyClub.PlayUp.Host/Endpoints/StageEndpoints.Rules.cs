@@ -34,8 +34,7 @@ internal static partial class StageEndpoints
                 CancellationToken cancellationToken) =>
             {
                 ArgumentNullException.ThrowIfNull(request);
-                if (!Enum.TryParse<MatchGenerationFormat>(request.Format, true, out var format)
-                    || !Enum.IsDefined(format))
+                if (request.Format is not { } format || !Enum.IsDefined(format))
                 {
                     throw InvalidRequestBody();
                 }

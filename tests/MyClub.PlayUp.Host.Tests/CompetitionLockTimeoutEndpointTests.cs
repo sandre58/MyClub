@@ -45,7 +45,8 @@ public sealed class CompetitionLockTimeoutEndpointTests(HostPostgresFixture fixt
 
         using var response = await client.PostAsJsonAsync(
             RecordedGoalsUri(seed.MatchId),
-            new RecordGoalRequest(seed.ScorerMemberId.Value, Side.Home));
+            new RecordGoalRequest(seed.ScorerMemberId.Value, Side.Home),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.CompetitionLockTimeout);
@@ -73,7 +74,8 @@ public sealed class CompetitionLockTimeoutEndpointTests(HostPostgresFixture fixt
             $"/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/membership",
             new SetGroupEntriesRequest(
                 [.. seed.EntryIds.Select(id => id.Value)],
-                []));
+                []),
+            HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.CompetitionLockTimeout);

@@ -97,27 +97,24 @@ public static class StructureRequestMapper
     }
 
     /// <summary>
-    /// Maps a Before/After wire token to <see cref="StageInsertPosition"/>.
+    /// Maps a Before/After insert position. Absent or null is refused.
     /// </summary>
-    /// <param name="position">HTTP position token.</param>
+    /// <param name="position">HTTP position.</param>
     /// <returns>The application position.</returns>
-    public static StageInsertPosition ToStageInsertPosition(string? position)
+    public static StageInsertPosition ToStageInsertPosition(StageInsertPosition? position)
     {
-        if (string.IsNullOrWhiteSpace(position))
+        if (position is null)
         {
             throw new ApplicationFailureException(
                 "Position is required (Before or After).",
                 ApplicationErrorCodes.InvalidStructureIntent);
         }
 
-        var token = position.Trim();
-        return token.Equals("Before", StringComparison.OrdinalIgnoreCase)
-            ? StageInsertPosition.Before
-            : token.Equals("After", StringComparison.OrdinalIgnoreCase)
-                ? StageInsertPosition.After
-                : throw new ApplicationFailureException(
-                    $"Unknown stage insert position '{position}'. Expected Before or After.",
-                    ApplicationErrorCodes.InvalidStructureIntent);
+        return Enum.IsDefined(position.Value)
+            ? position.Value
+            : throw new ApplicationFailureException(
+                $"Unknown stage insert position '{position}'. Expected Before or After.",
+                ApplicationErrorCodes.InvalidStructureIntent);
     }
 
     /// <summary>
@@ -167,7 +164,7 @@ public static class StructureRequestMapper
     }
 
     private static StructureIntent ToStructureIntent(
-        string formatRaw,
+        StructureFormatKind format,
         string? stageName,
         int? groupCount,
         int? participantsPerGroup,
@@ -176,12 +173,12 @@ public static class StructureRequestMapper
         int? firstRoundConfrontations,
         int? roundCount,
         bool? thirdPlace,
-        string? matchGenerationFormatRaw,
+        MatchGenerationFormat? matchGenerationFormat,
         int? swissRoundCount,
         int? swissTeamCount,
         int? competitionMaximumTeams = null) =>
         StructureIntentWireResolver.Resolve(
-            formatRaw,
+            format,
             stageName,
             groupCount,
             participantsPerGroup,
@@ -190,7 +187,7 @@ public static class StructureRequestMapper
             firstRoundConfrontations,
             roundCount,
             thirdPlace,
-            matchGenerationFormatRaw,
+            matchGenerationFormat,
             swissRoundCount,
             swissTeamCount,
             competitionMaximumTeams);

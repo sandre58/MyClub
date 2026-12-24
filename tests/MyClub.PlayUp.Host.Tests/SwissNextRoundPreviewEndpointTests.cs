@@ -48,7 +48,8 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
         var matchdayCountBefore = await CountMatchdaysAsync(factory, stageId);
         using var generateResponse = await client.PostAsJsonAsync(
             GenerateNextRoundUri(stageId),
-            new GenerateNextRoundRequest(preview.PreviewFingerprint));
+            new GenerateNextRoundRequest(preview.PreviewFingerprint),
+            HostJson.Options);
         generateResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
 
         var matchdayCountAfter = await CountMatchdaysAsync(factory, stageId);
@@ -124,7 +125,8 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
 
         using var generateResponse = await client.PostAsJsonAsync(
             GenerateNextRoundUri(stageId),
-            new GenerateNextRoundRequest(preview!.PreviewFingerprint));
+            new GenerateNextRoundRequest(preview!.PreviewFingerprint),
+            HostJson.Options);
         generateResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await generateResponse.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         problem!.Extensions["code"]!.ToString().Should().Be(ApplicationErrorCodes.SwissRoundPreviewStale);

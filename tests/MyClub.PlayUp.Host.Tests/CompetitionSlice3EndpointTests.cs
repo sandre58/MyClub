@@ -6,6 +6,7 @@
 
 using System.Net;
 using FluentAssertions;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
@@ -29,7 +30,8 @@ public sealed class CompetitionSlice3EndpointTests(HostPostgresFixture fixture)
 
         using var structureResponse = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
-            new ConfigureStructureRequest("Championship"));
+            new ConfigureStructureRequest(StructureFormatKind.Championship),
+            HostJson.Options);
         structureResponse.EnsureSuccessStatusCode();
         var org = (await structureResponse.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure;
@@ -63,7 +65,8 @@ public sealed class CompetitionSlice3EndpointTests(HostPostgresFixture fixture)
                 GranularityMinutes: 60,
                 TimeZoneId: "Europe/Paris",
                 ResourceIds: [resourceId],
-                MatchDurationMinutes: 90));
+                MatchDurationMinutes: 90),
+            HostJson.Options);
         generateResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var proposal = await generateResponse.Content.ReadFromJsonAsync<ScheduleProposalDto>(HostJson.Options);
         proposal.Should().NotBeNull();
@@ -73,7 +76,8 @@ public sealed class CompetitionSlice3EndpointTests(HostPostgresFixture fixture)
                 $"/stages/{stageId}/schedule/apply",
                 new ApplyScheduleRequest(
                     proposal.Assignments,
-                    [.. proposal.Assignments.Select(a => a.MatchId)]));
+                    [.. proposal.Assignments.Select(a => a.MatchId)]),
+                HostJson.Options);
             applyResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
     }
@@ -89,7 +93,8 @@ public sealed class CompetitionSlice3EndpointTests(HostPostgresFixture fixture)
 
         using var structureResponse = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
-            new ConfigureStructureRequest("Groups", GroupCount: 2, ParticipantsPerGroup: 2));
+            new ConfigureStructureRequest(StructureFormatKind.Groups, GroupCount: 2, ParticipantsPerGroup: 2),
+            HostJson.Options);
         var org = (await structureResponse.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure;
         var stageId = org.Format.PrimaryStageId!.Value;
@@ -98,12 +103,14 @@ public sealed class CompetitionSlice3EndpointTests(HostPostgresFixture fixture)
 
         using var drawRules = await client.PutAsJsonAsync(
             $"/stages/{stageId}/draw-rules",
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random, NumberOfPots: 2));
+            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random, NumberOfPots: 2),
+            HostJson.Options);
         drawRules.EnsureSuccessStatusCode();
 
         using var createDraw = await client.PostAsJsonAsync(
             $"/stages/{stageId}/draws",
-            new CreateDrawRequest("Group"));
+            new CreateDrawRequest(DrawResolutionKind.Group),
+            HostJson.Options);
         createDraw.StatusCode.Should().Be(HttpStatusCode.Created);
         var draw = await createDraw.Content.ReadFromJsonAsync<DrawSummaryDto>(HostJson.Options);
         draw!.Kind.Should().Be(DrawResolutionKind.Group);
@@ -155,7 +162,8 @@ public sealed class CompetitionSlice3EndpointTests(HostPostgresFixture fixture)
 
         using var structureResponse = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
-            new ConfigureStructureRequest("Cup", BracketSize: 4));
+            new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4),
+            HostJson.Options);
         var org = (await structureResponse.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure;
         var stageId = org.Format.PrimaryStageId!.Value;
@@ -164,12 +172,14 @@ public sealed class CompetitionSlice3EndpointTests(HostPostgresFixture fixture)
 
         using var drawRules = await client.PutAsJsonAsync(
             $"/stages/{stageId}/draw-rules",
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random));
+            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random),
+            HostJson.Options);
         drawRules.EnsureSuccessStatusCode();
 
         using var createDraw = await client.PostAsJsonAsync(
             $"/stages/{stageId}/draws",
-            new CreateDrawRequest("Slot"));
+            new CreateDrawRequest(DrawResolutionKind.Slot),
+            HostJson.Options);
         createDraw.EnsureSuccessStatusCode();
         var draw = await createDraw.Content.ReadFromJsonAsync<DrawSummaryDto>(HostJson.Options);
         draw!.Kind.Should().Be(DrawResolutionKind.Slot);
@@ -194,7 +204,8 @@ public sealed class CompetitionSlice3EndpointTests(HostPostgresFixture fixture)
 
         using var materialize = await client.PostAsJsonAsync(
             $"/stages/{stageId}/matches/materialize-from-slots",
-            new MaterializeCupFromOccupiedSlotsRequest(["P1", "P2"]));
+            new MaterializeCupFromOccupiedSlotsRequest(["P1", "P2"]),
+            HostJson.Options);
         materialize.StatusCode.Should().Be(HttpStatusCode.OK);
 
         using var structureAfter = await client.GetAsync($"/competitions/{competitionId}/structure");
@@ -207,7 +218,8 @@ public sealed class CompetitionSlice3EndpointTests(HostPostgresFixture fixture)
     {
         using var createResponse = await client.PostAsJsonAsync(
             "/competitions",
-            new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"));
+            new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"),
+            HostJson.Options);
         createResponse.EnsureSuccessStatusCode();
         var created = await createResponse.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
         return created!.Id;
@@ -220,7 +232,8 @@ public sealed class CompetitionSlice3EndpointTests(HostPostgresFixture fixture)
         {
             using var response = await client.PostAsJsonAsync(
                 $"/competitions/{competitionId}/entries",
-                new AddEntryRequest($"Team {i}"));
+                new AddEntryRequest($"Team {i}"),
+                HostJson.Options);
             response.EnsureSuccessStatusCode();
             view = await response.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         }
@@ -232,7 +245,8 @@ public sealed class CompetitionSlice3EndpointTests(HostPostgresFixture fixture)
     {
         using var affectation = await client.PutAsJsonAsync(
             $"/stages/{stageId}/manual-entries",
-            new EntryIdsRequest(entryIds));
+            new EntryIdsRequest(entryIds),
+            HostJson.Options);
         affectation.EnsureSuccessStatusCode();
     }
 }

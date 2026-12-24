@@ -221,7 +221,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
         SetupStageWriteEnvelope(stages, matches, competitions, unitOfWork, scenario.Competition, scenario.Stage);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
-        await executor.BindStageRegulationAsync(scenario.Stage.Id, BindStageRegulation.ScopeMatch);
+        await executor.BindStageRegulationAsync(scenario.Stage.Id, BindStageRegulationScope.Match);
 
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -229,7 +229,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     [Fact]
     public async Task BindStageRegulationAsync_when_stage_missing_throws_without_lock_or_saveAsync() =>
         await AssertStageMissingAsync(stageId => executor =>
-            executor.BindStageRegulationAsync(stageId, BindStageRegulation.ScopeMatch));
+            executor.BindStageRegulationAsync(stageId, BindStageRegulationScope.Match));
 
     [Fact]
     public async Task ReplaceStageDrawRulesAsync_saves_once_under_stage_competition_lockAsync()

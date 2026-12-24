@@ -38,14 +38,16 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
         using var client = factory.CreateClient();
         using var createDraw = await client.PostAsJsonAsync(
             $"/stages/{stageId.Value}/draws",
-            new CreateDrawRequest("Slot"));
+            new CreateDrawRequest(DrawResolutionKind.Slot),
+            HostJson.Options);
         createDraw.StatusCode.Should().Be(HttpStatusCode.Created);
         var summary = await createDraw.Content.ReadFromJsonAsync<DrawSummaryDto>(HostJson.Options);
         var drawId = summary!.DrawId;
 
         using var inputs = await client.PostAsJsonAsync(
             $"/stages/{stageId.Value}/draws/{drawId}/inputs",
-            new ConfigureDrawInputsRequest());
+            new ConfigureDrawInputsRequest(),
+            HostJson.Options);
         inputs.EnsureSuccessStatusCode();
 
         using var generate = await client.PostAsync(

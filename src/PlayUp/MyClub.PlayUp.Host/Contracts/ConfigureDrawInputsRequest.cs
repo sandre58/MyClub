@@ -4,6 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Domain.Stages;
+
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
@@ -14,4 +16,4 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// Partial draws unplaced teams into free slots and leaves occupants out of the pool.
 /// Omitted or null → Default (Fixed* from occupancy).
 /// </param>
-public sealed record ConfigureDrawInputsRequest(string? Intent = null);
+public sealed record ConfigureDrawInputsRequest(DrawInputsIntent? Intent = null);

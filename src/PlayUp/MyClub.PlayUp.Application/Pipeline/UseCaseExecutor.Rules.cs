@@ -289,7 +289,7 @@ public sealed partial class UseCaseExecutor
     /// </summary>
     public async Task BindStageRegulationAsync(
         StageId stageId,
-        string scope,
+        BindStageRegulationScope scope,
         CancellationToken cancellationToken = default) =>
         await ExecuteOnStageCompetitionAsync(
             stageId,

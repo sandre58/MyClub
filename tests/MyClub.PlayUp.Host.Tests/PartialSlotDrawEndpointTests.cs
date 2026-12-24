@@ -38,7 +38,8 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
 
         using var inputs = await client.PostAsJsonAsync(
             InputsUri(seed.StageId, drawId),
-            new ConfigureDrawInputsRequest("Partial"));
+            new ConfigureDrawInputsRequest(DrawInputsIntent.Partial),
+            HostJson.Options);
         inputs.EnsureSuccessStatusCode();
 
         using var generate = await client.PostAsync(GenerateUri(seed.StageId, drawId), content: null);
@@ -76,7 +77,8 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
 
         using var inputs = await client.PostAsJsonAsync(
             InputsUri(seed.StageId, drawId),
-            new ConfigureDrawInputsRequest("Partial"));
+            new ConfigureDrawInputsRequest(DrawInputsIntent.Partial),
+            HostJson.Options);
 
         inputs.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(inputs)).Should().Be(ApplicationErrorCodes.DrawNoFreeSlot);
@@ -93,7 +95,8 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
         var shortDraw = await CreatePartialDrawAsync(client, shortPool.StageId);
         using var notEnough = await client.PostAsJsonAsync(
             InputsUri(shortPool.StageId, shortDraw),
-            new ConfigureDrawInputsRequest("Partial"));
+            new ConfigureDrawInputsRequest(DrawInputsIntent.Partial),
+            HostJson.Options);
         notEnough.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(notEnough)).Should().Be(ApplicationErrorCodes.DrawNotEnoughTeams);
 
@@ -101,7 +104,8 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
         var extraDraw = await CreatePartialDrawAsync(client, extra.StageId);
         using var tooMany = await client.PostAsJsonAsync(
             InputsUri(extra.StageId, extraDraw),
-            new ConfigureDrawInputsRequest("Partial"));
+            new ConfigureDrawInputsRequest(DrawInputsIntent.Partial),
+            HostJson.Options);
         tooMany.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(tooMany)).Should().Be(ApplicationErrorCodes.DrawTooManyTeams);
         (await ReloadAsync(factory, extra.StageId)).FindSlot("S2")!.EntryId.Should().BeNull();
@@ -148,7 +152,8 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
     {
         using var create = await client.PostAsJsonAsync(
             $"/stages/{stageId.Value}/draws",
-            new CreateDrawRequest("Slot", "Partial"));
+            new CreateDrawRequest(DrawResolutionKind.Slot, DrawInputsIntent.Partial),
+            HostJson.Options);
         create.EnsureSuccessStatusCode();
         var summary = await create.Content.ReadFromJsonAsync<DrawSummaryDto>(HostJson.Options);
         return new DrawId(summary!.DrawId);
