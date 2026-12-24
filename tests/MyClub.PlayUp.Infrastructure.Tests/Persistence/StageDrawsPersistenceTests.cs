@@ -47,7 +47,7 @@ public sealed class StageDrawsPersistenceTests(PostgresFixture fixture)
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
             var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
-            var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
             stages.Add(stage);
             stageDrawsRepository.AddDraws(draws);
             await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();

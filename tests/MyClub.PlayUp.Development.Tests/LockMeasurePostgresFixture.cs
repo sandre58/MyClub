@@ -17,7 +17,6 @@ using MyClub.PlayUp.Development.Tests.Support;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence;
-using MyClub.PlayUp.Infrastructure.Persistence.Locking;
 using Npgsql;
 using Testcontainers.PostgreSql;
 using Xunit;

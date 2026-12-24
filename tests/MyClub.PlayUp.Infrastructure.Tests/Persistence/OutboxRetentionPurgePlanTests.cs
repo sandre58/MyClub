@@ -102,11 +102,10 @@ public sealed class OutboxRetentionPurgePlanTests : IAsyncLifetime
             CancellationToken cancellationToken = default)
         {
             // The last DELETE wins: the purge statement runs after the arrange-step DELETE.
-            if (command.CommandText.StartsWith("DELETE FROM outbox_messages", StringComparison.Ordinal))
-            {
-                CommandText = command.CommandText;
-                Parameters = [.. command.Parameters.Cast<NpgsqlParameter>().Select(parameter => parameter.Clone())];
-            }
+            if (!command.CommandText.StartsWith("DELETE FROM outbox_messages", StringComparison.Ordinal))
+                return ValueTask.FromResult(result);
+            CommandText = command.CommandText;
+            Parameters = [.. command.Parameters.Cast<NpgsqlParameter>().Select(parameter => parameter.Clone())];
 
             return ValueTask.FromResult(result);
         }

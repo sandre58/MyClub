@@ -340,7 +340,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
         var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
-        var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
         stages.Add(stage);
@@ -385,7 +385,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
@@ -431,7 +431,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
         stages.Add(source);
@@ -472,7 +472,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
         stages.Add(source);
@@ -589,7 +589,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
         stages.Add(source);
@@ -616,7 +616,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
         stages.Add(stage);

@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
@@ -13,7 +12,6 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
-using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Tests.Common;
@@ -23,7 +21,8 @@ using Xunit;
 namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;
 
 /// <summary>
-/// Saving one tracked match must not run <see cref="ChangeTracker.DetectChanges" /> once per loaded fixture or group.
+/// Saving one tracked match must not run
+/// <see cref="Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker.DetectChanges" /> once per loaded fixture or group.
 /// </summary>
 [Collection("postgres")]
 [Trait("Category", "Integration")]
@@ -112,7 +111,7 @@ public sealed class OrderedCollectionSaveDetectChangesPersistenceTests(PostgresF
             matches.Add(match);
         }
 
-        var fixtureCount = configured.Stage.Matchdays.SelectMany(matchday => matchday.Fixtures).Count();
+        var fixtureCount = configured.Stage.Matchdays.Sum(matchday => matchday.Fixtures.Count);
         materialized.CreatedMatches.Should().HaveCount(teamCount * (teamCount - 1) / 2);
 
         await unitOfWork.SaveChangesAsync();
