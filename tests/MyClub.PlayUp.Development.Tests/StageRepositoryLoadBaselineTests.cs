@@ -33,8 +33,8 @@ public sealed class StageRepositoryLoadBaselineTests(
     {
         var stageId = await SeedSingleStageAsync("cup-qf-sf");
 
-        var summarySql = await MeasureAsync(stages =>
-            stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Summary));
+        var statusSql = await MeasureAsync(async stages =>
+            _ = await stages.GetStatusReadOnlyAsync(stageId));
         var structureSql = await MeasureAsync(stages =>
             stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Structure));
         var structureSlotsSql = await MeasureAsync(async stages =>
@@ -52,15 +52,15 @@ public sealed class StageRepositoryLoadBaselineTests(
             "cup-qf-sf — single stage (QF stage, 4 entries, played matches)",
             new Dictionary<string, int>
             {
-                ["GetByIdReadOnly(Summary)"] = summarySql,
+                ["GetStatusReadOnly"] = statusSql,
                 ["GetByIdReadOnly(Structure) — includes + hydration"] = structureSql,
                 ["GetByIdsReadOnly(Structure + Slots)"] = structureSlotsSql,
                 ["GetByIdReadOnly(Full)"] = fullReadSql,
                 ["GetByIdForUpdate(Full)"] = fullUpdateSql,
-                ["Structure hydration surplus over Summary"] = structureSql - summarySql
             });
 
-        structureSql.Should().BeGreaterThan(summarySql);
+        statusSql.Should().Be(1, "status is a single-column projection without graph load");
+        structureSql.Should().BeGreaterThan(statusSql);
         structureSql.Should().BeLessThanOrEqualTo(
             15,
             "Structure includes plus hydration (+1 SQL for group resolution provenance include)");
