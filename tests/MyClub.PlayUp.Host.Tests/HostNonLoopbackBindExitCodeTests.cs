@@ -17,7 +17,7 @@ namespace MyClub.PlayUp.Host.Tests;
 public sealed class HostNonLoopbackBindExitCodeTests
 {
     [Fact]
-    public async Task Refused_non_loopback_bind_logs_critical_and_exits_with_error_code()
+    public async Task Refused_non_loopback_bind_logs_critical_and_exits_with_error_codeAsync()
     {
         var startInfo = new ProcessStartInfo("dotnet")
         {
