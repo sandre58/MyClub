@@ -8,8 +8,6 @@ using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-using MyClub.PlayUp.Infrastructure.Persistence.Locking;
-
 namespace MyClub.PlayUp.Development.Tests.Diagnostics;
 
 /// <summary>

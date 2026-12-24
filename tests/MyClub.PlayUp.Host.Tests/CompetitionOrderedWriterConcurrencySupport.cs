@@ -7,7 +7,6 @@
 using System.Net;
 using FluentAssertions;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Infrastructure.Persistence;
 using MyClub.PlayUp.Infrastructure.Persistence.Locking;
 using Npgsql;
 

@@ -40,7 +40,7 @@ public sealed class PlayUpDatabaseReset(IServiceScopeFactory scopeFactory) : IPl
         {
             await admin.OpenAsync(cancellationToken).ConfigureAwait(false);
 #pragma warning disable CA2100
-            using var command = new NpgsqlCommand(
+            await using var command = new NpgsqlCommand(
                 $"DROP DATABASE IF EXISTS \"{databaseName}\" WITH (FORCE); CREATE DATABASE \"{databaseName}\";",
                 admin);
 #pragma warning restore CA2100

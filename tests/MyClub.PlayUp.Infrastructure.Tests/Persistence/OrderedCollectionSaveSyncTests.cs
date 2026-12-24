@@ -36,13 +36,15 @@ public sealed class OrderedCollectionSaveSyncTests
 
         await using (var context = PlayUpInMemory.CreateContext(databaseName))
         {
-            var loadedWithoutHydration = await context.Set<Competition>()
+            await context.Set<Competition>()
                 .SingleAsync(candidate => candidate.Id == id);
 
             context.ChangeTracker.AutoDetectChangesEnabled.Should().BeTrue();
 
-            var act = async () => await ((IUnitOfWork)context).SaveChangesAsync();
-            await act.Should().ThrowAsync<InvalidOperationException>()
+            await context
+                .Awaiting(c => ((IUnitOfWork)c).SaveChangesAsync())
+                .Should()
+                .ThrowAsync<InvalidOperationException>()
                 .WithMessage("*StageIds were not hydrated*");
 
             context.ChangeTracker.AutoDetectChangesEnabled.Should().BeTrue();

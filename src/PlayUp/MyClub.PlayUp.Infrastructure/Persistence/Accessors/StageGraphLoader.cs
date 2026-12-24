@@ -265,72 +265,6 @@ internal sealed class StageGraphLoader(PlayUpDbContext context)
             return ([], [], []);
         }
 
-        if (!context.Database.IsRelational())
-        {
-            return await LoadStructureChildSortOrdersWithEfAsync(
-                    roundIds,
-                    matchdayIds,
-                    fixtureIds,
-                    cancellationToken)
-                .ConfigureAwait(false);
-        }
-
-        var roundGuids = roundIds.Select(id => id.Value).ToArray();
-        var matchdayGuids = matchdayIds.Select(id => id.Value).ToArray();
-        var fixtureGuids = fixtureIds.Select(id => id.Value).ToArray();
-
-        var rows = await context.Database
-            .SqlQueryRaw<StructureChildSortOrderRow>(
-                """
-                SELECT r.id AS "Id", r.sort_order AS "SortOrder", 0 AS "Kind"
-                FROM rounds AS r
-                WHERE r.id = ANY ({0})
-                UNION ALL
-                SELECT m.id, m.sort_order, 1
-                FROM matchdays AS m
-                WHERE m.id = ANY ({1})
-                UNION ALL
-                SELECT f.id, f.sort_order, 2
-                FROM fixtures AS f
-                WHERE f.id = ANY ({2})
-                """,
-                roundGuids,
-                matchdayGuids,
-                fixtureGuids)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
-
-        var roundSortOrders = new Dictionary<RoundId, int>(roundIds.Length);
-        var matchdaySortOrders = new Dictionary<MatchdayId, int>(matchdayIds.Length);
-        var fixtureSortOrders = new Dictionary<FixtureId, int>(fixtureIds.Length);
-        foreach (var row in rows)
-        {
-            switch (row.Kind)
-            {
-                case 0:
-                    roundSortOrders[new RoundId(row.Id)] = row.SortOrder;
-                    break;
-                case 1:
-                    matchdaySortOrders[new MatchdayId(row.Id)] = row.SortOrder;
-                    break;
-                case 2:
-                    fixtureSortOrders[new FixtureId(row.Id)] = row.SortOrder;
-                    break;
-            }
-        }
-
-        return (roundSortOrders, matchdaySortOrders, fixtureSortOrders);
-    }
-
-    private async Task<(
-        Dictionary<RoundId, int> Rounds,
-        Dictionary<MatchdayId, int> Matchdays,
-        Dictionary<FixtureId, int> Fixtures)> LoadStructureChildSortOrdersWithEfAsync(
-        RoundId[] roundIds,
-        MatchdayId[] matchdayIds,
-        FixtureId[] fixtureIds,
-        CancellationToken cancellationToken)
-    {
         var roundSortOrders = roundIds.Length == 0
             ? []
             : await context.Set<Round>()
@@ -359,14 +293,5 @@ internal sealed class StageGraphLoader(PlayUpDbContext context)
                 .ConfigureAwait(false);
 
         return (roundSortOrders, matchdaySortOrders, fixtureSortOrders);
-    }
-
-    private sealed class StructureChildSortOrderRow
-    {
-        public Guid Id { get; init; }
-
-        public int SortOrder { get; init; }
-
-        public int Kind { get; init; }
     }
 }

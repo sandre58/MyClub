@@ -10,8 +10,10 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 namespace MyClub.PlayUp.Infrastructure.Persistence.SaveInterceptors;
 
 /// <summary>
-/// Runs ordered-collection sync with a single upfront <see cref="ChangeTracker.DetectChanges" /> pass and
-/// <see cref="ChangeTracker.AutoDetectChangesEnabled" /> disabled so <see cref="DbSet{TEntity}.Local" /> does not
+/// Runs ordered-collection sync with a single upfront
+/// <see cref="Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker.DetectChanges" /> pass and
+/// <see cref="Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker.AutoDetectChangesEnabled" /> disabled so
+/// <see cref="DbSet{TEntity}.Local" /> does not
 /// re-scan the whole graph on every group or fixture.
 /// </summary>
 internal static class OrderedCollectionSaveSync
