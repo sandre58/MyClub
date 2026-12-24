@@ -17,6 +17,11 @@ public static class MediaErrorCodes
     public const string InvalidContentType = "Media.InvalidContentType";
 
     /// <summary>
+    /// Payload bytes do not match the declared image content type.
+    /// </summary>
+    public const string ContentTypeMismatch = "Media.ContentTypeMismatch";
+
+    /// <summary>
     /// Payload exceeds the maximum allowed size.
     /// </summary>
     public const string PayloadTooLarge = "Media.PayloadTooLarge";

@@ -216,6 +216,7 @@
   },
   "Media": {
     "ContentUnavailable": "The file could not be opened.",
+    "ContentTypeMismatch": "The file content does not match the declared image type.",
     "InvalidByteSize": "The file is empty or invalid.",
     "InvalidContentType": "This file type is not allowed.",
     "InvalidMediaId": "Invalid file reference.",

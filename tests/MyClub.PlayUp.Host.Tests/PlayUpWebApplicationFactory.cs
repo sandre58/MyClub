@@ -24,6 +24,8 @@ internal sealed class PlayUpWebApplicationFactory(
         "myclub-media-host-tests",
         Guid.NewGuid().ToString("N"));
 
+    internal string MediaStorageRoot => _mediaStorageRoot;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
