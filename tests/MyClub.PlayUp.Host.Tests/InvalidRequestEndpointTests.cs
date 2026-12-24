@@ -7,7 +7,6 @@
 using System.Net;
 using System.Text;
 using FluentAssertions;
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -72,7 +71,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             ("PUT", $"/stages/{cup}/progression-rules", """{"intents":[null]}"""),
             ("PUT", $"/stages/{cup}/final-ranking-rules", """{"paths":[null]}"""),
             ("PUT", $"/stages/{cup}/final-ranking-rules", """{"paths":[{"outcome":"Winner","rank":1}]}"""),
-            ("PUT", $"/stages/{cup}/tie-format-edits", """{"roundEdits":[null]}"""),
+            ("PUT", $"/stages/{cup}/tie-format-edits", """{"roundEdits":[null]}""")
         };
 
         foreach (var (method, url, body) in cases)
@@ -129,7 +128,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             ("PUT", $"/matches/{Guid.NewGuid()}/running-score", new SetRunningScoreRequest(-1, 0), MatchErrorCodes.InvalidRunningScore),
             ("POST", $"/matches/{Guid.NewGuid()}/declared-participations", new { }, CommonErrorCodes.IdEmpty),
             ("POST", $"/matches/{Guid.NewGuid()}/finish", new FinishMatchRequest(ResultType.Played, -1, 0), MatchErrorCodes.InvalidResult),
-            ("PUT", $"/matches/{Guid.NewGuid()}/result", new FinishMatchRequest(ResultType.Played, 1, 1, PenaltyShootoutHomeGoals: 3), MatchErrorCodes.InvalidResult),
+            ("PUT", $"/matches/{Guid.NewGuid()}/result", new FinishMatchRequest(ResultType.Played, 1, 1, PenaltyShootoutHomeGoals: 3), MatchErrorCodes.InvalidResult)
         };
 
         foreach (var (method, url, body, code) in cases)
@@ -155,20 +154,20 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
         var other = intent with { IntentId = Guid.NewGuid(), Order = 2 };
         var progression = new ProgressionIntentRequest(null, 1, roundId, ProgressionOutcome.Winner, championship);
         var path = new FinalRankingPathRequest(ProgressionOutcome.Winner, 1, "P1");
-        var qualification = $"/stages/{championship}/qualification-rules";
+        var qualificationUrl = $"/stages/{championship}/qualification-rules";
 
         var cases = new (string Url, object Body, string Code)[]
         {
-            (qualification, Qualification(intent with { Order = 0 }), RulesErrorCodes.QualificationIntentInvalid),
-            (qualification, Qualification(intent with { PositionFrom = 3 }), RulesErrorCodes.QualificationIntentInvalid),
-            (qualification, Qualification(intent with { MinimumPoints = -1 }), RulesErrorCodes.QualificationConditionInvalid),
-            (qualification, Qualification(intent with { DestinationSlotKeys = ["S1"] }), RulesErrorCodes.QualificationPathInvalid),
-            (qualification, Qualification(intent, intent), RulesErrorCodes.QualificationPathInvalid),
-            (qualification, Qualification(intent with { DestinationSlotKeys = ["S1", "S2"] }, other with { DestinationSlotKeys = ["S2", "S3"] }), RulesErrorCodes.QualificationDestinationInvalid),
+            (qualificationUrl, qualification(intent with { Order = 0 }), RulesErrorCodes.QualificationIntentInvalid),
+            (qualificationUrl, qualification(intent with { PositionFrom = 3 }), RulesErrorCodes.QualificationIntentInvalid),
+            (qualificationUrl, qualification(intent with { MinimumPoints = -1 }), RulesErrorCodes.QualificationConditionInvalid),
+            (qualificationUrl, qualification(intent with { DestinationSlotKeys = ["S1"] }), RulesErrorCodes.QualificationPathInvalid),
+            (qualificationUrl, qualification(intent, intent), RulesErrorCodes.QualificationPathInvalid),
+            (qualificationUrl, qualification(intent with { DestinationSlotKeys = ["S1", "S2"] }, other with { DestinationSlotKeys = ["S2", "S3"] }), RulesErrorCodes.QualificationDestinationInvalid),
             ($"/stages/{cup}/progression-rules", new ReplaceStageProgressionRulesRequest([progression with { Order = 0 }]), RulesErrorCodes.ProgressionRulesInvalid),
             ($"/stages/{cup}/progression-rules", new ReplaceStageProgressionRulesRequest([progression, progression]), RulesErrorCodes.ProgressionRulesInvalid),
             ($"/stages/{cup}/final-ranking-rules", new ReplaceStageFinalRankingRulesRequest([path with { Rank = 0 }]), RulesErrorCodes.FinalRankingRulesInvalid),
-            ($"/stages/{cup}/final-ranking-rules", new ReplaceStageFinalRankingRulesRequest([path, path]), RulesErrorCodes.FinalRankingRulesInvalid),
+            ($"/stages/{cup}/final-ranking-rules", new ReplaceStageFinalRankingRulesRequest([path, path]), RulesErrorCodes.FinalRankingRulesInvalid)
         };
 
         foreach (var (url, body, code) in cases)
@@ -179,15 +178,15 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(code);
         }
 
-        static ReplaceStageQualificationRulesRequest Qualification(params QualificationIntentRequest[] intents) => new(intents);
+        return;
+
+        static ReplaceStageQualificationRulesRequest qualification(params QualificationIntentRequest[] intents) => new(intents);
     }
 
     private static async Task<HttpResponseMessage> SendAsync(HttpClient client, string method, string url, string body)
     {
-        using var request = new HttpRequestMessage(new HttpMethod(method), url)
-        {
-            Content = new StringContent(body, Encoding.UTF8, "application/json"),
-        };
+        using var request = new HttpRequestMessage(new HttpMethod(method), url);
+        request.Content = new StringContent(body, Encoding.UTF8, "application/json");
         return await client.SendAsync(request);
     }
 

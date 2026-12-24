@@ -150,9 +150,9 @@ public static partial class StructureViewAssembler
                 readyForMaterialization = activeCount >= 2 && structure.MatchdayCount > 0;
                 break;
             case StructureFormatKind.Groups:
-                if (structure.HasDrawRules && structure.NumberOfPots is not null)
+                readyForDraw = structure is { HasDrawRules: true, NumberOfPots: not null };
+                if (readyForDraw)
                 {
-                    readyForDraw = structure is { GroupCount: >= 2, MatchdayCount: >= 1 };
                     var assigned = primary.Groups.Sum(group => group.EntryIds.Count);
                     readyForMaterialization =
                         assigned >= 2 && primary.Groups.All(group => group.EntryIds.Count >= 2);

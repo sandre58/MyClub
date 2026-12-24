@@ -74,66 +74,64 @@ internal static class StructurePathDestinationIssues
             }
         }
 
-        if (stage.Regulation.ProgressionRules is { } progression)
+        if (stage.Regulation.ProgressionRules is not { } progression) return issues;
+        if (HasDuplicatePersistedProgressionRoundOutcome(progression))
         {
-            if (HasDuplicatePersistedProgressionRoundOutcome(progression))
+            issues.Add(DuplicateProgressionRoundOutcome);
+        }
+
+        foreach (var path in progression.Paths)
+        {
+            if (path.Destination.TargetsPopulation || path.Destination.TargetsForm)
             {
-                issues.Add(DuplicateProgressionRoundOutcome);
-            }
-
-            foreach (var path in progression.Paths)
-            {
-                if (path.Destination.TargetsPopulation || path.Destination.TargetsForm)
-                {
-                    if (path.Destination.StageId.Equals(stage.Id) || !byId.TryGetValue(path.Destination.StageId,
-                            out var formOrPopulationDestination))
-                    {
-                        issues.Add(DanglingProgressionTarget);
-                        continue;
-                    }
-
-                    if (path.Destination.TargetsForm && !PrepareStage.IsFormPlacementEligible(formOrPopulationDestination))
-                    {
-                        issues.Add(DanglingProgressionTarget);
-                    }
-
-                    continue;
-                }
-
-                if (path.Destination.StageId.Equals(stage.Id))
-                {
-                    if (path.Destination.TargetsGroup)
-                    {
-                        if (stage.FindGroup(path.Destination.GroupId!.Value) is null)
-                        {
-                            issues.Add(MissingProgressionDestinationGroup);
-                        }
-                    }
-                    else if (stage.FindSlot(path.Destination.SlotKey) is null)
-                    {
-                        issues.Add(MissingProgressionDestinationSlot);
-                    }
-
-                    continue;
-                }
-
-                if (!byId.TryGetValue(path.Destination.StageId, out var destination))
+                if (path.Destination.StageId.Equals(stage.Id) || !byId.TryGetValue(path.Destination.StageId,
+                        out var formOrPopulationDestination))
                 {
                     issues.Add(DanglingProgressionTarget);
                     continue;
                 }
 
+                if (path.Destination.TargetsForm && !PrepareStage.IsFormPlacementEligible(formOrPopulationDestination))
+                {
+                    issues.Add(DanglingProgressionTarget);
+                }
+
+                continue;
+            }
+
+            if (path.Destination.StageId.Equals(stage.Id))
+            {
                 if (path.Destination.TargetsGroup)
                 {
-                    if (destination.FindGroup(path.Destination.GroupId!.Value) is null)
+                    if (stage.FindGroup(path.Destination.GroupId!.Value) is null)
                     {
                         issues.Add(MissingProgressionDestinationGroup);
                     }
                 }
-                else if (destination.FindSlot(path.Destination.SlotKey) is null)
+                else if (stage.FindSlot(path.Destination.SlotKey) is null)
                 {
                     issues.Add(MissingProgressionDestinationSlot);
                 }
+
+                continue;
+            }
+
+            if (!byId.TryGetValue(path.Destination.StageId, out var destination))
+            {
+                issues.Add(DanglingProgressionTarget);
+                continue;
+            }
+
+            if (path.Destination.TargetsGroup)
+            {
+                if (destination.FindGroup(path.Destination.GroupId!.Value) is null)
+                {
+                    issues.Add(MissingProgressionDestinationGroup);
+                }
+            }
+            else if (destination.FindSlot(path.Destination.SlotKey) is null)
+            {
+                issues.Add(MissingProgressionDestinationSlot);
             }
         }
 

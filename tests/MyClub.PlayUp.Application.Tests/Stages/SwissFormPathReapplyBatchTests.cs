@@ -208,9 +208,10 @@ public sealed class SwissFormPathReapplyBatchTests
     private static Dictionary<StageId, StageStandingPenalties> NoPenalties() => [];
 
     private static Standing StandingOf(params EntryId[] ranking) =>
-        new(ranking
-            .Select((entry, index) => new StandingRow(entry, index + 1, 0, 0, 0, 0, 0, 0, ranking.Length - index))
-            .ToArray());
+        new([
+            .. ranking
+                .Select((entry, index) => new StandingRow(entry, index + 1, 0, 0, 0, 0, 0, 0, ranking.Length - index))
+        ]);
 
     private void SeedResolution(Stage source, Stage swiss, ProgressionPath path, EntryId entry)
     {

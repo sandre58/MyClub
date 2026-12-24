@@ -109,15 +109,11 @@ public static class ReplaceStageQualificationRules
                 RulesErrorCodes.QualificationPathInvalid);
         }
 
-        foreach (var intent in intents.Where(i => i.SourceKind is not QualificationIntentSourceKind.EachGroup))
+        if ((from intent in intents.Where(i => i.SourceKind is not QualificationIntentSourceKind.EachGroup) let destinations = intent.TargetsSlot ? intent.DestinationSlotKeys.Count : intent.DestinationGroupIds.Count where destinations > 0 && destinations != intent.PositionTo - intent.PositionFrom + 1 select intent).Any())
         {
-            var destinations = intent.TargetsSlot ? intent.DestinationSlotKeys.Count : intent.DestinationGroupIds.Count;
-            if (destinations > 0 && destinations != intent.PositionTo - intent.PositionFrom + 1)
-            {
-                throw Invalid(
-                    "Qualification destination count must equal the number of positions.",
-                    RulesErrorCodes.QualificationPathInvalid);
-            }
+            throw Invalid(
+                "Qualification destination count must equal the number of positions.",
+                RulesErrorCodes.QualificationPathInvalid);
         }
 
         var slots = intents

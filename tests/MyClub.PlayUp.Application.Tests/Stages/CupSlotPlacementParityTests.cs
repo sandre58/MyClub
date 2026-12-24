@@ -69,8 +69,8 @@ public sealed class CupSlotPlacementParityTests
         var fedSlots = stage.BracketPairs
             .SelectMany(pair => new[]
             {
-                pair.SlotAFeed is null ? null : (string)pair.SlotAKey,
-                pair.SlotBFeed is null ? null : (string)pair.SlotBKey
+                pair.SlotAFeed is null ? null : pair.SlotAKey,
+                pair.SlotBFeed is null ? null : pair.SlotBKey
             })
             .OfType<string>()
             .ToArray();

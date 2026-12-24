@@ -46,7 +46,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     [Fact]
     public void Competition_scoped_gate_returns_false_when_no_canonical_pairs_explicit_topology()
     {
-        var (competition, source, destination) = CreateExplicitSemiFinalCompetition(false);
+        var (_, source, destination) = CreateExplicitSemiFinalCompetition(false);
 
         CupCanonicalEntryRoundStartGate.BlocksStart(destination, destination.DrawsOf(), [source, destination])
             .Should()

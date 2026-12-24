@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
@@ -15,7 +14,6 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
-using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -25,7 +23,8 @@ namespace MyClub.PlayUp.Application.Tests.Stages;
 /// </summary>
 public sealed class PhaseStandingsTests
 {
-    private static readonly Dictionary<StageId, StageStandingPenalties> NoPenalties = [];
+    private static readonly IReadOnlyDictionary<StageId, StageStandingPenalties> NoPenalties =
+        new Dictionary<StageId, StageStandingPenalties>();
 
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 10, 30, 18, 0, 0, TimeSpan.Zero));
 

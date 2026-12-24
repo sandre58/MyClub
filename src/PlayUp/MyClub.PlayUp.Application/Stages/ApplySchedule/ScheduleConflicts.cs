@@ -51,11 +51,14 @@ internal static class ScheduleConflicts
             changed.Add(assignment.MatchId);
         }
 
-        var reasons = new List<string>();
-        reasons.AddRange(
-            from id in changed
+        List<string> reasons =
+        [
+
+            .. from id in changed
             where matchById.TryGetValue(id, out var match) && !IsSchedulable(match)
-            select $"Match '{id}' is {matchById[id].Status} and cannot be rescheduled.");
+            select $"Match '{id}' is {matchById[id].Status} and cannot be rescheduled."
+
+        ];
 
         foreach (var id in matchById.Values.Where(m => m.Status == MatchStatus.Cancelled).Select(m => m.Id))
         {

@@ -125,18 +125,18 @@ public sealed partial class Stage
     {
         var directIndex = _directAssignments.FindIndex(assignment =>
             string.Equals(assignment.SlotKey, slot.SlotKey, StringComparison.Ordinal));
-        if (directIndex >= 0)
+        if (directIndex < 0)
         {
-            _directAssignments[directIndex] = new DirectAssignment(slot.SlotKey, replacement.EntryId);
-            return ResolutionProvenance.Direct(slot.SlotKey, replacement.EntryId);
+            return slot.ResolutionProvenance is { Kind: ResolutionProvenanceKind.Draw } draw
+                ? new ResolutionProvenance(
+                    ResolutionProvenanceKind.Draw,
+                    draw.SourcePathId,
+                    ResolutionUpstreamFingerprint.ForDrawPlacement(replacement.EntryId))
+                : replacement.Provenance;
         }
 
-        return slot.ResolutionProvenance is { Kind: ResolutionProvenanceKind.Draw } draw
-            ? new ResolutionProvenance(
-                ResolutionProvenanceKind.Draw,
-                draw.SourcePathId,
-                ResolutionUpstreamFingerprint.ForDrawPlacement(replacement.EntryId))
-            : replacement.Provenance;
+        _directAssignments[directIndex] = new DirectAssignment(slot.SlotKey, replacement.EntryId);
+        return ResolutionProvenance.Direct(slot.SlotKey, replacement.EntryId);
     }
 
     private void WriteGroupReplacements(

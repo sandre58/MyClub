@@ -79,10 +79,7 @@ public sealed class MatchSheetCommandSqlBaselineTests(LockMeasurePostgresFixture
         foreach (var stageId in competition.StageIds)
         {
             var match = (await matches.ListByStageForUpdateAsync(stageId)).FirstOrDefault(candidate =>
-                candidate.Status == MatchStatus.Scheduled
-                && candidate.DeclaredParticipations.Count == 0
-                && candidate.HomeEntryId is not null
-                && candidate.AwayEntryId is not null);
+                candidate is { Status: MatchStatus.Scheduled, DeclaredParticipations.Count: 0, HomeEntryId: not null, AwayEntryId: not null });
             if (match is null) continue;
 
             var players = competition.GetEntry(match.HomeEntryId!.Value).DeclaredMembers

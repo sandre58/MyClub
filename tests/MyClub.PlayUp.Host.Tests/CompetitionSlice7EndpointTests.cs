@@ -112,7 +112,7 @@ public sealed class CompetitionSlice7EndpointTests(HostPostgresFixture fixture)
 
         json.Should().NotContain("formatLabel");
         view!.FormatKind.Should().Be(StructureFormatKind.Cup);
-        view!.Standings.Applicable.Should().BeTrue();
+        view.Standings.Applicable.Should().BeTrue();
         view.Standings.Tables.Should().ContainSingle(table => table.StageId == leagueId.Value);
     }
 

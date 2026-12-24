@@ -6,7 +6,6 @@
 
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
-using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
@@ -95,14 +94,14 @@ public static class CascadeReplace
             drawsByStage,
             summaries,
             penaltiesByStage);
-        var layers = Order(competition, originStageId, target, stages, drawsByStage, inspection.Assessments);
+        var layers = Order(originStageId, target, stages, inspection.Assessments);
         var played = new List<CascadePlayedMatch>();
         var replacements = new List<CascadeReplacement>();
         var touchedStages = new HashSet<Guid>();
         foreach (var layer in layers)
         {
             summaries = Summaries(matches);
-            inspection.Refresh(competition, stages, drawsByStage, summaries, penaltiesByStage);
+            inspection.Refresh(competition, stages, summaries);
             var assessments = inspection.Assessments;
             touchedStages.Clear();
             foreach (var stage in stages)
@@ -133,7 +132,7 @@ public static class CascadeReplace
             }
 
             summaries = Summaries(matches);
-            inspection.Refresh(competition, stages, drawsByStage, summaries, penaltiesByStage);
+            inspection.Refresh(competition, stages, summaries);
             CascadeReplaceDownstreamRelease.ReleaseIndeterminateSlots(
                 competition,
                 touchedStages,
@@ -141,7 +140,6 @@ public static class CascadeReplace
                 drawsByStage,
                 matches,
                 clock,
-                penaltiesByStage,
                 inspection.Assessments);
         }
 
@@ -227,19 +225,12 @@ public static class CascadeReplace
     }
 
     private static List<List<ResolutionNode>> Order(
-        Competition competition,
         StageId originStageId,
         CascadeReplaceTarget target,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<ResolutionOccupantAssessment> assessments)
     {
-        var selected = assessments.FirstOrDefault(assessment => IsTarget(assessment, originStageId, target));
-        if (selected is null)
-        {
-            throw Fail("The resolution occupant was not found.", ApplicationErrorCodes.CascadeReplaceOccupantNotFound);
-        }
-
+        var selected = assessments.FirstOrDefault(assessment => IsTarget(assessment, originStageId, target)) ?? throw Fail("The resolution occupant was not found.", ApplicationErrorCodes.CascadeReplaceOccupantNotFound);
         if (selected.Kind == ResolutionProvenanceKind.Direct)
         {
             throw Fail(
@@ -490,7 +481,7 @@ public static class CascadeReplace
                 assessment.StageId == stage.Id.Value
                 && assessment.Kind is ResolutionProvenanceKind.Qualification or ResolutionProvenanceKind.Progression
                 && (assessment.State == StructureResolutionFreshness.Indetermine
-                    || (assessment.State == StructureResolutionFreshness.Perime && assessment.ReplayEntryId is null))
+                    || assessment is { State: StructureResolutionFreshness.Perime, ReplayEntryId: null })
                 && !placedPaths.Contains(assessment.SourcePathId)
                 && incoming.Contains(new EntryId(assessment.EntryId))))
         {

@@ -8,7 +8,6 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
-using MyClub.PlayUp.Domain.Standings;
 
 namespace MyClub.PlayUp.Application.Stages;
 
@@ -79,9 +78,7 @@ public sealed class ResolutionFreshnessInspection
     public ResolutionFreshnessInspection Refresh(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);

@@ -181,12 +181,10 @@ internal static class CascadeReplaceVersion
             }
         }
 
-        if (regulation.FinalRankingRules is { } finalRankingRules)
+        if (regulation.FinalRankingRules is not { } finalRankingRules) return;
+        foreach (var path in finalRankingRules.Paths.OrderBy(path => path.SourcePairKey, StringComparer.Ordinal))
         {
-            foreach (var path in finalRankingRules.Paths.OrderBy(path => path.SourcePairKey, StringComparer.Ordinal))
-            {
-                AppendFinalRankingPath(builder, path);
-            }
+            AppendFinalRankingPath(builder, path);
         }
     }
 
@@ -217,19 +215,15 @@ internal static class CascadeReplaceVersion
         builder.Append('\n');
     }
 
-    private static void AppendFinalRankingPath(StringBuilder builder, FinalRankingPath path)
-    {
+    private static void AppendFinalRankingPath(StringBuilder builder, FinalRankingPath path) =>
         builder.Append("fp|").Append(path.SourcePairKey).Append('|').Append(path.Outcome).Append('|')
             .Append(path.Rank.ToString(CultureInfo.InvariantCulture)).Append('\n');
-    }
 
-    private static void AppendPathDestination(StringBuilder builder, PathDestination destination)
-    {
+    private static void AppendPathDestination(StringBuilder builder, PathDestination destination) =>
         builder.Append(destination.StageId.Value.ToString("N")).Append('|')
             .Append(destination.Form ? '1' : '0').Append('|')
             .Append(destination.SlotKey ?? string.Empty).Append('|')
             .Append(destination.GroupId?.Value.ToString("N") ?? string.Empty);
-    }
 
     private static void AppendTieFormat(StringBuilder builder, TieFormat? tieFormat)
     {

@@ -18,10 +18,10 @@ internal static class RequestElements
     /// </summary>
     /// <typeparam name="T">Element type.</typeparam>
     /// <param name="items">The request array.</param>
-    internal static void EnsureNoNull<T>(IReadOnlyList<T>? items)
+    internal static void EnsureNoNull<T>(IReadOnlyList<T?>? items)
         where T : class
     {
-        if (items is not null && items.Any(item => item is null))
+        if (items?.Any(item => item is null) == true)
         {
             throw new ApplicationFailureException(
                 "A request array cannot contain null.",

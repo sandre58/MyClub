@@ -78,7 +78,7 @@ public sealed class TieFormatEtTabEntryGuardTests
     [Fact]
     public void EnsureAllowed_allows_et_and_shootout_when_tie_format_allows_both_on_final_leg()
     {
-        var (stage, _, second) = CreateTwoLegCup(withExtraTime: true, withShootout: true);
+        var (stage, second) = CreateTwoLegCup(withExtraTime: true, withShootout: true);
         second.Start(_clock);
         var result = new MatchResult(
             ResultType.Played,
@@ -113,7 +113,7 @@ public sealed class TieFormatEtTabEntryGuardTests
         return (stage, match);
     }
 
-    private (Stage Stage, Match First, Match Second) CreateTwoLegCup(bool withExtraTime, bool withShootout)
+    private (Stage Stage, Match Second) CreateTwoLegCup(bool withExtraTime, bool withShootout)
     {
         var stage = Stage.Create(
             CompetitionId.New(),
@@ -136,6 +136,6 @@ public sealed class TieFormatEtTabEntryGuardTests
         var second = Match.Create(stage.CompetitionId, stage.Id, away, home, _clock);
         stage.AttachMatch(fixture.Id, first.Id, 1, _clock);
         stage.AttachMatch(fixture.Id, second.Id, 2, _clock);
-        return (stage, first, second);
+        return (stage, second);
     }
 }

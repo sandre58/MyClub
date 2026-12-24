@@ -45,14 +45,7 @@ public static class StageMatchOrder
         }
 
         sequences.Add([.. rounds.Select(round => MatchesOf(round.Fixtures))]);
-        foreach (var third in stage.Rounds.Where(IsThirdPlace))
-        {
-            sequences.Add(
-            [
-                .. rounds.SkipLast(1).Select(round => MatchesOf(round.Fixtures)),
-                MatchesOf(third.Fixtures)
-            ]);
-        }
+        sequences.AddRange(stage.Rounds.Where(IsThirdPlace).Select(third => (IReadOnlyList<IReadOnlyList<MatchId>>)[.. rounds.SkipLast(1).Select(round => MatchesOf(round.Fixtures)), MatchesOf(third.Fixtures)]));
 
         return sequences;
     }

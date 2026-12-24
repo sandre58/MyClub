@@ -30,16 +30,18 @@ public sealed class StructureOperationalExitEditGuardDrawAndFinalRankingTests
     private static Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> Summaries(IReadOnlyList<Match> matches) =>
         new()
         {
-            [matches[0].StageId] = matches
-                .Select(match => new MatchSummaryRow(
-                    match.Id,
-                    match.StageId,
-                    match.Status,
-                    match.HomeEntryId,
-                    match.AwayEntryId,
-                    match.Result,
-                    match.HasObservedLive))
-                .ToArray(),
+            [matches[0].StageId] =
+            [
+                .. matches
+                    .Select(match => new MatchSummaryRow(
+                        match.Id,
+                        match.StageId,
+                        match.Status,
+                        match.HomeEntryId,
+                        match.AwayEntryId,
+                        match.Result,
+                        match.HasObservedLive))
+            ]
         };
 
     [Fact]

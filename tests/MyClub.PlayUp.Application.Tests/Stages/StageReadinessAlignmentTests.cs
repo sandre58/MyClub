@@ -11,8 +11,6 @@ using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
-using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
@@ -124,8 +122,7 @@ public sealed class StageReadinessAlignmentTests
         stage.Status.Should().Be(StageStatus.Draft);
     }
 
-    private static void Start(Competition competition, Stage stage, IReadOnlyList<Application.Abstractions.MatchSummaryRow> summaries)
-    {
+    private static void Start(Competition competition, Stage stage, IReadOnlyList<Abstractions.MatchSummaryRow> summaries) =>
         StageStartReadinessGuard.EnsureReadyToStart(
             stage,
             stage.DrawsOf(),
@@ -133,12 +130,11 @@ public sealed class StageReadinessAlignmentTests
             summaries,
             [stage],
             new Dictionary<StageId, StageStandingPenalties>());
-    }
 
     private static StructureStageLifecycleTransitionDto Transition(
         Competition competition,
         Stage stage,
-        IReadOnlyList<Application.Abstractions.MatchSummaryRow>? summaries = null) =>
+        IReadOnlyList<Abstractions.MatchSummaryRow>? summaries = null) =>
         StructureViewAssembler.Assemble(
                 competition,
                 [stage],
@@ -151,7 +147,7 @@ public sealed class StageReadinessAlignmentTests
         Competition competition,
         Stage stage,
         string code,
-        IReadOnlyList<Application.Abstractions.MatchSummaryRow>? summaries = null) =>
+        IReadOnlyList<Abstractions.MatchSummaryRow>? summaries = null) =>
         OverviewAssembler.Assemble(
                 competition,
                 [stage],
@@ -161,9 +157,9 @@ public sealed class StageReadinessAlignmentTests
                 new Dictionary<StageId, StageStandingPenalties>())
             .AvailableActions.Any(action => action.Code == code && action.StageId == stage.Id.Value);
 
-    private static Dictionary<StageId, IReadOnlyList<Application.Abstractions.MatchSummaryRow>> Rows(
+    private static Dictionary<StageId, IReadOnlyList<Abstractions.MatchSummaryRow>> Rows(
         Stage stage,
-        IReadOnlyList<Application.Abstractions.MatchSummaryRow>? summaries) =>
+        IReadOnlyList<Abstractions.MatchSummaryRow>? summaries) =>
         new() { [stage.Id] = summaries ?? [] };
 
     private void GoLive(Competition competition, CompetitionStatus status)

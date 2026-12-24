@@ -496,8 +496,7 @@ public static partial class StructureViewAssembler
         Competition competition,
         Stage stage,
         StageDraws draws,
-        IReadOnlyList<Stage> competitionStages,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+        IReadOnlyList<Stage> competitionStages)
     {
         var attachedMatches = CountAttachedMatches(stage);
 
@@ -511,12 +510,12 @@ public static partial class StructureViewAssembler
 
         if (capabilities.CanEditStructure)
         {
-            return BuildDraftStageActions(competition, stage, draws, competitionStages, penaltiesByStage, attachedMatches);
+            return BuildDraftStageActions(competition, stage, draws, competitionStages, attachedMatches);
         }
 
         if (capabilities.CanEditOperationalAuthoring)
         {
-            return BuildReadyStageActions(competition, stage, draws, competitionStages, penaltiesByStage, attachedMatches);
+            return BuildReadyStageActions(stage, draws, competitionStages, attachedMatches);
         }
 
         return capabilities.CanRenameDisplayName ? BuildExploitationStageActions(stage) : [];
@@ -528,12 +527,11 @@ public static partial class StructureViewAssembler
         Stage stage,
         StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         int attachedMatches)
     {
         if (competition.Status is CompetitionStatus.Running or CompetitionStatus.Suspended)
         {
-            return BuildOperationalAuthoringActions(competition, stage, draws, competitionStages, penaltiesByStage, attachedMatches);
+            return BuildOperationalAuthoringActions(stage, draws, competitionStages, attachedMatches);
         }
 
         var actions = new List<string> { ActionRenameStage, ActionReplaceMatchRules, ActionBindToCompetition };
@@ -623,25 +621,20 @@ public static partial class StructureViewAssembler
     }
 
     /// <summary>Ready — operational edits only when no production is attached; form is frozen.</summary>
-    private static List<string> BuildReadyStageActions(
-        Competition competition,
-        Stage stage,
+    private static List<string> BuildReadyStageActions(Stage stage,
         StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         int attachedMatches) =>
-        BuildOperationalAuthoringActions(competition, stage, draws, competitionStages, penaltiesByStage, attachedMatches);
+        BuildOperationalAuthoringActions(stage, draws, competitionStages, attachedMatches);
 
     /// <summary>
     /// Rename plus the Ready operational authoring set.
     /// Draft phases under a live competition use the same set when they are not orphans.
     /// </summary>
     private static List<string> BuildOperationalAuthoringActions(
-        Competition competition,
         Stage stage,
         StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
-        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         int attachedMatches)
     {
         var actions = new List<string> { ActionRenameStage };

@@ -1039,7 +1039,18 @@ public sealed partial class UseCaseExecutor
             .Select(id => new ResourceSchedulingContext(new ResourceId(id), [window]))
             .ToArray();
 
-        SchedulingResult Search(IReadOnlyDictionary<MatchId, ResourceId[]>? preferences)
+        var result = search(null);
+
+        // The generator fills one resource before trying the next, which can exhaust the budget when ordered matches
+        // leave little slack. Only then, retry with alternating resource preferences.
+        if (result.Outcome == SchedulingOutcome.SearchLimitReached && order.Precedences.Count > 0)
+        {
+            result = search(AlternateResources(order.Targets, order.Precedences, resourceIds));
+        }
+
+        return ToScheduleProposal(result);
+
+        SchedulingResult search(IReadOnlyDictionary<MatchId, ResourceId[]>? preferences)
         {
             var matchContexts = order.Targets
                 .Concat(existingAssignments.Select(assignment => assignment.MatchId))
@@ -1070,17 +1081,6 @@ public sealed partial class UseCaseExecutor
                     ExistingAssignments: existingAssignments),
                 cancellationToken);
         }
-
-        var result = Search(null);
-
-        // The generator fills one resource before trying the next, which can exhaust the budget when ordered matches
-        // leave little slack. Only then, retry with alternating resource preferences.
-        if (result.Outcome == SchedulingOutcome.SearchLimitReached && order.Precedences.Count > 0)
-        {
-            result = Search(AlternateResources(order.Targets, order.Precedences, resourceIds));
-        }
-
-        return ToScheduleProposal(result);
     }
 
     private static Dictionary<MatchId, ResourceId[]> AlternateResources(

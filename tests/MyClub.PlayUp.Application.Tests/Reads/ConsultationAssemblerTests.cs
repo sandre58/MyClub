@@ -294,6 +294,6 @@ public sealed class ConsultationAssemblerTests
     public enum FirstPhase
     {
         Cup,
-        Unstructured,
+        Unstructured
     }
 }

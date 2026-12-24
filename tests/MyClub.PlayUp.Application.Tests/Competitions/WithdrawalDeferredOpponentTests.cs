@@ -10,7 +10,6 @@ using Moq;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Pipeline;
-using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
@@ -114,7 +113,7 @@ public sealed class WithdrawalDeferredOpponentTests
     [InlineData(2)]
     public async Task Manual_placement_against_a_withdrawn_entry_records_the_forfeit_on_every_legAsync(int legs)
     {
-        var cup = await CreateCupAsync(legs: legs, started: false);
+        var cup = await CreateCupAsync(started: false, legs: legs);
         var withdrawn = cup.Stage.FindSlot("S1")!.EntryId!.Value;
         var opponent = cup.Stage.FindSlot("S2")!.EntryId!.Value;
 

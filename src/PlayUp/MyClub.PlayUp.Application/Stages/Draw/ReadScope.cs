@@ -74,11 +74,9 @@ internal sealed class ReadScope : IDisposable
             && candidate.ParticipantIds.SequenceEqual(participantIds)
             && candidate.Matches.SequenceEqual(matches)
             && candidate.Penalties.SequenceEqual(penalties));
-        if (tables is null)
-        {
-            tables = new PhaseStandingTables(stage, matches, rules, penalties, participantIds, this);
-            _tables.Add(tables);
-        }
+        if (tables is not null) return tables;
+        tables = new PhaseStandingTables(stage, matches, rules, penalties, participantIds, this);
+        _tables.Add(tables);
 
         return tables;
     }

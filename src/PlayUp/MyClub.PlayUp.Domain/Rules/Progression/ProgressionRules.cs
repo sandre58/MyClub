@@ -85,10 +85,7 @@ public sealed record ProgressionRules
     {
         ArgumentNullException.ThrowIfNull(removed);
 
-        bool TargetsRemoved(ProgressionPath path) =>
-            path.Destination.GroupId is { } groupId && removed.Contains(groupId);
-
-        if (!_paths.Any(TargetsRemoved))
+        if (!_paths.Any(targetsRemoved))
         {
             return (this, 0);
         }
@@ -97,11 +94,14 @@ public sealed record ProgressionRules
             [.. _intents.Where(intent => !intent.DestinationGroupIds.Any(removed.Contains))];
         ProgressionPath[] keptPaths =
         [
-            .. _paths.Where(path => !TargetsRemoved(path)
+            .. _paths.Where(path => !targetsRemoved(path)
                                     && (_intents.Length == 0 || keptIntents.Any(intent => Produces(intent, path))))
         ];
 
         return (keptPaths.Length == 0 ? null : FromPersisted(keptIntents, keptPaths), _paths.Length - keptPaths.Length);
+
+        bool targetsRemoved(ProgressionPath path) =>
+            path.Destination.GroupId is { } groupId && removed.Contains(groupId);
     }
 
     private static bool Produces(ProgressionIntent intent, ProgressionPath path) =>

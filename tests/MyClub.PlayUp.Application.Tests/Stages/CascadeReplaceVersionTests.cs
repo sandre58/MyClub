@@ -5,11 +5,9 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Standings;
-using MyClub.PlayUp.Application.Tests;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -102,7 +100,7 @@ public sealed class CascadeReplaceVersionTests
         var (_, stages, matches, league) = LeagueQualificationSetup();
         var entry = matches[0].HomeEntryId
                     ?? throw new InvalidOperationException("Expected a home entry on the league match.");
-        var penalties = new Dictionary<StageId, StageStandingPenalties> { [league.Id] = new StageStandingPenalties(league.Id) };
+        var penalties = new Dictionary<StageId, StageStandingPenalties> { [league.Id] = new(league.Id) };
         var before = Compute(stages, matches, penalties);
 
         penalties[league.Id].AddPenalty(league.Capabilities, entry, 3, _clock);
@@ -164,8 +162,7 @@ public sealed class CascadeReplaceVersionTests
         cup.ConfigureDrawInputs(
             draw.Id,
             DrawInputs.ForSlot(entries));
-        var penalties = new Dictionary<StageId, StageStandingPenalties>();
-        var before = Compute(stages, [], penalties, draws);
+        var before = Compute(stages, [], drawsByStage: draws);
 
         cup.RecordDrawResolution(
             draw.Id,
@@ -178,7 +175,7 @@ public sealed class CascadeReplaceVersionTests
             ]),
             _clock);
 
-        Compute(stages, [], penalties, draws).Should().NotBe(before);
+        Compute(stages, [], drawsByStage: draws).Should().NotBe(before);
     }
 
     [Fact]

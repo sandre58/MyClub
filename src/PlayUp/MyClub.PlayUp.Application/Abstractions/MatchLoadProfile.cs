@@ -18,5 +18,5 @@ public enum MatchLoadProfile
     AttentionSlice = 1,
 
     /// <summary>List projection without sheet owned collections.</summary>
-    SummaryRow = 2,
+    SummaryRow = 2
 }

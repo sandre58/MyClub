@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Abstractions;
-using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
@@ -135,7 +134,7 @@ public static class ReleaseDefinitiveResolutions
             var stage = stages.Single(candidate => candidate.Id.Value == place.StageId);
             ReleaseResolution.EnsureReleasable(stage, drawsByStage.For(stage.Id), live, matches);
             ReleaseResolution.Apply(competition, stage, matches, live, clock);
-            inspection.Refresh(competition, stages, drawsByStage, summaries, penaltiesByStage);
+            inspection.Refresh(competition, stages, summaries);
         }
 
         return simulation.Result;
@@ -158,10 +157,10 @@ public static class ReleaseDefinitiveResolutions
         }
 
         var scratchStages = existingInspection is null
-            ? stages.Select(CascadeAggregateCopy.Copy).ToList()
+            ? [.. stages.Select(CascadeAggregateCopy.Copy)]
             : stages;
         var scratchMatches = existingInspection is null
-            ? matches.Select(CascadeAggregateCopy.Copy).ToList()
+            ? [.. matches.Select(CascadeAggregateCopy.Copy)]
             : matches;
         var scratchSummaries = Summaries(scratchMatches);
         var inspection = existingInspection ?? ResolutionFreshnessInspection.Inspect(
@@ -171,7 +170,6 @@ public static class ReleaseDefinitiveResolutions
             scratchSummaries,
             penaltiesByStage);
         var before = inspection.Assessments;
-        var originalStages = stages;
         var token = CascadeReplaceVersion.Compute(
             existingInspection is null ? stages : scratchStages,
             existingInspection is null ? matches : scratchMatches,
@@ -199,8 +197,6 @@ public static class ReleaseDefinitiveResolutions
         foreach (var candidate in candidates)
         {
             var place = ToPlace(candidate);
-            var liveStages = scratchStages;
-            var liveMatches = scratchMatches;
             var live = FindOrDefault(inspection.Assessments, place);
             if (live is null)
             {
@@ -208,7 +204,7 @@ public static class ReleaseDefinitiveResolutions
                 {
                     exclusions.Add(Exclusion(
                         competition,
-                        liveStages,
+                        scratchStages,
                         candidate,
                         ApplicationErrorCodes.ResolutionReleaseOccupantNotFound));
                     excluded.Add(place);
@@ -217,12 +213,12 @@ public static class ReleaseDefinitiveResolutions
                 continue;
             }
 
-            var verdict = Judge(competition, liveStages, drawsByStage, liveMatches, live);
+            var verdict = Judge(competition, scratchStages, drawsByStage, scratchMatches, live);
             if (!verdict.Definitive)
             {
                 exclusions.Add(Exclusion(
                     competition,
-                    liveStages,
+                    scratchStages,
                     live,
                     ApplicationErrorCodes.ResolutionReleaseNotDefinitive));
                 excluded.Add(place);
@@ -232,29 +228,27 @@ public static class ReleaseDefinitiveResolutions
             if (!verdict.Releasable)
             {
                 var code = verdict.RefusalCode ?? ApplicationErrorCodes.ResolutionReleaseNotReleasable;
-                exclusions.Add(Exclusion(competition, liveStages, live, code));
+                exclusions.Add(Exclusion(competition, scratchStages, live, code));
                 excluded.Add(place);
                 continue;
             }
 
-            var stage = liveStages.Single(candidateStage => candidateStage.Id.Value == place.StageId);
+            var stage = scratchStages.Single(candidateStage => candidateStage.Id.Value == place.StageId);
             try
             {
-                var applied = ReleaseResolution.Apply(competition, stage, liveMatches, live, clock);
+                var applied = ReleaseResolution.Apply(competition, stage, scratchMatches, live, clock);
                 scratchSummaries = Summaries(scratchMatches);
                 inspection.Refresh(
                     competition,
                     scratchStages,
-                    drawsByStage,
-                    scratchSummaries,
-                    penaltiesByStage);
+                    scratchSummaries);
                 releases.AddRange(Rows(scratchStages, applied));
                 detached.AddRange(applied.Detached);
                 released.Add(place);
             }
             catch (Exception exception) when (exception is ApplicationFailureException or DomainException)
             {
-                exclusions.Add(Exclusion(competition, liveStages, live, CodeOf(exception)));
+                exclusions.Add(Exclusion(competition, scratchStages, live, CodeOf(exception)));
                 excluded.Add(place);
             }
         }
@@ -266,7 +260,7 @@ public static class ReleaseDefinitiveResolutions
                 releases,
                 detached,
                 exclusions,
-                Diff(competition, originalStages, before, after, released)),
+                Diff(competition, stages, before, after, released)),
             released,
             excluded);
     }
