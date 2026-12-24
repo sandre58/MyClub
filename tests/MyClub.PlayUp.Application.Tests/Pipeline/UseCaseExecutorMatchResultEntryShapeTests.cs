@@ -61,14 +61,13 @@ public sealed class UseCaseExecutorMatchResultEntryShapeTests
     }
 
     private UseCaseExecutor CreateStrictExecutor() =>
-        new(
-            new Mock<IStageRepository>(MockBehavior.Strict).Object,
-            new Mock<IMatchRepository>(MockBehavior.Strict).Object,
-            new Mock<ICompetitionRepository>(MockBehavior.Strict).Object,
-            new Mock<IUnitOfWork>(MockBehavior.Strict).Object,
+        UseCaseExecutorTestFactory.Create(
+            new Mock<IStageRepository>(MockBehavior.Strict),
+            new Mock<IMatchRepository>(MockBehavior.Strict),
+            new Mock<ICompetitionRepository>(MockBehavior.Strict),
+            new Mock<IUnitOfWork>(MockBehavior.Strict),
             _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+            stageSchedules: new Mock<IStageScheduleRepository>(MockBehavior.Strict),
+            stageDraws: new Mock<IStageDrawsRepository>(MockBehavior.Strict),
+            stageStandingPenalties: new Mock<IStageStandingPenaltiesRepository>(MockBehavior.Strict));
 }

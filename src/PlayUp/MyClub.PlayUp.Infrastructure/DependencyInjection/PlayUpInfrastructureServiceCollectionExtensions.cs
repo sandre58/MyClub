@@ -75,6 +75,9 @@ public static class PlayUpInfrastructureServiceCollectionExtensions
         services.AddScoped<ICompetitionRepository, CompetitionRepository>();
         services.AddScoped<IMatchRepository, MatchRepository>();
         services.AddScoped<IStageRepository, StageRepository>();
+        services.AddScoped<IStageScheduleRepository, StageScheduleRepository>();
+        services.AddScoped<IStageDrawsRepository, StageDrawsRepository>();
+        services.AddScoped<IStageStandingPenaltiesRepository, StageStandingPenaltiesRepository>();
         services.AddScoped<IPlayUpDatabaseReset, PlayUpDatabaseReset>();
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IIdentityGenerator>(VersionSevenIdentityGenerator.Instance);

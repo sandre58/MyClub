@@ -529,6 +529,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
         stages.Add(stage);
@@ -543,7 +544,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
 
         if (draws is not null)
         {
-            stages.AddDraws(draws);
+            stageDrawsRepository.AddDraws(draws);
         }
 
         await unitOfWork.SaveChangesAsync();

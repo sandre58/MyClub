@@ -233,14 +233,15 @@ public sealed class UseCaseExecutorScheduleOrderTests
     {
         var stageId = world.Stage.Id;
         var competition = world.Competition;
-        var stages = new Mock<IStageRepository>().WithDraws();
+        var stages = new Mock<IStageRepository>();
         stages.Setup(r => r.GetByIdReadOnlyAsync(stageId, It.IsAny<StageLoadProfile>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(world.Stage);
         stages.Setup(r => r.GetByIdForUpdateAsync(stageId, It.IsAny<CancellationToken>())).ReturnsAsync(world.Stage);
         stages.Setup(r => r.GetCompetitionIdReadOnlyAsync(stageId, It.IsAny<CancellationToken>())).ReturnsAsync(competition.Id);
-        stages.Setup(r => r.GetSchedulesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+        var stageSchedules = new Mock<IStageScheduleRepository>();
+        stageSchedules.Setup(r => r.GetSchedulesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageSchedule> { [stageId] = world.Schedule });
-        stages.Setup(r => r.FindScheduleForUpdateAsync(stageId, It.IsAny<CancellationToken>())).ReturnsAsync(world.Schedule);
+        stageSchedules.Setup(r => r.FindScheduleForUpdateAsync(stageId, It.IsAny<CancellationToken>())).ReturnsAsync(world.Schedule);
 
         var matches = new Mock<IMatchRepository>();
         matches.Setup(r => r.ListByStageIdsReadOnlyAsync(It.IsAny<IReadOnlyList<StageId>>(), It.IsAny<CancellationToken>()))
@@ -257,16 +258,13 @@ public sealed class UseCaseExecutorScheduleOrderTests
                 It.IsAny<CancellationToken>()))
             .Returns((CompetitionId _, Func<CancellationToken, Task> write, CancellationToken token) => write(token));
 
-        return new UseCaseExecutor(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            world.UnitOfWork.Object,
+        return UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            world.UnitOfWork,
             _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+            stageSchedules: stageSchedules);
     }
 
     private (Competition Competition, Stage Stage) CreateStage()

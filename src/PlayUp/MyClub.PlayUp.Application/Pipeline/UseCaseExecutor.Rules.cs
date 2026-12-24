@@ -75,7 +75,7 @@ public sealed partial class UseCaseExecutor
                         competitionStages,
                         innerToken)
                     .ConfigureAwait(false);
-                var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
+                var drawsByStage = await stageDraws.GetDrawsReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
                 ReplaceStageProgressionRules.Execute(
                     stage,
                     paths,
@@ -114,7 +114,7 @@ public sealed partial class UseCaseExecutor
                         competitionStages,
                         innerToken)
                     .ConfigureAwait(false);
-                var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
+                var drawsByStage = await stageDraws.GetDrawsReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
                 ReplaceStageProgressionRules.Execute(
                     stage,
                     intents,

@@ -24,25 +24,43 @@ internal static class TestStageDraws
 
     public static void Use(Stage stage, StageDraws draws) => Registry[stage.Id] = draws;
 
-    public static Mock<IStageRepository> WithDraws(this Mock<IStageRepository> stages)
+    public static Mock<IStageDrawsRepository> WithDraws(this Mock<IStageDrawsRepository> drawsRepository)
     {
-        stages
+        drawsRepository
             .Setup(repository => repository.FindDrawsForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((StageId id, CancellationToken _) => Registry.GetValueOrDefault(id));
-        stages
+        drawsRepository
             .Setup(repository => repository.GetDrawsForUpdateAsync(
                 It.IsAny<IReadOnlyCollection<StageId>>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<StageId> ids, CancellationToken _) => Known(ids));
-        stages
+        drawsRepository
             .Setup(repository => repository.GetDrawsReadOnlyAsync(
                 It.IsAny<IReadOnlyCollection<StageId>>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<StageId> ids, CancellationToken _) => Known(ids));
-        stages
+        drawsRepository
             .Setup(repository => repository.AddDraws(It.IsAny<StageDraws>()))
             .Callback((StageDraws draws) => Registry[draws.Id] = draws);
-        return stages;
+        return drawsRepository;
+    }
+
+    public static Mock<IStageStandingPenaltiesRepository> WithEmptyStandingPenalties(
+        this Mock<IStageStandingPenaltiesRepository> penaltiesRepository)
+    {
+        penaltiesRepository
+            .Setup(repository => repository.FindStandingPenaltiesForUpdateAsync(
+                It.IsAny<StageId>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((StageId _, CancellationToken _) => null);
+        penaltiesRepository
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(
+                It.IsAny<IReadOnlyCollection<StageId>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        penaltiesRepository
+            .Setup(repository => repository.AddStandingPenalties(It.IsAny<StageStandingPenalties>()));
+        return penaltiesRepository;
     }
 
     public static IReadOnlyDictionary<StageId, StageDraws> DrawsByStage(this IEnumerable<Stage> stages) =>

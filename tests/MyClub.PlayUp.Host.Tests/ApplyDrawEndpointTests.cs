@@ -185,6 +185,9 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var competition = CreateCompetition.Execute("Apply C-ENF host", _clock);
@@ -225,7 +228,7 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
 
         competitions.Add(competition);
         stages.Add(stage);
-        stages.AddDraws(draws);
+        stageDrawsRepository.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new GroupDrawSeed(stage.Id, draw.Id, ids);
@@ -242,6 +245,8 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+
+        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var competition =
@@ -276,7 +281,7 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
 
         competition.AddStage(stage.Id, _clock);
         stages.Add(stage);
-        stages.AddDraws(draws);
+        stageDrawsRepository.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new SlotDrawSeed(stage.Id, draw.Id, entryA, entryB);

@@ -271,7 +271,7 @@ public sealed class UseCaseExecutorClosedCompetitionStageWriteTests
         }
 
         Stage[] all = [league, cup, swiss];
-        var stages = new Mock<IStageRepository>().WithDraws();
+        var stages = new Mock<IStageRepository>();
         foreach (var stage in all)
         {
             stages.Setup(r => r.GetCompetitionIdReadOnlyAsync(stage.Id, It.IsAny<CancellationToken>()))
@@ -298,16 +298,12 @@ public sealed class UseCaseExecutorClosedCompetitionStageWriteTests
                 It.IsAny<CancellationToken>()))
             .Returns((CompetitionId _, Func<CancellationToken, Task> write, CancellationToken token) => write(token));
 
-        var executor = new UseCaseExecutor(
-            stages.Object,
-            matches.Object,
-            competitions.Object,
-            unitOfWork.Object,
-            _clock,
-            AlwaysExistingMedia.Instance,
-            VersionSevenIdentityGenerator.Instance,
-            new SystemRandomSource(),
-            NullLogger<UseCaseExecutor>.Instance);
+        var executor = UseCaseExecutorTestFactory.Create(
+            stages,
+            matches,
+            competitions,
+            unitOfWork,
+            _clock);
 
         return new World(executor, unitOfWork, competition, league, cup, swiss);
     }
