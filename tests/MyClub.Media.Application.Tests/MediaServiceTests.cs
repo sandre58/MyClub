@@ -8,8 +8,8 @@ using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using FluentAssertions;
 using Moq;
+using MyClub.Media.Application;
 using MyClub.Media.Application.Abstractions;
-using MyClub.Media.Application.Media;
 using MyClub.Media.Domain;
 using Xunit;
 

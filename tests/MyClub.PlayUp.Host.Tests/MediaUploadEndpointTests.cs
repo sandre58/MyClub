@@ -11,6 +11,7 @@ using System.Text.Json;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MyClub.Media.Application;
 using MyClub.Media.Domain;
 using MyClub.Media.Infrastructure.Persistence;
 using MyClub.PlayUp.Host.Contracts;
@@ -41,7 +42,7 @@ public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
         {
             using var response = await UploadAsync(client, Png1X1, partType, "crest.png");
             response.StatusCode.Should().Be(HttpStatusCode.Created, partType);
-            var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataResponse>(HostJson.Options);
+            var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataDto>(HostJson.Options);
             metadata.Should().NotBeNull();
             metadata.ContentType.Should().Be(MediaContentTypes.Png);
         }
@@ -67,7 +68,7 @@ public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
 
         using var response = await UploadAsync(client, payload, "image/png", "polyglot.png");
         response.StatusCode.Should().Be(HttpStatusCode.Created);
-        var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataResponse>(HostJson.Options);
+        var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataDto>(HostJson.Options);
         metadata.Should().NotBeNull();
 
         using var content = await client.GetAsync($"/media/{metadata.Id}/content");
@@ -142,7 +143,7 @@ public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
 
         using var uploaded = await UploadAsync(client, Png1X1, "image/png", "crest.png");
         uploaded.StatusCode.Should().Be(HttpStatusCode.Created);
-        var metadata = await uploaded.Content.ReadFromJsonAsync<MediaMetadataResponse>(HostJson.Options);
+        var metadata = await uploaded.Content.ReadFromJsonAsync<MediaMetadataDto>(HostJson.Options);
         metadata.Should().NotBeNull();
 
         using var uploadedContent = await client.GetAsync($"/media/{metadata.Id}/content");
@@ -205,7 +206,7 @@ public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
     {
         using var response = await UploadAsync(client, payload, contentType, fileName);
         response.StatusCode.Should().Be(HttpStatusCode.Created, contentType);
-        var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataResponse>(HostJson.Options);
+        var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataDto>(HostJson.Options);
         metadata.Should().NotBeNull();
         metadata.ContentType.Should().Be(contentType);
         metadata.ByteSize.Should().Be(payload.Length);

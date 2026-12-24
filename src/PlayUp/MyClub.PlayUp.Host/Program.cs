@@ -10,7 +10,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using MyClub.Media.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
-using MyClub.PlayUp.Host;
+using MyClub.PlayUp.Host.Adapters;
 using MyClub.PlayUp.Host.Correlation;
 using MyClub.PlayUp.Host.Endpoints;
 using MyClub.PlayUp.Host.Errors;

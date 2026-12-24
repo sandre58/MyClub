@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.Media.Application.Media;
+using MyClub.Media.Application;
 using MyClub.Media.Domain;
 using MyClub.PlayUp.Application.Abstractions;
 

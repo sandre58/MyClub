@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-namespace MyClub.Media.Application.Media;
+namespace MyClub.Media.Application;
 
 /// <summary>
 /// Public Media metadata returned by application use cases.

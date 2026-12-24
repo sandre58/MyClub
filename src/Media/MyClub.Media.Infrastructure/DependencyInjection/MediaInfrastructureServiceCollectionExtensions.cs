@@ -6,8 +6,8 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MyClub.Media.Application;
 using MyClub.Media.Application.Abstractions;
-using MyClub.Media.Application.Media;
 using MyClub.Media.Infrastructure.Persistence;
 using MyClub.Media.Infrastructure.Persistence.Repositories;
 using MyClub.Media.Infrastructure.Storage;

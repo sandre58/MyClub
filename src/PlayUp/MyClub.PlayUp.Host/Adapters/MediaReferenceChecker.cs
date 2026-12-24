@@ -4,11 +4,11 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.Media.Application.Media;
+using MyClub.Media.Application;
 using MyClub.Media.Domain;
 using MyClub.PlayUp.Application.Abstractions;
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Adapters;
 
 /// <summary>
 /// Resolves Play'Up logo Media references through the Media service (composition root).

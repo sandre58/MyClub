@@ -7,7 +7,7 @@
 using MyClub.Media.Application.Abstractions;
 using MyClub.Media.Domain;
 
-namespace MyClub.Media.Application.Media;
+namespace MyClub.Media.Application;
 
 /// <summary>
 /// Orchestrates Media metadata persistence and binary storage.

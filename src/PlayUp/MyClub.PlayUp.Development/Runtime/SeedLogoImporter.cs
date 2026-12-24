@@ -5,7 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Collections.Concurrent;
-using MyClub.Media.Application.Media;
+using MyClub.Media.Application;
 using MyClub.Media.Domain;
 using MyClub.PlayUp.Domain.Competitions;
 

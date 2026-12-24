@@ -6,7 +6,6 @@
 
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
-using MyClub.Media.Application.Media;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
@@ -24,6 +23,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
+using MediaService = MyClub.Media.Application.MediaService;
 
 namespace MyClub.PlayUp.Development.Tests;
 

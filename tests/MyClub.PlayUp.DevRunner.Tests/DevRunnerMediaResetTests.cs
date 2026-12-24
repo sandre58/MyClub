@@ -7,7 +7,7 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using MyClub.Media.Application.Media;
+using MyClub.Media.Application;
 using MyClub.Media.Domain;
 using MyClub.Media.Infrastructure.DependencyInjection;
 using MyClub.Media.Infrastructure.Persistence;

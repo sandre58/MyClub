@@ -143,7 +143,7 @@ public sealed class CorrelationIdEndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PostAsync("/media", form);
         response.StatusCode.Should().Be(HttpStatusCode.Created);
-        var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataResponse>(HostJson.Options);
+        var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataDto>(HostJson.Options);
         metadata.Should().NotBeNull();
         return metadata.Id;
     }
