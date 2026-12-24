@@ -26,12 +26,12 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         WorkspaceSummaryDto summary;
         using (var create = await client.PostAsJsonAsync(
                    "/competitions",
-                   new CreateCompetitionRequest($"Meta {Guid.CreateVersion7():N}")))
+                   new CreateCompetitionRequest($"Meta {Guid.CreateVersion7():N}"),
+                   HostJson.Options))
         {
             create.StatusCode.Should().Be(HttpStatusCode.Created);
             summary = (await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options))!;
         }
-
         var id = summary.Id;
 
         var competitionLogoId = await UploadPngAsync(factory, "competition.png");
@@ -39,7 +39,8 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
 
         using var presentation = await client.PostAsJsonAsync(
             $"/competitions/{id}/presentation",
-            new UpdateCompetitionPresentationRequest("META", competitionLogoId));
+            new UpdateCompetitionPresentationRequest("META", competitionLogoId),
+            HostJson.Options);
         presentation.StatusCode.Should().Be(HttpStatusCode.OK);
         var org = await presentation.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         org.Should().NotBeNull();
@@ -50,7 +51,8 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         var end = new DateTimeOffset(2027, 5, 30, 0, 0, 0, TimeSpan.Zero);
         using var schedule = await client.PostAsJsonAsync(
             $"/competitions/{id}/schedule",
-            new SetCompetitionScheduleRequest(start, end));
+            new SetCompetitionScheduleRequest(start, end),
+            HostJson.Options);
         schedule.EnsureSuccessStatusCode();
         org = await schedule.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         org!.ScheduledStart.Should().Be(start);
@@ -71,7 +73,8 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
                 ShortName: "PSG",
                 LogoMediaId: entryLogoId,
                 PrimaryColor: "#004170",
-                SecondaryColor: "#DA291C"));
+                SecondaryColor: "#DA291C"),
+            HostJson.Options);
         add.EnsureSuccessStatusCode();
         org = await add.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         var entry = org!.Participants.Entries.Should().ContainSingle().Subject;
@@ -98,7 +101,8 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         using (var client = factory.CreateClient())
         using (var create = await client.PostAsJsonAsync(
                    "/competitions",
-                   new CreateCompetitionRequest($"Clear {Guid.CreateVersion7():N}")))
+                   new CreateCompetitionRequest($"Clear {Guid.CreateVersion7():N}"),
+                   HostJson.Options))
         {
             create.EnsureSuccessStatusCode();
             competitionId = (await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options))!.Id;
@@ -142,7 +146,8 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
 
         using var create = await client.PostAsJsonAsync(
             "/competitions",
-            new CreateCompetitionRequest($"Logos {Guid.CreateVersion7():N}"));
+            new CreateCompetitionRequest($"Logos {Guid.CreateVersion7():N}"),
+            HostJson.Options);
         create.StatusCode.Should().Be(HttpStatusCode.Created);
         var summary = await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
         summary.Should().NotBeNull();
@@ -152,11 +157,13 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
 
         using var presentation = await client.PostAsJsonAsync(
             $"/competitions/{summary.Id}/presentation",
-            new UpdateCompetitionPresentationRequest("LOGO", competitionLogoId));
+            new UpdateCompetitionPresentationRequest("LOGO", competitionLogoId),
+            HostJson.Options);
         presentation.EnsureSuccessStatusCode();
         using var add = await client.PostAsJsonAsync(
             $"/competitions/{summary.Id}/entries",
-            new AddEntryRequest("Paris Saint-Germain", ShortName: "PSG", LogoMediaId: entryLogoId));
+            new AddEntryRequest("Paris Saint-Germain", ShortName: "PSG", LogoMediaId: entryLogoId),
+            HostJson.Options);
         add.EnsureSuccessStatusCode();
 
         foreach (var logoId in new[] { competitionLogoId, entryLogoId })

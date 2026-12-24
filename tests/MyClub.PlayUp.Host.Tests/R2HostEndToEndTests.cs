@@ -89,7 +89,8 @@ public sealed class R2HostEndToEndTests(HostPostgresFixture fixture)
 
         using (var materialize = await client.PostAsJsonAsync(
                    MaterializeUri(seed.QuarterStageId),
-                   new MaterializeCupFromOccupiedSlotsRequest(["P1"])))
+                   new MaterializeCupFromOccupiedSlotsRequest(["P1"]),
+                   HostJson.Options))
         {
             materialize.StatusCode.Should().Be(HttpStatusCode.OK);
         }
@@ -153,7 +154,7 @@ public sealed class R2HostEndToEndTests(HostPostgresFixture fixture)
 
         // FinishMatch — Match holds the score; Winner is FixtureOutcome, not Match.
         var finishBody = new FinishMatchRequest(ResultType.Played, HomeGoals: 2, AwayGoals: 0);
-        using (var finish = await client.PostAsJsonAsync(FinishUri(matchId), finishBody))
+        using (var finish = await client.PostAsJsonAsync(FinishUri(matchId), finishBody, HostJson.Options))
         {
             finish.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }

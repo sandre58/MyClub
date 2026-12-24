@@ -9,15 +9,15 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Competitions;
 
 /// <summary>
-/// Maps structure HTTP wire fields to <see cref="StructureIntent"/> (format aliases, validation, defaults).
+/// Maps typed structure request fields to <see cref="StructureIntent"/> (validation and defaults).
 /// </summary>
 public static class StructureIntentWireResolver
 {
     /// <summary>
-    /// Resolves a structure intent from configure / add / insert / rebuild wire fields.
+    /// Resolves a structure intent from configure / add / insert / rebuild fields.
     /// </summary>
     public static StructureIntent Resolve(
-        string formatRaw,
+        StructureFormatKind format,
         string? stageName,
         int? groupCount,
         int? participantsPerGroup,
@@ -26,24 +26,28 @@ public static class StructureIntentWireResolver
         int? firstRoundConfrontations,
         int? roundCount,
         bool? thirdPlace,
-        string? matchGenerationFormatRaw,
+        MatchGenerationFormat? matchGenerationFormat,
         int? swissRoundCount,
         int? swissTeamCount,
         int? competitionMaximumTeams = null)
     {
-        var format = formatRaw.Trim();
-        var matchGenerationFormat = ParseMatchGenerationFormat(matchGenerationFormatRaw);
-        var kind = ParseFormatKind(formatRaw, format);
-
-        return kind switch
+        var resolvedMatchGenerationFormat = matchGenerationFormat ?? MatchGenerationFormat.SingleRoundRobin;
+        if (!Enum.IsDefined(resolvedMatchGenerationFormat))
         {
-            StructureFormatKind.Championship => StructureIntent.Championship(stageName, matchGenerationFormat),
+            throw new ApplicationFailureException(
+                $"Unknown MatchGenerationFormat '{resolvedMatchGenerationFormat}'. Expected SingleRoundRobin or DoubleRoundRobin.",
+                ApplicationErrorCodes.InvalidStructureIntent);
+        }
+
+        return format switch
+        {
+            StructureFormatKind.Championship => StructureIntent.Championship(stageName, resolvedMatchGenerationFormat),
             StructureFormatKind.Groups => ResolveGroupsIntent(
                 stageName,
                 groupCount,
                 participantsPerGroup,
                 groupCapacities,
-                matchGenerationFormat),
+                resolvedMatchGenerationFormat),
             StructureFormatKind.Cup => StructureIntentCupResolver.Resolve(
                 stageName,
                 bracketSize,
@@ -57,73 +61,10 @@ public static class StructureIntentWireResolver
                 swissTeamCount,
                 competitionMaximumTeams),
             _ => throw new ApplicationFailureException(
-                $"Unknown structure format '{formatRaw}'. Expected Championship, Groups, Cup, or Swiss.",
+                $"Unknown structure format '{format}'. Expected Championship, Groups, Cup, or Swiss.",
                 ApplicationErrorCodes.InvalidStructureIntent)
         };
     }
-
-    /// <summary>
-    /// Parses Championship / Groups match generation format from the HTTP wire string.
-    /// </summary>
-    public static MatchGenerationFormat ParseMatchGenerationFormat(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return MatchGenerationFormat.SingleRoundRobin;
-        }
-
-        var token = value.Trim();
-        if (Enum.TryParse<MatchGenerationFormat>(token, true, out var parsed) && Enum.IsDefined(parsed))
-        {
-            return parsed;
-        }
-
-        throw new ApplicationFailureException(
-            $"Unknown MatchGenerationFormat '{value}'. Expected SingleRoundRobin or DoubleRoundRobin.",
-            ApplicationErrorCodes.InvalidStructureIntent);
-    }
-
-    private static StructureFormatKind ParseFormatKind(string formatRaw, string format)
-    {
-        if (IsChampionship(format))
-        {
-            return StructureFormatKind.Championship;
-        }
-
-        if (IsGroups(format))
-        {
-            return StructureFormatKind.Groups;
-        }
-
-        if (IsCup(format))
-        {
-            return StructureFormatKind.Cup;
-        }
-
-        if (IsSwiss(format))
-        {
-            return StructureFormatKind.Swiss;
-        }
-
-        throw new ApplicationFailureException(
-            $"Unknown structure format '{formatRaw}'. Expected Championship, Groups, Cup, or Swiss.",
-            ApplicationErrorCodes.InvalidStructureIntent);
-    }
-
-    private static bool IsChampionship(string format) =>
-        format.Equals("Championship", StringComparison.OrdinalIgnoreCase)
-        || format.Equals("Championnat", StringComparison.OrdinalIgnoreCase);
-
-    private static bool IsGroups(string format) =>
-        format.Equals("Groups", StringComparison.OrdinalIgnoreCase)
-        || format.Equals("Groupes", StringComparison.OrdinalIgnoreCase);
-
-    private static bool IsCup(string format) =>
-        format.Equals("Cup", StringComparison.OrdinalIgnoreCase)
-        || format.Equals("Coupe", StringComparison.OrdinalIgnoreCase);
-
-    private static bool IsSwiss(string format) =>
-        format.Equals("Swiss", StringComparison.OrdinalIgnoreCase);
 
     private static StructureIntent ResolveGroupsIntent(
         string? stageName,

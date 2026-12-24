@@ -5,12 +5,12 @@
 // -----------------------------------------------------------------------
 
 using System.Text.Json;
-using System.Text.Json.Serialization;
+using MyClub.PlayUp.Host.Serialization;
 
 namespace MyClub.PlayUp.Host.Tests;
 
 /// <summary>
-/// JSON options aligned with Host HTTP contract (camelCase + string enums).
+/// JSON options aligned with Host HTTP contract (camelCase + member-name enums).
 /// </summary>
 internal static class HostJson
 {
@@ -22,7 +22,7 @@ internal static class HostJson
     private static JsonSerializerOptions CreateOptions()
     {
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-        options.Converters.Add(new JsonStringEnumConverter());
+        options.Converters.Add(new RequestEnumJsonConverterFactory());
         return options;
     }
 }

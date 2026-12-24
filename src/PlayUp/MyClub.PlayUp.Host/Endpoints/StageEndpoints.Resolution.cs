@@ -24,8 +24,7 @@ internal static partial class StageEndpoints
             async (Guid stageId, Guid fixtureId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 await executor
-                    .ApplyProgressionOutcomeAsync(new StageId(stageId), new FixtureId(fixtureId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .ApplyProgressionOutcomeAsync(new StageId(stageId), new FixtureId(fixtureId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -40,7 +39,7 @@ internal static partial class StageEndpoints
                 var result = await executor.PreviewCascadeReplaceAsync(
                     new StageId(stageId),
                     new CascadeReplaceTarget(request.Target, request.EntryId, request.SlotKey, request.GroupId),
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken);
                 return Results.Ok(StageEndpointResponseMapper.ToCascadeReplaceResponse(result));
             });
 
@@ -56,7 +55,7 @@ internal static partial class StageEndpoints
                     new StageId(stageId),
                     new CascadeReplaceTarget(request.Target, request.EntryId, request.SlotKey, request.GroupId),
                     request.VersionToken,
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken);
                 return Results.Ok(StageEndpointResponseMapper.ToCascadeReplaceResponse(result));
             });
 
@@ -71,7 +70,7 @@ internal static partial class StageEndpoints
                 var result = await executor.PreviewResolutionReleaseAsync(
                     new StageId(stageId),
                     new ResolutionReleaseTarget(request.Target, request.EntryId, request.SlotKey, request.GroupId),
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken);
                 return Results.Ok(StageEndpointResponseMapper.ToResolutionReleaseResponse(result));
             });
 
@@ -87,7 +86,7 @@ internal static partial class StageEndpoints
                     new StageId(stageId),
                     new ResolutionReleaseTarget(request.Target, request.EntryId, request.SlotKey, request.GroupId),
                     request.VersionToken,
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken);
                 return Results.Ok(StageEndpointResponseMapper.ToResolutionReleaseResponse(result));
             });
 
@@ -99,11 +98,10 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 var result = await executor.PreviewDefinitiveResolutionReleaseAsync(
                     new StageId(sourceId),
                     request.DestinationStageId is { } destination ? new StageId(destination) : null,
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken);
                 return Results.Ok(StageEndpointResponseMapper.ToDefinitiveResolutionReleaseResponse(result));
             });
 
@@ -115,7 +113,6 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 if (request.Places is null || string.IsNullOrWhiteSpace(request.VersionToken))
                 {
                     throw InvalidRequestBody();
@@ -136,7 +133,7 @@ internal static partial class StageEndpoints
                                 place.SlotKey,
                                 place.GroupId))
                     ],
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken);
                 return Results.Ok(StageEndpointResponseMapper.ToDefinitiveResolutionReleaseResponse(result));
             });
 
@@ -149,7 +146,7 @@ internal static partial class StageEndpoints
             {
                 var result = await executor.PreviewDeletedSourceDefinitiveReleaseAsync(
                     new StageId(destinationId),
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken);
                 return Results.Ok(StageEndpointResponseMapper.ToDefinitiveResolutionReleaseResponse(result));
             });
 
@@ -161,7 +158,6 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 if (request.Places is null || string.IsNullOrWhiteSpace(request.VersionToken))
                 {
                     throw InvalidRequestBody();
@@ -181,7 +177,7 @@ internal static partial class StageEndpoints
                                 place.SlotKey,
                                 place.GroupId))
                     ],
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken);
                 return Results.Ok(StageEndpointResponseMapper.ToDefinitiveResolutionReleaseResponse(result));
             });
 
@@ -190,8 +186,7 @@ internal static partial class StageEndpoints
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var applied = await executor
-                    .ApplyQualificationAsync(new StageId(stageId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .ApplyQualificationAsync(new StageId(stageId), cancellationToken);
                 return Results.Ok(new QualificationApplyResponse(
                     applied.Count,
                     [

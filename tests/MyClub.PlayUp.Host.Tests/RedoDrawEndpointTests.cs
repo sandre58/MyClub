@@ -212,7 +212,8 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
 
         using (var inputs = await client.PostAsJsonAsync(
                    InputsUri(seed.StageId, newDrawId),
-                   new ConfigureDrawInputsRequest("Partial")))
+                   new ConfigureDrawInputsRequest(DrawInputsIntent.Partial),
+                   HostJson.Options))
         {
             inputs.EnsureSuccessStatusCode();
         }

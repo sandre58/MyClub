@@ -22,8 +22,7 @@ internal static partial class StageEndpoints
             async (Guid stageId, Guid drawId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 await executor
-                    .PublishDrawAsync(new StageId(stageId), new DrawId(drawId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .PublishDrawAsync(new StageId(stageId), new DrawId(drawId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -39,8 +38,7 @@ internal static partial class StageEndpoints
                     .PublishAndApplyDrawAsync(
                         new StageId(stageId),
                         new DrawId(drawId),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -49,8 +47,7 @@ internal static partial class StageEndpoints
             async (Guid stageId, Guid drawId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 await executor
-                    .CancelDrawAsync(new StageId(stageId), new DrawId(drawId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .CancelDrawAsync(new StageId(stageId), new DrawId(drawId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -62,8 +59,7 @@ internal static partial class StageEndpoints
                     .ReleaseDrawAlignedPlacementsAsync(
                         new StageId(stageId),
                         new DrawId(drawId),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(result);
             });
 
@@ -76,8 +72,7 @@ internal static partial class StageEndpoints
                 CancellationToken cancellationToken) =>
             {
                 await executor
-                    .ApplyDrawAsync(new StageId(stageId), new DrawId(drawId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .ApplyDrawAsync(new StageId(stageId), new DrawId(drawId), cancellationToken);
                 return Results.NoContent();
             });
 
@@ -90,8 +85,7 @@ internal static partial class StageEndpoints
                 CancellationToken cancellationToken) =>
             {
                 var result = await executor
-                    .RedoDrawAsync(new StageId(stageId), new DrawId(drawId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .RedoDrawAsync(new StageId(stageId), new DrawId(drawId), cancellationToken);
                 return Results.Ok(result);
             });
 
@@ -103,11 +97,12 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                var kind = EndpointHttpHelpers.ParseDrawKind(request.Kind);
-                var intent = EndpointHttpHelpers.ParseDrawInputsIntent(request.Intent);
                 var summary = await executor
-                    .CreateDrawAsync(new StageId(stageId), kind, intent, cancellationToken)
-                    .ConfigureAwait(false);
+                    .CreateDrawAsync(
+                        new StageId(stageId),
+                        request.Kind,
+                        request.Intent ?? DrawInputsIntent.Default,
+                        cancellationToken);
                 return Results.Created($"/stages/{stageId}/draws/{summary.DrawId}", summary);
             });
 
@@ -120,14 +115,12 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                var intent = EndpointHttpHelpers.ParseDrawInputsIntent(request?.Intent);
                 var summary = await executor
                     .ConfigureDrawInputsAsync(
                         new StageId(stageId),
                         new DrawId(drawId),
-                        intent,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        request?.Intent ?? DrawInputsIntent.Default,
+                        cancellationToken);
                 return Results.Ok(summary);
             });
 
@@ -136,8 +129,7 @@ internal static partial class StageEndpoints
             async (Guid stageId, Guid drawId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var result = await executor
-                    .GenerateDrawAsync(new StageId(stageId), new DrawId(drawId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .GenerateDrawAsync(new StageId(stageId), new DrawId(drawId), cancellationToken);
                 return Results.Ok(result);
             });
 
@@ -146,8 +138,7 @@ internal static partial class StageEndpoints
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var result = await executor
-                    .MaterializeMatchesAsync(new StageId(stageId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .MaterializeMatchesAsync(new StageId(stageId), cancellationToken);
                 return Results.Ok(new MaterializeMatchesResponse(
                     result.CreatedMatches.Count,
                     [.. result.AttachedMatchIds.Select(id => id.Value)],
@@ -166,8 +157,7 @@ internal static partial class StageEndpoints
                     .GenerateNextRoundAsync(
                         new StageId(stageId),
                         request?.PreviewFingerprint,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(new GenerateNextRoundResponse(
                     result.RoundIndex,
                     result.CreatedMatches.Count,
@@ -181,8 +171,7 @@ internal static partial class StageEndpoints
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var preview = await executor
-                    .GetSwissNextRoundPreviewAsync(new StageId(stageId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .GetSwissNextRoundPreviewAsync(new StageId(stageId), cancellationToken);
                 return Results.Ok(preview);
             });
 
@@ -194,14 +183,12 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 var result = await executor
                     .MaterializeCupFromOccupiedSlotsAsync(
                         new StageId(stageId),
                         request.PairKeys,
                         request.PlanEntireRound,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(new MaterializeMatchesResponse(
                     result.CreatedMatches.Count,
                     [.. result.AttachedMatchIds.Select(id => id.Value)],
@@ -213,8 +200,7 @@ internal static partial class StageEndpoints
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var result = await executor
-                    .DematerializePhaseAsync(new StageId(stageId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .DematerializePhaseAsync(new StageId(stageId), cancellationToken);
                 return Results.Ok(new DematerializePhaseResponse(
                     result.RemovedMatchCount,
                     result.RemovedRoundNumber));
@@ -237,8 +223,7 @@ internal static partial class StageEndpoints
                         request.TargetMatchIds,
                         request.ResourceIds,
                         request.MatchDurationMinutes,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(proposal);
             });
 
@@ -257,8 +242,7 @@ internal static partial class StageEndpoints
                         request.Assignments,
                         request.TargetMatchIds,
                         request.MatchDurationMinutes,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
     }

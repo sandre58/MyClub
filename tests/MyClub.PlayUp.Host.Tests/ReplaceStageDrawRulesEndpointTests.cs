@@ -8,6 +8,7 @@ using System.Net;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
@@ -35,7 +36,8 @@ public sealed class ReplaceStageDrawRulesEndpointTests(HostPostgresFixture fixtu
 
         using var structureResponse = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
-            new ConfigureStructureRequest("Cup", BracketSize: 4));
+            new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4),
+            HostJson.Options);
         structureResponse.EnsureSuccessStatusCode();
         var stageId = (await structureResponse.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Format.PrimaryStageId!.Value;
@@ -44,7 +46,8 @@ public sealed class ReplaceStageDrawRulesEndpointTests(HostPostgresFixture fixtu
 
         using (var drawRulesDraft = await client.PutAsJsonAsync(
                    DrawRulesUri(stageId),
-                   new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random)))
+                   new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random),
+                   HostJson.Options))
         {
             drawRulesDraft.EnsureSuccessStatusCode();
         }
@@ -81,7 +84,8 @@ public sealed class ReplaceStageDrawRulesEndpointTests(HostPostgresFixture fixtu
     {
         using var createResponse = await client.PostAsJsonAsync(
             "/competitions",
-            new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"));
+            new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"),
+            HostJson.Options);
         createResponse.EnsureSuccessStatusCode();
         var created = await createResponse.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
         return created!.Id;
@@ -94,7 +98,8 @@ public sealed class ReplaceStageDrawRulesEndpointTests(HostPostgresFixture fixtu
         {
             using var response = await client.PostAsJsonAsync(
                 $"/competitions/{competitionId}/entries",
-                new AddEntryRequest($"Team {i}"));
+                new AddEntryRequest($"Team {i}"),
+                HostJson.Options);
             response.EnsureSuccessStatusCode();
             view = await response.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         }
@@ -106,7 +111,8 @@ public sealed class ReplaceStageDrawRulesEndpointTests(HostPostgresFixture fixtu
     {
         using var affectation = await client.PutAsJsonAsync(
             $"/stages/{stageId}/manual-entries",
-            new EntryIdsRequest(entryIds));
+            new EntryIdsRequest(entryIds),
+            HostJson.Options);
         affectation.EnsureSuccessStatusCode();
     }
 }

@@ -341,7 +341,7 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
 
     private static async Task PostJsonOkAsync<T>(HttpClient client, Uri uri, T body)
     {
-        using var response = await client.PostAsJsonAsync(uri, body);
+        using var response = await client.PostAsJsonAsync(uri, body, HostJson.Options);
         if (response.StatusCode is not (HttpStatusCode.OK or HttpStatusCode.NoContent))
         {
             var detail = await response.Content.ReadAsStringAsync();

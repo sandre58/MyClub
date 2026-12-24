@@ -27,15 +27,13 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 var round = await executor
                     .AddStageRoundAsync(
                         new StageId(stageId),
                         request.Name,
                         request.NumberOfLegs,
                         request.AggregateScoring,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Created(
                     $"/stages/{stageId}/rounds/{round.Id.Value}",
                     new AddStageRoundResponse(round.Id.Value, round.Name));
@@ -49,14 +47,12 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 await executor
                     .ReplaceCupShapeAsync(
                         new StageId(stageId),
                         request.RoundCount,
                         request.ThirdPlace,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -68,10 +64,8 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 var slot = await executor
-                    .AddStageSlotAsync(new StageId(stageId), ToSlotKey(request.SlotKey), cancellationToken)
-                    .ConfigureAwait(false);
+                    .AddStageSlotAsync(new StageId(stageId), ToSlotKey(request.SlotKey), cancellationToken);
                 return Results.Created(
                     $"/stages/{stageId}/slots/{Uri.EscapeDataString(slot.SlotKey)}",
                     new AddStageSlotResponse(slot.SlotKey));
@@ -91,8 +85,7 @@ internal static partial class StageEndpoints
                     return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType);
                 }
 
-                var request = await ReadAssignEntryToSlotRequestAsync(httpRequest, cancellationToken)
-                    .ConfigureAwait(false);
+                var request = await ReadAssignEntryToSlotRequestAsync(httpRequest, cancellationToken);
                 if (request.EntryId == Guid.Empty || request.ExpectedEntryId == Guid.Empty)
                 {
                     throw new ApplicationFailureException(
@@ -106,8 +99,7 @@ internal static partial class StageEndpoints
                         ToSlotKey(slotKey),
                         new EntryId(request.EntryId),
                         request.ExpectedEntryId is { } expected ? new EntryId(expected) : null,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -132,8 +124,7 @@ internal static partial class StageEndpoints
                         new StageId(stageId),
                         ToSlotKey(slotKey),
                         expectedEntryId is { } expected ? new EntryId(expected) : null,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -145,10 +136,8 @@ internal static partial class StageEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 await executor
-                    .RenameStageAsync(new StageId(stageId), request.Name, cancellationToken)
-                    .ConfigureAwait(false);
+                    .RenameStageAsync(new StageId(stageId), request.Name, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -161,8 +150,7 @@ internal static partial class StageEndpoints
                 CancellationToken cancellationToken) =>
             {
                 var matchday = await executor
-                    .AddStageMatchdayAsync(new StageId(stageId), request?.Number, cancellationToken)
-                    .ConfigureAwait(false);
+                    .AddStageMatchdayAsync(new StageId(stageId), request?.Number, cancellationToken);
                 return Results.Created(
                     $"/stages/{stageId}/matchdays/{matchday.Id.Value}",
                     new AddStageMatchdayResponse(matchday.Id.Value, matchday.Number));
@@ -177,8 +165,7 @@ internal static partial class StageEndpoints
                 CancellationToken cancellationToken) =>
             {
                 var group = await executor
-                    .AddStageGroupAsync(new StageId(stageId), request?.Name, request?.Capacity, cancellationToken)
-                    .ConfigureAwait(false);
+                    .AddStageGroupAsync(new StageId(stageId), request?.Name, request?.Capacity, cancellationToken);
                 return Results.Created(
                     $"/stages/{stageId}/groups/{group.Id.Value}",
                     new AddStageGroupResponse(group.Id.Value, group.Name, group.Capacity));
@@ -198,8 +185,7 @@ internal static partial class StageEndpoints
                         new StageId(stageId),
                         new GroupId(groupId),
                         request.Capacity,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -217,8 +203,7 @@ internal static partial class StageEndpoints
                         new StageId(stageId),
                         new GroupId(groupId),
                         new EntryId(entryId),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -236,8 +221,7 @@ internal static partial class StageEndpoints
                         new StageId(stageId),
                         new GroupId(groupId),
                         new EntryId(entryId),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -262,8 +246,7 @@ internal static partial class StageEndpoints
                         new GroupId(groupId),
                         new EntryId(entryId),
                         new EntryId(request.ReplacementEntryId),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -289,8 +272,7 @@ internal static partial class StageEndpoints
                         new StageId(stageId),
                         new GroupId(groupId),
                         [.. entryIds.Select(id => new EntryId(id))],
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
 
@@ -322,8 +304,7 @@ internal static partial class StageEndpoints
                         new GroupId(groupId),
                         [.. entryIds.Select(id => new EntryId(id))],
                         request.ExpectedEntryIds?.Select(id => new EntryId(id)).ToArray(),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.NoContent();
             });
     }

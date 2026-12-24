@@ -20,8 +20,7 @@ internal static class StructureEndpoints
             async (Guid competitionId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
             {
                 var view = await executor
-                    .GetStructureViewAsync(new CompetitionId(competitionId), cancellationToken)
-                    .ConfigureAwait(false);
+                    .GetStructureViewAsync(new CompetitionId(competitionId), cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -32,9 +31,11 @@ internal static class StructureEndpoints
                     ConfigureStructureRequest request,
                     UseCaseExecutor executor,
                     CancellationToken cancellationToken) =>
-                await EndpointHttpHelpers
-                    .ConfigureStructureHttpAsync(competitionId, request, executor, cancellationToken)
-                    .ConfigureAwait(false));
+                await EndpointHttpHelpers.ConfigureStructureHttpAsync(
+                    competitionId,
+                    request,
+                    executor,
+                    cancellationToken));
 
         app.MapPost(
             "/competitions/{competitionId:guid}/stages",
@@ -44,13 +45,11 @@ internal static class StructureEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 var (stage, view) = await executor
                     .AddCompetitionStageAsync(
                         new CompetitionId(competitionId),
                         maximumTeams => StructureRequestMapper.ToStructureIntent(request, maximumTeams),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Created(
                     $"/stages/{stage.Id.Value}",
                     new AddCompetitionStageResponse(stage.Id.Value, stage.Name.Value, view));
@@ -64,7 +63,6 @@ internal static class StructureEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 var position = StructureRequestMapper.ToStageInsertPosition(request.Position);
                 var (stage, view) = await executor
                     .InsertCompetitionStageAsync(
@@ -72,8 +70,7 @@ internal static class StructureEndpoints
                         maximumTeams => StructureRequestMapper.ToStructureIntent(request, maximumTeams),
                         new StageId(request.AnchorStageId),
                         position,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Created(
                     $"/stages/{stage.Id.Value}",
                     new InsertCompetitionStageResponse(stage.Id.Value, stage.Name.Value, view));
@@ -87,14 +84,12 @@ internal static class StructureEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 var orderedStageIds = StructureRequestMapper.ToOrderedStageIds(request);
                 var view = await executor
                     .SetCompetitionStageOrderAsync(
                         new CompetitionId(competitionId),
                         orderedStageIds,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(view);
             });
 
@@ -106,7 +101,6 @@ internal static class StructureEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
-                ArgumentNullException.ThrowIfNull(request);
                 var (impact, view) = await executor
                     .RebuildStageStructureAsync(
                         new StageId(stageId),
@@ -114,8 +108,7 @@ internal static class StructureEndpoints
                             request,
                             currentName,
                             maximumTeams),
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                        cancellationToken);
                 return Results.Ok(
                     new RebuildStageStructureResponse(
                         new StructureRebuildImpactDto(

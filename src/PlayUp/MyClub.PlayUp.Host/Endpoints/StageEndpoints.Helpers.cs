@@ -56,9 +56,7 @@ internal static partial class StageEndpoints
         {
             // Without a body there is no Content-Type to require, and ReadFromJsonAsync would throw on its absence.
             var request = HasBody(httpRequest)
-                ? await httpRequest
-                    .ReadFromJsonAsync<AssignEntryToSlotRequest>(options, cancellationToken)
-                    .ConfigureAwait(false)
+                ? await httpRequest.ReadFromJsonAsync<AssignEntryToSlotRequest>(options, cancellationToken)
                 : null;
             return request ?? throw new ApplicationFailureException(
                 "Slot assignment requires entryId and expectedEntryId.",

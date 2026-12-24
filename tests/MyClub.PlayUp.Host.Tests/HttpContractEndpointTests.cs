@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
@@ -37,7 +38,8 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
 
         using var createResponse = await client.PostAsJsonAsync(
             "/competitions",
-            new CreateCompetitionRequest($"Contract {Guid.CreateVersion7():N}"));
+            new CreateCompetitionRequest($"Contract {Guid.CreateVersion7():N}"),
+            HostJson.Options);
         createResponse.StatusCode.Should().Be(HttpStatusCode.Created);
 
         var json = await createResponse.Content.ReadAsStringAsync();
@@ -57,7 +59,8 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
         await AddEntriesAsync(client, competitionId, 4);
         using var structureResponse = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
-            new ConfigureStructureRequest("Championship"));
+            new ConfigureStructureRequest(StructureFormatKind.Championship),
+            HostJson.Options);
         structureResponse.EnsureSuccessStatusCode();
         var org = (await structureResponse.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure;
@@ -99,7 +102,8 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
         await AddEntriesAsync(client, competitionId, 4);
         using var structureResponse = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
-            new ConfigureStructureRequest("Championship"));
+            new ConfigureStructureRequest(StructureFormatKind.Championship),
+            HostJson.Options);
         structureResponse.EnsureSuccessStatusCode();
         var stageId = (await structureResponse.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Format.PrimaryStageId!.Value;
@@ -144,7 +148,8 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
         await AddEntriesAsync(client, competitionId, 4);
         using var structureResponse = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
-            new ConfigureStructureRequest("Championship"));
+            new ConfigureStructureRequest(StructureFormatKind.Championship),
+            HostJson.Options);
         structureResponse.EnsureSuccessStatusCode();
         var stageId = (await structureResponse.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Format.PrimaryStageId!.Value;
@@ -233,7 +238,8 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
     {
         using var createResponse = await client.PostAsJsonAsync(
             "/competitions",
-            new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"));
+            new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"),
+            HostJson.Options);
         createResponse.EnsureSuccessStatusCode();
         var created = await createResponse.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
         return created!.Id;
@@ -245,7 +251,8 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
         {
             using var response = await client.PostAsJsonAsync(
                 $"/competitions/{competitionId}/entries",
-                new AddEntryRequest($"Team {i}"));
+                new AddEntryRequest($"Team {i}"),
+                HostJson.Options);
             response.EnsureSuccessStatusCode();
         }
     }

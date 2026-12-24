@@ -29,7 +29,8 @@ public sealed class CompetitionBootstrapEndpointTests(HostPostgresFixture fixtur
 
         using var createResponse = await client.PostAsJsonAsync(
             "/competitions",
-            new CreateCompetitionRequest(name));
+            new CreateCompetitionRequest(name),
+            HostJson.Options);
         createResponse.StatusCode.Should().Be(HttpStatusCode.Created);
         var created = await createResponse.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
         created.Should().NotBeNull();
@@ -78,7 +79,8 @@ public sealed class CompetitionBootstrapEndpointTests(HostPostgresFixture fixtur
 
         using var response = await client.PostAsJsonAsync(
             "/competitions",
-            new CreateCompetitionRequest("  "));
+            new CreateCompetitionRequest("  "),
+            HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 

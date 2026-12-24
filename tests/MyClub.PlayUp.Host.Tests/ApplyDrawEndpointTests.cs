@@ -130,7 +130,8 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
 
         using (var materialize = await client.PostAsJsonAsync(
                    MaterializeUri(seed.StageId),
-                   new MaterializeCupFromOccupiedSlotsRequest(["P1"])))
+                   new MaterializeCupFromOccupiedSlotsRequest(["P1"]),
+                   HostJson.Options))
         {
             materialize.StatusCode.Should().Be(HttpStatusCode.OK);
         }

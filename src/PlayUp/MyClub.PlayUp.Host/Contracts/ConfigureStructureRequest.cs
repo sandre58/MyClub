@@ -5,13 +5,16 @@
 // -----------------------------------------------------------------------
 
 using System.Text.Json.Serialization;
+using MyClub.PlayUp.Application.Competitions;
+using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.Host.Serialization;
 
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
 /// HTTP body for typed structure configuration (not a Domain Format).
 /// </summary>
-/// <param name="Format">Championship | Groups | Cup | Swiss (case-insensitive).</param>
+/// <param name="Format">Championship | Groups | Cup | Swiss (case-insensitive member name; surrounding spaces tolerated).</param>
 /// <param name="StageName">Optional primary stage name.</param>
 /// <param name="GroupCount">Groups format group count.</param>
 /// <param name="ParticipantsPerGroup">Uniform Groups capacity. Ignored when <paramref name="GroupCapacities" /> is set.</param>
@@ -24,7 +27,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="SwissRoundCount">Swiss planned rounds K (≥ 1). Round 1 matches are created from the cases.</param>
 /// <param name="SwissTeamCount">Swiss team count N (2 ≤ N ≤ entry-rules maximum).</param>
 public sealed record ConfigureStructureRequest(
-    [property: JsonRequired] string Format,
+    [property: JsonRequired] StructureFormatKind Format,
     string? StageName = null,
     int? GroupCount = null,
     int? ParticipantsPerGroup = null,
@@ -33,6 +36,7 @@ public sealed record ConfigureStructureRequest(
     int? FirstRoundConfrontations = null,
     int? RoundCount = null,
     bool? ThirdPlace = null,
-    string? MatchGenerationFormat = null,
+    [property: JsonConverter(typeof(StructureMatchGenerationFormatJsonConverter))]
+    MatchGenerationFormat? MatchGenerationFormat = null,
     int? SwissRoundCount = null,
     int? SwissTeamCount = null);

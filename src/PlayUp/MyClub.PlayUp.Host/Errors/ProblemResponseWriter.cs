@@ -7,6 +7,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
 using MyClub.PlayUp.Host.Correlation;
+using MyClub.PlayUp.Host.Serialization;
 
 namespace MyClub.PlayUp.Host.Errors;
 
@@ -48,6 +49,34 @@ internal sealed class ProblemResponseWriter : IProblemDetailsWriter
     public bool CanWrite(ProblemDetailsContext context) => true;
 
     /// <inheritdoc />
-    public ValueTask WriteAsync(ProblemDetailsContext context) =>
-        new(WriteAsync(context.HttpContext, context.ProblemDetails));
+    public ValueTask WriteAsync(ProblemDetailsContext context)
+    {
+        TryAddEnumReadCode(context);
+        return new(WriteAsync(context.HttpContext, context.ProblemDetails));
+    }
+
+    private static void TryAddEnumReadCode(ProblemDetailsContext context)
+    {
+        if (context.ProblemDetails.Extensions.ContainsKey("code")
+            || context.ProblemDetails is not HttpValidationProblemDetails validation)
+        {
+            return;
+        }
+
+        foreach (var (path, messages) in validation.Errors)
+        {
+            if (!messages.Any(message =>
+                    message.Contains(EnumJsonException.MessagePrefix, StringComparison.Ordinal)))
+            {
+                continue;
+            }
+
+            var code = RequestEnumErrorMapping.FindCode(context.HttpContext.Request, path);
+            if (code is not null)
+            {
+                context.ProblemDetails.Extensions["code"] = code;
+                return;
+            }
+        }
+    }
 }
