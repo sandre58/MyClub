@@ -1373,6 +1373,7 @@ Health probes (`/health`, `/health/ready`) and the rejection of an invalid `Host
 
 | HTTP | When |
 | :--- | :--- |
+| **403** | A `POST`, `PUT`, `PATCH` or `DELETE` whose `Sec-Fetch-Site` header is `cross-site` (case-insensitive). No `code`. See [host-exposure.md](host-exposure.md). |
 | **404** | Missing resource — `ApplicationFailureException` in the `NotFound` category, or a `DomainException` whose code ends with `NotFound` |
 | **409** | The current state refuses the request — `ApplicationFailureException` in the `Conflict` category, or any other `DomainException` (`extensions.code` = Domain code) |
 | **400** | The request is wrong whatever the current state — `ApplicationFailureException` in the `Invalid` category, or an unreadable request |

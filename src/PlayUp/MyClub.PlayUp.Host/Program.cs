@@ -121,6 +121,9 @@ try
     // Gives a body to the statuses the framework sets without one (unknown route, 405, 415, binding).
     app.UseStatusCodePages();
 
+    // After StatusCodePages so a cross-site refusal keeps the common problem+json body.
+    app.UseMiddleware<CrossSiteRequestMiddleware>();
+
     // Liveness runs no check: a database outage must not make the process look dead.
     app.MapHealthChecks(
         "/health",
