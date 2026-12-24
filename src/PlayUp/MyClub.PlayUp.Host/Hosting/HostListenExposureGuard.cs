@@ -8,7 +8,7 @@ using System.Net;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Hosting;
 
 /// <summary>
 /// Development warns on non-loopback binds; Production refuses them unless opted in.

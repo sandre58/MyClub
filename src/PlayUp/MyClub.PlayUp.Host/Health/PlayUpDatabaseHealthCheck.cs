@@ -1,15 +1,15 @@
 // -----------------------------------------------------------------------
-// <copyright file="MediaDatabaseHealthCheck.cs" company="Stéphane ANDRE">
+// <copyright file="PlayUpDatabaseHealthCheck.cs" company="Stéphane ANDRE">
 // Copyright (c) Stéphane ANDRE. All rights reserved.
 // </copyright>
 // -----------------------------------------------------------------------
 
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using MyClub.Media.Infrastructure.Persistence;
+using MyClub.PlayUp.Infrastructure.Persistence;
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Health;
 
-internal sealed class MediaDatabaseHealthCheck(MediaDbContext dbContext) : IHealthCheck
+internal sealed class PlayUpDatabaseHealthCheck(PlayUpDbContext dbContext) : IHealthCheck
 {
     public Task<HealthCheckResult> CheckHealthAsync(
         HealthCheckContext context,

@@ -6,6 +6,7 @@
 
 using System.Diagnostics;
 using FluentAssertions;
+using MyClub.PlayUp.Host.Hosting;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;

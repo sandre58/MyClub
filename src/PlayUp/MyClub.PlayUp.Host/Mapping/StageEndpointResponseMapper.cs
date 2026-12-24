@@ -7,7 +7,7 @@
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Host.Contracts;
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Mapping;
 
 /// <summary>
 /// Maps stage resolution Application results to HTTP response contracts.

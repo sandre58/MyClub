@@ -7,7 +7,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 
-namespace MyClub.PlayUp.Host;
+namespace MyClub.PlayUp.Host.Correlation;
 
 /// <summary>
 /// HTTP correlation-id constants and validation for Play'Up Host.

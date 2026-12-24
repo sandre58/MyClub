@@ -7,6 +7,7 @@
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using MyClub.PlayUp.Host.Hosting;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
