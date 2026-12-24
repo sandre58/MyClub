@@ -26,7 +26,10 @@ public static class DevDatabaseGuard
     /// that may be reset or seeded from DevRunner.
     /// </summary>
     /// <param name="connectionString">PostgreSQL connection string.</param>
-    public static void ValidateForDestructiveUse(string connectionString)
+    /// <param name="connectionStringName">Configuration key reported in refusal messages.</param>
+    public static void ValidateForDestructiveUse(
+        string connectionString,
+        string connectionStringName = ConnectionStringName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
@@ -35,7 +38,7 @@ public static class DevDatabaseGuard
         if (string.IsNullOrWhiteSpace(databaseName))
         {
             throw new InvalidOperationException(
-                $"Connection string '{ConnectionStringName}' has no Database name.");
+                $"Connection string '{connectionStringName}' has no Database name.");
         }
 
         if (!databaseName.EndsWith(RequiredDatabaseNameSuffix, StringComparison.OrdinalIgnoreCase))
@@ -43,7 +46,7 @@ public static class DevDatabaseGuard
             throw new InvalidOperationException(
                 string.Create(
                     CultureInfo.InvariantCulture,
-                    $"PostgreSQL reset/seed refused: database '{databaseName}' must end with '{RequiredDatabaseNameSuffix}'."));
+                    $"PostgreSQL reset/seed refused: database '{databaseName}' of connection string '{connectionStringName}' must end with '{RequiredDatabaseNameSuffix}'."));
         }
 
         var host = builder.Host;
@@ -52,7 +55,7 @@ public static class DevDatabaseGuard
             throw new InvalidOperationException(
                 string.Create(
                     CultureInfo.InvariantCulture,
-                    $"PostgreSQL reset/seed refused: host '{host}' is not a local address (localhost / loopback)."));
+                    $"PostgreSQL reset/seed refused: host '{host}' of connection string '{connectionStringName}' is not a local address (localhost / loopback)."));
         }
     }
 
