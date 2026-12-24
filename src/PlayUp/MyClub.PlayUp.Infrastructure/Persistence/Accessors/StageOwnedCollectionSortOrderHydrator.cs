@@ -6,7 +6,6 @@
 
 using Microsoft.EntityFrameworkCore;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence.Accessors;
@@ -21,12 +20,7 @@ internal static class StageOwnedCollectionSortOrderHydrator
         List<StageDraws> stageDrawsCollection,
         CancellationToken cancellationToken)
     {
-        if (stageDrawsCollection.Count == 0)
-        {
-            return Task.CompletedTask;
-        }
-
-        if (!stageDrawsCollection.Any(stageDraws => StageOrderedCollectionsAccessor.GetDraws(stageDraws).Count > 1))
+        if (stageDrawsCollection.Count == 0 || !stageDrawsCollection.Any(stageDraws => StageOrderedCollectionsAccessor.GetDraws(stageDraws).Count > 1))
         {
             return Task.CompletedTask;
         }
@@ -36,12 +30,7 @@ internal static class StageOwnedCollectionSortOrderHydrator
             .Select(draw => draw.Id)
             .Distinct()
             .ToArray();
-        if (drawIds.Length == 0)
-        {
-            return Task.CompletedTask;
-        }
-
-        return ApplyDrawSortOrderAsync(context, stageDrawsCollection, drawIds, cancellationToken);
+        return drawIds.Length == 0 ? Task.CompletedTask : ApplyDrawSortOrderAsync(context, stageDrawsCollection, drawIds, cancellationToken);
     }
 
     public static Task HydratePenaltySortOrderAsync(
@@ -49,12 +38,7 @@ internal static class StageOwnedCollectionSortOrderHydrator
         List<StageStandingPenalties> penaltiesCollection,
         CancellationToken cancellationToken)
     {
-        if (penaltiesCollection.Count == 0)
-        {
-            return Task.CompletedTask;
-        }
-
-        if (!penaltiesCollection.Any(penalties => StageOrderedCollectionsAccessor.GetPenalties(penalties).Count > 1))
+        if (penaltiesCollection.Count == 0 || !penaltiesCollection.Any(penalties => StageOrderedCollectionsAccessor.GetPenalties(penalties).Count > 1))
         {
             return Task.CompletedTask;
         }
@@ -64,12 +48,7 @@ internal static class StageOwnedCollectionSortOrderHydrator
             .Select(penalty => penalty.Id)
             .Distinct()
             .ToArray();
-        if (penaltyIds.Length == 0)
-        {
-            return Task.CompletedTask;
-        }
-
-        return ApplyPenaltySortOrderAsync(context, penaltiesCollection, penaltyIds, cancellationToken);
+        return penaltyIds.Length == 0 ? Task.CompletedTask : ApplyPenaltySortOrderAsync(context, penaltiesCollection, penaltyIds, cancellationToken);
     }
 
     private static async Task ApplyDrawSortOrderAsync(

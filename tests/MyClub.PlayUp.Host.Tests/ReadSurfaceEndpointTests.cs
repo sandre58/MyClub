@@ -103,8 +103,8 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         {
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
-            var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
             var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             var stage = await stages.GetByIdForUpdateAsync(seed.StageId);
@@ -135,7 +135,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         {
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
             var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             var stage = await stages.GetByIdForUpdateAsync(seed.StageId);
@@ -348,7 +348,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
@@ -378,7 +378,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-        var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+        scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 

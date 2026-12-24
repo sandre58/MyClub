@@ -187,11 +187,11 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
         {
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
 
             var stageStandingPenaltiesRepository = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
-            var stageStandingPenalties = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
-            var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             var league = await stages.GetByIdForUpdateAsync(new StageId(seeded.LeagueId));
             var penalties = await stageStandingPenaltiesRepository.FindStandingPenaltiesForUpdateAsync(new StageId(seeded.LeagueId));

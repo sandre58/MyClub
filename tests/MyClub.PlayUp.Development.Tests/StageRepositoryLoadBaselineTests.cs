@@ -56,7 +56,7 @@ public sealed class StageRepositoryLoadBaselineTests(
                 ["GetByIdReadOnly(Structure) — includes + hydration"] = structureSql,
                 ["GetByIdsReadOnly(Structure + Slots)"] = structureSlotsSql,
                 ["GetByIdReadOnly(Full)"] = fullReadSql,
-                ["GetByIdForUpdate(Full)"] = fullUpdateSql,
+                ["GetByIdForUpdate(Full)"] = fullUpdateSql
             });
 
         statusSql.Should().Be(1, "status is a single-column projection without graph load");
