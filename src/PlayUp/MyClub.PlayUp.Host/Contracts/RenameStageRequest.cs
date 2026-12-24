@@ -29,7 +29,7 @@ public sealed record AddStageGroupResponse(Guid GroupId, string Name, int Capaci
 
 /// <summary>HTTP body for changing one group's declared capacity.</summary>
 /// <param name="Capacity">New capacity (≥ 2).</param>
-public sealed record SetGroupCapacityRequest(int Capacity);
+public sealed record SetGroupCapacityRequest([property: JsonRequired] int Capacity);
 
 /// <summary>HTTP body for match generation format.</summary>
 /// <param name="Format">SingleRoundRobin | DoubleRoundRobin.</param>
@@ -38,4 +38,4 @@ public sealed record ReplaceStageMatchGenerationFormatRequest(string? Format);
 /// <summary>HTTP body for Swiss planned rounds.</summary>
 /// <param name="RoundCount">Planned Swiss rounds K (≥ 1).</param>
 /// <param name="TeamCount">When set and different from the stored N, the change is refused.</param>
-public sealed record ReplaceStageSwissSettingsRequest(int RoundCount, int? TeamCount = null);
+public sealed record ReplaceStageSwissSettingsRequest([property: JsonRequired] int RoundCount, int? TeamCount = null);

@@ -83,6 +83,43 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
+    public async Task A_body_without_a_required_value_is_refused_before_the_resource_is_readAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var id = Guid.NewGuid();
+        var match = $"/matches/{id}";
+        var stage = $"/stages/{id}";
+
+        // Each body omits exactly one required member.
+        var cases = new (string Method, string Url, string Body)[]
+        {
+            ("POST", $"{match}/declared-participations", $$"""{"memberId":"{{id}}","compositionStatus":"Bench"}"""),
+            ("POST", $"{match}/declared-participations", $$"""{"memberId":"{{id}}","side":"Away"}"""),
+            ("PUT", $"{match}/declared-participations/{id}/composition-status", "{}"),
+            ("POST", $"{match}/recorded-goals", $$"""{"scorerMemberId":"{{id}}"}"""),
+            ("PUT", $"{match}/recorded-goals/{id}", $$"""{"scorerMemberId":"{{id}}"}"""),
+            ("POST", $"{match}/recorded-substitutions", $$"""{"outMemberId":"{{id}}","inMemberId":"{{Guid.NewGuid()}}"}"""),
+            ("POST", $"{match}/recorded-disciplinary-events", $$"""{"memberId":"{{id}}"}"""),
+            ("PUT", $"{stage}/cup-shape", """{"roundCount":2}"""),
+            ("PUT", $"{stage}/standing-rules", """{"winPoints":3,"drawPoints":1,"rankingCriteria":["Points"]}"""),
+            ("PUT", $"{stage}/match-rules", """{"durationPerPeriod":45,"numberOfPeriods":2}"""),
+            ("PUT", $"{stage}/final-ranking-rules", """{"paths":[{"rank":1,"sourcePairKey":"P1"}]}"""),
+            ("PUT", $"{stage}/progression-rules", $$"""{"intents":[{"order":1,"roundId":"{{id}}","destinationStageId":"{{id}}"}]}"""),
+            ("POST", $"{stage}/schedule/apply", $$"""{"assignments":[{"matchId":"{{id}}","resourceId":"{{id}}"}],"targetMatchIds":["{{id}}"]}"""),
+            ("PUT", $"/competitions/{id}/regulation", """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1}""")
+        };
+
+        foreach (var (method, url, body) in cases)
+        {
+            using var response = await SendAsync(client, method, url, body);
+
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest, $"{method} {url} {body}");
+            (await HostProblemDetails.ReadCodeAsync(response)).Should().BeNull($"{method} {url} {body}");
+        }
+    }
+
+    [IntegrationFact]
     public async Task A_stage_can_still_be_added_without_a_nameAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
@@ -114,7 +151,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             ("POST", $"{competition}/entries", new AddEntryRequest("A", ShortName: "ABCDEF"), CompetitionErrorCodes.InvalidShortName),
             ("POST", $"{competition}/entries", new AddEntryRequest("A", PrimaryColor: "red"), CompetitionErrorCodes.InvalidTeamColor),
             ("POST", $"{entry}/rename", new RenameEntryRequest(" "), CompetitionErrorCodes.InvalidDisplayName),
-            ("POST", $"{entry}/presentation", new { }, CompetitionErrorCodes.InvalidShortName),
+            ("POST", $"{entry}/presentation", new UpdateEntryPresentationRequest(null, null, null, null), CompetitionErrorCodes.InvalidShortName),
             ("POST", $"{entry}/declared-members", new AddDeclaredMemberRequest(" ", DeclaredMemberRole.Player), CompetitionErrorCodes.InvalidMemberDisplayName),
             ("POST", $"{competition}/presentation", new UpdateCompetitionPresentationRequest("ABCDEF", null), CompetitionErrorCodes.InvalidShortName),
             ("POST", $"{competition}/schedule", new SetCompetitionScheduleRequest(DateTimeOffset.UnixEpoch.AddDays(1), DateTimeOffset.UnixEpoch), CompetitionErrorCodes.InvalidSchedule),
@@ -126,7 +163,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             ("POST", $"/stages/{cup}/rounds", new AddStageRoundRequest(longName), StageErrorCodes.InvalidDisplayName),
             ("POST", $"/stages/{groups}/groups", new AddStageGroupRequest(longName, 2), StageErrorCodes.InvalidDisplayName),
             ("PUT", $"/matches/{Guid.NewGuid()}/running-score", new SetRunningScoreRequest(-1, 0), MatchErrorCodes.InvalidRunningScore),
-            ("POST", $"/matches/{Guid.NewGuid()}/declared-participations", new { }, CommonErrorCodes.IdEmpty),
+            ("POST", $"/matches/{Guid.NewGuid()}/declared-participations", new AddDeclaredParticipationRequest(Guid.Empty, Side.Home, CompositionStatus.Starter), CommonErrorCodes.IdEmpty),
             ("POST", $"/matches/{Guid.NewGuid()}/finish", new FinishMatchRequest(ResultType.Played, -1, 0), MatchErrorCodes.InvalidResult),
             ("PUT", $"/matches/{Guid.NewGuid()}/result", new FinishMatchRequest(ResultType.Played, 1, 1, PenaltyShootoutHomeGoals: 3), MatchErrorCodes.InvalidResult)
         };

@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
@@ -475,6 +476,47 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             .GetByIdForUpdateAsync(seed.FirstLegId);
         loaded!.Result!.ExtraTimePlayed.Should().BeFalse();
         loaded.Result.PenaltyShootoutScore.Should().BeNull();
+    }
+
+    [IntegrationFact]
+    public async Task Correct_with_an_omitted_member_returns_400_and_keeps_the_resultAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var matchId = await SeedSingleLegCupFinishedAsync(factory);
+
+        using var client = factory.CreateClient();
+        foreach (var json in new[] { """{"type":"Played","home":3,"away":1}""", """{"homeGoals":3,"awayGoals":1}""", "{}" })
+        {
+            using var body = new StringContent(json, Encoding.UTF8, "application/json");
+            using var response = await client.PutAsync(ResultUri(matchId), body);
+
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest, json);
+        }
+
+        using var scope = factory.Services.CreateScope();
+        var loaded = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().GetByIdForUpdateAsync(matchId);
+        loaded!.Result!.Score.Should().Be(new Score(1, 0));
+    }
+
+    [IntegrationFact]
+    public async Task Finish_with_an_omitted_member_returns_400_and_keeps_the_match_liveAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var matchId = await SeedLiveMatchAsync(factory);
+
+        using var client = factory.CreateClient();
+        foreach (var json in new[] { """{"type":"Played","homeGoals":1}""", "{}" })
+        {
+            using var body = new StringContent(json, Encoding.UTF8, "application/json");
+            using var response = await client.PostAsync(FinishUri(matchId), body);
+
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest, json);
+        }
+
+        using var scope = factory.Services.CreateScope();
+        var loaded = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().GetByIdForUpdateAsync(matchId);
+        loaded!.Status.Should().Be(MatchStatus.Live);
+        loaded.Result.Should().BeNull();
     }
 
     private static Uri StartUri(MatchId matchId) =>

@@ -102,6 +102,24 @@ public sealed class DeclaredMemberEndpointTests(HostPostgresFixture fixture)
         GetCode(problem).Should().Be(ApplicationErrorCodes.DeclaredMemberReferencedByMatchSheet);
     }
 
+    [IntegrationFact]
+    public async Task AddDeclaredMember_without_a_role_returns_400_and_adds_nobodyAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var seed = await SeedCompetitionWithEntryAsync(factory);
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync(
+            DeclaredMembersUri(seed.CompetitionId, seed.EntryId),
+            new { displayName = "Dupont" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var view = await client.GetFromJsonAsync<StructureViewDto>(
+            $"/competitions/{seed.CompetitionId.Value}/structure",
+            HostJson.Options);
+        view!.Participants.Entries.Should().ContainSingle().Which.DeclaredMembers.Should().BeEmpty();
+    }
+
     private static Uri DeclaredMembersUri(CompetitionId competitionId, EntryId entryId) =>
         new($"/competitions/{competitionId.Value}/entries/{entryId.Value}/declared-members", UriKind.Relative);
 

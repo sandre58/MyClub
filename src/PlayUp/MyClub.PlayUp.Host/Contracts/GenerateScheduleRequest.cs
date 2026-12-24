@@ -13,9 +13,9 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// </summary>
 /// <remarks><c>TimeZoneId</c> is part of the wire contract and is not used to generate the schedule.</remarks>
 public sealed record GenerateScheduleRequest(
-    DateTimeOffset HorizonStart,
-    DateTimeOffset HorizonEnd,
-    int GranularityMinutes,
+    [property: JsonRequired] DateTimeOffset HorizonStart,
+    [property: JsonRequired] DateTimeOffset HorizonEnd,
+    [property: JsonRequired] int GranularityMinutes,
     string? TimeZoneId,
     [property: JsonRequired] IReadOnlyList<Guid> ResourceIds,
     IReadOnlyList<Guid>? TargetMatchIds = null,
