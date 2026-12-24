@@ -116,9 +116,12 @@ function holdUploads() {
   return uploads;
 }
 
-async function chooseLogo(user: UserEvent, dialog: HTMLElement) {
+async function chooseLogo(user: UserEvent, dialog: HTMLElement, size = 1) {
   const input = dialog.querySelector<HTMLInputElement>('input[type="file"]');
-  await user.upload(input!, new File(['x'], 'logo.png', { type: 'image/png' }));
+  await user.upload(
+    input!,
+    new File([new Uint8Array(size)], 'logo.png', { type: 'image/png' }),
+  );
 }
 
 async function typeName(user: UserEvent, dialog: HTMLElement, value: string) {
@@ -194,6 +197,34 @@ describe.each(dialogs)('logo upload in the $label', (kind) => {
 
     await waitFor(() => expect(kind.save).toHaveBeenCalledTimes(1));
     expect(kind.savedLogo()).toBe(mediaId);
+  });
+
+  it('sends a file of exactly 2 MiB', async () => {
+    const user = userEvent.setup();
+    holdUploads();
+    renderTeamsPage();
+
+    const dialog = await openDialog(user);
+    await chooseLogo(user, dialog, 2 * 1024 * 1024);
+
+    expect(uploadMedia).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a file over 2 MiB without sending it', async () => {
+    const user = userEvent.setup();
+    renderTeamsPage();
+
+    const dialog = await openDialog(user);
+    await kind.fill(user, dialog);
+    await chooseLogo(user, dialog, 2 * 1024 * 1024 + 1);
+
+    expect(uploadMedia).not.toHaveBeenCalled();
+    expect(
+      within(dialog).getByText(/Le fichier est trop volumineux/),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('button', { name: kind.submitName }),
+    ).toBeEnabled();
   });
 
   it('cancels the upload on close and ignores a late result', async () => {

@@ -40,6 +40,26 @@ public sealed class MediaItemTests
         act.Should().Throw<DomainException>().Which.Code.Should().Be(MediaErrorCodes.PayloadTooLarge);
     }
 
+    [Theory]
+    [InlineData("a\0b.png", "ab.png")]
+    [InlineData("cr\r\nest\t.png", "crest.png")]
+    [InlineData("\u007fcrest\u0085.png", "crest.png")]
+    [InlineData("\0 crest.png", "crest.png")]
+    public void Create_WithControlCharactersInOriginalName_RemovesThem(string originalName, string expected)
+    {
+        var media = MediaItem.Create(MediaContentTypes.Png, 128, originalName, DateTimeOffset.UtcNow);
+
+        media.OriginalName.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Create_WithOnlyControlCharactersInOriginalName_StoresNoName()
+    {
+        var media = MediaItem.Create(MediaContentTypes.Png, 128, "\0\u0001", DateTimeOffset.UtcNow);
+
+        media.OriginalName.Should().BeNull();
+    }
+
     [Fact]
     public void MediaId_Empty_Throws()
     {
@@ -47,4 +67,26 @@ public sealed class MediaItemTests
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(MediaErrorCodes.InvalidMediaId);
     }
+
+    [Theory]
+    [InlineData("image/png")]
+    [InlineData("image/jpeg")]
+    [InlineData("image/webp")]
+    public void IsStorageKey_accepts_the_keys_Create_produces(string contentType)
+    {
+        var media = MediaItem.Create(contentType, 1, null, DateTimeOffset.UtcNow);
+
+        MediaItem.IsStorageKey(media.StorageKey).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("notes.txt")]
+    [InlineData("photo.png")]
+    [InlineData("0123456789abcdef0123456789abcdef")]
+    [InlineData("0123456789abcdef0123456789abcdef.gif")]
+    [InlineData("0123456789ABCDEF0123456789ABCDEF.png")]
+    [InlineData("01234567-89ab-cdef-0123-456789abcdef.png")]
+    [InlineData(" 0123456789abcdef0123456789abcdef.png")]
+    public void IsStorageKey_rejects_other_file_names(string fileName) =>
+        MediaItem.IsStorageKey(fileName).Should().BeFalse();
 }

@@ -19,6 +19,8 @@ Play’Up composition root hosts the HTTP endpoints today. Competition / entry l
 | `ConnectionStrings:Media` | PostgreSQL for Media metadata (falls back to `ConnectionStrings:PlayUp` when omitted) |
 | `Media:StorageRoot` | Local filesystem root for binaries (default `.local/media` under the Host content root; gitignored via `.local/`). **DevRunner must use the same root** (default resolves to the Host `.local/media`) so seeded files are visible via `GET /media/{id}/content`. |
 
+The Host creates the storage folder at startup. If it cannot, it still starts, logs a warning with the cause, and `GET /health/ready` answers **503** until the folder exists and is writable. Readiness does not create the folder: restart the Host, or create the folder, after fixing the cause.
+
 Apply migrations:
 
 ```bash
@@ -32,6 +34,8 @@ dotnet ef database update --project src/Media/MyClub.Media.Infrastructure --star
 | `POST` | `/media` | `multipart/form-data` with field `file` → `201` + metadata |
 | `GET` | `/media/{id}` | Metadata JSON |
 | `GET` | `/media/{id}/content` | Binary stream + `Content-Type` + `X-Content-Type-Options: nosniff` on `200` responses |
+
+`POST /media` limits the whole request body to the maximum file size plus 64 KiB for the multipart envelope. A larger request is refused without being read in full. Both that refusal and a file just over the maximum return HTTP 400 with `Media.PayloadTooLarge`. The Play’Up web client also checks the file size and does not send a file over the maximum; keep its value in sync with `MediaPolicies.MaxByteSize`.
 
 There is no delete route: Media does not know which product data references an item, so deleting one could leave a broken logo.
 
@@ -77,6 +81,7 @@ Not formal product Décisions yet:
 - Max image dimensions: 4096 px per side, checked on upload only; media already stored are served unchanged
 - Content is immutable (new upload = new `MediaId`)
 - Public read by id (Host has no auth yet)
+- The original file name is informative only: directory parts and control characters are removed
 - Successful `GET /media/{id}/content` responses send `X-Content-Type-Options: nosniff`. Error responses (`404` / `500`) on that route are not required to carry it. Media stored before this check remain served unchanged, with `nosniff` on new `200` responses. Responses already cached by clients (`Cache-Control: public, max-age=31536000, immutable`) do not gain `nosniff` until they are fetched again.
 - No retention / soft-delete / thumbnails
 

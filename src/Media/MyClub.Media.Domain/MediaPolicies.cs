@@ -61,7 +61,7 @@ public static class MediaPolicies
     }
 
     /// <summary>
-    /// Sanitizes an optional original file name for metadata storage.
+    /// Sanitizes an optional original file name for metadata storage. Control characters are removed.
     /// </summary>
     /// <param name="originalName">Caller-supplied file name.</param>
     /// <returns>A safe file name, or <see langword="null" />.</returns>
@@ -72,7 +72,9 @@ public static class MediaPolicies
             return null;
         }
 
-        var trimmed = Path.GetFileName(originalName.Trim());
+        // The database cannot store a null character in text.
+        var printable = string.Concat(originalName.Where(character => !char.IsControl(character)));
+        var trimmed = Path.GetFileName(printable.Trim());
         return string.IsNullOrWhiteSpace(trimmed) ? null : trimmed.Length > MaxOriginalNameLength ? throw new DomainException($"Original file name cannot exceed {MaxOriginalNameLength} characters.", MediaErrorCodes.InvalidOriginalName) : trimmed;
     }
 }

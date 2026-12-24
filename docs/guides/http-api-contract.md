@@ -2014,15 +2014,17 @@ Both answer in `text/plain` with only `Healthy` (**200**) or `Unhealthy` (**503*
 | Endpoint | Answers | Checks |
 | :--- | :--- | :--- |
 | `GET /health` | Is the process alive? | None: it stays **200** when a database is down |
-| `GET /health/ready` | Can the Host serve requests? | Play'Up and Media databases are reachable and have no pending migration |
+| `GET /health/ready` | Can the Host serve requests? | Play'Up and Media databases are reachable and have no pending migration; the Media storage folder exists and is writable |
 
-The cause of a **503** is only in the Host logs: one `Error` entry per failing check (`playup-database`, `media-database`), with the exception when there is one. EF Core may add its own entry when a query fails.
+The cause of a **503** is only in the Host logs: one `Error` entry per failing check (`playup-database`, `media-database`, `media-storage`), with the exception when there is one. EF Core may add its own entry when a query fails.
 
 | Log message | Cause |
 | :--- | :--- |
 | `Database is unreachable.` | The connection failed |
 | `Database has pending migrations: <names>.` | The schema is behind the code |
 | `Database migration state could not be read.` | The connection works but reading the applied migrations failed |
+| `Media storage folder is missing: <path>` | `Media:StorageRoot` is not an existing folder |
+| `Media storage folder is not writable: <path>` | A file cannot be created in the folder |
 
 ## Error contract (`ProblemDetails`)
 
