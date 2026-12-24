@@ -139,7 +139,7 @@ public static class StageSchematicAssembler
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         _ = matchRows;
-        var feedBySlot = ResolveFeedsTolerant(stage, draws, competitionStages);
+        var feedBySlot = CupSlotPlacement.ResolveFeedsTolerant(stage, draws, competitionStages);
         var addressBySlot = new Dictionary<string, CupPlaceAddress>(StringComparer.Ordinal);
 
         // Topology from BracketPairs when present; else legacy adjacent layout.
@@ -195,7 +195,7 @@ public static class StageSchematicAssembler
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries)
     {
-        var feedBySlot = ResolveFeedsTolerant(stage, draws, competitionStages);
+        var feedBySlot = CupSlotPlacement.ResolveFeedsTolerant(stage, draws, competitionStages);
         var expected = ResolveExpectedFormParticipants(stage, competitionStages, entries);
         var pairBySlot = new Dictionary<string, (BracketPair Pair, string Side, int Ordinal)>(StringComparer.Ordinal);
         var orderedPairs = stage.BracketPairs
@@ -505,31 +505,6 @@ public static class StageSchematicAssembler
 
         static int? multiPairOrdinal(int pairCount, int index) =>
             pairCount > 1 ? index + 1 : null;
-    }
-
-    /// <summary>
-    /// Read-model resolve: an invalid feed graph (e.g. dangling qualification target)
-    /// degrades to "no feed info" instead of failing the schematic.
-    /// </summary>
-    private static Dictionary<string, SlotFeedResolution> ResolveFeedsTolerant(
-        Stage stage,
-        StageDraws draws,
-        IReadOnlyList<Stage> competitionStages)
-    {
-        try
-        {
-            var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, draws, competitionStages);
-            return SlotFeedResolver.ResolveAll(snapshot)
-                .ToDictionary(resolution => resolution.SlotKey, StringComparer.Ordinal);
-        }
-        catch (ApplicationFailureException)
-        {
-            return [];
-        }
-        catch (DomainException)
-        {
-            return [];
-        }
     }
 
     private static StageSchematicDto AssembleGroups(
@@ -874,39 +849,13 @@ public static class StageSchematicAssembler
     private static IReadOnlyList<Fixture> OrderedFixtures(Round round) =>
         ConfrontationDisplayOrdinal.FixturesInRoundDisplayOrder(round);
 
-    private static BracketPairSlotFeed? TryResolveCupFormFeed(Stage stage, SlotKey slotKey)
-    {
-        if (stage.CupShape is null)
-        {
-            return null;
-        }
-
-        var normalized = SlotKey.Create(slotKey).Value;
-        foreach (var pair in stage.BracketPairs)
-        {
-            if (pair.SlotAFeed is not null
-                && string.Equals(SlotKey.Create(pair.SlotAKey).Value, normalized, StringComparison.Ordinal))
-            {
-                return pair.SlotAFeed;
-            }
-
-            if (pair.SlotBFeed is not null
-                && string.Equals(SlotKey.Create(pair.SlotBKey).Value, normalized, StringComparison.Ordinal))
-            {
-                return pair.SlotBFeed;
-            }
-        }
-
-        return null;
-    }
-
     private static SchematicFeedOriginDto? MapFeedOrigin(
         Stage stage,
         SlotFeedResolution? resolution,
         SlotKey slotKey,
         IReadOnlyList<Stage> competitionStages)
     {
-        var cupFormFeed = TryResolveCupFormFeed(stage, slotKey);
+        var cupFormFeed = CupSlotPlacement.FindFormFeed(stage, slotKey);
         if (cupFormFeed is not null)
         {
             return CupTreeReadSupport.MapCupFormFeedOrigin(stage, slotKey, cupFormFeed);
