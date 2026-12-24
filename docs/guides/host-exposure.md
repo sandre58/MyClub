@@ -94,6 +94,8 @@ When `ASPNETCORE_ENVIRONMENT` is **not** Development, the Host **stops** after s
 | --- | --- |
 | `PlayUp:Host:AllowNonLoopbackBind` (`false` in `appsettings.Production.json`) | Set to `true` only when accepting LAN bind without auth/TLS (interim misuse — not Internet-ready) |
 
+A refused bind ends the process with exit code **1**, so scripts and service managers see a failure. The check runs once Kestrel has resolved its listen addresses: the port accepts connections for a brief moment before the Host stops.
+
 Development keeps **warn-only** behaviour (no startup block).
 
 ## Related tooling
