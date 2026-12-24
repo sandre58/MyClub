@@ -117,6 +117,12 @@ public static class ApplicationErrorCodes
     public const string DrawKindNotSupported = "Application.DrawKindNotSupported";
 
     /// <summary>
+    /// Gets the code when a draw request names an unknown inputs intent.
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Invalid)]
+    public const string DrawInputsIntentNotSupported = "Application.DrawInputsIntentNotSupported";
+
+    /// <summary>
     /// Gets the code when GenerateDrawResolution cannot run (e.g. not Draft, missing inputs).
     /// Distinct from Domain <c>DrawGenerationInvalid</c> (malformed request) and <c>NoSolution</c>.
     /// </summary>

@@ -40,6 +40,7 @@
     "DrawGroupSeatsReservedByInboundFeed": "Some places are reserved for qualified teams. Wait for the qualifications to resolve or place the teams by hand.",
     "DrawGroupShapeInvalid": "The group shape cannot be drawn. Align the number of teams, groups, and pots.",
     "DrawKindNotSupported": "This draw type is not supported.",
+    "DrawInputsIntentNotSupported": "This draw option is not supported.",
     "DrawLaunchDirectAssignmentPresent": "The draw cannot be relaunched while a direct assignment occupies a slot.",
     "DrawLaunchGridNotVacant": "The draw cannot be relaunched while bracket places are occupied.",
     "DrawNoFreeSlot": "This draw has no free place left. Teams already placed stay where they are.",

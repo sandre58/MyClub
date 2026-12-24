@@ -6,13 +6,14 @@
 
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Domain.Common;
 
 namespace MyClub.PlayUp.Host;
 
 /// <summary>
-/// Maps Domain / Application failures to minimal ProblemDetails responses.
+/// Maps Domain / Application failures and unreadable requests to minimal ProblemDetails responses.
 /// </summary>
 /// <param name="logger">Logger for server failures (≥ 500).</param>
 internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHandler> logger) : IExceptionHandler
@@ -29,14 +30,12 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
             return false;
         }
 
-        var correlationId = httpContext.GetCorrelationId();
         var problem = new ProblemDetails
         {
             Status = statusCode,
             Title = title,
             Detail = exception.Message,
-            Instance = httpContext.Request.Path,
-            Extensions = { ["correlationId"] = correlationId }
+            Instance = httpContext.Request.Path
         };
         if (code is not null)
         {
@@ -66,8 +65,7 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
             LogServerFailure(logger, exception, code, statusCode.Value, httpContext.Request.Path.Value);
         }
 
-        httpContext.Response.StatusCode = statusCode.Value;
-        await httpContext.Response.WriteAsJsonAsync(problem, cancellationToken).ConfigureAwait(false);
+        await ProblemResponseWriter.WriteAsync(httpContext, problem, cancellationToken).ConfigureAwait(false);
         return true;
     }
 
@@ -95,6 +93,10 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status400BadRequest, "Invalid request", domain.Code),
             DomainException domain =>
                 (StatusCodes.Status409Conflict, "Domain rule violation", domain.Code),
+
+            // Carries its own status (400, 413). Handling it keeps a client error out of the unhandled-exception log.
+            BadHttpRequestException badRequest =>
+                (badRequest.StatusCode, ReasonPhrases.GetReasonPhrase(badRequest.StatusCode), null),
             _ => (null, null, null)
         };
 

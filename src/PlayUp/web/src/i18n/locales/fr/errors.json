@@ -40,6 +40,7 @@
     "DrawGroupSeatsReservedByInboundFeed": "Des places sont réservées à des équipes qualifiées. Attendez la résolution des qualifications ou placez les équipes à la main.",
     "DrawGroupShapeInvalid": "La forme des groupes ne permet pas le tirage. Alignez le nombre d’équipes, de groupes et de pots.",
     "DrawKindNotSupported": "Ce type de tirage n’est pas supporté.",
+    "DrawInputsIntentNotSupported": "Cette option de tirage n’est pas supportée.",
     "DrawLaunchDirectAssignmentPresent": "Le tirage ne peut pas être relancé tant qu’une affectation directe occupe un emplacement.",
     "DrawLaunchGridNotVacant": "Le tirage ne peut pas être relancé tant que des places du tableau sont occupées.",
     "DrawNoFreeSlot": "Aucune place libre pour ce tirage. Les équipes déjà placées restent en place.",
