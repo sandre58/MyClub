@@ -89,7 +89,7 @@ public sealed class CompleteStageNoArrivalEndpointTests(HostPostgresFixture fixt
         }
 
         using var client = factory.CreateClient();
-        (await ReadCanCompleteAsync(client, competitionId, destinationId.Value)).Should().BeTrue();
+        (await ReadCanCompleteAsync(client, competitionId, destinationId.Value).ConfigureAwait(false)).Should().BeTrue();
 
         using var response = await client.PostAsync(
             new Uri($"/stages/{destinationId.Value}/complete", UriKind.Relative),
@@ -98,7 +98,9 @@ public sealed class CompleteStageNoArrivalEndpointTests(HostPostgresFixture fixt
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         using var verification = factory.Services.CreateScope();
         var matches = verification.ServiceProvider.GetRequiredService<IMatchRepository>();
-        (await matches.GetByIdsForUpdateAsync([waitingId])).Single().Status.Should().Be(MatchStatus.Cancelled);
+        var match = await matches.GetByIdForUpdateAsync(waitingId);
+        match.Should().NotBeNull();
+        match!.Status.Should().Be(MatchStatus.Cancelled);
         var stages = verification.ServiceProvider.GetRequiredService<IStageRepository>();
         (await stages.GetByIdForUpdateAsync(destinationId))!.Status.Should().Be(StageStatus.Completed);
     }
@@ -106,9 +108,9 @@ public sealed class CompleteStageNoArrivalEndpointTests(HostPostgresFixture fixt
     private static async Task<bool> ReadCanCompleteAsync(HttpClient client, Guid competitionId, Guid stageId)
     {
         using var response = await client.GetAsync(
-            new Uri($"/competitions/{competitionId}/structure", UriKind.Relative));
+            new Uri($"/competitions/{competitionId}/structure", UriKind.Relative)).ConfigureAwait(false);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
         return document.RootElement.GetProperty("stages").EnumerateArray()
             .Single(stage => stage.GetProperty("stageId").GetGuid() == stageId)
             .GetProperty("lifecycle")

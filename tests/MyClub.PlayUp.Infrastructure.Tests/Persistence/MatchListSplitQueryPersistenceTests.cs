@@ -85,20 +85,6 @@ public sealed class MatchListSplitQueryPersistenceTests(PostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task GetByIdsForUpdateAsync_preserves_owned_collection_order_after_splitAsync()
-    {
-        var (_, matchId, firstGoal, secondGoal, _, _) = await SeedOrderedSheetFactsAsync();
-
-        using var scope = CreateScope(throwOnCartesianInclude: true);
-        var loaded = await scope.ServiceProvider
-            .GetRequiredService<IMatchRepository>()
-            .GetByIdsForUpdateAsync([matchId]);
-
-        loaded.Should().ContainSingle();
-        loaded[0].RecordedGoals.Select(goal => goal.Id).Should().Equal(firstGoal, secondGoal);
-    }
-
-    [IntegrationFact]
     public async Task GetByIdReadOnlyAsync_preserves_owned_collection_order_after_splitAsync()
     {
         var (_, matchId, firstGoal, secondGoal, firstSub, secondSub) = await SeedOrderedSheetFactsAsync();

@@ -90,7 +90,9 @@ public sealed class CompleteStageUnfillableMatchEndpointTests(HostPostgresFixtur
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         using var verification = factory.Services.CreateScope();
         var matches = verification.ServiceProvider.GetRequiredService<IMatchRepository>();
-        (await matches.GetByIdsForUpdateAsync([waitingId])).Single().Status.Should().Be(MatchStatus.Cancelled);
+        var match = await matches.GetByIdForUpdateAsync(waitingId);
+        match.Should().NotBeNull();
+        match!.Status.Should().Be(MatchStatus.Cancelled);
         var stages = verification.ServiceProvider.GetRequiredService<IStageRepository>();
         (await stages.GetByIdForUpdateAsync(destinationId))!.Status.Should().Be(StageStatus.Completed);
     }

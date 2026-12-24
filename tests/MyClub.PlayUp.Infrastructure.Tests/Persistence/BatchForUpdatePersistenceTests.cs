@@ -103,38 +103,6 @@ public sealed class BatchForUpdatePersistenceTests
     }
 
     [Fact]
-    public async Task GetByIdsForUpdate_matches_preserves_order_and_skips_missingAsync()
-    {
-        var databaseName = Guid.NewGuid().ToString();
-        var competitionId = CompetitionId.New();
-        var stageId = StageId.New();
-        MatchId firstId;
-        MatchId secondId;
-        var missingId = MatchId.New();
-
-        await using (var context = PlayUpInMemory.CreateContext(databaseName))
-        {
-            var repository = new MatchRepository(context);
-            IUnitOfWork unitOfWork = context;
-            var first = Match.Create(competitionId, stageId, EntryId.New(), EntryId.New(), _clock);
-            var second = Match.Create(competitionId, stageId, EntryId.New(), EntryId.New(), _clock);
-            firstId = first.Id;
-            secondId = second.Id;
-            repository.Add(first);
-            repository.Add(second);
-            await unitOfWork.SaveChangesAsync();
-        }
-
-        await using (var context = PlayUpInMemory.CreateContext(databaseName))
-        {
-            var repository = new MatchRepository(context);
-            var loaded = await repository.GetByIdsForUpdateAsync([secondId, missingId, firstId]);
-
-            loaded.Select(match => match.Id).Should().Equal(secondId, firstId);
-        }
-    }
-
-    [Fact]
     public async Task ListByStageIdsForUpdate_groups_matches_by_stageAsync()
     {
         var databaseName = Guid.NewGuid().ToString();

@@ -23,10 +23,9 @@ public sealed class CompetitionLockFailureTests
     }
 
     [Fact]
-    public void IsQueryCanceled_recognizes_57014_without_mapping_it_to_lock_contention()
+    public void IsCompetitionLockContention_does_not_treat_query_canceled_as_lock_contention()
     {
         var exception = new PostgresException("message", "severity", "severity", "57014");
-        CompetitionLockFailure.IsQueryCanceled(exception).Should().BeTrue();
         CompetitionLockFailure.IsCompetitionLockContention(exception).Should().BeFalse();
     }
 }

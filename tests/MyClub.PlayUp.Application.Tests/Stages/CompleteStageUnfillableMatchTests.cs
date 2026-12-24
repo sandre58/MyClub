@@ -31,9 +31,9 @@ public sealed class CompleteStageUnfillableMatchTests
     [Fact]
     public async Task Double_forfeit_semi_final_cancels_the_final_and_third_place_matchesAsync()
     {
-        var cup = await CreateCupAsync();
+        var cup = await CreateCupAsync().ConfigureAwait(false);
         cup.WithdrawBothSidesOf("P1");
-        await cup.PlayAndProgressAsync("P2");
+        await cup.PlayAndProgressAsync("P2").ConfigureAwait(false);
 
         await cup.Executor.CompleteStageAsync(cup.Stage.Id);
 
@@ -46,7 +46,7 @@ public sealed class CompleteStageUnfillableMatchTests
     [Fact]
     public async Task Two_double_forfeits_cancel_matches_with_both_sides_unknownAsync()
     {
-        var cup = await CreateCupAsync();
+        var cup = await CreateCupAsync().ConfigureAwait(false);
         cup.WithdrawBothSidesOf("P1");
         cup.WithdrawBothSidesOf("P2");
 
@@ -59,12 +59,12 @@ public sealed class CompleteStageUnfillableMatchTests
     [Fact]
     public async Task A_cancelled_confrontation_cancels_the_next_one_in_turnAsync()
     {
-        var cup = await CreateCupAsync(confrontations: 4, rounds: 3, thirdPlace: false);
+        var cup = await CreateCupAsync(confrontations: 4, rounds: 3, thirdPlace: false).ConfigureAwait(false);
         cup.WithdrawBothSidesOf("P1");
-        await cup.PlayAndProgressAsync("P2");
-        await cup.PlayAndProgressAsync("P3");
-        await cup.PlayAndProgressAsync("P4");
-        await cup.PlayAndProgressAsync("T2-P2");
+        await cup.PlayAndProgressAsync("P2").ConfigureAwait(false);
+        await cup.PlayAndProgressAsync("P3").ConfigureAwait(false);
+        await cup.PlayAndProgressAsync("P4").ConfigureAwait(false);
+        await cup.PlayAndProgressAsync("T2-P2").ConfigureAwait(false);
 
         await cup.Executor.CompleteStageAsync(cup.Stage.Id);
 
@@ -75,7 +75,7 @@ public sealed class CompleteStageUnfillableMatchTests
     [Fact]
     public async Task One_forfeit_on_each_leg_cancels_every_leg_of_the_next_matchesAsync()
     {
-        var cup = await CreateCupAsync(legs: 2);
+        var cup = await CreateCupAsync(legs: 2).ConfigureAwait(false);
         var legs = cup.LegsOf("P1");
         legs[0].Finish(new MatchResult(ResultType.Forfeit, new Score(0, 3)), _clock);
         legs[1].Finish(new MatchResult(ResultType.Forfeit, new Score(0, 3)), _clock);
@@ -84,7 +84,7 @@ public sealed class CompleteStageUnfillableMatchTests
             leg.Finish(new MatchResult(ResultType.Played, new Score(leg == cup.LegsOf("P2")[0] ? 2 : 0, 0)), _clock);
         }
 
-        await cup.ProgressAsync("P2");
+        await cup.ProgressAsync("P2").ConfigureAwait(false);
 
         await cup.Executor.CompleteStageAsync(cup.Stage.Id);
 
@@ -96,21 +96,21 @@ public sealed class CompleteStageUnfillableMatchTests
     [Fact]
     public async Task A_progression_left_to_apply_still_blocks_completionAsync()
     {
-        var cup = await CreateCupAsync();
+        var cup = await CreateCupAsync().ConfigureAwait(false);
         cup.WithdrawBothSidesOf("P1");
         cup.MatchOf("P2").Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
 
-        await AssertBlockedAsync(cup);
+        await AssertBlockedAsync(cup).ConfigureAwait(false);
     }
 
     [Fact]
     public async Task A_level_tie_without_decider_still_blocks_completionAsync()
     {
-        var cup = await CreateCupAsync();
+        var cup = await CreateCupAsync().ConfigureAwait(false);
         cup.MatchOf("P1").Finish(new MatchResult(ResultType.Played, new Score(1, 1)), _clock);
-        await cup.PlayAndProgressAsync("P2");
+        await cup.PlayAndProgressAsync("P2").ConfigureAwait(false);
 
-        await AssertBlockedAsync(cup);
+        await AssertBlockedAsync(cup).ConfigureAwait(false);
     }
 
     [Theory]
@@ -216,9 +216,9 @@ public sealed class CompleteStageUnfillableMatchTests
     [Fact]
     public async Task Lifecycle_read_allows_completion_when_only_unfillable_matches_are_openAsync()
     {
-        var cup = await CreateCupAsync();
+        var cup = await CreateCupAsync().ConfigureAwait(false);
         cup.WithdrawBothSidesOf("P1");
-        await cup.PlayAndProgressAsync("P2");
+        await cup.PlayAndProgressAsync("P2").ConfigureAwait(false);
 
         var lifecycle = StructureStageLifecycleAssembler.Assemble(
             new StructureStageLifecycleInput(
@@ -425,8 +425,6 @@ public sealed class CompleteStageUnfillableMatchTests
             matches.Setup(r => r.Add(It.IsAny<Match>())).Callback((Match match) => Matches.Add(match));
             matches.Setup(r => r.ListByStageForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => [.. Matches]);
-            matches.Setup(r => r.GetByIdsForUpdateAsync(It.IsAny<IReadOnlyList<MatchId>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((IReadOnlyList<MatchId> ids, CancellationToken _) => [.. Matches.Where(m => ids.Contains(m.Id))]);
             matches.Setup(r => r.ListSummaryRowsByStageIdsReadOnlyAsync(It.IsAny<IReadOnlyList<StageId>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
                 {
@@ -489,7 +487,7 @@ public sealed class CompleteStageUnfillableMatchTests
         public async Task PlayAndProgressAsync(string pairKey)
         {
             MatchOf(pairKey).Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-            await ProgressAsync(pairKey);
+            await ProgressAsync(pairKey).ConfigureAwait(false);
         }
 
         public Task ProgressAsync(string pairKey) =>

@@ -16,11 +16,9 @@ namespace MyClub.PlayUp.Infrastructure.Persistence.Repositories;
 /// </summary>
 internal sealed class MatchRepository(PlayUpDbContext context) : IMatchRepository
 {
-    /// <inheritdoc />
     public Task<Match?> GetByIdForUpdateAsync(MatchId id, CancellationToken cancellationToken = default) =>
         LoadByIdAsync(id, true, cancellationToken);
 
-    /// <inheritdoc />
     public async Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(
         MatchId id,
         CancellationToken cancellationToken = default)
@@ -35,73 +33,14 @@ internal sealed class MatchRepository(PlayUpDbContext context) : IMatchRepositor
         return row?.CompetitionId;
     }
 
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<Match>> GetByIdsForUpdateAsync(
-        IReadOnlyList<MatchId> ids,
-        CancellationToken cancellationToken = default)
-    {
-        if (ids.Count == 0)
-        {
-            return [];
-        }
-
-        var byId = new Dictionary<MatchId, Match>(ids.Count);
-        var missing = new List<MatchId>(ids.Count);
-        foreach (var id in ids)
-        {
-            if (byId.ContainsKey(id))
-            {
-                continue;
-            }
-
-            var tracked = context.Set<Match>().Local.FirstOrDefault(candidate => candidate.Id.Equals(id));
-            if (tracked is not null)
-            {
-                byId[id] = tracked;
-            }
-            else
-            {
-                missing.Add(id);
-            }
-        }
-
-        if (missing.Count > 0)
-        {
-            var loaded = await QueryMatchListGraphAsync(
-                    context.Set<Match>().Where(candidate => missing.Contains(candidate.Id)),
-                    true,
-                    cancellationToken)
-                .ConfigureAwait(false);
-
-            foreach (var match in loaded)
-            {
-                byId[match.Id] = match;
-            }
-        }
-
-        var ordered = new List<Match>(ids.Count);
-        foreach (var id in ids)
-        {
-            if (byId.TryGetValue(id, out var match))
-            {
-                ordered.Add(match);
-            }
-        }
-
-        return ordered;
-    }
-
-    /// <inheritdoc />
     public Task<Match?> GetByIdReadOnlyAsync(MatchId id, CancellationToken cancellationToken = default) =>
         LoadByIdAsync(id, false, cancellationToken);
 
-    /// <inheritdoc />
     public Task<IReadOnlyList<Match>> ListByStageForUpdateAsync(
         StageId stageId,
         CancellationToken cancellationToken = default) =>
         ListByStageAsync(stageId, true, cancellationToken);
 
-    /// <inheritdoc />
     public async Task<IReadOnlyDictionary<StageId, IReadOnlyList<Match>>> ListByStageIdsForUpdateAsync(
         IReadOnlyList<StageId> stageIds,
         CancellationToken cancellationToken = default)
@@ -124,7 +63,6 @@ internal sealed class MatchRepository(PlayUpDbContext context) : IMatchRepositor
                 group => (IReadOnlyList<Match>)[.. group.OrderBy(candidate => candidate.Id.Value)]);
     }
 
-    /// <inheritdoc />
     public async Task<IReadOnlyDictionary<StageId, IReadOnlyList<Match>>> ListByStageIdsReadOnlyAsync(
         IReadOnlyList<StageId> stageIds,
         CancellationToken cancellationToken = default)
@@ -147,7 +85,6 @@ internal sealed class MatchRepository(PlayUpDbContext context) : IMatchRepositor
                 group => (IReadOnlyList<Match>)[.. group.OrderBy(candidate => candidate.Id.Value)]);
     }
 
-    /// <inheritdoc />
     public async Task<IReadOnlyList<MatchSummaryRow>> ListSummaryRowsByStageReadOnlyAsync(
         StageId stageId,
         CancellationToken cancellationToken = default)
@@ -169,7 +106,6 @@ internal sealed class MatchRepository(PlayUpDbContext context) : IMatchRepositor
         return [.. rows.OrderBy(candidate => candidate.Id.Value)];
     }
 
-    /// <inheritdoc />
     public async Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>>>
         ListAttentionSlicesByStageIdsReadOnlyAsync(
             IReadOnlyList<StageId> stageIds,
@@ -200,7 +136,6 @@ internal sealed class MatchRepository(PlayUpDbContext context) : IMatchRepositor
                 group => (IReadOnlyList<MatchAttentionSlice>)[.. group.OrderBy(candidate => candidate.Id.Value)]);
     }
 
-    /// <inheritdoc />
     public async Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>>
         ListSummaryRowsByStageIdsReadOnlyAsync(
             IReadOnlyList<StageId> stageIds,
@@ -232,7 +167,6 @@ internal sealed class MatchRepository(PlayUpDbContext context) : IMatchRepositor
                 group => (IReadOnlyList<MatchSummaryRow>)[.. group.OrderBy(candidate => candidate.Id.Value)]);
     }
 
-    /// <inheritdoc />
     public async Task<IReadOnlyList<MatchSheetMemberRef>> ListSheetMemberRefsByCompetitionReadOnlyAsync(
         CompetitionId competitionId,
         CancellationToken cancellationToken = default)
@@ -258,14 +192,12 @@ internal sealed class MatchRepository(PlayUpDbContext context) : IMatchRepositor
         ];
     }
 
-    /// <inheritdoc />
     public void Add(Match match)
     {
         ArgumentNullException.ThrowIfNull(match);
         context.Set<Match>().Add(match);
     }
 
-    /// <inheritdoc />
     public void Remove(Match match)
     {
         ArgumentNullException.ThrowIfNull(match);

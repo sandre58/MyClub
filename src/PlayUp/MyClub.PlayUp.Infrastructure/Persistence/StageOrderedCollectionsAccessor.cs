@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
@@ -21,8 +22,6 @@ internal static class StageOrderedCollectionsAccessor
     private static readonly FieldInfo SlotsField = RequireField(typeof(Stage), "_slots");
     private static readonly FieldInfo DrawsField = RequireField(typeof(StageDraws), "_draws");
     private static readonly FieldInfo PenaltiesField = RequireField(typeof(StageStandingPenalties), "_penalties");
-    private static readonly FieldInfo DirectAssignmentsField = RequireField(typeof(Stage), "_directAssignments");
-    private static readonly FieldInfo CompositionEntriesField = RequireField(typeof(Stage), "_compositionEntries");
     private static readonly FieldInfo GroupEntryIdsField = RequireField(typeof(Group), "_entryIds");
     private static readonly FieldInfo RoundFixturesField = RequireField(typeof(Round), "_fixtures");
     private static readonly FieldInfo MatchdayFixturesField = RequireField(typeof(Matchday), "_fixtures");
@@ -39,12 +38,6 @@ internal static class StageOrderedCollectionsAccessor
     internal static List<Draw> GetDraws(StageDraws draws) => GetList<Draw>(DrawsField, draws);
 
     internal static List<Penalty> GetPenalties(StageStandingPenalties penalties) => GetList<Penalty>(PenaltiesField, penalties);
-
-    internal static List<DirectAssignment> GetDirectAssignments(Stage stage) =>
-        GetList<DirectAssignment>(DirectAssignmentsField, stage);
-
-    internal static List<CompositionEntry> GetCompositionEntries(Stage stage) =>
-        GetList<CompositionEntry>(CompositionEntriesField, stage);
 
     internal static List<EntryId> GetEntryIds(Group group) => GetList<EntryId>(GroupEntryIdsField, group);
 
@@ -132,7 +125,7 @@ internal static class StageOrderedCollectionsAccessor
         list.AddRange(items);
     }
 
-    private static FieldInfo RequireField(Type type, string name) =>
+    private static FieldInfo RequireField([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.NonPublicFields)] Type type, string name) =>
         type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)
         ?? throw new InvalidOperationException($"{type.Name}.{name} backing field was not found.");
 }

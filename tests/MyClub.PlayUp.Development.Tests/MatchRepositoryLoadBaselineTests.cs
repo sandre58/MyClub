@@ -60,27 +60,6 @@ public sealed class MatchRepositoryLoadBaselineTests(
             "read-only tracking should not change SQL shape");
     }
 
-    [Fact]
-    public async Task Baseline_match_get_by_ids_for_update_groups_runningAsync()
-    {
-        var competitionId = await SeedCompetitionAsync("groups:running");
-        var stageId = (await LoadStageIdsAsync(competitionId)).Single();
-        var matchIds = await LoadMatchIdsForStageAsync(stageId);
-
-        var batchSql = await MeasureAsync(matches => matches.GetByIdsForUpdateAsync(matchIds));
-
-        WriteBlock(
-            "groups:running — GetByIdsForUpdate(all stage matches)",
-            new Dictionary<string, int> { ["GetByIdsForUpdate(N=12)"] = batchSql });
-
-        batchSql.Should().BeGreaterThanOrEqualTo(
-            5,
-            "split load issues at least one query per owned collection graph");
-        batchSql.Should().BeLessThanOrEqualTo(
-            30,
-            "twelve matches split-loaded without per-id loops");
-    }
-
     private async Task<CompetitionId> SeedCompetitionAsync(string seedSpec)
     {
         await fixture.ResetAndRunAsync([SeedSpec.Parse(seedSpec)]);
@@ -97,14 +76,6 @@ public sealed class MatchRepositoryLoadBaselineTests(
         var competition = await competitions.GetByIdReadOnlyAsync(competitionId);
         competition.Should().NotBeNull();
         return competition.StageIds;
-    }
-
-    private async Task<IReadOnlyList<MatchId>> LoadMatchIdsForStageAsync(StageId stageId)
-    {
-        using var scope = fixture.Services.CreateScope();
-        var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
-        var listed = await matches.ListByStageForUpdateAsync(stageId);
-        return [.. listed.Select(match => match.Id)];
     }
 
     private async Task<int> MeasureAsync(Func<IMatchRepository, Task> action)
