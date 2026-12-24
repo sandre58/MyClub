@@ -7,7 +7,6 @@
 using FluentAssertions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
-using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 

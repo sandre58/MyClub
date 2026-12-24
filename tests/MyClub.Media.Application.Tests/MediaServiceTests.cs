@@ -89,6 +89,27 @@ public sealed class MediaServiceTests
     }
 
     [Fact]
+    public async Task DeleteAsync_WhenStorageFails_ThrowsStorageDeleteFailedAsync()
+    {
+        var media = MediaItem.Create(MediaContentTypes.Webp, 8, "x.webp", DateTimeOffset.UtcNow);
+        var repository = new Mock<IMediaRepository>();
+        var storage = new Mock<IMediaStorage>();
+        repository
+            .Setup(candidate => candidate.GetByIdAsync(media.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(media);
+        storage
+            .Setup(candidate => candidate.DeleteAsync(media.StorageKey, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new IOException("disk failure"));
+
+        var service = new MediaService(repository.Object, storage.Object);
+
+        var act = () => service.DeleteAsync(media.Id);
+
+        (await act.Should().ThrowAsync<ApplicationFailureException>())
+            .Which.Code.Should().Be(MediaApplicationErrorCodes.StorageDeleteFailed);
+    }
+
+    [Fact]
     public async Task GetMetadataAsync_WhenMissing_ThrowsNotFoundAsync()
     {
         var repository = new Mock<IMediaRepository>();

@@ -10,7 +10,7 @@ using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 namespace MyClub.PlayUp.Host;
 
 /// <summary>
-/// Daily background purge of expired transactional outbox rows.
+/// Background purge of expired transactional outbox rows, at startup and then at every configured interval.
 /// </summary>
 internal sealed partial class OutboxRetentionHostedService(
     IServiceScopeFactory scopeFactory,
@@ -28,7 +28,7 @@ internal sealed partial class OutboxRetentionHostedService(
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(options.Interval);
-        while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+        do
         {
             try
             {
@@ -43,6 +43,7 @@ internal sealed partial class OutboxRetentionHostedService(
                 LogPurgeFailed(logger, exception);
             }
         }
+        while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
     }
 
     private async Task PurgeOnceAsync(CancellationToken cancellationToken)

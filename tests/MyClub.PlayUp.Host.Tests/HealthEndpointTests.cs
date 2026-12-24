@@ -166,8 +166,7 @@ public sealed class HealthEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task HealthReady_returns_503_when_playup_migrations_are_pendingAsync()
-    {
+    public async Task HealthReady_returns_503_when_playup_migrations_are_pendingAsync() =>
         await HostDatabaseMigrationTestHelper.WithPlayUpOneMigrationBehindAsync(
             fixture.ConnectionString,
             async () =>
@@ -180,11 +179,9 @@ public sealed class HealthEndpointTests(HostPostgresFixture fixture)
                 response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
                 (await response.Content.ReadAsStringAsync()).Should().Be("Unhealthy");
             }).ConfigureAwait(false);
-    }
 
     [IntegrationFact]
-    public async Task HealthReady_returns_503_when_media_migrations_are_pendingAsync()
-    {
+    public async Task HealthReady_returns_503_when_media_migrations_are_pendingAsync() =>
         await HostDatabaseMigrationTestHelper.WithMediaSchemaUnmigratedAsync(
             fixture.ConnectionString,
             async () =>
@@ -197,7 +194,6 @@ public sealed class HealthEndpointTests(HostPostgresFixture fixture)
                 response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
                 (await response.Content.ReadAsStringAsync()).Should().Be("Unhealthy");
             }).ConfigureAwait(false);
-    }
 
     [IntegrationFact]
     public async Task HealthReady_returns_503_when_media_database_is_unreachableAsync()

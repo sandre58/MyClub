@@ -91,7 +91,7 @@ internal static class OutboxFrozenLogicalNamesV1
             ["StageSlotOccupantChanged"] = "playup.stage.slot-occupant-changed.v1",
             ["StageStandingRulesReplaced"] = "playup.stage.standing-rules-replaced.v1",
             ["StageStarted"] = "playup.stage.started.v1",
-            ["StageSuspended"] = "playup.stage.suspended.v1",
+            ["StageSuspended"] = "playup.stage.suspended.v1"
         };
 
     internal static IReadOnlyList<string> AllLogicalNames { get; } =
@@ -173,6 +173,6 @@ internal static class OutboxFrozenLogicalNamesV1
         "playup.stage.slot-occupant-changed.v1",
         "playup.stage.standing-rules-replaced.v1",
         "playup.stage.started.v1",
-        "playup.stage.suspended.v1",
+        "playup.stage.suspended.v1"
     ];
 }

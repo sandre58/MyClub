@@ -46,9 +46,9 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
 
             var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
 
-            var stageStandingPenaltiesRepository = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
-            var stageStandingPenalties = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
-            var stageDraws = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
             var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
@@ -85,7 +85,7 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
 
             var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
 
-            var stageStandingPenaltiesRepository = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
             var stage = await stages.GetByIdForUpdateAsync(stageId);
@@ -104,9 +104,9 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
         {
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
 
-            var stageStandingPenaltiesRepository = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
 
             var stage = await stages.GetByIdForUpdateAsync(stageId);
             stage.Should().NotBeNull();
@@ -128,9 +128,9 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
             var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
 
-            var stageStandingPenaltiesRepository = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
             var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
@@ -167,9 +167,9 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
         {
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
 
-            var stageStandingPenaltiesRepository = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
             var league = await stages.GetByIdForUpdateAsync(leagueId);
@@ -212,9 +212,9 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
             var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
 
-            var stageStandingPenaltiesRepository = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
             var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
@@ -263,9 +263,9 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
         {
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
 
-            var stageStandingPenaltiesRepository = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
             var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
@@ -302,9 +302,9 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
             var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
 
-            var stageStandingPenaltiesRepository = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
             var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
@@ -319,7 +319,7 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
         {
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
 
             var stageStandingPenaltiesRepository = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
             var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
@@ -352,7 +352,7 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
         {
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
 
-            var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
+            scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
 
             var stageStandingPenaltiesRepository = scope.ServiceProvider.GetRequiredService<IStageStandingPenaltiesRepository>();
             var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();

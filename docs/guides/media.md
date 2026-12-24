@@ -32,7 +32,8 @@ dotnet ef database update --project src/Media/MyClub.Media.Infrastructure --star
 | `POST` | `/media` | `multipart/form-data` with field `file` → `201` + metadata |
 | `GET` | `/media/{id}` | Metadata JSON |
 | `GET` | `/media/{id}/content` | Binary stream + `Content-Type` |
-| `DELETE` | `/media/{id}` | `204` when deleted; `404` when missing |
+
+There is no delete route: Media does not know which product data references an item, so deleting one could leave a broken logo.
 
 Metadata JSON shape: `id`, `contentType`, `byteSize`, `originalName`, `createdAt`.
 
@@ -47,9 +48,11 @@ Failures use ProblemDetails with a `code` extension (e.g. `Media.InvalidContentT
 3. Persist metadata via `IMediaRepository`
 4. If step 3 fails after step 2 succeeded → best-effort delete of the stored file
 
-**Delete** (PostgreSQL and filesystem are not one transaction)
+**Delete** (`MediaService.DeleteAsync`; PostgreSQL and filesystem are not one transaction)
 
-1. Load metadata (404 if missing)
+No product code calls this operation. Do not expose it without a guard that refuses referenced media, including a logo assigned at the same time.
+
+1. Load metadata (`Media.NotFound` if missing)
 2. Delete metadata and save
 3. Delete file — already missing = success; filesystem failure after metadata commit = `Media.StorageDeleteFailed` (orphan file; no GC in v1)
 
