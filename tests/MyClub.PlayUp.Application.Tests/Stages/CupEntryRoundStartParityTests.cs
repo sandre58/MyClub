@@ -126,7 +126,7 @@ public sealed class CupEntryRoundStartParityTests
             stage,
             situation,
             snapshots,
-            () => StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches));
+            () => StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches));
     }
 
     [Fact]
@@ -172,7 +172,7 @@ public sealed class CupEntryRoundStartParityTests
             stage,
             situation,
             snapshots,
-            () => StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches));
+            () => StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches));
     }
 
     [Fact]
@@ -218,7 +218,7 @@ public sealed class CupEntryRoundStartParityTests
             stage,
             situation,
             snapshots,
-            () => StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches));
+            () => StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches));
     }
 
     private static void FillAllEntrySlots(

@@ -5,14 +5,15 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Competitions;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
 
-namespace MyClub.PlayUp.Application.Stages;
+namespace MyClub.PlayUp.TestKit;
 
 /// <summary>
-/// Test / Development helper: fill composition then <see cref="PrepareStage"/> before materialize.
+/// Test helper: fill composition then <see cref="PrepareStage"/> before materialize.
 /// </summary>
 public static class StageLifecycleTestSupport
 {

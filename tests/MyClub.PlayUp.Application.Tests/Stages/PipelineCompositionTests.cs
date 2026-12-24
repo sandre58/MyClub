@@ -142,7 +142,7 @@ public sealed class PipelineCompositionTests
         materialized.CreatedMatches.Should().ContainSingle();
         var match = materialized.CreatedMatches[0];
         var fixture = stage.Rounds[0].Fixtures.Should().ContainSingle().Subject;
-        StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
         Finish(match, 3, 1);
 
         ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, sfStage], _clock);
@@ -324,7 +324,7 @@ public sealed class PipelineCompositionTests
         var m2 = materialized.CreatedMatches[1];
         var fxQf1 = qf.Rounds[0].Fixtures[0];
         var fxQf2 = qf.Rounds[0].Fixtures[1];
-        StartStage.ExecuteForLoadedMatches(qf, _clock, materialized.CreatedMatches);
+        StartStageTestSupport.ExecuteForLoadedMatches(qf, _clock, materialized.CreatedMatches);
         Finish(m1, 2, 0);
         Finish(m2, 0, 1);
 

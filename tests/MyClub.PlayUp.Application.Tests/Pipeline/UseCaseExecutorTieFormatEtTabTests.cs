@@ -143,7 +143,7 @@ public sealed class UseCaseExecutorTieFormatEtTabTests
         var match = DomainMatch.Create(competition.Id, stage.Id, home, away, _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.Prepare(_clock);
-        StartStage.ExecuteForLoadedMatches(stage, _clock, [match]);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, [match]);
         competition.Prepare(_clock);
         competition.Start(_clock);
         return (competition, stage, match);

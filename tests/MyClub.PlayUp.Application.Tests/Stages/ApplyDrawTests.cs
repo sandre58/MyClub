@@ -139,7 +139,6 @@ public sealed class ApplyDrawTests
 
         result.SlotInstructions.Should().ContainSingle();
         result.SlotInstructions[0].EntryId.Should().Be(entry);
-        result.CreatedMatches.Should().BeEmpty();
         stage.FindSlot("A")!.EntryId.Should().Be(entry);
         draw.Status.Should().Be(DrawStatus.Published);
         draw.Resolution.State.Should().Be(DrawResolutionState.Resolved);
@@ -319,7 +318,6 @@ public sealed class ApplyDrawTests
         var result = ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         result.SlotInstructions.Should().BeEmpty();
-        result.CreatedMatches.Should().BeEmpty();
         group.EntryIds.Should().ContainSingle().Which.Should().Be(entry);
         draw.Status.Should().Be(DrawStatus.Published);
         draw.Resolution.State.Should().Be(DrawResolutionState.Resolved);

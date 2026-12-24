@@ -72,7 +72,6 @@ public sealed class UseCaseExecutorExclusiveWriteArchitectureTests
         "RemoveDeclaredMemberAsync",
         "RenameDeclaredMemberAsync",
         "ReplaceRegulationAsync",
-        "BackfillResolutionProvenanceAsync"
     ];
 
     private static readonly HashSet<string> Rest2LifecycleMethods =

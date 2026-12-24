@@ -85,47 +85,6 @@ public static class ResolveFinalRankings
         return [.. byRank.Select(pair => new FinalRankingInstruction(pair.Key, pair.Value))];
     }
 
-    /// <summary>
-    /// Resolves awards for a single fixture when the confrontation is decided.
-    /// HTTP/fixture trigger resolves to structural SourcePairKey (fail-closed on Cup without BracketPairKey).
-    /// </summary>
-    public static IReadOnlyList<FinalRankingInstruction> ExecuteForFixture(
-        Stage stage,
-        FixtureId fixtureId,
-        IReadOnlyList<Match> matches)
-    {
-        ArgumentNullException.ThrowIfNull(stage);
-        ArgumentNullException.ThrowIfNull(matches);
-
-        var rules = stage.Regulation.FinalRankingRules;
-        if (rules is null)
-        {
-            return [];
-        }
-
-        Fixture fixture;
-        try
-        {
-            fixture = stage.GetFixture(fixtureId);
-        }
-        catch (DomainException)
-        {
-            return [];
-        }
-
-        if (!TryResolveSourcePairKey(stage, fixture, out var sourcePairKey))
-        {
-            return [];
-        }
-
-        var attachedIds = fixture.Attachments.Select(attachment => attachment.MatchId).ToHashSet();
-        var slices = matches
-            .Where(match => attachedIds.Contains(match.Id))
-            .Select(MatchAttentionSlice.FromMatch)
-            .ToArray();
-        return TryResolveSourceAwards(stage, sourcePairKey, slices, rules, out var instructions) ? instructions : [];
-    }
-
     private static bool TryResolveSourceAwards(
         Stage stage,
         PairKey sourcePairKey,
@@ -181,22 +140,6 @@ public static class ResolveFinalRankings
         {
             return false;
         }
-    }
-
-    /// <summary>
-    /// Requires <see cref="Fixture.BracketPairKey"/>.
-    /// </summary>
-    private static bool TryResolveSourcePairKey(Stage stage, Fixture fixture, out string sourcePairKey)
-    {
-        _ = stage;
-        if (!string.IsNullOrWhiteSpace(fixture.BracketPairKey))
-        {
-            sourcePairKey = PairKey.Create(fixture.BracketPairKey).Value;
-            return true;
-        }
-
-        sourcePairKey = string.Empty;
-        return false;
     }
 
     private static Fixture? ResolveFixtureFromSourcePairKey(Stage stage, PairKey sourcePairKey) =>

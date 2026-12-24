@@ -1481,7 +1481,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             [stage],
             new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
-        StartStage.ExecuteForLoadedMatches(stage, _clock, entryRoundMaterialized.CreatedMatches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, entryRoundMaterialized.CreatedMatches);
 
         var presentation = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages[0]
             .MatchProductionPresentation!;
@@ -1513,7 +1513,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             [stage],
             new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
-        StartStage.ExecuteForLoadedMatches(stage, _clock, cupMaterialized.CreatedMatches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, cupMaterialized.CreatedMatches);
         stage.Suspend(_clock);
 
         var hub = StructureViewAssembler.Assemble(situation.Competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages[0];
@@ -1536,7 +1536,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         var stage = situation.PreparePrimaryStageForMaterialization();
         SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
         var matches = SwissCaseRoundOne.Materialize(situation.Competition, stage, stage.DrawsOf(), _clock, [stage]);
-        StartStage.ExecuteForLoadedMatches(stage, _clock, matches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, matches);
 
         var presentation = StructureViewAssembler.Assemble(
             situation.Competition,

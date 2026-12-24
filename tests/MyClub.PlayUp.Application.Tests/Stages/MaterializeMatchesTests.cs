@@ -249,7 +249,7 @@ public sealed class MaterializeMatchesTests
     public void BuildRoundRobinPairs_count_is_n_times_n_minus_1_over_2()
     {
         var entries = Enumerable.Range(0, 5).Select(_ => EntryId.New()).ToArray();
-        MaterializeMatches.BuildRoundRobinPairs(entries).Should().HaveCount(10);
+        MaterializeMatchesTestSupport.BuildRoundRobinPairs(entries).Should().HaveCount(10);
     }
 
     [Theory]

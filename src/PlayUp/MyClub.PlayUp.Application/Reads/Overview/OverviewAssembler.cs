@@ -371,7 +371,6 @@ public static partial class OverviewAssembler
         var closure = new OverviewClosureHintDto(
             completion?.CanCompleteNormally ?? false,
             completion?.Reasons.Select(reason => reason.Code).ToArray() ?? []);
-        var navigation = BuildNavigationHints(competition, situations, stages, fixtureToMatch);
 
         return new OverviewViewDto(
             competition.Id.Value,
@@ -389,8 +388,7 @@ public static partial class OverviewAssembler
             attentionSummary,
             actions,
             progression,
-            closure,
-            navigation);
+            closure);
     }
 
     /// <summary>
@@ -1729,81 +1727,6 @@ public static partial class OverviewAssembler
 
     private static bool IsCupStage(Stage stage) =>
         stage.Rounds.Count > 0 && stage.Groups.Count == 0 && stage.Matchdays.Count == 0;
-
-    private static IReadOnlyList<OverviewNavigationHintDto> BuildNavigationHints(
-        Competition competition,
-        IReadOnlyList<OverviewSituationDto> situations,
-        IReadOnlyList<Stage> stages,
-        Dictionary<Guid, Guid> fixtureToMatch)
-    {
-        List<OverviewNavigationHintDto> hints =
-        [
-            new("Competition", competition.Id.Value.ToString(), null, null, competition.Id.Value),
-            new("Structure", competition.Id.Value.ToString(), null, null, competition.Id.Value),
-            .. stages.Select(stage =>
-                new OverviewNavigationHintDto(
-                    "Stage",
-                    stage.Id.Value.ToString(),
-                    null,
-                    stage.Id.Value,
-                    competition.Id.Value))
-        ];
-
-        foreach (var situation in situations)
-        {
-            if (situation.TargetType is null || situation.TargetId is null)
-            {
-                continue;
-            }
-
-            Guid? stageId = null;
-            switch (situation.TargetType)
-            {
-                case "Slot":
-                    {
-                        var prefix = situation.TargetId.Split(':', 2)[0];
-                        if (Guid.TryParse(prefix, out var parsed))
-                        {
-                            stageId = parsed;
-                        }
-
-                        break;
-                    }
-
-                case "Stage" when Guid.TryParse(situation.TargetId, out var sid):
-                    stageId = sid;
-                    break;
-                case "Fixture" when Guid.TryParse(situation.TargetId, out var fixtureId):
-                    stageId = FindStageIdForFixture(stages, fixtureId);
-                    break;
-            }
-
-            hints.Add(new OverviewNavigationHintDto(
-                situation.TargetType,
-                situation.TargetId,
-                situation.MatchId,
-                stageId,
-                competition.Id.Value));
-        }
-
-        // Explicit Fixture → Match navigation when attachments are known (avoids SPA join).
-        foreach (var (fixtureId, matchId) in fixtureToMatch)
-        {
-            hints.Add(new OverviewNavigationHintDto(
-                "Fixture",
-                fixtureId.ToString(),
-                matchId,
-                FindStageIdForFixture(stages, fixtureId),
-                competition.Id.Value));
-        }
-
-        return
-        [
-            .. hints
-                .GroupBy(hint => (hint.TargetType, hint.TargetId, hint.MatchId))
-                .Select(group => group.First())
-        ];
-    }
 
     private static Guid? ResolveMatchIdForAttentionItem(
         NeedsAttentionItemDto item,

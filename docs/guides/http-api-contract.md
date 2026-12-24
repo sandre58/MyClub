@@ -157,10 +157,7 @@ Aggregated Overview Read projection (Application interpretation). Does **not** r
     "params": null
   }],
   "naturalProgression": null,
-  "closureHint": { "canCompleteNormally": false, "blockerCodes": [] },
-  "navigationHints": [
-    { "targetType": "Fixture", "targetId": "<guid>", "matchId": "<guid>", "stageId": "<guid>", "competitionId": "<guid>" }
-  ]
+  "closureHint": { "canCompleteNormally": false, "blockerCodes": [] }
 }
 ```
 
@@ -231,7 +228,7 @@ Contract notes:
 - **`MaterializeFromOccupiedSlots` (Overview):** projected with `stageId` + params (`stageName`, `occupiedSlotCount`) when a Cup stage has an from-slots opportunity. The Overview action plans the whole round by posting `planEntireRound: true`. It does not invent pair keys. Selecting specific pairs is a separate request that sends `pairKeys` and leaves the flag false.
 - Stage overview `slots[].coveredByCompleteFixture`: true when that slot key is already on a Fixture with the expected legs attached. Confrontations pairing UI excludes those slots (same coverage rule as Overview opportunity).
 - `naturalProgression` replaces the workspace `nextAction*` stub for Overview consumption (code only). May be `MaterializeFromOccupiedSlots` when that opportunity is the relevant tip. On Running/Suspended may be **null** when no structural tip applies.
-- Fixture → Match: `navigationHints` with `targetType: "Fixture"` include resolved `matchId` when an attachment exists; progression situations may also carry `matchId`.
+- Fixture → Match: progression / attention situations may carry `matchId` when an attachment exists. (Overview `navigationHints` was removed in #478 — the SPA does not consume it.)
 
 DTO source: `MyClub.PlayUp.Application.Reads.OverviewViewDto`.
 
@@ -1421,7 +1418,6 @@ Partial draw inputs are built by the server from the unplaced teams. The `Applic
 
 - `Application.StageNotInCompetition`
 - `Application.TieFormatRequired`
-- `Application.QualificationSourceNotSupported`
 - `Application.DrawKindNotSupported`
 - `Application.ScheduleGenerationLimitExceeded`
 - `Application.ScheduleRequestDuplicateId`

@@ -550,8 +550,6 @@ public sealed class OverviewAssemblerTests
         progression.Actionable.Should().BeTrue();
         progression.ActionCode.Should().Be(OverviewAssembler.ActionApplyProgression);
         progression.ImpactCode.Should().Be(OverviewAssembler.ImpactBlocksProgression);
-        view.NavigationHints.Should().Contain(hint =>
-            hint.TargetType == "Fixture" && hint.MatchId == ctx.Match.Id.Value);
         var apply = view.AvailableActions.Should()
             .ContainSingle(action => action.Code == OverviewAssembler.ActionApplyProgression).Subject;
         apply.StageId.Should().Be(ctx.Stage.Id.Value);
@@ -1001,7 +999,7 @@ public sealed class OverviewAssemblerTests
             [stage],
             new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
-        StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
 
         var view = OverviewAssembler.Assemble(
             competition,
@@ -1084,7 +1082,7 @@ public sealed class OverviewAssemblerTests
             [stage],
             new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
-        StartStage.ExecuteForLoadedMatches(stage, _clock, entryRoundMaterialized.CreatedMatches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, entryRoundMaterialized.CreatedMatches);
 
         var view = OverviewAssembler.Assemble(
             competition,
@@ -1128,7 +1126,7 @@ public sealed class OverviewAssemblerTests
             _clock,
             [sf],
             new Dictionary<StageId, StageStandingPenalties>());
-        StartStage.ExecuteForLoadedMatches(sf, _clock, sfMaterialized.CreatedMatches);
+        StartStageTestSupport.ExecuteForLoadedMatches(sf, _clock, sfMaterialized.CreatedMatches);
 
         var view = OverviewAssembler.Assemble(
             competition,

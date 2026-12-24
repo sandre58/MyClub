@@ -526,7 +526,7 @@ public sealed class StartStageReadinessTests
             [stage],
             new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
-        StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
         stage.Status.Should().Be(StageStatus.Running);
 
         Stage.ResolveEffectiveTieFormat(futureRound, stage.Regulation).Should().Be(twoLegDefault);

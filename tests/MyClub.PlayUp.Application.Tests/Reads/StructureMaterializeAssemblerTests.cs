@@ -445,7 +445,7 @@ public sealed class StructureMaterializeAssemblerTests
             [stage],
             new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
-        StartStage.ExecuteForLoadedMatches(stage, _clock, entryRoundMaterialized.CreatedMatches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, entryRoundMaterialized.CreatedMatches);
         stage.Status.Should().Be(StageStatus.Running);
 
         var materialize = StructureMaterializeAssembler.Assemble(

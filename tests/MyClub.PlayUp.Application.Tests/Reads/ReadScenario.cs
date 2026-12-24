@@ -100,7 +100,7 @@ internal sealed class ReadScenario
         competition.Prepare(clock);
         competition.Start(clock);
         source.Prepare(clock);
-        StartStage.ExecuteForLoadedMatches(source, clock, matches);
+        StartStageTestSupport.ExecuteForLoadedMatches(source, clock, matches);
         if (applied)
         {
             var standings = PhaseStandings.From(competition, source, matches, NoPenalties);

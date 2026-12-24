@@ -45,7 +45,7 @@ public sealed class StageMaterializeGuardTests
             [stage],
             new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
-        StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
         stage.CupShape.Should().NotBeNull();
         stage.Status.Should().Be(StageStatus.Running);
 

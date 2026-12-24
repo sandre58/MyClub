@@ -37,16 +37,4 @@ public static class StartStage
 
         stage.Start(clock, materializedParticipants);
     }
-
-    /// <summary>
-    /// Starts <paramref name="stage" /> using loaded match aggregates for participant snapshots.
-    /// </summary>
-    /// <param name="stage">Stage aggregate.</param>
-    /// <param name="clock">Clock for domain events.</param>
-    /// <param name="stageMatches">Matches attached to <paramref name="stage" /> (may be empty).</param>
-    public static void ExecuteForLoadedMatches(Stage stage, IClock clock, IEnumerable<Match> stageMatches)
-    {
-        ArgumentNullException.ThrowIfNull(stageMatches);
-        Execute(stage, clock, MaterializedParticipantSnapshots.FromMatches(stageMatches));
-    }
 }

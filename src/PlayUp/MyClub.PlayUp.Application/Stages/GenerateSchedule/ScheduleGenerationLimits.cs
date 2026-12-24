@@ -55,34 +55,6 @@ public static class ScheduleGenerationLimits
     public static SearchBudget SearchBudget { get; } = new(SearchStepBudget);
 
     /// <summary>
-    /// Returns the reasons why the inputs exceed the limits; empty when they are accepted.
-    /// </summary>
-    /// <param name="horizonStart">Horizon start.</param>
-    /// <param name="horizonEnd">Horizon end.</param>
-    /// <param name="granularityMinutes">Start grid step in minutes.</param>
-    /// <param name="matchDurationMinutes">Match duration in minutes.</param>
-    /// <param name="targetCount">Number of matches to schedule.</param>
-    /// <param name="resourceCount">Number of resources.</param>
-    /// <returns>Human-readable reasons, in a stable order.</returns>
-    public static IReadOnlyList<string> Check(
-        DateTimeOffset horizonStart,
-        DateTimeOffset horizonEnd,
-        int granularityMinutes,
-        int matchDurationMinutes,
-        int targetCount,
-        int resourceCount) =>
-        [
-            .. CheckStaticInputs(horizonStart, horizonEnd, granularityMinutes, matchDurationMinutes),
-            .. CheckCandidatePlacementLimits(
-                horizonStart,
-                horizonEnd,
-                granularityMinutes,
-                matchDurationMinutes,
-                targetCount,
-                resourceCount)
-        ];
-
-    /// <summary>
     /// Validates horizon, granularity and match duration without needing attached matches or SQL locks.
     /// </summary>
     public static IReadOnlyList<string> CheckStaticInputs(

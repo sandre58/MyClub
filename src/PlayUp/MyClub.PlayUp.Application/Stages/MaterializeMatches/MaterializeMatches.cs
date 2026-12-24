@@ -352,25 +352,6 @@ public static class MaterializeMatches
     }
 
     /// <summary>
-    /// Builds single round-robin directed pairs (home/away ordered stably by EntryId).
-    /// </summary>
-    /// <remarks>Used for combinatorial expectations; packing uses <see cref="BuildRoundRobinRounds"/>.</remarks>
-    public static IReadOnlyList<(EntryId Home, EntryId Away)> BuildRoundRobinPairs(IReadOnlyList<EntryId> entries)
-    {
-        var ordered = entries.OrderBy(id => id.Value).ToList();
-        var pairs = new List<(EntryId, EntryId)>();
-        for (var i = 0; i < ordered.Count; i++)
-        {
-            for (var j = i + 1; j < ordered.Count; j++)
-            {
-                pairs.Add((ordered[i], ordered[j]));
-            }
-        }
-
-        return pairs;
-    }
-
-    /// <summary>
     /// Builds packed matchday rounds for Championship / Groups according to <paramref name="format" />.
     /// </summary>
     /// <remarks>

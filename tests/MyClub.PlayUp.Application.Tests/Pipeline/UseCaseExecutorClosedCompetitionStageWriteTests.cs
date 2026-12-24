@@ -60,7 +60,6 @@ public sealed class UseCaseExecutorClosedCompetitionStageWriteTests
         ["ReplaceStageQualificationIntentsAsync"] = new(Closed, w => w.Executor.ReplaceStageQualificationIntentsAsync(w.League.Id, null)),
         ["ReplaceStageFinalRankingRulesAsync"] = new(Closed, w => w.Executor.ReplaceStageFinalRankingRulesAsync(w.Cup.Id, null)),
         ["RenameStageAsync"] = new(Closed, w => w.Executor.RenameStageAsync(w.League.Id, "Renamed")),
-        ["BackfillResolutionProvenanceAsync"] = new(Closed, w => w.Executor.BackfillResolutionProvenanceAsync(w.Competition.Id)),
         ["PrepareStageAsync"] = new(Closed, w => w.Executor.PrepareStageAsync(w.League.Id)),
         ["StartStageAsync"] = new(Closed, w => w.Executor.StartStageAsync(w.League.Id)),
         ["CompleteStageAsync"] = new(Closed, w => w.Executor.CompleteStageAsync(w.League.Id)),

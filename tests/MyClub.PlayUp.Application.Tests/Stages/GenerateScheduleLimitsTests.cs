@@ -10,6 +10,7 @@ using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Scheduling;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -23,7 +24,7 @@ public sealed class GenerateScheduleLimitsTests
     [Fact]
     public void Issue_sized_request_is_within_limits()
     {
-        var reasons = ScheduleGenerationLimits.Check(H0, H0.AddDays(7), 5, 90, targetCount: 30, resourceCount: 4);
+        var reasons = ScheduleGenerationLimitsTestSupport.Check(H0, H0.AddDays(7), 5, 90, targetCount: 30, resourceCount: 4);
 
         reasons.Should().BeEmpty();
     }
@@ -31,7 +32,7 @@ public sealed class GenerateScheduleLimitsTests
     [Fact]
     public void Horizon_of_exactly_the_maximum_days_is_accepted()
     {
-        var reasons = ScheduleGenerationLimits.Check(
+        var reasons = ScheduleGenerationLimitsTestSupport.Check(
             H0,
             H0.AddDays(ScheduleGenerationLimits.MaximumHorizonDays),
             60,
@@ -54,7 +55,7 @@ public sealed class GenerateScheduleLimitsTests
     [MemberData(nameof(OutOfRangeScheduleLimitInputs))]
     public void Out_of_range_inputs_are_rejected(int granularityMinutes, int matchDurationMinutes, int horizonDays)
     {
-        var reasons = ScheduleGenerationLimits.Check(
+        var reasons = ScheduleGenerationLimitsTestSupport.Check(
             H0,
             H0.AddDays(horizonDays),
             granularityMinutes,
@@ -69,7 +70,7 @@ public sealed class GenerateScheduleLimitsTests
     public void Too_many_candidate_placements_are_rejected()
     {
         // One year on a 5-minute grid ≈ 105,000 starts × 10 resources × 30 targets.
-        var reasons = ScheduleGenerationLimits.Check(H0, H0.AddDays(365), 5, 90, targetCount: 30, resourceCount: 10);
+        var reasons = ScheduleGenerationLimitsTestSupport.Check(H0, H0.AddDays(365), 5, 90, targetCount: 30, resourceCount: 10);
 
         reasons.Should().ContainSingle().Which.Should().Contain("2000000");
     }
@@ -103,7 +104,7 @@ public sealed class GenerateScheduleLimitsTests
     [Fact]
     public void Horizon_shorter_than_match_duration_skips_candidate_placement_limit()
     {
-        var reasons = ScheduleGenerationLimits.Check(
+        var reasons = ScheduleGenerationLimitsTestSupport.Check(
             H0,
             H0.AddMinutes(30),
             granularityMinutes: 5,

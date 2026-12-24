@@ -54,7 +54,6 @@ namespace MyClub.PlayUp.Application.Reads;
 /// only).
 /// </param>
 /// <param name="ClosureHint">Completion synthesis (distinct from Attention).</param>
-/// <param name="NavigationHints">Navigable targets including resolved match ids.</param>
 public sealed record OverviewViewDto(
     Guid CompetitionId,
     string Name,
@@ -71,8 +70,7 @@ public sealed record OverviewViewDto(
     OverviewAttentionSummaryDto AttentionSummary,
     IReadOnlyList<OverviewActionDto> AvailableActions,
     OverviewNaturalProgressionDto? NaturalProgression,
-    OverviewClosureHintDto ClosureHint,
-    IReadOnlyList<OverviewNavigationHintDto> NavigationHints);
+    OverviewClosureHintDto ClosureHint);
 
 /// <summary>
 /// Read projection of competition final placements — not Domain.
@@ -426,11 +424,3 @@ public sealed record OverviewNaturalProgressionDto(string Code);
 public sealed record OverviewClosureHintDto(
     bool CanCompleteNormally,
     IReadOnlyList<string> BlockerCodes);
-
-/// <summary>Navigation hint for shell / drawer deep-links.</summary>
-public sealed record OverviewNavigationHintDto(
-    string TargetType,
-    string TargetId,
-    Guid? MatchId,
-    Guid? StageId,
-    Guid? CompetitionId);

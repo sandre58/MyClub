@@ -122,7 +122,7 @@ public sealed class SwissRoundOneMaterializationTests
 
         stage.Matchdays.Single().Fixtures.Should().HaveCount(2);
         var allMatches = first.CreatedMatches.Concat(second.CreatedMatches).ToArray();
-        StartStage.ExecuteForLoadedMatches(stage, _clock, allMatches);
+        StartStageTestSupport.ExecuteForLoadedMatches(stage, _clock, allMatches);
         stage.Status.Should().Be(StageStatus.Running);
     }
 
