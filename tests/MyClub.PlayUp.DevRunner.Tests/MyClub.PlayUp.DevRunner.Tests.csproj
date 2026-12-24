@@ -5,7 +5,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\PlayUp\MyClub.PlayUp.DevRunner\MyClub.PlayUp.DevRunner.csproj" />
+    <ProjectReference Include="..\..\src\PlayUp\MyClub.PlayUp.Infrastructure\MyClub.PlayUp.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

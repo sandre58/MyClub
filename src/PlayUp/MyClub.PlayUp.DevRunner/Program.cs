@@ -81,6 +81,7 @@ var workspace = new DevelopmentWorkspaceOptions { Seed = seed };
 
 var services = new ServiceCollection();
 services.AddPlayUpInfrastructure(connectionString);
+services.AddDevRunnerPlayUpDatabaseReset();
 services.AddMediaInfrastructure(mediaConnectionString, mediaStorageRoot);
 services.AddSingleton<IWorkspaceStore>(sp => new PostgresWorkspaceStore(
     sp.GetRequiredService<IServiceScopeFactory>(),
