@@ -42,14 +42,16 @@ public static class AddEntry
 
         try
         {
-            return entryId is { } explicitEntryId
-                ? competition.AddEntry(
-                    teamId ?? TeamId.New(),
-                    displayName,
-                    explicitEntryId,
-                    clock,
-                    presentation)
-                : competition.AddEntry(teamId ?? TeamId.New(), displayName, clock, presentation);
+            return RequestedRuleValue.Build(
+                () => entryId is { } explicitEntryId
+                    ? competition.AddEntry(
+                        teamId ?? TeamId.New(),
+                        displayName,
+                        explicitEntryId,
+                        clock,
+                        presentation)
+                    : competition.AddEntry(teamId ?? TeamId.New(), displayName, clock, presentation),
+                CompetitionErrorCodes.InvalidDisplayName);
         }
         catch (DomainException ex) when (ex.Code == CompetitionErrorCodes.EntryCapacityExceeded)
         {

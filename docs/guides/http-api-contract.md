@@ -745,7 +745,7 @@ Authoring body is `intents` (Round × outcome → destination). Send `clear: tru
 { "clear": true }
 ```
 
-Exactly one destination among slot (`destinationSlotKeys`), group (`destinationGroupIds`), form (`destinationForm: true`), or population (none of those three). More than one → **400** `Application.InvalidStructureIntent`.
+Exactly one destination among slot (`destinationSlotKeys`), group (`destinationGroupIds`), form (`destinationForm: true`), or population (none of those three). More than one → **400** `Rules.ProgressionRulesInvalid`.
 
 Progression replace refusals (stable Domain codes on **409** unless noted):
 
@@ -788,7 +788,7 @@ Authoring body is `intents`. `sourceKind` is `SingleGroup` | `EachGroup` | `Over
 { "clear": true }
 ```
 
-Optional: `groupId` (required for `SingleGroup`), `acrossGroupsPosition` (required for `AcrossGroups`), `minimumPoints`, `destinationSlotKeys`, `destinationGroupIds`, `destinationForm`. Exactly one destination among slot, group, form, or population (same exclusivity as progression). More than one → **400** `Application.InvalidStructureIntent`. Rejected while the stage is Running / Suspended / Completed (`StructureNotMutable`).
+Optional: `groupId` (required for `SingleGroup`), `acrossGroupsPosition` (required for `AcrossGroups`), `minimumPoints`, `destinationSlotKeys`, `destinationGroupIds`, `destinationForm`. Exactly one destination among slot, group, form, or population (same exclusivity as progression). More than one → **400** `Rules.QualificationIntentInvalid`. Rejected while the stage is Running / Suspended / Completed (`StructureNotMutable`).
 
 Qualification replace refusals (stable Domain codes on **409** unless noted):
 
@@ -1381,6 +1381,27 @@ Every code in `ApplicationErrorCodes` declares one category (`ApplicationErrorCa
 A rule value the request carries that no state could accept is **400**. On the competition regulation and on stage `match-rules`, `standing-rules`, `tie-format`, `rounds/{roundId}/tie-format`, `tie-format-edits`, `draw-rules` and `rounds`, it keeps its Domain code: `Rules.MatchDurationInvalid`, `Rules.ExtraTimePolicyInvalid`, `Rules.PenaltyShootoutPolicyInvalid`, `Rules.AdministrativeResultPolicyInvalid`, `Rules.RankingCriteriaInvalid`, `Rules.HeadToHeadModeInvalid`, `Rules.DisciplinaryRulesInvalid`, `Rules.TieFormatInvalid`, `Rules.DrawRulesInvalid`.
 
 A group capacity below 2 (add group, set capacity) → **400** `Application.GroupCapacityOutOfRange`. On `cup-shape`, a round count outside 1–8 or a third place with fewer than 2 rounds → **400** `Application.CupShapeOutOfRange`; shapes the stored first round cannot hold stay **409** `Stage.CupTreeInvalid`. Both are checked after the phase status, so a phase whose status locks the edit answers **409** first; they are checked before the match and applied-draw locks, which then answer **400** for these values.
+
+The same holds for these values, which keep their Domain code:
+
+| Value | Code |
+| :--- | :--- |
+| Blank or too long entry name, declared member name | `Competition.InvalidDisplayName`, `Competition.InvalidMemberDisplayName` |
+| Too long short name (or blank where it is required), malformed team color | `Competition.InvalidShortName`, `Competition.InvalidTeamColor` |
+| Scheduled start after scheduled end | `Competition.InvalidSchedule` |
+| Too long stage name, or blank one on rename | `Stage.NameInvalid` |
+| Blank or too long round name, too long group name | `Stage.InvalidDisplayName` |
+| Blank or too long slot key; matchday number below 1 | `Stage.SlotKeyInvalid`, `Stage.MatchdayInvalid` |
+| Empty identifier, where the route does not document `Application.InvalidStructureIntent` for it | `Common.IdEmpty` |
+| Negative goals, unknown result type, shootout with one side only | `Match.InvalidResult` |
+| Negative running score; negative jersey number | `Match.InvalidRunningScore`, `Match.InvalidJerseyNumber` |
+| Qualification intents: order or positions out of range, fields that do not fit `sourceKind`, negative `minimumPoints`, two destination kinds, blank or repeated slot key, duplicate order or id, destination count other than the number of positions (not `EachGroup`), a slot targeted twice | `Rules.QualificationIntentInvalid`, `Rules.QualificationConditionInvalid`, `Rules.QualificationPathInvalid`, `Rules.QualificationDestinationInvalid` |
+| Progression intents: order below 1, two destination kinds, duplicate order, blank or repeated slot key, a slot targeted twice | `Rules.ProgressionRulesInvalid` |
+| Final ranking paths: rank below 1, duplicate rank or source and outcome, too long `sourcePairKey` | `Rules.FinalRankingRulesInvalid`, `Stage.CupTreeInvalid` |
+
+Where the value is checked while the operation runs, a phase or competition state that refuses the operation first still answers **409**. A blank or too long competition name is **409** `Competition.NameInvalid`.
+
+A request body that omits a required member, sends `null` for a non-nullable one, or cannot be read is **400** without `code`. A `null` element in `intents`, `paths`, `roundEdits`, `assignments` or `places` is **400** `Application.InvalidStructureIntent`.
 
 Other codes thrown as Application failures but declared by the Domain (`Rules.EntryRulesInvalid`, `Match.ParticipantsUnresolved`, cup capacity refusals) are 409. A Swiss `teamCount` outside 2–256 on `POST /competitions/{id}/structure` → **400** `Application.InvalidStructureIntent`; a count above the competition maximum stays **409** `Rules.EntryRulesInvalid`.
 

@@ -20,6 +20,6 @@ public static class RenameStage
     public static void Execute(Stage stage, string name)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        stage.Rename(new StageName(name));
+        stage.Rename(RequestedRuleValue.Build(() => new StageName(name)));
     }
 }

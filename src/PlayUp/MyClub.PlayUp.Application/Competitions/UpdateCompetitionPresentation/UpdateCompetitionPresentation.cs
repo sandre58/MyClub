@@ -25,6 +25,8 @@ public static class UpdateCompetitionPresentation
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(clock);
-        competition.UpdatePresentation(ShortName.Create(shortName), LogoMediaId.Create(logoMediaId), clock);
+        var (name, logo) = RequestedRuleValue.Build(
+            () => (ShortName.Create(shortName), LogoMediaId.Create(logoMediaId)));
+        competition.UpdatePresentation(name, logo, clock);
     }
 }

@@ -70,9 +70,13 @@ try
     builder.Services.AddScoped<IMediaReferenceChecker, MediaReferenceChecker>();
     builder.Services.AddScoped<UseCaseExecutor>();
     builder.Services.ConfigureHttpJsonOptions(static options =>
-
+    {
         // HTTP enums as JSON strings (camelCase property names unchanged).
-        options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+        options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+
+        // An explicit null on a non-nullable member is a malformed body (400).
+        options.SerializerOptions.RespectNullableAnnotations = true;
+    });
     builder.Services.AddProblemDetails(static options =>
         options.CustomizeProblemDetails = static context =>
             context.ProblemDetails.Extensions["correlationId"] = context.HttpContext.GetCorrelationId());

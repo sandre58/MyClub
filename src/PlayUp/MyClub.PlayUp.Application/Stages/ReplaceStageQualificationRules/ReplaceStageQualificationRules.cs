@@ -42,9 +42,10 @@ public static class ReplaceStageQualificationRules
             foreach (var spec in intents)
             {
                 ArgumentNullException.ThrowIfNull(spec);
-                domainIntents.Add(ToDomainIntent(spec));
+                domainIntents.Add(RequestedRuleValue.Build(() => ToDomainIntent(spec)));
             }
 
+            EnsureConsistentIntents(domainIntents);
             var groupOrder = sourceStage.Groups.Select(g => g.Id).ToArray();
             afterRules = QualificationRules.FromIntents(domainIntents, groupOrder);
         }
@@ -96,6 +97,42 @@ public static class ReplaceStageQualificationRules
         StructureAppliedDrawFeedRulesChangeGate.EnsureQualificationReplaceAllowed(stage, draws, afterRules);
         stage.ReplaceQualificationRules(afterRules, clock, applyWitness);
     }
+
+    // Refusals that the intents alone decide; Expand repeats them next to group-dependent ones.
+    private static void EnsureConsistentIntents(List<QualificationIntent> intents)
+    {
+        if (intents.DistinctBy(intent => intent.Order).Count() != intents.Count
+            || intents.DistinctBy(intent => intent.Id).Count() != intents.Count)
+        {
+            throw Invalid(
+                "Qualification intent orders and ids must be unique.",
+                RulesErrorCodes.QualificationPathInvalid);
+        }
+
+        foreach (var intent in intents.Where(i => i.SourceKind is not QualificationIntentSourceKind.EachGroup))
+        {
+            var destinations = intent.TargetsSlot ? intent.DestinationSlotKeys.Count : intent.DestinationGroupIds.Count;
+            if (destinations > 0 && destinations != intent.PositionTo - intent.PositionFrom + 1)
+            {
+                throw Invalid(
+                    "Qualification destination count must equal the number of positions.",
+                    RulesErrorCodes.QualificationPathInvalid);
+            }
+        }
+
+        var slots = intents
+            .SelectMany(intent => intent.DestinationSlotKeys.Select(key => (intent.DestinationStageId, key)))
+            .ToArray();
+        if (slots.Distinct().Count() != slots.Length)
+        {
+            throw Invalid(
+                "Qualification intents must target unique slot destinations.",
+                RulesErrorCodes.QualificationDestinationInvalid);
+        }
+    }
+
+    private static ApplicationFailureException Invalid(string message, string code) =>
+        new(message, code, ApplicationErrorCategory.Invalid);
 
     private static QualificationIntent ToDomainIntent(QualificationIntentSpec spec)
     {

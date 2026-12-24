@@ -4,6 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
+
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
@@ -13,7 +15,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="NumberOfLegs">Optional 1 or 2; omit to use stage regulation default.</param>
 /// <param name="AggregateScoring">Optional; defaults to true when NumberOfLegs is 2.</param>
 public sealed record AddStageRoundRequest(
-    string Name,
+    [property: JsonRequired] string Name,
     int? NumberOfLegs = null,
     bool? AggregateScoring = null);
 

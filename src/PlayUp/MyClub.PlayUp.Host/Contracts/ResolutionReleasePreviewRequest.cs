@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Matches;
 
@@ -41,7 +42,7 @@ public sealed record ResolutionReleaseConfirmRequest(
     Guid EntryId,
     string? SlotKey,
     Guid? GroupId,
-    string VersionToken);
+    [property: JsonRequired] string VersionToken);
 
 /// <summary>
 /// Preview or confirmation payload.

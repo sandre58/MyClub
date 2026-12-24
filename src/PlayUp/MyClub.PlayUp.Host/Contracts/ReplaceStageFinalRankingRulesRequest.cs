@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -31,4 +32,4 @@ public sealed record ReplaceStageFinalRankingRulesRequest(
 public sealed record FinalRankingPathRequest(
     ProgressionOutcome Outcome,
     int Rank,
-    string SourcePairKey);
+    [property: JsonRequired] string SourcePairKey);

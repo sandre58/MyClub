@@ -37,12 +37,16 @@ public static class AddStageGroup
             : name.Trim();
         if (capacity is not { } explicitCapacity)
         {
-            return stage.AddGroup(resolved, clock);
+            return RequestedRuleValue.Build(
+                () => stage.AddGroup(resolved, clock),
+                StageErrorCodes.InvalidDisplayName);
         }
 
         try
         {
-            return stage.AddGroup(resolved, explicitCapacity, clock);
+            return RequestedRuleValue.Build(
+                () => stage.AddGroup(resolved, explicitCapacity, clock),
+                StageErrorCodes.InvalidDisplayName);
         }
         catch (DomainException ex) when (explicitCapacity < Group.MinimumCapacity
                                          && ex.Code == StageErrorCodes.GroupConfigurationInvalid)

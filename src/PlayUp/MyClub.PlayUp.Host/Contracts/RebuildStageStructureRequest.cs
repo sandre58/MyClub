@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Application.Reads;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -24,7 +25,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="SwissRoundCount">Swiss K.</param>
 /// <param name="SwissTeamCount">Swiss team count N (2 ≤ N ≤ entry-rules maximum).</param>
 public sealed record RebuildStageStructureRequest(
-    string Format,
+    [property: JsonRequired] string Format,
     string? StageName = null,
     int? GroupCount = null,
     int? ParticipantsPerGroup = null,

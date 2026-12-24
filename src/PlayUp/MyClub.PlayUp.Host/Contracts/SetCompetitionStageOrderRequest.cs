@@ -10,4 +10,4 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// HTTP body for reordering competition stages.
 /// </summary>
 /// <param name="StageIds">Permutation of the competition's current stage ids. Order is the only payload.</param>
-public sealed record SetCompetitionStageOrderRequest(IReadOnlyList<Guid> StageIds);
+public sealed record SetCompetitionStageOrderRequest(IReadOnlyList<Guid>? StageIds);

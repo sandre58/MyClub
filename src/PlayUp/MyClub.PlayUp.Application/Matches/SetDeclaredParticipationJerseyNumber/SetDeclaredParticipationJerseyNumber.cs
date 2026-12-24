@@ -21,6 +21,8 @@ public static class SetDeclaredParticipationJerseyNumber
     {
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(clock);
-        match.SetDeclaredParticipationJerseyNumber(memberId, jerseyNumber, clock);
+        RequestedRuleValue.Run(
+            () => match.SetDeclaredParticipationJerseyNumber(memberId, jerseyNumber, clock),
+            MatchErrorCodes.InvalidJerseyNumber);
     }
 }

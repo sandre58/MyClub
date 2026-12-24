@@ -4,9 +4,11 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Matches;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Host.Contracts;
 
 namespace MyClub.PlayUp.Host.Endpoints;
@@ -137,6 +139,8 @@ internal static class MatchEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
+                // Negative goals are refused before the match is read.
+                RequestedRuleValue.Build(() => new RunningScore(request.HomeGoals, request.AwayGoals));
                 await executor
                     .SetRunningScoreAsync(
                         new MatchId(matchId),
@@ -309,11 +313,11 @@ internal static class MatchEndpoints
     }
 
     private static MatchResultEntry ToEntry(FinishMatchRequest request) =>
-        new(
+        new MatchResultEntry(
             request.Type,
             request.HomeGoals,
             request.AwayGoals,
             request.ExtraTimePlayed,
             request.PenaltyShootoutHomeGoals,
-            request.PenaltyShootoutAwayGoals);
+            request.PenaltyShootoutAwayGoals).EnsureWellFormed();
 }

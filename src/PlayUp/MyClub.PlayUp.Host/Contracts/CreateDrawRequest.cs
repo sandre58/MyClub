@@ -4,6 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
+
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
@@ -15,4 +17,4 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// Rerun = full redraw (Fixed* empty). Partial = unplaced teams into free slots only.
 /// Omitted → Default.
 /// </param>
-public sealed record CreateDrawRequest(string Kind, string? Intent = null);
+public sealed record CreateDrawRequest([property: JsonRequired] string Kind, string? Intent = null);

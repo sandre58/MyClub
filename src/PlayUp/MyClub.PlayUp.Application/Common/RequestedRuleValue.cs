@@ -31,4 +31,38 @@ public static class RequestedRuleValue
             throw new ApplicationFailureException(ex.Message, code, ApplicationErrorCategory.Invalid);
         }
     }
+
+    /// <summary>
+    /// Runs <paramref name="apply" /> and reports the Domain refusal <paramref name="valueCode" /> as an invalid
+    /// request. Every other refusal is left as is, so <paramref name="apply" /> may also read stored state.
+    /// </summary>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="apply">The operation that receives the requested value.</param>
+    /// <param name="valueCode">A code that only a wrong requested value can produce.</param>
+    /// <returns>The result of the operation.</returns>
+    public static T Build<T>(Func<T> apply, string valueCode)
+    {
+        ArgumentNullException.ThrowIfNull(apply);
+        try
+        {
+            return apply();
+        }
+        catch (DomainException ex) when (ex.Code == valueCode)
+        {
+            throw new ApplicationFailureException(ex.Message, valueCode, ApplicationErrorCategory.Invalid);
+        }
+    }
+
+    /// <inheritdoc cref="Build{T}(Func{T}, string)" />
+    public static void Run(Action apply, string valueCode)
+    {
+        ArgumentNullException.ThrowIfNull(apply);
+        Build(
+            () =>
+            {
+                apply();
+                return true;
+            },
+            valueCode);
+    }
 }

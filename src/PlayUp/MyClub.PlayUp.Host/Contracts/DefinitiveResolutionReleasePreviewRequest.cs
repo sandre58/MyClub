@@ -22,7 +22,7 @@ public sealed record DefinitiveResolutionReleasePreviewRequest(Guid? Destination
 /// <param name="Places">Primary places from the preview, in that order. Population side effects are omitted.</param>
 public sealed record DefinitiveResolutionReleaseConfirmRequest(
     Guid? DestinationStageId,
-    string VersionToken,
+    string? VersionToken,
     IReadOnlyList<DefinitiveResolutionReleasePlaceRequest>? Places);
 
 /// <summary>
@@ -31,7 +31,7 @@ public sealed record DefinitiveResolutionReleaseConfirmRequest(
 /// <param name="VersionToken">Token returned by the deleted-source preview.</param>
 /// <param name="Places">Primary places from that preview, in that order.</param>
 public sealed record DeletedSourceDefinitiveReleaseConfirmRequest(
-    string VersionToken,
+    string? VersionToken,
     IReadOnlyList<DefinitiveResolutionReleasePlaceRequest>? Places);
 
 /// <summary>

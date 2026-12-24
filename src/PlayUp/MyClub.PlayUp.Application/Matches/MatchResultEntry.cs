@@ -17,4 +17,16 @@ public sealed record MatchResultEntry(
     int AwayGoals,
     bool ExtraTimePlayed = false,
     int? PenaltyShootoutHomeGoals = null,
-    int? PenaltyShootoutAwayGoals = null);
+    int? PenaltyShootoutAwayGoals = null)
+{
+    /// <summary>
+    /// Refuses, as an invalid request, an entry that no match could accept: unknown type, negative goals or a
+    /// penalty shootout with one side only.
+    /// </summary>
+    /// <returns>This entry.</returns>
+    public MatchResultEntry EnsureWellFormed()
+    {
+        RequestedRuleValue.Build(() => MatchResultFromEntry.ValidateShape(this));
+        return this;
+    }
+}

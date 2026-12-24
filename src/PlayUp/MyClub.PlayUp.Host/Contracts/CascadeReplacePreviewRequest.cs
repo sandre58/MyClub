@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Application.Reads;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -40,7 +41,7 @@ public sealed record CascadeReplaceConfirmRequest(
     Guid EntryId,
     string? SlotKey,
     Guid? GroupId,
-    string VersionToken);
+    [property: JsonRequired] string VersionToken);
 
 /// <summary>
 /// Preview or confirmation payload.

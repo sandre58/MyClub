@@ -48,7 +48,9 @@ public static class AddDeclaredMember
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(clock);
         EnsureDefinedRole(role);
-        return competition.AddDeclaredMember(entryId, displayName, role, memberId, clock);
+        return RequestedRuleValue.Build(
+            () => competition.AddDeclaredMember(entryId, displayName, role, memberId, clock),
+            CompetitionErrorCodes.InvalidMemberDisplayName);
     }
 
     internal static void EnsureDefinedRole(DeclaredMemberRole role)

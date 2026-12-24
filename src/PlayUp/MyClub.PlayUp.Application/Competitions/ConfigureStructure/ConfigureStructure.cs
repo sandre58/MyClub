@@ -68,7 +68,7 @@ public static class ConfigureStructure
             var isClassifying = intent.Format is not StructureFormatKind.Cup;
             stage = Stage.Create(
                 competition.Id,
-                new StageName(intent.StageName),
+                RequestedRuleValue.Build(() => new StageName(intent.StageName)),
                 StageRegulation.MaterializeFrom(competition.Regulation, isClassifying),
                 DefaultsBinding.AllBound(isClassifying),
                 clock);
@@ -105,7 +105,7 @@ public static class ConfigureStructure
             stage = primaryStage;
             if (!string.Equals(stage.Name.Value, intent.StageName, StringComparison.Ordinal))
             {
-                stage.Rename(new StageName(intent.StageName));
+                stage.Rename(RequestedRuleValue.Build(() => new StageName(intent.StageName)));
             }
 
             StageStructureEditGuard.EnsureEditable(stage, competition);
