@@ -47,4 +47,26 @@ public sealed class MediaItemTests
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(MediaErrorCodes.InvalidMediaId);
     }
+
+    [Theory]
+    [InlineData("image/png")]
+    [InlineData("image/jpeg")]
+    [InlineData("image/webp")]
+    public void IsStorageKey_accepts_the_keys_Create_produces(string contentType)
+    {
+        var media = MediaItem.Create(contentType, 1, null, DateTimeOffset.UtcNow);
+
+        MediaItem.IsStorageKey(media.StorageKey).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("notes.txt")]
+    [InlineData("photo.png")]
+    [InlineData("0123456789abcdef0123456789abcdef")]
+    [InlineData("0123456789abcdef0123456789abcdef.gif")]
+    [InlineData("0123456789ABCDEF0123456789ABCDEF.png")]
+    [InlineData("01234567-89ab-cdef-0123-456789abcdef.png")]
+    [InlineData(" 0123456789abcdef0123456789abcdef.png")]
+    public void IsStorageKey_rejects_other_file_names(string fileName) =>
+        MediaItem.IsStorageKey(fileName).Should().BeFalse();
 }

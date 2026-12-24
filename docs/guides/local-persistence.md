@@ -200,6 +200,7 @@ dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --reset --scenarios r
 | Host connection | User Secrets `ConnectionStrings:PlayUp` |
 | Media connection (optional) | User Secrets `ConnectionStrings:Media` (defaults to PlayUp string; schema `media`) |
 | DevRunner connection | User Secrets `ConnectionStrings:PlayUpDev` |
+| DevRunner Media connection (optional) | User Secrets `ConnectionStrings:Media` of the DevRunner project (defaults to `PlayUpDev` string) |
 
 ### Configuration
 
@@ -207,6 +208,19 @@ dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --reset --scenarios r
 dotnet user-secrets set "ConnectionStrings:PlayUp" "Host=localhost;Port=5432;Database=myclub_dev;Username=myclub;Password=…" --project src/PlayUp/MyClub.PlayUp.Host
 dotnet user-secrets set "ConnectionStrings:PlayUpDev" "Host=localhost;Port=5432;Database=myclub_dev;Username=myclub;Password=…" --project src/PlayUp/MyClub.PlayUp.DevRunner
 ```
+
+DevRunner does not read the Host secrets: with a separate Media database, set `ConnectionStrings:Media` on both projects.
+
+### What `--reset` deletes
+
+- The `PlayUpDev` database is dropped, created again and migrated.
+- Media rows are deleted. A separate Media database is migrated and keeps its other content.
+- Media files are deleted from `Media:StorageRoot`.
+
+Safety checks, all run before anything is deleted:
+
+- The `PlayUpDev` and Media databases must have a name ending in `_dev` and a local host.
+- The media folder may only hold files named by Media (`{32 hex characters}.png|jpg|webp`). Any other file or any subfolder makes DevRunner refuse the reset. `.DS_Store`, `Thumbs.db` and `desktop.ini` are ignored and left in place.
 
 Create the workspace DB once:
 

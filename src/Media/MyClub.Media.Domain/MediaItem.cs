@@ -86,6 +86,25 @@ public sealed class MediaItem
         return new MediaItem(id, normalizedType, byteSize, storageKey, safeName, createdAt);
     }
 
+    /// <summary>
+    /// Tells whether a file name has the shape of a storage key produced by <see cref="Create"/>.
+    /// </summary>
+    /// <param name="fileName">File name without any directory part.</param>
+    /// <returns><see langword="true" /> when the name is a Media storage key.</returns>
+    public static bool IsStorageKey(string fileName)
+    {
+        ArgumentNullException.ThrowIfNull(fileName);
+
+        var extension = Path.GetExtension(fileName);
+        if (extension is not (".png" or ".jpg" or ".webp"))
+        {
+            return false;
+        }
+
+        return Guid.TryParseExact(fileName[..^extension.Length], "N", out var id)
+               && string.Equals(fileName, $"{id:N}{extension}", StringComparison.Ordinal);
+    }
+
     private static string BuildStorageKey(MediaId id, string contentType)
     {
         var extension = contentType switch
