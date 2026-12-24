@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -17,14 +18,14 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// Entry bounds: minimum teams ≥ 1; maximum teams 1–256 (≥ minimum).
 /// </summary>
 public sealed record ReplaceRegulationRequest(
-    int MinimumTeams,
-    int MaximumTeams,
-    int DurationPerPeriod,
-    int NumberOfPeriods,
-    int HalfTimeDuration,
-    int WinPoints,
-    int DrawPoints,
-    int LossPoints,
+    [property: JsonRequired] int MinimumTeams,
+    [property: JsonRequired] int MaximumTeams,
+    [property: JsonRequired] int DurationPerPeriod,
+    [property: JsonRequired] int NumberOfPeriods,
+    [property: JsonRequired] int HalfTimeDuration,
+    [property: JsonRequired] int WinPoints,
+    [property: JsonRequired] int DrawPoints,
+    [property: JsonRequired] int LossPoints,
     int ForfeitWinnerGoals = 3,
     int ForfeitLoserGoals = 0,
     IReadOnlyList<DisciplinaryType>? AllowedTypes = null,

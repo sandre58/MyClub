@@ -4,13 +4,15 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
+
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
 /// HTTP body for adding a slot to a stage.
 /// </summary>
 /// <param name="SlotKey">Opaque positional slot key.</param>
-public sealed record AddStageSlotRequest(string SlotKey);
+public sealed record AddStageSlotRequest([property: JsonRequired] string SlotKey);
 
 /// <summary>
 /// HTTP response after creating a slot.

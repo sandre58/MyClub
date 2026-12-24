@@ -23,8 +23,8 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <see cref="StructureResolutionOccupantTarget.Group"/>.
 /// </param>
 public sealed record CascadeReplacePreviewRequest(
-    StructureResolutionOccupantTarget Target,
-    Guid EntryId,
+    [property: JsonRequired] StructureResolutionOccupantTarget Target,
+    [property: JsonRequired] Guid EntryId,
     string? SlotKey,
     Guid? GroupId);
 
@@ -37,8 +37,8 @@ public sealed record CascadeReplacePreviewRequest(
 /// <param name="GroupId">Group id when <paramref name="Target" /> is a group.</param>
 /// <param name="VersionToken">Token returned by the preview.</param>
 public sealed record CascadeReplaceConfirmRequest(
-    StructureResolutionOccupantTarget Target,
-    Guid EntryId,
+    [property: JsonRequired] StructureResolutionOccupantTarget Target,
+    [property: JsonRequired] Guid EntryId,
     string? SlotKey,
     Guid? GroupId,
     [property: JsonRequired] string VersionToken);

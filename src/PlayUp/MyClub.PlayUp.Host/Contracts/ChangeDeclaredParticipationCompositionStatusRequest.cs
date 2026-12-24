@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Matches;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -12,4 +13,5 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// HTTP body for changing starter/bench status on the match sheet.
 /// </summary>
 /// <param name="CompositionStatus">New composition status.</param>
-public sealed record ChangeDeclaredParticipationCompositionStatusRequest(CompositionStatus CompositionStatus);
+public sealed record ChangeDeclaredParticipationCompositionStatusRequest(
+    [property: JsonRequired] CompositionStatus CompositionStatus);

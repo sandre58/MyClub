@@ -123,6 +123,48 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
+    public async Task Running_score_with_a_misspelled_member_returns_400_and_keeps_the_scoreAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var seed = await SeedLiveMatchWithSheetAsync(factory);
+        using var client = factory.CreateClient();
+        using var set = await client.PutAsJsonAsync(RunningScoreUri(seed.MatchId), new SetRunningScoreRequest(2, 1));
+        set.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        using var response = await client.PutAsJsonAsync(
+            RunningScoreUri(seed.MatchId),
+            new { homeGoals = 3, away = 1 });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ReloadAsync(factory, seed.MatchId)).RunningScore.Should().Be(new RunningScore(2, 1));
+    }
+
+    [IntegrationFact]
+    public async Task Jersey_number_is_cleared_by_null_and_kept_when_the_member_is_omittedAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var seed = await SeedScheduledMatchWithSheetAsync(factory);
+        using var client = factory.CreateClient();
+        var uri = new Uri(
+            $"/matches/{seed.MatchId.Value}/declared-participations/{seed.DupontId.Value}/jersey-number",
+            UriKind.Relative);
+        using var set = await client.PutAsJsonAsync(uri, new SetDeclaredParticipationJerseyNumberRequest(9));
+        set.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        using var omitted = await client.PutAsJsonAsync(uri, new { });
+
+        omitted.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ReloadAsync(factory, seed.MatchId)).DeclaredParticipations
+            .Single(p => p.Id == seed.DupontId).JerseyNumber.Should().NotBeNull();
+
+        using var cleared = await client.PutAsJsonAsync(uri, new SetDeclaredParticipationJerseyNumberRequest(null));
+
+        cleared.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await ReloadAsync(factory, seed.MatchId)).DeclaredParticipations
+            .Single(p => p.Id == seed.DupontId).JerseyNumber.Should().BeNull();
+    }
+
+    [IntegrationFact]
     public async Task AddDeclaredParticipation_when_match_missing_returns_404_MatchNotFoundAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
@@ -310,6 +352,12 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
         await unitOfWork.SaveChangesAsync();
 
         return new MatchSeed(match.Id, dupont.Id, martin.Id, rival.Id);
+    }
+
+    private static async Task<Match> ReloadAsync(PlayUpWebApplicationFactory factory, MatchId matchId)
+    {
+        using var scope = factory.Services.CreateScope();
+        return (await scope.ServiceProvider.GetRequiredService<IMatchRepository>().GetByIdForUpdateAsync(matchId))!;
     }
 
     private async Task<MatchSeed> SeedScheduledMatchWithSheetAsync(PlayUpWebApplicationFactory factory)

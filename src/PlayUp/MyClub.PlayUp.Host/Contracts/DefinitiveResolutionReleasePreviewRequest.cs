@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using MyClub.PlayUp.Application.Stages;
 
 namespace MyClub.PlayUp.Host.Contracts;
@@ -38,9 +39,9 @@ public sealed record DeletedSourceDefinitiveReleaseConfirmRequest(
 /// One primary place to confirm.
 /// </summary>
 public sealed record DefinitiveResolutionReleasePlaceRequest(
-    Guid StageId,
-    StructureResolutionOccupantTarget Target,
-    Guid EntryId,
+    [property: JsonRequired] Guid StageId,
+    [property: JsonRequired] StructureResolutionOccupantTarget Target,
+    [property: JsonRequired] Guid EntryId,
     string? SlotKey,
     Guid? GroupId);
 
