@@ -56,7 +56,8 @@ public sealed class ExclusiveWriteTrackingGuardTests
     }
 
     [Fact]
-    public async Task ExecuteExclusive_runs_when_only_a_competition_is_trackedAsync()
+    [SuppressMessage("ReSharper", "AccessToDisposedClosure", Justification = "Asserting on a captured disposable scope.")]
+    public async Task ExecuteExclusive_throws_when_a_competition_is_already_trackedAsync()
     {
         await using var context = PlayUpInMemory.CreateContext();
         var competition = Competition.Create(
@@ -64,17 +65,44 @@ public sealed class ExclusiveWriteTrackingGuardTests
             SampleRegulations.Standard(),
             _clock);
         _ = context.Attach(competition);
-        var ran = false;
 
-        await ((IUnitOfWork)context).ExecuteExclusiveAsync(
+        var act = () => ((IUnitOfWork)context).ExecuteExclusiveAsync(
             competition.Id,
-            _ =>
-            {
-                ran = true;
-                return Task.CompletedTask;
-            });
+            _ => Task.CompletedTask);
 
-        ran.Should().BeTrue();
+        await act.Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    [Fact]
+    [SuppressMessage("ReSharper", "AccessToDisposedClosure", Justification = "Asserting on a captured disposable scope.")]
+    public async Task ExecuteExclusive_throws_when_a_stage_schedule_is_already_trackedAsync()
+    {
+        await using var context = PlayUpInMemory.CreateContext();
+        var competitionId = CompetitionId.New();
+        var schedule = new StageSchedule(StageId.New());
+        _ = context.Attach(schedule);
+
+        var act = () => ((IUnitOfWork)context).ExecuteExclusiveAsync(
+            competitionId,
+            _ => Task.CompletedTask);
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    [Fact]
+    [SuppressMessage("ReSharper", "AccessToDisposedClosure", Justification = "Asserting on a captured disposable scope.")]
+    public async Task ExecuteExclusive_throws_when_stage_standing_penalties_are_already_trackedAsync()
+    {
+        await using var context = PlayUpInMemory.CreateContext();
+        var competitionId = CompetitionId.New();
+        var penalties = new StageStandingPenalties(StageId.New());
+        _ = context.Attach(penalties);
+
+        var act = () => ((IUnitOfWork)context).ExecuteExclusiveAsync(
+            competitionId,
+            _ => Task.CompletedTask);
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
     }
 
     [Fact]
