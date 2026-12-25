@@ -16,7 +16,7 @@ import {
   swissServerBlockersDisplayedInMatchs,
 } from './swissGenerateNextRoundStructure';
 
-/** Mirrors `MatchesColumn` body/toolbar signals when `omitLifecycle` (aside-matchs). */
+/** Signals for the aside-matchs `MatchesColumn` section. */
 export type AsideMatchsStripContent = {
   showProductionBody: boolean;
   showProductionLeadingActions: boolean;

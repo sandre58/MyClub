@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 import {
   CheckCircleIcon,
-  DrawPendingIcon,
   InfoIcon,
   OverviewAttentionIcon,
   StructureIssueIcon,
@@ -90,29 +89,5 @@ export function StripOperationalDiagnosticMessage({
     >
       {children}
     </StripOperationalMessage>
-  );
-}
-
-/** Tirage appliqué — feature mark + copy/actions (not the inline meter message row). */
-export function StripDrawAppliedPanel({
-  message,
-  action,
-}: {
-  message: ReactNode;
-  action: ReactNode;
-}) {
-  return (
-    <div className="structure-operational-strip__applied-row">
-      <div
-        className="structure-operational-strip__applied-mark"
-        aria-hidden="true"
-      >
-        <DrawPendingIcon size="lg" />
-      </div>
-      <div className="structure-operational-strip__applied-content">
-        <StripOperationalMessage kind="info">{message}</StripOperationalMessage>
-        {action}
-      </div>
-    </div>
   );
 }

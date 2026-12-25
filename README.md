@@ -70,17 +70,33 @@ Initial domain: **amateur football**.
 
 ```text
 src/
+├── DesignSystem/
+│   └── web/                              # @myclub/design-system (tokens, foundations, React primitives)
+├── Media/                                # Transverse media module, composed by the Play'Up Host
+│   ├── MyClub.Media.Domain/
+│   ├── MyClub.Media.Application/         # MediaService + ports
+│   └── MyClub.Media.Infrastructure/      # MediaDbContext, migrations, local file storage
 └── PlayUp/
-    ├── MyClub.PlayUp.Domain/           # Competition · Stage · Match · Common · Rules · Scheduling
-    ├── MyClub.PlayUp.Application/      # Use cases + ports + UseCaseExecutor (named methods)
-    ├── MyClub.PlayUp.Infrastructure/   # PlayUpDbContext, AR mappings, migrations, PostgreSQL DI
-    ├── MyClub.PlayUp.Host/             # Composition root · Minimal APIs
-    └── web/                            # React SPA (Vite · TypeScript · TanStack Query)
+    ├── MyClub.PlayUp.Domain/             # Competition · Stage · Match · Common · Rules · Scheduling
+    ├── MyClub.PlayUp.Application/        # Use cases + ports + UseCaseExecutor (named methods)
+    ├── MyClub.PlayUp.Infrastructure/     # PlayUpDbContext, AR mappings, migrations, PostgreSQL DI
+    ├── MyClub.PlayUp.Host/               # Composition root · Minimal APIs
+    ├── MyClub.PlayUp.TestKit/            # Domain situations shared by tests and Development
+    ├── MyClub.PlayUp.Development/        # Seeds and scenarios for local data
+    ├── MyClub.PlayUp.DevRunner/          # CLI: local setup, reset and seed (not shipped with Host)
+    └── web/                              # React SPA (Vite · TypeScript · TanStack Query)
 tests/
-    ├── MyClub.PlayUp.Domain.Tests/
-    ├── MyClub.PlayUp.Application.Tests/
-    ├── MyClub.PlayUp.Infrastructure.Tests/ # Unit + Testcontainers PostgreSQL (Category=Integration)
-    └── MyClub.PlayUp.Host.Tests/           # WebApplicationFactory + Testcontainers (Category=Integration)
+├── MyClub.Media.Domain.Tests/
+├── MyClub.Media.Application.Tests/
+├── MyClub.Media.Infrastructure.Tests/    # Unit + PostgreSQL (Category=Integration)
+├── MyClub.PlayUp.Domain.Tests/
+├── MyClub.PlayUp.Application.Tests/
+├── MyClub.PlayUp.Infrastructure.Tests/   # Unit + PostgreSQL (Category=Integration)
+├── MyClub.PlayUp.Host.Tests/             # WebApplicationFactory + PostgreSQL (Category=Integration)
+├── MyClub.PlayUp.TestKit.Tests/
+├── MyClub.PlayUp.Development.Tests/      # Seeds, recipe protocols and performance baselines
+├── MyClub.PlayUp.DevRunner.Tests/
+└── Shared/                               # Test sources shared between projects
 ```
 
 **Dependency flow:**
@@ -169,8 +185,10 @@ dotnet test /p:CollectCoverage=true
 
 | Path | Purpose |
 | :--- | :------ |
-| `src/PlayUp/` | Play'Up product projects (Domain / Application / Infrastructure / Host + `web/` SPA) |
-| `tests/` | Test projects (`*Tests`) |
+| `src/PlayUp/` | Play'Up product projects (Domain / Application / Infrastructure / Host, TestKit, Development, DevRunner + `web/` SPA) |
+| `src/Media/` | Transverse media module (Domain / Application / Infrastructure) |
+| `src/DesignSystem/` | Web design system shared by MyClub apps |
+| `tests/` | Test projects (`*Tests`) and shared test sources (`Shared/`) |
 | `build/` | Shared MSBuild props |
 | `compose.yml` | Local PostgreSQL 18 (Docker Compose) |
 | `docs/` | Contributor docs (pointers to Notion; guides) |
@@ -182,7 +200,7 @@ dotnet test /p:CollectCoverage=true
 ## Conventions
 
 - **Commits:** [Conventional Commits](.gitmessage)
-- **Branches:** `main` / `feature/*`
+- **Branches:** `main`, plus short-lived `fix/*`, `claude/*` and `cursor/*` branches
 - **Code:** `net11.0`, nullable enabled, [`.editorconfig`](.editorconfig), [`stylecop.json`](stylecop.json)
 - **Packages:** Central Package Management — [`Directory.Packages.props`](Directory.Packages.props)
 - **Public docs:** English (`README`, `CONTRIBUTING`, `SECURITY`, contributor `docs/**`)

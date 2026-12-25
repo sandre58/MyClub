@@ -202,31 +202,6 @@ export function resolveCompositionPopulationMeterCopy(input: {
   };
 }
 
-export function resolveDrawPoolMeterCopy(input: {
-  t: DynamicTranslate;
-  filled: number;
-  capacity: number | null;
-  unknownCapacity: boolean;
-}): StripMeterCopy {
-  const { t, filled, capacity, unknownCapacity } = input;
-  if (unknownCapacity || capacity == null || capacity <= 0) {
-    return {
-      text: t('fiche.operational.draw.stateMessage.unknown'),
-      kind: 'info',
-    };
-  }
-  if (filled >= capacity) {
-    return {
-      text: t('fiche.operational.draw.stateMessage.poolReady'),
-      kind: 'success',
-    };
-  }
-  return {
-    text: t('fiche.operational.draw.stateMessage.pool', { filled, capacity }),
-    kind: 'info',
-  };
-}
-
 export function entryRoundPlacementMessageKind(
   _blocksPhaseStart: boolean,
 ): StripMeterCopy['kind'] {
