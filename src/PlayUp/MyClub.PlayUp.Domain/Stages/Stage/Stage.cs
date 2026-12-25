@@ -771,7 +771,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// <summary>
     /// Whether <paramref name="entryId" /> already occupies another placeable slot in the same uniqueness group.
     /// </summary>
-    internal bool IsEntryOccupiedOnAnotherPlaceableSlot(EntryId entryId, SlotKey targetSlotKey) =>
+    public bool IsEntryOccupiedOnAnotherPlaceableSlot(EntryId entryId, SlotKey targetSlotKey) =>
         FindConflictingSlotOccupant(entryId, targetSlotKey.Value) is { } conflict
         && IsPlaceableSlot(conflict.SlotKey);
 
@@ -793,7 +793,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// <summary>
     /// Rejects cross-phase feeds and placements that target a non-placeable cup slot.
     /// </summary>
-    internal void EnsurePlaceableSlotTarget(SlotKey slotKey)
+    public void EnsurePlaceableSlotTarget(SlotKey slotKey)
     {
         var key = SlotKey.Create(slotKey).Value;
         if (FindSlot(key) is null)

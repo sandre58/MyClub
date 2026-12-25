@@ -87,7 +87,7 @@ public static class DeleteEntry
     private static bool StageHoldsComposition(Stage stage, EntryId entryId) =>
         stage.ManualEntries.Any(entry => entry.EntryId.Equals(entryId))
         || stage.CompositionEntries.Any(entry => entry.EntryId.Equals(entryId))
-        || stage.Groups.Any(group => group.Contains(entryId))
+        || stage.Groups.Any(group => group.EntryIds.Contains(entryId))
         || stage.FormPathResolutions.Any(resolution => resolution.EntryId.Equals(entryId));
 
     private static void EnsureDraftOnlyStageMutation(Stage stage)

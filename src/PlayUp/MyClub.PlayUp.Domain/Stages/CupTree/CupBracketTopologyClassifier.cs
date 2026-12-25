@@ -68,7 +68,7 @@ public static class CupBracketTopologyClassifier
     /// <summary>
     /// Returns whether the stage is a knockout made of a single round.
     /// </summary>
-    internal static bool IsMonoRoundKnockout(Stage stage) =>
+    public static bool IsMonoRoundKnockout(Stage stage) =>
         stage is { IsSwiss: false, Rounds.Count: 1, Groups.Count: 0, Matchdays.Count: 0 };
 
     private static bool TryParseCanonicalSlotSequence(Stage stage, out int slotCount)

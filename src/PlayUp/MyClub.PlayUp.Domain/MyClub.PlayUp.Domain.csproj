@@ -78,12 +78,10 @@
     </Folder>
   </ItemGroup>
 
-  <!-- Domain internals are limited to Application, Infrastructure, Domain.Tests, and Infrastructure.Tests. Infrastructure rehydrates MatchResult JSONB and the Swiss team-count column. -->
+  <!-- Domain internals are limited to Infrastructure (rehydration of MatchResult JSONB and the Swiss team-count column) and Domain.Tests. -->
   <ItemGroup>
-    <InternalsVisibleTo Include="MyClub.PlayUp.Application" />
     <InternalsVisibleTo Include="MyClub.PlayUp.Infrastructure" />
     <InternalsVisibleTo Include="MyClub.PlayUp.Domain.Tests" />
-    <InternalsVisibleTo Include="MyClub.PlayUp.Infrastructure.Tests" />
   </ItemGroup>
 
 </Project>

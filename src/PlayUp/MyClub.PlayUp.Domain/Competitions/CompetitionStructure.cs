@@ -47,6 +47,23 @@ public sealed partial class CompetitionStructure
     }
 
     /// <summary>
+    /// Builds a structure holding only <paramref name="stage"/>, to materialize a stage that no slot feed can target yet.
+    /// </summary>
+    /// <param name="stage">Stage without any slot.</param>
+    /// <returns>A competition structure limited to <paramref name="stage"/>.</returns>
+    /// <exception cref="DomainException">The stage already has slots, so the full competition context is required.</exception>
+    public static CompetitionStructure CreateForUnfedStage(Stage stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+
+        return stage.Slots.Count == 0
+            ? new CompetitionStructure([stage])
+            : throw new DomainException(
+                "Competition stage context is incomplete.",
+                StageErrorCodes.CompetitionContextIncomplete);
+    }
+
+    /// <summary>
     /// Builds a structure from already-loaded stages without competition completeness validation.
     /// </summary>
     /// <param name="stages">Loaded stages that participate in feed topology.</param>
