@@ -43,9 +43,7 @@ For an **important business phase**, when pertinent, expect **3–8** reference 
 
 ## Task tracking (GitHub)
 
-- **Tasks and bugs** live in [GitHub Issues](https://github.com/sandre58/MyClub/issues) on `sandre58/MyClub`, on GitHub Project **[MyClub](https://github.com/users/sandre58/projects/9)** (#9).
-- Issue format, labels, and project **Status** values: `documentation.mdc` (**GitHub issues and project**).
-- Only Stéphane moves work to project **Status** `Done` or `Not planned`, closes issues, or merges PRs — unless explicitly asked.
+Tracker, issue format, labels, project **Status** values, and who may close or merge: `documentation.mdc` (**GitHub issues and project**).
 
 ## Task levels & ⚠️ sensitive workflow
 

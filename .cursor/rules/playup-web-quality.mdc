@@ -12,22 +12,14 @@ alwaysApply: false
 |---|---|---|
 | Format | **Prettier** | Not oxfmt/Biome |
 | Lint | **Oxlint** | `--deny-warnings`; do **not** add ESLint in parallel |
-| Types | `tsc -b` (`npm run typecheck`) | Strict via `tsconfig` |
+| Types | `tsc` (`npm run typecheck`: `tsc -p … --noEmit` on app and node configs; `npm run build`: `tsc -b`) | Strict via `tsconfig` |
 | CSS lint | **Stylelint** | `lint:css` — `src/**/*.css` (CI); README notes some legacy page CSS intentionally out of scope for DS-only rules |
 | Hygiene audits | `frontend:audit`, `i18n:audit:repo`, `css:audit`, `i18n:audit`, `tile:check` | Global + structure-scoped `scripts/`; not CI gates (F1 / F1bis / AUD-0001) |
 | Coverage | Vitest V8 | `test:coverage` — measurement only, no CI threshold |
 
-```bash
-cd src/PlayUp/web
-npm run format:check
-npm run lint
-npm run lint:css
-npm run typecheck
-npm run test:run
-npm run build
-```
+Commands: `AGENTS.md` (**Checks before a push**).
 
-CI `web` runs the same gates (then Playwright stub smoke). `npm run build` runs `tsc -b` and catches test-project type errors — do not rely on `typecheck` alone. PR prep: `.cursor/commands/audit-before-pr.md`.
+CI `web` runs `format:check`, `lint`, `lint:css`, `test:run`, `build`, then Playwright stub smoke. It has no Play’Up `typecheck` step: types are checked by `build`. PR prep: `.cursor/commands/audit-before-pr.md`.
 
 ## Data path
 
