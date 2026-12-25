@@ -39,5 +39,12 @@ Cloud Agent `start` brings up the local stack. Contributor setup stays in `CONTR
 - `dotnet test --filter Category!=Integration` does not need Docker or the Compose database. Tests tagged `Category=PerformanceBaseline` are also `Category=Integration` (Testcontainers). Full `dotnet test` needs Docker the same way.
 - npm workspaces: run `npm ci` at the repo root (one lockfile for `src/DesignSystem/web` and `src/PlayUp/web`).
 - Web checks from `src/PlayUp/web`: `npm run format:check`, `npm run lint`, `npm run lint:css`, `npm run typecheck`, `npm run test:run`, `npm run build`. From `src/DesignSystem/web` (when touched): the same minus `build`.
-- Backend checks before each push: `dotnet build MyClub.slnx -c Release`, `dotnet test`, `.github/scripts/verify-dotnet-warnings-baseline.sh`.
+- Backend checks before each push, from the repo root (the warnings script reads a build log; `--no-incremental` makes every project report its warnings):
+
+  ```bash
+  set -o pipefail
+  dotnet build MyClub.slnx -c Release --no-incremental 2>&1 | tee build.log
+  bash .github/scripts/verify-dotnet-warnings-baseline.sh build.log
+  dotnet test
+  ```
 - Always open PRs as draft; never mark ready or merge (the owner does). Fix review nits on the same branch, no separate "Nits" PR.
