@@ -41,6 +41,7 @@
     <Project Path="tests/MyClub.PlayUp.TestKit.Tests/MyClub.PlayUp.TestKit.Tests.csproj" />
   </Folder>
   <Folder Name="/build/">
+    <File Path=".config/dotnet-tools.json" />
     <File Path=".editorconfig" />
     <File Path=".runsettings" />
     <File Path="Directory.Build.props" />
@@ -51,6 +52,7 @@
     <File Path="build/dependencies.props" />
     <File Path="build/repo.props" />
     <File Path="global.json" />
+    <File Path="package.json" />
     <File Path="stylecop.json" />
   </Folder>
   <Folder Name="/docker/">
@@ -61,19 +63,37 @@
     <File Path=".run/PlayUp Host.run.xml" />
     <File Path=".run/PlayUp Web.run.xml" />
     <File Path=".run/PlayUp Host + Web.run.xml" />
+    <File Path=".run/PlayUp DevRunner.run.xml" />
   </Folder>
   <Folder Name="/docs/">
+    <File Path="AGENTS.md" />
+    <File Path="CLAUDE.md" />
     <File Path="CONTRIBUTING.md" />
     <File Path="LICENSE" />
     <File Path="README.md" />
     <File Path="SECURITY.md" />
+    <File Path="docs/README.md" />
+    <File Path="docs/architecture.md" />
+  </Folder>
+  <Folder Name="/docs/audit/">
+    <File Path="docs/audit/critical-paths.md" />
+    <File Path="docs/audit/design-system-split.md" />
+  </Folder>
+  <Folder Name="/docs/design/" />
+  <Folder Name="/docs/design/structure-lifecycle/">
+    <File Path="docs/design/structure-lifecycle/composition-tile-lifecycle-presentation-2026-10-16.md" />
+    <File Path="docs/design/structure-lifecycle/ctrl-o3-mat-devrunner-recette.md" />
+    <File Path="docs/design/structure-lifecycle/cup-materialize-recette-protocol.md" />
+    <File Path="docs/design/structure-lifecycle/structure-draw-create-launch-gate.md" />
   </Folder>
   <Folder Name="/docs/guides/">
+    <File Path="docs/guides/README.md" />
+    <File Path="docs/guides/cup-structure-forms.md" />
     <File Path="docs/guides/getting-started.md" />
+    <File Path="docs/guides/host-exposure.md" />
     <File Path="docs/guides/http-api-contract.md" />
     <File Path="docs/guides/local-persistence.md" />
     <File Path="docs/guides/media.md" />
-    <File Path="docs/guides/README.md" />
     <File Path="docs/guides/seed-catalog.md" />
     <File Path="docs/guides/troubleshooting.md" />
   </Folder>
@@ -89,11 +109,44 @@
   </Folder>
   <Folder Name="/github/workflows/">
     <File Path=".github/workflows/ci.yml" />
+    <File Path=".github/workflows/nightly.yml" />
   </Folder>
   <Folder Name="/github/ISSUE_TEMPLATE/">
     <File Path=".github/ISSUE_TEMPLATE/bug.yml" />
     <File Path=".github/ISSUE_TEMPLATE/config.yml" />
     <File Path=".github/ISSUE_TEMPLATE/feature.yml" />
+    <File Path=".github/ISSUE_TEMPLATE/task.yml" />
+  </Folder>
+  <Folder Name="/github/scripts/">
+    <File Path=".github/scripts/report-slow-tests.py" />
+    <File Path=".github/scripts/restore-with-diagnostics.sh" />
+    <File Path=".github/scripts/run-verify-http-contract-docs-fixtures.sh" />
+    <File Path=".github/scripts/run-verify-markdown-links-fixtures.sh" />
+    <File Path=".github/scripts/verify-http-contract-docs.py" />
+    <File Path=".github/scripts/verify-markdown-links.py" />
+    <File Path=".github/scripts/verify-nuget-vulnerable-packages.sh" />
+  </Folder>
+  <Folder Name="/claude/">
+    <File Path=".claude/settings.json" />
+  </Folder>
+  <Folder Name="/claude/hooks/">
+    <File Path=".claude/hooks/subagent-rule.mjs" />
+  </Folder>
+  <Folder Name="/claude/rules/">
+    <File Path=".claude/rules/csharp.md" />
+    <File Path=".claude/rules/design.md" />
+    <File Path=".claude/rules/ef-migrations.md" />
+    <File Path=".claude/rules/host-api.md" />
+    <File Path=".claude/rules/i18n.md" />
+    <File Path=".claude/rules/testing.md" />
+    <File Path=".claude/rules/web.md" />
+  </Folder>
+  <Folder Name="/claude/skills/" />
+  <Folder Name="/claude/skills/audit-before-pr/">
+    <File Path=".claude/skills/audit-before-pr/SKILL.md" />
+  </Folder>
+  <Folder Name="/claude/skills/cross-design-review/">
+    <File Path=".claude/skills/cross-design-review/SKILL.md" />
   </Folder>
   <Folder Name="/cursor/" />
   <Folder Name="/cursor/commands/">
@@ -105,7 +158,11 @@
     <File Path=".cursor/rules/csharp.mdc" />
     <File Path=".cursor/rules/design-system.mdc" />
     <File Path=".cursor/rules/documentation.mdc" />
+    <File Path=".cursor/rules/ef-migrations.mdc" />
     <File Path=".cursor/rules/general.mdc" />
+    <File Path=".cursor/rules/host-api.mdc" />
+    <File Path=".cursor/rules/i18n.mdc" />
+    <File Path=".cursor/rules/loading-states.mdc" />
     <File Path=".cursor/rules/playup-web-quality.mdc" />
     <File Path=".cursor/rules/testing.mdc" />
     <File Path=".cursor/rules/workflow.mdc" />
