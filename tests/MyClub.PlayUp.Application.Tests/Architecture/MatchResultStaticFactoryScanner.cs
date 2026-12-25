@@ -137,6 +137,15 @@ internal static class MatchResultStaticFactoryScanner
 
         foreach (var node in root.DescendantNodesAndSelf())
         {
+            // Binding is the expensive part of the scan: only a written factory name can reference a factory.
+            if (node is not SimpleNameSyntax
+                {
+                    Identifier.ValueText: MatchResultShootoutFactoryMethod or RehydrateMethod or ConfrontationTieCreateMethod
+                })
+            {
+                continue;
+            }
+
             if (IsMethodDefinitionSite(model, node))
             {
                 continue;
