@@ -14,7 +14,6 @@ import {
   TeamsIcon,
 } from '../../../playup-ui/icons/contentIcons';
 import type {
-  CompetitionStatus,
   StageSchematic,
   StructureEntry,
   StructureFormatKind,
@@ -81,7 +80,6 @@ export type StructurePhaseCompositionBandProps = {
   showDrawCta: boolean;
   showActivateDrawCta: boolean;
   competitionId: string;
-  competitionStatus: CompetitionStatus;
   structureStages: readonly StructureStageHubSummary[];
   materializePresentation: MaterializePresentation | null;
   stageHasAppliedDraw: boolean;
@@ -130,7 +128,6 @@ export function StructurePhaseCompositionBand({
   showDrawCta,
   showActivateDrawCta,
   competitionId,
-  competitionStatus,
   structureStages,
   materializePresentation,
   stageHasAppliedDraw,
@@ -329,13 +326,11 @@ export function StructurePhaseCompositionBand({
             >
               <StructurePhaseOperationalStrip
                 layoutVariant="composition"
-                omitLifecycle={true}
                 placesStripLayout={placesStripLayout}
                 placement={placementOperationalProps}
                 showPlaces={showPlacementBlock}
                 showDraw={showDrawCta || showActivateDrawCta}
                 competitionId={competitionId}
-                competitionStatus={competitionStatus}
                 stage={stage}
                 structureStages={structureStages}
                 presentation={materializePresentation}
@@ -367,14 +362,12 @@ export function StructurePhaseCompositionBand({
             >
               <StructurePhaseOperationalStrip
                 layoutVariant="composition"
-                omitLifecycle={true}
                 placesStripLayout="full"
                 compositionDrawColumnHead
                 placement={placementOperationalProps}
                 showPlaces={false}
                 showDraw={true}
                 competitionId={competitionId}
-                competitionStatus={competitionStatus}
                 stage={stage}
                 structureStages={structureStages}
                 presentation={materializePresentation}

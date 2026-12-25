@@ -1385,7 +1385,6 @@ export function StructurePhaseFiche({
                 showDrawCta={showDrawCta}
                 showActivateDrawCta={showActivateDrawCta}
                 competitionId={data.competitionId}
-                competitionStatus={data.status}
                 structureStages={data.stages}
                 materializePresentation={materializePresentation}
                 stageHasAppliedDraw={stageHasAppliedDraw}
@@ -1472,7 +1471,6 @@ export function StructurePhaseFiche({
               showDrawCta={showDrawCta}
               showActivateDrawCta={showActivateDrawCta}
               competitionId={data.competitionId}
-              competitionStatus={data.status}
               structureStages={data.stages}
               materializePresentation={materializePresentation}
               stageHasAppliedDraw={stageHasAppliedDraw}

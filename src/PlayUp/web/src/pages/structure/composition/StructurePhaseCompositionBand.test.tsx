@@ -114,7 +114,6 @@ function renderBand(
     showDrawCta: false,
     showActivateDrawCta: false,
     competitionId,
-    competitionStatus: 'Draft',
     structureStages: [baseStage],
     materializePresentation: null,
     stageHasAppliedDraw: false,

@@ -61,7 +61,6 @@ function renderAside(stage: StructureStageHubSummary) {
           drawApplied={false}
           layoutVariant="aside-matchs"
           competitionId={competitionId}
-          competitionStatus="Ready"
           stage={stage}
           structureStages={[stage]}
           presentation="terminal"

@@ -83,7 +83,6 @@ function renderAsideMatchsStrip(stage: StructureStageHubSummary) {
     structureHubBackgroundRefresh: false,
     layoutVariant: 'aside-matchs',
     competitionId,
-    competitionStatus: 'Draft',
     stage,
     structureStages: [stage],
     presentation: null,

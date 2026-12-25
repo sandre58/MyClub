@@ -10,10 +10,7 @@ import { ConfirmDialog } from '@myclub/design-system';
 import { notify } from '@myclub/design-system';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { queryKeys } from '../../../queryKeys';
-import type {
-  CompetitionStatus,
-  StructureStageHubSummary,
-} from '../../../types';
+import type { StructureStageHubSummary } from '../../../types';
 import { MutationError } from '../../../ui';
 import type { StructurePlacementOperationalSectionProps } from './structurePlacementOperationalProps';
 import {
@@ -64,7 +61,6 @@ export function StructurePhaseOperationalStrip({
   showPlaces: boolean;
   showDraw: boolean;
   competitionId: string;
-  competitionStatus: CompetitionStatus;
   stage: StructureStageHubSummary;
   /** Hub phases for structure-aware mutation copy (downstream consumer names). */
   structureStages: readonly StructureStageHubSummary[];
@@ -75,8 +71,6 @@ export function StructurePhaseOperationalStrip({
   placesStripLayout?: PlacesStripLayout;
   /** Composition band: PanelHead owns the draw title in the standalone draw column. */
   compositionDrawColumnHead?: boolean;
-  /** Accepted from callers; the strip renders no lifecycle CTAs — fiche header owns lifecycle. */
-  omitLifecycle?: boolean;
 }) {
   const { t } = useTranslation('structure');
   const { t: tActions } = useTranslation('actions');

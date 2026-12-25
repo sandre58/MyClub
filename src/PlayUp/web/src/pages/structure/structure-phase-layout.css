@@ -522,13 +522,6 @@
   padding-block: var(--space-8);
 }
 
-.structure-phase-composition--mode-exploitation .structure-operational-strip--composition-lifecycle,
-.structure-phase-composition--mode-historical .structure-operational-strip--composition-lifecycle {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-
 .structure-entries__engaged-undetermined-title {
   margin: 0;
   font-weight: 600;

@@ -31,6 +31,8 @@ ASPNETCORE_ENVIRONMENT=Production dotnet MyClub.PlayUp.Host.dll --urls http://12
 
 The connection strings come from the environment (`ConnectionStrings__PlayUp`, `ConnectionStrings__Media`); User Secrets are not read in Production. The Host does not apply migrations ([local persistence](local-persistence.md)). Keep it on loopback ([host exposure](host-exposure.md)).
 
+**Media files:** unless you override `Media:StorageRoot`, uploaded binaries are stored under `.local/media` relative to the process working directory (the folder you start the Host from). A published folder therefore keeps media next to the install until [#664](https://github.com/sandre58/MyClub/issues/664) moves storage outside the launch directory. Plan backups and upgrades accordingly, or set `Media:StorageRoot` to an absolute path outside the publish output ([media](media.md)).
+
 A warning `No web client in …` at startup means that the Host found no `wwwroot/index.html`.
 
 ## What the Host serves
