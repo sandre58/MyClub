@@ -156,7 +156,6 @@ function renderStrip(
     layoutVariant: overrides.layoutVariant,
     placesStripLayout: overrides.placesStripLayout,
     competitionId,
-    competitionStatus,
     stage,
     structureStages: overrides.structureStages ?? [stage],
     presentation,
@@ -2124,7 +2123,7 @@ describe('StructurePhaseOperationalStrip', () => {
       ).toBeInTheDocument();
     });
 
-    describe('aside-matchs lifecycle separation (omitLifecycle)', () => {
+    describe('aside-matchs lifecycle separation', () => {
       const placementRemediationHref = `/competitions/${competitionId}/structure?stage=${leagueStageBase.stageId}&focus=operational-placement&manual=1`;
 
       function cupReadyStage(

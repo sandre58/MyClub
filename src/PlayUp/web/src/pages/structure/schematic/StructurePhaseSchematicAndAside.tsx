@@ -14,7 +14,6 @@ import {
   SettingsIcon,
 } from '../../../playup-ui/icons/contentIcons';
 import type {
-  CompetitionStatus,
   SchematicCase,
   StructureFinalRanking,
   StructureStageHubSummary,
@@ -58,7 +57,6 @@ export function StructurePhaseSchematicAndAside({
   showDrawCta,
   showActivateDrawCta,
   competitionId,
-  competitionStatus,
   structureStages,
   materializePresentation,
   stageHasAppliedDraw,
@@ -99,7 +97,6 @@ export function StructurePhaseSchematicAndAside({
   showDrawCta: boolean;
   showActivateDrawCta: boolean;
   competitionId: string;
-  competitionStatus: CompetitionStatus;
   structureStages: readonly StructureStageHubSummary[];
   materializePresentation: MaterializePresentation | null;
   stageHasAppliedDraw: boolean;
@@ -257,7 +254,6 @@ export function StructurePhaseSchematicAndAside({
                     showPlaces={showPlacementBlock}
                     showDraw={showDrawCta || showActivateDrawCta}
                     competitionId={competitionId}
-                    competitionStatus={competitionStatus}
                     stage={stage}
                     structureStages={structureStages}
                     presentation={materializePresentation}

@@ -30,6 +30,19 @@ The Host starts but `/health/ready` returns 503, or requests fail on a missing t
 
 The database must be local and its name must end with `_dev`, and the `PlayUp` and `PlayUpDev` User Secrets must target the same one. Fix or remove the [User Secrets](local-persistence.md#configuration).
 
+With Docker and **no** configured User Secrets, `--setup` builds the connection string from `.env` (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`). An existing `.env` with `POSTGRES_DB=myclub` (without the `_dev` suffix) is refused the same way as a misconfigured secret.
+
+## `.env` password and User Secrets out of sync
+
+When `--setup` uses Docker, an existing `.env` is left unchanged and a missing `.env` is created with a new random `POSTGRES_PASSWORD`. A **new** Compose volume initialises PostgreSQL with that password. Setup only writes User Secrets that are still missing; passwords already stored in `ConnectionStrings:PlayUp` or `ConnectionStrings:PlayUpDev` are **not** updated.
+
+After `docker compose down -v`, a fresh volume, or a new clone with an old User Secrets store, you can end up with PostgreSQL using the password from `.env` while the Host still uses another password from User Secrets. Symptoms match [PostgreSQL rejects the password](#postgresql-rejects-the-password).
+
+To realign:
+
+1. Put the password that the volume actually uses into `.env` (for a brand-new volume, read `POSTGRES_PASSWORD` from the `.env` that setup just created).
+2. Update both secrets to the same connection string (including that password), or clear the Play'Up connection secrets and run `--setup --no-run` so setup writes them again from `.env`.
+
 ## Build fails on locked DLLs
 
 `MSB3026` / `MSB3027` (file locked by `MyClub.PlayUp.Host`): a Host is still running and the build cannot overwrite its files. The old process keeps serving, so the page can look fine while the build failed. Stop the Host (Ctrl+C or the IDE stop button; on Windows, end `MyClub.PlayUp.Host` in Task Manager), then build again.

@@ -88,7 +88,6 @@ function renderAsideStrip(
           drawApplied={false}
           layoutVariant="aside-matchs"
           competitionId={competitionId}
-          competitionStatus={competitionStatus}
           stage={enrichedStage}
           structureStages={[enrichedStage]}
           presentation={presentation}
