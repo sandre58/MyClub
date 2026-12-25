@@ -2,13 +2,7 @@
 
 ## Supported Versions
 
-Security fixes are provided for the **`main`** branch and the **latest tagged release**.
-
-| Version | Supported |
-| ------- | --------- |
-| Latest release (`v*` tag) | Yes |
-| `main` | Yes |
-| Older releases | Best effort only |
+MyClub has no releases yet. Security fixes are provided on the **`main`** branch only.
 
 ## Reporting a Vulnerability
 
@@ -18,7 +12,7 @@ Report privately to: **andre.cs2i@gmail.com**
 
 Include:
 
-- Affected component(s) and version(s)
+- Affected component(s) and commit
 - Steps to reproduce or a minimal proof of concept
 - Impact assessment
 - Any suggested fix
