@@ -49,9 +49,6 @@
     <File Path="NuGet.config" />
     <File Path="build/code-analysis.props" />
     <File Path="build/dependencies.props" />
-    <File Path="build/local-mynet-feed.props" />
-    <File Path="build/local-nuget-pack.props" />
-    <File Path="build/package.props" />
     <File Path="build/repo.props" />
     <File Path="global.json" />
     <File Path="stylecop.json" />

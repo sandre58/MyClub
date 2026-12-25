@@ -173,11 +173,7 @@ PostgreSQL integration tests (`Category=Integration`) use **Testcontainers** (ep
 dotnet test
 ```
 
-Optional coverage:
-
-```bash
-dotnet test /p:CollectCoverage=true
-```
+Each run also writes a Cobertura coverage report for every test project under `TestResults/` (settings in `.runsettings`).
 
 ---
 
