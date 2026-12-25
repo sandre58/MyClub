@@ -1,6 +1,6 @@
 # Agent context (MyClub)
 
-Cursor loads project guidance from **`.cursor/rules/`**. Claude Code: [`CLAUDE.md`](CLAUDE.md). Inventory: [`docs/audit/cursor-rules-inventory.md`](docs/audit/cursor-rules-inventory.md).
+Cursor loads project guidance from **`.cursor/rules/`**. Claude Code: [`CLAUDE.md`](CLAUDE.md) and [`.claude/`](.claude/). Inventory: [`docs/audit/cursor-rules-inventory.md`](docs/audit/cursor-rules-inventory.md).
 
 | Always-on | Scoped |
 | --- | --- |
@@ -21,6 +21,8 @@ Pointers that are easy to miss from this page alone (existing rules and guides; 
 | Organisation hotspots (Class A/B/C) | [`docs/audit/organization-hotspots.md`](docs/audit/organization-hotspots.md) |
 | Task levels, `⚠️ sensitive` workflow (design, blind challenge, `go design` / `go implementation`, draft PR only) | `workflow.mdc` — **Task levels & ⚠️ sensitive workflow** |
 | GitHub Issues + Project **MyClub** (#9), labels, project Status | `documentation.mdc` — **GitHub issues and project** |
+
+**Claude Code upkeep:** a new or renamed rule under `.cursor/rules/` also needs its hook in `.claude/settings.json` (always-on) or its pointer in `.claude/rules/` (scoped). Each hook prints one file because Claude Code truncates a hook output above 10,000 characters. Skills under `.claude/skills/` point to `.cursor/commands/`.
 
 Media and DevRunner keep this coverage: dedicated `.mdc` files stay deferred.
 

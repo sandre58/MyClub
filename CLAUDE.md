@@ -1,14 +1,13 @@
 # Claude Code (MyClub)
 
-Claude does not load `.cursor/rules/*.mdc` automatically. **Start with [`AGENTS.md`](AGENTS.md)** — the same agent entry point as Cursor (rule inventory, contributor guides, pre-PR audit).
+Claude does not load `.cursor/rules/*.mdc` by itself, and an `@` import of an `.mdc` file is silently ignored. The configuration under [`.claude/`](.claude/) brings the rules in; their text stays in [`.cursor/rules/`](.cursor/rules/).
 
-## Load the project rules yourself
+@AGENTS.md
 
-Read the **always-on** files under [`.cursor/rules/`](.cursor/rules/) (see `AGENTS.md` and [`docs/audit/cursor-rules-inventory.md`](docs/audit/cursor-rules-inventory.md)):
+## Project rules
 
-`architecture.mdc`, `workflow.mdc`, `general.mdc`, `documentation.mdc`, `no-cargo-cult.mdc`
-
-For files you touch, also read the **scoped** rules listed in `AGENTS.md` (for example `csharp.mdc`, `testing.mdc`, Play’Up web quality, design-system, and `design/00`–`11` under `.cursor/rules/design/`).
+- **Always-on** rules are printed into the context by the hooks in [`.claude/settings.json`](.claude/settings.json). If one is missing or truncated, read it from `.cursor/rules/`.
+- **Scoped** rules are announced by [`.claude/rules/`](.claude/rules/) when you read a matching file. Read the files they name.
 
 Durable product and architecture decisions live in **Notion** reference pages only. Do not add ADRs, decision journals, or copies of decisions to Git (`documentation.mdc`).
 
@@ -18,7 +17,7 @@ Tasks labeled **`⚠️ sensitive`** follow the mandatory process in `workflow.m
 
 ## Non-negotiables
 
-These mirror Cursor agent practice; they are restated here because Claude will not see always-on `.mdc` rules unless you read them.
+These mirror Cursor agent practice.
 
 | Area | Rule |
 | --- | --- |

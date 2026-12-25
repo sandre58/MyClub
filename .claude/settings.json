@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build)",
+      "Bash(dotnet build MyClub.slnx -c Release)",
+      "Bash(dotnet test)",
+      "Bash(dotnet test --filter Category!=Integration)",
+      "Bash(bash .github/scripts/verify-dotnet-warnings-baseline.sh *)",
+      "Bash(npm run format:check)",
+      "Bash(npm run lint)",
+      "Bash(npm run lint:css)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run test:run)",
+      "Bash(npm run build)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"$CLAUDE_PROJECT_DIR/.cursor/rules/architecture.mdc\""
+          },
+          {
+            "type": "command",
+            "command": "cat \"$CLAUDE_PROJECT_DIR/.cursor/rules/workflow.mdc\""
+          },
+          {
+            "type": "command",
+            "command": "cat \"$CLAUDE_PROJECT_DIR/.cursor/rules/general.mdc\""
+          },
+          {
+            "type": "command",
+            "command": "cat \"$CLAUDE_PROJECT_DIR/.cursor/rules/documentation.mdc\""
+          },
+          {
+            "type": "command",
+            "command": "cat \"$CLAUDE_PROJECT_DIR/.cursor/rules/no-cargo-cult.mdc\""
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/subagent-rule.mjs\" \"$CLAUDE_PROJECT_DIR/.cursor/rules/architecture.mdc\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/subagent-rule.mjs\" \"$CLAUDE_PROJECT_DIR/.cursor/rules/workflow.mdc\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/subagent-rule.mjs\" \"$CLAUDE_PROJECT_DIR/.cursor/rules/general.mdc\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/subagent-rule.mjs\" \"$CLAUDE_PROJECT_DIR/.cursor/rules/documentation.mdc\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/subagent-rule.mjs\" \"$CLAUDE_PROJECT_DIR/.cursor/rules/no-cargo-cult.mdc\""
+          }
+        ]
+      }
+    ]
+  }
+}
