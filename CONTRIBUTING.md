@@ -68,7 +68,7 @@ Do **not** open public issues for security vulnerabilities — follow [SECURITY.
 
 ## Pull requests
 
-1. Branch from `main` (`feature/…` or `bugfix/…`).
+1. Branch from `main`: `fix/…` for manual work; AI agents use `claude/…` or `cursor/…`.
 2. Keep changes focused.
 3. Run build and tests locally (`dotnet test --filter Category!=Integration`; full `dotnet test` when Docker is available).
 4. Fill the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
@@ -89,17 +89,6 @@ Central Package Management via [`Directory.Packages.props`](Directory.Packages.p
 - Add a `PackageVersion` entry, then reference the package in the `.csproj` **without** a version.
 - Shared test packages: [`build/dependencies.props`](build/dependencies.props).
 - Analyzers: [`build/code-analysis.props`](build/code-analysis.props).
-
-### Local MyNet packages (optional)
-
-By default (and in CI), MyNet packages are restored from **nuget.org** at the version pinned by `MyNetVersion` in `Directory.Packages.props`.
-
-To iterate against a sibling MyNet checkout (`../MyNet`) without publishing:
-
-1. In **MyNet**, create `Directory.Build.local.props` that imports `build/local-nuget-pack.props`, then `dotnet build` (writes `0.0.0-local` packages to `MyNet/packages`).
-2. In **MyClub**, copy [`Directory.Build.local.props.example`](Directory.Build.local.props.example) to `Directory.Build.local.props` (gitignored), then `dotnet restore` / `dotnet build`.
-
-Without `Directory.Build.local.props`, behaviour matches CI (published NuGets only).
 
 ## Testing
 

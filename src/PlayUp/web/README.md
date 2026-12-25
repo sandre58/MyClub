@@ -25,7 +25,7 @@ Progress: `prepared` | `running` (default) | `finished` via `id:progress`.
 ## Dev
 
 ```bash
-npm install                  # once, at the repo root (npm workspaces)
+npm ci                       # once, at the repo root (npm workspaces)
 cp .env.example .env.local   # optional: VITE_API_PROXY_TARGET
 npm run dev
 ```
@@ -58,9 +58,8 @@ If the Build tool window shows **MSB3026 / MSB3027** (“file is locked by MyClu
 **One-time (this machine):**
 
 1. Plugins: enable **JavaScript and TypeScript**; install/enable **Vite** if Marketplace offers it.
-2. Attach the frontend for editing (does **not** change `.slnx`): Solution node → **Add | Existing Folder** → `src/PlayUp/web`.
-3. Ensure Node.js is installed and `npm install` has been run in `src/PlayUp/web`.
-4. PostgreSQL + Host connection string configured as usual.
+2. Ensure Node.js is installed and `npm ci` has been run at the repo root.
+3. PostgreSQL + Host connection string configured as usual.
 
 If Rider does not list the shared configs after pull: **File | Invalidate Caches** or reopen the solution; or **Run | Edit Configurations** and confirm the three `.run/*.run.xml` files were loaded.
 
@@ -115,8 +114,8 @@ Re-seed after pulling DevRunner / Development scenario changes (`Winner` → slo
 | `npm run format`        | Prettier write                                   |
 | `npm run format:check`  | Prettier check (CI)                              |
 | `npm run lint`          | Oxlint with `--deny-warnings` (React / TS / oxc) |
-| `npm run lint:css`      | Stylelint DS + pages récentes + shell (CI)       |
-| `npm run typecheck`     | `tsc -b`                                         |
+| `npm run lint:css`      | Stylelint + spacing audit (CI)                   |
+| `npm run typecheck`     | `tsc --noEmit` (app, then node)                  |
 | `npm run test`          | Vitest watch                                     |
 | `npm run test:run`      | Vitest single run (CI)                           |
 | `npm run test:coverage` | Vitest + V8 coverage report (local / optional)   |
@@ -135,7 +134,7 @@ First-time Playwright browser install (local): `npx playwright install chromium`
 ### Quality gates (CI `web` job)
 
 Order: `format:check` → `lint` → `lint:css` → `typecheck` → `test:run` → `build` → stub Playwright. Separate job: Host E2E (`e2e-integration`).  
-**Errors and Oxlint warnings fail CI** (`oxlint --deny-warnings`). Stylelint covers **design-system**, **pages récentes** (`structure` / `teams` / `regulation` / `match`), and **shell**. Legacy pages CSS (`competition` / `classements` / `stage`) stays hors CI volontairement (pré-refonte ; scan local actuellement 0 finding). Coverage (`test:coverage`) is available locally — **no** CI threshold.
+**Errors and Oxlint warnings fail CI** (`oxlint --deny-warnings`). `lint:css` runs Stylelint on every CSS file under `src/`, then a report-only spacing audit of `pages/` and `shell/` (`npm run css:spacing` makes it fail). Coverage (`test:coverage`) is available locally — **no** CI threshold.
 
 Config: `.prettierrc.json`, `.oxlintrc.json`, `.stylelintrc.json`. Format on save is an optional editor setting (Prettier); this package does **not** ship a committed `.vscode/` folder.
 
