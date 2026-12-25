@@ -150,7 +150,7 @@ public sealed class QualificationForFormDestinationTests
         schematic.FormatKind.Should().Be(StructureFormatKind.Swiss);
         schematic.ExpectedFormParticipants!.Pending.Should().BeEmpty();
         schematic.ExpectedFormParticipants.Resolved.Should().HaveCount(2);
-        schematic.Cases.Should().OnlyContain(c => c.FeedOrigin == null);
+        schematic.Cases.Should().BeEmpty();
     }
 
     [Fact]
