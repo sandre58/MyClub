@@ -185,7 +185,7 @@ dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --reset --scenarios r
 
 | Usage | Purpose | Lifetime |
 | :---- | :------ | :------- |
-| **Docker Compose** | Develop against a real DB; create a `*_dev` database for DevRunner | Survives `docker compose down` |
+| **Docker Compose** | Develop against a real DB (`myclub_dev`; DevRunner requires a `*_dev` name) | Survives `docker compose down` |
 | **Testcontainers** | Integration tests (Host, Infrastructure, Development) | Destroyed after fixture |
 | **Fake connection strings** | Mapping/DI unit tests without opening a connection | Never connect |
 
@@ -222,10 +222,10 @@ Safety checks, all run before anything is deleted:
 - The `PlayUpDev` and Media databases must have a name ending in `_dev` and a local host.
 - The media folder may only hold files named by Media (`{32 hex characters}.png|jpg|webp`). Any other file or any subfolder makes DevRunner refuse the reset. `.DS_Store`, `Thumbs.db` and `desktop.ini` are ignored and left in place.
 
-Create the workspace DB once:
+Compose creates `myclub_dev` when it initialises the volume (`POSTGRES_DB` in `.env`). If your volume was initialised with another name, set `POSTGRES_DB=myclub_dev` in `.env` and create the database once:
 
 ```bash
-docker exec -it myclub-postgres-1 psql -U myclub -d myclub -c "CREATE DATABASE myclub_dev;"
+docker compose exec postgres psql -U myclub -d postgres -c "CREATE DATABASE myclub_dev;"
 ```
 
 ### Without Docker (portable PostgreSQL, Windows)
@@ -282,10 +282,10 @@ For a local `*_dev` database that still holds such rows: **purge and reseed** wi
 
 Restore the local tool first (`dotnet tool restore` — see `.config/dotnet-tools.json`).
 
-Apply pending migrations (Play’Up context; Host is the startup project so connection strings / User Secrets resolve):
+Apply pending migrations (Play’Up context). The Host is the startup project so connection strings / User Secrets resolve; it references two DbContexts, so every `dotnet ef` command names one with `--context`:
 
 ```bash
-dotnet ef database update --project src/PlayUp/MyClub.PlayUp.Infrastructure --startup-project src/PlayUp/MyClub.PlayUp.Host
+dotnet ef database update --context PlayUpDbContext --project src/PlayUp/MyClub.PlayUp.Infrastructure --startup-project src/PlayUp/MyClub.PlayUp.Host
 ```
 
 Media (schema `media`):
@@ -297,7 +297,7 @@ dotnet ef database update --context MediaDbContext --project src/Media/MyClub.Me
 **EF Core 11:** create a migration and apply it in one step with `--add` (name required as the migration argument):
 
 ```bash
-dotnet ef database update MigrationName --add --project src/PlayUp/MyClub.PlayUp.Infrastructure --startup-project src/PlayUp/MyClub.PlayUp.Host
+dotnet ef database update MigrationName --add --context PlayUpDbContext --project src/PlayUp/MyClub.PlayUp.Infrastructure --startup-project src/PlayUp/MyClub.PlayUp.Host
 ```
 
 Use `--add` only when you intentionally create a new migration; day-to-day “bring my local DB up to date” remains plain `database update` without `--add`.

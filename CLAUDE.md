@@ -23,7 +23,7 @@ These mirror Cursor agent practice; they are restated here because Claude will n
 | Area | Rule |
 | --- | --- |
 | Pull requests | Open as **draft**. Do **not** mark ready for review or merge — the owner does. |
-| Before push | Run local checks from `AGENTS.md` (backend: `dotnet build`, `dotnet test`, warnings baseline script; web: format, lint, typecheck, tests, `build` from `src/PlayUp/web`). Before opening a PR, use `.cursor/commands/audit-before-pr.md`. |
+| Before push | Run local checks from `AGENTS.md` (backend: build, warnings baseline on the build log, tests — commands in `AGENTS.md`; web: format, lint, typecheck, tests, `build` from `src/PlayUp/web`). Before opening a PR, use `.cursor/commands/audit-before-pr.md`. |
 | Owner approval first | Do not delete, weaken, or change an existing test; do not change baselines, lint/TypeScript (or similar) config, or anything under `.github/**`. |
 | Quality | No lint disables, pragmas, or `tabIndex={-1}` as workarounds. |
 | Git | No `commit --amend`, force-push, rebase, or merge of `main` unless the owner explicitly asks. |
