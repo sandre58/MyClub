@@ -944,8 +944,6 @@
       "topLike": "{{mode}} {{value}}",
       "selectionTop": "Top {{value}}",
       "selectionBottom": "Les {{value}} derniers",
-      "selectionBest": "Les {{value}} meilleurs",
-      "selectionWorst": "Les {{value}} moins bons",
       "minimumPoints": "≥ {{n}} pts"
     }
   },
