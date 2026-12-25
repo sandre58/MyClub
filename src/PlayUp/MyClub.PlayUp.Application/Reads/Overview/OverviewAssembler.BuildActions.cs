@@ -388,4 +388,103 @@ public static partial class OverviewAssembler
             actions.Add(new OverviewActionDto(ActionCompleteCompetition, false));
         }
     }
+
+    /// <summary>Prepare readiness does not depend on matches, so the structure read already answers it.</summary>
+    private static bool IsTransitionEnabled(StructureViewDto structureView, Stage stage) =>
+        structureView.Stages.Any(hub =>
+            hub.StageId == stage.Id.Value && hub.Lifecycle is { Transition.Enabled: true });
+
+    private static Guid? ResolveStageIdFromAttention(NeedsAttentionItemDto item, IReadOnlyList<Stage> stages, IReadOnlyDictionary<StageId, StageDraws> drawsByStage)
+    {
+        if (item.TargetType == "Stage" && Guid.TryParse(item.TargetId, out var stageId))
+        {
+            return stageId;
+        }
+
+        if (item is { TargetType: "Slot", TargetId: not null })
+        {
+            var prefix = item.TargetId.Split(':', 2)[0];
+            if (Guid.TryParse(prefix, out var fromSlot))
+            {
+                return fromSlot;
+            }
+        }
+
+        switch (item.TargetType)
+        {
+            case "Fixture" when Guid.TryParse(item.TargetId, out var fixtureId):
+                {
+                    foreach (var stage in stages)
+                    {
+                        if (stage.Rounds.SelectMany(round => round.Fixtures)
+                                .Any(fixture => fixture.Id.Value == fixtureId)
+                            || stage.Matchdays.SelectMany(matchday => matchday.Fixtures)
+                                .Any(fixture => fixture.Id.Value == fixtureId))
+                        {
+                            return stage.Id.Value;
+                        }
+                    }
+
+                    break;
+                }
+
+            case "Draw" when Guid.TryParse(item.TargetId, out var drawId):
+                {
+                    foreach (var stage in stages)
+                    {
+                        if (drawsByStage.For(stage.Id).Draws.Any(draw => draw.Id.Value == drawId))
+                        {
+                            return stage.Id.Value;
+                        }
+                    }
+
+                    break;
+                }
+        }
+
+        return stages.Count > 0 ? stages[0].Id.Value : null;
+    }
+
+    private static IReadOnlyList<OverviewActionDto> DeduplicateActions(List<OverviewActionDto> actions) =>
+    [
+        .. actions
+            .GroupBy(action => (
+                action.Code,
+                action.StageId,
+                action.DrawId,
+                action.MatchId,
+                action.FixtureId))
+            .Select(group => group.First())
+    ];
+
+    private static Dictionary<string, string> MaterializeCommandParams(
+        Stage stage,
+        Dictionary<string, string>? extra)
+    {
+        var attached = stage.Matchdays.SelectMany(matchday => matchday.Fixtures)
+            .Concat(stage.Rounds.SelectMany(round => round.Fixtures))
+            .SelectMany(fixture => fixture.MatchIds)
+            .Distinct()
+            .Count();
+        var map = extra ?? [];
+        map["stageName"] = stage.Name.Value;
+        map[ActionParamAttachedMatchCount] = attached.ToString(CultureInfo.InvariantCulture);
+        map[ActionParamLabelVariant] = attached > 0 ? LabelVariantComplete : LabelVariantCreate;
+        return map;
+    }
+
+    private static Guid? FindStageIdForFixture(IReadOnlyList<Stage> stages, Guid fixtureId)
+    {
+        foreach (var stage in stages)
+        {
+            if (stage.Rounds.SelectMany(round => round.Fixtures).Any(fixture => fixture.Id.Value == fixtureId)
+                || stage.Matchdays.SelectMany(matchday => matchday.Fixtures)
+                    .Any(fixture => fixture.Id.Value == fixtureId))
+            {
+                return stage.Id.Value;
+            }
+        }
+
+        return null;
+    }
 }
