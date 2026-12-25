@@ -40,4 +40,24 @@
         </Content>
     </ItemGroup>
 
+    <!--
+      Adds the web client to the published Host: -p:PlayUpWebDist=<Vite build folder>,
+      absolute or relative to this project.
+      A plain build or publish never runs npm and never needs that folder.
+    -->
+    <Target Name="IncludePlayUpWebClient" BeforeTargets="ComputeResolvedFilesToPublishList" Condition="'$(PlayUpWebDist)' != ''">
+        <ItemGroup>
+            <_PlayUpWebDevChunk Include="$(PlayUpWebDist)/assets/DesignLabPage-*;$(PlayUpWebDist)/assets/FoundationsPlayground-*" />
+        </ItemGroup>
+        <Error Condition="!Exists('$(PlayUpWebDist)/index.html')" Text="PlayUpWebDist has no index.html: '$(PlayUpWebDist)'. Run 'npm run build:delivery' and pass the path of the dist folder." />
+        <Error Condition="'@(_PlayUpWebDevChunk)' != ''" Text="PlayUpWebDist contains development routes. Run 'npm run build:delivery'." />
+        <ItemGroup>
+            <_PlayUpWebFile Include="$(PlayUpWebDist)/**/*" />
+            <ResolvedFileToPublish Include="@(_PlayUpWebFile)">
+                <RelativePath>wwwroot/%(RecursiveDir)%(Filename)%(Extension)</RelativePath>
+                <CopyToPublishDirectory>Always</CopyToPublishDirectory>
+            </ResolvedFileToPublish>
+        </ItemGroup>
+    </Target>
+
 </Project>

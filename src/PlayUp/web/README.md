@@ -107,23 +107,24 @@ Re-seed after pulling DevRunner / Development scenario changes (`Winner` → slo
 
 ## Scripts
 
-| Script                  | Role                                             |
-| ----------------------- | ------------------------------------------------ |
-| `npm run dev`           | Vite HMR server                                  |
-| `npm run build`         | Typecheck + production bundle                    |
-| `npm run format`        | Prettier write                                   |
-| `npm run format:check`  | Prettier check (CI)                              |
-| `npm run lint`          | Oxlint with `--deny-warnings` (React / TS / oxc) |
-| `npm run lint:css`      | Stylelint + spacing audit (CI)                   |
-| `npm run typecheck`     | `tsc -p … --noEmit` (app and node configs)       |
-| `npm run test`          | Vitest watch                                     |
-| `npm run test:run`      | Vitest single run (CI)                           |
-| `npm run test:coverage` | Vitest + V8 coverage report (local / optional)   |
-| `npm run test:e2e`      | Build + stub Playwright smokes (Chromium)        |
-| `npm run test:e2e:stub` | Same as `test:e2e` (`e2e/stub/`, preview server) |
-| `npm run test:e2e:host` | Host-backed spec (`e2e/business/`, Vite dev)     |
-| `npm run test:e2e:ui`   | Stub suite with Playwright UI                    |
-| `npm run preview`       | Serve the production bundle                      |
+| Script                   | Role                                                |
+| ------------------------ | --------------------------------------------------- |
+| `npm run dev`            | Vite HMR server                                     |
+| `npm run build`          | Typecheck + production bundle                       |
+| `npm run build:delivery` | Bundle to publish with the Host, without dev routes |
+| `npm run format`         | Prettier write                                      |
+| `npm run format:check`   | Prettier check (CI)                                 |
+| `npm run lint`           | Oxlint with `--deny-warnings` (React / TS / oxc)    |
+| `npm run lint:css`       | Stylelint + spacing audit (CI)                      |
+| `npm run typecheck`      | `tsc -p … --noEmit` (app and node configs)          |
+| `npm run test`           | Vitest watch                                        |
+| `npm run test:run`       | Vitest single run (CI)                              |
+| `npm run test:coverage`  | Vitest + V8 coverage report (local / optional)      |
+| `npm run test:e2e`       | Build + stub Playwright smokes (Chromium)           |
+| `npm run test:e2e:stub`  | Same as `test:e2e` (`e2e/stub/`, preview server)    |
+| `npm run test:e2e:host`  | Host-backed spec (`e2e/business/`, Vite dev)        |
+| `npm run test:e2e:ui`    | Stub suite with Playwright UI                       |
+| `npm run preview`        | Serve the production bundle                         |
 
 First-time Playwright browser install (local): `npx playwright install chromium`.
 

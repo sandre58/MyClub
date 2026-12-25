@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:delivery": "node scripts/build-delivery.mjs",
     "lint": "oxlint --deny-warnings",
     "lint:css": "stylelint \"src/**/*.css\" && node scripts/css-spacing-audit.mjs",
     "typecheck:tests": "tsc -p tsconfig.vitest.json --noEmit",

@@ -3,6 +3,7 @@
 | Guide | Description |
 | :---- | :---------- |
 | [Getting started](getting-started.md) | From a clone to the running application with sample data |
+| [Publishing](publishing.md) | Publish the Host with the web client, so that one process serves both |
 | [Troubleshooting](troubleshooting.md) | Common local failures and their fixes |
 | [Seed catalog](seed-catalog.md) | DevRunner templates and scenarios |
 | [Local persistence](local-persistence.md) | Docker Compose PostgreSQL for Host development; User Secrets; EF migrations; Compose vs Testcontainers |

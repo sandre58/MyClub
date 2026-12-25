@@ -135,7 +135,7 @@ Development keeps **warn-only** behaviour (no startup block).
 | --- | --- |
 | **DevRunner** `DevDatabaseGuard` | Refuses reset unless DB name ends with `_dev`, host is loopback, and environment is not Production. |
 | **Docker Compose** (`compose.yml`) | PostgreSQL published on `127.0.0.1:5432` only (this machine) — distinct from Host HTTP bind. |
-| **Play'Up Web** | Browser talks to Vite; API calls go through the dev proxy to the Host URL you configure. |
+| **Play'Up Web** | In development the browser talks to Vite; API calls go through the dev proxy to the Host URL you configure. A published Host serves the client itself ([publishing.md](publishing.md)). |
 
 Database setup: [local-persistence.md](local-persistence.md).
 
