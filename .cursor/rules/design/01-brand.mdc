@@ -1,6 +1,6 @@
 ---
 description: Play'Up brand elements — lockup PNG, wordmark, arrow, angle, gradient
-globs: src/PlayUp/web/**/*.{tsx,css}, src/PlayUp/web/src/{app-theme,playup-ui,layout}/**/*.ts, src/PlayUp/web/src/pages/**/*{Presentation,Tone}*.ts, src/DesignSystem/web/**/*.{tsx,css}, src/DesignSystem/web/src/**/*.ts
+globs: src/PlayUp/web/**/*.{tsx,css}, src/PlayUp/web/src/pages/**/*{Presentation,PresentationPolicy,Tone}.ts, src/PlayUp/web/src/app-theme/**/fonts.ts, src/PlayUp/web/src/layout/**/viewportBreakpoints.ts, src/PlayUp/web/src/playup-ui/**/*ClassName.ts, src/DesignSystem/web/**/*.{tsx,css}, src/DesignSystem/web/src/**/{motion,colorMath,oklch,paletteContrast,usePresence}.ts, src/DesignSystem/web/src/**/*{Tone,Meter}.ts, src/DesignSystem/web/src/theme/*{Theme,ThemePreference,ThemeToDom,ThemeRoot}.ts, src/DesignSystem/web/src/theme/{config,storage,index}.ts
 alwaysApply: false
 ---
 
