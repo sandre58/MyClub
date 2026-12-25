@@ -27,7 +27,7 @@
 | **R6** | `commandEnabled` false + `disabledReason` `DrawObsoleteForConsumption`; command throws same code. |
 | **R7** | Seed `cup-qf-sf`: semi slots have `EntryId`; schematic feed Progression (not React primary label). |
 | **R8** | Groups Running → `StructureNotMutable`, not Cup fil. |
-| **R4** | **Snapshot only:** Dev seed `invariants-exec-undecidable` does **not** reproduce documented EXEC-001 Prepare gate — track separately ([g-mat1](./g-mat1-confrontation-undecidable-at-materialize.md) § EXEC-001). |
+| **R4** | **Snapshot only:** Dev seed `invariants-exec-undecidable` does **not** reproduce documented EXEC-001 Prepare gate — track separately. |
 
 **HTTP (related, not duplicated in Cup recette tests):** `CompetitionSlice3EndpointTests.Cup_slot_draw_apply_and_materialize_creates_matchesAsync` — `POST …/matches/materialize-from-slots` → 200.
 
@@ -68,7 +68,7 @@ Conclusive only if all three align:
 
 ### R7 — P1 (resolved participant vs primary label)
 
-Open `cup-qf-sf` → **Demi-finale**. Case primary = **resolved team**; Qual/Prog path in **tooltip** ([R7](./r7-schematic-case-primary-arbitration.md) **Accepted**).
+Open `cup-qf-sf` → **Demi-finale**. Case primary = **resolved team**; Qual/Prog path in **tooltip** (R7, **Accepted**).
 
 ### Jauge — copy
 
@@ -90,7 +90,7 @@ On partial production (e.g. RECETTE C2, Ready, single leg): gauge `materializedC
 
 **Takeaway:** C2 impasse: Start remains blocked once **all eligible** confrontations are materialized while **half** of canonical entry-round pairs are still undetermined (guard **1a**). Manual assign before Start at 1/2 (**cas assign**) is a separate contract — not covered by these tests (AUD-0004).
 
-**SPA:** impasse track + Q3 recovery — [cup-c2-spa-recette-checklist.md](./cup-c2-spa-recette-checklist.md) (**not** signed off end-to-end; dematerialize in SPA after Revert to Ready remains the open gate for Q3).
+**SPA:** impasse track + Q3 recovery is **not** signed off end-to-end; dematerialize in SPA after Revert to Ready remains the open gate for Q3.
 
 On **two legs**, verify separately: confrontations determined / materialized vs match legs created. If copy says “matches” while the gauge counts confrontations, prefer **i18n copy** fix only (no hub calculation change) once confirmed in UI.
 

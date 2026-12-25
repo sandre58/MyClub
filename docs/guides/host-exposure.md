@@ -4,8 +4,6 @@ This guide explains **who can reach the Play'Up HTTP API** when you run `MyClub.
 
 **Product decision (SoT):** [Play'Up Host — exposition locale (dette auth)](https://app.notion.com/p/40075fb92d10818390f6dcceef89a75d) — model **A** (local organizer) with **trajectoire C** (authentication and TLS required before any Internet or multi-tenant hosting).
 
-Git audit context: `docs/audit/phase-1-wave-5.md` §1, lot **C1** (`docs/audit/phase-3-lot-c1-plan.md`), lot **P7-Sec** (`docs/audit/phase-7-lot-sec-aud-0008-c.md`).
-
 ## What the Host exposes
 
 | Surface | Behaviour if the process is reachable |
