@@ -31,6 +31,7 @@ public sealed class HostNonLoopbackBindExitCodeTests
         startInfo.ArgumentList.Add("http://0.0.0.0:0");
         startInfo.Environment["ASPNETCORE_ENVIRONMENT"] = "Production";
         startInfo.Environment["PlayUp__Host__AllowNonLoopbackBind"] = "false";
+        startInfo.Environment["Media__StorageRoot"] = Path.Combine(Path.GetTempPath(), "myclub-media-exit-code-tests");
 
         // The refusal does not depend on a reachable database.
         startInfo.Environment["ConnectionStrings__PlayUp"] =

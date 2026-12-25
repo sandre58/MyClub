@@ -339,6 +339,12 @@ jobs:
           ConnectionStrings__PlayUp: "Host=localhost;Port=5432;Database=myclub_dev;Username=postgres;Password=postgres"
           ConnectionStrings__Media: "Host=localhost;Port=5432;Database=myclub_dev;Username=postgres;Password=postgres"
 
+      # The bundles create and update a new database from a container without .NET.
+      - name: Verify the migration bundles
+        run: bash .github/scripts/verify-migration-bundles.sh
+        env:
+          MYCLUB_BUNDLE_CHECK_SERVER: "Host=localhost;Port=5432;Username=postgres;Password=postgres"
+
       - name: Upload Playwright host results
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

@@ -106,6 +106,25 @@ public sealed class HealthEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
+    public async Task HealthReady_returns_503_when_the_database_is_newer_than_the_applicationAsync()
+    {
+        const string newerMigration = "99990101000000_FromANewerVersion";
+        var sink = new CapturingSink();
+        await HostDatabaseMigrationTestHelper.WithPlayUpMigrationFromNewerVersionAsync(
+            fixture.ConnectionString,
+            newerMigration,
+            async () =>
+            {
+                await using var factory = CreateFactory(fixture.ConnectionString, sink);
+
+                await AssertNotReadyAsync(factory);
+
+                DescriptionOf(sink, "playup-database").Should()
+                    .Be($"Database has migrations unknown to this application: {newerMigration}.");
+            });
+    }
+
+    [IntegrationFact]
     public async Task HealthReady_logs_unreadable_migration_state_with_exceptionAsync()
     {
         var role = $"health_no_history_{Guid.NewGuid():N}";

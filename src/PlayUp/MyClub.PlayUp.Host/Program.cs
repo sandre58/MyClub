@@ -116,6 +116,9 @@ try
 
     var app = builder.Build();
 
+    // After Build, so that the migration bundles and the EF tools, which stop there, do not need a media folder.
+    MediaStorageRootGuard.Check(app.Environment, app.Configuration);
+
     HostListenExposureGuard.Register(app);
 
     Log.Information("Play'Up Host starting");

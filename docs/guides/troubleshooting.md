@@ -26,6 +26,8 @@ Start Docker, or your own server (portable install: `pg_ctl ... start`, needed a
 
 The Host starts but `/health/ready` returns 503, or requests fail on a missing table or column, typically after pulling changes. The Host log gives the cause. It never migrates on startup: stop it, then run the [setup](getting-started.md#2-start-the-database-and-the-host) again, or apply both [migrations](local-persistence.md#ef-core-migrations-local-host-db) by hand.
 
+`Database has migrations unknown to this application` means that the database comes from another version of the code, for example after switching to an older branch. Go back to that version, or [reset the local data](local-persistence.md#what---reset-deletes).
+
 ## Setup refuses the database
 
 The database must be local and its name must end with `_dev`, and the `PlayUp` and `PlayUpDev` User Secrets must target the same one. Fix or remove the [User Secrets](local-persistence.md#configuration).
