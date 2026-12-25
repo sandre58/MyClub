@@ -15,7 +15,6 @@ using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence;
 using MyClub.PlayUp.Infrastructure.Tests.Common;
-using Testcontainers.PostgreSql;
 using Xunit;
 
 namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;
@@ -23,14 +22,13 @@ namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;
 [Trait("Category", "Integration")]
 public sealed class SlotEntryUniqueConflictPostgresTests : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
-        .Build();
+    private readonly TestPostgres _postgres = new();
 
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 11, 23, 14, 0, 0, TimeSpan.Zero));
 
-    public async Task InitializeAsync() => await _container.StartAsync().ConfigureAwait(false);
+    public async Task InitializeAsync() => await _postgres.StartAsync().ConfigureAwait(false);
 
-    public async Task DisposeAsync() => await _container.DisposeAsync().ConfigureAwait(false);
+    public async Task DisposeAsync() => await _postgres.DeleteAsync().ConfigureAwait(false);
 
     [IntegrationFact]
     public async Task Duplicate_entry_on_two_slots_maps_to_Application_SlotEntryUniqueConflictAsync()
@@ -93,7 +91,7 @@ public sealed class SlotEntryUniqueConflictPostgresTests : IAsyncLifetime
     private IServiceScope CreateMigratedScope()
     {
         var services = new ServiceCollection();
-        services.AddPlayUpInfrastructure(_container.GetConnectionString());
+        services.AddPlayUpInfrastructure(_postgres.ConnectionString);
         var provider = services.BuildServiceProvider(validateScopes: true);
         var scope = provider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();

@@ -8,7 +8,7 @@ Product vision and architecture decisions live in **Notion**. This document is t
 
 Play'Up persists with **EF Core + PostgreSQL 18**. Local development uses **Docker Desktop** and **Docker Compose** so every developer gets the same PostgreSQL version, port layout, and volume strategy without installing PostgreSQL natively.
 
-Docker is also required for **Testcontainers** integration tests (including Development.Tests scenario/template seeds). That usage is separate from the persistent Compose database (see below).
+Docker is also used by the **Testcontainers** integration tests (including Development.Tests scenario/template seeds), which can instead run against your own server ([Integration tests without Docker](#integration-tests-without-docker)). Test databases are separate from the persistent Compose database (see below).
 
 ## Architecture (runtime)
 
@@ -186,7 +186,8 @@ dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --reset --scenarios r
 | Usage | Purpose | Lifetime |
 | :---- | :------ | :------- |
 | **Docker Compose** | Develop against a real DB (`myclub_dev`; DevRunner requires a `*_dev` name) | Survives `docker compose down` |
-| **Testcontainers** | Integration tests (Host, Infrastructure, Development) | Destroyed after fixture |
+| **Testcontainers** | Integration tests (default) | Destroyed after fixture |
+| **External test server** | Integration tests without Docker (`MYCLUB_TEST_POSTGRES`) | Temporary databases, dropped after fixture |
 | **Fake connection strings** | Mapping/DI unit tests without opening a connection | Never connect |
 
 ## Local stack (facts)
@@ -250,7 +251,29 @@ For a workstation without Docker or admin rights. No code change: only the conne
 4. Create the workspace DB: `& "$pg\createdb.exe" -h localhost -U myclub myclub_dev`.
 5. Set the User Secrets as in **Configuration** above, then apply the migrations (**EF Core migrations** below).
 
-Limits: `Category=Integration` tests (Testcontainers) still need Docker; run `dotnet test --filter Category!=Integration` on such a workstation.
+Integration tests can use this server too: see **Integration tests without Docker**.
+
+### Integration tests without Docker
+
+Set `MYCLUB_TEST_POSTGRES` to the connection string of a running PostgreSQL server. Each fixture then creates its own `myclub_test_*` databases on it and drops them when it ends, instead of starting a container:
+
+```powershell
+$env:MYCLUB_TEST_POSTGRES = "Host=localhost;Port=5432;Database=postgres;Username=myclub;Password=…"
+dotnet test
+```
+
+The database named in the connection string is only used to create and drop the test databases. Without the variable, the tests use Testcontainers as usual; CI does not set it.
+
+Limits:
+
+- Use PostgreSQL 18, the version of the containers and of CI.
+- The account must be a superuser, as in the containers: some tests change server parameters or terminate sessions. The `myclub` account created by `initdb` above is one.
+- All test processes share the server, so its `max_connections` applies to the whole run (the default, 100, is usual). If tests fail with `too many clients already`, raise it.
+- A run that is stopped before the end leaves its databases behind. When no test is running, drop them with:
+
+  ```powershell
+  "SELECT format('DROP DATABASE %I WITH (FORCE)', datname) FROM pg_database WHERE starts_with(datname, 'myclub_test_') \gexec" | & "$pg\psql.exe" -h localhost -U myclub -d postgres
+  ```
 
 ## DevRunner examples
 

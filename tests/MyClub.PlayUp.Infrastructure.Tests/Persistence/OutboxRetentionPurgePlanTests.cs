@@ -13,7 +13,6 @@ using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence;
 using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 using Npgsql;
-using Testcontainers.PostgreSql;
 using Xunit;
 
 namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;
@@ -21,11 +20,11 @@ namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;
 [Trait("Category", "Integration")]
 public sealed class OutboxRetentionPurgePlanTests : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
+    private readonly TestPostgres _postgres = new();
 
-    public async Task InitializeAsync() => await _container.StartAsync().ConfigureAwait(false);
+    public async Task InitializeAsync() => await _postgres.StartAsync().ConfigureAwait(false);
 
-    public async Task DisposeAsync() => await _container.DisposeAsync().ConfigureAwait(false);
+    public async Task DisposeAsync() => await _postgres.DeleteAsync().ConfigureAwait(false);
 
     [IntegrationTheory]
     [InlineData(null)]
@@ -35,7 +34,7 @@ public sealed class OutboxRetentionPurgePlanTests : IAsyncLifetime
         var capture = new CaptureDeleteInterceptor();
         var services = new ServiceCollection();
         services.AddPlayUpInfrastructure(
-            _container.GetConnectionString(),
+            _postgres.ConnectionString,
             options => options.AddInterceptors(capture));
         await using var provider = services.BuildServiceProvider(true);
         using var scope = provider.CreateScope();
@@ -75,7 +74,7 @@ public sealed class OutboxRetentionPurgePlanTests : IAsyncLifetime
 
     private async Task<string> ExplainAsync(CaptureDeleteInterceptor capture)
     {
-        await using var dataSource = NpgsqlDataSource.Create(_container.GetConnectionString());
+        await using var dataSource = NpgsqlDataSource.Create(_postgres.ConnectionString);
         await using var command = dataSource.CreateCommand($"EXPLAIN {capture.CommandText}");
         command.Parameters.AddRange(capture.Parameters);
 
