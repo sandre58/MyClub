@@ -8,7 +8,7 @@ MyClub has no releases yet. Security fixes are provided on the **`main`** branch
 
 **Please do not open a public GitHub issue for security vulnerabilities.**
 
-Report privately to: **andre.cs2i@gmail.com**
+Use [GitHub private vulnerability reporting](https://github.com/sandre58/MyClub/security/advisories/new) for this repository (Security → Advisories → Report a vulnerability).
 
 Include:
 
