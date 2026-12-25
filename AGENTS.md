@@ -48,4 +48,5 @@ Cloud Agent `start` brings up the local stack. Contributor setup stays in `CONTR
   bash .github/scripts/verify-dotnet-warnings-baseline.sh build.log
   dotnet test
   ```
+- Markdown or Cursor rules touched, or files moved, renamed or deleted: `python3 .github/scripts/verify-markdown-links.py` from the repo root.
 - Always open PRs as draft; never mark ready or merge (the owner does). Fix review nits on the same branch, no separate "Nits" PR.
