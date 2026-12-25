@@ -24,7 +24,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// <summary>
 /// Tirage read model on <c>GET /stages/{id}</c>, written against main after #151.
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-3")]
 [Trait("Category", "Integration")]
 public sealed class StageDrawDisplayEndpointTests(HostPostgresFixture fixture)
 {

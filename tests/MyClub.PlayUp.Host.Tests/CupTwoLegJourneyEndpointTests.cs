@@ -26,7 +26,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// <summary>
 /// Cup four teams, two legs on entry round: HTTP chain through progression to the next stage.
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-2")]
 [Trait("Category", "Integration")]
 public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
 {

@@ -27,7 +27,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// Vertical proof with Read Surface observability
 /// (Prepare → Publish → Apply → Start → Finish → Progression → GET Stage/Matches/Match).
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-2")]
 [Trait("Category", "Integration")]
 public sealed class R2HostEndToEndTests(HostPostgresFixture fixture)
 {

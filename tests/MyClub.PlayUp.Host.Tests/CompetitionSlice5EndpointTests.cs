@@ -22,7 +22,7 @@ using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
 
-[Collection("host-postgres")]
+[Collection("host-postgres-4")]
 [Trait("Category", "Integration")]
 public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
 {

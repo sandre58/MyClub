@@ -20,7 +20,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// <summary>
 /// A10-REST-6 — AddEntry versus GenerateDraw under competition lock.
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-1")]
 [Trait("Category", "Integration")]
 public sealed class AddEntryGenerateDrawConcurrencyEndpointTests(HostPostgresFixture fixture)
 {

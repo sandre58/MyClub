@@ -18,7 +18,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// <summary>
 /// A10-REST-1 — PublishDraw versus CancelDraw under competition lock.
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-3")]
 [Trait("Category", "Integration")]
 public sealed class PublishCancelDrawConcurrencyEndpointTests(HostPostgresFixture fixture)
 {

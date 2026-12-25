@@ -19,7 +19,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// <summary>
 /// A10-REST-1 — CancelDraw versus GenerateDraw under competition lock.
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-4")]
 [Trait("Category", "Integration")]
 public sealed class CancelGenerateDrawConcurrencyEndpointTests(HostPostgresFixture fixture)
 {

@@ -29,7 +29,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// Groups draw with occupants kept as fixed placements, and the competition lock around create,
 /// inputs, and generate.
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-4")]
 [Trait("Category", "Integration")]
 public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fixture)
 {
