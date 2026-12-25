@@ -9,7 +9,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence;
-using Testcontainers.PostgreSql;
 using Xunit;
 
 namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;
@@ -17,21 +16,20 @@ namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;
 [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "xUnit injects the collection fixture through a public test constructor.")]
 public sealed class PostgresFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
-        .Build();
+    private readonly TestPostgres _postgres = new();
 
     private ServiceProvider? _provider;
 
-    public string ConnectionString => _container.GetConnectionString();
+    public string ConnectionString => _postgres.ConnectionString;
 
     public IServiceScope CreateScope() => _provider is null ? throw new InvalidOperationException("PostgreSQL fixture is not initialized.") : _provider.CreateScope();
 
     public async Task InitializeAsync()
     {
-        await _container.StartAsync().ConfigureAwait(false);
+        await _postgres.StartAsync().ConfigureAwait(false);
 
         var services = new ServiceCollection();
-        services.AddPlayUpInfrastructure(_container.GetConnectionString());
+        services.AddPlayUpInfrastructure(_postgres.ConnectionString);
         services.AddPlayUpOutbox();
         _provider = services.BuildServiceProvider(validateScopes: true);
 
@@ -47,6 +45,6 @@ public sealed class PostgresFixture : IAsyncLifetime
             await _provider.DisposeAsync().ConfigureAwait(false);
         }
 
-        await _container.DisposeAsync().ConfigureAwait(false);
+        await _postgres.DeleteAsync().ConfigureAwait(false);
     }
 }

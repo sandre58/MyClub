@@ -1,6 +1,6 @@
 # Cup structure forms (Play'Up)
 
-Three persisted shapes coexist for a **Cup** phase. They share the same operational rules (entry-round start gate, creatable round, production gauge, placement and clear on the entry round). Product arbitration: [cup-lifecycle-start-mutability-arbitration.md](../design/structure-lifecycle/cup-lifecycle-start-mutability-arbitration.md).
+Three persisted shapes coexist for a **Cup** phase. They share the same operational rules (entry-round start gate, creatable round, production gauge, placement and clear on the entry round).
 
 ## The three forms
 

@@ -279,7 +279,7 @@ All organizer-facing copy is owned by the SPA i18n layer. Read DTOs expose **cod
 
 - Workspace: `nextActionCode` (no `nextActionLabel`)
 - Structure: `format.kind`, `structure.matchGenerationFormat`, `readiness.blockers` (no `format.label`, no `hints`)
-- Needs Attention: `source` / `severity` / targets (no `reason`); optional additive `problem` (organizer semantics pilot — see [organizer-problems-pilot-aliases.md](./organizer-problems-pilot-aliases.md))
+- Needs Attention: `source` / `severity` / targets (no `reason`); optional additive `problem` (organizer semantics pilot)
 - Completion: reason `code` only (no `message`)
 - Overview: codes + facts only (already)
 

@@ -18,7 +18,6 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence;
 using Npgsql;
-using Testcontainers.PostgreSql;
 using Xunit;
 
 namespace MyClub.PlayUp.Development.Tests;
@@ -29,7 +28,7 @@ namespace MyClub.PlayUp.Development.Tests;
     Justification = "xUnit injects the collection fixture through a public test constructor.")]
 public sealed class DevelopmentPostgresFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
+    private readonly TestPostgres _postgres = new();
 
     private readonly string _mediaStorageRoot = Path.Combine(
         Path.GetTempPath(),
@@ -47,34 +46,17 @@ public sealed class DevelopmentPostgresFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _container.StartAsync().ConfigureAwait(false);
+        await _postgres.StartAsync().ConfigureAwait(false);
 
-        var adminBuilder = new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Pooling = false };
-        const string databaseName = "playup_development_tests";
-        await using (var admin = new NpgsqlConnection(adminBuilder.ConnectionString))
-        {
-            await admin.OpenAsync().ConfigureAwait(false);
-            await using var create = new NpgsqlCommand(
-                $"CREATE DATABASE \"{databaseName}\";",
-                admin);
-            try
-            {
-                await create.ExecuteNonQueryAsync().ConfigureAwait(false);
-            }
-            catch (PostgresException ex) when (ex.SqlState == "42P04")
-            {
-                // database already exists
-            }
-        }
-
-        var adminConnectionString = adminBuilder.ConnectionString;
-        adminBuilder.Database = databaseName;
+        var builder = new NpgsqlConnectionStringBuilder(await _postgres.CreateDatabaseAsync().ConfigureAwait(false));
+        var databaseName = builder.Database!;
+        var adminConnectionString = _postgres.AdminConnectionString;
 
         // Pooling stays off for the admin connections above (CREATE/DROP DATABASE), not for the product: without a
         // pool every connection EF opens starts a new PostgreSQL backend and authenticates, which cost the seeds more
         // than their SQL. SeedSnapshotCache and the workspace reset clear the pools before dropping the database.
-        adminBuilder.Pooling = true;
-        var connectionString = adminBuilder.ConnectionString;
+        builder.Pooling = true;
+        var connectionString = builder.ConnectionString;
 
         Directory.CreateDirectory(_mediaStorageRoot);
 
@@ -112,7 +94,7 @@ public sealed class DevelopmentPostgresFixture : IAsyncLifetime
             await _provider.DisposeAsync().ConfigureAwait(false);
         }
 
-        await _container.DisposeAsync().ConfigureAwait(false);
+        await _postgres.DeleteAsync().ConfigureAwait(false);
 
         if (Directory.Exists(_mediaStorageRoot))
         {

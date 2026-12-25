@@ -9,7 +9,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.Media.Infrastructure.DependencyInjection;
 using MyClub.Media.Infrastructure.Persistence;
-using Testcontainers.PostgreSql;
 using Xunit;
 
 namespace MyClub.Media.Infrastructure.Tests;
@@ -20,7 +19,7 @@ namespace MyClub.Media.Infrastructure.Tests;
     Justification = "xUnit injects the collection fixture through a public test constructor.")]
 public sealed class MediaPostgresFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
+    private readonly TestPostgres _postgres = new();
     private ServiceProvider? _provider;
     private string? _storageRoot;
 
@@ -29,13 +28,13 @@ public sealed class MediaPostgresFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _container.StartAsync().ConfigureAwait(false);
+        await _postgres.StartAsync().ConfigureAwait(false);
 
         _storageRoot = Path.Combine(Path.GetTempPath(), "myclub-media-pg", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_storageRoot);
 
         var services = new ServiceCollection();
-        services.AddMediaInfrastructure(_container.GetConnectionString(), _storageRoot);
+        services.AddMediaInfrastructure(_postgres.ConnectionString, _storageRoot);
         _provider = services.BuildServiceProvider(true);
 
         using var scope = _provider.CreateScope();
@@ -50,7 +49,7 @@ public sealed class MediaPostgresFixture : IAsyncLifetime
             await _provider.DisposeAsync().ConfigureAwait(false);
         }
 
-        await _container.DisposeAsync().ConfigureAwait(false);
+        await _postgres.DeleteAsync().ConfigureAwait(false);
 
         if (_storageRoot is not null && Directory.Exists(_storageRoot))
         {

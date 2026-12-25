@@ -168,9 +168,7 @@ public sealed class MediaPurgeHostTests(HostPostgresFixture fixture)
 
     private async Task<string> CreateMediaDatabaseAsync()
     {
-        var name = $"media_{Guid.NewGuid():N}";
-        var connectionString = new NpgsqlConnectionStringBuilder(fixture.ConnectionString) { Database = name }
-            .ConnectionString;
+        var connectionString = fixture.ReserveDatabase();
         var services = new ServiceCollection();
         services.AddMediaInfrastructure(connectionString, Path.GetTempPath());
         await using var provider = services.BuildServiceProvider(validateScopes: true);

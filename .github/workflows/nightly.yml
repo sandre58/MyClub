@@ -1,0 +1,65 @@
+name: "Play'Up — Nightly tests"
+
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  tests:
+    name: .NET — Nightly tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Directory.Packages.props
+
+      - name: Restore
+        run: bash .github/scripts/restore-with-diagnostics.sh MyClub.slnx
+
+      - name: Build
+        run: dotnet build tests/MyClub.PlayUp.Development.Tests --no-restore --configuration Release -p:RunAnalyzers=false
+
+      - name: Test
+        # A filter matching nothing must fail, not pass silently.
+        run: dotnet test tests/MyClub.PlayUp.Development.Tests --no-build --configuration Release --filter "Category=Nightly" --logger "GitHubActions" --logger "console;verbosity=detailed" -- RunConfiguration.TreatNoTestsAsError=true
+
+  report-failure:
+    name: Report nightly failure
+    needs: tests
+    # A timed-out job ends as cancelled, not failed.
+    if: always() && needs.tests.result != 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or comment the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: "[CI] Nightly tests failed"
+        run: |
+          number=$(gh issue list --state open --label "🧪 tests" --limit 100 --json number,title \
+            --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
+          if [ -n "${number}" ]; then
+            gh issue comment "${number}" --body "Failed again: ${RUN_URL}"
+          else
+            body=$(printf '## What happens\n\nThe nightly tests did not succeed: %s\n\n## Expected\n\nThe nightly run is green.\n\n## Steps to reproduce\n\nRun `dotnet test tests/MyClub.PlayUp.Development.Tests -c Release --filter Category=Nightly` (needs Docker).' "${RUN_URL}")
+            gh api "repos/${GH_REPO}/issues" -f title="${TITLE}" -f body="${body}" -f type=Bug \
+              -f "labels[]=⚙️ repo" -f "labels[]=🧪 tests"
+          fi

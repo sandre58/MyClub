@@ -18,7 +18,6 @@ Pointers that are easy to miss from this page alone (existing rules and guides; 
 | Design source hierarchy (Notion / Lab / rules / code) | `design/00-design-principles.mdc`, `design-system.mdc` |
 | HTTP wire contract (`Request` / `Dto`) | `csharp.mdc`; [`docs/guides/http-api-contract.md`](docs/guides/http-api-contract.md) |
 | MediatR-style dispatch, Platform layer | `architecture.mdc`, `no-cargo-cult.mdc` |
-| Organisation hotspots (Class A/B/C) | [`docs/audit/organization-hotspots.md`](docs/audit/organization-hotspots.md) |
 | Task levels, `⚠️ sensitive` workflow (design, blind challenge, `go design` / `go implementation`, draft PR only) | `workflow.mdc` — **Task levels & ⚠️ sensitive workflow** |
 | GitHub Issues + Project **MyClub** (#9), labels, project Status | `documentation.mdc` — **GitHub issues and project** |
 
@@ -38,7 +37,7 @@ Cloud Agent `start` brings up the local stack. Contributor setup stays in `CONTR
 - Host listens on `http://127.0.0.1:5287` (tmux session `playup-host`). Vite listens on `http://127.0.0.1:5173` (tmux session `playup-web`) and proxies API paths to the Host. Keep the Host on loopback (`docs/guides/host-exposure.md`).
 - `start` writes gitignored `.env`, sets user secrets for id `MyClub.PlayUp.Host` (`ConnectionStrings:PlayUp`, `PlayUpDev`, `Media`), and applies EF migrations when the Host is not already ready. `dotnet ef` needs `--context PlayUpDbContext` or `--context MediaDbContext` because the Host references both.
 - `GET /health/ready` checks Host readiness (databases reachable and migrated); `GET /health` only tells that the process is alive. `POST /api/competitions` with `{"name":"..."}` creates a competition.
-- `dotnet test --filter Category!=Integration` does not need Docker or the Compose database. Tests tagged `Category=PerformanceBaseline` are also `Category=Integration` (Testcontainers). Full `dotnet test` needs Docker the same way.
+- `dotnet test --filter Category!=Integration` does not need Docker or the Compose database. Tests tagged `Category=PerformanceBaseline` are also `Category=Integration` (Testcontainers). Full `dotnet test` needs Docker the same way, or a PostgreSQL server in `MYCLUB_TEST_POSTGRES` (`docs/guides/local-persistence.md`).
 - npm workspaces: run `npm ci` at the repo root (one lockfile for `src/DesignSystem/web` and `src/PlayUp/web`).
 - Web checks from `src/PlayUp/web`: `npm run format:check`, `npm run lint`, `npm run lint:css`, `npm run typecheck`, `npm run test:run`, `npm run build`. From `src/DesignSystem/web` (when touched): the same minus `build`.
 - Backend checks before each push, from the repo root (the warnings script reads a build log; `--no-incremental` makes every project report its warnings):
@@ -49,4 +48,5 @@ Cloud Agent `start` brings up the local stack. Contributor setup stays in `CONTR
   bash .github/scripts/verify-dotnet-warnings-baseline.sh build.log
   dotnet test
   ```
+- Markdown or Cursor rules touched, or files moved, renamed or deleted: `python3 .github/scripts/verify-markdown-links.py` from the repo root.
 - Always open PRs as draft; never mark ready or merge (the owner does). Fix review nits on the same branch, no separate "Nits" PR.

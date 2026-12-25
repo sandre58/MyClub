@@ -18,4 +18,9 @@
     <PackageReference Include="Testcontainers.PostgreSql" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Shared\TestPostgres.cs" Link="Shared\TestPostgres.cs" />
+    <Using Include="MyClub.TestSupport" />
+  </ItemGroup>
+
 </Project>

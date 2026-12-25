@@ -25,6 +25,10 @@ jobs:
         run: |
           bash .github/scripts/run-verify-http-contract-docs-fixtures.sh
           bash .github/scripts/run-verify-dotnet-warnings-baseline-fixtures.sh
+          bash .github/scripts/run-verify-markdown-links-fixtures.sh
+
+      - name: Verify relative Markdown links
+        run: python3 .github/scripts/verify-markdown-links.py
 
       - name: Verify HTTP contract documentation
         run: python3 .github/scripts/verify-http-contract-docs.py
@@ -59,12 +63,13 @@ jobs:
         run: bash .github/scripts/verify-dotnet-warnings-baseline.sh "${RUNNER_TEMP}/dotnet-build.log"
 
       - name: Test
-        run: dotnet test --no-build --configuration Release --logger "GitHubActions" --logger "trx;LogFilePrefix=tests" --verbosity normal
+        # Development.Tests run in their own job.
+        run: dotnet test --no-build --configuration Release --filter "FullyQualifiedName!~MyClub.PlayUp.Development.Tests" --logger "GitHubActions" --logger "trx;LogFilePrefix=tests" --verbosity normal
 
       - name: Report test durations
         if: always()
-        run: python3 .github/scripts/report-slow-tests.py TestResults tests
-        
+        run: python3 .github/scripts/report-slow-tests.py TestResults
+
       - name: Publish Host (architecture isolation)
         run: |
           dotnet publish src/PlayUp/MyClub.PlayUp.Host/MyClub.PlayUp.Host.csproj --no-build --configuration Release --output "${RUNNER_TEMP}/playup-host-publish"
@@ -80,6 +85,47 @@ jobs:
             echo "MyClub.PlayUp.TestKit.dll must not be published with Host" >&2
             exit 1
           fi
+
+  development-tests:
+    name: .NET — Development tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Directory.Packages.props
+
+      - name: Restore
+        run: bash .github/scripts/restore-with-diagnostics.sh MyClub.slnx
+
+      - name: Upload restore diagnostic logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: restore-diagnostic-${{ github.job }}
+          path: ${{ runner.temp }}/myclub-restore-diag/
+          retention-days: 7
+
+      - name: Build
+        # Analyzers already run on the whole solution in the .NET job.
+        run: dotnet build tests/MyClub.PlayUp.Development.Tests --no-restore --configuration Release -p:RunAnalyzers=false
+
+      - name: Test
+        # Nightly measurement campaigns run in nightly.yml.
+        run: dotnet test tests/MyClub.PlayUp.Development.Tests --no-build --configuration Release --filter "Category!=Nightly" --logger "GitHubActions" --logger "trx;LogFilePrefix=tests" --verbosity normal
+
+      - name: Report test durations
+        if: always()
+        run: python3 .github/scripts/report-slow-tests.py TestResults tests
 
   web:
     name: Web — Quality and unit tests

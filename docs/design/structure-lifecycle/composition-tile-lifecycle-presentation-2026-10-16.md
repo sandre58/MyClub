@@ -3,7 +3,6 @@
 **Status:** Product decision (presentation only).  
 **Scope:** Structure fiche **Composition** band — visibility, density, copy, interactions.  
 **Out of scope:** §11B authorization / mutability matrix (gates unchanged); new hub fields; schematic as SoT for qualifiers.  
-**Related:** [phase-mutability-matrix.md](./phase-mutability-matrix.md), [structure-diagnostic-presentation-contract.md](./structure-diagnostic-presentation-contract.md), [places-operational-strip-occupancy-arbitration-2026-10-16.md](./places-operational-strip-occupancy-arbitration-2026-10-16.md).
 
 ---
 
@@ -15,7 +14,7 @@ Presentation may change with phase status **without** changing server authorizat
 
 **Primary driver:** operational usefulness of each zone at this point in the cycle, with **stage status** as the main presentation bucket (`Draft` / `Ready` vs exploitation vs `Completed`).
 
-**Suspended:** presentation follows **Running** (regroupement per [structure-diagnostic-presentation-impact-rules.md](./structure-diagnostic-presentation-impact-rules.md) §3). Match-clock copy stays on match surfaces.
+**Suspended:** presentation follows **Running**. Match-clock copy stays on match surfaces.
 
 ---
 
@@ -48,7 +47,7 @@ Lifecycle bucket chooses **layout**; **summary copy/severity** also depends on s
 
 **Open (recette):** Running/Suspended with a **persistent structural gap** — summary must remain visible and classified (mode 2), not collapsed to mode 1.
 
-Signals already available for SPA (non-exhaustive): `stage.status`, `stage.actions`, `inboundComposition`, `compositionEntryCount`, draw overview (applied/published), `structureIssues` + [structureDiagnosticPresentationPolicy](../../../src/PlayUp/web/src/pages/structure/structureDiagnosticPresentationPolicy.ts), places strip occupancy arbitration.
+Signals already available for SPA (non-exhaustive): `stage.status`, `stage.actions`, `inboundComposition`, `compositionEntryCount`, draw overview (applied/published), `structureIssues` + [structureDiagnosticPresentationPolicy](../../../src/PlayUp/web/src/pages/structure/issues/structureDiagnosticPresentationPolicy.ts).
 
 ---
 
@@ -96,7 +95,7 @@ In **`Completed`**, show the **final state available** from the same priority ru
 **Implementation guardrails (mandatory before merge):**
 
 1. **No invented SoT** — map each format (`Cup`, `Groups`, `Championship`, `Swiss`) to which hub fields are authoritative for “engaged pool” in exploitation; document gaps in recette notes if a format cannot be determined.
-2. **Count ≠ occupancy** — use `compositionEntryCount` (or list cardinality) for **pool membership** only when its contract matches engaged pool for that format; do **not** conflate with schematic place occupancy or Places strip k/N without checking existing arbitration ([places-operational-strip-occupancy-arbitration-2026-10-16.md](./places-operational-strip-occupancy-arbitration-2026-10-16.md)).
+2. **Count ≠ occupancy** — use `compositionEntryCount` (or list cardinality) for **pool membership** only when its contract matches engaged pool for that format; do **not** conflate with schematic place occupancy or Places strip k/N.
 
 **SPA baseline today (to change):** `listComposedAffectationEntries` reads `affectationEntryIds` only — exploitation mode must branch per §5.1.
 
@@ -109,7 +108,7 @@ Introduce a single **composition band presentation mode** derived from `stage.st
 - strip layout: `full` vs `compactSummary` vs `historical`;
 - **Équipes** data source: affectation authoring (prep) vs composition runtime (exploitation / completed per §5.1).
 
-Reuse [structureDiagnosticPresentationPolicy](../../../src/PlayUp/web/src/pages/structure/structureDiagnosticPresentationPolicy.ts) for gap severity in summary — do not fork a parallel rules engine.
+Reuse [structureDiagnosticPresentationPolicy](../../../src/PlayUp/web/src/pages/structure/issues/structureDiagnosticPresentationPolicy.ts) for gap severity in summary — do not fork a parallel rules engine.
 
 **Agent gate:** §5.1 guardrails satisfied per format in recette R-CT-1…4 before merge.
 

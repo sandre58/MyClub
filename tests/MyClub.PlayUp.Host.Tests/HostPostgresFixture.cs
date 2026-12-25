@@ -11,7 +11,6 @@ using MyClub.Media.Infrastructure.DependencyInjection;
 using MyClub.Media.Infrastructure.Persistence;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence;
-using Testcontainers.PostgreSql;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -19,19 +18,21 @@ namespace MyClub.PlayUp.Host.Tests;
 [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "xUnit injects the collection fixture through a public test constructor.")]
 public sealed class HostPostgresFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
-        .Build();
+    private readonly TestPostgres _postgres = new();
 
     private readonly string _mediaStorageRoot = Path.Combine(
         Path.GetTempPath(),
         "myclub-media-host-fixture",
         Guid.CreateVersion7().ToString("N"));
 
-    public string ConnectionString => _container.GetConnectionString();
+    public string ConnectionString => _postgres.ConnectionString;
+
+    /// <summary>Reserves a second database on the same server, dropped with the fixture.</summary>
+    public string ReserveDatabase() => _postgres.ReserveDatabase();
 
     public async Task InitializeAsync()
     {
-        await _container.StartAsync().ConfigureAwait(false);
+        await _postgres.StartAsync().ConfigureAwait(false);
         Directory.CreateDirectory(_mediaStorageRoot);
 
         var services = new ServiceCollection();
@@ -47,7 +48,7 @@ public sealed class HostPostgresFixture : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        await _container.DisposeAsync().ConfigureAwait(false);
+        await _postgres.DeleteAsync().ConfigureAwait(false);
         if (Directory.Exists(_mediaStorageRoot))
         {
             Directory.Delete(_mediaStorageRoot, recursive: true);
