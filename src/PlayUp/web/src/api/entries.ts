@@ -13,7 +13,7 @@ import type {
 } from '../types';
 import { sendJson } from './http';
 
-/** POST /competitions/{id}/entries → StructureView */
+/** POST /api/competitions/{id}/entries → StructureView */
 export function addCompetitionEntry(
   competitionId: string,
   request: AddEntryRequest,

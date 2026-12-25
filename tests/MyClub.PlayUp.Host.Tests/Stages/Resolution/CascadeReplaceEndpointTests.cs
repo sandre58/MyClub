@@ -39,7 +39,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
 
         using var client = factory.CreateClient();
         using var correct = await client.PutAsJsonAsync(
-            $"/matches/{seeded.MatchId}/result",
+            $"/api/matches/{seeded.MatchId}/result",
             new FinishMatchRequest(ResultType.Played, 0, 2),
             HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -50,7 +50,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
             "Champ",
             null);
         using var preview = await client.PostAsJsonAsync(
-            $"/stages/{seeded.TerminalId}/resolution/cascade-preview",
+            $"/api/stages/{seeded.TerminalId}/resolution/cascade-preview",
             body,
             HostJson.Options);
         preview.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -60,7 +60,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
         previewBody.VersionToken.Should().NotBeNullOrWhiteSpace();
 
         using var confirm = await client.PostAsJsonAsync(
-            $"/stages/{seeded.TerminalId}/resolution/cascade-replace",
+            $"/api/stages/{seeded.TerminalId}/resolution/cascade-replace",
             new CascadeReplaceConfirmRequest(
                 StructureResolutionOccupantTarget.Slot,
                 seeded.QualifierId,
@@ -75,7 +75,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
             occupant.SlotKey == "Champ" && occupant.EntryId == seeded.ChallengerId);
 
         using var again = await client.PostAsJsonAsync(
-            $"/stages/{seeded.TerminalId}/resolution/cascade-replace",
+            $"/api/stages/{seeded.TerminalId}/resolution/cascade-replace",
             new CascadeReplaceConfirmRequest(
                 StructureResolutionOccupantTarget.Slot,
                 seeded.QualifierId,
@@ -98,7 +98,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
 
         using var client = factory.CreateClient();
         using var correct = await client.PutAsJsonAsync(
-            $"/matches/{seeded.MatchId}/result",
+            $"/api/matches/{seeded.MatchId}/result",
             new FinishMatchRequest(ResultType.Played, 0, 2),
             HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -109,7 +109,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
             "Champ",
             null);
         using var preview = await client.PostAsJsonAsync(
-            $"/stages/{seeded.TerminalId}/resolution/cascade-preview",
+            $"/api/stages/{seeded.TerminalId}/resolution/cascade-preview",
             body,
             HostJson.Options);
         preview.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -118,7 +118,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
         previewBody.PlayedMatches.Should().ContainSingle().Which.MatchId.Should().Be(finalMatchId);
 
         using var confirm = await client.PostAsJsonAsync(
-            $"/stages/{seeded.TerminalId}/resolution/cascade-replace",
+            $"/api/stages/{seeded.TerminalId}/resolution/cascade-replace",
             new CascadeReplaceConfirmRequest(
                 StructureResolutionOccupantTarget.Slot,
                 seeded.QualifierId,
@@ -128,7 +128,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
             HostJson.Options);
         confirm.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        using var detail = await client.GetAsync($"/matches/{finalMatchId}");
+        using var detail = await client.GetAsync($"/api/matches/{finalMatchId}");
         detail.StatusCode.Should().Be(HttpStatusCode.OK);
         var match = await detail.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
         match.Should().NotBeNull();
@@ -156,13 +156,13 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
 
         using var client = factory.CreateClient();
         using var correct = await client.PutAsJsonAsync(
-            $"/matches/{seeded.MatchId}/result",
+            $"/api/matches/{seeded.MatchId}/result",
             new FinishMatchRequest(ResultType.Played, 0, 2),
             HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         using var preview = await client.PostAsJsonAsync(
-            $"/stages/{seeded.TerminalId}/resolution/cascade-preview",
+            $"/api/stages/{seeded.TerminalId}/resolution/cascade-preview",
             new CascadeReplacePreviewRequest(
                 StructureResolutionOccupantTarget.Slot,
                 seeded.QualifierId,
@@ -173,7 +173,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
         var problem = await preview.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.CascadeReplaceLiveBlocked);
 
-        using var detail = await client.GetAsync($"/matches/{finalMatchId}");
+        using var detail = await client.GetAsync($"/api/matches/{finalMatchId}");
         detail.StatusCode.Should().Be(HttpStatusCode.OK);
         var match = await detail.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
         match.Should().NotBeNull();
@@ -194,13 +194,13 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
 
         using var client = factory.CreateClient();
         using var correct = await client.PutAsJsonAsync(
-            $"/matches/{seeded.MatchId}/result",
+            $"/api/matches/{seeded.MatchId}/result",
             new FinishMatchRequest(ResultType.Played, 0, 2),
             HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         using var preview = await client.PostAsJsonAsync(
-            $"/stages/{seeded.TerminalId}/resolution/cascade-preview",
+            $"/api/stages/{seeded.TerminalId}/resolution/cascade-preview",
             new CascadeReplacePreviewRequest(
                 StructureResolutionOccupantTarget.Slot,
                 seeded.QualifierId,
@@ -224,7 +224,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
         played.LegIndex.Should().BeNull();
 
         using var confirm = await client.PostAsJsonAsync(
-            $"/stages/{seeded.TerminalId}/resolution/cascade-replace",
+            $"/api/stages/{seeded.TerminalId}/resolution/cascade-replace",
             new CascadeReplaceConfirmRequest(
                 StructureResolutionOccupantTarget.Slot,
                 seeded.QualifierId,
@@ -240,7 +240,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
         confirmedRow.AwayName.Should().Be("Gamma");
         confirmedRow.LegIndex.Should().BeNull();
 
-        using var detail = await client.GetAsync($"/matches/{finalMatchId}");
+        using var detail = await client.GetAsync($"/api/matches/{finalMatchId}");
         detail.StatusCode.Should().Be(HttpStatusCode.OK);
         var match = await detail.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
         match.Should().NotBeNull();
@@ -342,7 +342,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
         HttpClient client,
         Guid competitionId)
     {
-        using var response = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var response = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var view = await response.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         view.Should().NotBeNull();

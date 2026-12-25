@@ -54,7 +54,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         stage!.Status.Should().Be(StageStatus.Ready);
 
         using var defaultRoute = await client.PutAsJsonAsync(
-            new Uri($"/stages/{stageId.Value}/tie-format", UriKind.Relative),
+            new Uri($"/api/stages/{stageId.Value}/tie-format", UriKind.Relative),
             new ReplaceStageDefaultTieFormatRequest(
                 Clear: false,
                 NumberOfLegs: TieFormat.TwoLegs,
@@ -63,7 +63,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         defaultRoute.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         using var roundRoute = await client.PutAsJsonAsync(
-            new Uri($"/stages/{stageId.Value}/rounds/{roundId.Value}/tie-format", UriKind.Relative),
+            new Uri($"/api/stages/{stageId.Value}/rounds/{roundId.Value}/tie-format", UriKind.Relative),
             new ReplaceRoundTieFormatRequest(Clear: true),
             HostJson.Options);
         roundRoute.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -97,7 +97,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         AssertTieFormatSnapshotUnchanged(before, await LoadTieFormatSnapshotAsync(factory, stageId));
 
         using var defaultRoute = await client.PutAsJsonAsync(
-            new Uri($"/stages/{stageId.Value}/tie-format", UriKind.Relative),
+            new Uri($"/api/stages/{stageId.Value}/tie-format", UriKind.Relative),
             new ReplaceStageDefaultTieFormatRequest(Clear: false, NumberOfLegs: TieFormat.TwoLegs),
             HostJson.Options);
         defaultRoute.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -106,7 +106,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         AssertTieFormatSnapshotUnchanged(before, await LoadTieFormatSnapshotAsync(factory, stageId));
 
         using var roundRoute = await client.PutAsJsonAsync(
-            new Uri($"/stages/{stageId.Value}/rounds/{roundId.Value}/tie-format", UriKind.Relative),
+            new Uri($"/api/stages/{stageId.Value}/rounds/{roundId.Value}/tie-format", UriKind.Relative),
             new ReplaceRoundTieFormatRequest(Clear: false, NumberOfLegs: TieFormat.TwoLegs),
             HostJson.Options);
         roundRoute.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -141,7 +141,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         AssertTieFormatSnapshotUnchanged(before, await LoadTieFormatSnapshotAsync(factory, stageId));
 
         using var defaultRoute = await client.PutAsJsonAsync(
-            new Uri($"/stages/{stageId.Value}/tie-format", UriKind.Relative),
+            new Uri($"/api/stages/{stageId.Value}/tie-format", UriKind.Relative),
             noEffectDefault,
             HostJson.Options);
         defaultRoute.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -150,7 +150,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         AssertTieFormatSnapshotUnchanged(before, await LoadTieFormatSnapshotAsync(factory, stageId));
 
         using var roundRoute = await client.PutAsJsonAsync(
-            new Uri($"/stages/{stageId.Value}/rounds/{roundId.Value}/tie-format", UriKind.Relative),
+            new Uri($"/api/stages/{stageId.Value}/rounds/{roundId.Value}/tie-format", UriKind.Relative),
             new ReplaceRoundTieFormatRequest(Clear: true),
             HostJson.Options);
         roundRoute.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -192,7 +192,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
     }
 
     private static Uri TieFormatEditsUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/tie-format-edits", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/tie-format-edits", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails? problem) =>
         problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null

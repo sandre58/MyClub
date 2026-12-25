@@ -9,7 +9,7 @@ This guide explains **who can reach the Play'Up HTTP API** when you run `MyClub.
 | Surface | Behaviour if the process is reachable |
 | --- | --- |
 | Play'Up API | **No ASP.NET authentication or authorization** — all mapped competition, structure, stage, match endpoints are anonymous. |
-| Media API | **Anonymous** `POST /media` (type/size allowlist) and public `GET /media/{id}/content` (long cache). |
+| Media API | **Anonymous** `POST /api/media` (type/size allowlist) and public `GET /api/media/{id}/content` (long cache). |
 | TLS / HSTS / CORS | Not configured in Host; local dev typically uses HTTP + Vite proxy. |
 | Cross-site mutations | `POST`, `PUT`, `PATCH` and `DELETE` with `Sec-Fetch-Site: cross-site` are refused with **403**. See [Cross-site request refusal](#cross-site-request-refusal). |
 
@@ -22,7 +22,7 @@ The Host has no authentication. A page on another site can still cause the organ
 - the method is `POST`, `PUT`, `PATCH` or `DELETE`;
 - the `Sec-Fetch-Site` header equals `cross-site` (comparison is case-insensitive).
 
-The refusal is **403** `application/problem+json` with `status`, `title` and `correlationId`, and no `code`. It runs after correlation-id assignment and after status-code pages, and before any endpoint, including `POST /media`.
+The refusal is **403** `application/problem+json` with `status`, `title` and `correlationId`, and no `code`. It runs after correlation-id assignment and after status-code pages, and before any endpoint, including `POST /api/media`.
 
 These requests are accepted:
 

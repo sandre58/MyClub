@@ -76,7 +76,7 @@ public sealed class WithdrawalDeferredOpponentEndpointTests(HostPostgresFixture 
         (await ReadMatchAsync(factory, pendingId)).Status.Should().Be(MatchStatus.Postponed);
 
         using var response = await client.PostAsync(
-            new Uri($"/stages/{sourceId.Value}/fixtures/{sourceFixtureId.Value}/apply-progression", UriKind.Relative),
+            new Uri($"/api/stages/{sourceId.Value}/fixtures/{sourceFixtureId.Value}/apply-progression", UriKind.Relative),
             null);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -132,7 +132,7 @@ public sealed class WithdrawalDeferredOpponentEndpointTests(HostPostgresFixture 
         await WithdrawAsync(client, competitionId, withdrawn);
 
         using var response = await client.PostAsync(
-            new Uri($"/stages/{leagueId.Value}/qualification/apply", UriKind.Relative),
+            new Uri($"/api/stages/{leagueId.Value}/qualification/apply", UriKind.Relative),
             null);
 
         response.IsSuccessStatusCode.Should().BeTrue();
@@ -145,7 +145,7 @@ public sealed class WithdrawalDeferredOpponentEndpointTests(HostPostgresFixture 
     private static async Task WithdrawAsync(HttpClient client, Guid competitionId, Guid entryId)
     {
         using var response = await client.PostAsync(
-            new Uri($"/competitions/{competitionId}/entries/{entryId}/withdraw", UriKind.Relative),
+            new Uri($"/api/competitions/{competitionId}/entries/{entryId}/withdraw", UriKind.Relative),
             null);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }

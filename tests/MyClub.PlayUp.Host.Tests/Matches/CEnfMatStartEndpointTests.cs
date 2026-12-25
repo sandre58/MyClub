@@ -53,10 +53,10 @@ public sealed class CEnfMatStartEndpointTests(HostPostgresFixture fixture)
     }
 
     private static Uri MaterializeUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/matches/materialize", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/matches/materialize", UriKind.Relative);
 
     private static Uri AffectationUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/manual-entries", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/manual-entries", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

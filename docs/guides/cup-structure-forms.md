@@ -6,7 +6,7 @@ Three persisted shapes coexist for a **Cup** phase. They share the same operatio
 
 | Form | Persistence | Typical creation |
 | --- | --- | --- |
-| **Without tree** | `bracketSize` / `StructureIntent.Cup(N)` — single round, slot places, no `CupShape` | `POST /competitions/{id}/structure` with `format: Cup` and `bracketSize` |
+| **Without tree** | `bracketSize` / `StructureIntent.Cup(N)` — single round, slot places, no `CupShape` | `POST /api/competitions/{id}/structure` with `format: Cup` and `bracketSize` |
 | **Single-round tree** | `CupShape` with `roundCount: 1` | Add phase or rebuild with first-round confrontations + one competitive round |
 | **Multi-round tree** | `CupShape` with `roundCount > 1` (+ optional third place) | Add phase with confrontation count and round tiles |
 
@@ -33,7 +33,7 @@ The dialog does not re-check lifecycle status or match count for prefill.
 
 ## Hidden capability: manual extra rounds on without-tree
 
-`POST /stages/{id}/rounds` (`AddStageRound`) can append rounds to a without-tree Cup in seeds and API tests. The product UI does not expose this for shaped trees (rounds come from `CupShape`). No screen calls this for without-tree Cups in normal organizer flows.
+`POST /api/stages/{id}/rounds` (`AddStageRound`) can append rounds to a without-tree Cup in seeds and API tests. The product UI does not expose this for shaped trees (rounds come from `CupShape`). No screen calls this for without-tree Cups in normal organizer flows.
 
 ## Start read — `InitialRoundNotPlayable`
 

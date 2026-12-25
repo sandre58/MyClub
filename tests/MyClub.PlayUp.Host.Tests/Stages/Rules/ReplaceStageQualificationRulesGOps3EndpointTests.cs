@@ -55,7 +55,7 @@ public sealed class ReplaceStageQualificationRulesGOps3EndpointTests(HostPostgre
     }
 
     private static Uri QualificationRulesUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/qualification-rules", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/qualification-rules", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

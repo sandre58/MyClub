@@ -34,7 +34,7 @@ public sealed class CompetitionSlice7EndpointTests(HostPostgresFixture fixture)
         var seed = await SeedFinishedChampionshipAsync(factory);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/consultation");
+        using var response = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/consultation");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
 
         var view = await response.Content.ReadFromJsonAsync<ConsultationViewDto>(HostJson.Options);
@@ -57,7 +57,7 @@ public sealed class CompetitionSlice7EndpointTests(HostPostgresFixture fixture)
         var seed = await SeedFinishedChampionshipAsync(factory, complete: true);
         using var client = factory.CreateClient();
 
-        using var completedResponse = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/consultation");
+        using var completedResponse = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/consultation");
         completedResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var completed = await completedResponse.Content.ReadFromJsonAsync<ConsultationViewDto>(HostJson.Options);
         completed!.Status.Should().Be(CompetitionStatus.Completed);
@@ -65,11 +65,11 @@ public sealed class CompetitionSlice7EndpointTests(HostPostgresFixture fixture)
         completed.Results.Should().NotBeEmpty();
 
         using var archiveResponse = await client.PostAsync(
-            $"/competitions/{seed.CompetitionId.Value}/archive",
+            $"/api/competitions/{seed.CompetitionId.Value}/archive",
             content: null);
         archiveResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        using var archivedResponse = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/consultation");
+        using var archivedResponse = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/consultation");
         archivedResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var archived = await archivedResponse.Content.ReadFromJsonAsync<ConsultationViewDto>(HostJson.Options);
         archived!.Status.Should().Be(CompetitionStatus.Archived);
@@ -107,7 +107,7 @@ public sealed class CompetitionSlice7EndpointTests(HostPostgresFixture fixture)
 
         using var client = factory.CreateClient();
 
-        var json = await client.GetStringAsync($"/competitions/{competitionId.Value}/consultation");
+        var json = await client.GetStringAsync($"/api/competitions/{competitionId.Value}/consultation");
         var view = JsonSerializer.Deserialize<ConsultationViewDto>(json, HostJson.Options);
 
         json.Should().NotContain("formatLabel");
@@ -122,7 +122,7 @@ public sealed class CompetitionSlice7EndpointTests(HostPostgresFixture fixture)
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync($"/competitions/{Guid.NewGuid()}/consultation");
+        using var response = await client.GetAsync($"/api/competitions/{Guid.NewGuid()}/consultation");
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         problem.Should().NotBeNull();
@@ -135,7 +135,7 @@ public sealed class CompetitionSlice7EndpointTests(HostPostgresFixture fixture)
         var seed = await SeedFinishedChampionshipAsync(factory);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/consultation");
+        using var response = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/consultation");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
 
         using var scope = factory.Services.CreateScope();

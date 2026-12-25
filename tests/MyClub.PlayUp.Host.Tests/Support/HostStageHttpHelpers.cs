@@ -18,10 +18,10 @@ namespace MyClub.PlayUp.Host.Tests;
 internal static class HostStageHttpHelpers
 {
     public static Task<HttpResponseMessage> PostPrepareAsync(HttpClient client, Guid stageId) =>
-        client.PostAsync($"/stages/{stageId}/prepare", content: null);
+        client.PostAsync($"/api/stages/{stageId}/prepare", content: null);
 
     public static Task<HttpResponseMessage> PostStartAsync(HttpClient client, Guid stageId) =>
-        client.PostAsync($"/stages/{stageId}/start", content: null);
+        client.PostAsync($"/api/stages/{stageId}/start", content: null);
 
     /// <summary>
     /// Fills root championship/groups composition so Prepare passes the places gate (Host has no public composition API yet).

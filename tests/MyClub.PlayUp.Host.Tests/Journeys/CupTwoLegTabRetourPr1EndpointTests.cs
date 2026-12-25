@@ -49,10 +49,10 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         var (fixtureId, leg1MatchId, leg2MatchId, teamA, teamB) = await CupTwoLegHttpSeed.ReadTwoLegAttachmentsAsync(client, seed.SemiStageId);
 
         await StartAndFinishAsync(client, leg1MatchId, homeGoals: 1, awayGoals: 0);
-        await client.PostAsync($"/matches/{leg2MatchId}/start", null);
+        await client.PostAsync($"/api/matches/{leg2MatchId}/start", null);
 
         using (var finishLeg2 = await client.PostAsJsonAsync(
-                   $"/matches/{leg2MatchId}/finish",
+                   $"/api/matches/{leg2MatchId}/finish",
                    new FinishMatchRequest(
                        ResultType.Played,
                        HomeGoals: 1,
@@ -73,11 +73,11 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         }
 
         using var progression = await client.PostAsync(
-            $"/stages/{seed.SemiStageId}/fixtures/{fixtureId}/apply-progression",
+            $"/api/stages/{seed.SemiStageId}/fixtures/{fixtureId}/apply-progression",
             null);
         progression.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        using var finalOverview = await client.GetAsync($"/stages/{seed.FinalStageId}");
+        using var finalOverview = await client.GetAsync($"/api/stages/{seed.FinalStageId}");
         var final = await finalOverview.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options);
         final!.Slots.Single(s => s.SlotKey == "S1").EntryId.Should().Be(teamB);
         final.Slots.Single(s => s.SlotKey == "S1").EntryId.Should().NotBe(teamA);
@@ -92,10 +92,10 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         var seed = await PrepareLiveTwoLegCupAsync(client);
         var legs = await CupTwoLegHttpSeed.ReadTwoLegAttachmentsAsync(client, seed.SemiStageId);
         await StartAndFinishAsync(client, legs.Leg1MatchId, homeGoals: 2, awayGoals: 0);
-        await client.PostAsync($"/matches/{legs.Leg2MatchId}/start", null);
+        await client.PostAsync($"/api/matches/{legs.Leg2MatchId}/start", null);
 
         using var finishLeg2 = await client.PostAsJsonAsync(
-            $"/matches/{legs.Leg2MatchId}/finish",
+            $"/api/matches/{legs.Leg2MatchId}/finish",
             new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 1,
@@ -116,7 +116,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
 
         var seed = await CupTwoLegHttpSeed.CreateSemiAndFinalAsync(client);
         await client.PutAsJsonAsync(
-            $"/stages/{seed.SemiStageId}/tie-format",
+            $"/api/stages/{seed.SemiStageId}/tie-format",
             new ReplaceStageDefaultTieFormatRequest(
                 Clear: false,
                 NumberOfLegs: 2,
@@ -130,10 +130,10 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
 
         var legs = await CupTwoLegHttpSeed.ReadTwoLegAttachmentsAsync(client, seed.SemiStageId);
         await StartAndFinishAsync(client, legs.Leg1MatchId, homeGoals: 2, awayGoals: 1);
-        await client.PostAsync($"/matches/{legs.Leg2MatchId}/start", null);
+        await client.PostAsync($"/api/matches/{legs.Leg2MatchId}/start", null);
 
         using var finishLeg2 = await client.PostAsJsonAsync(
-            $"/matches/{legs.Leg2MatchId}/finish",
+            $"/api/matches/{legs.Leg2MatchId}/finish",
             new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 1,
@@ -154,7 +154,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsJsonAsync(
-            $"/matches/{matchId.Value}/finish",
+            $"/api/matches/{matchId.Value}/finish",
             new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 2,
@@ -176,13 +176,13 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
 
         var seed = await PrepareLiveTwoLegCupAsync(client);
         var legs = await CupTwoLegHttpSeed.ReadTwoLegAttachmentsAsync(client, seed.SemiStageId);
-        using (var start = await client.PostAsync($"/matches/{legs.Leg1MatchId}/start", null))
+        using (var start = await client.PostAsync($"/api/matches/{legs.Leg1MatchId}/start", null))
         {
             start.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         using var finishLeg1 = await client.PostAsJsonAsync(
-            $"/matches/{legs.Leg1MatchId}/finish",
+            $"/api/matches/{legs.Leg1MatchId}/finish",
             new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 1,
@@ -203,10 +203,10 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
 
         var seed = await PrepareLiveTwoLegCupAsync(client);
         var legs = await CupTwoLegHttpSeed.ReadTwoLegAttachmentsAsync(client, seed.SemiStageId);
-        await client.PostAsync($"/matches/{legs.Leg2MatchId}/start", null);
+        await client.PostAsync($"/api/matches/{legs.Leg2MatchId}/start", null);
 
         using var finishLeg2 = await client.PostAsJsonAsync(
-            $"/matches/{legs.Leg2MatchId}/finish",
+            $"/api/matches/{legs.Leg2MatchId}/finish",
             new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 1,
@@ -227,7 +227,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsJsonAsync(
-            $"/matches/{matchId.Value}/finish",
+            $"/api/matches/{matchId.Value}/finish",
             new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 2,
@@ -249,7 +249,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
 
         var seed = await CupTwoLegHttpSeed.CreateSemiAndFinalAsync(client);
         using var tie = await client.PutAsJsonAsync(
-            $"/stages/{seed.SemiStageId}/tie-format",
+            $"/api/stages/{seed.SemiStageId}/tie-format",
             new ReplaceStageDefaultTieFormatRequest(
                 Clear: false,
                 NumberOfLegs: 1,
@@ -261,10 +261,10 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         await CupTwoLegHttpSeed.StartExploitationAsync(client, seed.CompetitionId, seed.SemiStageId);
 
         var legs = await CupTwoLegHttpSeed.ReadSingleLegAttachmentsAsync(client, seed.SemiStageId);
-        await client.PostAsync($"/matches/{legs.MatchId}/start", null);
+        await client.PostAsync($"/api/matches/{legs.MatchId}/start", null);
 
         using var finish = await client.PostAsJsonAsync(
-            $"/matches/{legs.MatchId}/finish",
+            $"/api/matches/{legs.MatchId}/finish",
             new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 2,
@@ -285,10 +285,10 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         using var client = factory.CreateClient();
 
         await StartAndFinishAsync(client, legs.FirstLegId.Value, 1, 0);
-        await client.PostAsync($"/matches/{legs.SecondLegId.Value}/start", null);
+        await client.PostAsync($"/api/matches/{legs.SecondLegId.Value}/start", null);
 
         using var finish = await client.PostAsJsonAsync(
-            $"/matches/{legs.SecondLegId.Value}/finish",
+            $"/api/matches/{legs.SecondLegId.Value}/finish",
             new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 1,
@@ -310,10 +310,10 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         var seed = await PrepareLiveTwoLegCupAsync(client);
         var legs = await CupTwoLegHttpSeed.ReadTwoLegAttachmentsAsync(client, seed.SemiStageId);
         await StartAndFinishAsync(client, legs.Leg1MatchId, 1, 0);
-        await client.PostAsync($"/matches/{legs.Leg2MatchId}/start", null);
+        await client.PostAsync($"/api/matches/{legs.Leg2MatchId}/start", null);
 
         using var finish = await client.PostAsJsonAsync(
-            $"/matches/{legs.Leg2MatchId}/finish",
+            $"/api/matches/{legs.Leg2MatchId}/finish",
             new FinishMatchRequest(
                 ResultType.Forfeit,
                 HomeGoals: 0,
@@ -335,10 +335,10 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         var seed = await PrepareLiveTwoLegCupAsync(client);
         var legs = await CupTwoLegHttpSeed.ReadTwoLegAttachmentsAsync(client, seed.SemiStageId);
         await StartAndFinishAsync(client, legs.Leg1MatchId, 1, 0);
-        await client.PostAsync($"/matches/{legs.Leg2MatchId}/start", null);
+        await client.PostAsync($"/api/matches/{legs.Leg2MatchId}/start", null);
 
         using var finish = await client.PostAsJsonAsync(
-            $"/matches/{legs.Leg2MatchId}/finish",
+            $"/api/matches/{legs.Leg2MatchId}/finish",
             new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 1,
@@ -362,7 +362,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         await StartAndFinishReturnLegTabAsync(client, legs.Leg2MatchId, shootoutHome: 5, shootoutAway: 4);
 
         using var correct = await client.PutAsJsonAsync(
-            $"/matches/{legs.Leg2MatchId}/result",
+            $"/api/matches/{legs.Leg2MatchId}/result",
             new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 1,
@@ -385,7 +385,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         await StartAndFinishAsync(client, legs.Leg2MatchId, 1, 0);
 
         using var correct = await client.PutAsJsonAsync(
-            $"/matches/{legs.Leg2MatchId}/result",
+            $"/api/matches/{legs.Leg2MatchId}/result",
             new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 1,
@@ -406,7 +406,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsJsonAsync(
-            $"/matches/{matchId.Value}/finish",
+            $"/api/matches/{matchId.Value}/finish",
             new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 2,
@@ -435,21 +435,21 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             AwayGoals: 0,
             PenaltyShootoutHomeGoals: 5,
             PenaltyShootoutAwayGoals: 4);
-        await client.PostAsync($"/matches/{legs.Leg2MatchId}/start", null);
-        using (var finish = await client.PostAsJsonAsync($"/matches/{legs.Leg2MatchId}/finish", returnBody, HostJson.Options))
+        await client.PostAsync($"/api/matches/{legs.Leg2MatchId}/start", null);
+        using (var finish = await client.PostAsJsonAsync($"/api/matches/{legs.Leg2MatchId}/finish", returnBody, HostJson.Options))
         {
             finish.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         using (var correctFirst = await client.PutAsJsonAsync(
-                   $"/matches/{legs.Leg1MatchId}/result",
+                   $"/api/matches/{legs.Leg1MatchId}/result",
                    new FinishMatchRequest(ResultType.Played, HomeGoals: 2, AwayGoals: 0),
                    HostJson.Options))
         {
             correctFirst.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
-        using var replayReturn = await client.PutAsJsonAsync($"/matches/{legs.Leg2MatchId}/result", returnBody, HostJson.Options);
+        using var replayReturn = await client.PutAsJsonAsync($"/api/matches/{legs.Leg2MatchId}/result", returnBody, HostJson.Options);
         replayReturn.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await replayReturn.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(MatchErrorCodes.InvalidResult);
@@ -467,12 +467,12 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         await StartAndFinishReturnLegTabAsync(client, legs.Leg2MatchId, 5, 4);
 
         using var progression = await client.PostAsync(
-            $"/stages/{seed.SemiStageId}/fixtures/{legs.FixtureId}/apply-progression",
+            $"/api/stages/{seed.SemiStageId}/fixtures/{legs.FixtureId}/apply-progression",
             null);
         progression.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         using var correct = await client.PutAsJsonAsync(
-            $"/matches/{legs.Leg1MatchId}/result",
+            $"/api/matches/{legs.Leg1MatchId}/result",
             new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 1,
@@ -493,10 +493,10 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         var seed = await PrepareLiveTwoLegCupAsync(client);
         var legs = await CupTwoLegHttpSeed.ReadTwoLegAttachmentsAsync(client, seed.SemiStageId);
         await StartAndFinishAsync(client, legs.Leg1MatchId, 1, 0);
-        await client.PostAsync($"/matches/{legs.Leg2MatchId}/start", null);
+        await client.PostAsync($"/api/matches/{legs.Leg2MatchId}/start", null);
 
         using (var finish = await client.PostAsJsonAsync(
-                   $"/matches/{legs.Leg2MatchId}/finish",
+                   $"/api/matches/{legs.Leg2MatchId}/finish",
                    new FinishMatchRequest(
                        ResultType.Played,
                        HomeGoals: 1,
@@ -509,7 +509,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         }
 
         using var progression = await client.PostAsync(
-            $"/stages/{seed.SemiStageId}/fixtures/{legs.FixtureId}/apply-progression",
+            $"/api/stages/{seed.SemiStageId}/fixtures/{legs.FixtureId}/apply-progression",
             null);
         progression.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await progression.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
@@ -523,7 +523,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
     {
         var seed = await CupTwoLegHttpSeed.CreateSemiAndFinalAsync(client);
         using var tie = await client.PutAsJsonAsync(
-            $"/stages/{seed.SemiStageId}/tie-format",
+            $"/api/stages/{seed.SemiStageId}/tie-format",
             new ReplaceStageDefaultTieFormatRequest(
                 Clear: false,
                 NumberOfLegs: 2,
@@ -544,13 +544,13 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         int homeGoals,
         int awayGoals)
     {
-        using (var start = await client.PostAsync($"/matches/{matchId}/start", null))
+        using (var start = await client.PostAsync($"/api/matches/{matchId}/start", null))
         {
             start.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         using var finish = await client.PostAsJsonAsync(
-            $"/matches/{matchId}/finish",
+            $"/api/matches/{matchId}/finish",
             new FinishMatchRequest(ResultType.Played, homeGoals, awayGoals),
             HostJson.Options);
         finish.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -562,13 +562,13 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         int shootoutHome,
         int shootoutAway)
     {
-        using (var start = await client.PostAsync($"/matches/{matchId}/start", null))
+        using (var start = await client.PostAsync($"/api/matches/{matchId}/start", null))
         {
             start.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         using var finish = await client.PostAsJsonAsync(
-            $"/matches/{matchId}/finish",
+            $"/api/matches/{matchId}/finish",
             new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 1,
@@ -747,7 +747,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         public static async Task<CupSemiFinalSeed> CreateSemiAndFinalAsync(HttpClient client)
         {
             using var create = await client.PostAsJsonAsync(
-                "/competitions",
+                "/api/competitions",
                 new CreateCompetitionRequest($"Cup-TAB {Guid.CreateVersion7():N}"),
                 HostJson.Options);
             create.EnsureSuccessStatusCode();
@@ -757,14 +757,14 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             for (var i = 0; i < 4; i++)
             {
                 using var entry = await client.PostAsJsonAsync(
-                    $"/competitions/{competitionId}/entries",
+                    $"/api/competitions/{competitionId}/entries",
                     new AddEntryRequest($"Équipe {i + 1}"),
                     HostJson.Options);
                 entry.EnsureSuccessStatusCode();
             }
 
             using var structure = await client.PostAsJsonAsync(
-                $"/competitions/{competitionId}/structure",
+                $"/api/competitions/{competitionId}/structure",
                 new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4),
                 HostJson.Options);
             structure.EnsureSuccessStatusCode();
@@ -772,14 +772,14 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 .Structure.Format.PrimaryStageId!.Value;
 
             using var finalStage = await client.PostAsJsonAsync(
-                $"/competitions/{competitionId}/stages",
+                $"/api/competitions/{competitionId}/stages",
                 new AddCompetitionStageRequest(StructureFormatKind.Cup, "Finale", BracketSize: 2),
                 HostJson.Options);
             finalStage.StatusCode.Should().Be(HttpStatusCode.Created);
             var finalStageId = (await finalStage.Content.ReadFromJsonAsync<AddCompetitionStageResponse>(HostJson.Options))!
                 .StageId;
 
-            using var overview = await client.GetAsync($"/stages/{semiStageId}");
+            using var overview = await client.GetAsync($"/api/stages/{semiStageId}");
             var roundId = (await overview.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options))!
                 .Rounds[0]
                 .Id;
@@ -793,7 +793,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             bool requireExtraTime = true)
         {
             using var response = await client.PutAsJsonAsync(
-                $"/stages/{semiStageId}/tie-format",
+                $"/api/stages/{semiStageId}/tie-format",
                 new ReplaceStageDefaultTieFormatRequest(
                     Clear: false,
                     NumberOfLegs: 2,
@@ -806,7 +806,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         public static async Task WireSemiWinnerToFinalAsync(HttpClient client, CupSemiFinalSeed seed)
         {
             using var progression = await client.PutAsJsonAsync(
-                $"/stages/{seed.SemiStageId}/progression-rules",
+                $"/api/stages/{seed.SemiStageId}/progression-rules",
                 new ReplaceStageProgressionRulesRequest(
                 [
                     new ProgressionIntentRequest(
@@ -821,7 +821,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             progression.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
             using var affectation = await client.PutAsJsonAsync(
-                $"/stages/{seed.SemiStageId}/manual-entries",
+                $"/api/stages/{seed.SemiStageId}/manual-entries",
                 new EntryIdsRequest(await ReadActiveEntryIdsAsync(client, seed.CompetitionId)),
                 HostJson.Options);
             affectation.EnsureSuccessStatusCode();
@@ -830,7 +830,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         public static async Task RunSlotDrawAndMaterializeP1Async(HttpClient client, Guid semiStageId)
         {
             using (var drawRules = await client.PutAsJsonAsync(
-                       $"/stages/{semiStageId}/draw-rules",
+                       $"/api/stages/{semiStageId}/draw-rules",
                        new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random),
                        HostJson.Options))
             {
@@ -838,32 +838,32 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             }
 
             using var createDraw = await client.PostAsJsonAsync(
-                $"/stages/{semiStageId}/draws",
+                $"/api/stages/{semiStageId}/draws",
                 new CreateDrawRequest(DrawResolutionKind.Slot),
                 HostJson.Options);
             createDraw.EnsureSuccessStatusCode();
             var draw = await createDraw.Content.ReadFromJsonAsync<DrawSummaryDto>(HostJson.Options);
 
-            using (var inputs = await client.PostAsync($"/stages/{semiStageId}/draws/{draw!.DrawId}/inputs", null))
+            using (var inputs = await client.PostAsync($"/api/stages/{semiStageId}/draws/{draw!.DrawId}/inputs", null))
             {
                 inputs.EnsureSuccessStatusCode();
             }
 
             using (var generate = await client.PostAsync(
-                       $"/stages/{semiStageId}/draws/{draw.DrawId}/generate",
+                       $"/api/stages/{semiStageId}/draws/{draw.DrawId}/generate",
                        null))
             {
                 generate.EnsureSuccessStatusCode();
             }
 
             using (var publish = await client.PostAsync(
-                       $"/stages/{semiStageId}/draws/{draw.DrawId}/publish",
+                       $"/api/stages/{semiStageId}/draws/{draw.DrawId}/publish",
                        null))
             {
                 publish.EnsureSuccessStatusCode();
             }
 
-            using (var apply = await client.PostAsync($"/stages/{semiStageId}/draws/{draw.DrawId}/apply", null))
+            using (var apply = await client.PostAsync($"/api/stages/{semiStageId}/draws/{draw.DrawId}/apply", null))
             {
                 apply.StatusCode.Should().Be(HttpStatusCode.NoContent);
             }
@@ -872,7 +872,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             prepare.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
             using var materialize = await client.PostAsJsonAsync(
-                $"/stages/{semiStageId}/matches/materialize-from-slots",
+                $"/api/stages/{semiStageId}/matches/materialize-from-slots",
                 new MaterializeCupFromOccupiedSlotsRequest(["P1", "P2"]),
                 HostJson.Options);
             materialize.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -880,7 +880,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
 
         public static async Task StartExploitationAsync(HttpClient client, Guid competitionId, Guid semiStageId)
         {
-            using (var compPrepare = await client.PostAsync($"/competitions/{competitionId}/prepare", null))
+            using (var compPrepare = await client.PostAsync($"/api/competitions/{competitionId}/prepare", null))
             {
                 compPrepare.StatusCode.Should().Be(HttpStatusCode.NoContent);
             }
@@ -888,7 +888,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             using var stageStart = await HostStageHttpHelpers.PostStartAsync(client, semiStageId);
             stageStart.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            using var competitionStart = await client.PostAsync($"/competitions/{competitionId}/start", null);
+            using var competitionStart = await client.PostAsync($"/api/competitions/{competitionId}/start", null);
             competitionStart.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
@@ -896,7 +896,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             HttpClient client,
             Guid semiStageId)
         {
-            using var overview = await client.GetAsync($"/stages/{semiStageId}");
+            using var overview = await client.GetAsync($"/api/stages/{semiStageId}");
             var stage = (await overview.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options))!;
             var p1 = stage.BracketPairs.OrderBy(p => p.PairKey, StringComparer.Ordinal).First();
             var fixture = stage.Rounds
@@ -909,9 +909,9 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             var leg1 = fixture.Attachments.Single(a => a.LegIndex == 1);
             var leg2 = fixture.Attachments.Single(a => a.LegIndex == 2);
 
-            using var leg1Detail = await client.GetAsync($"/matches/{leg1.MatchId}");
+            using var leg1Detail = await client.GetAsync($"/api/matches/{leg1.MatchId}");
             var leg1Body = await leg1Detail.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
-            using var leg2Detail = await client.GetAsync($"/matches/{leg2.MatchId}");
+            using var leg2Detail = await client.GetAsync($"/api/matches/{leg2.MatchId}");
             await leg2Detail.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
 
             return new TwoLegFixtureAttachments(
@@ -926,7 +926,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             HttpClient client,
             Guid semiStageId)
         {
-            using var overview = await client.GetAsync($"/stages/{semiStageId}");
+            using var overview = await client.GetAsync($"/api/stages/{semiStageId}");
             var stage = (await overview.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options))!;
             var p1 = stage.BracketPairs.OrderBy(p => p.PairKey, StringComparer.Ordinal).First();
             var fixture = stage.Rounds
@@ -941,7 +941,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
 
         private static async Task<Guid[]> ReadActiveEntryIdsAsync(HttpClient client, Guid competitionId)
         {
-            using var structure = await client.GetAsync($"/competitions/{competitionId}/structure");
+            using var structure = await client.GetAsync($"/api/competitions/{competitionId}/structure");
             var view = await structure.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
             return [.. view!.Participants.Entries.Select(entry => entry.EntryId)];
         }

@@ -36,7 +36,7 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsync(
-            $"/stages/{leagueId.Value}/qualification/apply",
+            $"/api/stages/{leagueId.Value}/qualification/apply",
             content: null);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -59,7 +59,7 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsync(
-            $"/stages/{seed.StageId.Value}/fixtures/{seed.FixtureId.Value}/apply-progression",
+            $"/api/stages/{seed.StageId.Value}/fixtures/{seed.FixtureId.Value}/apply-progression",
             content: null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -79,13 +79,13 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
         var seed = await SeedFinishedProgressionPendingAsync(factory);
         using var client = factory.CreateClient();
 
-        using var attentionResponse = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/attention");
+        using var attentionResponse = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/attention");
         attentionResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var attention = await attentionResponse.Content.ReadFromJsonAsync<NeedsAttentionDto>(HostJson.Options);
         attention!.Count.Should().BeGreaterThan(0);
         attention.Items.Should().Contain(item => item.Source == NeedsAttentionAssembler.SourceProgressionPending);
 
-        using var workspaceResponse = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/workspace");
+        using var workspaceResponse = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/workspace");
         workspaceResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var workspace = await workspaceResponse.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
         workspace!.AttentionCount.Should().Be(attention.Count);
@@ -99,7 +99,7 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsync(
-            $"/stages/{leagueId.Value}/qualification/apply",
+            $"/api/stages/{leagueId.Value}/qualification/apply",
             content: null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);

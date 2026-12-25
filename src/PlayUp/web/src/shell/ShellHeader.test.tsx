@@ -166,7 +166,7 @@ describe('ShellHeader', () => {
     const crest = document.querySelector('.shell-header__crest img');
     expect(crest).toHaveAttribute(
       'src',
-      '/media/dddddddd-dddd-dddd-dddd-dddddddddddd/content',
+      '/api/media/dddddddd-dddd-dddd-dddd-dddddddddddd/content',
     );
   });
 

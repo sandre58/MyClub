@@ -40,7 +40,7 @@ public sealed class GenerateNextRoundEndpointTests(HostPostgresFixture fixture)
     }
 
     private static Uri GenerateNextRoundUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/swiss/generate-next-round", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/swiss/generate-next-round", UriKind.Relative);
 
     private async Task<StageId> SeedRunningSwissAsync(PlayUpWebApplicationFactory factory)
     {

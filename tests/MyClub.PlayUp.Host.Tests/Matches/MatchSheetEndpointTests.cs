@@ -106,7 +106,7 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
             disciplinary.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
-        using var detailResponse = await client.GetAsync($"/matches/{seed.MatchId.Value}");
+        using var detailResponse = await client.GetAsync($"/api/matches/{seed.MatchId.Value}");
         detailResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var detail = await detailResponse.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
         detail.Should().NotBeNull();
@@ -154,7 +154,7 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedScheduledMatchWithSheetAsync(factory);
         using var client = factory.CreateClient();
         var uri = new Uri(
-            $"/matches/{seed.MatchId.Value}/declared-participations/{seed.DupontId.Value}/jersey-number",
+            $"/api/matches/{seed.MatchId.Value}/declared-participations/{seed.DupontId.Value}/jersey-number",
             UriKind.Relative);
         using var set = await client.PutAsJsonAsync(uri, new SetDeclaredParticipationJerseyNumberRequest(9), HostJson.Options);
         set.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -247,7 +247,7 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
             removeGoal.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
-        using var detailResponse = await client.GetAsync($"/matches/{seed.MatchId.Value}");
+        using var detailResponse = await client.GetAsync($"/api/matches/{seed.MatchId.Value}");
         var detail = await detailResponse.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
         detail!.RecordedGoals.Should().BeEmpty();
     }
@@ -281,7 +281,7 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
             jersey.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
-        using var detailResponse = await client.GetAsync($"/matches/{seed.MatchId.Value}");
+        using var detailResponse = await client.GetAsync($"/api/matches/{seed.MatchId.Value}");
         var detail = await detailResponse.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
         detail!.DeclaredParticipations.Should().HaveCount(2);
         detail.DeclaredParticipations.Should().NotContain(p => p.MemberId == seed.MartinId.Value);
@@ -292,34 +292,34 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
     }
 
     private static Uri StartUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/start", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/start", UriKind.Relative);
 
     private static Uri AddParticipationUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/declared-participations", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/declared-participations", UriKind.Relative);
 
     private static Uri ParticipationUri(MatchId matchId, MemberId memberId) =>
-        new($"/matches/{matchId.Value}/declared-participations/{memberId.Value}", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/declared-participations/{memberId.Value}", UriKind.Relative);
 
     private static Uri CompositionStatusUri(MatchId matchId, MemberId memberId) =>
-        new($"/matches/{matchId.Value}/declared-participations/{memberId.Value}/composition-status", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/declared-participations/{memberId.Value}/composition-status", UriKind.Relative);
 
     private static Uri JerseyNumberUri(MatchId matchId, MemberId memberId) =>
-        new($"/matches/{matchId.Value}/declared-participations/{memberId.Value}/jersey-number", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/declared-participations/{memberId.Value}/jersey-number", UriKind.Relative);
 
     private static Uri RunningScoreUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/running-score", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/running-score", UriKind.Relative);
 
     private static Uri RecordedGoalsUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/recorded-goals", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/recorded-goals", UriKind.Relative);
 
     private static Uri RecordedGoalUri(MatchId matchId, GoalId goalId) =>
-        new($"/matches/{matchId.Value}/recorded-goals/{goalId.Value}", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/recorded-goals/{goalId.Value}", UriKind.Relative);
 
     private static Uri RecordedSubstitutionsUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/recorded-substitutions", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/recorded-substitutions", UriKind.Relative);
 
     private static Uri RecordedDisciplinaryEventsUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/recorded-disciplinary-events", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/recorded-disciplinary-events", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails? problem) =>
         problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null

@@ -68,12 +68,12 @@ public sealed class ReadPerformanceBaselineTests(
                 ["GET /structure (GetStructureViewAsync)"] = structureSql,
                 ["GET /consultation (GetConsultationAsync)"] = consultationSql,
                 ["GET /attention (GetNeedsAttentionAsync)"] = attentionSql,
-                ["GET /competitions/{id} (GetCompetitionDetailAsync)"] = detailSql,
-                ["GET /matches-hub (GetMatchHubViewAsync)"] = matchHubSql,
-                ["GET /stages/{id} (GetStageOverviewAsync)"] = stageOverviewSql,
-                ["GET /stages/{id}/schematic (GetStageSchematicAsync)"] = stageSchematicSql,
-                ["Match Hub fan-out — GET /competitions/{id}"] = detailSql,
-                ["Match Hub fan-out — sum GET /stages/{id}/matches"] = matchHubStageSql.Sum(row => row.Sql),
+                ["GET /api/competitions/{id} (GetCompetitionDetailAsync)"] = detailSql,
+                ["GET /api/matches-hub (GetMatchHubViewAsync)"] = matchHubSql,
+                ["GET /api/stages/{id} (GetStageOverviewAsync)"] = stageOverviewSql,
+                ["GET /api/stages/{id}/schematic (GetStageSchematicAsync)"] = stageSchematicSql,
+                ["Match Hub fan-out — GET /api/competitions/{id}"] = detailSql,
+                ["Match Hub fan-out — sum GET /api/stages/{id}/matches"] = matchHubStageSql.Sum(row => row.Sql),
                 ["Match Hub fan-out — total (1 + N HTTP requests)"] = matchHubFanOutTotalSql,
                 ["Overview page (overview + structure)"] = overviewPageSql,
                 ["Classements page (consultation + structure)"] = classementsPageSql,
@@ -126,11 +126,11 @@ public sealed class ReadPerformanceBaselineTests(
             {
                 ["GET /overview"] = overviewSql,
                 ["GET /structure (GetStructureViewAsync)"] = structureSql,
-                ["GET /competitions/{id}"] = detailSql,
-                ["GET /stages/{id}/matches"] = matchesSql,
-                ["GET /matches-hub"] = matchHubSql,
-                ["GET /stages/{id} (GetStageOverviewAsync)"] = stageOverviewSql,
-                ["GET /stages/{id}/schematic (GetStageSchematicAsync)"] = stageSchematicSql,
+                ["GET /api/competitions/{id}"] = detailSql,
+                ["GET /api/stages/{id}/matches"] = matchesSql,
+                ["GET /api/matches-hub"] = matchHubSql,
+                ["GET /api/stages/{id} (GetStageOverviewAsync)"] = stageOverviewSql,
+                ["GET /api/stages/{id}/schematic (GetStageSchematicAsync)"] = stageSchematicSql,
                 ["Match Hub fan-out (detail + 1 stage matches)"] = detailSql + matchesSql
             });
 
@@ -225,7 +225,7 @@ public sealed class ReadPerformanceBaselineTests(
             Scenario: champions-league:running (1 stage, 32 teams, finished matches with sheet facts)
             Competition shape: 1 stage, 32 entries, many matches with goals/cards
             """,
-            new Dictionary<string, int> { ["GET /overview"] = overviewSql, ["GET /stages/{id}/matches"] = matchesSql });
+            new Dictionary<string, int> { ["GET /overview"] = overviewSql, ["GET /api/stages/{id}/matches"] = matchesSql });
 
         matchesSql.Should().BeGreaterThan(10, "heavy match list should issue many SQL commands today");
         matchesSql.Should().BeLessThanOrEqualTo(

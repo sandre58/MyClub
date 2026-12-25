@@ -84,7 +84,7 @@ public sealed class CompleteStageUnfillableMatchEndpointTests(HostPostgresFixtur
         (await ReadCanCompleteAsync(client, competitionId, destinationId.Value)).Should().BeTrue();
 
         using var response = await client.PostAsync(
-            new Uri($"/stages/{destinationId.Value}/complete", UriKind.Relative),
+            new Uri($"/api/stages/{destinationId.Value}/complete", UriKind.Relative),
             null);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -100,7 +100,7 @@ public sealed class CompleteStageUnfillableMatchEndpointTests(HostPostgresFixtur
     private static async Task<bool> ReadCanCompleteAsync(HttpClient client, Guid competitionId, Guid stageId)
     {
         using var response = await client.GetAsync(
-            new Uri($"/competitions/{competitionId}/structure", UriKind.Relative));
+            new Uri($"/api/competitions/{competitionId}/structure", UriKind.Relative));
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         return document.RootElement.GetProperty("stages").EnumerateArray()

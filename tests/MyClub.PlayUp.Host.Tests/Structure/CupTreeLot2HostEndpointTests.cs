@@ -405,15 +405,15 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
     private static class HostUris
     {
         public static Uri Prepare(StageId stageId) =>
-            new($"/stages/{stageId.Value}/prepare", UriKind.Relative);
+            new($"/api/stages/{stageId.Value}/prepare", UriKind.Relative);
 
         public static Uri MaterializeFromSlots(StageId stageId) =>
-            new($"/stages/{stageId.Value}/matches/materialize-from-slots", UriKind.Relative);
+            new($"/api/stages/{stageId.Value}/matches/materialize-from-slots", UriKind.Relative);
 
         public static Uri Start(StageId stageId) =>
-            new($"/stages/{stageId.Value}/start", UriKind.Relative);
+            new($"/api/stages/{stageId.Value}/start", UriKind.Relative);
 
         public static Uri ApplyProgression(StageId stageId, FixtureId fixtureId) =>
-            new($"/stages/{stageId.Value}/fixtures/{fixtureId.Value}/apply-progression", UriKind.Relative);
+            new($"/api/stages/{stageId.Value}/fixtures/{fixtureId.Value}/apply-progression", UriKind.Relative);
     }
 }

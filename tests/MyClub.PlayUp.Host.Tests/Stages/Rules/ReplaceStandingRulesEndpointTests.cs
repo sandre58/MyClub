@@ -119,7 +119,7 @@ public sealed class ReplaceStandingRulesEndpointTests(HostPostgresFixture fixtur
     }
 
     private static Uri RulesUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/standing-rules", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/standing-rules", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

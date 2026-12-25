@@ -72,7 +72,7 @@ public sealed class CancelDrawEndpointTests(HostPostgresFixture fixture)
     }
 
     private static Uri CancelUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/cancel", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/cancel", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

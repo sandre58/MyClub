@@ -116,7 +116,7 @@ public sealed class StartStageEndpointTests(HostPostgresFixture fixture)
         GetCode(problem).Should().Be(StageErrorCodes.InvalidTransition);
     }
 
-    private static Uri StartUri(StageId stageId) => new($"/stages/{stageId.Value}/start", UriKind.Relative);
+    private static Uri StartUri(StageId stageId) => new($"/api/stages/{stageId.Value}/start", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

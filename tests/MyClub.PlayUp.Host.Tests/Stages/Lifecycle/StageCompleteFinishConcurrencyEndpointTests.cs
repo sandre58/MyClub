@@ -166,10 +166,10 @@ public sealed class StageCompleteFinishConcurrencyEndpointTests(HostPostgresFixt
             };
 
     private static Uri CompleteUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/complete", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/complete", UriKind.Relative);
 
     private static Uri FinishUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/finish", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/finish", UriKind.Relative);
 
     private sealed record CompleteFinishSeed(CompetitionId CompetitionId, StageId StageId, MatchId LiveMatchId);
 }

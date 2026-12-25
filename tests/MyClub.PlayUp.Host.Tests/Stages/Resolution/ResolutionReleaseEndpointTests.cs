@@ -474,13 +474,13 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
 
     private static async Task<HttpResponseMessage> PreviewAsync(HttpClient client, Seed seeded) =>
         await client.PostAsJsonAsync(
-            $"/stages/{seeded.StageId}/resolution/release-preview",
+            $"/api/stages/{seeded.StageId}/resolution/release-preview",
             new ResolutionReleasePreviewRequest(seeded.Target, seeded.EntryId, seeded.SlotKey, seeded.GroupId),
             HostJson.Options);
 
     private static async Task<HttpResponseMessage> ConfirmAsync(HttpClient client, Seed seeded, string token) =>
         await client.PostAsJsonAsync(
-            $"/stages/{seeded.StageId}/resolution/release",
+            $"/api/stages/{seeded.StageId}/resolution/release",
             new ResolutionReleaseConfirmRequest(seeded.Target, seeded.EntryId, seeded.SlotKey, seeded.GroupId, token),
             HostJson.Options);
 
@@ -488,7 +488,7 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
         HttpClient client,
         Guid competitionId)
     {
-        using var response = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var response = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var view = await response.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         view.Should().NotBeNull();

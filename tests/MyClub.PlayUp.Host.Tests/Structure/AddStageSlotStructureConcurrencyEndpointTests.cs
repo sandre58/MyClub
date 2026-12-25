@@ -166,16 +166,16 @@ public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFi
     }
 
     private static Task<HttpResponseMessage> PostAddSlotAsync(HttpClient client, StageId stageId, string slotKey) =>
-        client.PostAsJsonAsync($"/stages/{stageId.Value}/slots", new AddStageSlotRequest(slotKey), HostJson.Options);
+        client.PostAsJsonAsync($"/api/stages/{stageId.Value}/slots", new AddStageSlotRequest(slotKey), HostJson.Options);
 
     private static Task<HttpResponseMessage> PutRebuildCupAsync(HttpClient client, StageId stageId, int bracketSize) =>
         client.PutAsJsonAsync(
-            $"/stages/{stageId.Value}/structure",
+            $"/api/stages/{stageId.Value}/structure",
             new RebuildStageStructureRequest(StructureFormatKind.Cup, BracketSize: bracketSize),
             HostJson.Options);
 
     private static Uri ApplyUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/apply", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/apply", UriKind.Relative);
 
     private async Task<SlotDrawSeed> SeedPublishedSlotDrawAsync(PlayUpWebApplicationFactory factory)
     {

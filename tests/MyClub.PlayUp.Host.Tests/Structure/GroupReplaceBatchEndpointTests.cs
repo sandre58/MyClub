@@ -76,7 +76,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
             new { replacementEntryId = Guid.Empty },
             HostJson.Options);
         using var unknown = await client.PostAsJsonAsync(
-            $"/stages/{Guid.NewGuid()}/groups/{seed.GroupId.Value}/entries/{seed.Entries[0].Value}/replace",
+            $"/api/stages/{Guid.NewGuid()}/groups/{seed.GroupId.Value}/entries/{seed.Entries[0].Value}/replace",
             new { replacementEntryId = seed.Entries[1].Value },
             HostJson.Options);
 
@@ -283,7 +283,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
             () => client.PutAsync(EntryUri(seed, seed.Entries[0]), null),
             () => client.PutAsync(
                 new Uri(
-                    $"/stages/{seed.StageId.Value}/groups/{seed.OtherGroupId.Value}/entries/{seed.Entries[0].Value}",
+                    $"/api/stages/{seed.StageId.Value}/groups/{seed.OtherGroupId.Value}/entries/{seed.Entries[0].Value}",
                     UriKind.Relative),
                 null));
 
@@ -308,7 +308,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{seed.StageId.Value}/groups/{Guid.NewGuid()}/entries",
+            $"/api/stages/{seed.StageId.Value}/groups/{Guid.NewGuid()}/entries",
             new { entryIds = new[] { seed.Entries[0].Value } },
             HostJson.Options);
 
@@ -329,19 +329,19 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
 
     private static Uri ReplaceUri(Seed seed, EntryId occupant) =>
         new(
-            $"/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/entries/{occupant.Value}/replace",
+            $"/api/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/entries/{occupant.Value}/replace",
             UriKind.Relative);
 
     private static Uri BatchUri(Seed seed) =>
-        new($"/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/entries", UriKind.Relative);
+        new($"/api/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/entries", UriKind.Relative);
 
     private static Uri EntryUri(Seed seed, EntryId entryId) =>
         new(
-            $"/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/entries/{entryId.Value}",
+            $"/api/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/entries/{entryId.Value}",
             UriKind.Relative);
 
     private static Uri DeleteUri(CompetitionId competitionId, EntryId entryId) =>
-        new($"/competitions/{competitionId.Value}/entries/{entryId.Value}/delete", UriKind.Relative);
+        new($"/api/competitions/{competitionId.Value}/entries/{entryId.Value}/delete", UriKind.Relative);
 
     /// <summary>
     /// Holds the competition advisory lock, starts both writes, and releases the lock only once both are waiting on it.

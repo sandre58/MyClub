@@ -22,7 +22,7 @@ using Xunit;
 namespace MyClub.PlayUp.Host.Tests;
 
 /// <summary>
-/// Tirage read model on <c>GET /stages/{id}</c>, written against main after #151.
+/// Tirage read model on <c>GET /api/stages/{id}</c>, written against main after #151.
 /// </summary>
 [Collection("host-postgres-3")]
 [Trait("Category", "Integration")]
@@ -39,7 +39,7 @@ public sealed class StageDrawDisplayEndpointTests(HostPostgresFixture fixture)
         var drawId = await CreatePartialDrawAsync(client, seed.StageId);
 
         using (var inputs = await client.PostAsJsonAsync(
-            $"/stages/{seed.StageId.Value}/draws/{drawId.Value}/inputs",
+            $"/api/stages/{seed.StageId.Value}/draws/{drawId.Value}/inputs",
             new ConfigureDrawInputsRequest(DrawInputsIntent.Partial),
             HostJson.Options))
         {
@@ -47,13 +47,13 @@ public sealed class StageDrawDisplayEndpointTests(HostPostgresFixture fixture)
         }
 
         using (var generate = await client.PostAsync(
-            $"/stages/{seed.StageId.Value}/draws/{drawId.Value}/generate",
+            $"/api/stages/{seed.StageId.Value}/draws/{drawId.Value}/generate",
             content: null))
         {
             generate.EnsureSuccessStatusCode();
         }
 
-        using var response = await client.GetAsync($"/stages/{seed.StageId.Value}");
+        using var response = await client.GetAsync($"/api/stages/{seed.StageId.Value}");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         using var document = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
         var root = document.RootElement;
@@ -93,7 +93,7 @@ public sealed class StageDrawDisplayEndpointTests(HostPostgresFixture fixture)
         var drawId = await CreatePartialDrawAsync(client, seed.StageId);
 
         using (var inputs = await client.PostAsJsonAsync(
-            $"/stages/{seed.StageId.Value}/draws/{drawId.Value}/inputs",
+            $"/api/stages/{seed.StageId.Value}/draws/{drawId.Value}/inputs",
             new ConfigureDrawInputsRequest(DrawInputsIntent.Partial),
             HostJson.Options))
         {
@@ -101,14 +101,14 @@ public sealed class StageDrawDisplayEndpointTests(HostPostgresFixture fixture)
         }
 
         using (var generate = await client.PostAsync(
-            $"/stages/{seed.StageId.Value}/draws/{drawId.Value}/generate",
+            $"/api/stages/{seed.StageId.Value}/draws/{drawId.Value}/generate",
             content: null))
         {
             generate.EnsureSuccessStatusCode();
         }
 
         using (var apply = await client.PostAsync(
-            $"/stages/{seed.StageId.Value}/draws/{drawId.Value}/publish-and-apply",
+            $"/api/stages/{seed.StageId.Value}/draws/{drawId.Value}/publish-and-apply",
             content: null))
         {
             apply.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -124,7 +124,7 @@ public sealed class StageDrawDisplayEndpointTests(HostPostgresFixture fixture)
             cell.CellState == SlotDrawCellState.Drawn && cell.Origin == DrawPlacementOrigin.Draw);
 
         using (var cancel = await client.PostAsync(
-            $"/stages/{seed.StageId.Value}/draws/{drawId.Value}/cancel",
+            $"/api/stages/{seed.StageId.Value}/draws/{drawId.Value}/cancel",
             content: null))
         {
             cancel.EnsureSuccessStatusCode();
@@ -134,13 +134,13 @@ public sealed class StageDrawDisplayEndpointTests(HostPostgresFixture fixture)
         cancelled.Should().BeEquivalentTo(published);
 
         using var release = await client.PostAsync(
-            $"/stages/{seed.StageId.Value}/draws/{drawId.Value}/release-aligned-placements",
+            $"/api/stages/{seed.StageId.Value}/draws/{drawId.Value}/release-aligned-placements",
             content: null);
         release.EnsureSuccessStatusCode();
 
         (await ReadCellsAsync(client, seed.StageId)).Should().BeEquivalentTo(published);
 
-        using var after = await client.GetAsync($"/stages/{seed.StageId.Value}");
+        using var after = await client.GetAsync($"/api/stages/{seed.StageId.Value}");
         var overview = await after.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options);
         overview!.Slots.Should().ContainSingle(slot => slot.SlotKey == "S1" && slot.EntryId == seed.Entries[0].Value);
         overview.Slots.Where(slot => slot.SlotKey != "S1").Should().OnlyContain(slot => slot.EntryId == null);
@@ -152,7 +152,7 @@ public sealed class StageDrawDisplayEndpointTests(HostPostgresFixture fixture)
         HttpClient client,
         StageId stageId)
     {
-        using var response = await client.GetAsync($"/stages/{stageId.Value}");
+        using var response = await client.GetAsync($"/api/stages/{stageId.Value}");
         response.EnsureSuccessStatusCode();
         var overview = await response.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options);
         var draw = overview!.Draws.Should().ContainSingle().Subject;
@@ -194,7 +194,7 @@ public sealed class StageDrawDisplayEndpointTests(HostPostgresFixture fixture)
     private static async Task<DrawId> CreatePartialDrawAsync(HttpClient client, StageId stageId)
     {
         using var create = await client.PostAsJsonAsync(
-            $"/stages/{stageId.Value}/draws",
+            $"/api/stages/{stageId.Value}/draws",
             new CreateDrawRequest(DrawResolutionKind.Slot, DrawInputsIntent.Partial),
             HostJson.Options);
         create.EnsureSuccessStatusCode();

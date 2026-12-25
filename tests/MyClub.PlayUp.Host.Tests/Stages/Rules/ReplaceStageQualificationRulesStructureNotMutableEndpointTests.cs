@@ -33,13 +33,13 @@ public sealed class ReplaceStageQualificationRulesStructureNotMutableEndpointTes
         var stageId = await SeedReadyChampionshipAsync(factory);
 
         using var client = factory.CreateClient();
-        using (var startStage = await client.PostAsync($"/stages/{stageId.Value}/start", content: null))
+        using (var startStage = await client.PostAsync($"/api/stages/{stageId.Value}/start", content: null))
         {
             startStage.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         using var response = await client.PutAsJsonAsync(
-            $"/stages/{stageId.Value}/qualification-rules",
+            $"/api/stages/{stageId.Value}/qualification-rules",
             new ReplaceStageQualificationRulesRequest(Clear: true),
             HostJson.Options);
 

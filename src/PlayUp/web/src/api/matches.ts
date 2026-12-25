@@ -15,27 +15,27 @@ import type {
 } from '../types';
 import { getJson, postNoContent, sendNoContent } from './http';
 
-/** Relative URL → Vite proxy → Host GET /competitions/{id}/matches-hub */
+/** Host GET /api/competitions/{id}/matches-hub */
 export function fetchMatchHub(competitionId: string): Promise<MatchHubView> {
   return getJson(`/competitions/${competitionId}/matches-hub`);
 }
 
-/** Relative URL → Vite proxy → Host GET /stages/{id}/matches */
+/** Host GET /api/stages/{id}/matches */
 export function fetchMatchesByStage(stageId: string): Promise<MatchSummary[]> {
   return getJson(`/stages/${stageId}/matches`);
 }
 
-/** Relative URL → Vite proxy → Host GET /matches/{id} */
+/** Host GET /api/matches/{id} */
 export function fetchMatchDetail(matchId: string): Promise<MatchDetail> {
   return getJson(`/matches/${matchId}`);
 }
 
-/** POST /matches/{id}/start → 204 */
+/** POST /api/matches/{id}/start → 204 */
 export function startMatch(matchId: string): Promise<void> {
   return postNoContent(`/matches/${matchId}/start`);
 }
 
-/** POST /matches/{id}/finish → 204 */
+/** POST /api/matches/{id}/finish → 204 */
 export function finishMatch(
   matchId: string,
   request: FinishMatchRequest,
@@ -43,7 +43,7 @@ export function finishMatch(
   return postNoContent(`/matches/${matchId}/finish`, request);
 }
 
-/** PUT /matches/{id}/running-score → 204 (Live only; absolute). */
+/** PUT /api/matches/{id}/running-score → 204 (Live only; absolute). */
 export function setRunningScore(
   matchId: string,
   score: MatchScore,
@@ -54,7 +54,7 @@ export function setRunningScore(
   });
 }
 
-/** POST /matches/{id}/declared-participations → 204 */
+/** POST /api/matches/{id}/declared-participations → 204 */
 export function addDeclaredParticipation(
   matchId: string,
   request: AddDeclaredParticipationRequest,
@@ -62,7 +62,7 @@ export function addDeclaredParticipation(
   return postNoContent(`/matches/${matchId}/declared-participations`, request);
 }
 
-/** DELETE /matches/{id}/declared-participations/{memberId} → 204 */
+/** DELETE /api/matches/{id}/declared-participations/{memberId} → 204 */
 export function removeDeclaredParticipation(
   matchId: string,
   memberId: string,
@@ -99,7 +99,7 @@ export function setDeclaredParticipationJerseyNumber(
   );
 }
 
-/** POST /matches/{id}/recorded-goals → 204 (facts only; Live RS is a separate call). */
+/** POST /api/matches/{id}/recorded-goals → 204 (facts only; Live RS is a separate call). */
 export function recordGoal(
   matchId: string,
   request: RecordGoalRequest,
@@ -107,7 +107,7 @@ export function recordGoal(
   return postNoContent(`/matches/${matchId}/recorded-goals`, request);
 }
 
-/** PUT /matches/{id}/recorded-goals/{goalId} → 204 */
+/** PUT /api/matches/{id}/recorded-goals/{goalId} → 204 */
 export function correctRecordedGoal(
   matchId: string,
   goalId: string,
@@ -120,7 +120,7 @@ export function correctRecordedGoal(
   );
 }
 
-/** DELETE /matches/{id}/recorded-goals/{goalId} → 204 */
+/** DELETE /api/matches/{id}/recorded-goals/{goalId} → 204 */
 export function removeRecordedGoal(
   matchId: string,
   goalId: string,
@@ -131,7 +131,7 @@ export function removeRecordedGoal(
   );
 }
 
-/** POST /matches/{id}/recorded-substitutions → 204 */
+/** POST /api/matches/{id}/recorded-substitutions → 204 */
 export function recordSubstitution(
   matchId: string,
   request: RecordSubstitutionRequest,
@@ -139,7 +139,7 @@ export function recordSubstitution(
   return postNoContent(`/matches/${matchId}/recorded-substitutions`, request);
 }
 
-/** PUT /matches/{id}/recorded-substitutions/{substitutionId} → 204 */
+/** PUT /api/matches/{id}/recorded-substitutions/{substitutionId} → 204 */
 export function correctRecordedSubstitution(
   matchId: string,
   substitutionId: string,
@@ -152,7 +152,7 @@ export function correctRecordedSubstitution(
   );
 }
 
-/** DELETE /matches/{id}/recorded-substitutions/{substitutionId} → 204 */
+/** DELETE /api/matches/{id}/recorded-substitutions/{substitutionId} → 204 */
 export function removeRecordedSubstitution(
   matchId: string,
   substitutionId: string,
@@ -163,7 +163,7 @@ export function removeRecordedSubstitution(
   );
 }
 
-/** POST /matches/{id}/recorded-disciplinary-events → 204 */
+/** POST /api/matches/{id}/recorded-disciplinary-events → 204 */
 export function recordDisciplinaryEvent(
   matchId: string,
   request: RecordDisciplinaryEventRequest,
@@ -174,7 +174,7 @@ export function recordDisciplinaryEvent(
   );
 }
 
-/** PUT /matches/{id}/recorded-disciplinary-events/{disciplinaryEventId} → 204 */
+/** PUT /api/matches/{id}/recorded-disciplinary-events/{disciplinaryEventId} → 204 */
 export function correctRecordedDisciplinaryEvent(
   matchId: string,
   disciplinaryEventId: string,
@@ -187,7 +187,7 @@ export function correctRecordedDisciplinaryEvent(
   );
 }
 
-/** DELETE /matches/{id}/recorded-disciplinary-events/{disciplinaryEventId} → 204 */
+/** DELETE /api/matches/{id}/recorded-disciplinary-events/{disciplinaryEventId} → 204 */
 export function removeRecordedDisciplinaryEvent(
   matchId: string,
   disciplinaryEventId: string,

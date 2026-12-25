@@ -58,10 +58,10 @@ public sealed class StageRevertResumeEndpointTests(HostPostgresFixture fixture)
     }
 
     private static Uri RevertToReadyUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/revert-to-ready", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/revert-to-ready", UriKind.Relative);
 
     private static Uri ResumeUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/resume", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/resume", UriKind.Relative);
 
     private async Task<StageId> SeedRunningWithScheduledMatchesAsync(PlayUpWebApplicationFactory factory)
     {

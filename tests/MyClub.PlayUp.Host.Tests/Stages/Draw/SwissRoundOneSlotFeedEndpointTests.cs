@@ -33,7 +33,7 @@ public sealed class SwissRoundOneSlotFeedEndpointTests(HostPostgresFixture fixtu
 
         using var client = factory.CreateClient();
         using var response = await client.PutAsJsonAsync(
-            new Uri($"/stages/{sourceId.Value}/qualification-rules", UriKind.Relative),
+            new Uri($"/api/stages/{sourceId.Value}/qualification-rules", UriKind.Relative),
             new ReplaceStageQualificationRulesRequest(
             [
                 new QualificationIntentRequest(

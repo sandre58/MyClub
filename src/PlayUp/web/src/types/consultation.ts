@@ -1,5 +1,5 @@
 /**
- * GET /competitions/{id}/consultation — multi-consumer Read.
+ * GET /api/competitions/{id}/consultation — multi-consumer Read.
  */
 import type {
   CompetitionStatus,
@@ -12,7 +12,7 @@ import type {
 } from './enums';
 import type { EntrySide, MatchScore } from './matches';
 
-/** GET /competitions/{id}/consultation — multi-consumer Read (camelCase wire). */
+/** GET /api/competitions/{id}/consultation — multi-consumer Read (camelCase wire). */
 export interface ConsultationView {
   competitionId: string;
   name: string;

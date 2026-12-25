@@ -119,13 +119,13 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
     }
 
     private static Uri ProgressionRulesUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/progression-rules", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/progression-rules", UriKind.Relative);
 
     private static Uri ApplyDrawUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/apply", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/apply", UriKind.Relative);
 
     private static Uri PublishDrawUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/publish", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/publish", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

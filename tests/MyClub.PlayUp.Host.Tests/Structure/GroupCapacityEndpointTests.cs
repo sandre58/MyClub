@@ -28,7 +28,7 @@ public sealed class GroupCapacityEndpointTests(HostPostgresFixture fixture)
         var competitionId = await CreateCompetitionAsync(client, "Uniform");
 
         using var response = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Groups, GroupCount: 2, ParticipantsPerGroup: 4),
             HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -47,7 +47,7 @@ public sealed class GroupCapacityEndpointTests(HostPostgresFixture fixture)
         var competitionId = await CreateCompetitionAsync(client, "Het");
 
         using var response = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Groups, GroupCapacities: [4, 4, 3]),
             HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -58,7 +58,7 @@ public sealed class GroupCapacityEndpointTests(HostPostgresFixture fixture)
         hub.CompositionCapacity.Should().Be(11);
 
         var overview = await client.GetFromJsonAsync<StageOverviewDto>(
-            $"/stages/{hub.StageId}",
+            $"/api/stages/{hub.StageId}",
             HostJson.Options);
         overview!.Groups.Select(group => group.Name).Should().Equal("A", "B", "C");
         overview.Groups.Select(group => group.Capacity).Should().Equal(4, 4, 3);
@@ -71,21 +71,21 @@ public sealed class GroupCapacityEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var competitionId = await CreateCompetitionAsync(client, "Add");
         using var configure = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Groups, GroupCapacities: [4, 3]),
             HostJson.Options);
         var hub = (await configure.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Stages.Single();
 
         using var added = await client.PostAsJsonAsync(
-            $"/stages/{hub.StageId}/groups",
+            $"/api/stages/{hub.StageId}/groups",
             new AddStageGroupRequest("C", 5),
             HostJson.Options);
         added.StatusCode.Should().Be(HttpStatusCode.Created);
         var created = await added.Content.ReadFromJsonAsync<AddStageGroupResponse>(HostJson.Options);
         created!.Capacity.Should().Be(5);
 
-        var overview = await client.GetFromJsonAsync<StageOverviewDto>($"/stages/{hub.StageId}", HostJson.Options);
+        var overview = await client.GetFromJsonAsync<StageOverviewDto>($"/api/stages/{hub.StageId}", HostJson.Options);
         overview!.Groups.Select(group => group.Name).Should().Equal("A", "B", "C");
         overview.Groups.Select(group => group.Capacity).Should().Equal(4, 3, 5);
     }
@@ -97,25 +97,25 @@ public sealed class GroupCapacityEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var competitionId = await CreateCompetitionAsync(client, "Edit");
         using var configure = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Groups, GroupCount: 2, ParticipantsPerGroup: 4),
             HostJson.Options);
         var hub = (await configure.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Stages.Single();
-        var overview = await client.GetFromJsonAsync<StageOverviewDto>($"/stages/{hub.StageId}", HostJson.Options);
+        var overview = await client.GetFromJsonAsync<StageOverviewDto>($"/api/stages/{hub.StageId}", HostJson.Options);
         var groupId = overview!.Groups[1].Id;
 
         using var updated = await client.PutAsJsonAsync(
-            $"/stages/{hub.StageId}/groups/{groupId}/capacity",
+            $"/api/stages/{hub.StageId}/groups/{groupId}/capacity",
             new SetGroupCapacityRequest(3),
             HostJson.Options);
         updated.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var after = await client.GetFromJsonAsync<StageOverviewDto>($"/stages/{hub.StageId}", HostJson.Options);
+        var after = await client.GetFromJsonAsync<StageOverviewDto>($"/api/stages/{hub.StageId}", HostJson.Options);
         after!.Groups.Select(group => group.Capacity).Should().Equal(4, 3);
 
         using var refused = await client.PutAsJsonAsync(
-            $"/stages/{hub.StageId}/groups/{groupId}/capacity",
+            $"/api/stages/{hub.StageId}/groups/{groupId}/capacity",
             new SetGroupCapacityRequest(1),
             HostJson.Options);
         refused.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -126,7 +126,7 @@ public sealed class GroupCapacityEndpointTests(HostPostgresFixture fixture)
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client, string prefix)
     {
         using var createResponse = await client.PostAsJsonAsync(
-            "/competitions",
+            "/api/competitions",
             new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"),
             HostJson.Options);
         createResponse.EnsureSuccessStatusCode();

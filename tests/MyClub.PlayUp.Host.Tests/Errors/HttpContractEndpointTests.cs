@@ -37,7 +37,7 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
 
         using var createResponse = await client.PostAsJsonAsync(
-            "/competitions",
+            "/api/competitions",
             new CreateCompetitionRequest($"Contract {Guid.CreateVersion7():N}"),
             HostJson.Options);
         createResponse.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -58,7 +58,7 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
         var competitionId = await CreateCompetitionAsync(client, "MatContract");
         await AddEntriesAsync(client, competitionId, 4);
         using var structureResponse = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Championship),
             HostJson.Options);
         structureResponse.EnsureSuccessStatusCode();
@@ -74,7 +74,7 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
         }
 
         using var materializeResponse = await client.PostAsync(
-            $"/stages/{stageId}/matches/materialize",
+            $"/api/stages/{stageId}/matches/materialize",
             content: null);
         materializeResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
@@ -101,7 +101,7 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
         var competitionId = await CreateCompetitionAsync(client, "PresentedCodes");
         await AddEntriesAsync(client, competitionId, 4);
         using var structureResponse = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Championship),
             HostJson.Options);
         structureResponse.EnsureSuccessStatusCode();
@@ -114,7 +114,7 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
             prepare.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
-        using var getResponse = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var getResponse = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         getResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
         var json = await getResponse.Content.ReadAsStringAsync();
@@ -147,7 +147,7 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
         var competitionId = await CreateCompetitionAsync(client, "LifecycleContract");
         await AddEntriesAsync(client, competitionId, 4);
         using var structureResponse = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Championship),
             HostJson.Options);
         structureResponse.EnsureSuccessStatusCode();
@@ -155,7 +155,7 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
             .Structure.Format.PrimaryStageId!.Value;
         await HostStageHttpHelpers.FillRootCompositionFromActiveEntriesAsync(factory, competitionId, stageId);
 
-        using var getResponse = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var getResponse = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         getResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
         var json = await getResponse.Content.ReadAsStringAsync();
@@ -183,7 +183,7 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
 
         using var client = factory.CreateClient();
         using var completeResponse = await client.PostAsync(
-            $"/stages/{stageId}/complete",
+            $"/api/stages/{stageId}/complete",
             content: null);
         completeResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
@@ -196,7 +196,7 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
         var stageId = await SeedRunningScheduledStageAsync(factory, clock);
 
         using var client = factory.CreateClient();
-        using var response = await client.PostAsync($"/stages/{stageId}/complete", content: null);
+        using var response = await client.PostAsync($"/api/stages/{stageId}/complete", content: null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -213,7 +213,7 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsync(
-            $"/stages/{leagueId}/qualification/apply",
+            $"/api/stages/{leagueId}/qualification/apply",
             content: null);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
 
@@ -237,7 +237,7 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client, string prefix)
     {
         using var createResponse = await client.PostAsJsonAsync(
-            "/competitions",
+            "/api/competitions",
             new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"),
             HostJson.Options);
         createResponse.EnsureSuccessStatusCode();
@@ -250,7 +250,7 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
         for (var i = 0; i < count; i++)
         {
             using var response = await client.PostAsJsonAsync(
-                $"/competitions/{competitionId}/entries",
+                $"/api/competitions/{competitionId}/entries",
                 new AddEntryRequest($"Team {i}"),
                 HostJson.Options);
             response.EnsureSuccessStatusCode();

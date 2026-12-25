@@ -37,7 +37,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
             8);
         await HostPrepareAndMaterializeRoundOneAsync(factory, client, stageId);
 
-        using var response = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var response = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var gauge = document.RootElement
@@ -57,7 +57,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var (competitionId, _) = await CreatePersistedTreeAsync(factory, StructureIntent.CupTree(8, 4, thirdPlaceEnabled: true), 16);
 
-        using var response = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var response = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var stage = document.RootElement.GetProperty("stages")[0];
@@ -79,7 +79,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var (competitionId, _) = await CreatePersistedTreeAsync(factory, StructureIntent.CupTree(12, 3, thirdPlaceEnabled: false), 24);
 
-        using var response = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var response = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var stage = document.RootElement.GetProperty("stages")[0];
         stage.GetProperty("compositionCapacity").GetInt32().Should().Be(24);
@@ -97,7 +97,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
             StructureIntent.CupTree(8, 4, thirdPlaceEnabled: true),
             16);
 
-        using var schematicResponse = await client.GetAsync($"/stages/{stageId}/schematic");
+        using var schematicResponse = await client.GetAsync($"/api/stages/{stageId}/schematic");
         schematicResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         using var document = JsonDocument.Parse(await schematicResponse.Content.ReadAsStringAsync());
         document.RootElement.GetProperty("cupShape").GetProperty("roundCount").GetInt32().Should().Be(4);
@@ -115,7 +115,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
             StructureIntent.CupTree(4, 3, thirdPlaceEnabled: true),
             8);
 
-        using var response = await client.GetAsync($"/stages/{stageId}");
+        using var response = await client.GetAsync($"/api/stages/{stageId}");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         document.RootElement.TryGetProperty("cupShape", out _).Should().BeFalse();
@@ -142,7 +142,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
         var fixtureId = await FinishPairWithoutProgressionAsync(factory, stageId, "P1");
         fixtureId.Should().NotBeNull();
 
-        using var attention = await client.GetAsync($"/competitions/{competitionId}/attention");
+        using var attention = await client.GetAsync($"/api/competitions/{competitionId}/attention");
         using var attentionDoc = JsonDocument.Parse(await attention.Content.ReadAsStringAsync());
         attentionDoc.RootElement.GetProperty("items")
             .EnumerateArray()
@@ -150,7 +150,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
             .Should()
             .Contain(NeedsAttentionAssembler.SourceProgressionPending);
 
-        using var overview = await client.GetAsync($"/competitions/{competitionId}/overview");
+        using var overview = await client.GetAsync($"/api/competitions/{competitionId}/overview");
         using var overviewDoc = JsonDocument.Parse(await overview.Content.ReadAsStringAsync());
         var codes = overviewDoc.RootElement
             .GetProperty("availableActions")
@@ -177,7 +177,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
         await HostPrepareAndMaterializeRoundOneAsync(factory, client, stageId);
         await PostOkAsync(client, HostUris.Start(new StageId(stageId)));
 
-        using var overview = await client.GetAsync($"/competitions/{competitionId}/overview");
+        using var overview = await client.GetAsync($"/api/competitions/{competitionId}/overview");
         using var overviewDoc = JsonDocument.Parse(await overview.Content.ReadAsStringAsync());
         var codes = overviewDoc.RootElement
             .GetProperty("availableActions")
@@ -186,7 +186,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
             .ToArray();
         codes.Should().Contain(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
 
-        using var structure = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var structure = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         using var structureDoc = JsonDocument.Parse(await structure.Content.ReadAsStringAsync());
         var materialize = structureDoc.RootElement.GetProperty("stages")[0].GetProperty("materialize");
         materialize.GetProperty("commandEnabled").GetBoolean().Should().BeTrue();
@@ -217,7 +217,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
             HostUris.MaterializeFromSlots(new StageId(stageId)),
             new MaterializeCupFromOccupiedSlotsRequest(PlanEntireRound: true));
 
-        using var overview = await client.GetAsync($"/competitions/{competitionId}/overview");
+        using var overview = await client.GetAsync($"/api/competitions/{competitionId}/overview");
         using var overviewDoc = JsonDocument.Parse(await overview.Content.ReadAsStringAsync());
         overviewDoc.RootElement.GetProperty("availableActions")
             .EnumerateArray()
@@ -225,7 +225,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
             .Should()
             .NotContain(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
 
-        using var structure = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var structure = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         using var structureDoc = JsonDocument.Parse(await structure.Content.ReadAsStringAsync());
         var stage = structureDoc.RootElement.GetProperty("stages")[0];
         stage.GetProperty("materialize").GetProperty("commandEnabled").GetBoolean().Should().BeFalse();
@@ -247,7 +247,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
             8);
         await HostPrepareAndMaterializeRoundOneAsync(factory, client, stageId);
 
-        using var structure = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var structure = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         using var document = JsonDocument.Parse(await structure.Content.ReadAsStringAsync());
         var rows = document.RootElement
             .GetProperty("stages")[0]
@@ -349,12 +349,12 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
     private static class HostUris
     {
         public static Uri Prepare(StageId stageId) =>
-            new($"/stages/{stageId.Value}/prepare", UriKind.Relative);
+            new($"/api/stages/{stageId.Value}/prepare", UriKind.Relative);
 
         public static Uri Start(StageId stageId) =>
-            new($"/stages/{stageId.Value}/start", UriKind.Relative);
+            new($"/api/stages/{stageId.Value}/start", UriKind.Relative);
 
         public static Uri MaterializeFromSlots(StageId stageId) =>
-            new($"/stages/{stageId.Value}/matches/materialize-from-slots", UriKind.Relative);
+            new($"/api/stages/{stageId.Value}/matches/materialize-from-slots", UriKind.Relative);
     }
 }

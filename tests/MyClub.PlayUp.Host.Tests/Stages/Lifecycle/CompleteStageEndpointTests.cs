@@ -112,7 +112,7 @@ public sealed class CompleteStageEndpointTests(HostPostgresFixture fixture)
         GetCode(problem).Should().Be(StageErrorCodes.CompletionNotAllowed);
     }
 
-    private static Uri CompleteUri(StageId stageId) => new($"/stages/{stageId.Value}/complete", UriKind.Relative);
+    private static Uri CompleteUri(StageId stageId) => new($"/api/stages/{stageId.Value}/complete", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails? problem) =>
         problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null

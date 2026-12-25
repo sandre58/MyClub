@@ -40,26 +40,26 @@ public sealed class ErrorFormatEndpointTests(HostPostgresFixture fixture)
             environment: environment,
             configureServices: services => services.AddSingleton<ILogEventSink>(sink));
         using var client = factory.CreateClient();
-        var stage = $"/stages/{Guid.NewGuid()}";
+        var stage = $"/api/stages/{Guid.NewGuid()}";
         var group = $"{stage}/groups/{Guid.NewGuid()}";
         const string structure = ApplicationErrorCodes.InvalidStructureIntent;
 
         var cases = new (HttpMethod Method, string Url, HttpContent? Content, HttpStatusCode Status, string? Code)[]
         {
             (HttpMethod.Get, "/unknown-route", null, HttpStatusCode.NotFound, null),
-            (HttpMethod.Patch, "/competitions", null, HttpStatusCode.MethodNotAllowed, null),
-            (HttpMethod.Post, "/competitions", Text("x", "text/plain"), HttpStatusCode.UnsupportedMediaType, null),
+            (HttpMethod.Patch, "/api/competitions", null, HttpStatusCode.MethodNotAllowed, null),
+            (HttpMethod.Post, "/api/competitions", Text("x", "text/plain"), HttpStatusCode.UnsupportedMediaType, null),
             (HttpMethod.Put, $"{stage}/slots/A/assignment", Text("x", "text/plain"), HttpStatusCode.UnsupportedMediaType, null),
-            (HttpMethod.Post, "/competitions", Text(string.Empty, Json), HttpStatusCode.BadRequest, null),
-            (HttpMethod.Post, "/competitions", Text("{", Json), HttpStatusCode.BadRequest, null),
+            (HttpMethod.Post, "/api/competitions", Text(string.Empty, Json), HttpStatusCode.BadRequest, null),
+            (HttpMethod.Post, "/api/competitions", Text("{", Json), HttpStatusCode.BadRequest, null),
             (HttpMethod.Post, $"{group}/entries/{Guid.NewGuid()}/replace", Text($$"""{"replacementEntryId":"{{Guid.Empty}}"}""", Json), HttpStatusCode.BadRequest, structure),
             (HttpMethod.Post, $"{group}/entries", Text("""{"entryIds":[]}""", Json), HttpStatusCode.BadRequest, structure),
             (HttpMethod.Put, $"{group}/membership", Text("{}", Json), HttpStatusCode.BadRequest, structure),
             (HttpMethod.Put, $"{stage}/match-generation-format", Text("""{"format":"Unknown"}""", Json), HttpStatusCode.BadRequest, structure),
             (HttpMethod.Post, $"{stage}/draws", Text("""{"kind":"Slot","intent":"Unknown"}""", Json), HttpStatusCode.BadRequest, ApplicationErrorCodes.DrawInputsIntentNotSupported),
-            (HttpMethod.Post, "/media", Text("{}", Json), HttpStatusCode.BadRequest, null),
-            (HttpMethod.Post, "/media", new MultipartFormDataContent { { new StringContent("x"), "other" } }, HttpStatusCode.BadRequest, null),
-            (HttpMethod.Post, "/media", Text("garbage", "multipart/form-data; boundary=abc"), HttpStatusCode.BadRequest, null)
+            (HttpMethod.Post, "/api/media", Text("{}", Json), HttpStatusCode.BadRequest, null),
+            (HttpMethod.Post, "/api/media", new MultipartFormDataContent { { new StringContent("x"), "other" } }, HttpStatusCode.BadRequest, null),
+            (HttpMethod.Post, "/api/media", Text("garbage", "multipart/form-data; boundary=abc"), HttpStatusCode.BadRequest, null)
         };
 
         foreach (var (method, url, content, status, code) in cases)
@@ -78,7 +78,7 @@ public sealed class ErrorFormatEndpointTests(HostPostgresFixture fixture)
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
-        foreach (var url in new[] { "/unknown-route", $"/media/{Guid.NewGuid()}/content" })
+        foreach (var url in new[] { "/unknown-route", $"/api/media/{Guid.NewGuid()}/content" })
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("image/png"));
@@ -98,7 +98,7 @@ public sealed class ErrorFormatEndpointTests(HostPostgresFixture fixture)
             fixture.ConnectionString,
             mediaConnectionString: unreachableMedia);
         using var client = factory.CreateClient();
-        using var request = new HttpRequestMessage(HttpMethod.Get, $"/media/{Guid.NewGuid()}");
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/media/{Guid.NewGuid()}");
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("image/png"));
 
         await AssertProblemAsync(client, request, HttpStatusCode.InternalServerError, null);

@@ -89,7 +89,7 @@ import {
 } from './overviewComposition';
 import './overview.css';
 /**
- * Competition Overview — GET /competitions/{id}/overview.
+ * Competition Overview — GET /api/competitions/{id}/overview.
  * Composes Read facts (prominence, situations, actions); does not recompute domain rules.
  */
 export function CompetitionOverviewPage() {

@@ -623,24 +623,24 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
 
     private static Task<HttpResponseMessage> PostCupGenerationAsync(HttpClient client, StageId stageId) =>
         client.PostAsJsonAsync(
-            new Uri($"/stages/{stageId.Value}/matches/materialize-from-slots", UriKind.Relative),
+            new Uri($"/api/stages/{stageId.Value}/matches/materialize-from-slots", UriKind.Relative),
             new MaterializeCupFromOccupiedSlotsRequest(PlanEntireRound: true),
             HostJson.Options);
 
     private static Task<HttpResponseMessage> PostDematerializeAsync(HttpClient client, StageId stageId) =>
-        client.PostAsync(new Uri($"/stages/{stageId.Value}/matches/dematerialize", UriKind.Relative), content: null);
+        client.PostAsync(new Uri($"/api/stages/{stageId.Value}/matches/dematerialize", UriKind.Relative), content: null);
 
     private static string AssignmentPath(StageId stageId, string slotKey) =>
-        $"/stages/{stageId.Value}/slots/{Uri.EscapeDataString(slotKey)}/assignment";
+        $"/api/stages/{stageId.Value}/slots/{Uri.EscapeDataString(slotKey)}/assignment";
 
     private static Uri MaterializePath(StageId stageId) =>
-        new($"/stages/{stageId.Value}/matches/materialize", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/matches/materialize", UriKind.Relative);
 
     private static Uri MembershipPath(StageId stageId, GroupId groupId) =>
-        new($"/stages/{stageId.Value}/groups/{groupId.Value}/membership", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/groups/{groupId.Value}/membership", UriKind.Relative);
 
     private static Uri ApplyDrawPath(StageId stageId, Guid drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId}/apply", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId}/apply", UriKind.Relative);
 
     private async Task AssertCupSqlAsync(StageId stageId)
     {

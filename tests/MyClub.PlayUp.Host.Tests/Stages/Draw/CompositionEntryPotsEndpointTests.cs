@@ -32,8 +32,8 @@ public sealed class CompositionEntryPotsEndpointTests(HostPostgresFixture fixtur
         var withoutPots = await SeedAsync(factory, pots: false);
         using var client = factory.CreateClient();
 
-        using var present = await client.GetAsync($"/competitions/{withPots.CompetitionId}/structure");
-        using var absent = await client.GetAsync($"/competitions/{withoutPots.CompetitionId}/structure");
+        using var present = await client.GetAsync($"/api/competitions/{withPots.CompetitionId}/structure");
+        using var absent = await client.GetAsync($"/api/competitions/{withoutPots.CompetitionId}/structure");
 
         present.StatusCode.Should().Be(HttpStatusCode.OK);
         absent.StatusCode.Should().Be(HttpStatusCode.OK);

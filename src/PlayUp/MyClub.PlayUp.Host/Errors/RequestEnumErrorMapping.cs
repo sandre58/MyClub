@@ -9,6 +9,7 @@ using System.Text.RegularExpressions;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Host.Hosting;
 using MyClub.PlayUp.Host.Serialization;
 
 namespace MyClub.PlayUp.Host.Errors;
@@ -32,7 +33,14 @@ internal static partial class RequestEnumErrorMapping
         }
 
         var path = ArrayIndexRegex().Replace(jsonPath, "[]");
-        var route = request.Path.Value ?? string.Empty;
+
+        // The patterns below describe routes relative to the API root.
+        if (!request.Path.StartsWithSegments(ApiRoutes.Prefix, out var relativePath))
+        {
+            return null;
+        }
+
+        var route = relativePath.Value ?? string.Empty;
         foreach (var (method, routePattern, fieldPath, code) in Fields)
         {
             if (HttpMethods.Equals(request.Method, method)

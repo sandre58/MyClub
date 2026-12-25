@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using MyClub.Media.Application;
 using MyClub.Media.Domain;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Hosting;
 
 namespace MyClub.PlayUp.Host.Endpoints;
 
@@ -38,7 +39,7 @@ internal static class MediaEndpoints
                 var metadata = await mediaService
                     .CreateAsync(stream, file.ContentType, file.Length, file.FileName, cancellationToken);
 
-                return Results.Created($"/media/{metadata.Id}", metadata);
+                return Results.Created($"{ApiRoutes.Prefix}/media/{metadata.Id}", metadata);
             })
             .WithMetadata(new RequestSizeLimitAttribute(MediaPolicies.MaxByteSize + MultipartEnvelopeAllowance));
 

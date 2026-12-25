@@ -38,7 +38,7 @@ public sealed class CompetitionSuspendResumeEndpointTests(HostPostgresFixture fi
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        using var overview = await client.GetAsync($"/competitions/{competitionId.Value}/overview");
+        using var overview = await client.GetAsync($"/api/competitions/{competitionId.Value}/overview");
         overview.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await overview.Content.ReadFromJsonAsync<OverviewViewDto>(HostJson.Options);
         body.Should().NotBeNull();
@@ -63,7 +63,7 @@ public sealed class CompetitionSuspendResumeEndpointTests(HostPostgresFixture fi
         var (competitionId, stageId) = await SeedCompetitionAndStageSuspendedAsync(factory);
         using var client = factory.CreateClient();
 
-        using var before = await client.GetAsync($"/competitions/{competitionId.Value}/overview");
+        using var before = await client.GetAsync($"/api/competitions/{competitionId.Value}/overview");
         before.StatusCode.Should().Be(HttpStatusCode.OK);
         var beforeBody = await before.Content.ReadFromJsonAsync<OverviewViewDto>(HostJson.Options);
         beforeBody!.AvailableActions.Should().Contain(action =>
@@ -82,7 +82,7 @@ public sealed class CompetitionSuspendResumeEndpointTests(HostPostgresFixture fi
         competition!.Status.Should().Be(CompetitionStatus.Running);
         stage!.Status.Should().Be(StageStatus.Suspended);
 
-        using var after = await client.GetAsync($"/competitions/{competitionId.Value}/overview");
+        using var after = await client.GetAsync($"/api/competitions/{competitionId.Value}/overview");
         var afterBody = await after.Content.ReadFromJsonAsync<OverviewViewDto>(HostJson.Options);
         afterBody!.Status.Should().Be(CompetitionStatus.Running);
         afterBody.AvailableActions.Should().Contain(action =>
@@ -137,10 +137,10 @@ public sealed class CompetitionSuspendResumeEndpointTests(HostPostgresFixture fi
     }
 
     private static Uri SuspendUri(CompetitionId competitionId) =>
-        new($"/competitions/{competitionId.Value}/suspend", UriKind.Relative);
+        new($"/api/competitions/{competitionId.Value}/suspend", UriKind.Relative);
 
     private static Uri ResumeUri(CompetitionId competitionId) =>
-        new($"/competitions/{competitionId.Value}/resume", UriKind.Relative);
+        new($"/api/competitions/{competitionId.Value}/resume", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

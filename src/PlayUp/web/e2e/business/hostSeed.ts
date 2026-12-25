@@ -3,7 +3,9 @@ import type { APIRequestContext } from '@playwright/test';
 const DEFAULT_API_BASE = 'http://127.0.0.1:5287';
 
 export function playUpApiBase(): string {
-  return process.env.PLAYUP_API_URL?.replace(/\/$/, '') ?? DEFAULT_API_BASE;
+  const host =
+    process.env.PLAYUP_API_URL?.replace(/\/$/, '') ?? DEFAULT_API_BASE;
+  return `${host}/api`;
 }
 
 type CompetitionListItem = {
@@ -57,7 +59,7 @@ export async function findChampionshipReadyCompetition(
   const response = await request.get(`${playUpApiBase()}/competitions`);
   if (!response.ok()) {
     throw new Error(
-      `GET /competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
+      `GET /api/competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
     );
   }
 
@@ -77,7 +79,7 @@ export async function findRecetteG1GroupsCompetition(
   const response = await request.get(`${playUpApiBase()}/competitions`);
   if (!response.ok()) {
     throw new Error(
-      `GET /competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
+      `GET /api/competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
     );
   }
 
@@ -107,7 +109,7 @@ async function findCompetitionByName(
   const response = await request.get(`${playUpApiBase()}/competitions`);
   if (!response.ok()) {
     throw new Error(
-      `GET /competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
+      `GET /api/competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
     );
   }
   const list = (await response.json()) as CompetitionListItem[];
@@ -142,7 +144,7 @@ export async function ensureSwissTourOneHostFixture(
     if (!create.ok()) {
       const body = await create.text();
       throw new Error(
-        `POST /competitions failed (${create.status()}): ${body}`,
+        `POST /api/competitions failed (${create.status()}): ${body}`,
       );
     }
     competition = (await create.json()) as CompetitionListItem;
@@ -248,7 +250,7 @@ export async function ensureSwissFiveTeamHostFixture(
     });
     if (!create.ok()) {
       throw new Error(
-        `POST /competitions failed (${create.status()}): ${await create.text()}`,
+        `POST /api/competitions failed (${create.status()}): ${await create.text()}`,
       );
     }
     competition = (await create.json()) as CompetitionListItem;
@@ -377,7 +379,7 @@ export async function findSwissReadyCompetition(
   const response = await request.get(`${playUpApiBase()}/competitions`);
   if (!response.ok()) {
     throw new Error(
-      `GET /competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
+      `GET /api/competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
     );
   }
 
@@ -397,7 +399,7 @@ export async function findCupCompositionCompleteCompetition(
   const response = await request.get(`${playUpApiBase()}/competitions`);
   if (!response.ok()) {
     throw new Error(
-      `GET /competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
+      `GET /api/competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
     );
   }
 
@@ -421,7 +423,7 @@ export async function getPrimaryStageId(
   if (!response.ok()) {
     const body = await response.text();
     throw new Error(
-      `GET /competitions/${competitionId}/structure failed (${response.status()}): ${body}`,
+      `GET /api/competitions/${competitionId}/structure failed (${response.status()}): ${body}`,
     );
   }
 
@@ -445,7 +447,7 @@ export async function getStructureMaterializationState(
   if (!response.ok()) {
     const body = await response.text();
     throw new Error(
-      `GET /competitions/${competitionId}/structure failed (${response.status()}): ${body}`,
+      `GET /api/competitions/${competitionId}/structure failed (${response.status()}): ${body}`,
     );
   }
 
@@ -473,7 +475,7 @@ export async function runGroupsMaterializeMatches(
   if (!response.ok()) {
     const body = await response.text();
     throw new Error(
-      `POST /stages/${stageId}/matches/materialize failed (${response.status()}): ${body}`,
+      `POST /api/stages/${stageId}/matches/materialize failed (${response.status()}): ${body}`,
     );
   }
 
@@ -493,7 +495,7 @@ export async function runCupSlotDrawPublishAndApply(
   if (!create.ok()) {
     const body = await create.text();
     throw new Error(
-      `POST /stages/${stageId}/draws failed (${create.status()}): ${body}`,
+      `POST /api/stages/${stageId}/draws failed (${create.status()}): ${body}`,
     );
   }
   const draw = (await create.json()) as DrawSummary;
@@ -571,7 +573,7 @@ async function resetStageMatchesAndExploitation(
   ) {
     const body = await dematerialize.text();
     throw new Error(
-      `POST /stages/${stageId}/matches/dematerialize failed (${dematerialize.status()}): ${body}`,
+      `POST /api/stages/${stageId}/matches/dematerialize failed (${dematerialize.status()}): ${body}`,
     );
   }
 }
@@ -704,7 +706,7 @@ export async function ensureGroupsMaterializePending(
   if (!response.ok()) {
     const body = await response.text();
     throw new Error(
-      `POST /stages/${before.stageId}/matches/dematerialize failed (${response.status()}): ${body}`,
+      `POST /api/stages/${before.stageId}/matches/dematerialize failed (${response.status()}): ${body}`,
     );
   }
 
@@ -724,7 +726,7 @@ async function getStageOverview(
   if (!response.ok()) {
     const body = await response.text();
     throw new Error(
-      `GET /stages/${stageId} failed (${response.status()}): ${body}`,
+      `GET /api/stages/${stageId} failed (${response.status()}): ${body}`,
     );
   }
 
@@ -766,7 +768,7 @@ export async function findFreshnessActionsRecetteCompetition(
   const response = await request.get(`${playUpApiBase()}/competitions`);
   if (!response.ok()) {
     throw new Error(
-      `GET /competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
+      `GET /api/competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
     );
   }
 
@@ -786,7 +788,7 @@ export async function findResolutionFreshnessScoreUpstreamCompetition(
   const response = await request.get(`${playUpApiBase()}/competitions`);
   if (!response.ok()) {
     throw new Error(
-      `GET /competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
+      `GET /api/competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
     );
   }
 
@@ -806,7 +808,7 @@ export async function findResolutionFreshnessQualSlotCompetition(
   const response = await request.get(`${playUpApiBase()}/competitions`);
   if (!response.ok()) {
     throw new Error(
-      `GET /competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
+      `GET /api/competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
     );
   }
 
@@ -831,7 +833,7 @@ export async function getStageIdByName(
   if (!response.ok()) {
     const body = await response.text();
     throw new Error(
-      `GET /competitions/${competitionId}/structure failed (${response.status()}): ${body}`,
+      `GET /api/competitions/${competitionId}/structure failed (${response.status()}): ${body}`,
     );
   }
 
@@ -855,7 +857,7 @@ export async function findFirstFinishedMatchOnStage(
   if (!response.ok()) {
     const body = await response.text();
     throw new Error(
-      `GET /stages/${stageId}/matches failed (${response.status()}): ${body}`,
+      `GET /api/stages/${stageId}/matches failed (${response.status()}): ${body}`,
     );
   }
 
@@ -878,7 +880,7 @@ export async function readFinishedMatchScore(
   if (!response.ok()) {
     const body = await response.text();
     throw new Error(
-      `GET /matches/${matchId} failed (${response.status()}): ${body}`,
+      `GET /api/matches/${matchId} failed (${response.status()}): ${body}`,
     );
   }
   const match = (await response.json()) as {
@@ -911,7 +913,7 @@ export async function correctFinishedMatchResult(
   if (!response.ok()) {
     const body = await response.text();
     throw new Error(
-      `PUT /matches/${matchId}/result failed (${response.status()}): ${body}`,
+      `PUT /api/matches/${matchId}/result failed (${response.status()}): ${body}`,
     );
   }
 }
@@ -1315,7 +1317,7 @@ export async function openSportiveExploitation(
   if (!stageStart.ok()) {
     const body = await stageStart.text();
     throw new Error(
-      `POST /stages/${stageId}/start failed (${stageStart.status()}): ${body}`,
+      `POST /api/stages/${stageId}/start failed (${stageStart.status()}): ${body}`,
     );
   }
 
@@ -1325,7 +1327,7 @@ export async function openSportiveExploitation(
   if (!competitionStart.ok()) {
     const body = await competitionStart.text();
     throw new Error(
-      `POST /competitions/${competitionId}/start failed (${competitionStart.status()}): ${body}`,
+      `POST /api/competitions/${competitionId}/start failed (${competitionStart.status()}): ${body}`,
     );
   }
 }
@@ -1542,7 +1544,7 @@ export async function readStageOverview(
   const response = await request.get(`${playUpApiBase()}/stages/${stageId}`);
   if (!response.ok()) {
     throw new Error(
-      `GET /stages/${stageId} failed (${response.status()}): ${await response.text()}`,
+      `GET /api/stages/${stageId} failed (${response.status()}): ${await response.text()}`,
     );
   }
   return (await response.json()) as StageOverviewResponse;
@@ -1555,7 +1557,7 @@ async function readMatchDetail(
   const response = await request.get(`${playUpApiBase()}/matches/${matchId}`);
   if (!response.ok()) {
     throw new Error(
-      `GET /matches/${matchId} failed (${response.status()}): ${await response.text()}`,
+      `GET /api/matches/${matchId} failed (${response.status()}): ${await response.text()}`,
     );
   }
   const body = (await response.json()) as {
@@ -2153,7 +2155,7 @@ export async function ensureHeterogeneousGroupsHostFixture(
   });
   if (!create.ok()) {
     throw new Error(
-      `POST /competitions failed (${create.status()}): ${await create.text()}`,
+      `POST /api/competitions failed (${create.status()}): ${await create.text()}`,
     );
   }
   const competition = (await create.json()) as CompetitionListItem;

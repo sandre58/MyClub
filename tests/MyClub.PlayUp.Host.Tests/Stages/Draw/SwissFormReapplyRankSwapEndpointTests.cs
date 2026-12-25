@@ -30,13 +30,13 @@ public sealed class SwissFormReapplyRankSwapEndpointTests(HostPostgresFixture fi
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
         var (leagueId, swissId, matchId, alpha, beta) = await SeedAsync(factory);
-        var apply = new Uri($"/stages/{leagueId.Value}/qualification/apply", UriKind.Relative);
+        var apply = new Uri($"/api/stages/{leagueId.Value}/qualification/apply", UriKind.Relative);
 
         using var first = await client.PostAsync(apply, content: null);
         first.StatusCode.Should().Be(HttpStatusCode.OK);
 
         using var correction = await client.PutAsJsonAsync(
-            new Uri($"/matches/{matchId.Value}/result", UriKind.Relative),
+            new Uri($"/api/matches/{matchId.Value}/result", UriKind.Relative),
             new FinishMatchRequest(ResultType.Played, HomeGoals: 0, AwayGoals: 1),
             HostJson.Options);
         correction.StatusCode.Should().Be(HttpStatusCode.NoContent);

@@ -28,7 +28,7 @@ export interface CompetitionStageSummary {
   status: StageStatus;
 }
 
-/** GET /competitions — one row in the organizer list. */
+/** GET /api/competitions — one row in the organizer list. */
 export interface CompetitionListItem {
   id: string;
   name: string;
@@ -39,7 +39,7 @@ export interface CompetitionListItem {
   scheduledEnd?: string | null;
 }
 
-/** POST /competitions — create Draft competition (name only). */
+/** POST /api/competitions — create Draft competition (name only). */
 export interface CreateCompetitionRequest {
   name: string;
 }
@@ -75,7 +75,7 @@ export interface MemberIdsRequest {
 }
 
 /**
- * GET /competitions/{id}/workspace — Home / competition landing.
+ * GET /api/competitions/{id}/workspace — Home / competition landing.
  * nextActionCode and attention/completion fields are Read facts from the Host.
  */
 export interface WorkspaceSummary {
@@ -104,7 +104,7 @@ export interface CompetitionDetail {
   scheduledEnd?: string | null;
 }
 
-/** POST /competitions/{id}/entries */
+/** POST /api/competitions/{id}/entries */
 export interface AddEntryRequest {
   displayName: string;
   teamId?: string | null;
@@ -127,7 +127,7 @@ export interface RenameEntryRequest {
   displayName: string;
 }
 
-/** PUT /competitions/{id}/regulation — full competition regulation + bound-stage propagation. */
+/** PUT /api/competitions/{id}/regulation — full competition regulation + bound-stage propagation. */
 export interface ReplaceRegulationRequest {
   minimumTeams: number;
   maximumTeams: number;

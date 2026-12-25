@@ -9,6 +9,7 @@ using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Hosting;
 
 namespace MyClub.PlayUp.Host.Endpoints;
 
@@ -35,7 +36,7 @@ internal static partial class StageEndpoints
                         request.AggregateScoring,
                         cancellationToken);
                 return Results.Created(
-                    $"/stages/{stageId}/rounds/{round.Id.Value}",
+                    $"{ApiRoutes.Prefix}/stages/{stageId}/rounds/{round.Id.Value}",
                     new AddStageRoundResponse(round.Id.Value, round.Name));
             });
 
@@ -67,7 +68,7 @@ internal static partial class StageEndpoints
                 var slot = await executor
                     .AddStageSlotAsync(new StageId(stageId), ToSlotKey(request.SlotKey), cancellationToken);
                 return Results.Created(
-                    $"/stages/{stageId}/slots/{Uri.EscapeDataString(slot.SlotKey)}",
+                    $"{ApiRoutes.Prefix}/stages/{stageId}/slots/{Uri.EscapeDataString(slot.SlotKey)}",
                     new AddStageSlotResponse(slot.SlotKey));
             });
 
@@ -152,7 +153,7 @@ internal static partial class StageEndpoints
                 var matchday = await executor
                     .AddStageMatchdayAsync(new StageId(stageId), request?.Number, cancellationToken);
                 return Results.Created(
-                    $"/stages/{stageId}/matchdays/{matchday.Id.Value}",
+                    $"{ApiRoutes.Prefix}/stages/{stageId}/matchdays/{matchday.Id.Value}",
                     new AddStageMatchdayResponse(matchday.Id.Value, matchday.Number));
             });
 
@@ -167,7 +168,7 @@ internal static partial class StageEndpoints
                 var group = await executor
                     .AddStageGroupAsync(new StageId(stageId), request?.Name, request?.Capacity, cancellationToken);
                 return Results.Created(
-                    $"/stages/{stageId}/groups/{group.Id.Value}",
+                    $"{ApiRoutes.Prefix}/stages/{stageId}/groups/{group.Id.Value}",
                     new AddStageGroupResponse(group.Id.Value, group.Name, group.Capacity));
             });
 

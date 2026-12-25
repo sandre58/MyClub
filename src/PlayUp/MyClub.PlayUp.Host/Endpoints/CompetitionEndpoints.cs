@@ -9,6 +9,7 @@ using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Hosting;
 using MyClub.PlayUp.Host.Mapping;
 
 namespace MyClub.PlayUp.Host.Endpoints;
@@ -24,7 +25,7 @@ internal static class CompetitionEndpoints
                 RequestedRuleValue.Build(() => new CompetitionName(request.Name));
                 var summary = await executor
                     .CreateCompetitionAsync(request.Name, cancellationToken);
-                return Results.Created($"/competitions/{summary.Id}/workspace", summary);
+                return Results.Created($"{ApiRoutes.Prefix}/competitions/{summary.Id}/workspace", summary);
             });
 
         app.MapGet(

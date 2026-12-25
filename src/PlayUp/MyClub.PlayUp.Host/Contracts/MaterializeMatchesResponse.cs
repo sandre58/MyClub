@@ -7,7 +7,7 @@
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
-/// HTTP body for <c>POST /stages/{stageId}/matches/materialize</c>.
+/// HTTP body for <c>POST /api/stages/{stageId}/matches/materialize</c>.
 /// </summary>
 /// <param name="CreatedCount">Number of Match aggregates created in this call.</param>
 /// <param name="AttachedMatchIds">All match identities attached after the operation.</param>

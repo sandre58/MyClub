@@ -71,7 +71,7 @@ public sealed class CompetitionLockTimeoutEndpointTests(HostPostgresFixture fixt
         _ = await hold.ExecuteScalarAsync();
 
         var response = await client.PutAsJsonAsync(
-            $"/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/membership",
+            $"/api/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/membership",
             new SetGroupEntriesRequest(
                 [.. seed.EntryIds.Select(id => id.Value)],
                 []),
@@ -82,7 +82,7 @@ public sealed class CompetitionLockTimeoutEndpointTests(HostPostgresFixture fixt
     }
 
     private static Uri RecordedGoalsUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/recorded-goals", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/recorded-goals", UriKind.Relative);
 
     private async Task<LiveMatchSeed> SeedLiveMatchWithScorerAsync(PlayUpWebApplicationFactory factory)
     {

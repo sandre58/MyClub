@@ -31,7 +31,7 @@ public sealed class CorrelationIdEndpointTests(HostPostgresFixture fixture)
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync($"/competitions/{Guid.CreateVersion7()}/workspace");
+        using var response = await client.GetAsync($"/api/competitions/{Guid.CreateVersion7()}/workspace");
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
 
         var headerId = AssertCorrelationHeader(response);
@@ -47,7 +47,7 @@ public sealed class CorrelationIdEndpointTests(HostPostgresFixture fixture)
         const string inbound = "client-corr-01KTESTVALID01";
         using var request = new HttpRequestMessage(
             HttpMethod.Get,
-            $"/competitions/{Guid.CreateVersion7()}/workspace");
+            $"/api/competitions/{Guid.CreateVersion7()}/workspace");
         request.Headers.TryAddWithoutValidation(CorrelationHeader, inbound);
 
         using var response = await client.SendAsync(request);
@@ -65,7 +65,7 @@ public sealed class CorrelationIdEndpointTests(HostPostgresFixture fixture)
         const string invalid = "bad id with spaces!";
         using var request = new HttpRequestMessage(
             HttpMethod.Get,
-            $"/competitions/{Guid.CreateVersion7()}/workspace");
+            $"/api/competitions/{Guid.CreateVersion7()}/workspace");
         request.Headers.TryAddWithoutValidation(CorrelationHeader, invalid);
 
         using var response = await client.SendAsync(request);
@@ -95,7 +95,7 @@ public sealed class CorrelationIdEndpointTests(HostPostgresFixture fixture)
 
         var mediaId = await UploadPngAsync(client).ConfigureAwait(false);
 
-        using var response = await client.GetAsync($"/media/{mediaId}/content");
+        using var response = await client.GetAsync($"/api/media/{mediaId}/content");
         response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
 
         var headerId = AssertCorrelationHeader(response);
@@ -141,7 +141,7 @@ public sealed class CorrelationIdEndpointTests(HostPostgresFixture fixture)
         fileContent.Headers.ContentType = new MediaTypeHeaderValue("image/png");
         form.Add(fileContent, "file", "corr.png");
 
-        using var response = await client.PostAsync("/media", form);
+        using var response = await client.PostAsync("/api/media", form);
         response.StatusCode.Should().Be(HttpStatusCode.Created);
         var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataDto>(HostJson.Options);
         metadata.Should().NotBeNull();

@@ -316,7 +316,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedAttachedMatchWithPlacementAsync(factory);
         using var client = factory.CreateClient();
 
-        using (var listed = await client.GetAsync($"/stages/{seed.StageId.Value}/matches"))
+        using (var listed = await client.GetAsync($"/api/stages/{seed.StageId.Value}/matches"))
         {
             listed.StatusCode.Should().Be(HttpStatusCode.OK);
             var summaries = await listed.Content.ReadFromJsonAsync<MatchSummaryDto[]>(HostJson.Options);
@@ -327,7 +327,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             summaries[0].ResourceId.Should().Be(seed.ResourceId.Value);
         }
 
-        using (var detailBefore = await client.GetAsync($"/matches/{seed.MatchId.Value}"))
+        using (var detailBefore = await client.GetAsync($"/api/matches/{seed.MatchId.Value}"))
         {
             detailBefore.StatusCode.Should().Be(HttpStatusCode.OK);
             var detail = await detailBefore.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
@@ -343,7 +343,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             start.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
-        using (var detailLive = await client.GetAsync($"/matches/{seed.MatchId.Value}"))
+        using (var detailLive = await client.GetAsync($"/api/matches/{seed.MatchId.Value}"))
         {
             var detail = await detailLive.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
             detail!.Status.Should().Be(MatchStatus.Live);
@@ -358,7 +358,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             finish.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
-        using (var detailFinished = await client.GetAsync($"/matches/{seed.MatchId.Value}"))
+        using (var detailFinished = await client.GetAsync($"/api/matches/{seed.MatchId.Value}"))
         {
             var detail = await detailFinished.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
             detail!.Status.Should().Be(MatchStatus.Finished);
@@ -523,13 +523,13 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
     }
 
     private static Uri StartUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/start", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/start", UriKind.Relative);
 
     private static Uri FinishUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/finish", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/finish", UriKind.Relative);
 
     private static Uri ResultUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/result", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/result", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

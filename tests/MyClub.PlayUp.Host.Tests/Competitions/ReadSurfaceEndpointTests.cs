@@ -34,7 +34,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedCompetitionWithStageAsync(factory);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}");
+        using var response = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<CompetitionDetailDto>(HostJson.Options);
         body.Should().NotBeNull();
@@ -51,7 +51,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync($"/competitions/{Guid.CreateVersion7()}");
+        using var response = await client.GetAsync($"/api/competitions/{Guid.CreateVersion7()}");
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.CompetitionNotFound);
@@ -64,7 +64,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedCompetitionWithStageAsync(factory);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync($"/stages/{seed.StageId.Value}");
+        using var response = await client.GetAsync($"/api/stages/{seed.StageId.Value}");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options);
         body.Should().NotBeNull();
@@ -80,7 +80,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync($"/stages/{Guid.CreateVersion7()}");
+        using var response = await client.GetAsync($"/api/stages/{Guid.CreateVersion7()}");
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.StageNotFound);
@@ -93,7 +93,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedCompetitionWithStageAsync(factory);
         using var client = factory.CreateClient();
 
-        using var empty = await client.GetAsync($"/stages/{seed.StageId.Value}/matches");
+        using var empty = await client.GetAsync($"/api/stages/{seed.StageId.Value}/matches");
         empty.StatusCode.Should().Be(HttpStatusCode.OK);
         var emptyBody = await empty.Content.ReadFromJsonAsync<List<MatchSummaryDto>>(HostJson.Options);
         emptyBody.Should().NotBeNull().And.BeEmpty();
@@ -115,7 +115,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
             await unitOfWork.SaveChangesAsync();
         }
 
-        using var listed = await client.GetAsync($"/stages/{seed.StageId.Value}/matches");
+        using var listed = await client.GetAsync($"/api/stages/{seed.StageId.Value}/matches");
         listed.StatusCode.Should().Be(HttpStatusCode.OK);
         var listBody = await listed.Content.ReadFromJsonAsync<List<MatchSummaryDto>>(HostJson.Options);
         listBody.Should().ContainSingle();
@@ -149,7 +149,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         }
 
         using var client = factory.CreateClient();
-        using var response = await client.GetAsync($"/matches/{matchId.Value}");
+        using var response = await client.GetAsync($"/api/matches/{matchId.Value}");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
         body.Should().NotBeNull();
@@ -160,7 +160,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         body.Home.DisplayName.Should().Be("Alpha");
         await AssertNoWinnerPropertyAsync(response);
 
-        using var missing = await client.GetAsync($"/matches/{Guid.CreateVersion7()}");
+        using var missing = await client.GetAsync($"/api/matches/{Guid.CreateVersion7()}");
         missing.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await missing.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.MatchNotFound);
@@ -173,7 +173,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedCompetitionWithStageAsync(factory);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/overview");
+        using var response = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/overview");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<OverviewViewDto>(HostJson.Options);
         body.Should().NotBeNull();
@@ -206,7 +206,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
                 || item.Source == "MissingStructure"
                 || item.Source == "StructureGraphInvalid");
 
-        using var attentionResponse = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/attention");
+        using var attentionResponse = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/attention");
         attentionResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var attention = await attentionResponse.Content.ReadFromJsonAsync<NeedsAttentionDto>(HostJson.Options);
         attention.Should().NotBeNull();
@@ -231,7 +231,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedRunningWithScheduledMatchAsync(factory);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/overview");
+        using var response = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/overview");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<OverviewViewDto>(HostJson.Options);
         body.Should().NotBeNull();
@@ -266,7 +266,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedSuspendedWithScheduledMatchAsync(factory);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/overview");
+        using var response = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/overview");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<OverviewViewDto>(HostJson.Options);
         body.Should().NotBeNull();
@@ -294,7 +294,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync($"/competitions/{Guid.CreateVersion7()}/overview");
+        using var response = await client.GetAsync($"/api/competitions/{Guid.CreateVersion7()}/overview");
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.CompetitionNotFound);

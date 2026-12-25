@@ -46,7 +46,7 @@ public sealed class MediaPurgeHostTests(HostPostgresFixture fixture)
         var unused = await UploadAsync(client);
         (await SetLogoAsync(client, competitionId, competitionLogo)).Should().Be(HttpStatusCode.OK);
         using (var add = await client.PostAsJsonAsync(
-                   $"/competitions/{competitionId}/entries",
+                   $"/api/competitions/{competitionId}/entries",
                    new AddEntryRequest("Paris", ShortName: "PSG", LogoMediaId: entryLogo),
                    HostJson.Options))
         {
@@ -180,7 +180,7 @@ public sealed class MediaPurgeHostTests(HostPostgresFixture fixture)
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client)
     {
         using var create = await client.PostAsJsonAsync(
-            "/competitions",
+            "/api/competitions",
             new CreateCompetitionRequest($"Purge {Guid.CreateVersion7():N}"),
             HostJson.Options);
         create.EnsureSuccessStatusCode();
@@ -190,7 +190,7 @@ public sealed class MediaPurgeHostTests(HostPostgresFixture fixture)
     private static async Task<HttpStatusCode> SetLogoAsync(HttpClient client, Guid competitionId, Guid logo)
     {
         using var response = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/presentation",
+            $"/api/competitions/{competitionId}/presentation",
             new UpdateCompetitionPresentationRequest("PRG", logo),
             HostJson.Options);
         return response.StatusCode;
@@ -198,7 +198,7 @@ public sealed class MediaPurgeHostTests(HostPostgresFixture fixture)
 
     private static async Task<HttpStatusCode> ContentStatusAsync(HttpClient client, Guid logo)
     {
-        using var response = await client.GetAsync($"/media/{logo}/content");
+        using var response = await client.GetAsync($"/api/media/{logo}/content");
         return response.StatusCode;
     }
 
@@ -210,7 +210,7 @@ public sealed class MediaPurgeHostTests(HostPostgresFixture fixture)
         var content = new ByteArrayContent(bytes);
         content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
         form.Add(content, "file", "crest.png");
-        using var response = await client.PostAsync("/media", form);
+        using var response = await client.PostAsync("/api/media", form);
         response.StatusCode.Should().Be(HttpStatusCode.Created);
         return (await response.Content.ReadFromJsonAsync<MediaMetadataDto>(HostJson.Options))!.Id;
     }

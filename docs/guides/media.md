@@ -2,7 +2,7 @@
 
 Transverse MyClub capability for storing and serving binary media (images in v1). Product domains hold **references** (`MediaId` / Guid) only — they do not own files or storage technology.
 
-Play’Up composition root hosts the HTTP endpoints today. Competition / entry logos store a local `LogoMediaId` (Guid) and the SPA loads binaries exclusively via `GET /media/{id}/content`.
+Play’Up composition root hosts the HTTP endpoints today. Competition / entry logos store a local `LogoMediaId` (Guid) and the SPA loads binaries exclusively via `GET /api/media/{id}/content`.
 
 ## Projects
 
@@ -17,7 +17,7 @@ Play’Up composition root hosts the HTTP endpoints today. Competition / entry l
 | Key | Purpose |
 | :-- | :------ |
 | `ConnectionStrings:Media` | PostgreSQL for Media metadata (falls back to `ConnectionStrings:PlayUp` when omitted) |
-| `Media:StorageRoot` | Local filesystem root for binaries (default `.local/media` under the Host content root; gitignored via `.local/`). **DevRunner must use the same root** (default resolves to the Host `.local/media`) so seeded files are visible via `GET /media/{id}/content`. |
+| `Media:StorageRoot` | Local filesystem root for binaries (default `.local/media` under the Host content root; gitignored via `.local/`). **DevRunner must use the same root** (default resolves to the Host `.local/media`) so seeded files are visible via `GET /api/media/{id}/content`. |
 | `Media:Purge:Enabled` | Purge of unreferenced media (default `true`, in every environment) |
 | `Media:Purge:Delay` | How long a media stays unreferenced before it is deleted (default 24 hours, minimum 1 hour) |
 | `Media:Purge:Interval` | Time between two passes (default 24 hours). A pass also runs at startup |
@@ -34,11 +34,11 @@ dotnet ef database update --project src/Media/MyClub.Media.Infrastructure --star
 
 | Method | Route | Body / notes |
 | :----- | :---- | :----------- |
-| `POST` | `/media` | `multipart/form-data` with field `file` → `201` + metadata |
-| `GET` | `/media/{id}` | Metadata JSON |
-| `GET` | `/media/{id}/content` | Binary stream + `Content-Type` + `X-Content-Type-Options: nosniff` on `200` responses |
+| `POST` | `/api/media` | `multipart/form-data` with field `file` → `201` + metadata |
+| `GET` | `/api/media/{id}` | Metadata JSON |
+| `GET` | `/api/media/{id}/content` | Binary stream + `Content-Type` + `X-Content-Type-Options: nosniff` on `200` responses |
 
-`POST /media` limits the whole request body to the maximum file size plus 64 KiB for the multipart envelope. A larger request is refused without being read in full. Both that refusal and a file just over the maximum return HTTP 400 with `Media.PayloadTooLarge`. The Play’Up web client also checks the size of the chosen file and does not send anything for a file over the maximum; keep its value in sync with `MediaPolicies.MaxByteSize`.
+`POST /api/media` limits the whole request body to the maximum file size plus 64 KiB for the multipart envelope. A larger request is refused without being read in full. Both that refusal and a file just over the maximum return HTTP 400 with `Media.PayloadTooLarge`. The Play’Up web client also checks the size of the chosen file and does not send anything for a file over the maximum; keep its value in sync with `MediaPolicies.MaxByteSize`.
 
 There is no delete route: Media does not know which product data references an item, so deleting one could leave a broken logo.
 
@@ -77,7 +77,7 @@ No product code calls this operation (the purge below does not go through it). D
 
 ## Purge of unreferenced media
 
-The web client uploads a file as soon as it is chosen, so a cancelled form or a replaced logo leaves a media that nothing uses. The Host deletes it, row and file, once it has stayed unreferenced for the delay. This also applies to media uploaded directly through `POST /media`.
+The web client uploads a file as soon as it is chosen, so a cancelled form or a replaced logo leaves a media that nothing uses. The Host deletes it, row and file, once it has stayed unreferenced for the delay. This also applies to media uploaded directly through `POST /api/media`.
 
 Each pass:
 
@@ -108,14 +108,14 @@ Not formal product Décisions yet:
 - Content is immutable (new upload = new `MediaId`)
 - Public read by id (Host has no auth yet)
 - The original file name is informative only: directory parts and control characters are removed
-- Successful `GET /media/{id}/content` responses send `X-Content-Type-Options: nosniff`. Error responses (`404` / `500`) on that route are not required to carry it. Media stored before this check remain served unchanged, with `nosniff` on new `200` responses. Responses already cached by clients (`Cache-Control: public, max-age=31536000, immutable`) do not gain `nosniff` until they are fetched again.
+- Successful `GET /api/media/{id}/content` responses send `X-Content-Type-Options: nosniff`. Error responses (`404` / `500`) on that route are not required to carry it. Media stored before this check remain served unchanged, with `nosniff` on new `200` responses. Responses already cached by clients (`Cache-Control: public, max-age=31536000, immutable`) do not gain `nosniff` until they are fetched again.
 - Unreferenced media are purged (see above); no soft-delete or thumbnails
 
 ## Play’Up logos
 
-Competition and entry logos are `LogoMediaId` (Guid) in Play’Up Domain — **no** project reference to `Media.Domain`. Existence is checked at the Application boundary (`IMediaReferenceChecker`), which also protects the media from the purge. Seeds import PNGs from `Development/Assets/seed-logos/` via Media create; the SPA uses `TeamCrest` → `/media/{id}/content` only.
+Competition and entry logos are `LogoMediaId` (Guid) in Play’Up Domain — **no** project reference to `Media.Domain`. Existence is checked at the Application boundary (`IMediaReferenceChecker`), which also protects the media from the purge. Seeds import PNGs from `Development/Assets/seed-logos/` via Media create; the SPA uses `TeamCrest` → `/api/media/{id}/content` only.
 
-Before upload, the web client re-encodes a chosen logo in the browser (`resizeLogo`): at most 256 px on the longest side, ratio kept, never enlarged, photo orientation applied. JPEG stays JPEG; PNG and WebP become PNG, so transparency is kept and an animation is reduced to one frame. Re-encoding drops photo metadata such as the GPS position. This is a client behaviour, not a server rule: `POST /media` still accepts any file within the policies above, and media already stored are unchanged.
+Before upload, the web client re-encodes a chosen logo in the browser (`resizeLogo`): at most 256 px on the longest side, ratio kept, never enlarged, photo orientation applied. JPEG stays JPEG; PNG and WebP become PNG, so transparency is kept and an animation is reduced to one frame. Re-encoding drops photo metadata such as the GPS position. This is a client behaviour, not a server rule: `POST /api/media` still accepts any file within the policies above, and media already stored are unchanged.
 
 ## Decoupling note
 

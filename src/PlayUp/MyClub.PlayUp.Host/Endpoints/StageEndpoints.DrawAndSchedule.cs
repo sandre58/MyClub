@@ -8,6 +8,7 @@ using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Hosting;
 
 namespace MyClub.PlayUp.Host.Endpoints;
 
@@ -104,7 +105,7 @@ internal static partial class StageEndpoints
                         request.Kind,
                         request.Intent ?? DrawInputsIntent.Default,
                         cancellationToken);
-                return Results.Created($"/stages/{stageId}/draws/{summary.DrawId}", summary);
+                return Results.Created($"{ApiRoutes.Prefix}/stages/{stageId}/draws/{summary.DrawId}", summary);
             });
 
         app.MapPost(
