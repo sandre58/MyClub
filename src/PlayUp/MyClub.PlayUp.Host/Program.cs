@@ -149,6 +149,8 @@ try
     // After StatusCodePages so a cross-site refusal keeps the common problem+json body.
     app.UseMiddleware<CrossSiteRequestMiddleware>();
 
+    app.UseWebClient();
+
     // Liveness runs no check: a database outage must not make the process look dead.
     app.MapHealthChecks(
         "/health",
