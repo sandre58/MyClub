@@ -32,8 +32,6 @@ export function qualificationPathVolume(
     }
     case 'Top':
     case 'Bottom':
-    case 'Best':
-    case 'Worst':
     default:
       return Math.max(1, path.selectionValue || 1);
   }

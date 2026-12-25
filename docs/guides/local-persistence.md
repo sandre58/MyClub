@@ -34,7 +34,7 @@ Docker is also used by the **Testcontainers** integration tests (including Devel
 Target local flow:
 
 ```text
-docker compose up
+docker compose up -d --wait
         ↓
 DevRunner --reset --templates … and/or --scenarios …
         ↓
@@ -196,7 +196,7 @@ dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --reset --scenarios r
 | :--- | :---- |
 | Compose file | `compose.yml` |
 | Image | `postgres:18` |
-| Host port | `localhost:5432` |
+| Host port | `127.0.0.1:5432` (this machine only) |
 | Dev Workspace DB | name **must** end with `_dev` (e.g. `myclub_dev`) |
 | Host connection | User Secrets `ConnectionStrings:PlayUp` |
 | Media connection (optional) | User Secrets `ConnectionStrings:Media` (defaults to PlayUp string; schema `media`) |
@@ -331,7 +331,7 @@ Runtime note (no code change required): projects targeting `net11.0` use the .NE
 
 | Command | Purpose |
 | :------ | :------ |
-| `docker compose up -d` | Start PostgreSQL |
+| `docker compose up -d --wait` | Start PostgreSQL and wait until it accepts connections |
 | `dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --reset --scenarios groups:running` | Reset + seed |
 | `dotnet test --filter Category!=Integration` | Fast suite |
 | `dotnet test` | Full suite (Docker required for Integration) |

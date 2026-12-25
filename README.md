@@ -133,7 +133,7 @@ dotnet test --filter Category!=Integration
 Persistent PostgreSQL 18 via Docker Compose. Copy `.env.example` → `.env`, set a local password, then:
 
 ```bash
-docker compose up -d
+docker compose up -d --wait
 dotnet user-secrets set "ConnectionStrings:PlayUp" "Host=localhost;Port=5432;Database=myclub_dev;Username=myclub;Password=YOUR_LOCAL_PASSWORD" --project src/PlayUp/MyClub.PlayUp.Host
 dotnet tool restore
 dotnet ef database update --context PlayUpDbContext --project src/PlayUp/MyClub.PlayUp.Infrastructure --startup-project src/PlayUp/MyClub.PlayUp.Host

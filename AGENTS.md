@@ -18,7 +18,6 @@ Pointers that are easy to miss from this page alone (existing rules and guides; 
 | Design source hierarchy (Notion / Lab / rules / code) | `design/00-design-principles.mdc`, `design-system.mdc` |
 | HTTP wire contract (`Request` / `Dto`) | `csharp.mdc`; [`docs/guides/http-api-contract.md`](docs/guides/http-api-contract.md) |
 | MediatR-style dispatch, Platform layer | `architecture.mdc`, `no-cargo-cult.mdc` |
-| Organisation hotspots (Class A/B/C) | [`docs/audit/organization-hotspots.md`](docs/audit/organization-hotspots.md) |
 | Task levels, `⚠️ sensitive` workflow (design, blind challenge, `go design` / `go implementation`, draft PR only) | `workflow.mdc` — **Task levels & ⚠️ sensitive workflow** |
 | GitHub Issues + Project **MyClub** (#9), labels, project Status | `documentation.mdc` — **GitHub issues and project** |
 

@@ -4,8 +4,6 @@ This guide explains **who can reach the Play'Up HTTP API** when you run `MyClub.
 
 **Product decision (SoT):** [Play'Up Host — exposition locale (dette auth)](https://app.notion.com/p/40075fb92d10818390f6dcceef89a75d) — model **A** (local organizer) with **trajectoire C** (authentication and TLS required before any Internet or multi-tenant hosting).
 
-Git audit context: `docs/audit/phase-1-wave-5.md` §1, lot **C1** (`docs/audit/phase-3-lot-c1-plan.md`), lot **P7-Sec** (`docs/audit/phase-7-lot-sec-aud-0008-c.md`).
-
 ## What the Host exposes
 
 | Surface | Behaviour if the process is reachable |
@@ -136,7 +134,7 @@ Development keeps **warn-only** behaviour (no startup block).
 | Component | Network posture |
 | --- | --- |
 | **DevRunner** `DevDatabaseGuard` | Refuses reset unless DB name ends with `_dev`, host is loopback, and environment is not Production. |
-| **Docker Compose** (`compose.yml`) | PostgreSQL on `localhost:5432` for developers — distinct from Host HTTP bind; lock down published ports on shared networks. |
+| **Docker Compose** (`compose.yml`) | PostgreSQL published on `127.0.0.1:5432` only (this machine) — distinct from Host HTTP bind. |
 | **Play'Up Web** | Browser talks to Vite; API calls go through the dev proxy to the Host URL you configure. |
 
 Database setup: [local-persistence.md](local-persistence.md).
