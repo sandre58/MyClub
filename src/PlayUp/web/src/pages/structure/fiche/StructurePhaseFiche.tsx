@@ -5,7 +5,6 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import {
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -47,24 +46,13 @@ import type {
   StructureStageHubSummary,
   StructureView,
 } from '../../../types';
-import {
-  EditSkeletonDialog,
-  QualificationRulesDialog,
-  ProgressionRulesDialog,
-} from '../schematic/StructureGraphDialogs';
-import { StructureFinalRankingDialog } from '../intents/StructureFinalRankingDialog';
+import { EditSkeletonDialog } from '../schematic/StructureGraphDialogs';
 import { StructureManualPlacementDialog } from '../draw/StructureManualPlacementDialog';
 import { StructureGroupPlacementDialog } from '../draw/StructureGroupPlacementDialog';
 import {
   canSetGroupMembership,
   resolveGroupSeatInteraction,
 } from '../draw/manualGroupPlacementUi';
-import {
-  DrawRulesDialog,
-  MatchRulesDialog,
-  StandingRulesDialog,
-  TieFormatDialog,
-} from '../regulation/StructureRegulationDialogs';
 import { StructureDrawDialogHost } from '../draw/StructureDrawDialogHost';
 import { redoAppliedDraw } from '../draw/drawRedo';
 import { StructureCompositionDialog } from '../composition/StructureCompositionDialog';
@@ -126,17 +114,11 @@ import {
 import { resolvePlacesN } from '../composition/structurePlaces';
 import { resolveStructurePhaseHeroFacts } from './structurePhaseHeroFacts';
 import type { StructureFocusId } from '../structureNavigation';
-import {
-  canOfferGroupManualPlacement,
-  canShowManualPlacementTargetMenu,
-  listGroupManualPlacementMenuItems,
-} from '../draw/manualGroupPlacementUi';
+import { canOfferGroupManualPlacement } from '../draw/manualGroupPlacementUi';
 import {
   listCupManualPlaces,
-  listManualPlacementMenuItemsForFormat,
   listManualPlacesForFormat,
 } from '../draw/manualPlacementUi';
-import { TeamCrest } from '../../../playup-ui/TeamCrest';
 import '../../regulation/regulation-shared.css';
 
 import {
@@ -176,19 +158,15 @@ import {
 } from '../composition/compositionTilePresentation';
 import { StructurePhaseRegulationStrip } from '../regulation/StructurePhaseRegulationStrip';
 import { useStructureStageLifecycleMutation } from './useStructureStageLifecycleMutation';
-
-type EditTarget =
-  | 'qualification'
-  | 'progression'
-  | 'placement'
-  | 'tirage-activate'
-  | 'tirage-params'
-  | 'confrontation'
-  | 'matchs'
-  | 'classement'
-  | 'rebind-match'
-  | 'rebind-standing'
-  | null;
+import {
+  useStructurePhaseDeepLink,
+  type EditTarget,
+} from './useStructurePhaseDeepLink';
+import { useStructureManualPlacementMenu } from './useStructureManualPlacementMenu';
+import {
+  StructurePhaseRegulationDialogs,
+  StructurePhaseRulesDialogs,
+} from './StructurePhaseRulesDialogs';
 
 const compactIcon =
   'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact';
@@ -336,106 +314,23 @@ export function StructurePhaseFiche({
     stage?.stageId ?? '',
   );
 
-  const initialNavigationKey = [
-    stage?.stageId ?? '',
-    initialEdit ?? '',
-    initialCompose ? '1' : '0',
-    initialManual ? '1' : '0',
-    initialDrawWorkflow ? '1' : '0',
-    stage?.hasDrawRules ? '1' : '0',
-    stage?.status ?? '',
-  ].join('|');
-
-  useSyncWhen(Boolean(stage), initialNavigationKey, () => {
-    if (!stage) {
-      return;
-    }
-    if (initialManual) {
-      setManualPlacementMenuOpen(true);
-      onInitialEditConsumed?.();
-      return;
-    }
-    if (initialDrawWorkflow && stage.hasDrawRules) {
-      setDrawWorkflowOpen(true);
-      onInitialEditConsumed?.();
-      return;
-    }
-    if (initialCompose) {
-      setComposeFocusSearch(true);
-      setComposeOpen(true);
-      onInitialEditConsumed?.();
-      return;
-    }
-    if (!initialEdit) {
-      return;
-    }
-    const map: Partial<Record<StructureSectionId, EditTarget>> = {
-      qualification: 'qualification',
-      progression: 'progression',
-      confrontation: 'confrontation',
-      matchs: 'matchs',
-      classement: 'classement',
-      construction: null,
-    };
-    if (initialEdit === 'tirage') {
-      const canAuthor = canAuthorStageDrawRules(
-        stage.status,
-        (stage.actions ?? []).includes('ReplaceDrawRules'),
-      );
-      if (canAuthor) {
-        setRulesEditStage(stage);
-        setEdit(stage.hasDrawRules ? 'tirage-params' : 'tirage-activate');
-      }
-      onInitialEditConsumed?.();
-      return;
-    }
-    const target = map[initialEdit];
-    if (target) {
-      setRulesEditStage(stage);
-      setEdit(target);
-    } else if (initialEdit === 'construction') {
-      if ((stage.actions ?? []).includes('RebuildStructure')) {
-        setSkeletonOpen(true);
-      }
-    }
-    onInitialEditConsumed?.();
-  });
-
-  const onInitialEditConsumedRef = useRef(onInitialEditConsumed);
-  useEffect(() => {
-    onInitialEditConsumedRef.current = onInitialEditConsumed;
-  });
-
-  useEffect(() => {
-    if (!stage || !initialFocus || initialHighlightSlotKey) {
-      return;
-    }
-    const id = initialFocus;
-    const frame = requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-      });
-      if (
-        !initialEdit &&
-        !initialCompose &&
-        !initialManual &&
-        !initialDrawWorkflow &&
-        !initialHighlightSlotKey
-      ) {
-        onInitialEditConsumedRef.current?.();
-      }
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [
+  useStructurePhaseDeepLink({
     stage,
-    initialFocus,
     initialEdit,
     initialCompose,
+    initialFocus,
     initialManual,
     initialDrawWorkflow,
     initialHighlightSlotKey,
-  ]);
+    onInitialEditConsumed,
+    setEdit,
+    setRulesEditStage,
+    setSkeletonOpen,
+    setDrawWorkflowOpen,
+    setComposeOpen,
+    setComposeFocusSearch,
+    setManualPlacementMenuOpen,
+  });
 
   const schematicQuery = useQuery({
     queryKey: queryKeys.stages.schematic(stage?.stageId ?? ''),
@@ -524,102 +419,22 @@ export function StructurePhaseFiche({
     return listComposedManualEntries(stage, data.participants.entries);
   }, [stage, data.participants.entries]);
 
-  const canShowManualPlacementMenu = stage
-    ? canShowManualPlacementTargetMenu(stage, schematicQuery.data?.cases)
-    : false;
-  const manualPlacementMenuItems = useMemo(() => {
-    if (!stage || !schematicQuery.isSuccess || !canShowManualPlacementMenu) {
-      return [];
-    }
-    const cases = schematicQuery.data?.cases ?? [];
-    if (stage.formatKind === 'Groups') {
-      return listGroupManualPlacementMenuItems(
-        cases,
-        (name) => t('place.group', { name }),
-        {
-          excessSuffix: t('groupPlacement.excessShort'),
-          ariaTeamsOnCapacity: (group, occupied, capacity) =>
-            t('groupPlacement.menuAriaTeamsOnCapacity', {
-              group,
-              occupied,
-              capacity,
-            }),
-        },
-      );
-    }
-    if (stage.formatKind === 'Cup' || stage.formatKind === 'Swiss') {
-      const formatKind = stage.formatKind;
-      const cupItems = listManualPlacementMenuItemsForFormat(
-        cases,
-        data.stages,
-        data.participants.entries,
-        {
-          free: t('manualPlacement.placeFreeShort'),
-          occupiedPrimary: (placeLabel) =>
-            t('manualPlacement.placeOccupiedShort', { place: placeLabel }),
-          occupiedAria: (placeLabel, teamName) =>
-            t('manualPlacement.placeOccupiedAria', {
-              place: placeLabel,
-              team: teamName,
-            }),
-        },
-        { formatKind },
-      );
-      const entryById = new Map(
-        data.participants.entries.map((row) => [row.entryId, row]),
-      );
-      return cupItems.map((item) => {
-        const cupPlace = listManualPlacesForFormat(cases, data.stages, {
-          formatKind,
-        }).find((row) => row.slotKey === item.slotKey);
-        const entryId = cupPlace?.entryId;
-        const entry = entryId ? entryById.get(entryId) : undefined;
-        if (!entry) {
-          return item;
-        }
-        const teamName =
-          entry.displayName?.trim() || entry.shortName?.trim() || item.label;
-        return {
-          ...item,
-          secondary: (
-            <span className="ds-dropdown-button__item-secondary-team">
-              <TeamCrest
-                name={teamName}
-                logoMediaId={entry.logoMediaId}
-                primaryColor={entry.primaryColor}
-                size="xs"
-              />
-              <span>{teamName}</span>
-            </span>
-          ),
-        };
-      });
-    }
-    return [];
-  }, [
+  const {
     canShowManualPlacementMenu,
-    data.participants.entries,
-    data.stages,
-    schematicQuery.data?.cases,
-    schematicQuery.isSuccess,
+    manualPlacementMenuItems,
+    onManualPlacementTargetSelect,
+  } = useStructureManualPlacementMenu({
+    data,
     stage,
+    schematicQuery,
     t,
-  ]);
-
-  const onManualPlacementTargetSelect = (value: string) => {
-    if (value.startsWith('group:')) {
-      const nextGroupId = value.slice('group:'.length);
-      setGroupPlace(null);
-      setFixedGroupId(nextGroupId);
-      setGroupSession((current) => current + 1);
-      setGroupOpen(true);
-      return;
-    }
-    if (value.startsWith('cup:')) {
-      setManualSlotKey(value.slice('cup:'.length));
-      setManualOpen(true);
-    }
-  };
+    setGroupPlace,
+    setFixedGroupId,
+    setGroupSession,
+    setGroupOpen,
+    setManualSlotKey,
+    setManualOpen,
+  });
 
   useLayoutEffect(() => {
     if (!stage) {
@@ -1710,47 +1525,15 @@ export function StructurePhaseFiche({
               open={skeletonOpen}
               onClose={() => setSkeletonOpen(false)}
             />
-            <QualificationRulesDialog
-              data={data}
-              stage={rulesEditStage ?? stage}
-              open={edit === 'qualification'}
-              onClose={closeRulesEdit}
-              openedFromDestinationStageId={
-                rulesEditStage != null &&
-                rulesEditStage.stageId !== stage.stageId
-                  ? stage.stageId
-                  : null
-              }
-            />
-            <ProgressionRulesDialog
-              data={data}
-              stage={rulesEditStage ?? stage}
-              open={edit === 'progression'}
-              onClose={closeRulesEdit}
-              openedFromDestinationStageId={
-                rulesEditStage != null &&
-                rulesEditStage.stageId !== stage.stageId
-                  ? stage.stageId
-                  : null
-              }
-            />
-            <StructureFinalRankingDialog
+            <StructurePhaseRulesDialogs
               data={data}
               stage={stage}
-              open={edit === 'placement'}
-              onClose={() => setEdit(null)}
-            />
-            <DrawRulesDialog
-              competitionId={data.competitionId}
-              stage={stage}
-              structureStages={data.stages}
-              open={
-                canAuthorDrawRulesP1 &&
-                (edit === 'tirage-activate' || edit === 'tirage-params')
-              }
-              onClose={() => setEdit(null)}
-              intent={edit === 'tirage-activate' ? 'activate' : 'params'}
-              rulesLocked={edit === 'tirage-params' && drawRulesLocked}
+              rulesEditStage={rulesEditStage}
+              edit={edit}
+              setEdit={setEdit}
+              closeRulesEdit={closeRulesEdit}
+              canAuthorDrawRulesP1={canAuthorDrawRulesP1}
+              drawRulesLocked={drawRulesLocked}
             />
             <ConfirmDialog
               open={deactivateDrawOpen}
@@ -1857,24 +1640,11 @@ export function StructurePhaseFiche({
               place={groupPlace}
               fixedGroupId={fixedGroupId}
             />
-            <TieFormatDialog
-              competitionId={data.competitionId}
-              stage={stage}
-              structureStages={data.stages}
-              open={edit === 'confrontation'}
-              onClose={() => setEdit(null)}
-            />
-            <MatchRulesDialog
+            <StructurePhaseRegulationDialogs
               data={data}
               stage={stage}
-              open={edit === 'matchs' || edit === 'rebind-match'}
-              onClose={() => setEdit(null)}
-            />
-            <StandingRulesDialog
-              data={data}
-              stage={stage}
-              open={edit === 'classement' || edit === 'rebind-standing'}
-              onClose={() => setEdit(null)}
+              edit={edit}
+              setEdit={setEdit}
             />
           </StructureResolutionReleaseAction>
         </StructureCascadeReplaceAction>
