@@ -11,9 +11,7 @@ Claude does not load `.cursor/rules/*.mdc` by itself, and an `@` import of an `.
 
 Durable product and architecture decisions live in **Notion** reference pages only. Do not add ADRs, decision journals, or copies of decisions to Git (`documentation.mdc`).
 
-For **tasks and bugs**, use **GitHub Issues** on `sandre58/MyClub` and GitHub Project **[MyClub](https://github.com/users/sandre58/projects/9)** (#9). Follow `documentation.mdc` (**GitHub issues and project**): English, Bug/Task/Feature template, issue type, project Status, one application label (`🏆 playup`, `🎨 design-system`, or `⚙️ repo`), and optional priority (`🔴 high`, `🟡 medium`; none = low) and `⚠️ sensitive` when applicable.
-
-Tasks labeled **`⚠️ sensitive`** follow the mandatory process in `workflow.mdc` (**Task levels & ⚠️ sensitive workflow**): full design, blind challenge before sign-off, separate **`go design`** and **`go implementation`**, stronger verification, stop on design drift, draft PR only.
+For **tasks and bugs**, follow `documentation.mdc` (**GitHub issues and project**). Tasks labeled **`⚠️ sensitive`** follow `workflow.mdc` (**Task levels & ⚠️ sensitive workflow**).
 
 ## Non-negotiables
 
@@ -22,7 +20,7 @@ These mirror Cursor agent practice.
 | Area | Rule |
 | --- | --- |
 | Pull requests | Open as **draft**. Do **not** mark ready for review or merge — the owner does. |
-| Before push | Run local checks from `AGENTS.md` (backend: build, warnings baseline on the build log, tests — commands in `AGENTS.md`; web: format, lint, typecheck, tests, `build` from `src/PlayUp/web`). Before opening a PR, use `.cursor/commands/audit-before-pr.md`. |
+| Before push | Run the local checks in `AGENTS.md` (**Checks before a push**). Before opening a PR, use `.cursor/commands/audit-before-pr.md`. |
 | Owner approval first | Do not delete, weaken, or change an existing test; do not change baselines, lint/TypeScript (or similar) config, or anything under `.github/**`. |
 | Quality | No lint disables, pragmas, or `tabIndex={-1}` as workarounds. |
 | Git | No `commit --amend`, force-push, rebase, or merge of `main` unless the owner explicitly asks. |

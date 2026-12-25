@@ -1,7 +1,11 @@
 ---
 paths:
-  - "src/PlayUp/web/**"
-  - "src/DesignSystem/web/**"
+  - "src/PlayUp/web/**/*.{tsx,css}"
+  - "src/PlayUp/web/src/{app-theme,playup-ui,layout}/**/*.ts"
+  - "src/PlayUp/web/src/pages/**/*{Presentation,Tone}*.ts"
+  - "src/PlayUp/web/docs/design-system.md"
+  - "src/DesignSystem/web/**/*.{tsx,css,md}"
+  - "src/DesignSystem/web/src/**/*.ts"
 ---
 
 Before changing or reviewing a matching file, read these rules with the Read tool (once per session):

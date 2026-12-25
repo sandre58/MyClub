@@ -34,10 +34,6 @@
           {
             "type": "command",
             "command": "cat \"$CLAUDE_PROJECT_DIR/.cursor/rules/documentation.mdc\""
-          },
-          {
-            "type": "command",
-            "command": "cat \"$CLAUDE_PROJECT_DIR/.cursor/rules/no-cargo-cult.mdc\""
           }
         ]
       }
@@ -60,10 +56,6 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/subagent-rule.mjs\" \"$CLAUDE_PROJECT_DIR/.cursor/rules/documentation.mdc\""
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/subagent-rule.mjs\" \"$CLAUDE_PROJECT_DIR/.cursor/rules/no-cargo-cult.mdc\""
           }
         ]
       }

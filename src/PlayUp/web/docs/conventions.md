@@ -12,11 +12,11 @@ Preference for change: **suppression > simplification > factorisation > abstract
 | ------- | --------------------------------------------------------------------------- |
 | Lint    | **Oxlint** (`.oxlintrc.json`) — not ESLint                                  |
 | Format  | **Prettier** (`.prettierrc.json`, `npm run format` / `format:check`)        |
-| Types   | `tsc -b` (`npm run typecheck`)                                              |
+| Types   | `tsc -p … --noEmit` (`npm run typecheck`); `tsc -b` in `npm run build`      |
 | Tests   | Vitest + Testing Library (`npm run test:run`)                               |
 | Editor  | Rider/VS Code optional — **no** committed `.vscode/` folder in this package |
 
-CI `web` job: `format:check` → `lint` → `typecheck` → `test:run` → `build`. Oxlint **warnings** do not fail CI today.
+CI `web` job: `format:check` → `lint` → `lint:css` → `test:run` → `build`. Oxlint **warnings** fail CI (`--deny-warnings`).
 
 ## Files
 
