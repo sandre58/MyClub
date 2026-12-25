@@ -1,0 +1,15 @@
+---
+description: Play'Up web i18n — FR and EN in step, wire codes translated in the client
+globs: "src/PlayUp/web/src/**/*.tsx,src/PlayUp/web/src/i18n/**/*.{ts,json},src/**/*ErrorCodes*.cs"
+alwaysApply: false
+---
+
+# i18n
+
+Guide, including the product glossary: [i18n.md](../../src/PlayUp/web/docs/i18n.md).
+
+- Every user-facing or accessibility string goes through i18n. The guide lists the exceptions.
+- Change `fr` and `en` together, with the same key tree (`localeParity.test.ts`).
+- The API sends codes and facts, never organizer copy; the client translates them.
+- A new or removed backend error code changes both `errors.json` files in the same change (`backendErrorCodesParity.test.ts`).
+- Take organizer-facing terms from the glossary.
