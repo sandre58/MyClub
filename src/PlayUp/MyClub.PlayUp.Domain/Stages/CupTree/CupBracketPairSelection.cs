@@ -21,7 +21,7 @@ public static class CupBracketPairSelection
     }
 
     /// <summary>Entry-round pairs for a cup tree stage; every bracket pair otherwise.</summary>
-    internal static IReadOnlyList<BracketPair> EntryRoundOrAllPairs(Stage stage)
+    public static IReadOnlyList<BracketPair> EntryRoundOrAllPairs(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
         return stage.CupShape is null ? stage.BracketPairs : EntryRoundPairs(stage);

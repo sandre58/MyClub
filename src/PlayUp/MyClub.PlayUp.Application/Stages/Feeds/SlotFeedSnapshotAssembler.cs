@@ -26,7 +26,7 @@ public static class SlotFeedSnapshotAssembler
         Stage target,
         StageDraws targetDraws,
         IReadOnlyList<Stage> competitionStages) =>
-        BuildSnapshot(target, targetDraws, CompetitionStructure.FromLoadedStages(competitionStages), null);
+        BuildSnapshot(target, targetDraws, competitionStages, null);
 
     /// <summary>
     /// Assembles inbound and local configuration feeds for <paramref name="target" />
@@ -36,8 +36,11 @@ public static class SlotFeedSnapshotAssembler
     /// <param name="targetDraws">Draws of the target stage.</param>
     /// <param name="structure">Verified competition structure.</param>
     /// <returns>An immutable domain snapshot.</returns>
-    public static SlotFeedSnapshot Assemble(Stage target, StageDraws targetDraws, CompetitionStructure structure) =>
-        BuildSnapshot(target, targetDraws, structure, null);
+    public static SlotFeedSnapshot Assemble(Stage target, StageDraws targetDraws, CompetitionStructure structure)
+    {
+        ArgumentNullException.ThrowIfNull(structure);
+        return BuildSnapshot(target, targetDraws, structure.Stages, null);
+    }
 
     /// <summary>
     /// Feed snapshot for partial redo: aligned placements of the applied draw are treated as released,
@@ -48,19 +51,18 @@ public static class SlotFeedSnapshotAssembler
         StageDraws targetDraws,
         IReadOnlyList<Stage> competitionStages,
         DrawId excludePublishedDrawId) =>
-        BuildSnapshot(target, targetDraws, CompetitionStructure.FromLoadedStages(competitionStages), excludePublishedDrawId);
+        BuildSnapshot(target, targetDraws, competitionStages, excludePublishedDrawId);
 
     private static SlotFeedSnapshot BuildSnapshot(
         Stage target,
         StageDraws targetDraws,
-        CompetitionStructure structure,
+        IReadOnlyList<Stage> competitionStages,
         DrawId? excludePublishedDrawId)
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(targetDraws);
-        ArgumentNullException.ThrowIfNull(structure);
+        ArgumentNullException.ThrowIfNull(competitionStages);
 
-        var competitionStages = structure.Stages;
         if (competitionStages.All(s => !s.Id.Equals(target.Id)))
         {
             throw new ApplicationFailureException(

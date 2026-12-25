@@ -171,7 +171,6 @@ internal static class StructureSkeleton
 
         var structure = CompetitionStructure.Create(competition, competitionStages);
         var slotKeys = stage.Slots.Select(static slot => slot.SlotKey).ToArray();
-        structure.EnsureInboundProgressionClearsAllowed(stage, slotKeys);
         structure.ClearInboundProgressionSlotTargets(stage, slotKeys, clock);
 
         stage.ClearSwissConfiguration();
@@ -434,7 +433,7 @@ internal static class StructureSkeleton
         var complete = competition.StageIds.All(stageId => loaded.Any(candidate => candidate.Id.Equals(stageId)));
         return complete || stage.Slots.Count > 0
             ? CompetitionStructure.Create(competition, loaded)
-            : CompetitionStructure.FromLoadedStages(loaded);
+            : CompetitionStructure.CreateForUnfedStage(stage);
     }
 
     private static void BuildSwiss(Stage stage, StageDraws draws, StructureIntent intent, EntryRules entryRules, IClock clock)
