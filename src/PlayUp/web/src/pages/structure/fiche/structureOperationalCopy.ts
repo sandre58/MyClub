@@ -98,20 +98,6 @@ export function resolvePlaceOccupancyTone(
   return resolveDrawCtaPoolTone(filled, capacity);
 }
 
-/** Composition pool — resolved entries for draw; zero is normal before resolution. */
-export function resolveResolvedPoolTone(
-  filled: number,
-  capacity: number | null,
-): DrawCtaPoolTone {
-  if (capacity == null || capacity <= 0) {
-    return 'neutral';
-  }
-  if (filled <= 0) {
-    return 'neutral';
-  }
-  return resolveDrawCtaPoolTone(filled, capacity);
-}
-
 export function materializePresentationForStage(
   stage: StructureStageHubSummary,
   competitionStatus: CompetitionStatus,
