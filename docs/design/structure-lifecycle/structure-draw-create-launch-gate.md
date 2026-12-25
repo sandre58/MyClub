@@ -83,8 +83,3 @@ Projected in `StructureViewAssembler` when building each hub row. `StructureHubN
 | G1 | Inbound empty pool blocks launch | **Signed yes** — `!IsRootComposition` + `CompositionEntryCount == 0` or inbound `ResolvedCount < ConfiguredVolume` |
 | G2 | Block reason on the phase hub | **Exposed** — `drawCreateLaunch.blockReasonCode` for the fiche and draw dialog. PageHead still shows `RunDraw` only when `allowed` is true |
 | G3 | `InProgress` hub step in a later iteration? | **Out of scope** — silence on PageHead for step 3 |
-
-## Related
-
-- PageHead matrix: `structure-pagehead-truth-matrix.md` §7.3
-- Resolver scenarios: `structure-hub-next-step-resolver-contract.md`

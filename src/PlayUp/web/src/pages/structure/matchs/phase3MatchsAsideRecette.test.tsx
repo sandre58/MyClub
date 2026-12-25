@@ -6,7 +6,7 @@
  * `shouldShowAsideMatchsTile` alone.
  *
  * Not a substitute for DevRunner + browser. Suspended (case 7) and Completed
- * « Voir les matchs » toolbar link are not replayed here — see phase-3-recette.md.
+ * « Voir les matchs » toolbar link are not replayed here.
  *
  * O-MAT-IMPL-1: tile visibility follows `resolveAsideMatchsStripContent` (cases 3, 5, 6).
  */

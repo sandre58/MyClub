@@ -1,7 +1,7 @@
 # Cursor rules inventory
 
 Current list of `.cursor/rules/**/*.mdc` at tip `33feae5142a59addef50061c877f561d8c8c5371` (2026-10-27).  
-**No content rewrite** of the rules — file list, scope, and one-line purpose only. Phase 0 / C8 / phase 8 notes stay at the bottom.
+**No content rewrite** of the rules — file list, scope, and one-line purpose only.
 
 Entry point for agents: [`AGENTS.md`](../../AGENTS.md).
 
@@ -58,15 +58,3 @@ Media and DevRunner stay on **`architecture.mdc`** plus the contributor guides t
 5 always-on · 5 scoped product/tech · 12 design rules (`00`–`11`) · **22** `.mdc` files.
 
 `.cursor/commands/` (PR helpers, not rules): [`audit-before-pr.md`](../../.cursor/commands/audit-before-pr.md), [`cross-design-review.md`](../../.cursor/commands/cross-design-review.md).
-
-## History
-
-**Phase 0** snapshot at `93b09f161739f47b768caad63aed90d0d3c1469f` — file list and scope only; no content rewrite. The same 22 files are still present.
-
-**Wave 5 (governance, no rewrites):** see [`phase-1-wave-5.md`](phase-1-wave-5.md) §4 — dual design entry (`design/00` vs `design-system.mdc`); Media/DevRunner not scoped by dedicated rules (still true).
-
-**Lot C8 (2026-10-21):** targeted closure — `AGENTS.md` at repo root; `audit-before-pr` aligned with CI `web` (`lint:css`, `build`); `architecture.mdc` / `testing.mdc` document **Development.Tests** + Media/DevRunner pointers; `design-system.mdc` links `design/00-design-principles.mdc`. Dedicated Media/DevRunner rule files still **deferred**; see [`phase-3-lot-c8-plan.md`](phase-3-lot-c8-plan.md).
-
-**Phase 8 reconciliation (2026-10-22):** [`phase-8-cursor-rules-reconciliation.md`](phase-8-cursor-rules-reconciliation.md) — no known conflict rules ↔ SoT; `playup-web-quality.mdc` example commands include `npm run build` (aligned with `audit-before-pr`).
-
-**F-01 / F-09 partial (2026-10-27, tip `33feae51`):** docs and pointers only. `AGENTS.md` now links the Media, DevRunner, and host-exposure homes above. Re-check note: [`phase-8-cursor-rules-reconciliation.md`](phase-8-cursor-rules-reconciliation.md) §8. Still no dedicated Media or DevRunner `.mdc`. Stages / `OverviewAssembler` / `StructureViewAssembler`, MediatR, and a Platform layer stay out of this lot.
