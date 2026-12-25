@@ -267,7 +267,7 @@ The database named in the connection string is only used to create and drop the 
 Limits:
 
 - Use PostgreSQL 18, the version of the containers and of CI.
-- The account needs `CREATEDB` and `CREATEROLE` (the `myclub` account created by `initdb` above has both).
+- The account must be a superuser, as in the containers: some tests change server parameters or terminate sessions. The `myclub` account created by `initdb` above is one.
 - All test processes share the server, so its `max_connections` applies to the whole run (the default, 100, is usual). If tests fail with `too many clients already`, raise it.
 - A run that is stopped before the end leaves its databases behind. When no test is running, drop them with:
 
