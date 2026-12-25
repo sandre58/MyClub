@@ -18,7 +18,7 @@ vi.mock('../../../api', async (importOriginal) => {
   };
 });
 
-vi.mock('./PhaseSchematic', () => ({
+vi.mock('./phaseSchematic', () => ({
   PhaseSchematic: () => null,
 }));
 
