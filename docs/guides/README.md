@@ -2,6 +2,9 @@
 
 | Guide | Description |
 | :---- | :---------- |
+| [Getting started](getting-started.md) | From a clone to the running application with sample data |
+| [Troubleshooting](troubleshooting.md) | Common local failures and their fixes |
+| [Seed catalog](seed-catalog.md) | DevRunner templates and scenarios |
 | [Local persistence](local-persistence.md) | Docker Compose PostgreSQL for Host development; User Secrets; EF migrations; Compose vs Testcontainers |
 | [Host exposure](host-exposure.md) | Play'Up Host listen URLs, local-only assumptions (decision A), misuse scenarios S3–S4, C1 dev guardrails |
 | [HTTP API contract](http-api-contract.md) | Phase 12.8 Host JSON conventions (string enums, named DTOs, ProblemDetails) |

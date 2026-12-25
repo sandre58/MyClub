@@ -4,11 +4,13 @@ Thank you for contributing.
 
 ## Development setup
 
+First run of the application, with or without Docker: [getting started](docs/guides/getting-started.md).
+
 **Prerequisites**
 
 - [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) (see `global.json`)
 - Git
-- Docker Desktop — local PostgreSQL via `compose.yml`, and Testcontainers for `Category=Integration` tests
+- Docker Desktop — local PostgreSQL via `compose.yml`, and Testcontainers for `Category=Integration` tests (without Docker: your own PostgreSQL 18)
 
 ```bash
 dotnet restore

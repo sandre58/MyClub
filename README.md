@@ -99,13 +99,7 @@ tests/
 └── Shared/                               # Test sources shared between projects
 ```
 
-**Dependency flow:**
-
-```text
-Domain  ←  Application  ←  Infrastructure
-                ↑
-               Host (composition root + Minimal APIs)
-```
+How the projects depend on each other and the path of a request: [docs/architecture.md](docs/architecture.md).
 
 Details and naming conventions live in the Notion project *MyClub* (architecture pages and **Décisions** database) — not as ADR Markdown in this repository.
 
@@ -131,39 +125,22 @@ This repository is an **application suite**: it does **not** publish NuGet packa
 
 - [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) (see [`global.json`](global.json))
 - Git
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) — required for local PostgreSQL (`compose.yml`) and for Testcontainers integration tests
-- Node.js (LTS) + npm — for the Play'Up web SPA in [`src/PlayUp/web`](src/PlayUp/web) (see that folder's README)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) for local PostgreSQL (`compose.yml`) and Testcontainers integration tests, or your own PostgreSQL 18
+- Node.js 22 + npm — for the Play'Up web SPA in [`src/PlayUp/web`](src/PlayUp/web) (see that folder's README)
 
 ---
 
 ## Getting started
+
+From a clone to the running application with sample data, with or without Docker: **[docs/guides/getting-started.md](docs/guides/getting-started.md)**. If something fails: [troubleshooting](docs/guides/troubleshooting.md).
+
+Build and run the fast tests:
 
 ```bash
 dotnet restore
 dotnet build
 dotnet test --filter Category!=Integration
 ```
-
-### Local PostgreSQL (Host development)
-
-Persistent PostgreSQL 18 via Docker Compose. One command creates `.env`, starts the database, writes User Secrets, applies the migrations, seeds sample data into an empty database and runs the Host:
-
-```bash
-dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --setup
-```
-
-With an existing PostgreSQL 18 instead of Docker, add `--no-docker`. The same steps by hand: copy `.env.example` → `.env`, set a local password, then:
-
-```bash
-docker compose up -d --wait
-dotnet user-secrets set "ConnectionStrings:PlayUp" "Host=localhost;Port=5432;Database=myclub_dev;Username=myclub;Password=YOUR_LOCAL_PASSWORD" --project src/PlayUp/MyClub.PlayUp.Host
-dotnet tool restore
-dotnet ef database update --context PlayUpDbContext --project src/PlayUp/MyClub.PlayUp.Infrastructure --startup-project src/PlayUp/MyClub.PlayUp.Host
-dotnet ef database update --context MediaDbContext --project src/Media/MyClub.Media.Infrastructure --startup-project src/PlayUp/MyClub.PlayUp.Host
-dotnet run --project src/PlayUp/MyClub.PlayUp.Host
-```
-
-Full bootstrap (volume persistence, secrets vs `.env`, `docker compose down` vs `down -v`, Compose vs Testcontainers): [docs/guides/local-persistence.md](docs/guides/local-persistence.md).
 
 ### Integration tests
 

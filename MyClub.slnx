@@ -72,10 +72,13 @@
     <File Path="SECURITY.md" />
   </Folder>
   <Folder Name="/docs/guides/">
+    <File Path="docs/guides/getting-started.md" />
     <File Path="docs/guides/http-api-contract.md" />
     <File Path="docs/guides/local-persistence.md" />
     <File Path="docs/guides/media.md" />
     <File Path="docs/guides/README.md" />
+    <File Path="docs/guides/seed-catalog.md" />
+    <File Path="docs/guides/troubleshooting.md" />
   </Folder>
   <Folder Name="/git/">
     <File Path=".gitattributes" />

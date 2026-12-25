@@ -20,7 +20,7 @@ dotnet run --project ../MyClub.PlayUp.DevRunner -- --scenarios groups:running,cu
 
 Seeded competitions appear in the Accueil list (`GET /api/competitions`). Open a row to enter its Overview.
 
-Progress: `prepared` | `running` (default) | `finished` via `id:progress`.
+Progress: `prepared` | `running` (default) | `finished` via `id:progress`. All ids: [seed catalog](../../../docs/guides/seed-catalog.md).
 
 ## Dev
 
