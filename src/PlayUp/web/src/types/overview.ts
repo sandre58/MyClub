@@ -1,5 +1,5 @@
 /**
- * GET /competitions/{id}/overview — aggregated Overview Read.
+ * GET /api/competitions/{id}/overview — aggregated Overview Read.
  */
 import type {
   CompetitionStatus,
@@ -25,7 +25,7 @@ export type OverviewProminence =
 export type OverviewSituationNature = 'Blocking' | 'Informational';
 
 /**
- * GET /competitions/{id}/overview — aggregated Overview Read.
+ * GET /api/competitions/{id}/overview — aggregated Overview Read.
  * Codes + facts only; organizer copy lives in SPA i18n.
  */
 export interface OverviewView {

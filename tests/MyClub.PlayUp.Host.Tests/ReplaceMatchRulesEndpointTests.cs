@@ -45,7 +45,7 @@ public sealed class ReplaceMatchRulesEndpointTests(HostPostgresFixture fixture)
     }
 
     private static Uri RulesUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/match-rules", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/match-rules", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

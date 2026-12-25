@@ -119,19 +119,19 @@ public sealed class DeclaredMemberEndpointTests(HostPostgresFixture fixture)
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var view = await client.GetFromJsonAsync<StructureViewDto>(
-            $"/competitions/{seed.CompetitionId.Value}/structure",
+            $"/api/competitions/{seed.CompetitionId.Value}/structure",
             HostJson.Options);
         view!.Participants.Entries.Should().ContainSingle().Which.DeclaredMembers.Should().BeEmpty();
     }
 
     private static Uri DeclaredMembersUri(CompetitionId competitionId, EntryId entryId) =>
-        new($"/competitions/{competitionId.Value}/entries/{entryId.Value}/declared-members", UriKind.Relative);
+        new($"/api/competitions/{competitionId.Value}/entries/{entryId.Value}/declared-members", UriKind.Relative);
 
     private static Uri MemberUri(CompetitionId competitionId, EntryId entryId, Guid memberId) =>
-        new($"/competitions/{competitionId.Value}/entries/{entryId.Value}/declared-members/{memberId}", UriKind.Relative);
+        new($"/api/competitions/{competitionId.Value}/entries/{entryId.Value}/declared-members/{memberId}", UriKind.Relative);
 
     private static Uri RenameUri(CompetitionId competitionId, EntryId entryId, Guid memberId) =>
-        new($"/competitions/{competitionId.Value}/entries/{entryId.Value}/declared-members/{memberId}/rename", UriKind.Relative);
+        new($"/api/competitions/{competitionId.Value}/entries/{entryId.Value}/declared-members/{memberId}/rename", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails? problem) =>
         problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null

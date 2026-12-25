@@ -235,17 +235,17 @@ public sealed class GenerateNextRoundApplyScheduleConcurrencyEndpointTests(HostP
 
     private static Task<HttpResponseMessage> PostDematerializeAsync(HttpClient client, StageId stageId) =>
         client.PostAsync(
-            new Uri($"/stages/{stageId.Value}/matches/dematerialize", UriKind.Relative),
+            new Uri($"/api/stages/{stageId.Value}/matches/dematerialize", UriKind.Relative),
             content: null);
 
     private static Task<HttpResponseMessage> PostApplyScheduleAsync(
         HttpClient client,
         StageId stageId,
         ApplyScheduleRequest request) =>
-        client.PostAsJsonAsync(new Uri($"/stages/{stageId.Value}/schedule/apply", UriKind.Relative), request, HostJson.Options);
+        client.PostAsJsonAsync(new Uri($"/api/stages/{stageId.Value}/schedule/apply", UriKind.Relative), request, HostJson.Options);
 
     private static Uri GenerateNextRoundUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/swiss/generate-next-round", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/swiss/generate-next-round", UriKind.Relative);
 
     private sealed record SwissScheduleStressSeed(
         CompetitionId CompetitionId,

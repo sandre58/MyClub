@@ -15,7 +15,7 @@ Detecting a fact in the backend is **not** sufficient for a drawer line.
 | Exercise | Input | Output |
 | :------- | :---- | :----- |
 | **A — Generic O4 principles** | Inventories in this doc (Annexes A–B), workshop proposals below | DECIDED rules for line unit, catalogue stance, exclusions, severity mapping |
-| **B — Competition-specific** | Export `GET /competitions/{id}/structure` (issues per stage, blockers) | What the banner “N problems” actually is; dedup examples grounded in one org state |
+| **B — Competition-specific** | Export `GET /api/competitions/{id}/structure` (issues per stage, blockers) | What the banner “N problems” actually is; dedup examples grounded in one org state |
 
 Exercise **A** can proceed **without** a live export. Exercise **B** is required to interpret a concrete count (e.g. six Structure problems) and to validate dedup against real overlaps — not to decide whether the drawer should mirror the banner in general.
 
@@ -400,7 +400,7 @@ The PageHead banner count is **`presentedProblemCount`** ([`structureReadinessSu
 
 So **6 ≠ automatically six distinct codes** — it can be several issues across phases plus pot gaps plus bracket.
 
-**To fill the workshop table for a real competition:** export `GET /competitions/{id}/structure` and list, per stage, `structureIssues` + whether `MissingPotRules` / `CupBracketInvalid` apply. Match banner rows via [`collectAllStructureReadinessActionItems`](../../src/PlayUp/web/src/pages/structure/structureReadinessActions.ts) (CTA + deep link).
+**To fill the workshop table for a real competition:** export `GET /api/competitions/{id}/structure` and list, per stage, `structureIssues` + whether `MissingPotRules` / `CupBracketInvalid` apply. Match banner rows via [`collectAllStructureReadinessActionItems`](../../src/PlayUp/web/src/pages/structure/structureReadinessActions.ts) (CTA + deep link).
 
 ---
 

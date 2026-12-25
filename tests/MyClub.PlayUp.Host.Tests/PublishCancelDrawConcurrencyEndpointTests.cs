@@ -134,10 +134,10 @@ public sealed class PublishCancelDrawConcurrencyEndpointTests(HostPostgresFixtur
     }
 
     private static Uri PublishUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/publish", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/publish", UriKind.Relative);
 
     private static Uri CancelUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/cancel", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/cancel", UriKind.Relative);
 
     private sealed record DrawConcurrencySeed(CompetitionId CompetitionId, StageId StageId, DrawId DrawId);
 }

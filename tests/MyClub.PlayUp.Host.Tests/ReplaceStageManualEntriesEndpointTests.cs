@@ -50,7 +50,7 @@ public sealed class ReplaceStageManualEntriesEndpointTests(HostPostgresFixture f
     }
 
     private static Uri AffectationUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/manual-entries", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/manual-entries", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

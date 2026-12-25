@@ -13,7 +13,7 @@ describe('group placement routes', () => {
     await assignEntryToGroup('stage id', 'group/a', 'entry b');
 
     expect(fetchMock).toHaveBeenCalledWith(
-      '/stages/stage id/groups/group%2Fa/entries/entry%20b',
+      '/api/stages/stage id/groups/group%2Fa/entries/entry%20b',
       expect.objectContaining({ method: 'PUT', body: undefined }),
     );
   });
@@ -25,7 +25,7 @@ describe('group placement routes', () => {
     await clearEntryFromGroup('stage', 'group', 'entry');
 
     expect(fetchMock).toHaveBeenCalledWith(
-      '/stages/stage/groups/group/entries/entry',
+      '/api/stages/stage/groups/group/entries/entry',
       expect.objectContaining({ method: 'DELETE', body: undefined }),
     );
   });

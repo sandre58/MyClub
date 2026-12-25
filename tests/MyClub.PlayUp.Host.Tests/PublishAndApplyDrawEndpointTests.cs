@@ -61,7 +61,7 @@ public sealed class PublishAndApplyDrawEndpointTests(HostPostgresFixture fixture
     }
 
     private static Uri PublishAndApplyUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/publish-and-apply", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/publish-and-apply", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

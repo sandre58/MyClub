@@ -34,13 +34,13 @@ public sealed class CascadeReplaceSwapEndpointTests(HostPostgresFixture fixture)
 
         using var client = factory.CreateClient();
         using var correct = await client.PutAsJsonAsync(
-            $"/matches/{seeded.LeagueMatchId}/result",
+            $"/api/matches/{seeded.LeagueMatchId}/result",
             new FinishMatchRequest(ResultType.Played, 0, 2),
             HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         using var preview = await client.PostAsJsonAsync(
-            $"/stages/{seeded.TerminalId}/resolution/cascade-preview",
+            $"/api/stages/{seeded.TerminalId}/resolution/cascade-preview",
             new CascadeReplacePreviewRequest(StructureResolutionOccupantTarget.Slot, seeded.FirstId, "Champ", null),
             HostJson.Options);
         preview.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -49,7 +49,7 @@ public sealed class CascadeReplaceSwapEndpointTests(HostPostgresFixture fixture)
         previewBody.PlayedMatches.Should().ContainSingle().Which.MatchId.Should().Be(seeded.FinalMatchId);
 
         using var confirm = await client.PostAsJsonAsync(
-            $"/stages/{seeded.TerminalId}/resolution/cascade-replace",
+            $"/api/stages/{seeded.TerminalId}/resolution/cascade-replace",
             new CascadeReplaceConfirmRequest(
                 StructureResolutionOccupantTarget.Slot,
                 seeded.FirstId,

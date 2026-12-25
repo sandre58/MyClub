@@ -37,7 +37,7 @@ export interface DeclaredParticipation {
   jerseyNumber: number | null;
 }
 
-/** POST /matches/{id}/declared-participations */
+/** POST /api/matches/{id}/declared-participations */
 export interface AddDeclaredParticipationRequest {
   memberId: string;
   side: MatchSide;
@@ -56,7 +56,7 @@ export interface RecordedGoal {
   isOwnGoal: boolean;
 }
 
-/** POST/PUT /matches/{id}/recorded-goals */
+/** POST/PUT /api/matches/{id}/recorded-goals */
 export interface RecordGoalRequest {
   scorerMemberId: string;
   creditedSide: MatchSide;
@@ -73,7 +73,7 @@ export interface RecordedSubstitution {
   inDisplayName: string | null;
 }
 
-/** POST/PUT /matches/{id}/recorded-substitutions */
+/** POST/PUT /api/matches/{id}/recorded-substitutions */
 export interface RecordSubstitutionRequest {
   outMemberId: string;
   inMemberId: string;
@@ -88,7 +88,7 @@ export interface RecordedDisciplinaryEvent {
   type: DisciplinaryType;
 }
 
-/** POST/PUT /matches/{id}/recorded-disciplinary-events */
+/** POST/PUT /api/matches/{id}/recorded-disciplinary-events */
 export interface RecordDisciplinaryEventRequest {
   memberId: string;
   type: DisciplinaryType;
@@ -177,7 +177,7 @@ export interface MatchDetail {
 }
 
 /**
- * Body for POST /matches/{id}/finish — mirrors Host FinishMatchRequest (camelCase JSON).
+ * Body for POST /api/matches/{id}/finish — mirrors Host FinishMatchRequest (camelCase JSON).
  * Shootout fields: send both or neither (Host rejects a partial pair).
  * `type` is a ResultType string enum member name (e.g. "Played").
  */
@@ -190,7 +190,7 @@ export interface FinishMatchRequest {
   penaltyShootoutAwayGoals?: number | null;
 }
 
-/** GET /competitions/{id}/matches-hub — Match Hub single load. */
+/** GET /api/competitions/{id}/matches-hub — Match Hub single load. */
 export interface MatchHubView {
   detail: CompetitionDetail;
   stages: MatchHubStageMatches[];

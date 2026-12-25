@@ -127,10 +127,10 @@ public sealed class StageSuspendStartConcurrencyEndpointTests(HostPostgresFixtur
     }
 
     private static Uri SuspendUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/suspend", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/suspend", UriKind.Relative);
 
     private static Uri StartUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/start", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/start", UriKind.Relative);
 
     private sealed record SuspendStartSeed(CompetitionId CompetitionId, StageId StageId, MatchId ScheduledMatchId);
 }

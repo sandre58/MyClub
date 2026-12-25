@@ -48,7 +48,7 @@ export function isStageDrawRerunLaunchGuardError(
   return isStageDrawLaunchRefusalError(error);
 }
 
-/** POST /stages/{stageId}/draws/{drawId}/publish → 204 */
+/** POST /api/stages/{stageId}/draws/{drawId}/publish → 204 */
 export function publishDraw(stageId: string, drawId: string): Promise<void> {
   return postNoContent(`/stages/${stageId}/draws/${drawId}/publish`);
 }
@@ -56,7 +56,7 @@ export function publishDraw(stageId: string, drawId: string): Promise<void> {
 /**
  * Happy path — Publish then Apply (Host orchestration, two durable steps).
  * Not Domain-atomic: Apply failure leaves Published + not applied; resume with applyDraw.
- * POST /stages/{stageId}/draws/{drawId}/publish-and-apply → 204
+ * POST /api/stages/{stageId}/draws/{drawId}/publish-and-apply → 204
  */
 export function publishAndApplyDraw(
   stageId: string,
@@ -65,14 +65,14 @@ export function publishAndApplyDraw(
   return postNoContent(`/stages/${stageId}/draws/${drawId}/publish-and-apply`);
 }
 
-/** POST /stages/{stageId}/draws/{drawId}/cancel → 204 */
+/** POST /api/stages/{stageId}/draws/{drawId}/cancel → 204 */
 export function cancelDraw(stageId: string, drawId: string): Promise<void> {
   return postNoContent(`/stages/${stageId}/draws/${drawId}/cancel`);
 }
 
 /**
  * Release Places still exactly matching this Slot draw's resolution.
- * POST /stages/{stageId}/draws/{drawId}/release-aligned-placements → 200
+ * POST /api/stages/{stageId}/draws/{drawId}/release-aligned-placements → 200
  */
 export function releaseDrawAlignedPlacements(
   stageId: string,
@@ -84,7 +84,7 @@ export function releaseDrawAlignedPlacements(
   );
 }
 
-/** POST /stages/{stageId}/draws → 201 DrawSummary */
+/** POST /api/stages/{stageId}/draws → 201 DrawSummary */
 export function createDraw(
   stageId: string,
   kind: 'Slot' | 'Group',
@@ -93,7 +93,7 @@ export function createDraw(
   return sendJson('POST', `/stages/${stageId}/draws`, { kind, intent });
 }
 
-/** POST /stages/{stageId}/draws/{drawId}/inputs → DrawSummary */
+/** POST /api/stages/{stageId}/draws/{drawId}/inputs → DrawSummary */
 export function configureDrawInputs(
   stageId: string,
   drawId: string,
@@ -104,7 +104,7 @@ export function configureDrawInputs(
   });
 }
 
-/** POST /stages/{stageId}/draws/{drawId}/generate → DrawGeneration */
+/** POST /api/stages/{stageId}/draws/{drawId}/generate → DrawGeneration */
 export function generateDraw(
   stageId: string,
   drawId: string,
@@ -196,7 +196,7 @@ export function isDrawGenerateFailedError(
   return error instanceof DrawGenerateFailedError;
 }
 
-/** POST /stages/{stageId}/draws/{drawId}/apply → 204 */
+/** POST /api/stages/{stageId}/draws/{drawId}/apply → 204 */
 export function applyDraw(stageId: string, drawId: string): Promise<void> {
   return postNoContent(`/stages/${stageId}/draws/${drawId}/apply`);
 }
@@ -206,7 +206,7 @@ export function applyDraw(stageId: string, drawId: string): Promise<void> {
  * placements, then preview a new resolution. Groups keeps placements that did not
  * come from the draw and relaunches with Default. All-or-nothing: a failure at any
  * step persists nothing.
- * POST /stages/{stageId}/draws/{drawId}/redo → 200
+ * POST /api/stages/{stageId}/draws/{drawId}/redo → 200
  */
 export function redoDraw(
   stageId: string,

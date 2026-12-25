@@ -21,12 +21,12 @@ import type {
 } from '../types';
 import { getJson, postNoContent, sendJson, sendNoContent } from './http';
 
-/** POST /stages/{id}/rename → 204 */
+/** POST /api/stages/{id}/rename → 204 */
 export function renameStage(stageId: string, name: string): Promise<void> {
   return sendNoContent('POST', `/stages/${stageId}/rename`, { name });
 }
 
-/** PUT /stages/{id}/structure → RebuildStageStructureResponse */
+/** PUT /api/stages/{id}/structure → RebuildStageStructureResponse */
 export function rebuildStageStructure(
   stageId: string,
   request: RebuildStageStructureRequest,
@@ -34,7 +34,7 @@ export function rebuildStageStructure(
   return sendJson('PUT', `/stages/${stageId}/structure`, request);
 }
 
-/** PUT /stages/{stageId}/groups/{groupId}/capacity → 204 */
+/** PUT /api/stages/{stageId}/groups/{groupId}/capacity → 204 */
 export function setGroupCapacity(
   stageId: string,
   groupId: string,
@@ -45,7 +45,7 @@ export function setGroupCapacity(
   });
 }
 
-/** PUT /stages/{id}/cup-shape → 204 */
+/** PUT /api/stages/{id}/cup-shape → 204 */
 export function replaceCupShape(
   stageId: string,
   request: ReplaceCupShapeRequest,
@@ -53,7 +53,7 @@ export function replaceCupShape(
   return sendNoContent('PUT', `/stages/${stageId}/cup-shape`, request);
 }
 
-/** PUT /stages/{id}/qualification-rules → 204 */
+/** PUT /api/stages/{id}/qualification-rules → 204 */
 export function replaceStageQualificationRules(
   stageId: string,
   request: ReplaceQualificationRulesRequest,
@@ -65,7 +65,7 @@ export function replaceStageQualificationRules(
   );
 }
 
-/** PUT /stages/{id}/progression-rules → 204 */
+/** PUT /api/stages/{id}/progression-rules → 204 */
 export function replaceStageProgressionRules(
   stageId: string,
   request: ReplaceProgressionRulesRequest,
@@ -73,7 +73,7 @@ export function replaceStageProgressionRules(
   return sendNoContent('PUT', `/stages/${stageId}/progression-rules`, request);
 }
 
-/** PUT /stages/{id}/final-ranking-rules → 204 */
+/** PUT /api/stages/{id}/final-ranking-rules → 204 */
 export function replaceStageFinalRankingRules(
   stageId: string,
   request: ReplaceStageFinalRankingRulesRequest,
@@ -85,7 +85,7 @@ export function replaceStageFinalRankingRules(
   );
 }
 
-/** PUT /stages/{id}/match-rules → 204 */
+/** PUT /api/stages/{id}/match-rules → 204 */
 export function replaceStageMatchRules(
   stageId: string,
   request: ReplaceStageMatchRulesRequest,
@@ -93,7 +93,7 @@ export function replaceStageMatchRules(
   return sendNoContent('PUT', `/stages/${stageId}/match-rules`, request);
 }
 
-/** PUT /stages/{id}/standing-rules → 204 */
+/** PUT /api/stages/{id}/standing-rules → 204 */
 export function replaceStageStandingRules(
   stageId: string,
   request: ReplaceStageStandingRulesRequest,
@@ -101,7 +101,7 @@ export function replaceStageStandingRules(
   return sendNoContent('PUT', `/stages/${stageId}/standing-rules`, request);
 }
 
-/** POST /stages/{id}/bind-to-competition → 204 */
+/** POST /api/stages/{id}/bind-to-competition → 204 */
 export function bindStageRegulation(
   stageId: string,
   request: BindStageRegulationRequest,
@@ -109,7 +109,7 @@ export function bindStageRegulation(
   return postNoContent(`/stages/${stageId}/bind-to-competition`, request);
 }
 
-/** PUT /stages/{id}/draw-rules → 204 */
+/** PUT /api/stages/{id}/draw-rules → 204 */
 export function replaceStageDrawRules(
   stageId: string,
   request: ReplaceStageDrawRulesRequest,
@@ -117,7 +117,7 @@ export function replaceStageDrawRules(
   return sendNoContent('PUT', `/stages/${stageId}/draw-rules`, request);
 }
 
-/** PUT /stages/{id}/manual-entries → 204 — replace manual entries set */
+/** PUT /api/stages/{id}/manual-entries → 204 — replace manual entries set */
 export function replaceStageManualEntries(
   stageId: string,
   entryIds: string[],
@@ -127,7 +127,7 @@ export function replaceStageManualEntries(
   });
 }
 
-/** PUT /stages/{id}/slots/{slotKey}/assignment → 204 — manual Cup placement */
+/** PUT /api/stages/{id}/slots/{slotKey}/assignment → 204 — manual Cup placement */
 export function assignEntryToSlot(
   stageId: string,
   slotKey: string,
@@ -141,7 +141,7 @@ export function assignEntryToSlot(
   );
 }
 
-/** DELETE /stages/{id}/slots/{slotKey}/assignment → 204 */
+/** DELETE /api/stages/{id}/slots/{slotKey}/assignment → 204 */
 export function clearSlotAssignment(
   stageId: string,
   slotKey: string,
@@ -157,7 +157,7 @@ export function clearSlotAssignment(
   );
 }
 
-/** PUT /stages/{id}/groups/{groupId}/entries/{entryId} → 204 */
+/** PUT /api/stages/{id}/groups/{groupId}/entries/{entryId} → 204 */
 export function assignEntryToGroup(
   stageId: string,
   groupId: string,
@@ -169,7 +169,7 @@ export function assignEntryToGroup(
   );
 }
 
-/** DELETE /stages/{id}/groups/{groupId}/entries/{entryId} → 204 */
+/** DELETE /api/stages/{id}/groups/{groupId}/entries/{entryId} → 204 */
 export function clearEntryFromGroup(
   stageId: string,
   groupId: string,
@@ -181,7 +181,7 @@ export function clearEntryFromGroup(
   );
 }
 
-/** POST /stages/{id}/groups/{groupId}/entries/{entryId}/replace → 204 */
+/** POST /api/stages/{id}/groups/{groupId}/entries/{entryId}/replace → 204 */
 export function replaceEntryInGroup(
   stageId: string,
   groupId: string,
@@ -195,7 +195,7 @@ export function replaceEntryInGroup(
   );
 }
 
-/** POST /stages/{id}/groups/{groupId}/entries → 204 */
+/** POST /api/stages/{id}/groups/{groupId}/entries → 204 */
 export function assignEntriesToGroup(
   stageId: string,
   groupId: string,
@@ -208,7 +208,7 @@ export function assignEntriesToGroup(
   );
 }
 
-/** PUT /stages/{id}/groups/{groupId}/membership → 204 */
+/** PUT /api/stages/{id}/groups/{groupId}/membership → 204 */
 export function setGroupEntries(
   stageId: string,
   groupId: string,
@@ -225,7 +225,7 @@ export function setGroupEntries(
   );
 }
 
-/** PUT /stages/{id}/tie-format-edits → 204 */
+/** PUT /api/stages/{id}/tie-format-edits → 204 */
 export function applyStageTieFormatEdits(
   stageId: string,
   request: ApplyStageTieFormatEditsRequest,
@@ -233,7 +233,7 @@ export function applyStageTieFormatEdits(
   return sendNoContent('PUT', `/stages/${stageId}/tie-format-edits`, request);
 }
 
-/** PUT /stages/{id}/tie-format → 204 */
+/** PUT /api/stages/{id}/tie-format → 204 */
 export function replaceStageDefaultTieFormat(
   stageId: string,
   request: ReplaceStageDefaultTieFormatRequest,
@@ -241,7 +241,7 @@ export function replaceStageDefaultTieFormat(
   return sendNoContent('PUT', `/stages/${stageId}/tie-format`, request);
 }
 
-/** PUT /stages/{id}/rounds/{roundId}/tie-format → 204 */
+/** PUT /api/stages/{id}/rounds/{roundId}/tie-format → 204 */
 export function replaceRoundTieFormat(
   stageId: string,
   roundId: string,
@@ -254,17 +254,17 @@ export function replaceRoundTieFormat(
   );
 }
 
-/** Relative URL → Vite proxy → Host GET /stages/{id} */
+/** Host GET /api/stages/{id} */
 export function fetchStageOverview(stageId: string): Promise<StageOverview> {
   return getJson(`/stages/${stageId}`);
 }
 
-/** Relative URL → Vite proxy → Host GET /stages/{id}/schematic */
+/** Host GET /api/stages/{id}/schematic */
 export function fetchStageSchematic(stageId: string): Promise<StageSchematic> {
   return getJson(`/stages/${stageId}/schematic`);
 }
 
-/** POST /stages/{stageId}/fixtures/{fixtureId}/apply-progression → 204 */
+/** POST /api/stages/{stageId}/fixtures/{fixtureId}/apply-progression → 204 */
 export function applyProgressionOutcome(
   stageId: string,
   fixtureId: string,
@@ -274,42 +274,42 @@ export function applyProgressionOutcome(
   );
 }
 
-/** POST /stages/{stageId}/prepare → 204 (bodyless; Draft → Ready) */
+/** POST /api/stages/{stageId}/prepare → 204 (bodyless; Draft → Ready) */
 export function prepareStage(stageId: string): Promise<void> {
   return postNoContent(`/stages/${stageId}/prepare`);
 }
 
-/** POST /stages/{stageId}/start → 204 (bodyless; Ready → Running) */
+/** POST /api/stages/{stageId}/start → 204 (bodyless; Ready → Running) */
 export function startStage(stageId: string): Promise<void> {
   return postNoContent(`/stages/${stageId}/start`);
 }
 
-/** POST /stages/{stageId}/complete → 204 (bodyless; Running → Completed) */
+/** POST /api/stages/{stageId}/complete → 204 (bodyless; Running → Completed) */
 export function completeStage(stageId: string): Promise<void> {
   return postNoContent(`/stages/${stageId}/complete`);
 }
 
-/** POST /stages/{stageId}/revert-to-draft → 204 (Ready → Draft when allowed) */
+/** POST /api/stages/{stageId}/revert-to-draft → 204 (Ready → Draft when allowed) */
 export function revertStageToDraft(stageId: string): Promise<void> {
   return postNoContent(`/stages/${stageId}/revert-to-draft`);
 }
 
-/** POST /stages/{stageId}/suspend → 204 (Running → Suspended when allowed) */
+/** POST /api/stages/{stageId}/suspend → 204 (Running → Suspended when allowed) */
 export function suspendStage(stageId: string): Promise<void> {
   return postNoContent(`/stages/${stageId}/suspend`);
 }
 
-/** POST /stages/{stageId}/resume → 204 (Suspended → Running) */
+/** POST /api/stages/{stageId}/resume → 204 (Suspended → Running) */
 export function resumeStage(stageId: string): Promise<void> {
   return postNoContent(`/stages/${stageId}/resume`);
 }
 
-/** POST /stages/{stageId}/revert-to-ready → 204 (Running/Suspended → Ready when allowed) */
+/** POST /api/stages/{stageId}/revert-to-ready → 204 (Running/Suspended → Ready when allowed) */
 export function revertStageToReady(stageId: string): Promise<void> {
   return postNoContent(`/stages/${stageId}/revert-to-ready`);
 }
 
-/** POST /stages/{stageId}/matches/materialize → MaterializeMatchesResponse */
+/** POST /api/stages/{stageId}/matches/materialize → MaterializeMatchesResponse */
 export function materializeMatches(stageId: string): Promise<{
   createdCount: number;
   attachedMatchIds: string[];
@@ -318,7 +318,7 @@ export function materializeMatches(stageId: string): Promise<{
   return sendJson('POST', `/stages/${stageId}/matches/materialize`);
 }
 
-/** GET /stages/{stageId}/swiss/next-round-preview → SwissNextRoundPreviewDto */
+/** GET /api/stages/{stageId}/swiss/next-round-preview → SwissNextRoundPreviewDto */
 export function getSwissNextRoundPreview(
   stageId: string,
 ): Promise<SwissNextRoundPreview> {
@@ -327,7 +327,7 @@ export function getSwissNextRoundPreview(
   );
 }
 
-/** POST /stages/{stageId}/swiss/generate-next-round → GenerateNextRoundResponse */
+/** POST /api/stages/{stageId}/swiss/generate-next-round → GenerateNextRoundResponse */
 export function generateNextSwissRound(
   stageId: string,
   previewFingerprint?: string | null,
@@ -345,7 +345,7 @@ export function generateNextSwissRound(
   return sendJson('POST', `/stages/${stageId}/swiss/generate-next-round`, body);
 }
 
-/** POST /stages/{stageId}/matches/dematerialize → DematerializePhaseResponse */
+/** POST /api/stages/{stageId}/matches/dematerialize → DematerializePhaseResponse */
 export function dematerializePhase(stageId: string): Promise<{
   removedMatchCount: number;
   removedRoundNumber: number | null;
@@ -353,7 +353,7 @@ export function dematerializePhase(stageId: string): Promise<{
   return sendJson('POST', `/stages/${stageId}/matches/dematerialize`);
 }
 
-/** POST /stages/{stageId}/matches/materialize-from-slots → MaterializeMatchesResponse */
+/** POST /api/stages/{stageId}/matches/materialize-from-slots → MaterializeMatchesResponse */
 export function materializeCupFromOccupiedSlots(
   stageId: string,
   request: { pairKeys?: string[]; planEntireRound?: boolean } = {},
@@ -403,7 +403,7 @@ export type CascadeReplaceResponse = {
   replacements: CascadeReplacement[];
 };
 
-/** POST /stages/{stageId}/resolution/cascade-preview → CascadeReplaceResponse */
+/** POST /api/stages/{stageId}/resolution/cascade-preview → CascadeReplaceResponse */
 export function previewCascadeReplace(
   stageId: string,
   request: CascadeReplaceRequest,
@@ -415,7 +415,7 @@ export function previewCascadeReplace(
   );
 }
 
-/** POST /stages/{stageId}/resolution/cascade-replace → CascadeReplaceResponse */
+/** POST /api/stages/{stageId}/resolution/cascade-replace → CascadeReplaceResponse */
 export function confirmCascadeReplace(
   stageId: string,
   request: CascadeReplaceRequest & { versionToken: string },
@@ -474,7 +474,7 @@ export type ResolutionReleaseResponse = {
   affectedOccupants: ResolutionReleaseAffectedOccupant[];
 };
 
-/** POST /stages/{stageId}/resolution/release-preview → ResolutionReleaseResponse */
+/** POST /api/stages/{stageId}/resolution/release-preview → ResolutionReleaseResponse */
 export function previewResolutionRelease(
   stageId: string,
   request: ResolutionReleaseRequest,
@@ -486,7 +486,7 @@ export function previewResolutionRelease(
   );
 }
 
-/** POST /stages/{stageId}/resolution/release → ResolutionReleaseResponse */
+/** POST /api/stages/{stageId}/resolution/release → ResolutionReleaseResponse */
 export function confirmResolutionRelease(
   stageId: string,
   request: ResolutionReleaseRequest & { versionToken: string },
@@ -529,7 +529,7 @@ export type DefinitiveResolutionReleaseResponse = {
   affectedOccupants: ResolutionReleaseAffectedOccupant[];
 };
 
-/** POST /stages/{sourceId}/resolution/release-definitive-preview */
+/** POST /api/stages/{sourceId}/resolution/release-definitive-preview */
 export function previewDefinitiveResolutionRelease(
   sourceId: string,
   request: { destinationStageId: string | null },
@@ -541,7 +541,7 @@ export function previewDefinitiveResolutionRelease(
   );
 }
 
-/** POST /stages/{destinationId}/resolution/release-definitive-deleted-preview */
+/** POST /api/stages/{destinationId}/resolution/release-definitive-deleted-preview */
 export function previewDeletedSourceDefinitiveRelease(
   destinationId: string,
 ): Promise<DefinitiveResolutionReleaseResponse> {
@@ -552,7 +552,7 @@ export function previewDeletedSourceDefinitiveRelease(
   );
 }
 
-/** POST /stages/{destinationId}/resolution/release-definitive-deleted */
+/** POST /api/stages/{destinationId}/resolution/release-definitive-deleted */
 export function confirmDeletedSourceDefinitiveRelease(
   destinationId: string,
   request: {
@@ -567,7 +567,7 @@ export function confirmDeletedSourceDefinitiveRelease(
   );
 }
 
-/** POST /stages/{sourceId}/resolution/release-definitive */
+/** POST /api/stages/{sourceId}/resolution/release-definitive */
 export function confirmDefinitiveResolutionRelease(
   sourceId: string,
   request: {
@@ -583,7 +583,7 @@ export function confirmDefinitiveResolutionRelease(
   );
 }
 
-/** POST /stages/{stageId}/qualification/apply → QualificationApplyResponse */
+/** POST /api/stages/{stageId}/qualification/apply → QualificationApplyResponse */
 export function applyQualification(
   stageId: string,
 ): Promise<{ appliedCount: number; assignments: unknown[] }> {

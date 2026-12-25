@@ -10,7 +10,7 @@ using MyClub.PlayUp.Application.Stages;
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
-/// Body of <c>POST /stages/{stageId}/resolution/cascade-preview</c>.
+/// Body of <c>POST /api/stages/{stageId}/resolution/cascade-preview</c>.
 /// </summary>
 /// <param name="Target">Occupant surface.</param>
 /// <param name="EntryId">Stored entry.</param>
@@ -29,7 +29,7 @@ public sealed record CascadeReplacePreviewRequest(
     Guid? GroupId);
 
 /// <summary>
-/// Body of <c>POST /stages/{stageId}/resolution/cascade-replace</c>.
+/// Body of <c>POST /api/stages/{stageId}/resolution/cascade-replace</c>.
 /// </summary>
 /// <param name="Target">Occupant surface.</param>
 /// <param name="EntryId">Stored entry.</param>

@@ -36,7 +36,7 @@ export async function applyCupPartialDrawAfterDirectAssignment(
   );
   if (!overviewResponse.ok()) {
     throw new Error(
-      `GET /stages/${stageId} failed (${overviewResponse.status()})`,
+      `GET /api/stages/${stageId} failed (${overviewResponse.status()})`,
     );
   }
 

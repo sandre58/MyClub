@@ -37,7 +37,7 @@ Cloud Agent `start` brings up the local stack. Contributor setup stays in `CONTR
 - Docker uses the `fuse-overlayfs` storage driver. PostgreSQL 18 is the `compose.yml` service. The dev database is `myclub_dev` (the name must end with `_dev`).
 - Host listens on `http://127.0.0.1:5287` (tmux session `playup-host`). Vite listens on `http://127.0.0.1:5173` (tmux session `playup-web`) and proxies API paths to the Host. Keep the Host on loopback (`docs/guides/host-exposure.md`).
 - `start` writes gitignored `.env`, sets user secrets for id `MyClub.PlayUp.Host` (`ConnectionStrings:PlayUp`, `PlayUpDev`, `Media`), and applies EF migrations when the Host is not already ready. `dotnet ef` needs `--context PlayUpDbContext` or `--context MediaDbContext` because the Host references both.
-- `GET /health/ready` checks Host readiness (databases reachable and migrated); `GET /health` only tells that the process is alive. `POST /competitions` with `{"name":"..."}` creates a competition.
+- `GET /health/ready` checks Host readiness (databases reachable and migrated); `GET /health` only tells that the process is alive. `POST /api/competitions` with `{"name":"..."}` creates a competition.
 - `dotnet test --filter Category!=Integration` does not need Docker or the Compose database. Tests tagged `Category=PerformanceBaseline` are also `Category=Integration` (Testcontainers). Full `dotnet test` needs Docker the same way.
 - npm workspaces: run `npm ci` at the repo root (one lockfile for `src/DesignSystem/web` and `src/PlayUp/web`).
 - Web checks from `src/PlayUp/web`: `npm run format:check`, `npm run lint`, `npm run lint:css`, `npm run typecheck`, `npm run test:run`, `npm run build`. From `src/DesignSystem/web` (when touched): the same minus `build`.

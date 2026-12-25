@@ -155,10 +155,10 @@ public sealed class AddEntryGenerateDrawConcurrencyEndpointTests(HostPostgresFix
     }
 
     private static Uri AddEntryUri(CompetitionId competitionId) =>
-        new($"/competitions/{competitionId.Value}/entries", UriKind.Relative);
+        new($"/api/competitions/{competitionId.Value}/entries", UriKind.Relative);
 
     private static Uri GenerateUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/generate", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/generate", UriKind.Relative);
 
     private sealed record AddEntryGenerateSeed(
         CompetitionId CompetitionId,

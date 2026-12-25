@@ -318,7 +318,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
     }
 
     private static Uri RedoUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/redo", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/redo", UriKind.Relative);
 
     private async Task<SlotDrawSeed> SeedAppliedSlotDrawAsync(
         PlayUpWebApplicationFactory factory,
@@ -479,16 +479,16 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
     }
 
     private static string InputsUri(StageId stageId, DrawId drawId) =>
-        $"/stages/{stageId.Value}/draws/{drawId.Value}/inputs";
+        $"/api/stages/{stageId.Value}/draws/{drawId.Value}/inputs";
 
     private static Uri GenerateUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/generate", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/generate", UriKind.Relative);
 
     private static Uri PublishUri(StageId stageId, Guid drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId}/publish", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId}/publish", UriKind.Relative);
 
     private static Uri ApplyUri(StageId stageId, Guid drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId}/apply", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId}/apply", UriKind.Relative);
 
     private static Task<HttpResponseMessage> PutSlotAsync(
         HttpClient client,
@@ -504,7 +504,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
     }
 
     private static string AssignmentPath(StageId stageId, string slotKey) =>
-        $"/stages/{stageId.Value}/slots/{Uri.EscapeDataString(slotKey)}/assignment";
+        $"/api/stages/{stageId.Value}/slots/{Uri.EscapeDataString(slotKey)}/assignment";
 
     private async Task<HttpResponseMessage[]> OverlapOnCompetitionLockAsync(
         CompetitionId competitionId,

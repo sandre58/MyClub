@@ -151,7 +151,7 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
     private static async Task<DrawId> CreatePartialDrawAsync(HttpClient client, StageId stageId)
     {
         using var create = await client.PostAsJsonAsync(
-            $"/stages/{stageId.Value}/draws",
+            $"/api/stages/{stageId.Value}/draws",
             new CreateDrawRequest(DrawResolutionKind.Slot, DrawInputsIntent.Partial),
             HostJson.Options);
         create.EnsureSuccessStatusCode();
@@ -168,16 +168,16 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
     }
 
     private static string InputsUri(StageId stageId, DrawId drawId) =>
-        $"/stages/{stageId.Value}/draws/{drawId.Value}/inputs";
+        $"/api/stages/{stageId.Value}/draws/{drawId.Value}/inputs";
 
     private static Uri GenerateUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/generate", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/generate", UriKind.Relative);
 
     private static Uri RedoUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/redo", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/redo", UriKind.Relative);
 
     private static Uri PublishAndApplyUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/publish-and-apply", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/publish-and-apply", UriKind.Relative);
 
     private sealed record CupSeed(StageId StageId, EntryId[] Entries);
 }

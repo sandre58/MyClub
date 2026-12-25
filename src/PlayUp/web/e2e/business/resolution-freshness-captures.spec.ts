@@ -124,7 +124,7 @@ test.describe('Recette captures (opt-in)', () => {
     await expect(releaseWithErrorDialog).toBeVisible();
     const longMessage =
       'This release could not be completed because the upstream qualification path, bracket pairing, and match schedule are inconsistent with the current place assignment and regulation checksum.';
-    await page.route('**/stages/*/resolution/release', async (route) => {
+    await page.route('**/api/stages/*/resolution/release', async (route) => {
       if (route.request().method() === 'POST') {
         await route.fulfill({
           status: 409,

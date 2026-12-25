@@ -149,7 +149,7 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
             matchId = stage!.FindFixtureByBracketPairKey("P1")!.MatchIds.Should().ContainSingle().Subject;
         }
 
-        using (var start = await client.PostAsync(new Uri($"/matches/{matchId.Value}/start", UriKind.Relative), null))
+        using (var start = await client.PostAsync(new Uri($"/api/matches/{matchId.Value}/start", UriKind.Relative), null))
         {
             start.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
@@ -163,13 +163,13 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
     }
 
     private static Uri ApplyUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/apply", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/apply", UriKind.Relative);
 
     private static Uri AffectationUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/manual-entries", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/manual-entries", UriKind.Relative);
 
     private static Uri MaterializeUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/matches/materialize-from-slots", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/matches/materialize-from-slots", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

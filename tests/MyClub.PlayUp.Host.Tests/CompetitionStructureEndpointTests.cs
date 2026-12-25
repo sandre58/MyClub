@@ -28,7 +28,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         using var client = factory.CreateClient();
 
         using var createResponse = await client.PostAsJsonAsync(
-            "/competitions",
+            "/api/competitions",
             new CreateCompetitionRequest($"Slice2 Org {Guid.CreateVersion7():N}"),
             HostJson.Options);
         createResponse.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -37,7 +37,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         var competitionId = created.Id;
 
         using var addResponse = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/entries",
+            $"/api/competitions/{competitionId}/entries",
             new AddEntryRequest("Alpha"),
             HostJson.Options);
         addResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -46,13 +46,13 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         afterAdd.Participants.ActiveCount.Should().Be(1);
 
         using var addSecond = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/entries",
+            $"/api/competitions/{competitionId}/entries",
             new AddEntryRequest("Beta"),
             HostJson.Options);
         addSecond.StatusCode.Should().Be(HttpStatusCode.OK);
 
         using var structureResponse = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Championship),
             HostJson.Options);
         structureResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -67,7 +67,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         structured.Structure.Readiness.ReadyForNextSlice.Should().BeTrue();
         structured.Structure.Readiness.ReadyForSchedulePath.Should().BeTrue();
 
-        using var getResponse = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var getResponse = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         getResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var reloaded = await getResponse.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         reloaded.Should().NotBeNull();
@@ -84,11 +84,11 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
 
         var groupsCompetitionId = await CreateCompetitionAsync(client, "Groups");
 
-        await client.PostAsJsonAsync($"/competitions/{groupsCompetitionId}/entries", new AddEntryRequest("A"), HostJson.Options);
-        await client.PostAsJsonAsync($"/competitions/{groupsCompetitionId}/entries", new AddEntryRequest("B"), HostJson.Options);
+        await client.PostAsJsonAsync($"/api/competitions/{groupsCompetitionId}/entries", new AddEntryRequest("A"), HostJson.Options);
+        await client.PostAsJsonAsync($"/api/competitions/{groupsCompetitionId}/entries", new AddEntryRequest("B"), HostJson.Options);
 
         using var groupsResponse = await client.PostAsJsonAsync(
-            $"/competitions/{groupsCompetitionId}/structure",
+            $"/api/competitions/{groupsCompetitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Groups, GroupCount: 2, ParticipantsPerGroup: 2),
             HostJson.Options);
         groupsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -100,11 +100,11 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         groups.Structure.Readiness.ReadyForDraw.Should().BeFalse();
 
         var cupCompetitionId = await CreateCompetitionAsync(client, "Cup");
-        await client.PostAsJsonAsync($"/competitions/{cupCompetitionId}/entries", new AddEntryRequest("A"), HostJson.Options);
-        await client.PostAsJsonAsync($"/competitions/{cupCompetitionId}/entries", new AddEntryRequest("B"), HostJson.Options);
+        await client.PostAsJsonAsync($"/api/competitions/{cupCompetitionId}/entries", new AddEntryRequest("A"), HostJson.Options);
+        await client.PostAsJsonAsync($"/api/competitions/{cupCompetitionId}/entries", new AddEntryRequest("B"), HostJson.Options);
 
         using var cupResponse = await client.PostAsJsonAsync(
-            $"/competitions/{cupCompetitionId}/structure",
+            $"/api/competitions/{cupCompetitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4),
             HostJson.Options);
         cupResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -126,11 +126,11 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
 
         var competitionId = await CreateCompetitionAsync(client, "Swiss");
 
-        await client.PostAsJsonAsync($"/competitions/{competitionId}/entries", new AddEntryRequest("A"), HostJson.Options);
-        await client.PostAsJsonAsync($"/competitions/{competitionId}/entries", new AddEntryRequest("B"), HostJson.Options);
+        await client.PostAsJsonAsync($"/api/competitions/{competitionId}/entries", new AddEntryRequest("A"), HostJson.Options);
+        await client.PostAsJsonAsync($"/api/competitions/{competitionId}/entries", new AddEntryRequest("B"), HostJson.Options);
 
         using var swissResponse = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Swiss, SwissRoundCount: 5, SwissTeamCount: 8),
             HostJson.Options);
         swissResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -151,14 +151,14 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         var competitionId = await CreateCompetitionAsync(client, "Mutations");
 
         using var addResponse = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/entries",
+            $"/api/competitions/{competitionId}/entries",
             new AddEntryRequest("Old Name"),
             HostJson.Options);
         var view = await addResponse.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         var entryId = view!.Participants.Entries[0].EntryId;
 
         using var renameResponse = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/entries/{entryId}/rename",
+            $"/api/competitions/{competitionId}/entries/{entryId}/rename",
             new RenameEntryRequest("New Name"),
             HostJson.Options);
         renameResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -166,26 +166,26 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
             .Participants.Entries[0].DisplayName.Should().Be("New Name");
 
         using var addOther = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/entries",
+            $"/api/competitions/{competitionId}/entries",
             new AddEntryRequest("Other"),
             HostJson.Options);
         var otherId = (await addOther.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options))!
             .Participants.Entries.Single(entry => entry.DisplayName == "Other").EntryId;
 
         using var deleteResponse = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/entries/{otherId}/delete",
+            $"/api/competitions/{competitionId}/entries/{otherId}/delete",
             new { },
             HostJson.Options);
         deleteResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
         using var withdrawWhileDraft = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/entries/{entryId}/withdraw",
+            $"/api/competitions/{competitionId}/entries/{entryId}/withdraw",
             new { },
             HostJson.Options);
         withdrawWhileDraft.StatusCode.Should().Be(HttpStatusCode.Conflict);
 
         using var regulationResponse = await client.PutAsJsonAsync(
-            $"/competitions/{competitionId}/regulation",
+            $"/api/competitions/{competitionId}/regulation",
             new ReplaceRegulationRequest(
                 MinimumTeams: 3,
                 MaximumTeams: 32,
@@ -212,7 +212,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         var competitionId = await CreateCompetitionAsync(client, "EntryCap256");
 
         using var response = await client.PutAsJsonAsync(
-            $"/competitions/{competitionId}/regulation",
+            $"/api/competitions/{competitionId}/regulation",
             new ReplaceRegulationRequest(
                 MinimumTeams: 2,
                 MaximumTeams: EntryRules.MaxMaximumTeams,
@@ -236,7 +236,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         var competitionId = await CreateCompetitionAsync(client, "EntryCap257");
 
         using var response = await client.PutAsJsonAsync(
-            $"/competitions/{competitionId}/regulation",
+            $"/api/competitions/{competitionId}/regulation",
             new ReplaceRegulationRequest(
                 MinimumTeams: 2,
                 MaximumTeams: EntryRules.MaxMaximumTeams + 1,
@@ -260,7 +260,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         var competitionId = await CreateCompetitionAsync(client, "AllowedTypes");
 
         using var setTypes = await client.PutAsJsonAsync(
-            $"/competitions/{competitionId}/regulation",
+            $"/api/competitions/{competitionId}/regulation",
             new ReplaceRegulationRequest(
                 MinimumTeams: 2,
                 MaximumTeams: 64,
@@ -278,7 +278,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
             [DisciplinaryType.Yellow, DisciplinaryType.Red]);
 
         using var omitTypes = await client.PutAsJsonAsync(
-            $"/competitions/{competitionId}/regulation",
+            $"/api/competitions/{competitionId}/regulation",
             new ReplaceRegulationRequest(
                 MinimumTeams: 4,
                 MaximumTeams: 32,
@@ -297,7 +297,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
             "omitting AllowedTypes must not wipe DisciplinaryRules to None");
 
         using var clearTypes = await client.PutAsJsonAsync(
-            $"/competitions/{competitionId}/regulation",
+            $"/api/competitions/{competitionId}/regulation",
             new ReplaceRegulationRequest(
                 MinimumTeams: 4,
                 MaximumTeams: 32,
@@ -322,7 +322,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         var competitionId = await CreateCompetitionAsync(client, "CupTreeCap");
 
         using var regulationResponse = await client.PutAsJsonAsync(
-            $"/competitions/{competitionId}/regulation",
+            $"/api/competitions/{competitionId}/regulation",
             new ReplaceRegulationRequest(
                 MinimumTeams: 2,
                 MaximumTeams: 32,
@@ -336,7 +336,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         regulationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
         using var response = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(
                 StructureFormatKind.Cup,
                 FirstRoundConfrontations: 32,
@@ -356,7 +356,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         var competitionId = await CreateCompetitionAsync(client, "CupAddCap");
 
         using var regulationResponse = await client.PutAsJsonAsync(
-            $"/competitions/{competitionId}/regulation",
+            $"/api/competitions/{competitionId}/regulation",
             new ReplaceRegulationRequest(
                 MinimumTeams: 2,
                 MaximumTeams: 32,
@@ -370,7 +370,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         regulationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
         using var response = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/stages",
+            $"/api/competitions/{competitionId}/stages",
             new AddCompetitionStageRequest(
                 StructureFormatKind.Cup,
                 "Extra",
@@ -391,7 +391,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         var competitionId = await CreateCompetitionAsync(client, "CupLegacyCap");
 
         using var regulationResponse = await client.PutAsJsonAsync(
-            $"/competitions/{competitionId}/regulation",
+            $"/api/competitions/{competitionId}/regulation",
             new ReplaceRegulationRequest(
                 MinimumTeams: 2,
                 MaximumTeams: 32,
@@ -405,7 +405,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         regulationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
         using var response = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/stages",
+            $"/api/competitions/{competitionId}/stages",
             new AddCompetitionStageRequest(StructureFormatKind.Cup, "Big", BracketSize: 64),
             HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -421,7 +421,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         var competitionId = await CreateCompetitionAsync(client, "CupRegCap");
 
         using var configure = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(
                 StructureFormatKind.Cup,
                 FirstRoundConfrontations: 16,
@@ -431,7 +431,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         configure.EnsureSuccessStatusCode();
 
         using var response = await client.PutAsJsonAsync(
-            $"/competitions/{competitionId}/regulation",
+            $"/api/competitions/{competitionId}/regulation",
             new ReplaceRegulationRequest(
                 MinimumTeams: 2,
                 MaximumTeams: 16,
@@ -455,7 +455,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         var competitionId = await CreateCompetitionAsync(client, "BadCup");
 
         using var response = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 6),
             HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -469,7 +469,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync($"/competitions/{Guid.CreateVersion7()}/structure");
+        using var response = await client.GetAsync($"/api/competitions/{Guid.CreateVersion7()}/structure");
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.CompetitionNotFound);
@@ -478,7 +478,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client, string prefix)
     {
         using var createResponse = await client.PostAsJsonAsync(
-            "/competitions",
+            "/api/competitions",
             new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"),
             HostJson.Options);
         createResponse.EnsureSuccessStatusCode();

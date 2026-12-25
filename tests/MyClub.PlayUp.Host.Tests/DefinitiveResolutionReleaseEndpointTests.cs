@@ -41,7 +41,7 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
             occupant.SlotKey == "Champ" && occupant.Definitive && occupant.Releasable);
 
         var preview = await client.PostAsJsonAsync(
-            $"/stages/{seeded.LeagueId}/resolution/release-definitive-preview",
+            $"/api/stages/{seeded.LeagueId}/resolution/release-definitive-preview",
             new DefinitiveResolutionReleasePreviewRequest(seeded.TerminalId),
             HostJson.Options);
         preview.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -78,7 +78,7 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
         using var client = factory.CreateClient();
 
         var missing = await client.PostAsJsonAsync(
-            $"/stages/{Guid.NewGuid()}/resolution/release-definitive-preview",
+            $"/api/stages/{Guid.NewGuid()}/resolution/release-definitive-preview",
             new DefinitiveResolutionReleasePreviewRequest(null),
             HostJson.Options);
         missing.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -87,12 +87,12 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
 
         using var malformed = new StringContent("{", Encoding.UTF8, "application/json");
         var broken = await client.PostAsync(
-            $"/stages/{seeded.LeagueId}/resolution/release-definitive",
+            $"/api/stages/{seeded.LeagueId}/resolution/release-definitive",
             malformed);
         broken.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
         var missingPlaces = await client.PostAsJsonAsync(
-            $"/stages/{seeded.LeagueId}/resolution/release-definitive",
+            $"/api/stages/{seeded.LeagueId}/resolution/release-definitive",
             new { destinationStageId = seeded.TerminalId, versionToken = "abc" },
             HostJson.Options);
         missingPlaces.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -105,7 +105,7 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
             "Champ",
             null);
         var blank = await client.PostAsJsonAsync(
-            $"/stages/{seeded.LeagueId}/resolution/release-definitive",
+            $"/api/stages/{seeded.LeagueId}/resolution/release-definitive",
             new DefinitiveResolutionReleaseConfirmRequest(seeded.TerminalId, " ", [place]),
             HostJson.Options);
         blank.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -114,17 +114,17 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
             .Should().Contain(occupant => occupant.SlotKey == "Champ");
 
         var deletedPreview = await client.PostAsync(
-            $"/stages/{seeded.TerminalId}/resolution/release-definitive-deleted-preview",
+            $"/api/stages/{seeded.TerminalId}/resolution/release-definitive-deleted-preview",
             new StringContent("{}", Encoding.UTF8, "application/json"));
         deletedPreview.StatusCode.Should().Be(HttpStatusCode.OK);
 
         var unknownDestination = await client.PostAsync(
-            $"/stages/{Guid.NewGuid()}/resolution/release-definitive-deleted-preview",
+            $"/api/stages/{Guid.NewGuid()}/resolution/release-definitive-deleted-preview",
             new StringContent("{}", Encoding.UTF8, "application/json"));
         unknownDestination.StatusCode.Should().Be(HttpStatusCode.NotFound);
 
         var blankDeleted = await client.PostAsJsonAsync(
-            $"/stages/{seeded.TerminalId}/resolution/release-definitive-deleted",
+            $"/api/stages/{seeded.TerminalId}/resolution/release-definitive-deleted",
             new DeletedSourceDefinitiveReleaseConfirmRequest(" ", [place]),
             HostJson.Options);
         blankDeleted.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -185,7 +185,7 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
                 row.StageId, row.Target, row.EntryId, row.SlotKey, row.GroupId))
             .ToArray();
         return await client.PostAsJsonAsync(
-            $"/stages/{sourceId}/resolution/release-definitive",
+            $"/api/stages/{sourceId}/resolution/release-definitive",
             new DefinitiveResolutionReleaseConfirmRequest(preview.Releases[0].StageId, preview.VersionToken, places),
             HostJson.Options);
     }
@@ -194,7 +194,7 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
         HttpClient client,
         Guid competitionId)
     {
-        using var response = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var response = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var view = await response.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         view.Should().NotBeNull();

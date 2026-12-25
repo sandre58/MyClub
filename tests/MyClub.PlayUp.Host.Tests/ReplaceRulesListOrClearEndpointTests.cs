@@ -187,7 +187,7 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
     }
 
     private static Uri RulesUri(StageId stageId, string segment) =>
-        new($"/stages/{stageId.Value}/{segment}", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/{segment}", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

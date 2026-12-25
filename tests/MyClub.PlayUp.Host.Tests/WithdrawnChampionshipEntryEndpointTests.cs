@@ -46,9 +46,9 @@ public sealed class WithdrawnChampionshipEntryEndpointTests(HostPostgresFixture 
         }
 
         using var client = factory.CreateClient();
-        await PostAsync(client, $"/competitions/{competitionId}/entries/{withdrawn}/withdraw");
-        await PostAsync(client, $"/stages/{stageId.Value}/matches/materialize");
-        await PostAsync(client, $"/stages/{stageId.Value}/start");
+        await PostAsync(client, $"/api/competitions/{competitionId}/entries/{withdrawn}/withdraw");
+        await PostAsync(client, $"/api/stages/{stageId.Value}/matches/materialize");
+        await PostAsync(client, $"/api/stages/{stageId.Value}/start");
 
         using var check = factory.Services.CreateScope();
         var matches = check.ServiceProvider.GetRequiredService<IMatchRepository>();

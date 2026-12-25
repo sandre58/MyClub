@@ -68,7 +68,7 @@ public static class GenerateNextRound
         if (nextRound == 1)
         {
             throw new ApplicationFailureException(
-                "Place the teams in the phase cases, then create round 1 matches (POST /stages/{id}/matches/materialize-from-slots).",
+                "Place the teams in the phase cases, then create round 1 matches (POST /api/stages/{id}/matches/materialize-from-slots).",
                 ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
         }
 
@@ -207,7 +207,7 @@ public static class GenerateNextRound
         if (evaluation.BlockerCodes.Contains(SwissGenerateNextRoundBlockers.RoundOneRequiresCaseMaterialization))
         {
             throw new ApplicationFailureException(
-                "Place the teams in the phase cases, then create round 1 matches (POST /stages/{id}/matches/materialize-from-slots).",
+                "Place the teams in the phase cases, then create round 1 matches (POST /api/stages/{id}/matches/materialize-from-slots).",
                 ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
         }
 

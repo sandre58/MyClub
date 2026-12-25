@@ -33,7 +33,7 @@ public sealed class ReleaseDrawAlignedPlacementsEndpointTests(HostPostgresFixtur
         var seed = await SeedSlotDrawAsync(factory, cancel: true, running: false);
 
         using var client = factory.CreateClient();
-        using var overviewResponse = await client.GetAsync(new Uri($"/stages/{seed.StageId.Value}", UriKind.Relative));
+        using var overviewResponse = await client.GetAsync(new Uri($"/api/stages/{seed.StageId.Value}", UriKind.Relative));
         overviewResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var overview = await overviewResponse.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options);
         overview.Should().NotBeNull();
@@ -71,7 +71,7 @@ public sealed class ReleaseDrawAlignedPlacementsEndpointTests(HostPostgresFixtur
         var seed = await SeedCollisionDrawsAsync(factory);
 
         using var client = factory.CreateClient();
-        using var overviewResponse = await client.GetAsync(new Uri($"/stages/{seed.StageId.Value}", UriKind.Relative));
+        using var overviewResponse = await client.GetAsync(new Uri($"/api/stages/{seed.StageId.Value}", UriKind.Relative));
         overviewResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var overview = await overviewResponse.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options);
         overview.Should().NotBeNull();
@@ -103,7 +103,7 @@ public sealed class ReleaseDrawAlignedPlacementsEndpointTests(HostPostgresFixtur
     }
 
     private static Uri ReleaseUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/release-aligned-placements", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/release-aligned-placements", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

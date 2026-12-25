@@ -34,27 +34,27 @@ public sealed class CompetitionSlice6EndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
 
         using var completeResponse = await client.PostAsJsonAsync(
-            $"/competitions/{seed.CompetitionId.Value}/complete",
+            $"/api/competitions/{seed.CompetitionId.Value}/complete",
             new { mode = "Normal" },
             HostJson.Options);
         completeResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        using var workspaceCompleted = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/workspace");
+        using var workspaceCompleted = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/workspace");
         var completedSummary = await workspaceCompleted.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
         completedSummary!.Status.Should().Be(CompetitionStatus.Completed);
         completedSummary.CompletionMode.Should().Be(CompletionMode.Normal);
         completedSummary.NextActionCode.Should().Be("OpenConsultation");
 
-        using var overviewCompleted = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}");
+        using var overviewCompleted = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}");
         var overview = await overviewCompleted.Content.ReadFromJsonAsync<CompetitionDetailDto>(HostJson.Options);
         overview!.CompletionMode.Should().Be(CompletionMode.Normal);
 
         using var archiveResponse = await client.PostAsync(
-            $"/competitions/{seed.CompetitionId.Value}/archive",
+            $"/api/competitions/{seed.CompetitionId.Value}/archive",
             content: null);
         archiveResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        using var workspaceArchived = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/workspace");
+        using var workspaceArchived = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/workspace");
         var archivedSummary = await workspaceArchived.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
         archivedSummary!.Status.Should().Be(CompetitionStatus.Archived);
         archivedSummary.CompletionMode.Should().Be(CompletionMode.Normal);
@@ -75,7 +75,7 @@ public sealed class CompetitionSlice6EndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsJsonAsync(
-            $"/competitions/{seed.CompetitionId.Value}/complete",
+            $"/api/competitions/{seed.CompetitionId.Value}/complete",
             new { mode = "Normal" },
             HostJson.Options);
 
@@ -104,7 +104,7 @@ public sealed class CompetitionSlice6EndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsJsonAsync(
-            $"/competitions/{seed.CompetitionId.Value}/complete",
+            $"/api/competitions/{seed.CompetitionId.Value}/complete",
             new { mode },
             HostJson.Options);
 
@@ -126,7 +126,7 @@ public sealed class CompetitionSlice6EndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsync(
-            $"/competitions/{seed.CompetitionId.Value}/archive",
+            $"/api/competitions/{seed.CompetitionId.Value}/archive",
             content: null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -142,7 +142,7 @@ public sealed class CompetitionSlice6EndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{seed.StageId.Value}/schedule/apply",
+            $"/api/stages/{seed.StageId.Value}/schedule/apply",
             new
             {
                 assignments = new[]
@@ -170,7 +170,7 @@ public sealed class CompetitionSlice6EndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsJsonAsync(
-            $"/competitions/{Guid.NewGuid()}/complete",
+            $"/api/competitions/{Guid.NewGuid()}/complete",
             new { mode = "Normal" },
             HostJson.Options);
 

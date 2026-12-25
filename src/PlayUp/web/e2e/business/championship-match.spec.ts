@@ -27,7 +27,7 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
     );
     if (!matchResponse.ok()) {
       throw new Error(
-        `GET /matches/${matchId} failed (${matchResponse.status()})`,
+        `GET /api/matches/${matchId} failed (${matchResponse.status()})`,
       );
     }
     const match = (await matchResponse.json()) as {

@@ -125,7 +125,7 @@ public sealed class R2HostEndToEndTests(HostPostgresFixture fixture)
         }
 
         // Before progression — destination population and slots empty (observable via Read Surface).
-        using (var stageBefore = await client.GetAsync($"/stages/{seed.SemiStageId.Value}"))
+        using (var stageBefore = await client.GetAsync($"/api/stages/{seed.SemiStageId.Value}"))
         {
             stageBefore.StatusCode.Should().Be(HttpStatusCode.OK);
             var semiOverview = await stageBefore.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options);
@@ -188,7 +188,7 @@ public sealed class R2HostEndToEndTests(HostPostgresFixture fixture)
         }
 
         // After progression — slots remain empty; population holds the winner (domain assertion above).
-        using (var stageAfter = await client.GetAsync($"/stages/{seed.SemiStageId.Value}"))
+        using (var stageAfter = await client.GetAsync($"/api/stages/{seed.SemiStageId.Value}"))
         {
             stageAfter.StatusCode.Should().Be(HttpStatusCode.OK);
             var semiOverview = await stageAfter.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options);
@@ -197,7 +197,7 @@ public sealed class R2HostEndToEndTests(HostPostgresFixture fixture)
             semiOverview.Slots.Single(slot => slot.SlotKey == "SF1-B").EntryId.Should().BeNull();
         }
 
-        using (var matchesResponse = await client.GetAsync($"/stages/{seed.QuarterStageId.Value}/matches"))
+        using (var matchesResponse = await client.GetAsync($"/api/stages/{seed.QuarterStageId.Value}/matches"))
         {
             matchesResponse.StatusCode.Should().Be(HttpStatusCode.OK);
             var summaries = await matchesResponse.Content.ReadFromJsonAsync<List<MatchSummaryDto>>(HostJson.Options);
@@ -209,7 +209,7 @@ public sealed class R2HostEndToEndTests(HostPostgresFixture fixture)
             AssertNoWinnerInJson(await matchesResponse.Content.ReadAsStringAsync());
         }
 
-        using var matchResponse = await client.GetAsync($"/matches/{matchId.Value}");
+        using var matchResponse = await client.GetAsync($"/api/matches/{matchId.Value}");
         matchResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var detail = await matchResponse.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
         detail.Should().NotBeNull();
@@ -265,25 +265,25 @@ public sealed class R2HostEndToEndTests(HostPostgresFixture fixture)
     }
 
     private static Uri PrepareUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/prepare", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/prepare", UriKind.Relative);
 
     private static Uri PublishUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/publish", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/publish", UriKind.Relative);
 
     private static Uri ApplyDrawUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/apply", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/apply", UriKind.Relative);
 
     private static Uri MaterializeUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/matches/materialize-from-slots", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/matches/materialize-from-slots", UriKind.Relative);
 
     private static Uri StartUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/start", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/start", UriKind.Relative);
 
     private static Uri FinishUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/finish", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/finish", UriKind.Relative);
 
     private static Uri ProgressUri(StageId stageId, FixtureId fixtureId) =>
-        new($"/stages/{stageId.Value}/fixtures/{fixtureId.Value}/apply-progression", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/fixtures/{fixtureId.Value}/apply-progression", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

@@ -52,6 +52,10 @@ HEALTH_TABLE_RE = re.compile(
 
 LOCALE_SKELETON_MARKER = "Locale non-destructive skeleton edits"
 
+# The only route group the script understands: Program.cs maps the endpoint files on it.
+API_GROUP_CALL = "app.MapGroup(ApiRoutes.Prefix)"
+API_PREFIX = "/api"
+
 
 def normalize_path(path: str) -> str:
     path = re.sub(r":\w+", "", path)
@@ -62,8 +66,9 @@ def route_key(method: str, path: str) -> str:
     return f"{method.upper()} {normalize_path(path)}"
 
 
-def extract_routes_from_source(path: Path, text: str) -> list[tuple[str, str, str]]:
-    if "MapGroup" in text:
+def extract_routes_from_source(path: Path, text: str, is_program: bool = False) -> list[tuple[str, str, str]]:
+    scanned = text.replace(API_GROUP_CALL, "") if is_program else text
+    if "MapGroup" in scanned:
         print(f"ERROR: MapGroup found in {path.relative_to(REPO_ROOT)}; update verify-http-contract-docs.py", file=sys.stderr)
         sys.exit(1)
 
@@ -98,17 +103,23 @@ def extract_routes_from_source(path: Path, text: str) -> list[tuple[str, str, st
 def collect_host_routes(host_dir: Path | None = None, program: Path | None = None) -> dict[str, str]:
     host_dir = host_dir or HOST_ENDPOINTS_DIR
 
+    if program is None and host_dir == HOST_ENDPOINTS_DIR:
+        program = PROGRAM_CS
+
     by_key: dict[str, str] = {}
     sources = sorted(host_dir.glob("*.cs"))
+    prefix = ""
     if program is not None and program.exists():
         sources.append(program)
-    elif program is None and PROGRAM_CS.exists() and host_dir == HOST_ENDPOINTS_DIR:
-        sources.append(PROGRAM_CS)
+        if API_GROUP_CALL in program.read_text(encoding="utf-8"):
+            prefix = API_PREFIX
 
     for source in sources:
         text = source.read_text(encoding="utf-8")
-        for http_method, route_path, rel in extract_routes_from_source(source, text):
-            key = route_key(http_method, route_path)
+        # Routes declared in Program.cs itself (health probes) are outside the API group.
+        source_prefix = "" if source == program else prefix
+        for http_method, route_path, rel in extract_routes_from_source(source, text, source == program):
+            key = route_key(http_method, source_prefix + route_path)
             by_key[key] = rel
 
     return by_key

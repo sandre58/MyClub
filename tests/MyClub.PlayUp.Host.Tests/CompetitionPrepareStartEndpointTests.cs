@@ -180,10 +180,10 @@ public sealed class CompetitionPrepareStartEndpointTests(HostPostgresFixture fix
     }
 
     private static Uri PrepareUri(CompetitionId competitionId) =>
-        new($"/competitions/{competitionId.Value}/prepare", UriKind.Relative);
+        new($"/api/competitions/{competitionId.Value}/prepare", UriKind.Relative);
 
     private static Uri StartUri(CompetitionId competitionId) =>
-        new($"/competitions/{competitionId.Value}/start", UriKind.Relative);
+        new($"/api/competitions/{competitionId.Value}/start", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

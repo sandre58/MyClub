@@ -71,7 +71,7 @@ public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
         var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataDto>(HostJson.Options);
         metadata.Should().NotBeNull();
 
-        using var content = await client.GetAsync($"/media/{metadata.Id}/content");
+        using var content = await client.GetAsync($"/api/media/{metadata.Id}/content");
         content.StatusCode.Should().Be(HttpStatusCode.OK);
         (await content.Content.ReadAsByteArrayAsync()).Should().Equal(payload);
         AssertNosniff(content);
@@ -146,7 +146,7 @@ public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
         var metadata = await uploaded.Content.ReadFromJsonAsync<MediaMetadataDto>(HostJson.Options);
         metadata.Should().NotBeNull();
 
-        using var uploadedContent = await client.GetAsync($"/media/{metadata.Id}/content");
+        using var uploadedContent = await client.GetAsync($"/api/media/{metadata.Id}/content");
         uploadedContent.StatusCode.Should().Be(HttpStatusCode.OK);
         AssertNosniff(uploadedContent);
 
@@ -161,7 +161,7 @@ public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
             await db.SaveChangesAsync();
         }
 
-        using var legacyContent = await client.GetAsync($"/media/{legacy.Id.Value}/content");
+        using var legacyContent = await client.GetAsync($"/api/media/{legacy.Id.Value}/content");
         legacyContent.StatusCode.Should().Be(HttpStatusCode.OK);
         legacyContent.Content.Headers.ContentType!.MediaType.Should().Be(MediaContentTypes.Png);
         (await legacyContent.Content.ReadAsByteArrayAsync()).Should().Equal(legacyBytes);
@@ -211,7 +211,7 @@ public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
         metadata.ContentType.Should().Be(contentType);
         metadata.ByteSize.Should().Be(payload.Length);
 
-        using var content = await client.GetAsync($"/media/{metadata.Id}/content");
+        using var content = await client.GetAsync($"/api/media/{metadata.Id}/content");
         content.StatusCode.Should().Be(HttpStatusCode.OK);
         content.Content.Headers.ContentLength.Should().Be(payload.Length);
         (await content.Content.ReadAsByteArrayAsync()).Should().Equal(payload);
@@ -250,7 +250,7 @@ public sealed class MediaUploadEndpointTests(HostPostgresFixture fixture)
         var fileContent = new ByteArrayContent(payload);
         fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse(contentType);
         form.Add(fileContent, "file", fileName);
-        return await client.PostAsync("/media", form);
+        return await client.PostAsync("/api/media", form);
     }
 
     private static void AssertNosniff(HttpResponseMessage response)

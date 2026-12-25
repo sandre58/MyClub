@@ -116,13 +116,13 @@ public sealed class ReplaceQualificationApplyConcurrencyEndpointTests(HostPostgr
     }
 
     private static string QualificationApplyUri(StageId leagueId) =>
-        $"/stages/{leagueId.Value}/qualification/apply";
+        $"/api/stages/{leagueId.Value}/qualification/apply";
 
     private static Task<HttpResponseMessage> PutQualificationRulesAsync(
         HttpClient client,
         StageId leagueId,
         ReplaceStageQualificationRulesRequest body) =>
-        client.PutAsJsonAsync($"/stages/{leagueId.Value}/qualification-rules", body, HostJson.Options);
+        client.PutAsJsonAsync($"/api/stages/{leagueId.Value}/qualification-rules", body, HostJson.Options);
 
     private static ReplaceStageQualificationRulesRequest PositionTwoReplaceRequest(StageId terminalId) =>
         new(

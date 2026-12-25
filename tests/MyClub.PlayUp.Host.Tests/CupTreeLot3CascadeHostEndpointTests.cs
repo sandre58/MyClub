@@ -263,11 +263,11 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
 
     private static async Task CorrectMatchViaHttpAsync(HttpClient client, Guid matchId, FinishMatchRequest request)
     {
-        using var correct = await client.PutAsJsonAsync($"/matches/{matchId}/result", request, HostJson.Options);
+        using var correct = await client.PutAsJsonAsync($"/api/matches/{matchId}/result", request, HostJson.Options);
         if (correct.StatusCode != HttpStatusCode.NoContent)
         {
             var detail = await correct.Content.ReadAsStringAsync();
-            throw new InvalidOperationException($"PUT /matches/{matchId}/result returned {(int)correct.StatusCode}: {detail}");
+            throw new InvalidOperationException($"PUT /api/matches/{matchId}/result returned {(int)correct.StatusCode}: {detail}");
         }
     }
 
@@ -519,21 +519,21 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
     private static class HostUris
     {
         public static Uri Prepare(StageId stageId) =>
-            new($"/stages/{stageId.Value}/prepare", UriKind.Relative);
+            new($"/api/stages/{stageId.Value}/prepare", UriKind.Relative);
 
         public static Uri Start(StageId stageId) =>
-            new($"/stages/{stageId.Value}/start", UriKind.Relative);
+            new($"/api/stages/{stageId.Value}/start", UriKind.Relative);
 
         public static Uri MaterializeFromSlots(StageId stageId) =>
-            new($"/stages/{stageId.Value}/matches/materialize-from-slots", UriKind.Relative);
+            new($"/api/stages/{stageId.Value}/matches/materialize-from-slots", UriKind.Relative);
 
         public static Uri ApplyProgression(StageId stageId, FixtureId fixtureId) =>
-            new($"/stages/{stageId.Value}/fixtures/{fixtureId.Value}/apply-progression", UriKind.Relative);
+            new($"/api/stages/{stageId.Value}/fixtures/{fixtureId.Value}/apply-progression", UriKind.Relative);
 
         public static Uri CascadePreview(StageId stageId) =>
-            new($"/stages/{stageId.Value}/resolution/cascade-preview", UriKind.Relative);
+            new($"/api/stages/{stageId.Value}/resolution/cascade-preview", UriKind.Relative);
 
         public static Uri CascadeConfirm(StageId stageId) =>
-            new($"/stages/{stageId.Value}/resolution/cascade-replace", UriKind.Relative);
+            new($"/api/stages/{stageId.Value}/resolution/cascade-replace", UriKind.Relative);
     }
 }

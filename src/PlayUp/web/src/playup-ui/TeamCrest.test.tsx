@@ -16,7 +16,7 @@ describe('TeamCrest', () => {
     expect(image).toHaveAttribute('loading', 'lazy');
     expect(image).toHaveAttribute(
       'src',
-      '/media/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/content',
+      '/api/media/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/content',
     );
   });
 
@@ -69,7 +69,7 @@ describe('TeamCrest', () => {
 
     expect(container.querySelector('img')).toHaveAttribute(
       'src',
-      '/media/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb/content',
+      '/api/media/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb/content',
     );
   });
 });

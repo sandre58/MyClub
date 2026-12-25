@@ -63,7 +63,7 @@ public sealed class RenameStageEndpointTests(HostPostgresFixture fixture)
     }
 
     private static Uri RenameUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/rename", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/rename", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails? problem) =>
         problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null

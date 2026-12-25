@@ -107,7 +107,7 @@ public sealed class ApplyProgressionOutcomeEndpointTests(HostPostgresFixture fix
     }
 
     private static Uri ApplyUri(StageId stageId, FixtureId fixtureId) =>
-        new($"/stages/{stageId.Value}/fixtures/{fixtureId.Value}/apply-progression", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/fixtures/{fixtureId.Value}/apply-progression", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

@@ -38,13 +38,13 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var (competitionId, championship, entryId) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Championship));
         var (_, cup, _) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4));
-        var competition = $"/competitions/{competitionId}";
+        var competition = $"/api/competitions/{competitionId}";
         var entry = $"{competition}/entries/{entryId}";
 
         var cases = new (string Method, string Url, string Body)[]
         {
-            ("POST", "/competitions", "{}"),
-            ("POST", "/competitions", """{"name":null}"""),
+            ("POST", "/api/competitions", "{}"),
+            ("POST", "/api/competitions", """{"name":null}"""),
             ("POST", $"{competition}/entries", "{}"),
             ("POST", $"{entry}/rename", "{}"),
             ("POST", $"{entry}/declared-members", "{}"),
@@ -56,24 +56,24 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             ("POST", $"{competition}/structure", "{}"),
             ("POST", $"{competition}/stages", "{}"),
             ("POST", $"{competition}/stages/insert", $$"""{"anchorStageId":"{{championship}}","position":"After"}"""),
-            ("PUT", $"/stages/{championship}/structure", "{}"),
-            ("POST", $"/stages/{cup}/rounds", "{}"),
-            ("POST", $"/stages/{championship}/rename", "{}"),
-            ("POST", $"/stages/{championship}/bind-to-competition", "{}"),
-            ("PUT", $"/stages/{championship}/manual-entries", "{}"),
-            ("POST", $"/stages/{cup}/draws", "{}"),
-            ("POST", $"/stages/{championship}/schedule/generate", "{}"),
-            ("POST", $"/stages/{championship}/schedule/apply", "{}"),
-            ("POST", $"/stages/{championship}/schedule/apply", """{"assignments":[null],"targetMatchIds":[]}"""),
-            ("POST", $"/stages/{cup}/resolution/cascade-replace", "{}"),
-            ("POST", $"/stages/{cup}/resolution/release", "{}"),
-            ("POST", $"/stages/{cup}/resolution/release-definitive", """{"versionToken":"v","places":[null]}"""),
-            ("POST", $"/stages/{cup}/resolution/release-definitive-deleted", """{"versionToken":"v","places":[null]}"""),
-            ("PUT", $"/stages/{championship}/qualification-rules", """{"intents":[null]}"""),
-            ("PUT", $"/stages/{cup}/progression-rules", """{"intents":[null]}"""),
-            ("PUT", $"/stages/{cup}/final-ranking-rules", """{"paths":[null]}"""),
-            ("PUT", $"/stages/{cup}/final-ranking-rules", """{"paths":[{"outcome":"Winner","rank":1}]}"""),
-            ("PUT", $"/stages/{cup}/tie-format-edits", """{"roundEdits":[null]}""")
+            ("PUT", $"/api/stages/{championship}/structure", "{}"),
+            ("POST", $"/api/stages/{cup}/rounds", "{}"),
+            ("POST", $"/api/stages/{championship}/rename", "{}"),
+            ("POST", $"/api/stages/{championship}/bind-to-competition", "{}"),
+            ("PUT", $"/api/stages/{championship}/manual-entries", "{}"),
+            ("POST", $"/api/stages/{cup}/draws", "{}"),
+            ("POST", $"/api/stages/{championship}/schedule/generate", "{}"),
+            ("POST", $"/api/stages/{championship}/schedule/apply", "{}"),
+            ("POST", $"/api/stages/{championship}/schedule/apply", """{"assignments":[null],"targetMatchIds":[]}"""),
+            ("POST", $"/api/stages/{cup}/resolution/cascade-replace", "{}"),
+            ("POST", $"/api/stages/{cup}/resolution/release", "{}"),
+            ("POST", $"/api/stages/{cup}/resolution/release-definitive", """{"versionToken":"v","places":[null]}"""),
+            ("POST", $"/api/stages/{cup}/resolution/release-definitive-deleted", """{"versionToken":"v","places":[null]}"""),
+            ("PUT", $"/api/stages/{championship}/qualification-rules", """{"intents":[null]}"""),
+            ("PUT", $"/api/stages/{cup}/progression-rules", """{"intents":[null]}"""),
+            ("PUT", $"/api/stages/{cup}/final-ranking-rules", """{"paths":[null]}"""),
+            ("PUT", $"/api/stages/{cup}/final-ranking-rules", """{"paths":[{"outcome":"Winner","rank":1}]}"""),
+            ("PUT", $"/api/stages/{cup}/tie-format-edits", """{"roundEdits":[null]}""")
         };
 
         foreach (var (method, url, body) in cases)
@@ -90,8 +90,8 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
         var id = Guid.NewGuid();
-        var match = $"/matches/{id}";
-        var stage = $"/stages/{id}";
+        var match = $"/api/matches/{id}";
+        var stage = $"/api/stages/{id}";
 
         // Each body omits exactly one required member.
         var cases = new (string Method, string Url, string Body)[]
@@ -109,7 +109,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             ("PUT", $"{stage}/final-ranking-rules", """{"paths":[{"rank":1,"sourcePairKey":"P1"}]}"""),
             ("PUT", $"{stage}/progression-rules", $$"""{"intents":[{"order":1,"roundId":"{{id}}","destinationStageId":"{{id}}"}]}"""),
             ("POST", $"{stage}/schedule/apply", $$"""{"assignments":[{"matchId":"{{id}}","resourceId":"{{id}}"}],"targetMatchIds":["{{id}}"]}"""),
-            ("PUT", $"/competitions/{id}/regulation", """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1}""")
+            ("PUT", $"/api/competitions/{id}/regulation", """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1}""")
         };
 
         foreach (var (method, url, body) in cases)
@@ -128,7 +128,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var competitionId = await CreateCompetitionAsync(client);
 
-        using var response = await SendAsync(client, "POST", $"/competitions/{competitionId}/stages", """{"format":"Championship"}""");
+        using var response = await SendAsync(client, "POST", $"/api/competitions/{competitionId}/stages", """{"format":"Championship"}""");
 
         response.StatusCode.Should().Be(HttpStatusCode.Created);
     }
@@ -141,14 +141,14 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
         var (competitionId, championship, entryId) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Championship));
         var (_, cup, _) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4));
         var (_, groups, _) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Groups, GroupCount: 2, ParticipantsPerGroup: 2));
-        var competition = $"/competitions/{competitionId}";
+        var competition = $"/api/competitions/{competitionId}";
         var entry = $"{competition}/entries/{entryId}";
         var longName = new string('a', 101);
 
         var cases = new (string Method, string Url, object Body, string Code)[]
         {
-            ("POST", "/competitions", new CreateCompetitionRequest(" "), CompetitionErrorCodes.NameInvalid),
-            ("POST", "/competitions", new CreateCompetitionRequest(longName), CompetitionErrorCodes.NameInvalid),
+            ("POST", "/api/competitions", new CreateCompetitionRequest(" "), CompetitionErrorCodes.NameInvalid),
+            ("POST", "/api/competitions", new CreateCompetitionRequest(longName), CompetitionErrorCodes.NameInvalid),
             ("POST", $"{competition}/entries", new AddEntryRequest(longName), CompetitionErrorCodes.InvalidDisplayName),
             ("POST", $"{competition}/entries", new AddEntryRequest("A", ShortName: "ABCDEF"), CompetitionErrorCodes.InvalidShortName),
             ("POST", $"{competition}/entries", new AddEntryRequest("A", PrimaryColor: "red"), CompetitionErrorCodes.InvalidTeamColor),
@@ -157,17 +157,17 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             ("POST", $"{entry}/declared-members", new AddDeclaredMemberRequest(" ", DeclaredMemberRole.Player), CompetitionErrorCodes.InvalidMemberDisplayName),
             ("POST", $"{competition}/presentation", new UpdateCompetitionPresentationRequest("ABCDEF", null), CompetitionErrorCodes.InvalidShortName),
             ("POST", $"{competition}/schedule", new SetCompetitionScheduleRequest(DateTimeOffset.UnixEpoch.AddDays(1), DateTimeOffset.UnixEpoch), CompetitionErrorCodes.InvalidSchedule),
-            ("POST", $"/stages/{championship}/rename", new RenameStageRequest(longName), StageErrorCodes.NameInvalid),
+            ("POST", $"/api/stages/{championship}/rename", new RenameStageRequest(longName), StageErrorCodes.NameInvalid),
             ("POST", $"{competition}/stages", new AddCompetitionStageRequest(StructureFormatKind.Championship, longName), StageErrorCodes.NameInvalid),
-            ("POST", $"/stages/{championship}/matchdays", new AddStageMatchdayRequest(0), StageErrorCodes.MatchdayInvalid),
-            ("POST", $"/stages/{cup}/slots", new AddStageSlotRequest(longName), StageErrorCodes.SlotKeyInvalid),
-            ("PUT", $"/stages/{cup}/slots/{longName}/assignment", new AssignEntryToSlotRequest(entryId, null), StageErrorCodes.SlotKeyInvalid),
-            ("POST", $"/stages/{cup}/rounds", new AddStageRoundRequest(longName), StageErrorCodes.InvalidDisplayName),
-            ("POST", $"/stages/{groups}/groups", new AddStageGroupRequest(longName, 2), StageErrorCodes.InvalidDisplayName),
-            ("PUT", $"/matches/{Guid.NewGuid()}/running-score", new SetRunningScoreRequest(-1, 0), MatchErrorCodes.InvalidRunningScore),
-            ("POST", $"/matches/{Guid.NewGuid()}/declared-participations", new AddDeclaredParticipationRequest(Guid.Empty, Side.Home, CompositionStatus.Starter), CommonErrorCodes.IdEmpty),
-            ("POST", $"/matches/{Guid.NewGuid()}/finish", new FinishMatchRequest(ResultType.Played, -1, 0), MatchErrorCodes.InvalidResult),
-            ("PUT", $"/matches/{Guid.NewGuid()}/result", new FinishMatchRequest(ResultType.Played, 1, 1, PenaltyShootoutHomeGoals: 3), MatchErrorCodes.InvalidResult)
+            ("POST", $"/api/stages/{championship}/matchdays", new AddStageMatchdayRequest(0), StageErrorCodes.MatchdayInvalid),
+            ("POST", $"/api/stages/{cup}/slots", new AddStageSlotRequest(longName), StageErrorCodes.SlotKeyInvalid),
+            ("PUT", $"/api/stages/{cup}/slots/{longName}/assignment", new AssignEntryToSlotRequest(entryId, null), StageErrorCodes.SlotKeyInvalid),
+            ("POST", $"/api/stages/{cup}/rounds", new AddStageRoundRequest(longName), StageErrorCodes.InvalidDisplayName),
+            ("POST", $"/api/stages/{groups}/groups", new AddStageGroupRequest(longName, 2), StageErrorCodes.InvalidDisplayName),
+            ("PUT", $"/api/matches/{Guid.NewGuid()}/running-score", new SetRunningScoreRequest(-1, 0), MatchErrorCodes.InvalidRunningScore),
+            ("POST", $"/api/matches/{Guid.NewGuid()}/declared-participations", new AddDeclaredParticipationRequest(Guid.Empty, Side.Home, CompositionStatus.Starter), CommonErrorCodes.IdEmpty),
+            ("POST", $"/api/matches/{Guid.NewGuid()}/finish", new FinishMatchRequest(ResultType.Played, -1, 0), MatchErrorCodes.InvalidResult),
+            ("PUT", $"/api/matches/{Guid.NewGuid()}/result", new FinishMatchRequest(ResultType.Played, 1, 1, PenaltyShootoutHomeGoals: 3), MatchErrorCodes.InvalidResult)
         };
 
         foreach (var (method, url, body, code) in cases)
@@ -186,14 +186,14 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var (_, championship, _) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Championship));
         var (_, cup, _) = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4));
-        using var overview = await client.PostAsJsonAsync($"/stages/{cup}/rounds", new AddStageRoundRequest("Extra"), HostJson.Options);
+        using var overview = await client.PostAsJsonAsync($"/api/stages/{cup}/rounds", new AddStageRoundRequest("Extra"), HostJson.Options);
         overview.EnsureSuccessStatusCode();
         var roundId = (await overview.Content.ReadFromJsonAsync<AddStageRoundResponse>(HostJson.Options))!.RoundId;
         var intent = new QualificationIntentRequest(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 2, cup);
         var other = intent with { IntentId = Guid.NewGuid(), Order = 2 };
         var progression = new ProgressionIntentRequest(null, 1, roundId, ProgressionOutcome.Winner, championship);
         var path = new FinalRankingPathRequest(ProgressionOutcome.Winner, 1, "P1");
-        var qualificationUrl = $"/stages/{championship}/qualification-rules";
+        var qualificationUrl = $"/api/stages/{championship}/qualification-rules";
 
         var cases = new (string Url, object Body, string Code)[]
         {
@@ -203,10 +203,10 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             (qualificationUrl, qualification(intent with { DestinationSlotKeys = ["S1"] }), RulesErrorCodes.QualificationPathInvalid),
             (qualificationUrl, qualification(intent, intent), RulesErrorCodes.QualificationPathInvalid),
             (qualificationUrl, qualification(intent with { DestinationSlotKeys = ["S1", "S2"] }, other with { DestinationSlotKeys = ["S2", "S3"] }), RulesErrorCodes.QualificationDestinationInvalid),
-            ($"/stages/{cup}/progression-rules", new ReplaceStageProgressionRulesRequest([progression with { Order = 0 }]), RulesErrorCodes.ProgressionRulesInvalid),
-            ($"/stages/{cup}/progression-rules", new ReplaceStageProgressionRulesRequest([progression, progression]), RulesErrorCodes.ProgressionRulesInvalid),
-            ($"/stages/{cup}/final-ranking-rules", new ReplaceStageFinalRankingRulesRequest([path with { Rank = 0 }]), RulesErrorCodes.FinalRankingRulesInvalid),
-            ($"/stages/{cup}/final-ranking-rules", new ReplaceStageFinalRankingRulesRequest([path, path]), RulesErrorCodes.FinalRankingRulesInvalid)
+            ($"/api/stages/{cup}/progression-rules", new ReplaceStageProgressionRulesRequest([progression with { Order = 0 }]), RulesErrorCodes.ProgressionRulesInvalid),
+            ($"/api/stages/{cup}/progression-rules", new ReplaceStageProgressionRulesRequest([progression, progression]), RulesErrorCodes.ProgressionRulesInvalid),
+            ($"/api/stages/{cup}/final-ranking-rules", new ReplaceStageFinalRankingRulesRequest([path with { Rank = 0 }]), RulesErrorCodes.FinalRankingRulesInvalid),
+            ($"/api/stages/{cup}/final-ranking-rules", new ReplaceStageFinalRankingRulesRequest([path, path]), RulesErrorCodes.FinalRankingRulesInvalid)
         };
 
         foreach (var (url, body, code) in cases)
@@ -247,8 +247,8 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
 
         foreach (var (content, contentType, expected) in cases)
         {
-            using var assignment = await SendRawAsync(client, "PUT", $"/stages/{cup}/slots/S1/assignment", content, contentType);
-            using var standard = await SendRawAsync(client, "PUT", $"/stages/{cup}/cup-shape", content, contentType);
+            using var assignment = await SendRawAsync(client, "PUT", $"/api/stages/{cup}/slots/S1/assignment", content, contentType);
+            using var standard = await SendRawAsync(client, "PUT", $"/api/stages/{cup}/cup-shape", content, contentType);
 
             standard.StatusCode.Should().Be(expected, $"standard binding, content type '{contentType}'");
             assignment.StatusCode.Should().Be(expected, $"slot assignment, content type '{contentType}'");
@@ -280,7 +280,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client)
     {
         using var response = await client.PostAsJsonAsync(
-            "/competitions",
+            "/api/competitions",
             new CreateCompetitionRequest($"Invalid {Guid.CreateVersion7():N}"),
             HostJson.Options);
         response.EnsureSuccessStatusCode();
@@ -292,10 +292,10 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
         ConfigureStructureRequest request)
     {
         var competitionId = await CreateCompetitionAsync(client);
-        using var added = await client.PostAsJsonAsync($"/competitions/{competitionId}/entries", new AddEntryRequest("Team"), HostJson.Options);
+        using var added = await client.PostAsJsonAsync($"/api/competitions/{competitionId}/entries", new AddEntryRequest("Team"), HostJson.Options);
         added.EnsureSuccessStatusCode();
         var view = (await added.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options))!;
-        using var response = await client.PostAsJsonAsync($"/competitions/{competitionId}/structure", request, HostJson.Options);
+        using var response = await client.PostAsJsonAsync($"/api/competitions/{competitionId}/structure", request, HostJson.Options);
         response.EnsureSuccessStatusCode();
         var stageId = (await response.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Format.PrimaryStageId!.Value;

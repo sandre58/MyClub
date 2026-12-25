@@ -7,7 +7,7 @@
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
-/// HTTP body for <c>POST /stages/{stageId}/qualification/apply</c>.
+/// HTTP body for <c>POST /api/stages/{stageId}/qualification/apply</c>.
 /// </summary>
 /// <param name="AppliedCount">Number of population entries applied.</param>
 /// <param name="Assignments">Applied population instructions (Guids only — no Domain types).</param>

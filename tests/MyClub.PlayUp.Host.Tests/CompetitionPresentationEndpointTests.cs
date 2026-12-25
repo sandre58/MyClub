@@ -26,7 +26,7 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
 
         WorkspaceSummaryDto summary;
         using (var create = await client.PostAsJsonAsync(
-                   "/competitions",
+                   "/api/competitions",
                    new CreateCompetitionRequest($"Meta {Guid.CreateVersion7():N}"),
                    HostJson.Options))
         {
@@ -40,7 +40,7 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         var entryLogoId = await UploadPngAsync(factory, "psg.png");
 
         using var presentation = await client.PostAsJsonAsync(
-            $"/competitions/{id}/presentation",
+            $"/api/competitions/{id}/presentation",
             new UpdateCompetitionPresentationRequest("META", competitionLogoId),
             HostJson.Options);
         presentation.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -52,7 +52,7 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         var start = new DateTimeOffset(2026, 8, 15, 0, 0, 0, TimeSpan.Zero);
         var end = new DateTimeOffset(2027, 5, 30, 0, 0, 0, TimeSpan.Zero);
         using var schedule = await client.PostAsJsonAsync(
-            $"/competitions/{id}/schedule",
+            $"/api/competitions/{id}/schedule",
             new SetCompetitionScheduleRequest(start, end),
             HostJson.Options);
         schedule.EnsureSuccessStatusCode();
@@ -60,7 +60,7 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         org!.ScheduledStart.Should().Be(start);
         org.ScheduledEnd.Should().Be(end);
 
-        using var listResponse = await client.GetAsync("/competitions");
+        using var listResponse = await client.GetAsync("/api/competitions");
         listResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var list = await listResponse.Content.ReadFromJsonAsync<List<CompetitionListItemDto>>(HostJson.Options);
         var row = list.Should().Contain(item => item.Id == id).Which;
@@ -69,7 +69,7 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         row.LogoMediaId.Should().Be(competitionLogoId);
 
         using var add = await client.PostAsJsonAsync(
-            $"/competitions/{id}/entries",
+            $"/api/competitions/{id}/entries",
             new AddEntryRequest(
                 "Paris Saint-Germain",
                 ShortName: "PSG",
@@ -85,7 +85,7 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         entry.PrimaryColor.Should().Be("#004170");
         entry.SecondaryColor.Should().Be("#DA291C");
 
-        using var content = await client.GetAsync($"/media/{competitionLogoId}/content");
+        using var content = await client.GetAsync($"/api/media/{competitionLogoId}/content");
         content.StatusCode.Should().Be(HttpStatusCode.OK);
         content.Content.Headers.ContentType!.MediaType.Should().Be("image/png");
         content.Headers.TryGetValues("Cache-Control", out var cacheControlValues).Should().BeTrue();
@@ -102,7 +102,7 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         Guid competitionId;
         using (var client = factory.CreateClient())
         using (var create = await client.PostAsJsonAsync(
-                   "/competitions",
+                   "/api/competitions",
                    new CreateCompetitionRequest($"Clear {Guid.CreateVersion7():N}"),
                    HostJson.Options))
         {
@@ -110,7 +110,7 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
             competitionId = (await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options))!.Id;
         }
 
-        var competition = $"/competitions/{competitionId}";
+        var competition = $"/api/competitions/{competitionId}";
         var start = new DateTimeOffset(2026, 8, 15, 0, 0, 0, TimeSpan.Zero);
         var end = start.AddDays(30);
         await PostJsonExpectingAsync(factory, $"{competition}/presentation", new UpdateCompetitionPresentationRequest("META", null), HttpStatusCode.OK);
@@ -147,7 +147,7 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         using var client = factory.CreateClient();
 
         using var create = await client.PostAsJsonAsync(
-            "/competitions",
+            "/api/competitions",
             new CreateCompetitionRequest($"Logos {Guid.CreateVersion7():N}"),
             HostJson.Options);
         create.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -158,22 +158,22 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         var entryLogoId = await UploadPngAsync(factory, "entry.png");
 
         using var presentation = await client.PostAsJsonAsync(
-            $"/competitions/{summary.Id}/presentation",
+            $"/api/competitions/{summary.Id}/presentation",
             new UpdateCompetitionPresentationRequest("LOGO", competitionLogoId),
             HostJson.Options);
         presentation.EnsureSuccessStatusCode();
         using var add = await client.PostAsJsonAsync(
-            $"/competitions/{summary.Id}/entries",
+            $"/api/competitions/{summary.Id}/entries",
             new AddEntryRequest("Paris Saint-Germain", ShortName: "PSG", LogoMediaId: entryLogoId),
             HostJson.Options);
         add.EnsureSuccessStatusCode();
 
         foreach (var logoId in new[] { competitionLogoId, entryLogoId })
         {
-            using var delete = await client.DeleteAsync($"/media/{logoId}");
+            using var delete = await client.DeleteAsync($"/api/media/{logoId}");
             delete.StatusCode.Should().Be(HttpStatusCode.MethodNotAllowed);
 
-            using var content = await client.GetAsync($"/media/{logoId}/content");
+            using var content = await client.GetAsync($"/api/media/{logoId}/content");
             content.StatusCode.Should().Be(HttpStatusCode.OK);
         }
     }
@@ -208,7 +208,7 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
         fileContent.Headers.ContentType = new MediaTypeHeaderValue("image/png");
         form.Add(fileContent, "file", fileName);
 
-        using var response = await client.PostAsync("/media", form);
+        using var response = await client.PostAsync("/api/media", form);
         response.StatusCode.Should().Be(HttpStatusCode.Created);
         var metadata = await response.Content.ReadFromJsonAsync<MediaMetadataDto>(HostJson.Options);
         metadata.Should().NotBeNull();

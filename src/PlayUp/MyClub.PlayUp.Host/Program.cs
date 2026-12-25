@@ -165,11 +165,12 @@ try
             ResponseWriter = MinimalHealthCheckResponseWriter.WriteAsync
         });
 
-    app.MapMediaEndpoints();
-    app.MapCompetitionEndpoints();
-    app.MapStructureEndpoints();
-    app.MapStageEndpoints();
-    app.MapMatchEndpoints();
+    var api = app.MapGroup(ApiRoutes.Prefix);
+    api.MapMediaEndpoints();
+    api.MapCompetitionEndpoints();
+    api.MapStructureEndpoints();
+    api.MapStageEndpoints();
+    api.MapMatchEndpoints();
 
     await app.RunAsync().ConfigureAwait(false);
 }

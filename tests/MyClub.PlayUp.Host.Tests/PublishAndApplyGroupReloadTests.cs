@@ -49,7 +49,7 @@ public sealed class PublishAndApplyGroupReloadTests(HostPostgresFixture fixture)
 
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(
-            $"/stages/{seed.StageId.Value}/draws/{seed.DrawId.Value}/publish-and-apply",
+            $"/api/stages/{seed.StageId.Value}/draws/{seed.DrawId.Value}/publish-and-apply",
             content: null);
 
         var body = await response.Content.ReadAsStringAsync();

@@ -11,7 +11,7 @@ using MyClub.PlayUp.Domain.Matches;
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
-/// Body of <c>POST /stages/{stageId}/resolution/release-preview</c>.
+/// Body of <c>POST /api/stages/{stageId}/resolution/release-preview</c>.
 /// </summary>
 /// <param name="Target">Occupant surface.</param>
 /// <param name="EntryId">Stored entry.</param>
@@ -30,7 +30,7 @@ public sealed record ResolutionReleasePreviewRequest(
     Guid? GroupId);
 
 /// <summary>
-/// Body of <c>POST /stages/{stageId}/resolution/release</c>.
+/// Body of <c>POST /api/stages/{stageId}/resolution/release</c>.
 /// </summary>
 /// <param name="Target">Occupant surface.</param>
 /// <param name="EntryId">Stored entry.</param>

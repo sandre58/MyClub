@@ -53,7 +53,7 @@ public sealed class CrossSiteRequestEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        using var request = new HttpRequestMessage(new HttpMethod(method), "/competitions");
+        using var request = new HttpRequestMessage(new HttpMethod(method), "/api/competitions");
         request.Headers.TryAddWithoutValidation(FetchSiteHeader, fetchSite);
 
         await AssertForbiddenProblemAsync(client, request);
@@ -66,7 +66,7 @@ public sealed class CrossSiteRequestEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var before = await CountMediaAsync(factory);
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/media");
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/media");
         request.Content = PngForm("cross-site.png");
         request.Headers.TryAddWithoutValidation(FetchSiteHeader, "cross-site");
 
@@ -84,7 +84,7 @@ public sealed class CrossSiteRequestEndpointTests(HostPostgresFixture fixture)
         unknown.Headers.TryAddWithoutValidation(FetchSiteHeader, "cross-site");
         await AssertForbiddenProblemAsync(client, unknown);
 
-        using var invalidBody = new HttpRequestMessage(HttpMethod.Post, "/competitions");
+        using var invalidBody = new HttpRequestMessage(HttpMethod.Post, "/api/competitions");
         invalidBody.Content = JsonBody("{");
         invalidBody.Headers.TryAddWithoutValidation(FetchSiteHeader, "cross-site");
         await AssertForbiddenProblemAsync(client, invalidBody);
@@ -97,7 +97,7 @@ public sealed class CrossSiteRequestEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var request = new HttpRequestMessage(
             HttpMethod.Post,
-            $"/stages/{Guid.CreateVersion7()}/swiss/generate-next-round");
+            $"/api/stages/{Guid.CreateVersion7()}/swiss/generate-next-round");
         request.Headers.TryAddWithoutValidation(FetchSiteHeader, "cross-site");
 
         await AssertForbiddenProblemAsync(client, request);
@@ -109,7 +109,7 @@ public sealed class CrossSiteRequestEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/competitions");
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/competitions");
         request.Content = JsonBody($$"""{"name":"Cross-site {{Guid.CreateVersion7():N}}"}""");
         if (fetchSite is not null)
         {
@@ -125,7 +125,7 @@ public sealed class CrossSiteRequestEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/competitions");
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/competitions");
         request.Content = JsonBody($$"""{"name":"Origin only {{Guid.CreateVersion7():N}}"}""");
         request.Headers.TryAddWithoutValidation("Origin", "https://evil.example");
 
@@ -138,7 +138,7 @@ public sealed class CrossSiteRequestEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/competitions");
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/competitions");
         request.Headers.TryAddWithoutValidation(FetchSiteHeader, "cross-site");
 
         using var response = await client.SendAsync(request);
@@ -151,10 +151,10 @@ public sealed class CrossSiteRequestEndpointTests(HostPostgresFixture fixture)
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var baselineRequest = new HttpRequestMessage(HttpMethod.Options, "/competitions");
+        using var baselineRequest = new HttpRequestMessage(HttpMethod.Options, "/api/competitions");
         using var baseline = await client.SendAsync(baselineRequest);
 
-        using var request = new HttpRequestMessage(HttpMethod.Options, "/competitions");
+        using var request = new HttpRequestMessage(HttpMethod.Options, "/api/competitions");
         request.Headers.TryAddWithoutValidation(FetchSiteHeader, "cross-site");
         using var response = await client.SendAsync(request);
 
@@ -169,7 +169,7 @@ public sealed class CrossSiteRequestEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        using var request = new HttpRequestMessage(HttpMethod.Patch, "/competitions");
+        using var request = new HttpRequestMessage(HttpMethod.Patch, "/api/competitions");
 
         using var response = await client.SendAsync(request);
         response.StatusCode.Should().Be(HttpStatusCode.MethodNotAllowed);

@@ -29,7 +29,7 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
         await AddEntriesAsync(client, competitionId, 4);
 
         using var structureResponse = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Championship),
             HostJson.Options);
         structureResponse.EnsureSuccessStatusCode();
@@ -43,22 +43,22 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
             prepare.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
-        using (var materialize = await client.PostAsync($"/stages/{stageId}/matches/materialize", null))
+        using (var materialize = await client.PostAsync($"/api/stages/{stageId}/matches/materialize", null))
         {
             materialize.StatusCode.Should().Be(HttpStatusCode.OK);
         }
 
-        using var structureBefore = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var structureBefore = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         var before = await structureBefore.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         before!.Readiness.AttachedMatchCount.Should().Be(6);
 
-        using var dematerialize = await client.PostAsync($"/stages/{stageId}/matches/dematerialize", null);
+        using var dematerialize = await client.PostAsync($"/api/stages/{stageId}/matches/dematerialize", null);
         dematerialize.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await dematerialize.Content.ReadFromJsonAsync<DematerializePhaseResponse>(HostJson.Options);
         body!.RemovedMatchCount.Should().Be(6);
         body.RemovedRoundNumber.Should().BeNull();
 
-        using var structureAfter = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var structureAfter = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         var after = await structureAfter.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         after!.Readiness.AttachedMatchCount.Should().Be(0);
     }
@@ -73,7 +73,7 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
         var entryIds = await AddEntriesAsync(client, competitionId, 4);
 
         using var structureResponse = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4),
             HostJson.Options);
         structureResponse.EnsureSuccessStatusCode();
@@ -83,7 +83,7 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
         await SeedStageAffectationAsync(client, stageId, entryIds);
 
         using (var drawRules = await client.PutAsJsonAsync(
-                   $"/stages/{stageId}/draw-rules",
+                   $"/api/stages/{stageId}/draw-rules",
                    new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random),
                    HostJson.Options))
         {
@@ -91,30 +91,30 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
         }
 
         using var createDraw = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/draws",
+            $"/api/stages/{stageId}/draws",
             new CreateDrawRequest(DrawResolutionKind.Slot),
             HostJson.Options);
         createDraw.EnsureSuccessStatusCode();
         var draw = await createDraw.Content.ReadFromJsonAsync<DrawSummaryDto>(HostJson.Options);
 
-        using (var inputs = await client.PostAsync($"/stages/{stageId}/draws/{draw!.DrawId}/inputs", null))
+        using (var inputs = await client.PostAsync($"/api/stages/{stageId}/draws/{draw!.DrawId}/inputs", null))
         {
             inputs.EnsureSuccessStatusCode();
         }
 
         using (var generate = await client.PostAsync(
-                   $"/stages/{stageId}/draws/{draw.DrawId}/generate",
+                   $"/api/stages/{stageId}/draws/{draw.DrawId}/generate",
                    null))
         {
             generate.EnsureSuccessStatusCode();
         }
 
-        using (var publish = await client.PostAsync($"/stages/{stageId}/draws/{draw.DrawId}/publish", null))
+        using (var publish = await client.PostAsync($"/api/stages/{stageId}/draws/{draw.DrawId}/publish", null))
         {
             publish.EnsureSuccessStatusCode();
         }
 
-        using (var apply = await client.PostAsync($"/stages/{stageId}/draws/{draw.DrawId}/apply", null))
+        using (var apply = await client.PostAsync($"/api/stages/{stageId}/draws/{draw.DrawId}/apply", null))
         {
             apply.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
@@ -125,20 +125,20 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
         }
 
         using (var materialize = await client.PostAsJsonAsync(
-                   $"/stages/{stageId}/matches/materialize-from-slots",
+                   $"/api/stages/{stageId}/matches/materialize-from-slots",
                    new MaterializeCupFromOccupiedSlotsRequest(["P1", "P2"]),
                    HostJson.Options))
         {
             materialize.StatusCode.Should().Be(HttpStatusCode.OK);
         }
 
-        using var dematerialize = await client.PostAsync($"/stages/{stageId}/matches/dematerialize", null);
+        using var dematerialize = await client.PostAsync($"/api/stages/{stageId}/matches/dematerialize", null);
         dematerialize.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await dematerialize.Content.ReadFromJsonAsync<DematerializePhaseResponse>(HostJson.Options);
         body!.RemovedMatchCount.Should().Be(2);
         body.RemovedRoundNumber.Should().BeNull();
 
-        using var structureAfter = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var structureAfter = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         var after = await structureAfter.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         after!.Readiness.AttachedMatchCount.Should().Be(0);
     }
@@ -146,7 +146,7 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client, string prefix)
     {
         using var createResponse = await client.PostAsJsonAsync(
-            "/competitions",
+            "/api/competitions",
             new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"),
             HostJson.Options);
         createResponse.EnsureSuccessStatusCode();
@@ -160,7 +160,7 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
         for (var i = 0; i < count; i++)
         {
             using var response = await client.PostAsJsonAsync(
-                $"/competitions/{competitionId}/entries",
+                $"/api/competitions/{competitionId}/entries",
                 new AddEntryRequest($"Team {i}"),
                 HostJson.Options);
             response.EnsureSuccessStatusCode();
@@ -173,7 +173,7 @@ public sealed class DematerializeEndpointTests(HostPostgresFixture fixture)
     private static async Task SeedStageAffectationAsync(HttpClient client, Guid stageId, Guid[] entryIds)
     {
         using var affectation = await client.PutAsJsonAsync(
-            $"/stages/{stageId}/manual-entries",
+            $"/api/stages/{stageId}/manual-entries",
             new EntryIdsRequest(entryIds),
             HostJson.Options);
         affectation.EnsureSuccessStatusCode();

@@ -28,7 +28,7 @@ async function readMatch(
   const response = await request.get(`${playUpApiBase()}/matches/${matchId}`);
   if (!response.ok()) {
     throw new Error(
-      `GET /matches/${matchId} failed (${response.status()}): ${await response.text()}`,
+      `GET /api/matches/${matchId} failed (${response.status()}): ${await response.text()}`,
     );
   }
   return (await response.json()) as MatchDetail;

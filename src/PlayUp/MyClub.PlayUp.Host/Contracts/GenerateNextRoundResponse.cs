@@ -7,7 +7,7 @@
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
-/// HTTP body for <c>POST /stages/{stageId}/swiss/generate-next-round</c>.
+/// HTTP body for <c>POST /api/stages/{stageId}/swiss/generate-next-round</c>.
 /// </summary>
 /// <param name="RoundIndex">Swiss round / Matchday number generated or already present.</param>
 /// <param name="CreatedCount">Number of Match aggregates created in this call.</param>

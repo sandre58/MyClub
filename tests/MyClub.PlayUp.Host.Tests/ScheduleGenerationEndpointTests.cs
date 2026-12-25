@@ -33,7 +33,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
 
         // 6 matches of 60 minutes, one resource, 5-hour horizon on a 5-minute grid: at most 5 fit.
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/schedule/generate",
+            $"/api/stages/{stageId}/schedule/generate",
             new GenerateScheduleRequest(
                 HorizonStart,
                 HorizonStart.AddHours(5),
@@ -60,7 +60,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
 
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/schedule/generate",
+            $"/api/stages/{stageId}/schedule/generate",
             new GenerateScheduleRequest(
                 HorizonStart,
                 HorizonStart.AddDays(7),
@@ -87,7 +87,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         var resourceId = Guid.CreateVersion7();
 
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/schedule/generate",
+            $"/api/stages/{stageId}/schedule/generate",
             new GenerateScheduleRequest(
                 HorizonStart,
                 HorizonStart.AddDays(7),
@@ -114,7 +114,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         var matchId = Guid.CreateVersion7();
 
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/schedule/generate",
+            $"/api/stages/{stageId}/schedule/generate",
             new GenerateScheduleRequest(
                 HorizonStart,
                 HorizonStart.AddDays(7),
@@ -142,7 +142,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
 
         // Above limits (400 days, 1-minute grid) and on an unknown stage: duplicates are reported first.
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{Guid.CreateVersion7()}/schedule/generate",
+            $"/api/stages/{Guid.CreateVersion7()}/schedule/generate",
             new GenerateScheduleRequest(
                 HorizonStart,
                 HorizonStart.AddDays(400),
@@ -166,7 +166,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
 
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/schedule/generate",
+            $"/api/stages/{stageId}/schedule/generate",
             new GenerateScheduleRequest(
                 HorizonStart,
                 HorizonStart.AddDays(400),
@@ -197,7 +197,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         await ApplyAsync(client, stageId, proposal);
 
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/schedule/generate",
+            $"/api/stages/{stageId}/schedule/generate",
             new GenerateScheduleRequest(
                 HorizonStart,
                 HorizonStart.AddDays(7),
@@ -227,7 +227,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
 
         var someTargets = proposal.Assignments.Take(2).Select(a => a.MatchId).ToArray();
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/schedule/generate",
+            $"/api/stages/{stageId}/schedule/generate",
             new GenerateScheduleRequest(
                 HorizonStart,
                 HorizonStart.AddDays(7),
@@ -256,7 +256,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         ScheduleAssignmentDto[] edited = [.. proposal.Assignments.Select(a => a with { Start = HorizonStart })];
 
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/schedule/apply",
+            $"/api/stages/{stageId}/schedule/apply",
             new ApplyScheduleRequest(edited, [.. edited.Select(a => a.MatchId)]),
             HostJson.Options);
 
@@ -282,7 +282,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
 
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/schedule/generate",
+            $"/api/stages/{stageId}/schedule/generate",
             new GenerateScheduleRequest(
                 HorizonStart,
                 HorizonStart.AddDays(7),
@@ -303,11 +303,11 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
         var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
-        using var dematerialize = await client.PostAsync($"/stages/{stageId}/matches/dematerialize", null);
+        using var dematerialize = await client.PostAsync($"/api/stages/{stageId}/matches/dematerialize", null);
         dematerialize.StatusCode.Should().Be(HttpStatusCode.OK);
 
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/schedule/generate",
+            $"/api/stages/{stageId}/schedule/generate",
             new GenerateScheduleRequest(
                 HorizonStart,
                 HorizonStart.AddDays(7),
@@ -329,7 +329,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         IReadOnlyList<Guid>? targetMatchIds)
     {
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/schedule/generate",
+            $"/api/stages/{stageId}/schedule/generate",
             new GenerateScheduleRequest(
                 HorizonStart,
                 HorizonStart.AddDays(7),
@@ -346,7 +346,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
     private static async Task ApplyAsync(HttpClient client, Guid stageId, ScheduleProposalDto proposal)
     {
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/schedule/apply",
+            $"/api/stages/{stageId}/schedule/apply",
             new ApplyScheduleRequest(
                 proposal.Assignments,
                 [.. proposal.Assignments.Select(a => a.MatchId)]),
@@ -357,7 +357,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
     private static async Task<Guid> SeedChampionshipWithSixMatchesAsync(PlayUpWebApplicationFactory factory, HttpClient client)
     {
         using var createResponse = await client.PostAsJsonAsync(
-            "/competitions",
+            "/api/competitions",
             new CreateCompetitionRequest($"Schedule {Guid.CreateVersion7():N}"),
             HostJson.Options);
         createResponse.IsSuccessStatusCode.Should().BeTrue();
@@ -366,14 +366,14 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         for (var i = 0; i < 4; i++)
         {
             using var entryResponse = await client.PostAsJsonAsync(
-                $"/competitions/{competitionId}/entries",
+                $"/api/competitions/{competitionId}/entries",
                 new AddEntryRequest($"Team {i}"),
                 HostJson.Options);
             entryResponse.IsSuccessStatusCode.Should().BeTrue();
         }
 
         using var structureResponse = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Championship),
             HostJson.Options);
         structureResponse.IsSuccessStatusCode.Should().BeTrue();
@@ -387,7 +387,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
             prepare.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
-        using var materializeResponse = await client.PostAsync($"/stages/{stageId}/matches/materialize", null);
+        using var materializeResponse = await client.PostAsync($"/api/stages/{stageId}/matches/materialize", null);
         materializeResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         return stageId;
     }

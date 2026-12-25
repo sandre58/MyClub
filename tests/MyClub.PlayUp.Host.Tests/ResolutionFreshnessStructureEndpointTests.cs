@@ -41,7 +41,7 @@ public sealed class ResolutionFreshnessStructureEndpointTests(HostPostgresFixtur
             && occupant.ProvenanceKind == ResolutionProvenanceKind.Qualification);
 
         using var correct = await client.PutAsJsonAsync(
-            $"/matches/{seeded.MatchId.Value}/result",
+            $"/api/matches/{seeded.MatchId.Value}/result",
             new FinishMatchRequest(ResultType.Played, 0, 2),
             HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -57,7 +57,7 @@ public sealed class ResolutionFreshnessStructureEndpointTests(HostPostgresFixtur
             && occupant.IndeterminacyCause == null);
 
         using var attentionResponse = await client.GetAsync(
-            $"/competitions/{seeded.CompetitionId}/attention");
+            $"/api/competitions/{seeded.CompetitionId}/attention");
         attentionResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var attention = await attentionResponse.Content.ReadFromJsonAsync<NeedsAttentionDto>(HostJson.Options);
         attention.Should().NotBeNull();
@@ -77,7 +77,7 @@ public sealed class ResolutionFreshnessStructureEndpointTests(HostPostgresFixtur
 
         using var client = factory.CreateClient();
         using var response = await client.PutAsJsonAsync(
-            $"/stages/{seeded.LeagueId}/qualification-rules",
+            $"/api/stages/{seeded.LeagueId}/qualification-rules",
             new ReplaceStageQualificationRulesRequest(
             [
                 new QualificationIntentRequest(
@@ -161,7 +161,7 @@ public sealed class ResolutionFreshnessStructureEndpointTests(HostPostgresFixtur
         Guid competitionId,
         string stageName)
     {
-        using var response = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var response = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var view = await response.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         view.Should().NotBeNull();

@@ -22,13 +22,13 @@ import type {
 } from '../types';
 import { getJson, postNoContent, sendJson } from './http';
 
-/** Relative URL → Vite proxy → Host GET /competitions */
+/** Host GET /api/competitions */
 export function fetchCompetitions(): Promise<CompetitionListItem[]> {
   return getJson('/competitions');
 }
 
 /**
- * POST /competitions → WorkspaceSummary (201).
+ * POST /api/competitions → WorkspaceSummary (201).
  * Host Location points at /workspace; SPA navigates to Structure.
  */
 export function createCompetition(
@@ -37,35 +37,35 @@ export function createCompetition(
   return sendJson('POST', '/competitions', request);
 }
 
-/** Relative URL → Vite proxy → Host GET /competitions/{id}/overview */
+/** Host GET /api/competitions/{id}/overview */
 export function fetchCompetitionOverview(
   competitionId: string,
 ): Promise<OverviewView> {
   return getJson(`/competitions/${competitionId}/overview`);
 }
 
-/** Relative URL → Vite proxy → Host GET /competitions/{id} */
+/** Host GET /api/competitions/{id} */
 export function fetchCompetitionDetail(
   competitionId: string,
 ): Promise<CompetitionDetail> {
   return getJson(`/competitions/${competitionId}`);
 }
 
-/** Relative URL → Vite proxy → Host GET /competitions/{id}/structure */
+/** Host GET /api/competitions/{id}/structure */
 export function fetchStructureView(
   competitionId: string,
 ): Promise<StructureView> {
   return getJson(`/competitions/${competitionId}/structure`);
 }
 
-/** Relative URL → Vite proxy → Host GET /competitions/{id}/consultation */
+/** Host GET /api/competitions/{id}/consultation */
 export function fetchConsultation(
   competitionId: string,
 ): Promise<ConsultationView> {
   return getJson(`/competitions/${competitionId}/consultation`);
 }
 
-/** Relative URL → Vite proxy → Host GET /competitions/{id}/attention */
+/** Host GET /api/competitions/{id}/attention */
 export async function fetchNeedsAttention(
   competitionId: string,
 ): Promise<NeedsAttention> {
@@ -84,7 +84,7 @@ export async function fetchNeedsAttention(
   };
 }
 
-/** PUT /competitions/{id}/regulation → StructureView */
+/** PUT /api/competitions/{id}/regulation → StructureView */
 export function replaceCompetitionRegulation(
   competitionId: string,
   request: ReplaceRegulationRequest,
@@ -92,7 +92,7 @@ export function replaceCompetitionRegulation(
   return sendJson('PUT', `/competitions/${competitionId}/regulation`, request);
 }
 
-/** POST /competitions/{id}/structure → ConfigureStructureResponse */
+/** POST /api/competitions/{id}/structure → ConfigureStructureResponse */
 export function configureStructure(
   competitionId: string,
   request: ConfigureStructureRequest,
@@ -100,7 +100,7 @@ export function configureStructure(
   return sendJson('POST', `/competitions/${competitionId}/structure`, request);
 }
 
-/** POST /competitions/{id}/stages → AddCompetitionStageResponse */
+/** POST /api/competitions/{id}/stages → AddCompetitionStageResponse */
 export function addCompetitionStage(
   competitionId: string,
   request: AddCompetitionStageRequest,
@@ -108,7 +108,7 @@ export function addCompetitionStage(
   return sendJson('POST', `/competitions/${competitionId}/stages`, request);
 }
 
-/** POST /competitions/{id}/stages/insert → InsertCompetitionStageResponse */
+/** POST /api/competitions/{id}/stages/insert → InsertCompetitionStageResponse */
 export function insertCompetitionStage(
   competitionId: string,
   request: InsertCompetitionStageRequest,
@@ -120,7 +120,7 @@ export function insertCompetitionStage(
   );
 }
 
-/** PUT /competitions/{id}/stages/order → StructureView */
+/** PUT /api/competitions/{id}/stages/order → StructureView */
 export function setCompetitionStageOrder(
   competitionId: string,
   request: SetCompetitionStageOrderRequest,
@@ -132,7 +132,7 @@ export function setCompetitionStageOrder(
   );
 }
 
-/** DELETE /competitions/{id}/stages/{stageId} → RemoveCompetitionStageResponse */
+/** DELETE /api/competitions/{id}/stages/{stageId} → RemoveCompetitionStageResponse */
 export function removeCompetitionStage(
   competitionId: string,
   stageId: string,
@@ -140,27 +140,27 @@ export function removeCompetitionStage(
   return sendJson('DELETE', `/competitions/${competitionId}/stages/${stageId}`);
 }
 
-/** POST /competitions/{id}/prepare → 204 (bodyless; Draft → Ready) */
+/** POST /api/competitions/{id}/prepare → 204 (bodyless; Draft → Ready) */
 export function prepareCompetition(competitionId: string): Promise<void> {
   return postNoContent(`/competitions/${competitionId}/prepare`);
 }
 
-/** POST /competitions/{id}/start → 204 (bodyless; Ready → Running) */
+/** POST /api/competitions/{id}/start → 204 (bodyless; Ready → Running) */
 export function startCompetition(competitionId: string): Promise<void> {
   return postNoContent(`/competitions/${competitionId}/start`);
 }
 
-/** POST /competitions/{id}/suspend → 204 (bodyless; Running → Suspended). Does not suspend phases. */
+/** POST /api/competitions/{id}/suspend → 204 (bodyless; Running → Suspended). Does not suspend phases. */
 export function suspendCompetition(competitionId: string): Promise<void> {
   return postNoContent(`/competitions/${competitionId}/suspend`);
 }
 
-/** POST /competitions/{id}/resume → 204 (bodyless; Suspended → Running). Does not resume phases. */
+/** POST /api/competitions/{id}/resume → 204 (bodyless; Suspended → Running). Does not resume phases. */
 export function resumeCompetition(competitionId: string): Promise<void> {
   return postNoContent(`/competitions/${competitionId}/resume`);
 }
 
-/** POST /competitions/{id}/complete → 204 */
+/** POST /api/competitions/{id}/complete → 204 */
 export function completeCompetition(
   competitionId: string,
   mode: 'Normal' | 'Administrative' | 'Abandoned' = 'Normal',
@@ -168,7 +168,7 @@ export function completeCompetition(
   return postNoContent(`/competitions/${competitionId}/complete`, { mode });
 }
 
-/** POST /competitions/{id}/archive → 204 */
+/** POST /api/competitions/{id}/archive → 204 */
 export function archiveCompetition(competitionId: string): Promise<void> {
   return postNoContent(`/competitions/${competitionId}/archive`);
 }

@@ -31,7 +31,7 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         var competitionId = await CreateCompetitionAsync(client);
 
         using var configure = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(
                 Format: StructureFormatKind.Cup,
                 FirstRoundConfrontations: 8,
@@ -62,7 +62,7 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         var competitionId = await CreateCompetitionAsync(client);
 
         using var configure = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(
                 Format: StructureFormatKind.Cup,
                 FirstRoundConfrontations: 8,
@@ -74,7 +74,7 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
             .Structure.Stages.Single().StageId;
 
         using var response = await client.PutAsJsonAsync(
-            $"/stages/{stageId}/cup-shape",
+            $"/api/stages/{stageId}/cup-shape",
             new ReplaceCupShapeRequest(RoundCount: 4, ThirdPlace: true),
             HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -95,7 +95,7 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         var competitionId = await CreateCompetitionAsync(client);
 
         using var first = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(
                 Format: StructureFormatKind.Cup,
                 FirstRoundConfrontations: 4,
@@ -105,7 +105,7 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         first.StatusCode.Should().Be(HttpStatusCode.OK);
 
         using var rebuild = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(Format: StructureFormatKind.Cup, BracketSize: 8),
             HostJson.Options);
         rebuild.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -121,7 +121,7 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         var competitionId = await CreateCompetitionAsync(client);
 
         using var configure = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(
                 Format: StructureFormatKind.Cup,
                 FirstRoundConfrontations: 4,
@@ -133,7 +133,7 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
             .Structure.Stages.Single().StageId;
 
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/rounds",
+            $"/api/stages/{stageId}/rounds",
             new AddStageRoundRequest("Extra"),
             HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -149,7 +149,7 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         var competitionId = await CreateCompetitionAsync(client);
 
         using var configure = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(
                 Format: StructureFormatKind.Cup,
                 FirstRoundConfrontations: 4,
@@ -166,7 +166,7 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         }
 
         using var response = await client.PostAsJsonAsync(
-            $"/stages/{stageId}/matches/materialize-from-slots",
+            $"/api/stages/{stageId}/matches/materialize-from-slots",
             new MaterializeCupFromOccupiedSlotsRequest(["P1", "P1"]),
             HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -177,7 +177,7 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client)
     {
         using var create = await client.PostAsJsonAsync(
-            "/competitions",
+            "/api/competitions",
             new CreateCompetitionRequest($"Cup tree {Guid.CreateVersion7():N}"),
             HostJson.Options);
         create.StatusCode.Should().Be(HttpStatusCode.Created);

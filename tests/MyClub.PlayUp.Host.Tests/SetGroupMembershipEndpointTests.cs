@@ -224,7 +224,7 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedAsync(factory, places: 2, entryCount: 3, members: [0]);
         using var client = factory.CreateClient();
 
-        using var draft = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/structure");
+        using var draft = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/structure");
         draft.StatusCode.Should().Be(HttpStatusCode.OK);
         using var draftDoc = await JsonDocument.ParseAsync(await draft.Content.ReadAsStreamAsync());
         draftDoc.RootElement.GetProperty("stages")[0].GetProperty("actions")
@@ -242,7 +242,7 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             await unitOfWork.SaveChangesAsync();
         }
 
-        using var ready = await client.GetAsync($"/competitions/{seed.CompetitionId.Value}/structure");
+        using var ready = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/structure");
         using var readyDoc = await JsonDocument.ParseAsync(await ready.Content.ReadAsStreamAsync());
         readyDoc.RootElement.GetProperty("stages")[0].GetProperty("actions")
             .EnumerateArray()
@@ -316,7 +316,7 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
     }
 
     private static Uri MembershipUri(Seed seed) =>
-        new($"/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/membership", UriKind.Relative);
+        new($"/api/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/membership", UriKind.Relative);
 
     private static async Task<Stage> ReloadAsync(PlayUpWebApplicationFactory factory, StageId stageId)
     {

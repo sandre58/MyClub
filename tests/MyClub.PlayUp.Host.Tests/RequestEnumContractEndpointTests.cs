@@ -91,7 +91,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
                 structure);
         }
 
-        var formatUrl = $"/stages/{stageId}/match-generation-format";
+        var formatUrl = $"/api/stages/{stageId}/match-generation-format";
         await AssertRefusedAsync(client, environment, "PUT", formatUrl, """{"format":"Unknown"}""", structure);
         await AssertRefusedAsync(client, environment, "PUT", formatUrl, """{"format":""}""", structure);
         await AssertRefusedAsync(client, environment, "PUT", formatUrl, """{"format":" "}""", structure);
@@ -99,14 +99,14 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
         await AssertRefusedAsync(client, environment, "PUT", formatUrl, """{"format":1}""", structure);
         await AssertAcceptedAsync(client, "PUT", formatUrl, """{"format":" singleroundrobin "}""", ApplicationErrorCodes.StageNotFound);
 
-        var completeUrl = $"/competitions/{competitionId}/complete";
+        var completeUrl = $"/api/competitions/{competitionId}/complete";
         await AssertRefusedAsync(client, environment, "POST", completeUrl, """{"mode":""}""", ApplicationErrorCodes.InvalidCompletionMode);
         await AssertRefusedAsync(client, environment, "POST", completeUrl, """{"mode":"Unknown"}""", ApplicationErrorCodes.InvalidCompletionMode);
         await AssertRefusedAsync(client, environment, "POST", completeUrl, """{"mode":1}""", ApplicationErrorCodes.InvalidCompletionMode);
         await AssertAcceptedAsync(client, "POST", completeUrl, """{"mode":" Normal"}""", ApplicationErrorCodes.CompetitionNotFound);
         await AssertAcceptedAsync(client, "POST", completeUrl, """{"mode":"administrative"}""", ApplicationErrorCodes.CompetitionNotFound);
 
-        var drawsUrl = $"/stages/{stageId}/draws";
+        var drawsUrl = $"/api/stages/{stageId}/draws";
         await AssertRefusedAsync(client, environment, "POST", drawsUrl, """{"kind":"Groups"}""", ApplicationErrorCodes.DrawKindNotSupported);
         await AssertRefusedAsync(client, environment, "POST", drawsUrl, """{"kind":"groups"}""", ApplicationErrorCodes.DrawKindNotSupported);
         await AssertRefusedAsync(client, environment, "POST", drawsUrl, """{"kind":""}""", ApplicationErrorCodes.DrawKindNotSupported);
@@ -124,7 +124,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             """{"kind":"Slot","intent":"Unknown"}""",
             ApplicationErrorCodes.DrawInputsIntentNotSupported);
 
-        var inputsUrl = $"/stages/{stageId}/draws/{drawId}/inputs";
+        var inputsUrl = $"/api/stages/{stageId}/draws/{drawId}/inputs";
         await AssertAcceptedAsync(client, "POST", inputsUrl, """{"intent":""}""", ApplicationErrorCodes.StageNotFound);
         await AssertRefusedAsync(
             client,
@@ -134,7 +134,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             """{"intent":"1"}""",
             ApplicationErrorCodes.DrawInputsIntentNotSupported);
 
-        var insertUrl = $"/competitions/{competitionId}/stages/insert";
+        var insertUrl = $"/api/competitions/{competitionId}/stages/insert";
         var insertPrefix = $$"""{"format":"Championship","name":"B","anchorStageId":"{{stageId}}" """;
         await AssertApplicationRefusedAsync(client, "POST", insertUrl, insertPrefix + "}", structure);
         await AssertApplicationRefusedAsync(client, "POST", insertUrl, insertPrefix + ""","position":null}""", structure);
@@ -148,7 +148,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             insertPrefix + ""","position":" After "}""",
             ApplicationErrorCodes.CompetitionNotFound);
 
-        var bindUrl = $"/stages/{stageId}/bind-to-competition";
+        var bindUrl = $"/api/stages/{stageId}/bind-to-competition";
         await AssertAcceptedAsync(client, "POST", bindUrl, """{"scope":"Match"}""", ApplicationErrorCodes.StageNotFound);
         await AssertAcceptedAsync(client, "POST", bindUrl, """{"scope":"standing"}""", ApplicationErrorCodes.StageNotFound);
         await AssertAcceptedAsync(client, "POST", bindUrl, """{"scope":" match "}""", ApplicationErrorCodes.StageNotFound);
@@ -161,7 +161,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
         await AssertAcceptedAsync(
             client,
             "POST",
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             """{"format":"Championship","matchGenerationFormat":null}""",
             ApplicationErrorCodes.CompetitionNotFound);
         await AssertAcceptedAsync(
@@ -174,14 +174,14 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
         await AssertAcceptedAsync(
             client,
             "POST",
-            $"/matches/{matchId}/finish",
+            $"/api/matches/{matchId}/finish",
             """{"type":"played","homeGoals":1,"awayGoals":0}""",
             ApplicationErrorCodes.MatchNotFound);
         await AssertTypedEnumFieldAsync(
             client,
             environment,
             "POST",
-            $"/matches/{matchId}/finish",
+            $"/api/matches/{matchId}/finish",
             """{"type":VALUE,"homeGoals":1,"awayGoals":0}""",
             "Played",
             MatchErrorCodes.InvalidResult,
@@ -190,7 +190,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "PUT",
-            $"/matches/{matchId}/result",
+            $"/api/matches/{matchId}/result",
             """{"type":VALUE,"homeGoals":1,"awayGoals":0}""",
             "Played",
             MatchErrorCodes.InvalidResult,
@@ -199,14 +199,14 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "POST",
-            $"/matches/{matchId}/finish",
+            $"/api/matches/{matchId}/finish",
             """{"type":"Played, Forfeit","homeGoals":1,"awayGoals":0}""",
             MatchErrorCodes.InvalidResult);
         await AssertRefusedAsync(
             client,
             environment,
             "PUT",
-            $"/matches/{matchId}/result",
+            $"/api/matches/{matchId}/result",
             """{"type":"Forfeit, WalkOver","homeGoals":1,"awayGoals":0}""",
             MatchErrorCodes.InvalidResult);
 
@@ -214,7 +214,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "POST",
-            $"/matches/{matchId}/recorded-goals",
+            $"/api/matches/{matchId}/recorded-goals",
             $$"""{"scorerMemberId":"{{entryId}}","creditedSide":VALUE}""",
             "Home",
             ApplicationErrorCodes.InvalidSide,
@@ -223,7 +223,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "POST",
-            $"/matches/{matchId}/recorded-substitutions",
+            $"/api/matches/{matchId}/recorded-substitutions",
             $$"""{"outMemberId":"{{entryId}}","inMemberId":"{{Guid.NewGuid()}}","side":VALUE}""",
             "Away",
             ApplicationErrorCodes.InvalidSide,
@@ -232,7 +232,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "POST",
-            $"/matches/{matchId}/declared-participations",
+            $"/api/matches/{matchId}/declared-participations",
             $$"""{"memberId":"{{entryId}}","side":VALUE,"compositionStatus":"Starter"}""",
             "Home",
             ApplicationErrorCodes.InvalidSide,
@@ -241,7 +241,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "POST",
-            $"/matches/{matchId}/declared-participations",
+            $"/api/matches/{matchId}/declared-participations",
             $$"""{"memberId":"{{entryId}}","side":"Home","compositionStatus":VALUE}""",
             "Bench",
             ApplicationErrorCodes.InvalidCompositionStatus,
@@ -250,7 +250,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "PUT",
-            $"/matches/{matchId}/declared-participations/{entryId}/composition-status",
+            $"/api/matches/{matchId}/declared-participations/{entryId}/composition-status",
             """{"compositionStatus":VALUE}""",
             "Starter",
             ApplicationErrorCodes.InvalidCompositionStatus,
@@ -259,7 +259,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "POST",
-            $"/competitions/{competitionId}/entries/{entryId}/declared-members",
+            $"/api/competitions/{competitionId}/entries/{entryId}/declared-members",
             """{"displayName":"Ada","role":VALUE}""",
             "Player",
             ApplicationErrorCodes.InvalidDeclaredMemberRole,
@@ -268,7 +268,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "POST",
-            $"/matches/{matchId}/recorded-disciplinary-events",
+            $"/api/matches/{matchId}/recorded-disciplinary-events",
             $$"""{"memberId":"{{entryId}}","type":VALUE}""",
             "Yellow",
             ApplicationErrorCodes.InvalidDisciplinaryType,
@@ -277,7 +277,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "PUT",
-            $"/competitions/{competitionId}/regulation",
+            $"/api/competitions/{competitionId}/regulation",
             """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1,"lossPoints":0,"allowedTypes":[VALUE]}""",
             "Yellow",
             RulesErrorCodes.DisciplinaryRulesInvalid,
@@ -286,7 +286,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "PUT",
-            $"/stages/{stageId}/draw-rules",
+            $"/api/stages/{stageId}/draw-rules",
             """{"mode":VALUE}""",
             "Random",
             RulesErrorCodes.DrawRulesInvalid,
@@ -295,7 +295,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "PUT",
-            $"/stages/{stageId}/progression-rules",
+            $"/api/stages/{stageId}/progression-rules",
             $$"""{"intents":[{"order":1,"roundId":"{{drawId}}","outcome":VALUE,"destinationStageId":"{{stageId}}"}]}""",
             "Winner",
             structure,
@@ -304,7 +304,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "PUT",
-            $"/stages/{stageId}/final-ranking-rules",
+            $"/api/stages/{stageId}/final-ranking-rules",
             """{"paths":[{"outcome":VALUE,"rank":1,"sourcePairKey":"P1"}]}""",
             "Loser",
             structure,
@@ -313,7 +313,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "PUT",
-            $"/stages/{stageId}/qualification-rules",
+            $"/api/stages/{stageId}/qualification-rules",
             $$"""{"intents":[{"intentId":"{{drawId}}","order":1,"sourceKind":VALUE,"positionFrom":1,"positionTo":1,"destinationStageId":"{{stageId}}"}]}""",
             "Overall",
             structure,
@@ -322,7 +322,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "PUT",
-            $"/stages/{stageId}/standing-rules",
+            $"/api/stages/{stageId}/standing-rules",
             """{"winPoints":3,"drawPoints":1,"lossPoints":0,"rankingCriteria":[VALUE]}""",
             "Points",
             RulesErrorCodes.RankingCriteriaInvalid,
@@ -331,7 +331,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "PUT",
-            $"/stages/{stageId}/standing-rules",
+            $"/api/stages/{stageId}/standing-rules",
             """{"winPoints":3,"drawPoints":1,"lossPoints":0,"rankingCriteria":["Points"],"headToHeadMode":VALUE}""",
             "SinglePass",
             RulesErrorCodes.HeadToHeadModeInvalid,
@@ -340,7 +340,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "PUT",
-            $"/competitions/{competitionId}/regulation",
+            $"/api/competitions/{competitionId}/regulation",
             """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1,"lossPoints":0,"rankingCriteria":[VALUE]}""",
             "GoalDifference",
             RulesErrorCodes.RankingCriteriaInvalid,
@@ -349,7 +349,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             client,
             environment,
             "PUT",
-            $"/competitions/{competitionId}/regulation",
+            $"/api/competitions/{competitionId}/regulation",
             """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1,"lossPoints":0,"headToHeadMode":VALUE}""",
             "Recursive",
             RulesErrorCodes.HeadToHeadModeInvalid,
@@ -357,10 +357,10 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
 
         foreach (var url in new[]
                  {
-                     $"/stages/{stageId}/resolution/cascade-preview",
-                     $"/stages/{stageId}/resolution/cascade-replace",
-                     $"/stages/{stageId}/resolution/release-preview",
-                     $"/stages/{stageId}/resolution/release"
+                     $"/api/stages/{stageId}/resolution/cascade-preview",
+                     $"/api/stages/{stageId}/resolution/cascade-replace",
+                     $"/api/stages/{stageId}/resolution/release-preview",
+                     $"/api/stages/{stageId}/resolution/release"
                  })
         {
             await AssertRefusedAsync(
@@ -394,8 +394,8 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
 
         foreach (var url in new[]
                  {
-                     $"/stages/{stageId}/resolution/release-definitive",
-                     $"/stages/{stageId}/resolution/release-definitive-deleted"
+                     $"/api/stages/{stageId}/resolution/release-definitive",
+                     $"/api/stages/{stageId}/resolution/release-definitive-deleted"
                  })
         {
             await AssertRefusedAsync(
@@ -413,14 +413,14 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
                 ApplicationErrorCodes.StageNotFound);
         }
 
-        await AssertUnreadableWithoutCodeAsync(client, environment, "POST", "/competitions", "{");
+        await AssertUnreadableWithoutCodeAsync(client, environment, "POST", "/api/competitions", "{");
         await AssertUnreadableWithoutCodeAsync(client, environment, "POST", completeUrl, "{}");
         await AssertUnreadableWithoutCodeAsync(client, environment, "POST", completeUrl, """{"mode":null}""");
         await AssertRefusedAsync(
             client,
             environment,
             "POST",
-            $"/matches/{matchId}/finish",
+            $"/api/matches/{matchId}/finish",
             """{"type":true,"homeGoals":1,"awayGoals":0}""",
             MatchErrorCodes.InvalidResult);
     }
@@ -440,10 +440,10 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
 
     private static IEnumerable<(string Method, string Url)> StructureRoutes(Guid competitionId, Guid stageId) =>
     [
-        ("POST", $"/competitions/{competitionId}/structure"),
-        ("POST", $"/competitions/{competitionId}/stages"),
-        ("POST", $"/competitions/{competitionId}/stages/insert"),
-        ("PUT", $"/stages/{stageId}/structure")
+        ("POST", $"/api/competitions/{competitionId}/structure"),
+        ("POST", $"/api/competitions/{competitionId}/stages"),
+        ("POST", $"/api/competitions/{competitionId}/stages/insert"),
+        ("PUT", $"/api/stages/{stageId}/structure")
     ];
 
     private static async Task AssertTypedEnumFieldAsync(

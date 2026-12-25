@@ -61,10 +61,10 @@ public sealed class RevertStageEndpointTests(HostPostgresFixture fixture)
     }
 
     private static Uri RevertToDraftUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/revert-to-draft", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/revert-to-draft", UriKind.Relative);
 
     private static Uri SuspendUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/suspend", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/suspend", UriKind.Relative);
 
     private async Task<StageId> SeedReadyWithoutMatchesAsync(PlayUpWebApplicationFactory factory)
     {

@@ -28,7 +28,7 @@ public sealed class CompetitionBootstrapEndpointTests(HostPostgresFixture fixtur
         var name = $"Slice1 Cup {Guid.CreateVersion7():N}";
 
         using var createResponse = await client.PostAsJsonAsync(
-            "/competitions",
+            "/api/competitions",
             new CreateCompetitionRequest(name),
             HostJson.Options);
         createResponse.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -40,16 +40,16 @@ public sealed class CompetitionBootstrapEndpointTests(HostPostgresFixture fixtur
         created.AttentionCount.Should().Be(0);
         createResponse.Headers.Location.Should().NotBeNull();
         createResponse.Headers.Location.ToString()
-            .Should().Be($"/competitions/{created.Id}/workspace");
+            .Should().Be($"/api/competitions/{created.Id}/workspace");
 
-        using var listResponse = await client.GetAsync("/competitions");
+        using var listResponse = await client.GetAsync("/api/competitions");
         listResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var list = await listResponse.Content.ReadFromJsonAsync<List<CompetitionListItemDto>>(HostJson.Options);
         list.Should().NotBeNull();
         list.Should().Contain(item =>
             item.Id == created.Id && item.Name == name && item.Status == CompetitionStatus.Draft);
 
-        using var workspaceResponse = await client.GetAsync($"/competitions/{created.Id}/workspace");
+        using var workspaceResponse = await client.GetAsync($"/api/competitions/{created.Id}/workspace");
         workspaceResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var workspace = await workspaceResponse.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
         workspace.Should().NotBeNull();
@@ -65,7 +65,7 @@ public sealed class CompetitionBootstrapEndpointTests(HostPostgresFixture fixtur
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync($"/competitions/{Guid.CreateVersion7()}/workspace");
+        using var response = await client.GetAsync($"/api/competitions/{Guid.CreateVersion7()}/workspace");
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.CompetitionNotFound);
@@ -78,7 +78,7 @@ public sealed class CompetitionBootstrapEndpointTests(HostPostgresFixture fixtur
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsJsonAsync(
-            "/competitions",
+            "/api/competitions",
             new CreateCompetitionRequest("  "),
             HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);

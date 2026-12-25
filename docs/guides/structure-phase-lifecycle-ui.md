@@ -199,7 +199,7 @@ Order in `ResolvePrepareTransition`:
 
 **Attribution** is on the wire but **not** shown in the six-step SPA stepper (DECIDED product layout).
 
-### POST `/stages/{id}/prepare` errors (VERIFIED)
+### POST `/api/stages/{id}/prepare` errors (VERIFIED)
 
 Read model may show `enabled: true` only when gates pass; execution can still fail on race or load skew. Application throws include:
 
@@ -318,7 +318,7 @@ Action code on wire: `PrepareStage`.
 
 ---
 
-### Prepare — mutation refusal (POST `/stages/{id}/prepare`)
+### Prepare — mutation refusal (POST `/api/stages/{id}/prepare`)
 
 When `transition.enabled` was true (or stale client). ProblemDetails `code` (VERIFIED in `PrepareStage.cs`, `Stage.Prepare`).
 
@@ -351,7 +351,7 @@ When `transition.enabled` was true (or stale client). ProblemDetails `code` (VER
 
 ---
 
-### Start — mutation refusal (POST `/stages/{id}/start`)
+### Start — mutation refusal (POST `/api/stages/{id}/start`)
 
 | ProblemDetails `code` | Read model analogue | Target i18n | Notes |
 | :-------------------- | :------------------ | :---------- | :---- |
@@ -370,7 +370,7 @@ When `transition.enabled` was true (or stale client). ProblemDetails `code` (VER
 
 ---
 
-### Complete — mutation refusal (POST `/stages/{id}/complete`)
+### Complete — mutation refusal (POST `/api/stages/{id}/complete`)
 
 | ProblemDetails `code` | `reasons` | Target i18n | Dedup |
 | :-------------------- | :-------- | :---------- | :---- |

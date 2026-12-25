@@ -20,7 +20,7 @@ public sealed class HostExposureWarningIntegrationTests(HostPostgresFixture fixt
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync("/competitions");
+        using var response = await client.GetAsync("/api/competitions");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
@@ -30,7 +30,7 @@ public sealed class HostExposureWarningIntegrationTests(HostPostgresFixture fixt
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/competitions");
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/competitions");
         request.Headers.TryAddWithoutValidation("Host", "evil.example");
 
         using var response = await client.SendAsync(request);
@@ -43,7 +43,7 @@ public sealed class HostExposureWarningIntegrationTests(HostPostgresFixture fixt
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString, environment: "Production");
         using var client = factory.CreateClient();
 
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/competitions");
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/competitions");
         request.Headers.TryAddWithoutValidation("Host", "arbitrary.example");
 
         using var response = await client.SendAsync(request);

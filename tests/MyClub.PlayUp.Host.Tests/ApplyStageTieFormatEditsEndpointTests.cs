@@ -118,7 +118,7 @@ public sealed class ApplyStageTieFormatEditsEndpointTests(HostPostgresFixture fi
     }
 
     private static Uri TieFormatEditsUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/tie-format-edits", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/tie-format-edits", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails? problem) =>
         problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null

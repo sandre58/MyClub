@@ -75,7 +75,7 @@ public sealed class PrepareStageEndpointTests(HostPostgresFixture fixture)
         GetCode(problem).Should().Be(StageErrorCodes.InvalidTransition);
     }
 
-    private static Uri PrepareUri(StageId stageId) => new($"/stages/{stageId.Value}/prepare", UriKind.Relative);
+    private static Uri PrepareUri(StageId stageId) => new($"/api/stages/{stageId.Value}/prepare", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null

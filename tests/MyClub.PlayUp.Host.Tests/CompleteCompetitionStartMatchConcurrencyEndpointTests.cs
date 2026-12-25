@@ -137,10 +137,10 @@ public sealed class CompleteCompetitionStartMatchConcurrencyEndpointTests(HostPo
     }
 
     private static Uri CompleteUri(CompetitionId competitionId) =>
-        new($"/competitions/{competitionId.Value}/complete", UriKind.Relative);
+        new($"/api/competitions/{competitionId.Value}/complete", UriKind.Relative);
 
     private static Uri StartUri(MatchId matchId) =>
-        new($"/matches/{matchId.Value}/start", UriKind.Relative);
+        new($"/api/matches/{matchId.Value}/start", UriKind.Relative);
 
     private sealed record CompleteStartMatchSeed(CompetitionId CompetitionId, MatchId MatchId);
 }

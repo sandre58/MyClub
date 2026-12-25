@@ -34,7 +34,7 @@ function noContent(route: Route) {
   return route.fulfill({ status: 204, body: '' });
 }
 
-/** SPA deep-links share API path prefixes — never stub document navigations. */
+/** Only API calls are stubbed, never a navigation or a source module. */
 function isApiFetch(route: Route) {
   const type = route.request().resourceType();
   return type === 'fetch' || type === 'xhr';
@@ -343,7 +343,17 @@ export async function stubPlayUpApi(
 ) {
   let matchStatus: MatchStatus = 'Scheduled';
 
-  await page.route('**/competitions', (route) =>
+  // Registered first, so it only sees API calls that no stub below answers.
+  await page.route(
+    (url) => url.pathname.startsWith('/api/'),
+    (route) => {
+      throw new Error(
+        `Unstubbed API call: ${route.request().method()} ${route.request().url()}`,
+      );
+    },
+  );
+
+  await page.route('**/api/competitions', (route) =>
     fulfillApi(route, (r) => {
       if (r.request().method() === 'GET') {
         return json(r, [competitionListItem()]);
@@ -352,7 +362,7 @@ export async function stubPlayUpApi(
     }),
   );
 
-  await page.route(`**/competitions/${IDS.competitionId}`, (route) =>
+  await page.route(`**/api/competitions/${IDS.competitionId}`, (route) =>
     fulfillApi(route, (r) => {
       if (r.request().method() === 'GET') {
         return json(r, competitionDetail());
@@ -361,7 +371,7 @@ export async function stubPlayUpApi(
     }),
   );
 
-  await page.route(`**/matches/${IDS.matchId}`, (route) =>
+  await page.route(`**/api/matches/${IDS.matchId}`, (route) =>
     fulfillApi(route, (r) => {
       if (r.request().method() === 'GET') {
         return json(r, matchDetail(matchStatus));
@@ -370,7 +380,7 @@ export async function stubPlayUpApi(
     }),
   );
 
-  await page.route(`**/stages/${IDS.stageId}`, (route) =>
+  await page.route(`**/api/stages/${IDS.stageId}`, (route) =>
     fulfillApi(route, (r) => {
       if (r.request().method() === 'GET') {
         return json(r, stageOverview());
@@ -380,16 +390,16 @@ export async function stubPlayUpApi(
   );
 
   // Specific paths — registered last so they win over the general ones above.
-  await page.route('**/competitions/*/overview', (route) =>
+  await page.route('**/api/competitions/*/overview', (route) =>
     fulfillApi(route, (r) => json(r, overviewView(options))),
   );
-  await page.route('**/competitions/*/structure', (route) =>
+  await page.route('**/api/competitions/*/structure', (route) =>
     fulfillApi(route, (r) => json(r, structureView())),
   );
-  await page.route('**/competitions/*/attention', (route) =>
+  await page.route('**/api/competitions/*/attention', (route) =>
     fulfillApi(route, (r) => json(r, needsAttention(options))),
   );
-  await page.route('**/competitions/*/matches-hub', (route) =>
+  await page.route('**/api/competitions/*/matches-hub', (route) =>
     fulfillApi(route, (r) =>
       json(r, {
         detail: competitionDetail(),
@@ -404,14 +414,14 @@ export async function stubPlayUpApi(
       }),
     ),
   );
-  await page.route('**/stages/*/schematic', (route) =>
+  await page.route('**/api/stages/*/schematic', (route) =>
     fulfillApi(route, (r) => json(r, stageSchematic())),
   );
-  await page.route('**/stages/*/matches', (route) =>
+  await page.route('**/api/stages/*/matches', (route) =>
     fulfillApi(route, (r) => json(r, [])),
   );
   // Catch-all mutations before start/finish so those specific routes win (reverse order).
-  await page.route(`**/matches/${IDS.matchId}/**`, (route) =>
+  await page.route(`**/api/matches/${IDS.matchId}/**`, (route) =>
     fulfillApi(route, (r) => {
       if (r.request().method() !== 'GET') {
         return noContent(r);
@@ -419,13 +429,13 @@ export async function stubPlayUpApi(
       return r.fallback();
     }),
   );
-  await page.route(`**/matches/${IDS.matchId}/start`, (route) =>
+  await page.route(`**/api/matches/${IDS.matchId}/start`, (route) =>
     fulfillApi(route, (r) => {
       matchStatus = 'Live';
       return noContent(r);
     }),
   );
-  await page.route(`**/matches/${IDS.matchId}/finish`, (route) =>
+  await page.route(`**/api/matches/${IDS.matchId}/finish`, (route) =>
     fulfillApi(route, (r) => {
       matchStatus = 'Finished';
       return noContent(r);

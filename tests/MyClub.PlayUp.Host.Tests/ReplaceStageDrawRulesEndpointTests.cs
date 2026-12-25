@@ -35,7 +35,7 @@ public sealed class ReplaceStageDrawRulesEndpointTests(HostPostgresFixture fixtu
         var entryIds = await AddEntriesAsync(client, competitionId, 4);
 
         using var structureResponse = await client.PostAsJsonAsync(
-            $"/competitions/{competitionId}/structure",
+            $"/api/competitions/{competitionId}/structure",
             new ConfigureStructureRequest(StructureFormatKind.Cup, BracketSize: 4),
             HostJson.Options);
         structureResponse.EnsureSuccessStatusCode();
@@ -68,7 +68,7 @@ public sealed class ReplaceStageDrawRulesEndpointTests(HostPostgresFixture fixtu
     }
 
     private static Uri DrawRulesUri(Guid stageId) =>
-        new($"/stages/{stageId}/draw-rules", UriKind.Relative);
+        new($"/api/stages/{stageId}/draw-rules", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null
@@ -83,7 +83,7 @@ public sealed class ReplaceStageDrawRulesEndpointTests(HostPostgresFixture fixtu
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client, string prefix)
     {
         using var createResponse = await client.PostAsJsonAsync(
-            "/competitions",
+            "/api/competitions",
             new CreateCompetitionRequest($"{prefix} {Guid.CreateVersion7():N}"),
             HostJson.Options);
         createResponse.EnsureSuccessStatusCode();
@@ -97,7 +97,7 @@ public sealed class ReplaceStageDrawRulesEndpointTests(HostPostgresFixture fixtu
         for (var i = 0; i < count; i++)
         {
             using var response = await client.PostAsJsonAsync(
-                $"/competitions/{competitionId}/entries",
+                $"/api/competitions/{competitionId}/entries",
                 new AddEntryRequest($"Team {i}"),
                 HostJson.Options);
             response.EnsureSuccessStatusCode();
@@ -110,7 +110,7 @@ public sealed class ReplaceStageDrawRulesEndpointTests(HostPostgresFixture fixtu
     private static async Task SeedStageAffectationAsync(HttpClient client, Guid stageId, Guid[] entryIds)
     {
         using var affectation = await client.PutAsJsonAsync(
-            $"/stages/{stageId}/manual-entries",
+            $"/api/stages/{stageId}/manual-entries",
             new EntryIdsRequest(entryIds),
             HostJson.Options);
         affectation.EnsureSuccessStatusCode();

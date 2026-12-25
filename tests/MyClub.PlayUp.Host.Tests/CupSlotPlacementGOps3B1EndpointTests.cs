@@ -61,7 +61,7 @@ public sealed class CupSlotPlacementGOps3B1EndpointTests(HostPostgresFixture fix
 
     private static Uri AssignmentUri(StageId stageId, string slotKey, EntryId? expectedEntryId = null)
     {
-        var path = $"/stages/{stageId.Value}/slots/{Uri.EscapeDataString(slotKey)}/assignment";
+        var path = $"/api/stages/{stageId.Value}/slots/{Uri.EscapeDataString(slotKey)}/assignment";
         if (expectedEntryId is { } expected)
         {
             path += $"?expectedEntryId={expected.Value}";

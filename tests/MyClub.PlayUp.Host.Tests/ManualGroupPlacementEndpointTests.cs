@@ -141,7 +141,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         var seed = await SeedGroupsAsync(factory, applyDraw: false);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync(new Uri($"/stages/{seed.StageId.Value}/schematic", UriKind.Relative));
+        using var response = await client.GetAsync(new Uri($"/api/stages/{seed.StageId.Value}/schematic", UriKind.Relative));
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         using var document = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
@@ -174,7 +174,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         var seed = await SeedInboundFeedBatchCapAsync(factory);
         using var client = factory.CreateClient();
         var batchUri = new Uri(
-            $"/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/entries",
+            $"/api/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/entries",
             UriKind.Relative);
 
         using var two = await client.PostAsJsonAsync(
@@ -273,11 +273,11 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
     }
 
     private static Uri SchematicUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/schematic", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/schematic", UriKind.Relative);
 
     private static Uri EntryUri(StageId stageId, GroupId groupId, EntryId entryId) =>
         new(
-            $"/stages/{stageId.Value}/groups/{groupId.Value}/entries/{entryId.Value}",
+            $"/api/stages/{stageId.Value}/groups/{groupId.Value}/entries/{entryId.Value}",
             UriKind.Relative);
 
     private static async Task<string?> ReadCodeAsync(HttpResponseMessage response)

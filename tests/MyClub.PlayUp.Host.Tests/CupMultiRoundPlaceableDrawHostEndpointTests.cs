@@ -37,7 +37,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
 
         using var client = factory.CreateClient();
         using var createDraw = await client.PostAsJsonAsync(
-            $"/stages/{stageId.Value}/draws",
+            $"/api/stages/{stageId.Value}/draws",
             new CreateDrawRequest(DrawResolutionKind.Slot),
             HostJson.Options);
         createDraw.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -45,40 +45,40 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
         var drawId = summary!.DrawId;
 
         using var inputs = await client.PostAsJsonAsync(
-            $"/stages/{stageId.Value}/draws/{drawId}/inputs",
+            $"/api/stages/{stageId.Value}/draws/{drawId}/inputs",
             new ConfigureDrawInputsRequest(),
             HostJson.Options);
         inputs.EnsureSuccessStatusCode();
 
         using var generate = await client.PostAsync(
-            $"/stages/{stageId.Value}/draws/{drawId}/generate",
+            $"/api/stages/{stageId.Value}/draws/{drawId}/generate",
             content: null);
         generate.StatusCode.Should().Be(HttpStatusCode.OK);
 
         using var publish = await client.PostAsync(
-            $"/stages/{stageId.Value}/draws/{drawId}/publish",
+            $"/api/stages/{stageId.Value}/draws/{drawId}/publish",
             content: null);
         publish.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         using var apply = await client.PostAsync(
-            $"/stages/{stageId.Value}/draws/{drawId}/apply",
+            $"/api/stages/{stageId.Value}/draws/{drawId}/apply",
             content: null);
         apply.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        using var schematicResponse = await client.GetAsync($"/stages/{stageId.Value}/schematic");
+        using var schematicResponse = await client.GetAsync($"/api/stages/{stageId.Value}/schematic");
         schematicResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var schematic = await schematicResponse.Content.ReadFromJsonAsync<StageSchematicDto>(HostJson.Options);
         schematic!.Cases.Should().Contain(place =>
             place.FormPosition.SlotKey == "T2-S1" && place.Placeable == false);
 
-        using var overviewResponse = await client.GetAsync($"/stages/{stageId.Value}");
+        using var overviewResponse = await client.GetAsync($"/api/stages/{stageId.Value}");
         overviewResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var overview = await overviewResponse.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options);
         overview!.Slots.Should().Contain(slot =>
             slot.SlotKey == "T2-S1" && slot.Placeable == false);
         overview.SlotDrawDisplayMetrics!.PlaceCount.Should().Be(8);
 
-        using var structureResponse = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var structureResponse = await client.GetAsync($"/api/competitions/{competitionId}/structure");
         structureResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var structure = await structureResponse.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         structure!.Stages.Should().ContainSingle(stage => stage.StageId == stageId.Value)
@@ -93,7 +93,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
 
         using var client = factory.CreateClient();
         using var response = await client.PutAsJsonAsync(
-            $"/stages/{groupsStageId.Value}/qualification-rules",
+            $"/api/stages/{groupsStageId.Value}/qualification-rules",
             new ReplaceStageQualificationRulesRequest(
             [
                 new QualificationIntentRequest(
@@ -120,7 +120,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
 
         using var client = factory.CreateClient();
         using var response = await client.PutAsJsonAsync(
-            $"/stages/{groupsStageId.Value}/qualification-rules",
+            $"/api/stages/{groupsStageId.Value}/qualification-rules",
             new ReplaceStageQualificationRulesRequest(
             [
                 new QualificationIntentRequest(
@@ -147,7 +147,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
 
         using var client = factory.CreateClient();
         using var response = await client.PutAsJsonAsync(
-            $"/stages/{sourceStageId.Value}/progression-rules",
+            $"/api/stages/{sourceStageId.Value}/progression-rules",
             new ReplaceStageProgressionRulesRequest(
             [
                 new ProgressionIntentRequest(
@@ -173,7 +173,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
 
         using var client = factory.CreateClient();
         using var response = await client.PutAsJsonAsync(
-            $"/stages/{sourceStageId.Value}/progression-rules",
+            $"/api/stages/{sourceStageId.Value}/progression-rules",
             new ReplaceStageProgressionRulesRequest(
             [
                 new ProgressionIntentRequest(
@@ -199,7 +199,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
 
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(
-            $"/stages/{groupsStageId.Value}/qualification/apply",
+            $"/api/stages/{groupsStageId.Value}/qualification/apply",
             content: null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -215,7 +215,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
 
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(
-            $"/stages/{groupsStageId.Value}/qualification/apply",
+            $"/api/stages/{groupsStageId.Value}/qualification/apply",
             content: null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -231,7 +231,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
 
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(
-            $"/stages/{sourceStageId.Value}/fixtures/{fixtureId.Value}/apply-progression",
+            $"/api/stages/{sourceStageId.Value}/fixtures/{fixtureId.Value}/apply-progression",
             content: null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -250,7 +250,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
 
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(
-            $"/stages/{sourceStageId.Value}/fixtures/{fixtureId.Value}/apply-progression",
+            $"/api/stages/{sourceStageId.Value}/fixtures/{fixtureId.Value}/apply-progression",
             content: null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);

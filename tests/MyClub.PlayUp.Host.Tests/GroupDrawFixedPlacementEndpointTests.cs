@@ -80,7 +80,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         using var client = factory.CreateClient();
 
         using var refused = await client.PostAsJsonAsync(
-            $"/stages/{conflict.StageId.Value}/draws",
+            $"/api/stages/{conflict.StageId.Value}/draws",
             new CreateDrawRequest(DrawResolutionKind.Group),
             HostJson.Options);
         refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -89,7 +89,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
 
         var fed = await SeedGroupsAsync(factory, withPendingFeed: true);
         using var feed = await client.PostAsJsonAsync(
-            $"/stages/{fed.StageId.Value}/draws",
+            $"/api/stages/{fed.StageId.Value}/draws",
             new CreateDrawRequest(DrawResolutionKind.Group),
             HostJson.Options);
         feed.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -106,7 +106,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         using var client = factory.CreateClient();
 
         using var refused = await client.PostAsJsonAsync(
-            $"/stages/{seed.StageId.Value}/draws",
+            $"/api/stages/{seed.StageId.Value}/draws",
             new CreateDrawRequest(DrawResolutionKind.Group, DrawInputsIntent.Rerun),
             HostJson.Options);
 
@@ -140,12 +140,12 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         var applied = await ReloadAsync(factory, seed.StageId);
         applied.Groups[0].EntryIds.Should().BeEquivalentTo(seed.Pinned);
 
-        using (var prepare = await client.PostAsync($"/stages/{seed.StageId.Value}/prepare", content: null))
+        using (var prepare = await client.PostAsync($"/api/stages/{seed.StageId.Value}/prepare", content: null))
         {
             prepare.EnsureSuccessStatusCode();
         }
 
-        using var materialize = await client.PostAsync($"/stages/{seed.StageId.Value}/matches/materialize", content: null);
+        using var materialize = await client.PostAsync($"/api/stages/{seed.StageId.Value}/matches/materialize", content: null);
         materialize.EnsureSuccessStatusCode();
         var body = await materialize.Content.ReadFromJsonAsync<MaterializeMatchesResponse>(HostJson.Options);
         body!.CreatedCount.Should().BeGreaterThan(0);
@@ -173,13 +173,13 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
             apply.EnsureSuccessStatusCode();
         }
 
-        using (var cancel = await client.PostAsync($"/stages/{seed.StageId.Value}/draws/{drawId.Value}/cancel", content: null))
+        using (var cancel = await client.PostAsync($"/api/stages/{seed.StageId.Value}/draws/{drawId.Value}/cancel", content: null))
         {
             cancel.EnsureSuccessStatusCode();
         }
 
         using var release = await client.PostAsync(
-            $"/stages/{seed.StageId.Value}/draws/{drawId.Value}/release-aligned-placements",
+            $"/api/stages/{seed.StageId.Value}/draws/{drawId.Value}/release-aligned-placements",
             content: null);
         release.EnsureSuccessStatusCode();
         var after = await ReloadAsync(factory, seed.StageId);
@@ -196,8 +196,8 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
 
         var responses = await OverlapAsync(
             seed.CompetitionId,
-            () => client.PostAsJsonAsync($"/stages/{seed.StageId.Value}/draws", new CreateDrawRequest(DrawResolutionKind.Group), HostJson.Options),
-            () => client.PostAsJsonAsync($"/stages/{seed.StageId.Value}/draws", new CreateDrawRequest(DrawResolutionKind.Group), HostJson.Options));
+            () => client.PostAsJsonAsync($"/api/stages/{seed.StageId.Value}/draws", new CreateDrawRequest(DrawResolutionKind.Group), HostJson.Options),
+            () => client.PostAsJsonAsync($"/api/stages/{seed.StageId.Value}/draws", new CreateDrawRequest(DrawResolutionKind.Group), HostJson.Options));
 
         responses.Select(response => (int)response.StatusCode).Should().ContainSingle(code => code >= 200 && code < 300);
         var failure = responses.Single(response => (int)response.StatusCode >= 400);
@@ -230,7 +230,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
                 MembershipUri(seed),
                 new SetGroupEntriesRequest(samePot, []),
                 HostJson.Options),
-            () => client.PostAsJsonAsync($"/stages/{seed.StageId.Value}/draws", new CreateDrawRequest(DrawResolutionKind.Group), HostJson.Options));
+            () => client.PostAsJsonAsync($"/api/stages/{seed.StageId.Value}/draws", new CreateDrawRequest(DrawResolutionKind.Group), HostJson.Options));
 
         responses.Count(response => (int)response.StatusCode is >= 200 and < 300).Should().Be(1);
         var failure = responses.Single(response => response.StatusCode == HttpStatusCode.Conflict);
@@ -515,7 +515,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
     private static async Task<DrawId> CreateDrawAsync(HttpClient client, StageId stageId)
     {
         using var create = await client.PostAsJsonAsync(
-            $"/stages/{stageId.Value}/draws",
+            $"/api/stages/{stageId.Value}/draws",
             new CreateDrawRequest(DrawResolutionKind.Group),
             HostJson.Options);
         create.EnsureSuccessStatusCode();
@@ -702,7 +702,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         var afterSwapDraws = await factory.LoadDrawsAsync(seed.StageId);
         DrawAppliedState.IsApplied(afterSwapDraws.GetDraw(drawId), afterSwap).Should().BeTrue();
 
-        using var overview = await client.GetAsync(new Uri($"/stages/{seed.StageId.Value}", UriKind.Relative));
+        using var overview = await client.GetAsync(new Uri($"/api/stages/{seed.StageId.Value}", UriKind.Relative));
         overview.StatusCode.Should().Be(HttpStatusCode.OK);
         using var document = await JsonDocument.ParseAsync(await overview.Content.ReadAsStreamAsync());
         var draw = document.RootElement.GetProperty("draws").EnumerateArray()
@@ -712,7 +712,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         draw.GetProperty("actions").GetProperty("apply").GetProperty("state").GetString().Should().Be("Hidden");
         draw.GetProperty("actions").GetProperty("redo").TryGetProperty("blockDetail", out _).Should().BeFalse();
 
-        using var schematic = await client.GetAsync(new Uri($"/stages/{seed.StageId.Value}/schematic", UriKind.Relative));
+        using var schematic = await client.GetAsync(new Uri($"/api/stages/{seed.StageId.Value}/schematic", UriKind.Relative));
         schematic.EnsureSuccessStatusCode();
         using var seats = await JsonDocument.ParseAsync(await schematic.Content.ReadAsStreamAsync());
         var drawnIds = afterSwapDraws.GetDraw(drawId).Resolution.GroupResults
@@ -779,7 +779,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         var reasons = ReadReasons(problem);
         reasons.Should().NotBeEmpty();
 
-        using var overview = await client.GetAsync(new Uri($"/stages/{seed.StageId.Value}", UriKind.Relative));
+        using var overview = await client.GetAsync(new Uri($"/api/stages/{seed.StageId.Value}", UriKind.Relative));
         using var document = await JsonDocument.ParseAsync(await overview.Content.ReadAsStreamAsync());
         var action = document.RootElement.GetProperty("draws").EnumerateArray()
             .Single(item => item.GetProperty("id").GetGuid() == drawId.Value)
@@ -878,7 +878,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
     }
 
     private static Uri EntryUri(StageId stageId, GroupId groupId, EntryId entryId) =>
-        new($"/stages/{stageId.Value}/groups/{groupId.Value}/entries/{entryId.Value}", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/groups/{groupId.Value}/entries/{entryId.Value}", UriKind.Relative);
 
     private static string[] ReadReasons(ProblemDetails? problem) =>
         problem is null || !problem.Extensions.TryGetValue("reasons", out var raw) || raw is not JsonElement element
@@ -886,19 +886,19 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
             : [.. element.EnumerateArray().Select(item => item.GetString()!)];
 
     private static Uri MembershipUri(Seed seed) =>
-        new($"/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/membership", UriKind.Relative);
+        new($"/api/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/membership", UriKind.Relative);
 
     private static string InputsUri(StageId stageId, DrawId drawId) =>
-        $"/stages/{stageId.Value}/draws/{drawId.Value}/inputs";
+        $"/api/stages/{stageId.Value}/draws/{drawId.Value}/inputs";
 
     private static Uri GenerateUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/generate", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/generate", UriKind.Relative);
 
     private static Uri PublishUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/publish-and-apply", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/publish-and-apply", UriKind.Relative);
 
     private static Uri RedoUri(StageId stageId, DrawId drawId) =>
-        new($"/stages/{stageId.Value}/draws/{drawId.Value}/redo", UriKind.Relative);
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/redo", UriKind.Relative);
 
     private static async Task<Stage> ReloadAsync(PlayUpWebApplicationFactory factory, StageId stageId)
     {
