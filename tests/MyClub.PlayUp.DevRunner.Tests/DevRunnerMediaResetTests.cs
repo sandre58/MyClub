@@ -15,8 +15,6 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
-using Npgsql;
-using Testcontainers.PostgreSql;
 using Xunit;
 
 namespace MyClub.PlayUp.DevRunner.Tests;
@@ -27,7 +25,7 @@ public sealed class DevRunnerMediaResetTests : IAsyncLifetime
     private static readonly byte[] PngBytes = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
 
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
+    private readonly TestPostgres _postgres = new();
 
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 1, 12, 0, 0, TimeSpan.Zero));
 
@@ -42,10 +40,10 @@ public sealed class DevRunnerMediaResetTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _container.StartAsync().ConfigureAwait(false);
+        await _postgres.StartAsync().ConfigureAwait(false);
 
-        var connectionString = DatabaseConnectionString("playup_dev");
-        var mediaConnectionString = DatabaseConnectionString("media_dev");
+        var connectionString = _postgres.ReserveDatabase();
+        var mediaConnectionString = _postgres.ReserveDatabase();
 
         var services = new ServiceCollection();
         services.AddPlayUpInfrastructure(connectionString);
@@ -66,7 +64,7 @@ public sealed class DevRunnerMediaResetTests : IAsyncLifetime
             await _provider.DisposeAsync().ConfigureAwait(false);
         }
 
-        await _container.DisposeAsync().ConfigureAwait(false);
+        await _postgres.DeleteAsync().ConfigureAwait(false);
 
         if (Directory.Exists(_mediaStorageRoot))
         {
@@ -113,9 +111,6 @@ public sealed class DevRunnerMediaResetTests : IAsyncLifetime
         var remaining = verifyScope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         (await remaining.ListAsync().ConfigureAwait(false)).Should().ContainSingle();
     }
-
-    private string DatabaseConnectionString(string database) =>
-        new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Database = database }.ConnectionString;
 
     private async Task UploadAsync()
     {

@@ -108,10 +108,9 @@ public sealed class HealthEndpointTests(HostPostgresFixture fixture)
     [IntegrationFact]
     public async Task HealthReady_logs_unreadable_migration_state_with_exceptionAsync()
     {
-        const string role = "health_no_history";
-        await using var admin = new NpgsqlConnection(fixture.ConnectionString);
-        await admin.OpenAsync();
-        await using (var create = new NpgsqlCommand($"CREATE ROLE {role} LOGIN PASSWORD '{role}'", admin))
+        var role = $"health_no_history_{Guid.NewGuid():N}";
+        await using var admin = NpgsqlDataSource.Create(fixture.ConnectionString);
+        await using (var create = admin.CreateCommand($"CREATE ROLE {role} LOGIN PASSWORD '{role}'"))
         {
             await create.ExecuteNonQueryAsync();
         }
@@ -134,7 +133,7 @@ public sealed class HealthEndpointTests(HostPostgresFixture fixture)
         }
         finally
         {
-            await using var drop = new NpgsqlCommand($"DROP ROLE {role}", admin);
+            await using var drop = admin.CreateCommand($"DROP ROLE {role}");
             await drop.ExecuteNonQueryAsync();
         }
     }

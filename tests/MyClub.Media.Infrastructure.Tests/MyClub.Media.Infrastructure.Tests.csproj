@@ -17,4 +17,9 @@
     <ProjectReference Include="..\..\src\Media\MyClub.Media.Infrastructure\MyClub.Media.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Shared\TestPostgres.cs" Link="Shared\TestPostgres.cs" />
+    <Using Include="MyClub.TestSupport" />
+  </ItemGroup>
+
 </Project>

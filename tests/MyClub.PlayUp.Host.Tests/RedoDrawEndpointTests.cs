@@ -528,7 +528,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
             for (var attempt = 0; attempt < 100; attempt++)
             {
                 await using var count = new NpgsqlCommand(
-                    "SELECT COUNT(*)::int FROM pg_locks WHERE locktype = 'advisory' AND NOT granted",
+                    "SELECT COUNT(*)::int FROM pg_locks WHERE locktype = 'advisory' AND NOT granted AND database = (SELECT oid FROM pg_database WHERE datname = current_database())",
                     connection);
                 var waiting = (int)(await count.ExecuteScalarAsync() ?? 0);
                 if (waiting >= 2)

@@ -15,7 +15,6 @@ using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence;
 using MyClub.PlayUp.Infrastructure.Tests.Common;
-using Testcontainers.PostgreSql;
 using Xunit;
 
 namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;
@@ -28,12 +27,11 @@ public sealed class RulesIntentPersistenceTests : IAsyncLifetime
 {
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 21, 10, 0, 0, TimeSpan.Zero));
 
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
-        .Build();
+    private readonly TestPostgres _postgres = new();
 
-    public async Task InitializeAsync() => await _container.StartAsync().ConfigureAwait(false);
+    public async Task InitializeAsync() => await _postgres.StartAsync().ConfigureAwait(false);
 
-    public async Task DisposeAsync() => await _container.DisposeAsync().ConfigureAwait(false);
+    public async Task DisposeAsync() => await _postgres.DeleteAsync().ConfigureAwait(false);
 
     [IntegrationFact]
     public async Task Qualification_intent_only_edit_is_persisted_after_reloadAsync()
@@ -132,7 +130,7 @@ public sealed class RulesIntentPersistenceTests : IAsyncLifetime
     private IServiceScope CreateScope()
     {
         var services = new ServiceCollection();
-        services.AddPlayUpInfrastructure(_container.GetConnectionString());
+        services.AddPlayUpInfrastructure(_postgres.ConnectionString);
         var provider = services.BuildServiceProvider(true);
         return provider.CreateScope();
     }

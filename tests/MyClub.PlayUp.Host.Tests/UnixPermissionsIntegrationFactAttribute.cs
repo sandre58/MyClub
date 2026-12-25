@@ -16,5 +16,5 @@ public sealed class UnixPermissionsIntegrationFactAttribute : FactAttribute
     public UnixPermissionsIntegrationFactAttribute() =>
         Skip = OperatingSystem.IsWindows() || Environment.IsPrivilegedProcess
             ? "Unix file permissions are not enforced for this process."
-            : IntegrationFactAttribute.SkipReason();
+            : IntegrationTestGate.SkipReason();
 }
