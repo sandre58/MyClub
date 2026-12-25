@@ -1,32 +1,16 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
-import {
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactElement,
-} from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
-  applyDraw,
-  cancelDraw,
-  createAndGenerateDraw,
   fetchStageOverview,
-  isDrawGenerateFailedError,
   isStageDrawLaunchRefusalError,
-  publishAndApplyDraw,
-  releaseDrawAlignedPlacements,
-  rerunDrawGeneration,
 } from '../../../api';
 import { Alert } from '@myclub/design-system';
-import { ConfirmDialog } from '@myclub/design-system';
 import { WaitMark } from '../../../playup-ui/components/WaitMark';
 import { Status } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
-import { SelectableTile } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import {
   CheckIcon,
@@ -34,17 +18,10 @@ import {
   UndoIcon,
   UnlockIcon,
 } from '../../../playup-ui/icons/contentIcons';
-import {
-  CloseIcon,
-  ChevronDownIcon,
-} from '../../../playup-ui/icons/shellIcons';
-import { ToastToneIcon } from '@myclub/design-system';
-import { notify } from '@myclub/design-system';
-import { useClearMutationsOnOpen } from '@myclub/design-system';
+import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
 import { queryKeys } from '../../../queryKeys';
 import type {
   CompetitionStatus,
-  StageBracketPair,
   StageDraw,
   StageGroupOverview,
   StageSlot,
@@ -52,55 +29,49 @@ import type {
   StructureStageHubSummary,
 } from '../../../types';
 import {
-  buildCupDrawDisplayFromDto,
   drawExecutionNumber,
   getDrawUiProjection,
   pickActiveDraw,
   drawCreateLaunchBlockCopy,
-  pickDrawFooterFocusAfterRelease,
   slotsHaveOccupants,
-  projectSlotDrawResult,
-  resolveDrawDetailGuidance,
   resolveDrawHeroModel,
   sortDrawsNewestFirst,
-  type DrawHeroLabel,
-  type CupDrawCellLabels,
 } from './drawUi';
-import { DrawSlotConfrontationGrid } from './DrawSlotConfrontationGrid';
 import {
   drawCreateBlockDetailNameIndex,
   formatDrawCreateBlockDetailLines,
 } from './drawCreateBlockDetail';
-import { redoAppliedDraw } from './drawRedo';
 import {
-  DRAW_RELEASE_ATTACHED_MATCHES,
   drawActionsOf,
   formatReleaseDrawnTeamsLabel,
   isDrawActionAvailable,
   releaseBlockReason,
-  releaseDrawnTargetCount,
   redoPresentation,
   releaseFooterMode,
-  releaseHoldForDraw,
 } from './drawActions';
-import { scheduleStructureRefresh } from '../structureInvalidation';
 import { resolvePlacesN } from '../composition/structurePlaces';
-import {
-  resolveGroupCapacities,
-  sumGroupCapacities,
-} from '../composition/groupCapacities';
+import { resolveGroupCapacities } from '../composition/groupCapacities';
 import { functionalProblemPresentation } from '../../../shell/functionalProblemPresentation';
-import { GroupsSchematicView } from '../schematic/GroupsSchematicView';
-import { groupsSchematicFromDrawDraft } from '../schematic/groupsSchematic';
 import {
   DrawStatusBadge,
   EmptyState,
   MutationError,
   PendingLabel,
 } from '../../../ui';
-import { ApiError } from '../../../api/http';
 import { persistentStructureMutationSotHref } from '../../../persistentStructureMutationSot';
-import type { TFunction } from 'i18next';
+import { DrawExecutionView } from './DrawExecutionView';
+import { DrawHeroFacts } from './DrawHeroFacts';
+import { drawGroupSeatCapacity } from './drawGroupStages';
+import { StructureDrawPreviousRuns } from './StructureDrawPreviousRuns';
+import {
+  StructureDrawConfirmDialogs,
+  type ConfirmKind,
+} from './StructureDrawConfirmDialogs';
+import { useDrawFooterFocus } from './useDrawFooterFocus';
+import {
+  useStructureDrawMutations,
+  stickyMutationError,
+} from './useStructureDrawMutations';
 
 function resolveDrawKindForFormat(
   format: StructureFormatKind | null | undefined,
@@ -112,13 +83,6 @@ function resolveDrawKindForFormat(
     return 'Slot';
   }
   return null;
-}
-
-function stickyMutationError(error: unknown): unknown {
-  if (error == null || isDrawGenerateFailedError(error)) {
-    return null;
-  }
-  return error;
 }
 
 /** Work dialog — active execution is primary; cancelled runs disclose below. */
@@ -141,22 +105,6 @@ const EMPTY_DRAWS: StageDraw[] = [];
 const EMPTY_SLOTS: StageSlot[] = [];
 const EMPTY_GROUPS: StageGroupOverview[] = [];
 
-type ConfirmKind = 'apply' | 'abandon' | 'release' | 'redo' | 'cancelApplied';
-
-function cancelAppliedGroupsMessage(
-  draw: StageDraw,
-  stage: StructureStageHubSummary,
-  tDraw: (key: string) => string,
-): string {
-  const base = tDraw('confirmCancelAppliedGroups');
-  const matchesBlocked =
-    draw.actions?.redo.blockCode === DRAW_RELEASE_ATTACHED_MATCHES ||
-    (stage.status === 'Ready' && stage.matchCount > 0);
-  return matchesBlocked
-    ? `${base} ${tDraw('confirmCancelAppliedGroupsMatches')}`
-    : base;
-}
-
 /**
  * Work dialog — stage draw executions.
  * Footer actions always target the active execution; cancelled runs disclose inline.
@@ -172,7 +120,6 @@ export function StructureDrawDialog({
   const { t } = useTranslation('structure');
   const { t: tDraw } = useTranslation('draw');
   const { t: tCommon } = useTranslation('common');
-  const queryClient = useQueryClient();
   const stageId = stage.stageId;
   const drawKind = resolveDrawKindForFormat(stage.formatKind);
 
@@ -197,7 +144,6 @@ export function StructureDrawDialog({
   const pendingReleaseFocusRef = useRef(false);
   const dialogBodyRef = useRef<HTMLDivElement>(null);
   const runsDomId = useId();
-  const previousRunsSectionId = `${runsDomId}-previous-runs`;
 
   useOpenEdge(open, {
     onClose: () => {
@@ -251,10 +197,6 @@ export function StructureDrawDialog({
       });
     },
   );
-
-  function alignedCountFor(draw: StageDraw): number {
-    return drawActionsOf(draw).release.releasableCount;
-  }
 
   const confirmDraw =
     drawList.find((draw) => draw.id === confirmDrawId) ?? null;
@@ -317,19 +259,6 @@ export function StructureDrawDialog({
     occupiedGroupPlaces > 0 &&
     occupiedGroupPlaces < groupSeatCapacity;
 
-  /** Draft create / generate — hub + schematic unchanged until publish/apply. */
-  function scheduleDrawOverviewRefresh() {
-    scheduleStructureRefresh(queryClient, competitionId, ['stageOverview'], {
-      stageId,
-    });
-  }
-
-  function scheduleDrawHubRefresh() {
-    scheduleStructureRefresh(queryClient, competitionId, ['hubStageShell'], {
-      stageId,
-    });
-  }
-
   function openConfirm(kind: ConfirmKind, drawId: string) {
     setConfirm(kind);
     setConfirmDrawId(drawId);
@@ -340,176 +269,24 @@ export function StructureDrawDialog({
     setConfirmDrawId(null);
   }
 
-  const createMutation = useMutation({
-    mutationFn: () => {
-      if (!drawKind) {
-        throw new Error('Draw kind unavailable for this format.');
-      }
-      if (stage.drawCreateLaunch?.allowed !== true) {
-        throw new Error(
-          `Draw create blocked: ${stage.drawCreateLaunch?.blockReasonCode ?? 'denied'}`,
-        );
-      }
-      return createAndGenerateDraw(stageId, drawKind);
-    },
-    onSuccess: (result) => {
-      scheduleDrawOverviewRefresh();
-      if (result.isNoSolution) {
-        notify.attention(tDraw('toastCreatedNoSolution'));
-      } else {
-        notify.success(tDraw('toastCreated'));
-      }
-    },
-    onError: (error) => {
-      if (isStageDrawLaunchRefusalError(error)) {
-        scheduleDrawOverviewRefresh();
-        return;
-      }
-      if (isDrawGenerateFailedError(error)) {
-        scheduleDrawOverviewRefresh();
-        notify.error(tDraw('toastGenerationFailed'));
-        return;
-      }
-      notify.error(tDraw('toastActionFailed'));
-    },
-  });
-
-  const rerunMutation = useMutation({
-    mutationFn: (drawId: string) =>
-      rerunDrawGeneration(
-        stageId,
-        drawId,
-        drawKind === 'Slot' ? 'Slot' : 'Group',
-      ),
-    onSuccess: (result) => {
-      scheduleDrawOverviewRefresh();
-      if (result.isNoSolution) {
-        notify.attention(tDraw('toastCreatedNoSolution'));
-      } else {
-        notify.success(tDraw('toastRerun'));
-      }
-    },
-    onError: (error) => {
-      scheduleDrawOverviewRefresh();
-      if (isDrawGenerateFailedError(error)) {
-        notify.error(tDraw('toastGenerationFailed'));
-      }
-    },
-  });
-
-  const publishAndApplyMutation = useMutation({
-    mutationFn: async (draw: StageDraw) => {
-      return publishAndApplyDraw(stageId, draw.id);
-    },
-    onSuccess: () => {
-      notify.success(tDraw('toastPublishedAndApplied'));
-      onClose();
-    },
-    onError: (error) => {
-      if (
-        error instanceof ApiError &&
-        (error.status === 409 || error.status === 404)
-      ) {
-        scheduleDrawHubRefresh();
-      }
-    },
-    onSettled: () => {
-      scheduleDrawHubRefresh();
-    },
-  });
-
-  const cancelMutation = useMutation({
-    mutationFn: (drawId: string) => cancelDraw(stageId, drawId),
-    onSuccess: () => {
-      closeConfirm();
-      scheduleDrawOverviewRefresh();
-      scheduleDrawHubRefresh();
-      notify.success(tDraw('toastCancelled'));
-    },
-    onError: (error) => {
-      if (
-        error instanceof ApiError &&
-        (error.status === 409 || error.status === 404)
-      ) {
-        scheduleDrawOverviewRefresh();
-        scheduleDrawHubRefresh();
-      }
-    },
-  });
-
-  const releaseMutation = useMutation({
-    mutationFn: (drawId: string) =>
-      releaseDrawAlignedPlacements(stageId, drawId),
-    onSuccess: (result) => {
-      closeConfirm();
-      scheduleDrawHubRefresh();
-      notify.success(tDraw('toastReleased', { count: result.releasedCount }));
-    },
-    onError: (error) => {
-      if (
-        error instanceof ApiError &&
-        (error.status === 409 || error.status === 404)
-      ) {
-        scheduleDrawHubRefresh();
-      }
-    },
-    onSettled: () => {
-      pendingReleaseFocusRef.current = true;
-    },
-  });
-
-  const applyMutation = useMutation({
-    mutationFn: async (draw: StageDraw) => {
-      return applyDraw(stageId, draw.id);
-    },
-    onSuccess: () => {
-      closeConfirm();
-      scheduleDrawHubRefresh();
-      notify.success(tDraw('toastApplied'));
-      onClose();
-    },
-    onError: (error) => {
-      if (
-        error instanceof ApiError &&
-        (error.status === 409 || error.status === 404)
-      ) {
-        scheduleDrawHubRefresh();
-      }
-    },
-  });
-
-  const redoMutation = useMutation({
-    mutationFn: (draw: StageDraw) => redoAppliedDraw(stageId, draw.id),
-    onSuccess: (result) => {
-      closeConfirm();
-      scheduleDrawHubRefresh();
-      if (result.isNoSolution) {
-        notify.attention(tDraw('toastCreatedNoSolution'));
-      } else {
-        notify.success(tDraw('toastCreated'));
-      }
-    },
-    onError: () => {
-      // Atomic redo: any failure (409 refusal or otherwise) leaves the server state ahead of what
-      // the dialog last fetched, so refresh regardless of status code.
-      scheduleDrawHubRefresh();
-    },
-  });
-
-  useClearMutationsOnOpen(
-    open,
+  const {
+    createMutation,
+    rerunMutation,
     publishAndApplyMutation,
-    applyMutation,
     cancelMutation,
     releaseMutation,
-    rerunMutation,
+    applyMutation,
     redoMutation,
-  );
-  useClearMutationsOnOpen(confirm === 'apply', applyMutation);
-  useClearMutationsOnOpen(confirm === 'abandon', cancelMutation);
-  useClearMutationsOnOpen(confirm === 'cancelApplied', cancelMutation);
-  useClearMutationsOnOpen(confirm === 'release', releaseMutation);
-  useClearMutationsOnOpen(confirm === 'redo', redoMutation);
+  } = useStructureDrawMutations({
+    open,
+    confirm,
+    competitionId,
+    stage,
+    drawKind,
+    onClose,
+    closeConfirm,
+    pendingReleaseFocusRef,
+  });
 
   const busy =
     createMutation.isPending ||
@@ -620,74 +397,15 @@ export function StructureDrawDialog({
       ?.scrollIntoView?.({ block: 'nearest' });
   }, [expandedDrawId]);
 
-  useLayoutEffect(() => {
-    if (!open || !pendingReleaseFocusRef.current) {
-      return;
-    }
-    if (confirm != null || busy || overviewQuery.isFetching) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      pendingReleaseFocusRef.current = false;
-      const dialog = document
-        .querySelector('.structure-draw-dialog')
-        ?.closest('[role="dialog"]');
-      if (!dialog) {
-        return;
-      }
-      const target = pickDrawFooterFocusAfterRelease(dialog);
-      target?.focus({ preventScroll: true });
-      const now = document.activeElement;
-      if (
-        now instanceof HTMLButtonElement &&
-        !now.disabled &&
-        now.closest('.structure-draw-footer')
-      ) {
-        focusedFooterRef.current = now;
-      }
-    }, 160);
-    return () => window.clearTimeout(timer);
-  }, [open, confirm, busy, footerSignature, overviewQuery.isFetching]);
-
-  useLayoutEffect(() => {
-    if (!open) {
-      focusedFooterRef.current = null;
-      return;
-    }
-    if (confirm != null || busy || pendingReleaseFocusRef.current) {
-      return;
-    }
-    const previous = focusedFooterRef.current;
-    const buttonLost =
-      previous != null && (!previous.isConnected || previous.disabled);
-    const dialog = document
-      .querySelector('.structure-draw-dialog')
-      ?.closest('[role="dialog"]');
-    const active = document.activeElement;
-    const outsideDialog =
-      !(active instanceof Node) ||
-      active === document.body ||
-      active === document.documentElement ||
-      (dialog != null && !dialog.contains(active));
-    const landedElsewhere =
-      active instanceof HTMLElement &&
-      active !== previous &&
-      active.isConnected &&
-      dialog?.contains(active) === true;
-    if (dialog && ((buttonLost && !landedElsewhere) || outsideDialog)) {
-      pickDrawFooterFocusAfterRelease(dialog)?.focus({
-        preventScroll: true,
-      });
-    }
-    const now = document.activeElement;
-    if (
-      now instanceof HTMLButtonElement &&
-      !now.disabled &&
-      now.closest('.structure-draw-footer')
-    ) {
-      focusedFooterRef.current = now;
-    }
-  }, [open, confirm, footerSignature, busy]);
+  useDrawFooterFocus({
+    open,
+    confirm,
+    busy,
+    footerSignature,
+    isFetching: overviewQuery.isFetching,
+    focusedFooterRef,
+    pendingReleaseFocusRef,
+  });
 
   const footerStatus = overviewQuery.isError ? (
     <Alert tone="danger" role="alert">
@@ -1057,659 +775,39 @@ export function StructureDrawDialog({
           ) : null}
 
           {cancelledDraws.length > 0 ? (
-            <section
-              className="structure-draw-previous"
-              id={previousRunsSectionId}
-              aria-labelledby={`${previousRunsSectionId}-title`}
-            >
-              <h4
-                className="structure-draw-previous__heading"
-                id={`${previousRunsSectionId}-title`}
-              >
-                {tDraw('previousRunsTitle', { count: cancelledDraws.length })}
-              </h4>
-              <ul className="structure-draw-previous__list">
-                {cancelledDraws.map((draw) => {
-                  const expanded = draw.id === expandedDrawId;
-                  const aligned = alignedCountFor(draw);
-                  const total = releaseDrawnTargetCount(draw);
-                  const panelId = previousRunDetailId(runsDomId, draw.id);
-                  const executionNumber = drawExecutionNumber(
-                    drawList,
-                    draw.id,
-                  );
-                  return (
-                    <li key={draw.id} className="structure-draw-previous__item">
-                      <SelectableTile
-                        as="div"
-                        selected={expanded}
-                        className="structure-draw-previous__tile"
-                      >
-                        <h5 className="structure-draw-previous__header">
-                          <button
-                            type="button"
-                            className="ds-selectable-tile__trigger structure-draw-previous__trigger"
-                            data-draw-run-trigger={draw.id}
-                            aria-expanded={expanded}
-                            aria-controls={expanded ? panelId : undefined}
-                            onClick={() =>
-                              setExpandedDrawId((current) =>
-                                current === draw.id ? null : draw.id,
-                              )
-                            }
-                          >
-                            <span className="structure-draw-previous__lead">
-                              <span className="structure-draw-previous__title">
-                                {tDraw('executionTitle', {
-                                  n: executionNumber,
-                                })}
-                              </span>
-                              <span className="structure-draw-previous__meta">
-                                {total > 0 && aligned === 0 ? (
-                                  <Status
-                                    density="compact"
-                                    tone="success"
-                                    variant="outline"
-                                    shape="pill"
-                                  >
-                                    <span className="ds-status-inline">
-                                      <span
-                                        className="ds-status-inline__icon"
-                                        aria-hidden="true"
-                                      >
-                                        <ToastToneIcon
-                                          tone="success"
-                                          size="sm"
-                                        />
-                                      </span>
-                                      {tDraw('runMetaReleased')}
-                                    </span>
-                                  </Status>
-                                ) : null}
-                                {aligned > 0 ? (
-                                  <Status
-                                    density="compact"
-                                    tone="neutral"
-                                    variant="outline"
-                                    shape="pill"
-                                  >
-                                    {tDraw('runMetaUnreleased', {
-                                      aligned,
-                                      total,
-                                    })}
-                                  </Status>
-                                ) : null}
-                                <DrawStatusBadge
-                                  status="Cancelled"
-                                  density="compact"
-                                  variant="outline"
-                                />
-                              </span>
-                            </span>
-                            <span
-                              className="ds-selectable-tile__chevron"
-                              aria-hidden="true"
-                            >
-                              <ChevronDownIcon size="sm" />
-                            </span>
-                          </button>
-                        </h5>
-                        {expanded ? (
-                          <div
-                            id={panelId}
-                            className="structure-draw-previous__panel"
-                          >
-                            <CancelledDrawDetail
-                              draw={draw}
-                              executionNumber={executionNumber}
-                              activeDraw={activeDraw}
-                              aligned={aligned}
-                              releaseHold={releaseHoldForDraw(draw)}
-                              slots={slots}
-                              groups={overviewGroups}
-                              hubGroupCapacities={hubGroupCapacities}
-                              bracketPairs={bracketPairs}
-                            />
-                          </div>
-                        ) : null}
-                      </SelectableTile>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
+            <StructureDrawPreviousRuns
+              cancelledDraws={cancelledDraws}
+              drawList={drawList}
+              activeDraw={activeDraw}
+              expandedDrawId={expandedDrawId}
+              setExpandedDrawId={setExpandedDrawId}
+              runsDomId={runsDomId}
+              slots={slots}
+              overviewGroups={overviewGroups}
+              hubGroupCapacities={hubGroupCapacities}
+              bracketPairs={bracketPairs}
+            />
           ) : null}
         </div>
       </Dialog>
 
-      <ConfirmDialog
-        open={confirm === 'apply'}
-        title={tDraw('confirmApplyTitle')}
-        message={tDraw('confirmApply')}
-        confirmLabel={tDraw('apply')}
-        cancelLabel={tCommon('cancel')}
-        closeLabel={tCommon('close')}
-        confirmDisabled={applyMutation.isPending}
-        confirmPending={applyMutation.isPending}
-        confirmPendingLabel={tDraw('applying')}
-        footerStatus={
-          applyMutation.isError ? (
-            <MutationError
-              error={applyMutation.error}
-              structureStages={structureStages}
-              sotHref={persistentStructureMutationSotHref(
-                applyMutation.error,
-                competitionId,
-              )}
-            />
-          ) : null
-        }
-        onCancel={() => {
-          if (applyMutation.isPending) {
-            return;
-          }
-          closeConfirm();
-        }}
-        onConfirm={() => {
-          if (!confirmDraw || applyMutation.isPending) {
-            return;
-          }
-          publishAndApplyMutation.reset();
-          applyMutation.mutate(confirmDraw);
-        }}
-      />
-
-      <ConfirmDialog
-        open={confirm === 'abandon'}
-        title={tDraw('confirmAbandonTitle')}
-        message={tDraw('confirmAbandon')}
-        confirmLabel={tDraw('abandon')}
-        confirmIcon={<CloseIcon size="sm" />}
-        cancelLabel={tCommon('close')}
-        closeLabel={tCommon('close')}
-        danger
-        confirmDisabled={cancelMutation.isPending}
-        confirmPending={cancelMutation.isPending}
-        confirmPendingLabel={tDraw('abandoning')}
-        footerStatus={
-          cancelMutation.isError ? (
-            <MutationError
-              error={cancelMutation.error}
-              structureStages={structureStages}
-              sotHref={persistentStructureMutationSotHref(
-                cancelMutation.error,
-                competitionId,
-              )}
-            />
-          ) : null
-        }
-        onCancel={() => {
-          if (cancelMutation.isPending) {
-            return;
-          }
-          closeConfirm();
-        }}
-        onConfirm={() => {
-          if (!confirmDraw || cancelMutation.isPending) {
-            return;
-          }
-          cancelMutation.mutate(confirmDraw.id);
-        }}
-      />
-
-      <ConfirmDialog
-        open={confirm === 'cancelApplied'}
-        title={tDraw('confirmCancelAppliedTitle')}
-        message={
-          confirmDraw?.kind === 'Group'
-            ? cancelAppliedGroupsMessage(confirmDraw, stage, (key) =>
-                tDraw(key),
-              )
-            : tDraw('confirmCancelApplied')
-        }
-        confirmLabel={tDraw('cancelAppliedDraw')}
-        confirmIcon={<CloseIcon size="sm" />}
-        cancelLabel={tCommon('close')}
-        closeLabel={tCommon('close')}
-        danger
-        confirmDisabled={cancelMutation.isPending}
-        confirmPending={cancelMutation.isPending}
-        confirmPendingLabel={tDraw('cancelling')}
-        footerStatus={
-          cancelMutation.isError ? (
-            <MutationError
-              error={cancelMutation.error}
-              structureStages={structureStages}
-              sotHref={persistentStructureMutationSotHref(
-                cancelMutation.error,
-                competitionId,
-              )}
-            />
-          ) : null
-        }
-        onCancel={() => {
-          if (cancelMutation.isPending) {
-            return;
-          }
-          closeConfirm();
-        }}
-        onConfirm={() => {
-          if (!confirmDraw || cancelMutation.isPending) {
-            return;
-          }
-          cancelMutation.mutate(confirmDraw.id);
-        }}
-      />
-
-      <ConfirmDialog
-        open={confirm === 'release'}
-        title={tDraw('confirmReleaseTitle')}
-        message={tDraw('confirmRelease')}
-        confirmLabel={
-          confirmDraw != null
-            ? formatReleaseDrawnTeamsLabel(tDraw, confirmDraw, drawList)
-            : tDraw('releasePlacements')
-        }
-        confirmIcon={<UnlockIcon size="sm" />}
-        cancelLabel={tCommon('close')}
-        closeLabel={tCommon('close')}
-        confirmDisabled={releaseMutation.isPending}
-        confirmPending={releaseMutation.isPending}
-        confirmPendingLabel={tDraw('releasingPlacements')}
-        footerStatus={
-          releaseMutation.isError ? (
-            <MutationError
-              error={releaseMutation.error}
-              structureStages={structureStages}
-              sotHref={persistentStructureMutationSotHref(
-                releaseMutation.error,
-                competitionId,
-              )}
-            />
-          ) : null
-        }
-        onCancel={() => {
-          if (releaseMutation.isPending) {
-            return;
-          }
-          closeConfirm();
-        }}
-        onConfirm={() => {
-          if (!confirmDraw || releaseMutation.isPending) {
-            return;
-          }
-          releaseMutation.mutate(confirmDraw.id);
-        }}
-      />
-
-      <ConfirmDialog
-        open={confirm === 'redo'}
-        title={tDraw('confirmRedoTitle')}
-        message={
-          drawKind === 'Group'
-            ? tDraw('confirmRedoGroups')
-            : activeDraw?.inputsIntent === 'Partial'
-              ? tDraw('confirmRedoCup')
-              : tDraw('confirmRedo')
-        }
-        confirmLabel={tDraw('redo')}
-        confirmIcon={<UndoIcon size="sm" />}
-        cancelLabel={tCommon('close')}
-        closeLabel={tCommon('close')}
-        danger
-        confirmDisabled={redoMutation.isPending}
-        confirmPending={redoMutation.isPending}
-        confirmPendingLabel={tDraw('redoing')}
-        footerStatus={
-          redoMutation.isError ? (
-            <>
-              <MutationError
-                error={
-                  stickyMutationError(redoMutation.error) ?? redoMutation.error
-                }
-                structureStages={structureStages}
-                sotHref={persistentStructureMutationSotHref(
-                  redoMutation.error,
-                  competitionId,
-                )}
-              />
-              {formatDrawCreateBlockDetailLines(
-                redoMutation.error instanceof ApiError
-                  ? redoMutation.error.reasons
-                  : undefined,
-                blockDetailNames,
-                t,
-              ).map((line, index) => (
-                <p key={index} className="ds-body">
-                  {line}
-                </p>
-              ))}
-            </>
-          ) : null
-        }
-        onCancel={() => {
-          if (redoMutation.isPending) {
-            return;
-          }
-          closeConfirm();
-        }}
-        onConfirm={() => {
-          if (!confirmDraw || redoMutation.isPending) {
-            return;
-          }
-          redoMutation.mutate(confirmDraw);
-        }}
+      <StructureDrawConfirmDialogs
+        confirm={confirm}
+        confirmDraw={confirmDraw}
+        closeConfirm={closeConfirm}
+        applyMutation={applyMutation}
+        cancelMutation={cancelMutation}
+        releaseMutation={releaseMutation}
+        redoMutation={redoMutation}
+        publishAndApplyMutation={publishAndApplyMutation}
+        competitionId={competitionId}
+        stage={stage}
+        structureStages={structureStages}
+        drawList={drawList}
+        drawKind={drawKind}
+        activeDraw={activeDraw}
+        blockDetailNames={blockDetailNames}
       />
     </>
   );
-}
-
-function previousRunDetailId(prefix: string, drawId: string): string {
-  return `${prefix}-detail-${drawId}`;
-}
-
-function cancelledDrawReleaseReason(
-  executionNumber: number,
-  activeDraw: StageDraw | null,
-  releaseHold: 'publishedDraw' | 'attachedMatches' | null,
-  tDraw: TFunction<'draw'>,
-): string {
-  if (releaseHold === 'publishedDraw') {
-    return tDraw('releaseBlockedByPublishedDraw');
-  }
-  if (releaseHold === 'attachedMatches') {
-    return tDraw('releaseBlockedAttachedMatches');
-  }
-  if (activeDraw != null) {
-    return tDraw('releaseHeldByActive');
-  }
-  return tDraw('noActiveReleaseFirst', { n: executionNumber });
-}
-
-function CancelledDrawDetail({
-  draw,
-  executionNumber,
-  activeDraw,
-  aligned,
-  releaseHold,
-  slots,
-  groups,
-  hubGroupCapacities,
-  bracketPairs,
-}: {
-  draw: StageDraw;
-  executionNumber: number;
-  activeDraw: StageDraw | null;
-  aligned: number;
-  releaseHold: 'publishedDraw' | 'attachedMatches' | null;
-  slots: StageSlot[];
-  groups: StageGroupOverview[];
-  hubGroupCapacities: number[] | null;
-  bracketPairs: StageBracketPair[];
-}): ReactElement {
-  const { t: tDraw } = useTranslation('draw');
-
-  return (
-    <div className="structure-draw-previous__body">
-      {aligned > 0 ? (
-        <Alert tone="info" role="status">
-          <p className="ds-body">
-            {cancelledDrawReleaseReason(
-              executionNumber,
-              activeDraw,
-              releaseHold,
-              tDraw,
-            )}
-          </p>
-        </Alert>
-      ) : null}
-      <DrawExecutionView
-        draw={draw}
-        readOnly
-        omitResultAriaLabel={Boolean(activeDraw)}
-        slots={slots}
-        groups={groups}
-        hubGroupCapacities={hubGroupCapacities}
-        bracketPairs={bracketPairs}
-      />
-    </div>
-  );
-}
-
-function drawHeroFactClass(label: DrawHeroLabel): string {
-  const base = 'structure-qualification__fact';
-  const emphasis =
-    label === 'heroTeams' || label === 'heroToPlace'
-      ? `${base}--primary`
-      : `${base}--secondary`;
-  return `${base} ${emphasis}`;
-}
-
-function DrawHeroFacts({
-  model,
-}: {
-  model: ReturnType<typeof resolveDrawHeroModel>;
-}): ReactElement {
-  const { t } = useTranslation('draw');
-  return (
-    <div
-      className="structure-qualification__summary structure-draw-dialog__facts"
-      aria-live="polite"
-    >
-      <div className="structure-qualification__facts">
-        <div
-          className={drawHeroFactClass(model.secondary.label)}
-          data-fact={model.secondary.label}
-        >
-          <span className="structure-qualification__fact-value">
-            {model.secondary.value}
-          </span>
-          <span className="structure-qualification__fact-label">
-            {t(model.secondary.label)}
-          </span>
-        </div>
-        <span
-          className="structure-qualification__fact-rule"
-          aria-hidden="true"
-        />
-        <div
-          className={drawHeroFactClass(model.primary.label)}
-          data-fact={model.primary.label}
-        >
-          <span className="structure-qualification__fact-value">
-            {model.primary.value}
-          </span>
-          <span className="structure-qualification__fact-label">
-            {t(model.primary.label)}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function DrawExecutionView({
-  draw,
-  readOnly,
-  omitResultAriaLabel = false,
-  slots,
-  groups,
-  hubGroupCapacities,
-  bracketPairs,
-}: {
-  draw: StageDraw;
-  readOnly: boolean;
-  omitResultAriaLabel?: boolean;
-  slots: StageSlot[];
-  groups: StageGroupOverview[];
-  hubGroupCapacities: number[] | null;
-  bracketPairs: StageBracketPair[];
-}): ReactElement {
-  const { t } = useTranslation('draw');
-  const { t: tCommon } = useTranslation('common');
-  const { t: tStructure } = useTranslation('structure');
-  const ui = getDrawUiProjection(draw, slots);
-  const guidance = readOnly ? null : resolveDrawDetailGuidance(ui);
-  const showPhrase =
-    guidance?.kind === 'phrase' && guidance.messageKey !== 'draftResolved';
-  const groupModel = useMemo(() => {
-    if (draw.kind !== 'Group' || (draw.groupPlacements?.length ?? 0) === 0) {
-      return [];
-    }
-    return groupsSchematicFromDrawDraft({
-      placements: draw.groupPlacements ?? [],
-      stageGroups: drawStageGroups(
-        groups,
-        hubGroupCapacities,
-        draw.groupPlacements,
-      ),
-      unknownEntry: tCommon('unknownEntry'),
-      unknownGroup: t('unknownGroup'),
-      groupLabel: (name) => tStructure('place.group', { name }),
-    });
-  }, [draw, groups, hubGroupCapacities, t, tCommon, tStructure]);
-
-  const cellLabels: CupDrawCellLabels = {
-    unknownEntry: tCommon('unknownEntry'),
-    alreadyPlaced: t('alreadyPlaced'),
-    freePlace: t('freePlace'),
-    reserved: t('reserved'),
-    withdrawn: t('withdrawn'),
-    outsideDraw: t('outsideDraw'),
-    originManualHint: t('originManualHint'),
-  };
-  // Cells are the cup read model. projectSlotDrawResult stays for payloads
-  // that only carry resolution placements (no slotDisplayCells).
-  const slotResult =
-    draw.kind !== 'Slot'
-      ? { confrontations: [], unpaired: [] }
-      : draw.slotDisplayCells && draw.slotDisplayCells.length > 0
-        ? buildCupDrawDisplayFromDto(
-            draw.slotDisplayCells,
-            bracketPairs,
-            cellLabels,
-          )
-        : draw.slotPlacements.length > 0
-          ? projectSlotDrawResult(
-              draw.slotPlacements,
-              bracketPairs,
-              tCommon('unknownEntry'),
-            )
-          : { confrontations: [], unpaired: [] };
-  const hasGroups = ui.showResults && groupModel.length > 0;
-  const hasSlots =
-    ui.showResults &&
-    (slotResult.confrontations.length > 0 || slotResult.unpaired.length > 0);
-  const showResults = hasGroups || hasSlots;
-  const showEmptyResult = !showResults && guidance?.kind !== 'alert';
-
-  return (
-    <div className="structure-draw-execution">
-      <div className="structure-draw-view">
-        {showPhrase ? (
-          <p className="structure-draw-detail__phrase" role="status">
-            {t(guidance.messageKey)}
-          </p>
-        ) : null}
-        {guidance?.kind === 'alert' ? (
-          <Alert tone={guidance.tone} role="status">
-            {guidance.bodyMessageKey ? (
-              <>
-                <p className="ds-body">
-                  <strong>{t(guidance.messageKey)}</strong>
-                </p>
-                <p className="ds-body">{t(guidance.bodyMessageKey)}</p>
-              </>
-            ) : (
-              t(guidance.messageKey)
-            )}
-          </Alert>
-        ) : null}
-        {showEmptyResult ? (
-          <EmptyState
-            variant="idle"
-            icon={<RandomIcon size="lg" />}
-            title={t('noResultTitle')}
-          >
-            {t('noResultBody')}
-          </EmptyState>
-        ) : null}
-        {hasGroups ? (
-          <div className="structure-schematic-viewport">
-            <GroupsSchematicView
-              groups={groupModel}
-              ariaLabel={omitResultAriaLabel ? undefined : t('result')}
-              ghostLabel={t('ghostPlace')}
-              placedLabels={{
-                alreadyPlaced: t('alreadyPlaced'),
-                originManualHint: t('originManualHint'),
-              }}
-            />
-          </div>
-        ) : null}
-        {hasSlots ? (
-          <DrawSlotConfrontationGrid
-            rows={slotResult.confrontations}
-            unpaired={slotResult.unpaired}
-            ariaLabel={omitResultAriaLabel ? undefined : t('result')}
-            unpairedLabel={t('placements')}
-          />
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-function declaredGroupCapacity(
-  group: StageGroupOverview,
-  index: number,
-  hubCapacities: readonly number[] | null,
-): number | undefined {
-  if (group.capacity != null && group.capacity > 0) {
-    return group.capacity;
-  }
-  const hub = hubCapacities?.[index];
-  return hub != null && hub > 0 ? hub : undefined;
-}
-
-function drawGroupSeatCapacity(
-  groups: readonly StageGroupOverview[],
-  hubCapacities: readonly number[] | null,
-): number | null {
-  if (groups.length > 0) {
-    return groups.reduce((sum, group, index) => {
-      const capacity = declaredGroupCapacity(group, index, hubCapacities);
-      return sum + (capacity ?? group.entryIds.length);
-    }, 0);
-  }
-  return sumGroupCapacities(hubCapacities);
-}
-
-function drawStageGroups(
-  groups: readonly StageGroupOverview[],
-  hubCapacities: readonly number[] | null,
-  placements: StageDraw['groupPlacements'],
-): { id: string; name: string; capacity?: number }[] {
-  if (groups.length > 0) {
-    return groups.map((group, index) => ({
-      id: group.id,
-      name: group.name,
-      capacity: declaredGroupCapacity(group, index, hubCapacities),
-    }));
-  }
-  const byId = new Map<string, string>();
-  for (const placement of placements ?? []) {
-    if (!byId.has(placement.groupId)) {
-      byId.set(placement.groupId, placement.groupDisplayName ?? '');
-    }
-  }
-  return [...byId.entries()]
-    .sort((left, right) =>
-      left[1].localeCompare(right[1], undefined, { sensitivity: 'base' }),
-    )
-    .map(([id, name], index) => ({
-      id,
-      name,
-      capacity: hubCapacities?.[index],
-    }));
 }
