@@ -112,6 +112,14 @@ Without `Directory.Build.local.props`, behaviour matches CI (published NuGets on
 - Never commit `.env`, User Secrets, or real connection strings. Use `.env.example` as the Compose template only.
 - Prefer `docker compose down` over `docker compose down -v` unless you intentionally want to delete the local `myclub-postgres-data` volume.
 
+## Documentation links
+
+CI fails when a relative link in a `.md` or `.mdc` file targets a missing file. After moving, renaming or deleting a file, run from the repository root (Python 3 and Git):
+
+```bash
+python3 .github/scripts/verify-markdown-links.py
+```
+
 ## Security
 
 Follow [SECURITY.md](SECURITY.md) — do not open public issues for vulnerabilities.
