@@ -1,8 +1,8 @@
 /**
- * GET /competitions/{id}/attention — Needs Attention hub.
+ * GET /api/competitions/{id}/attention — Needs Attention hub.
  */
 
-/** GET /competitions/{id}/attention — derived Needs Attention hub. */
+/** GET /api/competitions/{id}/attention — derived Needs Attention hub. */
 export interface NeedsAttention {
   competitionId: string;
   items: NeedsAttentionItem[];

@@ -11,7 +11,6 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
-using Testcontainers.PostgreSql;
 using Xunit;
 
 namespace MyClub.PlayUp.DevRunner.Tests;
@@ -19,7 +18,7 @@ namespace MyClub.PlayUp.DevRunner.Tests;
 [Trait("Category", "Integration")]
 public sealed class DevRunnerDatabaseResetTests : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
+    private readonly TestPostgres _postgres = new();
 
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 1, 12, 0, 0, TimeSpan.Zero));
 
@@ -32,10 +31,10 @@ public sealed class DevRunnerDatabaseResetTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _container.StartAsync().ConfigureAwait(false);
+        await _postgres.StartAsync().ConfigureAwait(false);
         Directory.CreateDirectory(_mediaStorageRoot);
 
-        var connectionString = _container.GetConnectionString();
+        var connectionString = _postgres.ConnectionString;
         var services = new ServiceCollection();
         services.AddPlayUpInfrastructure(connectionString);
         services.AddDevRunnerPlayUpDatabaseReset();
@@ -55,7 +54,7 @@ public sealed class DevRunnerDatabaseResetTests : IAsyncLifetime
             await _provider.DisposeAsync().ConfigureAwait(false);
         }
 
-        await _container.DisposeAsync().ConfigureAwait(false);
+        await _postgres.DeleteAsync().ConfigureAwait(false);
 
         if (Directory.Exists(_mediaStorageRoot))
         {

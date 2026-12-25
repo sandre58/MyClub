@@ -19,4 +19,10 @@
     <ProjectReference Include="..\..\src\PlayUp\MyClub.PlayUp.TestKit\MyClub.PlayUp.TestKit.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Shared\TestPostgres.cs" Link="Shared\TestPostgres.cs" />
+    <Compile Include="..\Shared\IntegrationFactAttribute.cs" Link="Shared\IntegrationFactAttribute.cs" />
+    <Using Include="MyClub.TestSupport" />
+  </ItemGroup>
+
 </Project>

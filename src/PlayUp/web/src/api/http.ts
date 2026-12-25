@@ -2,6 +2,7 @@
  * Shared HTTP helpers for Host JSON commands/reads.
  * One fetch path — not a generic API layer.
  */
+import { apiUrl } from './apiUrl';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -113,8 +114,8 @@ export async function throwIfNotOk(response: Response): Promise<void> {
  * Problem: four read endpoints would otherwise copy the same !ok / ProblemDetails parsing.
  * Not a generic “API layer” — just one fetch path with typed return.
  */
-export async function getJson<T>(url: string): Promise<T> {
-  const response = await fetch(url);
+export async function getJson<T>(url: `/${string}`): Promise<T> {
+  const response = await fetch(apiUrl(url));
   await throwIfNotOk(response);
   return (await response.json()) as T;
 }
@@ -124,10 +125,10 @@ export async function getJson<T>(url: string): Promise<T> {
  */
 export async function sendJson<T>(
   method: 'POST' | 'PUT' | 'DELETE',
-  url: string,
+  url: `/${string}`,
   body?: unknown,
 ): Promise<T> {
-  const response = await fetch(url, {
+  const response = await fetch(apiUrl(url), {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
@@ -143,10 +144,10 @@ export async function sendJson<T>(
  */
 export async function sendNoContent(
   method: 'POST' | 'PUT' | 'DELETE',
-  url: string,
+  url: `/${string}`,
   body?: unknown,
 ): Promise<void> {
-  const response = await fetch(url, {
+  const response = await fetch(apiUrl(url), {
     method,
     headers:
       body === undefined ? undefined : { 'Content-Type': 'application/json' },
@@ -156,7 +157,7 @@ export async function sendNoContent(
 }
 
 export async function postNoContent(
-  url: string,
+  url: `/${string}`,
   body?: unknown,
 ): Promise<void> {
   return sendNoContent('POST', url, body);

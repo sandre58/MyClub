@@ -18,7 +18,7 @@ dotnet run --project ../MyClub.PlayUp.DevRunner -- --reset --templates ligue-1:r
 dotnet run --project ../MyClub.PlayUp.DevRunner -- --scenarios groups:running,cup:finished
 ```
 
-Seeded competitions appear in the Accueil list (`GET /competitions`). Open a row to enter its Overview.
+Seeded competitions appear in the Accueil list (`GET /api/competitions`). Open a row to enter its Overview.
 
 Progress: `prepared` | `running` (default) | `finished` via `id:progress`.
 
@@ -87,22 +87,22 @@ Browser
   → React UI
   → React Router (URL → page)
   → TanStack Query (useQuery / useMutation + query keys)
-  → fetch('/competitions|stages|matches/…')
-  → Vite proxy (JSON only; HTML deep-links stay on the SPA)
+  → fetch('/api/…')
+  → Vite proxy (`/api` only)
   → ASP.NET Host Minimal API
   → Read DTO or 204 command
   → invalidate → refetch → React render
 ```
 
-No CORS in development: the browser only talks to Vite; Vite forwards `/competitions`, `/stages`, and `/matches` to the Host. Document navigations (`Accept: text/html`) are not proxied so deep-links like `/matches/{id}` load the SPA.
+No CORS in development: the browser only talks to Vite; Vite forwards `/api` to the Host. Every other path belongs to the SPA, so deep-links like `/matches/{id}` load it.
 
 ### Command loop (11.3.3)
 
 On Match detail:
 
-1. **Start** → `POST /matches/{id}/start` → invalidate match + stage match list → status Live
-2. **Finish** (controlled form) → `POST /matches/{id}/finish` → invalidate match + stage match list
-3. **Apply progression** → `POST /stages/{stageId}/fixtures/{fixtureId}/apply-progression` → invalidate match + list + stage (slot fill)
+1. **Start** → `POST /api/matches/{id}/start` → invalidate match + stage match list → status Live
+2. **Finish** (controlled form) → `POST /api/matches/{id}/finish` → invalidate match + stage match list
+3. **Apply progression** → `POST /api/stages/{stageId}/fixtures/{fixtureId}/apply-progression` → invalidate match + list + stage (slot fill)
 
 Re-seed after pulling DevRunner / Development scenario changes (`Winner` → slot `SF1-A`).
 

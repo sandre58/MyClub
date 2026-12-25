@@ -7,6 +7,7 @@
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Hosting;
 using MyClub.PlayUp.Host.Mapping;
 
 namespace MyClub.PlayUp.Host.Endpoints;
@@ -51,7 +52,7 @@ internal static class StructureEndpoints
                         maximumTeams => StructureRequestMapper.ToStructureIntent(request, maximumTeams),
                         cancellationToken);
                 return Results.Created(
-                    $"/stages/{stage.Id.Value}",
+                    $"{ApiRoutes.Prefix}/stages/{stage.Id.Value}",
                     new AddCompetitionStageResponse(stage.Id.Value, stage.Name.Value, view));
             });
 
@@ -72,7 +73,7 @@ internal static class StructureEndpoints
                         position,
                         cancellationToken);
                 return Results.Created(
-                    $"/stages/{stage.Id.Value}",
+                    $"{ApiRoutes.Prefix}/stages/{stage.Id.Value}",
                     new InsertCompetitionStageResponse(stage.Id.Value, stage.Name.Value, view));
             });
 

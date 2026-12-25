@@ -7,7 +7,7 @@
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
-/// Optional body for <c>POST /stages/{stageId}/swiss/generate-next-round</c>.
+/// Optional body for <c>POST /api/stages/{stageId}/swiss/generate-next-round</c>.
 /// </summary>
 /// <param name="PreviewFingerprint">When set, generation fails closed if the preview changed.</param>
 public sealed record GenerateNextRoundRequest(string? PreviewFingerprint = null);

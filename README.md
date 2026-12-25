@@ -130,7 +130,13 @@ dotnet test --filter Category!=Integration
 
 ### Local PostgreSQL (Host development)
 
-Persistent PostgreSQL 18 via Docker Compose. Copy `.env.example` → `.env`, set a local password, then:
+Persistent PostgreSQL 18 via Docker Compose. One command creates `.env`, starts the database, writes User Secrets, applies the migrations, seeds sample data into an empty database and runs the Host:
+
+```bash
+dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --setup
+```
+
+With an existing PostgreSQL 18 instead of Docker, add `--no-docker`. The same steps by hand: copy `.env.example` → `.env`, set a local password, then:
 
 ```bash
 docker compose up -d --wait

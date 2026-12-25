@@ -19,7 +19,7 @@ import type {
 } from './enums';
 import type { DeclaredMember } from './competitions';
 
-/** GET /competitions/{id}/structure — Host StructureView (SPA Structure hub). */
+/** GET /api/competitions/{id}/structure — Host StructureView (SPA Structure hub). */
 export interface StructureView {
   competitionId: string;
   name: string;
@@ -164,7 +164,7 @@ export interface SwissNextRoundPreviewStanding {
   points: number;
 }
 
-/** GET /stages/{stageId}/swiss/next-round-preview */
+/** GET /api/stages/{stageId}/swiss/next-round-preview */
 export interface SwissNextRoundPreview {
   ready: boolean;
   blockerCodes: string[];
@@ -575,7 +575,7 @@ export interface StructureProgressionPath {
   matchNumberInContainer?: number | null;
 }
 
-/** DELETE /competitions/{id}/stages/{stageId} */
+/** DELETE /api/competitions/{id}/stages/{stageId} */
 export interface RemoveCompetitionStageResponse {
   removedStageId: string;
   scrubbedQualificationPaths: number;
@@ -603,7 +603,7 @@ export interface StructureCupTreeRoundReadDto {
   applyProgressionFixtureIds?: string[] | null;
 }
 
-/** POST /competitions/{id}/stages — identity + skeleton */
+/** POST /api/competitions/{id}/stages — identity + skeleton */
 export type AddCompetitionStageRequest = {
   format: StructureFormatKind | string;
   name: string;
@@ -618,7 +618,7 @@ export type AddCompetitionStageRequest = {
   swissRoundCount?: number | null;
 };
 
-/** POST /competitions/{id}/stages */
+/** POST /api/competitions/{id}/stages */
 export interface AddCompetitionStageResponse {
   stageId: string;
   name: string;
@@ -628,25 +628,25 @@ export interface AddCompetitionStageResponse {
 /** Before | After an existing anchor stage. */
 export type StageInsertPosition = 'Before' | 'After';
 
-/** POST /competitions/{id}/stages/insert — birth fields plus anchor placement. */
+/** POST /api/competitions/{id}/stages/insert — birth fields plus anchor placement. */
 export type InsertCompetitionStageRequest = AddCompetitionStageRequest & {
   anchorStageId: string;
   position: StageInsertPosition;
 };
 
-/** POST /competitions/{id}/stages/insert */
+/** POST /api/competitions/{id}/stages/insert */
 export interface InsertCompetitionStageResponse {
   stageId: string;
   name: string;
   structure: StructureView;
 }
 
-/** PUT /competitions/{id}/stages/order — permutation of current stage ids. */
+/** PUT /api/competitions/{id}/stages/order — permutation of current stage ids. */
 export type SetCompetitionStageOrderRequest = {
   stageIds: string[];
 };
 
-/** PUT /stages/{id}/structure — same-kind skeleton rebuild */
+/** PUT /api/stages/{id}/structure — same-kind skeleton rebuild */
 export type RebuildStageStructureRequest = {
   format: StructureFormatKind | string;
   stageName?: string | null;
@@ -666,19 +666,19 @@ export interface RebuildStageStructureResponse {
   structure: StructureView;
 }
 
-/** PUT /stages/{id}/qualification-rules — non-empty intents, or an explicit clear. */
+/** PUT /api/stages/{id}/qualification-rules — non-empty intents, or an explicit clear. */
 export type ReplaceQualificationRulesRequest =
   { intents: StructureQualificationIntent[] } | { clear: true };
 
-/** PUT /stages/{id}/progression-rules — non-empty intents, or an explicit clear. */
+/** PUT /api/stages/{id}/progression-rules — non-empty intents, or an explicit clear. */
 export type ReplaceProgressionRulesRequest =
   { intents: StructureProgressionIntent[] } | { clear: true };
 
-/** PUT /stages/{id}/final-ranking-rules — non-empty paths, or an explicit clear. */
+/** PUT /api/stages/{id}/final-ranking-rules — non-empty paths, or an explicit clear. */
 export type ReplaceStageFinalRankingRulesRequest =
   { paths: StructureFinalRanking[] } | { clear: true };
 
-/** PUT /stages/{id}/match-rules */
+/** PUT /api/stages/{id}/match-rules */
 export interface ReplaceStageMatchRulesRequest {
   durationPerPeriod: number;
   numberOfPeriods: number;
@@ -692,7 +692,7 @@ export interface ReplaceStageMatchRulesRequest {
   penaltyInitialKicksPerTeam?: number | null;
 }
 
-/** PUT /stages/{id}/standing-rules */
+/** PUT /api/stages/{id}/standing-rules */
 export interface ReplaceStageStandingRulesRequest {
   winPoints: number;
   drawPoints: number;
@@ -701,12 +701,12 @@ export interface ReplaceStageStandingRulesRequest {
   headToHeadMode?: HeadToHeadMode;
 }
 
-/** POST /stages/{id}/bind-to-competition */
+/** POST /api/stages/{id}/bind-to-competition */
 export interface BindStageRegulationRequest {
   scope: 'Match' | 'Standing';
 }
 
-/** PUT /stages/{id}/draw-rules */
+/** PUT /api/stages/{id}/draw-rules */
 export interface ReplaceStageDrawRulesRequest {
   clear?: boolean;
   mode?: DrawMode | null;
@@ -714,7 +714,7 @@ export interface ReplaceStageDrawRulesRequest {
   numberOfSeeds?: number | null;
 }
 
-/** PUT /stages/{id}/tie-format */
+/** PUT /api/stages/{id}/tie-format */
 export interface ReplaceStageDefaultTieFormatRequest {
   clear?: boolean;
   numberOfLegs?: number;
@@ -723,7 +723,7 @@ export interface ReplaceStageDefaultTieFormatRequest {
   hasPenaltyShootoutRule?: boolean;
 }
 
-/** PUT /stages/{id}/tie-format-edits — atomic default + round TieFormat edits. */
+/** PUT /api/stages/{id}/tie-format-edits — atomic default + round TieFormat edits. */
 export interface ApplyStageTieFormatRoundEditRequest {
   roundId: string;
   clear?: boolean;
@@ -739,7 +739,7 @@ export interface ApplyStageTieFormatEditsRequest {
   roundEdits?: ApplyStageTieFormatRoundEditRequest[];
 }
 
-/** PUT /stages/{id}/rounds/{roundId}/tie-format */
+/** PUT /api/stages/{id}/rounds/{roundId}/tie-format */
 export interface ReplaceRoundTieFormatRequest {
   clear?: boolean;
   numberOfLegs?: number;
@@ -918,7 +918,7 @@ export interface StructureDrawConstraint {
   maxPerGroup?: number | null;
 }
 
-/** POST /competitions/{id}/structure */
+/** POST /api/competitions/{id}/structure */
 export type ConfigureStructureRequest = {
   format: StructureFormatKind | string;
   stageName?: string | null;
@@ -951,7 +951,7 @@ export interface StructureRebuildImpact {
   removedProgressionPaths: number;
 }
 
-/** POST /competitions/{id}/structure response. */
+/** POST /api/competitions/{id}/structure response. */
 export interface ConfigureStructureResponse {
   stageCreated: boolean;
   rebuildImpact: StructureRebuildImpact | null;

@@ -79,4 +79,42 @@ if ! grep -q 'string literal path' <<<"$output"; then
   exit 1
 fi
 
+echo "Fixture: API group (expect exit 0)"
+HTTP_CONTRACT_HOST_DIR="$FIXTURES/host-complete" \
+  HTTP_CONTRACT_PROGRAM="$FIXTURES/program-api-group.cs" \
+  HTTP_CONTRACT_GUIDE="$FIXTURES/guide-api-group.md" \
+  python3 "$VERIFY"
+
+echo "Fixture: unprefixed guide with the API group (expect exit 1)"
+set +e
+output=$(HTTP_CONTRACT_HOST_DIR="$FIXTURES/host-complete" \
+  HTTP_CONTRACT_PROGRAM="$FIXTURES/program-api-group.cs" \
+  HTTP_CONTRACT_GUIDE="$FIXTURES/guide-complete.md" \
+  python3 "$VERIFY" 2>&1)
+status=$?
+set -e
+if (( status == 0 )); then
+  echo "ERROR: expected non-zero exit for unprefixed guide" >&2
+  exit 1
+fi
+if ! grep -q 'GET /api/items' <<<"$output"; then
+  echo "ERROR: unprefixed guide output should list GET /api/items" >&2
+  echo "$output" >&2
+  exit 1
+fi
+
+echo "Fixture: unknown group in Program.cs (expect exit 1)"
+set +e
+output=$(HTTP_CONTRACT_HOST_DIR="$FIXTURES/host-complete" \
+  HTTP_CONTRACT_PROGRAM="$FIXTURES/program-other-group.cs" \
+  HTTP_CONTRACT_GUIDE="$FIXTURES/guide-complete.md" \
+  python3 "$VERIFY" 2>&1)
+status=$?
+set -e
+if (( status == 0 )) || ! grep -q 'MapGroup' <<<"$output"; then
+  echo "ERROR: expected the MapGroup guard for an unknown group" >&2
+  echo "$output" >&2
+  exit 1
+fi
+
 echo "Fixtures OK"

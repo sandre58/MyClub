@@ -4,11 +4,34 @@ This guide describes how Play'Up developers run **PostgreSQL locally** for day-t
 
 Product vision and architecture decisions live in **Notion**. This document is the Git-side bootstrap for the local database.
 
+## One-command setup
+
+```bash
+dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --setup
+```
+
+It needs the .NET SDK and either Docker or a running PostgreSQL 18:
+
+1. Creates `.env` with a random password if it is missing, then runs `docker compose up -d --wait`.
+2. Creates the database if it is missing.
+3. Writes the User Secrets `ConnectionStrings:PlayUp` and `ConnectionStrings:PlayUpDev` if they are missing. Configured values are kept.
+4. Applies the Play'Up and Media migrations.
+5. Seeds the `ligue-1` template if the database has no competition.
+6. Runs the Host; `GET /health/ready` tells when it is ready.
+
+| Option | Effect |
+| :----- | :----- |
+| `--no-docker` | Uses a PostgreSQL 18 that is already running. Without configured secrets, it connects to `127.0.0.1:5432` as `myclub`, with the password from `PGPASSWORD` or a masked prompt. |
+| `--no-run` | Stops before running the Host. |
+| `--reset` | Deletes the workspace data first (see **What `--reset` deletes**). |
+
+Running it again deletes nothing without `--reset`. It refuses a database that is not local or whose name does not end with `_dev`, and `PlayUp` / `PlayUpDev` secrets that target different databases. If a server or an existing Docker volume rejects the password, put its password in `.env` (and in the User Secrets if they are set).
+
 ## Why Docker
 
 Play'Up persists with **EF Core + PostgreSQL 18**. Local development uses **Docker Desktop** and **Docker Compose** so every developer gets the same PostgreSQL version, port layout, and volume strategy without installing PostgreSQL natively.
 
-Docker is also required for **Testcontainers** integration tests (including Development.Tests scenario/template seeds). That usage is separate from the persistent Compose database (see below).
+Docker is also used by the **Testcontainers** integration tests (including Development.Tests scenario/template seeds), which can instead run against your own server ([Integration tests without Docker](#integration-tests-without-docker)). Test databases are separate from the persistent Compose database (see below).
 
 ## Architecture (runtime)
 
@@ -186,7 +209,8 @@ dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --reset --scenarios r
 | Usage | Purpose | Lifetime |
 | :---- | :------ | :------- |
 | **Docker Compose** | Develop against a real DB (`myclub_dev`; DevRunner requires a `*_dev` name) | Survives `docker compose down` |
-| **Testcontainers** | Integration tests (Host, Infrastructure, Development) | Destroyed after fixture |
+| **Testcontainers** | Integration tests (default) | Destroyed after fixture |
+| **External test server** | Integration tests without Docker (`MYCLUB_TEST_POSTGRES`) | Temporary databases, dropped after fixture |
 | **Fake connection strings** | Mapping/DI unit tests without opening a connection | Never connect |
 
 ## Local stack (facts)
@@ -200,7 +224,7 @@ dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --reset --scenarios r
 | Host connection | User Secrets `ConnectionStrings:PlayUp` |
 | Media connection (optional) | User Secrets `ConnectionStrings:Media` (defaults to PlayUp string; schema `media`) |
 | DevRunner connection | User Secrets `ConnectionStrings:PlayUpDev` |
-| DevRunner Media connection (optional) | User Secrets `ConnectionStrings:Media` of the DevRunner project (defaults to `PlayUpDev` string) |
+| DevRunner Media connection (optional) | Same `ConnectionStrings:Media` secret (defaults to `PlayUpDev` string) |
 
 ### Configuration
 
@@ -209,7 +233,7 @@ dotnet user-secrets set "ConnectionStrings:PlayUp" "Host=localhost;Port=5432;Dat
 dotnet user-secrets set "ConnectionStrings:PlayUpDev" "Host=localhost;Port=5432;Database=myclub_dev;Username=myclub;Password=…" --project src/PlayUp/MyClub.PlayUp.DevRunner
 ```
 
-DevRunner does not read the Host secrets: with a separate Media database, set `ConnectionStrings:Media` on both projects.
+The Host and DevRunner share one User Secrets store: with a separate Media database, set `ConnectionStrings:Media` once.
 
 ### What `--reset` deletes
 
@@ -247,10 +271,31 @@ For a workstation without Docker or admin rights. No code change: only the conne
    & "$pg\pg_ctl.exe" -D "$env:LOCALAPPDATA\pgsql18\data" stop
    ```
 
-4. Create the workspace DB: `& "$pg\createdb.exe" -h localhost -U myclub myclub_dev`.
-5. Set the User Secrets as in **Configuration** above, then apply the migrations (**EF Core migrations** below).
+4. Run the setup: `dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --setup --no-docker`.
 
-Limits: `Category=Integration` tests (Testcontainers) still need Docker; run `dotnet test --filter Category!=Integration` on such a workstation.
+Integration tests can use this server too: see **Integration tests without Docker**.
+
+### Integration tests without Docker
+
+Set `MYCLUB_TEST_POSTGRES` to the connection string of a running PostgreSQL server. Each fixture then creates its own `myclub_test_*` databases on it and drops them when it ends, instead of starting a container:
+
+```powershell
+$env:MYCLUB_TEST_POSTGRES = "Host=localhost;Port=5432;Database=postgres;Username=myclub;Password=…"
+dotnet test
+```
+
+The database named in the connection string is only used to create and drop the test databases. Without the variable, the tests use Testcontainers as usual; CI does not set it.
+
+Limits:
+
+- Use PostgreSQL 18, the version of the containers and of CI.
+- The account must be a superuser, as in the containers: some tests change server parameters or terminate sessions. The `myclub` account created by `initdb` above is one.
+- All test processes share the server, so its `max_connections` applies to the whole run (the default, 100, is usual). If tests fail with `too many clients already`, raise it.
+- A run that is stopped before the end leaves its databases behind. When no test is running, drop them with:
+
+  ```powershell
+  "SELECT format('DROP DATABASE %I WITH (FORCE)', datname) FROM pg_database WHERE starts_with(datname, 'myclub_test_') \gexec" | & "$pg\psql.exe" -h localhost -U myclub -d postgres
+  ```
 
 ## DevRunner examples
 

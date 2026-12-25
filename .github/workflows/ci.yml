@@ -25,6 +25,10 @@ jobs:
         run: |
           bash .github/scripts/run-verify-http-contract-docs-fixtures.sh
           bash .github/scripts/run-verify-dotnet-warnings-baseline-fixtures.sh
+          bash .github/scripts/run-verify-markdown-links-fixtures.sh
+
+      - name: Verify relative Markdown links
+        run: python3 .github/scripts/verify-markdown-links.py
 
       - name: Verify HTTP contract documentation
         run: python3 .github/scripts/verify-http-contract-docs.py

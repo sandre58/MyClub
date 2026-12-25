@@ -309,10 +309,10 @@ async function prepareCompetition(
 }
 
 async function findCompetition(request: APIRequestContext, name: string) {
-  const response = await request.get('http://127.0.0.1:5287/competitions');
+  const response = await request.get(`${playUpApiBase()}/competitions`);
   if (!response.ok()) {
     throw new Error(
-      `GET /competitions failed (${response.status()}). Is Host running at http://127.0.0.1:5287?`,
+      `GET /api/competitions failed (${response.status()}). Is Host running at http://127.0.0.1:5287?`,
     );
   }
   const list = (await response.json()) as { id: string; name: string }[];

@@ -10,13 +10,13 @@ using MyClub.PlayUp.Application.Stages;
 namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
-/// Body of <c>POST /stages/{sourceId}/resolution/release-definitive-preview</c>.
+/// Body of <c>POST /api/stages/{sourceId}/resolution/release-definitive-preview</c>.
 /// </summary>
 /// <param name="DestinationStageId">When set, only places stored on this phase are considered.</param>
 public sealed record DefinitiveResolutionReleasePreviewRequest(Guid? DestinationStageId);
 
 /// <summary>
-/// Body of <c>POST /stages/{sourceId}/resolution/release-definitive</c>.
+/// Body of <c>POST /api/stages/{sourceId}/resolution/release-definitive</c>.
 /// </summary>
 /// <param name="DestinationStageId">Destination filter used by the preview. Null considers every destination.</param>
 /// <param name="VersionToken">Token returned by the preview.</param>
@@ -27,7 +27,7 @@ public sealed record DefinitiveResolutionReleaseConfirmRequest(
     IReadOnlyList<DefinitiveResolutionReleasePlaceRequest>? Places);
 
 /// <summary>
-/// Body of <c>POST /stages/{destinationId}/resolution/release-definitive-deleted</c>.
+/// Body of <c>POST /api/stages/{destinationId}/resolution/release-definitive-deleted</c>.
 /// </summary>
 /// <param name="VersionToken">Token returned by the deleted-source preview.</param>
 /// <param name="Places">Primary places from that preview, in that order.</param>

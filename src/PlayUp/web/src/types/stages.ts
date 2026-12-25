@@ -187,7 +187,7 @@ export interface StageBracketPair {
   slotBKey: string;
 }
 
-/** GET /stages/{id}/schematic — form units + placed entries. */
+/** GET /api/stages/{id}/schematic — form units + placed entries. */
 export type SchematicFormPositionKind =
   'CupSlot' | 'GroupPlace' | 'RosterPlace';
 
@@ -290,7 +290,7 @@ export interface SchematicFeedWire {
   targetPairKey: string;
 }
 
-/** PUT /stages/{id}/cup-shape */
+/** PUT /api/stages/{id}/cup-shape */
 export type ReplaceCupShapeRequest = {
   roundCount: number;
   thirdPlace: boolean;

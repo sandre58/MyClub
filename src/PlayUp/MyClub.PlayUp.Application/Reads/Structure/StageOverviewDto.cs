@@ -327,7 +327,7 @@ public sealed record StageDrawReleaseActionDto(
     int DrawnTargetCount);
 
 /// <summary>
-/// Draw actions on <c>GET /stages/{id}</c>.
+/// Draw actions on <c>GET /api/stages/{id}</c>.
 /// </summary>
 /// <param name="Cancel">Annuler.</param>
 /// <param name="Release">Libérer.</param>

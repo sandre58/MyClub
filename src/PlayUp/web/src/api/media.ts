@@ -1,16 +1,17 @@
 /**
  * Media upload (multipart).
  */
+import { apiUrl } from './apiUrl';
 import { throwIfNotOk } from './http';
 
-/** POST /media — multipart file upload → Media metadata. */
+/** POST /api/media — multipart file upload → Media metadata. */
 export async function uploadMedia(
   file: File,
   signal?: AbortSignal,
 ): Promise<{ id: string }> {
   const form = new FormData();
   form.append('file', file);
-  const response = await fetch('/media', {
+  const response = await fetch(apiUrl('/media'), {
     method: 'POST',
     body: form,
     signal,
