@@ -58,6 +58,30 @@ internal static class HostDatabaseMigrationTestHelper
         }
     }
 
+    internal static async Task WithPlayUpMigrationFromNewerVersionAsync(
+        string connectionString,
+        string migrationId,
+        Func<Task> action)
+    {
+        var services = new ServiceCollection();
+        services.AddPlayUpInfrastructure(connectionString);
+        await using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
+        var history = context.GetService<IHistoryRepository>();
+
+        var row = new HistoryRow(migrationId, ProductInfo.GetVersion());
+        await context.Database.ExecuteSqlRawAsync(history.GetInsertScript(row)).ConfigureAwait(false);
+        try
+        {
+            await action().ConfigureAwait(false);
+        }
+        finally
+        {
+            await context.Database.ExecuteSqlRawAsync(history.GetDeleteScript(migrationId)).ConfigureAwait(false);
+        }
+    }
+
     internal static async Task WithMediaSchemaUnmigratedAsync(
         string connectionString,
         Func<Task> action)

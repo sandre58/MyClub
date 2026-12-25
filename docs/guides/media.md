@@ -17,7 +17,7 @@ Play’Up composition root hosts the HTTP endpoints today. Competition / entry l
 | Key | Purpose |
 | :-- | :------ |
 | `ConnectionStrings:Media` | PostgreSQL for Media metadata (falls back to `ConnectionStrings:PlayUp` when omitted) |
-| `Media:StorageRoot` | Local filesystem root for binaries (default `.local/media` under the Host content root; gitignored via `.local/`). **DevRunner must use the same root** (default resolves to the Host `.local/media`) so seeded files are visible via `GET /api/media/{id}/content`. |
+| `Media:StorageRoot` | Local filesystem root for binaries (default `.local/media` under the Host content root; gitignored via `.local/`). In Production it must be a full path, or the Host refuses to start ([publishing](publishing.md#data-outside-the-installation)). **DevRunner must use the same root** (default resolves to the Host `.local/media`) so seeded files are visible via `GET /api/media/{id}/content`. |
 | `Media:Purge:Enabled` | Purge of unreferenced media (default `true`, in every environment) |
 | `Media:Purge:Delay` | How long a media stays unreferenced before it is deleted (default 24 hours, minimum 1 hour) |
 | `Media:Purge:Interval` | Time between two passes (default 24 hours). A pass also runs at startup |

@@ -38,9 +38,20 @@ internal static class DatabaseReadinessProbe
 
         try
         {
-            var pending = (await database
-                .GetPendingMigrationsAsync(cancellationToken)
+            var known = database.GetMigrations().ToList();
+            var applied = (await database
+                .GetAppliedMigrationsAsync(cancellationToken)
                 .ConfigureAwait(false)).ToList();
+
+            // A newer version of the application migrated this database: this one must not use it.
+            var unknown = applied.Except(known, StringComparer.OrdinalIgnoreCase).ToList();
+            if (unknown.Count > 0)
+            {
+                return HealthCheckResult.Unhealthy(
+                    $"Database has migrations unknown to this application: {string.Join(", ", unknown)}.");
+            }
+
+            var pending = known.Except(applied, StringComparer.OrdinalIgnoreCase).ToList();
             return pending.Count > 0
                 ? HealthCheckResult.Unhealthy($"Database has pending migrations: {string.Join(", ", pending)}.")
                 : HealthCheckResult.Healthy();
