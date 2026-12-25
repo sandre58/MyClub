@@ -64,8 +64,7 @@ export type DisciplinaryType = 'Yellow' | 'Red' | 'White';
 /** Host DrawMode — string enum member names. */
 export type DrawMode = 'Random';
 
-export type SelectionMode =
-  'Position' | 'Top' | 'Bottom' | 'Best' | 'Worst' | 'Range';
+export type SelectionMode = 'Position' | 'Top' | 'Bottom' | 'Range';
 
 export type RankingScope = 'Overall' | 'Group' | 'AcrossGroups';
 
