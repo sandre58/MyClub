@@ -16,7 +16,6 @@
 
 [![CI](https://github.com/sandre58/MyClub/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sandre58/MyClub/actions/workflows/ci.yml)
 
-[![Semantic Versioning](https://img.shields.io/badge/SemVer-2.0.0-3C1E70?style=for-the-badge)](https://semver.org/)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?style=for-the-badge)](https://www.conventionalcommits.org/)
 
 [![GitHub stars](https://img.shields.io/github/stars/sandre58/MyClub?style=social)](https://github.com/sandre58/MyClub/stargazers)
@@ -39,7 +38,7 @@
 | **Play'Up first** | Customizable amateur competitions are the current implementation focus. |
 | **Quality-minded** | Automated tests, analyzers, Conventional Commits, and GitHub Actions CI. |
 
-Vision, product roadmap, and architectural decisions are maintained in **Notion**. This repository is the source of truth for **code**, issues, pull requests, and releases.
+Vision, product roadmap, and architectural decisions are maintained in **Notion**. This repository is the source of truth for **code**, issues, and pull requests.
 
 ---
 
@@ -109,7 +108,6 @@ This repository is an **application suite**: it does **not** publish NuGet packa
 | Persistence | EF Core 11 + PostgreSQL 18 (Compose for local Host; Testcontainers for integration tests) |
 | Tests | xUnit, FluentAssertions, Moq (via Central Package Management); Vitest/RTL on the web app |
 | Quality | Nullable, StyleCop / Roslynator / NetAnalyzers, Coverlet |
-| Versioning | GitVersion + SemVer + Conventional Commits |
 
 ---
 

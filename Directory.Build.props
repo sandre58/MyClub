@@ -30,19 +30,9 @@
         <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
     </PropertyGroup>
 
-    <!-- Versioning (GitVersion → MSBuild) -->
+    <!-- Versioning — no releases yet -->
     <PropertyGroup>
-        <GitVersionMajor Condition="'$(GitVersion_Major)' != ''">$(GitVersion_Major)</GitVersionMajor>
-        <GitVersionMinor Condition="'$(GitVersion_Minor)' != ''">$(GitVersion_Minor)</GitVersionMinor>
-        <GitVersionPatch Condition="'$(GitVersion_Patch)' != ''">$(GitVersion_Patch)</GitVersionPatch>
-        <GitVersionMajor Condition="'$(GitVersionMajor)' == ''">1</GitVersionMajor>
-        <GitVersionMinor Condition="'$(GitVersionMinor)' == ''">0</GitVersionMinor>
-        <GitVersionPatch Condition="'$(GitVersionPatch)' == ''">0</GitVersionPatch>
-
-        <Version>$(GitVersionMajor).$(GitVersionMinor).$(GitVersionPatch)</Version>
-        <AssemblyVersion>$(GitVersionMajor).$(GitVersionMinor).0.0</AssemblyVersion>
-        <FileVersion>$(GitVersionMajor).$(GitVersionMinor).$(GitVersionPatch).0</FileVersion>
-        <VersionSuffix Condition="'$(GitVersion_PreReleaseLabel)' != ''">$(GitVersion_PreReleaseLabel).$(GitVersion_PreReleaseNumber)</VersionSuffix>
+        <Version>0.0.0</Version>
     </PropertyGroup>
 
     <!-- Test projects — use .runsettings via VSTestSetting (not VSTestCLIRunSettings) -->
