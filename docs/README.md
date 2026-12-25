@@ -12,7 +12,6 @@ Contributor-facing documentation for **MyClub**. Product vision, detailed archit
 | [Cup structure forms](guides/cup-structure-forms.md) | The three persisted shapes of a Cup phase |
 | [Critical paths](audit/critical-paths.md) | Coverage snapshot of the critical scenarios, E2E layers |
 | [Design system split](audit/design-system-split.md) | What belongs to the core and to the Play'Up layers |
-| [Cursor rules inventory](audit/cursor-rules-inventory.md) | List and scope of the `.cursor/rules` files |
 | [Structure lifecycle](design/structure-lifecycle/) | Design contracts and recipe protocols for the Structure lifecycle |
 
 ## Canonical sources

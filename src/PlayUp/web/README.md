@@ -115,7 +115,7 @@ Re-seed after pulling DevRunner / Development scenario changes (`Winner` → slo
 | `npm run format:check`  | Prettier check (CI)                              |
 | `npm run lint`          | Oxlint with `--deny-warnings` (React / TS / oxc) |
 | `npm run lint:css`      | Stylelint + spacing audit (CI)                   |
-| `npm run typecheck`     | `tsc --noEmit` (app, then node)                  |
+| `npm run typecheck`     | `tsc -p … --noEmit` (app and node configs)       |
 | `npm run test`          | Vitest watch                                     |
 | `npm run test:run`      | Vitest single run (CI)                           |
 | `npm run test:coverage` | Vitest + V8 coverage report (local / optional)   |
@@ -133,7 +133,7 @@ First-time Playwright browser install (local): `npx playwright install chromium`
 
 ### Quality gates (CI `web` job)
 
-Order: `format:check` → `lint` → `lint:css` → `typecheck` → `test:run` → `build` → stub Playwright. Separate job: Host E2E (`e2e-integration`).  
+Order: `format:check` → `lint` → `lint:css` → `test:run` → `build` → stub Playwright. Separate job: Host E2E (`e2e-integration`).  
 **Errors and Oxlint warnings fail CI** (`oxlint --deny-warnings`). `lint:css` runs Stylelint on every CSS file under `src/`, then a report-only spacing audit of `pages/` and `shell/` (`npm run css:spacing` makes it fail). Coverage (`test:coverage`) is available locally — **no** CI threshold.
 
 Config: `.prettierrc.json`, `.oxlintrc.json`, `.stylelintrc.json`. Format on save is an optional editor setting (Prettier); this package does **not** ship a committed `.vscode/` folder.
