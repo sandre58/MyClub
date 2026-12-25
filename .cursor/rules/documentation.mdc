@@ -48,5 +48,6 @@ alwaysApply: true
   - **Apps:** `🏆 playup`, `🎨 design-system`, `⚙️ repo` — apply exactly one per issue.
   - **Workflow & priority:** `⚠️ sensitive` (triggers `workflow.mdc`); `🔴 high` or `🟡 medium` (no priority label = low).
   - **Topics (optional on tasks):** `🔧 ci`, `📝 docs`, `🔒 security`, `🧪 tests`.
+- **Dependabot pull requests** (`.github/dependabot.yml`): use only labels from this list — `⚙️ repo` for nuget, dotnet-sdk, and npm updates; `⚙️ repo` and `🔧 ci` for github-actions updates.
 - **Title** — no application prefix (the label carries it); optional `[Zone]` prefix when it aids clarity (e.g. `[Structure] Allow groups of different sizes`).
 - Keep issue bodies **lightweight**: no Tracking block, no milestone; no extra status labels on the issue itself.
