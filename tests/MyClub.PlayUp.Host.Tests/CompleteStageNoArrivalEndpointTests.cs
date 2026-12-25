@@ -19,7 +19,7 @@ using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
 
-[Collection("host-postgres")]
+[Collection("host-postgres-2")]
 [Trait("Category", "Integration")]
 public sealed class CompleteStageNoArrivalEndpointTests(HostPostgresFixture fixture)
 {

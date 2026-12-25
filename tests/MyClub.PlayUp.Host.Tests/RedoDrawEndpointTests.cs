@@ -30,7 +30,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// persisted unit of work. These Host-level tests prove the atomicity that the Application unit
 /// tests cannot: a block leaves the database completely unchanged (no half-cancelled draw).
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-2")]
 [Trait("Category", "Integration")]
 public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
 {

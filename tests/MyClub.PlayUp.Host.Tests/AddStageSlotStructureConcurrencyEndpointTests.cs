@@ -20,7 +20,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// <summary>
 /// A10-REST-4 — AddStageSlot versus ApplyDraw and RebuildStageStructure under competition lock.
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-4")]
 [Trait("Category", "Integration")]
 public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFixture fixture)
 {

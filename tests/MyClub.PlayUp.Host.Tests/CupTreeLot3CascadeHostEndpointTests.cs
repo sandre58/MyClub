@@ -23,7 +23,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// <summary>
 /// Lot 3 — cup-tree cascade persisted across reload (Testcontainers).
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-2")]
 [Trait("Category", "Integration")]
 public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixture)
 {

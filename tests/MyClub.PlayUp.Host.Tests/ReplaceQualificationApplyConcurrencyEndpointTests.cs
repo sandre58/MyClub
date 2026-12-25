@@ -21,7 +21,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// <summary>
 /// A10-REST-5 — ReplaceStageQualificationIntents versus ApplyQualification under competition lock.
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-4")]
 [Trait("Category", "Integration")]
 public sealed class ReplaceQualificationApplyConcurrencyEndpointTests(HostPostgresFixture fixture)
 {

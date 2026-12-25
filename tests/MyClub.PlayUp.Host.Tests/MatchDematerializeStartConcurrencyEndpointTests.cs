@@ -23,7 +23,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// <summary>
 /// A10-R7 — Swiss running: dematerialize last round versus StartMatch under competition lock.
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-2")]
 [Trait("Category", "Integration")]
 public sealed class MatchDematerializeStartConcurrencyEndpointTests(HostPostgresFixture fixture)
 {

@@ -18,7 +18,7 @@ using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
 
-[Collection("host-postgres")]
+[Collection("host-postgres-1")]
 [Trait("Category", "Integration")]
 public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
 {

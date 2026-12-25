@@ -23,7 +23,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// Publish-and-apply must read the stage again under the apply lock.
 /// A membership removed after publish commits must not be written back.
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-1")]
 [Trait("Category", "Integration")]
 public sealed class PublishAndApplyGroupReloadTests(HostPostgresFixture fixture)
 {

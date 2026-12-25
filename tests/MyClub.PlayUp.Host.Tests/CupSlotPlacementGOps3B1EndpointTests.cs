@@ -21,7 +21,7 @@ using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
 
-[Collection("host-postgres")]
+[Collection("host-postgres-1")]
 [Trait("Category", "Integration")]
 public sealed class CupSlotPlacementGOps3B1EndpointTests(HostPostgresFixture fixture)
 {

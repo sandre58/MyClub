@@ -21,7 +21,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// <c>ReplaceStageDrawRules</c> is Draft-only; Ready refuses via <see cref="StageErrorCodes.StructureLocked"/>.
 /// Application proof: <c>ReplaceStageDrawRulesTests.Replace_rejected_when_stage_is_Ready</c>.
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-3")]
 [Trait("Category", "Integration")]
 public sealed class ReplaceStageDrawRulesEndpointTests(HostPostgresFixture fixture)
 {

@@ -28,7 +28,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// <summary>
 /// Postgres races for Cup slot placement, match production, and the <c>expectedEntryId</c> contract.
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-4")]
 [Trait("Category", "Integration")]
 public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture fixture)
 {

@@ -28,7 +28,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// <summary>
 /// Cup two-leg return-leg TAB when aggregate is still level after an unequal play score (PR1).
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-3")]
 [Trait("Category", "Integration")]
 public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixture)
 {

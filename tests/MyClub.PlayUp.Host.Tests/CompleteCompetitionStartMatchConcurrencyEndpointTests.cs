@@ -23,7 +23,7 @@ namespace MyClub.PlayUp.Host.Tests;
 /// <summary>
 /// A10-REST-6 — CompleteCompetition (Administrative) versus StartMatch under competition lock.
 /// </summary>
-[Collection("host-postgres")]
+[Collection("host-postgres-2")]
 [Trait("Category", "Integration")]
 public sealed class CompleteCompetitionStartMatchConcurrencyEndpointTests(HostPostgresFixture fixture)
 {
