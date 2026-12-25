@@ -1,0 +1,333 @@
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { Alert } from '@myclub/design-system';
+import { PanelHead } from '@myclub/design-system';
+import { OverviewNextAction } from '../../playup-ui/components/OverviewNextAction';
+import {
+  CheckCircleIcon,
+  CheckIcon,
+  NextActionIcon,
+  PauseIcon,
+  PlayIcon,
+  TrashIcon,
+} from '../../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../../playup-ui/icons/shellIcons';
+import { actionLabel } from '../../i18n/actionLabels';
+import type {
+  OverviewAction,
+  OverviewClosureHint,
+  OverviewView,
+} from '../../types';
+import { PendingLabel } from '../../ui';
+import { closureBlockerLabel } from './closureHintCopy';
+import { overviewActionKey } from './overviewActions';
+import { findActionByCode } from './overviewComposition';
+import type {
+  ActionRunner,
+  MaterializeFollowUp,
+} from './useOverviewActionRunner';
+
+export function MaterializeFollowUpBanner({
+  competitionId,
+  followUp,
+  onDismiss,
+}: {
+  competitionId: string;
+  followUp: MaterializeFollowUp;
+  onDismiss: () => void;
+}) {
+  const { t } = useTranslation('overview');
+  const matchesHref = `/competitions/${competitionId}/matches`;
+  const hasMatches = followUp.attachedCount > 0;
+
+  return (
+    <section
+      className="ds-panel"
+      aria-labelledby="overview-materialize-followup"
+      role="status"
+    >
+      <PanelHead
+        id="overview-materialize-followup"
+        title={t('materializeFollowUp.heading')}
+        icon={<NextActionIcon size="md" />}
+      />
+      <p className="overview-panel__lede">
+        {followUp.alreadyComplete && followUp.createdCount === 0
+          ? t('materializeFollowUp.alreadyComplete', {
+              count: followUp.attachedCount,
+            })
+          : t('materializeFollowUp.created', {
+              created: followUp.createdCount,
+              total: followUp.attachedCount,
+            })}
+      </p>
+      {hasMatches && (
+        <p>
+          <Link className="ds-btn ds-btn--primary" to={matchesHref}>
+            {t('materializeFollowUp.openMatches')}
+          </Link>{' '}
+          <button
+            type="button"
+            className="ds-btn ds-btn--secondary"
+            onClick={onDismiss}
+          >
+            <CloseIcon size="sm" />
+            {t('materializeFollowUp.dismiss')}
+          </button>
+        </p>
+      )}
+    </section>
+  );
+}
+
+export function ActionButtons({
+  actions,
+  actionRunner,
+  emphasizeFirst = false,
+}: {
+  actions: OverviewAction[];
+  actionRunner: ActionRunner;
+  /** Primary only when this region owns the single CTA. */
+  emphasizeFirst?: boolean;
+}) {
+  const { t } = useTranslation('overview');
+  if (actions.length === 0) {
+    return null;
+  }
+
+  return (
+    <div
+      className="overview-actions"
+      aria-busy={actionRunner.mutation.isPending}
+    >
+      {actions.map((action, index) => {
+        const key = overviewActionKey(action);
+        const busy =
+          actionRunner.mutation.isPending && actionRunner.activeKey === key;
+        const label = actionLabel(action.code, {
+          name: action.params?.stageName,
+          ...action.params,
+        });
+        const intent = actionRunner.resolveIntent(action);
+        const variant =
+          emphasizeFirst && index === 0
+            ? 'ds-btn--primary'
+            : 'ds-btn--secondary';
+        if (intent.kind === 'navigate') {
+          return (
+            <Link
+              key={key}
+              className={`ds-btn ${variant}`}
+              to={intent.to}
+              aria-label={`${label} — ${t('actions.openSpace')}`}
+            >
+              {label}
+            </Link>
+          );
+        }
+        if (intent.kind === 'openSwissNextRoundPreview') {
+          return (
+            <button
+              key={key}
+              type="button"
+              className={`ds-btn ${variant}`}
+              onClick={() => actionRunner.onActionClick(action)}
+            >
+              {label}
+            </button>
+          );
+        }
+        return (
+          <button
+            key={key}
+            type="button"
+            className={`ds-btn ${variant}`}
+            disabled={actionRunner.mutation.isPending}
+            onClick={() => actionRunner.onActionClick(action)}
+          >
+            {busy ? (
+              <PendingLabel>{t('actions.busy')}</PendingLabel>
+            ) : (
+              <>
+                {action.code === 'SuspendCompetition' ? (
+                  <PauseIcon size="sm" />
+                ) : action.code === 'ResumeCompetition' ? (
+                  <PlayIcon size="sm" />
+                ) : action.code.includes('Archive') ? (
+                  <TrashIcon size="sm" />
+                ) : (
+                  <CheckIcon size="sm" />
+                )}
+                {label}
+              </>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function ClosureSection({
+  hint,
+  actions,
+  actionRunner,
+  emphasizeFirst,
+}: {
+  hint: OverviewClosureHint;
+  actions: OverviewAction[];
+  actionRunner: ActionRunner;
+  emphasizeFirst: boolean;
+}) {
+  const { t } = useTranslation('overview');
+  const blockers = hint.blockerCodes.filter((code) => code.trim().length > 0);
+  const showReady = hint.canCompleteNormally;
+  const showBlockers = blockers.length > 0;
+  if (!showReady && !showBlockers && actions.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className="ds-panel" aria-labelledby="overview-closure">
+      <PanelHead
+        id="overview-closure"
+        title={t('closure.heading')}
+        icon={<CheckCircleIcon size="md" />}
+      />
+      {(showReady || showBlockers) && (
+        <Alert
+          tone={showBlockers ? 'warning' : 'success'}
+          role="status"
+          id="overview-closure-hint"
+        >
+          {showReady ? (
+            <p
+              className="overview-closure__lead"
+              data-testid="overview-closure-ready"
+            >
+              {t('closure.canCompleteNormally')}
+            </p>
+          ) : null}
+          {showBlockers ? (
+            <>
+              <p className="overview-closure__lead">
+                {t('closure.blockersLabel')}
+              </p>
+              <ul
+                className="overview-closure__blockers"
+                data-testid="overview-closure-blockers"
+              >
+                {blockers.map((code) => (
+                  <li key={code}>{closureBlockerLabel(code)}</li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </Alert>
+      )}
+      <ActionButtons
+        actions={actions}
+        actionRunner={actionRunner}
+        emphasizeFirst={emphasizeFirst}
+      />
+    </section>
+  );
+}
+
+export function NaturalProgressionSection({
+  data,
+  actionRunner,
+  lifecycleActions,
+  competitionCycleActions,
+}: {
+  data: OverviewView;
+  actionRunner: ActionRunner;
+  /**
+   * PrepareCompetition / StartCompetition leftovers — occupy Next action only when
+   * naturalProgression is null (never stacked with a structural tip).
+   */
+  lifecycleActions: OverviewAction[];
+  /**
+   * SuspendCompetition / ResumeCompetition — rendered whenever projected,
+   * including beside a structural tip.
+   */
+  competitionCycleActions: OverviewAction[];
+}) {
+  const { t } = useTranslation('overview');
+  const code = data.naturalProgression?.code;
+  const matched = code
+    ? findActionByCode(data.availableActions, code)
+    : undefined;
+  const lifecycle = lifecycleActions[0];
+  const cycle = competitionCycleActions[0];
+  const hasPrimary = Boolean(code);
+
+  const whyKey =
+    matched?.params?.labelVariant === 'complete'
+      ? `progression.codes.${code}Complete`
+      : matched?.params?.labelVariant === 'roundOne' &&
+          code === 'GenerateNextRound'
+        ? 'progression.codes.GenerateNextRoundRoundOne'
+        : `progression.codes.${code}`;
+
+  // Structural tip XOR Prepare/Start. Suspend/Resume still render beside the tip.
+  if (hasPrimary) {
+    const materializeSecondary =
+      code === 'ApplyProgression'
+        ? findActionByCode(
+            data.availableActions,
+            'MaterializeFromOccupiedSlots',
+          )
+        : undefined;
+    const actions = [
+      ...(matched ? [matched] : []),
+      ...(materializeSecondary ? [materializeSecondary] : []),
+      ...(cycle ? [cycle] : []),
+    ];
+    return (
+      <OverviewNextAction
+        headingId="overview-progression"
+        heading={t('progression.heading')}
+        icon={<NextActionIcon size="md" />}
+        title={actionLabel(code!, matched?.params ?? undefined)}
+        why={t(whyKey, {
+          defaultValue: actionLabel(code!, matched?.params ?? undefined),
+          ...matched?.params,
+        })}
+        action={
+          actions.length > 0 ? (
+            <ActionButtons
+              actions={actions}
+              actionRunner={actionRunner}
+              emphasizeFirst
+            />
+          ) : null
+        }
+      />
+    );
+  }
+
+  const calm = lifecycle ?? cycle;
+  if (!calm) {
+    return null;
+  }
+
+  return (
+    <OverviewNextAction
+      headingId="overview-progression"
+      heading={t('progression.heading')}
+      icon={<NextActionIcon size="md" />}
+      title={actionLabel(calm.code)}
+      why={t(`progression.codes.${calm.code}`, {
+        defaultValue: actionLabel(calm.code),
+      })}
+      action={
+        <ActionButtons
+          actions={[calm]}
+          actionRunner={actionRunner}
+          emphasizeFirst
+        />
+      }
+    />
+  );
+}
