@@ -6,8 +6,6 @@
 
 using FluentAssertions;
 using MyClub.PlayUp.DevRunner.Setup;
-using Npgsql;
-using Testcontainers.PostgreSql;
 using Xunit;
 
 namespace MyClub.PlayUp.DevRunner.Tests;
@@ -15,18 +13,16 @@ namespace MyClub.PlayUp.DevRunner.Tests;
 [Trait("Category", "Integration")]
 public sealed class SetupDatabaseTests : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
+    private readonly TestPostgres _postgres = new();
 
-    public Task InitializeAsync() => _container.StartAsync();
+    public Task InitializeAsync() => _postgres.StartAsync();
 
-    public Task DisposeAsync() => _container.DisposeAsync().AsTask();
+    public Task DisposeAsync() => _postgres.DeleteAsync();
 
     [IntegrationFact]
     public async Task Missing_database_is_created_onceAsync()
     {
-        var connectionString =
-            new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Database = "setup_dev" }
-                .ConnectionString;
+        var connectionString = _postgres.ReserveDatabase();
 
         (await SetupDatabase.EnsureExistsAsync(connectionString)).Should().BeTrue();
         (await SetupDatabase.EnsureExistsAsync(connectionString)).Should().BeFalse();
