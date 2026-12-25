@@ -33,12 +33,10 @@ Product and durable decisions: **Notion** reference pages (MyClub project). **Ta
 
 Single source for local verification; other files link here.
 
-Backend, from the repo root (the warnings script reads a build log; `--no-incremental` makes every project report its warnings):
+Backend, from the repo root (CI fails on any warning; `--no-incremental` makes every project report its warnings):
 
 ```bash
-set -o pipefail
-dotnet build MyClub.slnx -c Release --no-incremental 2>&1 | tee build.log
-bash .github/scripts/verify-dotnet-warnings-baseline.sh build.log
+dotnet build MyClub.slnx -c Release --no-incremental -warnaserror
 dotnet test
 ```
 

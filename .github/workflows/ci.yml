@@ -24,7 +24,6 @@ jobs:
       - name: Test CI verification scripts
         run: |
           bash .github/scripts/run-verify-http-contract-docs-fixtures.sh
-          bash .github/scripts/run-verify-dotnet-warnings-baseline-fixtures.sh
           bash .github/scripts/run-verify-markdown-links-fixtures.sh
 
       - name: Verify relative Markdown links
@@ -57,10 +56,7 @@ jobs:
         run: bash .github/scripts/verify-nuget-vulnerable-packages.sh MyClub.slnx
 
       - name: Build
-        run: dotnet build MyClub.slnx --no-restore --configuration Release 2>&1 | tee "${RUNNER_TEMP}/dotnet-build.log"
-
-      - name: Verify .NET warnings baseline
-        run: bash .github/scripts/verify-dotnet-warnings-baseline.sh "${RUNNER_TEMP}/dotnet-build.log"
+        run: dotnet build MyClub.slnx --no-restore --configuration Release -warnaserror
 
       - name: Test
         # Development.Tests run in their own job.

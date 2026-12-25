@@ -6,7 +6,7 @@
       "Bash(dotnet build MyClub.slnx -c Release)",
       "Bash(dotnet test)",
       "Bash(dotnet test --filter Category!=Integration)",
-      "Bash(bash .github/scripts/verify-dotnet-warnings-baseline.sh *)",
+      "Bash(dotnet build MyClub.slnx -c Release --no-incremental -warnaserror)",
       "Bash(npm run format:check)",
       "Bash(npm run lint)",
       "Bash(npm run lint:css)",
