@@ -1,6 +1,6 @@
 ---
 description: Play'Up navigation and shell rules
-globs: src/PlayUp/web/**/*.{tsx,css}, src/PlayUp/web/src/{app-theme,playup-ui,layout}/**/*.ts, src/PlayUp/web/src/pages/**/*{Presentation,Tone}*.ts
+globs: src/PlayUp/web/**/*.{tsx,css}, src/PlayUp/web/src/pages/**/*{Presentation,PresentationPolicy,Tone}.ts, src/PlayUp/web/src/app-theme/**/fonts.ts, src/PlayUp/web/src/layout/**/viewportBreakpoints.ts, src/PlayUp/web/src/playup-ui/**/*ClassName.ts
 alwaysApply: false
 ---
 
