@@ -13,8 +13,8 @@ alwaysApply: false
 
 ## Stack
 
-- xUnit, FluentAssertions, Moq, AutoFixture — via `build/dependencies.props` for `*Tests`.
-- Coverage via `.runsettings` (Coverlet) when `CollectCoverage=true`.
+- xUnit, FluentAssertions, Moq — via `build/dependencies.props` for `*Tests`.
+- Coverage: `dotnet test` collects it with the Coverlet collector configured in `.runsettings` (Cobertura, under `TestResults/`).
 - Play’Up web: Vitest / Testing Library — see `playup-web-quality.mdc`.
 
 ## TestKit

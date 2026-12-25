@@ -3,7 +3,7 @@
     <PropertyGroup>
         <Description>Play'Up HTTP host (Minimal APIs composition root).</Description>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <!-- Host is an app, not a NuGet package (even when local-nuget-pack enables GeneratePackageOnBuild). -->
+        <!-- Host is an app, not a NuGet package. -->
         <IsPackable>false</IsPackable>
         <WarnOnPackingNonPackableProject>false</WarnOnPackingNonPackableProject>
         <!-- CA1515: composition-root types stay public. CA2007: ConfigureAwait noise in ASP.NET request paths. Do not widen. -->

@@ -44,7 +44,6 @@ updates:
           - "xunit*"
           - "FluentAssertions"
           - "Moq"
-          - "AutoFixture*"
           - "coverlet.*"
           - "GitHubActionsTestLogger"
         update-types: ["minor", "patch"]

@@ -34,11 +34,7 @@ Full suite, including Testcontainers PostgreSQL tests (ephemeral; not the Compos
 dotnet test
 ```
 
-Optional coverage:
-
-```bash
-dotnet test /p:CollectCoverage=true
-```
+Each run also writes a Cobertura coverage report for every test project under `TestResults/` (settings in `.runsettings`).
 
 Local commit message template:
 
