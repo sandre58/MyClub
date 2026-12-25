@@ -11,9 +11,11 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Templates;
 using MyClub.PlayUp.DevRunner;
+using MyClub.PlayUp.DevRunner.Setup;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 
 // Usage:
+//   --setup [--no-docker] [--no-run]
 //   --reset --templates ligue-1:prepared --scenarios groups:running
 //   --scenarios random:finished --seed 7
 //   --list / --list-templates
@@ -31,7 +33,15 @@ var configuration = new ConfigurationBuilder()
     .AddEnvironmentVariables()
     .Build();
 
-var connectionString = configuration.GetConnectionString(DevDatabaseGuard.ConnectionStringName);
+string? repositoryRoot = null;
+SetupConnections? setup = null;
+if (options.Setup)
+{
+    repositoryRoot = SetupCommand.FindRepositoryRoot(AppContext.BaseDirectory);
+    setup = await SetupCommand.PrepareAsync(configuration, repositoryRoot, !options.NoDocker).ConfigureAwait(false);
+}
+
+var connectionString = setup?.PlayUp ?? configuration.GetConnectionString(DevDatabaseGuard.ConnectionStringName);
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException(
@@ -42,7 +52,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 DevDatabaseGuard.ValidateForDestructiveUse(connectionString);
 
-var mediaConnectionString = configuration.GetConnectionString("Media") ?? connectionString;
+var mediaConnectionString = setup?.Media ?? configuration.GetConnectionString("Media") ?? connectionString;
 DevDatabaseGuard.ValidateForDestructiveUse(mediaConnectionString, "Media");
 
 // Prefer Media:StorageRoot (appsettings defaults to Host .local/media). Fallback walks from
@@ -109,6 +119,37 @@ if (options.ListTemplates)
     foreach (var template in templateCatalog.All.OrderBy(static t => t.Id, StringComparer.Ordinal))
     {
         Console.WriteLine($"{template.Id}\tprogress=prepared|running|finished\t{template.Description}");
+    }
+
+    return;
+}
+
+if (setup is not null)
+{
+    if (options.Reset)
+    {
+        await provider.GetRequiredService<IWorkspaceStore>().ResetAsync().ConfigureAwait(false);
+    }
+
+    bool isEmpty;
+    using (var emptinessScope = provider.CreateScope())
+    {
+        var repository = emptinessScope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+        isEmpty = (await repository.ListAsync().ConfigureAwait(false)).Count == 0;
+    }
+
+    if (isEmpty)
+    {
+        Console.WriteLine("Seeding sample data (ligue-1)...");
+        await provider.GetRequiredService<TemplateRunner>()
+            .RunAsync([SeedSpec.Parse("ligue-1")], options.Reset)
+            .ConfigureAwait(false);
+    }
+
+    Console.WriteLine("Workstation ready.");
+    if (!options.NoRun)
+    {
+        Environment.ExitCode = await SetupCommand.RunHostAsync(repositoryRoot!).ConfigureAwait(false);
     }
 
     return;

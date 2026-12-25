@@ -4,6 +4,29 @@ This guide describes how Play'Up developers run **PostgreSQL locally** for day-t
 
 Product vision and architecture decisions live in **Notion**. This document is the Git-side bootstrap for the local database.
 
+## One-command setup
+
+```bash
+dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --setup
+```
+
+It needs the .NET SDK and either Docker or a running PostgreSQL 18:
+
+1. Creates `.env` with a random password if it is missing, then runs `docker compose up -d --wait`.
+2. Creates the database if it is missing.
+3. Writes the User Secrets `ConnectionStrings:PlayUp` and `ConnectionStrings:PlayUpDev` if they are missing. Configured values are kept.
+4. Applies the Play'Up and Media migrations.
+5. Seeds the `ligue-1` template if the database has no competition.
+6. Runs the Host; `GET /health/ready` tells when it is ready.
+
+| Option | Effect |
+| :----- | :----- |
+| `--no-docker` | Uses a PostgreSQL 18 that is already running. Without configured secrets, it connects to `127.0.0.1:5432` as `myclub`, with the password from `PGPASSWORD` or a masked prompt. |
+| `--no-run` | Stops before running the Host. |
+| `--reset` | Deletes the workspace data first (see **What `--reset` deletes**). |
+
+Running it again deletes nothing without `--reset`. It refuses a database that is not local or whose name does not end with `_dev`, and `PlayUp` / `PlayUpDev` secrets that target different databases. If a server or an existing Docker volume rejects the password, put its password in `.env` (and in the User Secrets if they are set).
+
 ## Why Docker
 
 Play'Up persists with **EF Core + PostgreSQL 18**. Local development uses **Docker Desktop** and **Docker Compose** so every developer gets the same PostgreSQL version, port layout, and volume strategy without installing PostgreSQL natively.
@@ -200,7 +223,7 @@ dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --reset --scenarios r
 | Host connection | User Secrets `ConnectionStrings:PlayUp` |
 | Media connection (optional) | User Secrets `ConnectionStrings:Media` (defaults to PlayUp string; schema `media`) |
 | DevRunner connection | User Secrets `ConnectionStrings:PlayUpDev` |
-| DevRunner Media connection (optional) | User Secrets `ConnectionStrings:Media` of the DevRunner project (defaults to `PlayUpDev` string) |
+| DevRunner Media connection (optional) | Same `ConnectionStrings:Media` secret (defaults to `PlayUpDev` string) |
 
 ### Configuration
 
@@ -209,7 +232,7 @@ dotnet user-secrets set "ConnectionStrings:PlayUp" "Host=localhost;Port=5432;Dat
 dotnet user-secrets set "ConnectionStrings:PlayUpDev" "Host=localhost;Port=5432;Database=myclub_dev;Username=myclub;Password=…" --project src/PlayUp/MyClub.PlayUp.DevRunner
 ```
 
-DevRunner does not read the Host secrets: with a separate Media database, set `ConnectionStrings:Media` on both projects.
+The Host and DevRunner share one User Secrets store: with a separate Media database, set `ConnectionStrings:Media` once.
 
 ### What `--reset` deletes
 
@@ -247,8 +270,7 @@ For a workstation without Docker or admin rights. No code change: only the conne
    & "$pg\pg_ctl.exe" -D "$env:LOCALAPPDATA\pgsql18\data" stop
    ```
 
-4. Create the workspace DB: `& "$pg\createdb.exe" -h localhost -U myclub myclub_dev`.
-5. Set the User Secrets as in **Configuration** above, then apply the migrations (**EF Core migrations** below).
+4. Run the setup: `dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --setup --no-docker`.
 
 Limits: `Category=Integration` tests (Testcontainers) still need Docker; run `dotnet test --filter Category!=Integration` on such a workstation.
 
