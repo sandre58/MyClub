@@ -5,6 +5,10 @@ Contributor-facing documentation for **MyClub**. Product vision, detailed archit
 | Document | Description |
 | :------- | :---------- |
 | [Guides](guides/README.md) | Developer guides (growing with the codebase) |
+| [Getting started](guides/getting-started.md) | From a clone to the running application with sample data |
+| [Architecture](architecture.md) | Projects, dependencies and the path of a request |
+| [Troubleshooting](guides/troubleshooting.md) | Common local failures and their fixes |
+| [Seed catalog](guides/seed-catalog.md) | DevRunner templates and scenarios |
 | [Local persistence](guides/local-persistence.md) | PostgreSQL 18 via Docker Compose, secrets, migrations, Compose vs Testcontainers |
 | [HTTP API contract](guides/http-api-contract.md) | Phase 12.8 Host JSON conventions (string enums, named DTOs, ProblemDetails) |
 | [Host exposure](guides/host-exposure.md) | Host listen URLs and local-only assumptions |
