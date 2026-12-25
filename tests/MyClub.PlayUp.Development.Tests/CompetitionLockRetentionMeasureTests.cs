@@ -34,6 +34,7 @@ namespace MyClub.PlayUp.Development.Tests;
 [Collection("LockMeasurePostgres")]
 [Trait("Category", "Integration")]
 [Trait("Category", "PerformanceBaseline")]
+[Trait("Category", "Nightly")]
 public sealed class CompetitionLockRetentionMeasureTests(
     LockMeasurePostgresFixture fixture,
     ITestOutputHelper output)
