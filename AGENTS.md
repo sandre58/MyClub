@@ -4,7 +4,7 @@ Cursor loads project guidance from **`.cursor/rules/`**. Claude Code: [`CLAUDE.m
 
 | Always-on | Scoped |
 | --- | --- |
-| `architecture.mdc`, `workflow.mdc`, `general.mdc`, `documentation.mdc` | `csharp.mdc`, `testing.mdc`, `playup-web-quality.mdc`, `design-system.mdc`, `loading-states.mdc`, `design/00`–`11` |
+| `architecture.mdc`, `workflow.mdc`, `general.mdc`, `documentation.mdc` | `csharp.mdc`, `testing.mdc`, `playup-web-quality.mdc`, `design-system.mdc`, `loading-states.mdc`, `design/00`–`11`, `ef-migrations.mdc`, `i18n.mdc`, `host-api.mdc` |
 
 Pointers that are easy to miss from this page alone (existing rules and guides; no new rule files):
 

@@ -1,0 +1,15 @@
+---
+description: Play'Up Host HTTP API — errors, contract guide, exposure and cross-site refusal
+globs: "src/PlayUp/MyClub.PlayUp.Host/**/*.{cs,json}"
+alwaysApply: false
+---
+
+# Host API and security
+
+Guides: [http-api-contract.md](../../docs/guides/http-api-contract.md) (routes, payloads), [host-exposure.md](../../docs/guides/host-exposure.md) (network exposure). Wire type names (`Request` / `Dto`): `csharp.mdc`.
+
+- Every API and media route is under `/api`. A new or changed route is documented in the contract guide in the same change; CI checks routes (`verify-http-contract-docs.py`).
+- Errors are `application/problem+json`, mapped by the exception handlers in `Errors/`. Do not build error bodies in endpoints. Business failures carry a stable `code`, which the client translates (`i18n.mdc`).
+- The API has no authentication: keep the Host on loopback. Do not loosen `AllowedHosts` or the non-loopback bind guard.
+- Cross-site `POST`, `PUT`, `PATCH` and `DELETE` are refused. Do not bypass that middleware or change state in a `GET`.
+- Public API contract and security changes are **`⚠️ sensitive`** (`workflow.mdc`).

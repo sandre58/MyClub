@@ -1,0 +1,15 @@
+---
+description: EF Core migrations — two contexts, review and test expectations
+globs: "src/**/Persistence/**/*.cs"
+alwaysApply: false
+---
+
+# EF Core migrations
+
+Commands: [local-persistence.md](../../docs/guides/local-persistence.md) (**EF Core migrations**).
+
+- There are two contexts, `PlayUpDbContext` and `MediaDbContext`, each with its own migrations in its module's Infrastructure project. Name the context with `--context` in every `dotnet ef` command.
+- A mapping or persisted-model change ships with its migration. `EfModelPendingChangesTests` (one per context) fails otherwise; it needs no database.
+- Generate migrations with `dotnet ef`. Do not hand-edit the `.Designer.cs` files or the model snapshot.
+- Read the generated `Up` and `Down` before committing: look for dropped or renamed columns and tables, and for new required columns on existing rows.
+- A schema migration is **`⚠️ sensitive`** (`workflow.mdc`), so it needs integration coverage on PostgreSQL (`testing.mdc`).
