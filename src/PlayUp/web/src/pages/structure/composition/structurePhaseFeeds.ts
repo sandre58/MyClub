@@ -106,10 +106,6 @@ function selectionModeBadge(
       return t('fiche.rule.selectionTop', { value });
     case 'Bottom':
       return t('fiche.rule.selectionBottom', { value });
-    case 'Best':
-      return t('fiche.rule.selectionBest', { value });
-    case 'Worst':
-      return t('fiche.rule.selectionWorst', { value });
     default:
       return t('fiche.rule.topLike', { mode, value });
   }
