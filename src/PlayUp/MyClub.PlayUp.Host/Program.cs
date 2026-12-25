@@ -146,6 +146,9 @@ try
     // Gives a body to the statuses the framework sets without one (unknown route, 405, 415, binding).
     app.UseStatusCodePages();
 
+    // Before CrossSiteRequestMiddleware so refused responses still carry frame protection.
+    app.UseMiddleware<ClickjackingProtectionMiddleware>();
+
     // After StatusCodePages so a cross-site refusal keeps the common problem+json body.
     app.UseMiddleware<CrossSiteRequestMiddleware>();
 
