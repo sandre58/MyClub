@@ -116,7 +116,7 @@ Re-seed after pulling DevRunner / Development scenario changes (`Winner` → slo
 | `npm run format:check`  | Prettier check (CI)                              |
 | `npm run lint`          | Oxlint with `--deny-warnings` (React / TS / oxc) |
 | `npm run lint:css`      | Stylelint DS + pages récentes + shell (CI)       |
-| `npm run typecheck`     | `tsc -b`                                         |
+| `npm run typecheck`     | `tsc -p … --noEmit` (app and node configs)       |
 | `npm run test`          | Vitest watch                                     |
 | `npm run test:run`      | Vitest single run (CI)                           |
 | `npm run test:coverage` | Vitest + V8 coverage report (local / optional)   |
@@ -134,7 +134,7 @@ First-time Playwright browser install (local): `npx playwright install chromium`
 
 ### Quality gates (CI `web` job)
 
-Order: `format:check` → `lint` → `lint:css` → `typecheck` → `test:run` → `build` → stub Playwright. Separate job: Host E2E (`e2e-integration`).  
+Order: `format:check` → `lint` → `lint:css` → `test:run` → `build` → stub Playwright. Separate job: Host E2E (`e2e-integration`).  
 **Errors and Oxlint warnings fail CI** (`oxlint --deny-warnings`). Stylelint covers **design-system**, **pages récentes** (`structure` / `teams` / `regulation` / `match`), and **shell**. Legacy pages CSS (`competition` / `classements` / `stage`) stays hors CI volontairement (pré-refonte ; scan local actuellement 0 finding). Coverage (`test:coverage`) is available locally — **no** CI threshold.
 
 Config: `.prettierrc.json`, `.oxlintrc.json`, `.stylelintrc.json`. Format on save is an optional editor setting (Prettier); this package does **not** ship a committed `.vscode/` folder.

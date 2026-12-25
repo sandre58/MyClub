@@ -106,7 +106,6 @@
     <File Path=".cursor/rules/design-system.mdc" />
     <File Path=".cursor/rules/documentation.mdc" />
     <File Path=".cursor/rules/general.mdc" />
-    <File Path=".cursor/rules/no-cargo-cult.mdc" />
     <File Path=".cursor/rules/playup-web-quality.mdc" />
     <File Path=".cursor/rules/testing.mdc" />
     <File Path=".cursor/rules/workflow.mdc" />

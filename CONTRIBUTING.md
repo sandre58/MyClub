@@ -50,19 +50,7 @@ Product workflow (Intent → Reconciliation, Cursor Ask / Plan / Agent modes, re
 
 ## Issues and task board
 
-**GitHub Issues** on this repository and GitHub Project **[MyClub](https://github.com/users/sandre58/projects/9)** (#9) are the definitive task tracker (replacing Notion Tasks). Open issues in English with a professional tone.
-
-- Use a template from [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) (`bug.yml`, `task.yml`, or `feature.yml`) and fill only its fields (Bug: what happens, expected, steps; Task/Feature: goal, optional out of scope, acceptance criteria).
-- Set the issue **type** to `Bug`, `Task`, or `Feature`.
-- Add the issue to project **MyClub** (#9). Track progress with project **Status** (`Draft`, `Backlog`, `Todo`, `In Progress`, `In review`, `Done`, `Not planned`) — not status labels on the issue.
-- Add exactly one application label: `🏆 playup`, `🎨 design-system`, or `⚙️ repo`.
-- Optional priority: `🔴 high` or `🟡 medium` (no priority label = low).
-- Optional `⚠️ sensitive` when the work needs the sensitive task process (see below).
-- Optional topic labels when helpful: `🔧 ci`, `📝 docs`, `🔒 security`, `🧪 tests`.
-- No application prefix in the title — optional `[Zone]` prefix only when it helps.
-- Keep issue bodies lightweight (no Tracking block, no milestone). Agent and label rules: `.cursor/rules/documentation.mdc` (**GitHub issues and project**).
-
-Issues labeled **`⚠️ sensitive`** follow `.cursor/rules/workflow.mdc` (**Task levels & ⚠️ sensitive workflow**): full design, blind challenge, separate `go design` and `go implementation`, stronger verification, and draft pull requests only.
+**GitHub Issues** on this repository and GitHub Project **[MyClub](https://github.com/users/sandre58/projects/9)** are the task tracker. Templates, labels and statuses: [`.cursor/rules/documentation.mdc`](.cursor/rules/documentation.mdc) (**GitHub issues and project**). Issues labeled **`⚠️ sensitive`**: [`.cursor/rules/workflow.mdc`](.cursor/rules/workflow.mdc) (**Task levels & ⚠️ sensitive workflow**).
 
 Do **not** open public issues for security vulnerabilities — follow [SECURITY.md](SECURITY.md).
 
@@ -70,7 +58,7 @@ Do **not** open public issues for security vulnerabilities — follow [SECURITY.
 
 1. Branch from `main` (`feature/…` or `bugfix/…`).
 2. Keep changes focused.
-3. Run build and tests locally (`dotnet test --filter Category!=Integration`; full `dotnet test` when Docker is available).
+3. Run the [checks before a push](AGENTS.md#checks-before-a-push).
 4. Fill the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
 
 **Commit messages:** [Conventional Commits](https://www.conventionalcommits.org/).

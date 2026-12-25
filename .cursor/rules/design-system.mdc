@@ -1,6 +1,6 @@
 ---
 description: Play’Up design system evolution — foundations, playground, page CSS
-globs: src/PlayUp/web/**/*.{css,tsx,ts,md}, src/DesignSystem/web/**/*.{css,tsx,ts,md}
+globs: src/PlayUp/web/**/*.{tsx,css}, src/PlayUp/web/src/{app-theme,playup-ui,layout}/**/*.ts, src/PlayUp/web/src/pages/**/*{Presentation,Tone}*.ts, src/PlayUp/web/docs/design-system.md, src/DesignSystem/web/**/*.{tsx,css}, src/DesignSystem/web/src/**/*.ts, src/DesignSystem/web/**/*.md
 alwaysApply: false
 ---
 
@@ -55,7 +55,7 @@ Specimens use real DS components only. `design-lab.css` = harness (layout/boards
 ## Anti-patterns
 
 - Inventing a parallel mini-system in page CSS when a foundation should exist
-- Expanding foundations “just in case” without a real reuse need (`no-cargo-cult.mdc`)
+- Expanding foundations “just in case” without a real reuse need (`general.mdc`)
 - Changing tokens/foundations without playground/Lab + `docs/design-system.md` when the public API or budget changes
 - Second Form/Dialog/Toast gallery in Foundations (Lab owns those specimens)
 - Migrating all pages in a big-bang — apply `docs/page-migration.md` when a product task already touches the page
