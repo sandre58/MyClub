@@ -7,6 +7,12 @@ Contributor-facing documentation for **MyClub**. Product vision, detailed archit
 | [Guides](guides/README.md) | Developer guides (growing with the codebase) |
 | [Local persistence](guides/local-persistence.md) | PostgreSQL 18 via Docker Compose, secrets, migrations, Compose vs Testcontainers |
 | [HTTP API contract](guides/http-api-contract.md) | Phase 12.8 Host JSON conventions (string enums, named DTOs, ProblemDetails) |
+| [Host exposure](guides/host-exposure.md) | Host listen URLs and local-only assumptions |
+| [Media](guides/media.md) | Transverse Media capability (storage and `/api/media` endpoints) |
+| [Cup structure forms](guides/cup-structure-forms.md) | The three persisted shapes of a Cup phase |
+| [Critical paths](audit/critical-paths.md) | Coverage snapshot of the critical scenarios, E2E layers |
+| [Design system split](audit/design-system-split.md) | What belongs to the core and to the Play'Up layers |
+| [Structure lifecycle](design/structure-lifecycle/) | Design contracts and recipe protocols for the Structure lifecycle |
 
 ## Canonical sources
 

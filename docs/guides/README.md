@@ -6,6 +6,7 @@
 | [Host exposure](host-exposure.md) | Play'Up Host listen URLs, local-only assumptions (decision A), misuse scenarios S3–S4, C1 dev guardrails |
 | [HTTP API contract](http-api-contract.md) | Phase 12.8 Host JSON conventions (string enums, named DTOs, ProblemDetails) |
 | [Media](media.md) | Transverse Media capability (schema `media`, local storage, `/api/media` endpoints) |
+| [Cup structure forms](cup-structure-forms.md) | The three persisted shapes of a Cup phase |
 
 Also:
 
