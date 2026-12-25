@@ -15,16 +15,13 @@ import {
 import { ConfirmDialog } from '@myclub/design-system';
 import { DropDownButton } from '@myclub/design-system';
 import { RatioMessageGauge } from '@myclub/design-system';
-import { TextLink } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import {
   CreateMatchesIcon,
   DrawPendingIcon,
-  EmptySelectionIcon,
   PersonIcon,
   TrashIcon,
   UnlockIcon,
-  ViewIcon,
 } from '../../../playup-ui/icons/contentIcons';
 import { SettingsNavIcon } from '../../../playup-ui/icons/shellIcons';
 import { notify } from '@myclub/design-system';
@@ -35,12 +32,7 @@ import type {
   StructureMatchProductionGauge,
   StructureStageHubSummary,
 } from '../../../types';
-import {
-  EmptyState,
-  LoadingState,
-  MutationError,
-  PendingLabel,
-} from '../../../ui';
+import { LoadingState, MutationError, PendingLabel } from '../../../ui';
 import { StructureDrawReadinessChecklist } from '../draw/StructureDrawReadinessChecklist';
 import { StructureOperationalRatioGauge } from './StructureOperationalGauge';
 import type { DrawCtaPoolTone } from '../draw/structureDrawCtaPool';
@@ -54,7 +46,6 @@ import {
   drawPoolToneToRatioGaugeTone,
   operationalStripPoolTone,
   resolvePlaceOccupancyTone,
-  resolveResolvedPoolTone,
 } from './structureOperationalCopy';
 import {
   isCompletedStageStatus,
@@ -70,10 +61,6 @@ import { CupMatchProductionFoldableSection } from '../matchs/CupMatchProductionF
 import { cupMatchProductionShowsPerRoundBreakdown } from '../matchs/cupMatchProductionPresentation';
 import { shouldShowCupEntryMaterializedMatchesStartAlert } from '../matchs/cupMatchProductionPresentation';
 import { StructureMatchPhaseProgressGauge } from '../matchs/StructureMatchPhaseProgressGauge';
-import {
-  StructurePhaseDraftMatchsPrepare,
-  StructurePhaseMatchsLifecycleBlock,
-} from '../matchs/StructurePhaseMatchsLifecycleBlock';
 import {
   resolveAsideMatchsStripContent,
   shouldShowMatchsSection,
@@ -120,13 +107,11 @@ import { SwissNextRoundPreviewDialog } from '../matchs/SwissNextRoundPreviewDial
 import { swissServerBlockersDisplayedInMatchs } from '../matchs/swissGenerateNextRoundStructure';
 import { resolveMatchExploitationProgress } from '../matchs/structureMatchsSectionUi';
 import {
-  resolveDrawPoolMeterCopy,
   resolveGroupsPlacementMeterCopy,
   resolvePlaceOccupancyMeterCopy,
 } from './structureOperationalStripMessages';
 import { StripSection } from './structureOperationalStripSection';
 import {
-  StripDrawAppliedPanel,
   StripOperationalMessage,
   type StripOperationalMessageKind,
 } from './structureOperationalStripUi';
@@ -283,7 +268,6 @@ export function StructurePhaseOperationalStrip({
   showPlaces,
   showDraw,
   competitionId,
-  competitionStatus,
   stage,
   structureStages,
   presentation,
@@ -292,7 +276,6 @@ export function StructurePhaseOperationalStrip({
   layoutVariant = 'composition',
   placesStripLayout = 'full',
   compositionDrawColumnHead = false,
-  omitLifecycle = false,
 }: {
   placement: StructurePlacementOperationalSectionProps | null;
   showPlaces: boolean;
@@ -309,7 +292,7 @@ export function StructurePhaseOperationalStrip({
   placesStripLayout?: PlacesStripLayout;
   /** Composition band: PanelHead owns the draw title in the standalone draw column. */
   compositionDrawColumnHead?: boolean;
-  /** When true, MatchesColumn (if rendered) omits lifecycle CTAs — fiche header owns lifecycle. */
+  /** Accepted from callers; the strip renders no lifecycle CTAs — fiche header owns lifecycle. */
   omitLifecycle?: boolean;
 }) {
   const { t } = useTranslation('structure');
@@ -407,14 +390,9 @@ export function StructurePhaseOperationalStrip({
   }
 
   const compositionStack = layoutVariant === 'composition';
-  const stripSectionTitlePresentation = compositionStack ? 'subtitle' : 'chip';
-  const placesTitlePresentation = compositionStack ? 'hidden' : 'chip';
-  const drawTitlePresentation =
-    compositionStack && compositionDrawColumnHead
-      ? 'hidden'
-      : compositionStack
-        ? 'subtitle'
-        : stripSectionTitlePresentation;
+  const drawTitlePresentation = compositionDrawColumnHead
+    ? 'hidden'
+    : 'subtitle';
 
   const sectionIndex = (kind: StripSectionKind) =>
     visibleSections.indexOf(kind) + 1;
@@ -423,8 +401,6 @@ export function StructurePhaseOperationalStrip({
     showPlaces && placement ? (
       <PlacesColumn
         index={sectionIndex('places')}
-        titleChipRefreshing={structureHubBackgroundRefresh}
-        titlePresentation={placesTitlePresentation}
         structureHubBackgroundRefresh={structureHubBackgroundRefresh}
         {...placement}
       />
@@ -436,7 +412,6 @@ export function StructurePhaseOperationalStrip({
         index={sectionIndex('draw')}
         titleChipRefreshing={structureHubBackgroundRefresh}
         titlePresentation={drawTitlePresentation}
-        compositionLayout={compositionStack}
         structureHubBackgroundRefresh={structureHubBackgroundRefresh}
         {...placement}
         formatKind={stage.formatKind}
@@ -444,14 +419,9 @@ export function StructurePhaseOperationalStrip({
       />
     ) : null;
 
-  const asideMatchsLayout = layoutVariant === 'aside-matchs';
-
   const matchesColumn = (
     <MatchesColumn
       index={sectionIndex('matches')}
-      titleChipRefreshing={structureHubBackgroundRefresh}
-      competitionId={competitionId}
-      competitionStatus={competitionStatus}
       stage={stage}
       structureStages={structureStages}
       presentation={presentation}
@@ -462,21 +432,16 @@ export function StructurePhaseOperationalStrip({
       materializeConfirmOpen={materializeConfirmOpen}
       setMaterializeConfirmOpen={setMaterializeConfirmOpen}
       onOpenSwissPreview={openSwissPreview}
-      omitLifecycle={asideMatchsLayout || omitLifecycle}
-      hideSectionHead={asideMatchsLayout}
       placement={placement}
     />
   );
 
-  const stripSections =
-    layoutVariant === 'aside-matchs'
-      ? [withStripChildKey(matchesColumn, 'matches')]
-      : compositionStack
-        ? joinCompositionPlaceAssignmentSections(placesColumn, drawColumn, {
-            showPlaces,
-            showDraw,
-          })
-        : [];
+  const stripSections = compositionStack
+    ? joinCompositionPlaceAssignmentSections(placesColumn, drawColumn, {
+        showPlaces,
+        showDraw,
+      })
+    : [withStripChildKey(matchesColumn, 'matches')];
 
   return (
     <>
@@ -590,8 +555,6 @@ export function StructurePhaseOperationalStrip({
 function PlacesColumn(
   props: StructurePlacementOperationalSectionProps & {
     index: number;
-    titleChipRefreshing?: boolean;
-    titlePresentation?: 'chip' | 'subtitle' | 'hidden';
     structureHubBackgroundRefresh?: boolean;
   },
 ) {
@@ -667,8 +630,7 @@ function PlacesColumn(
     <StripSection
       index={props.index}
       title={t('fiche.operational.cluster.places')}
-      titlePresentation={props.titlePresentation}
-      titleChipRefreshing={props.titleChipRefreshing}
+      titlePresentation="hidden"
     >
       <SectionUpdatingBody
         updating={
@@ -735,74 +697,21 @@ function DrawColumn(
     index: number;
     drawApplied: boolean;
     titleChipRefreshing?: boolean;
-    titlePresentation?: 'chip' | 'subtitle' | 'hidden';
-    /** Composition band: resolved pool meter lives on Qualifiés. */
-    compositionLayout?: boolean;
+    titlePresentation?: 'subtitle' | 'hidden';
     structureHubBackgroundRefresh?: boolean;
     formatKind?: StructureStageHubSummary['formatKind'];
   },
 ) {
-  const compactIcon =
-    'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact';
   const compactDangerIcon =
     'ds-btn ds-btn--destructive ds-icon-button ds-icon-button--compact';
 
   const { t } = useTranslation('structure');
   const { t: tDraw } = useTranslation('draw');
 
-  const capacity = props.placesN;
-  const unknownCapacity = capacity == null || capacity <= 0;
-  const poolTone =
-    !unknownCapacity && capacity != null
-      ? resolveResolvedPoolTone(props.poolFilled, capacity)
-      : 'neutral';
-
   const showActivate = props.showActivateDrawCta;
   const drawEngaged = props.showDrawCta;
   const deactivateBlocked =
     props.hasNonCancelledDraw || props.deactivateDrawPending;
-
-  const toolbar =
-    drawEngaged && props.canEditDraw ? (
-      <>
-        <Tooltip content={t('fiche.drawParamsAction')}>
-          <button
-            type="button"
-            className={compactIcon}
-            aria-label={t('fiche.drawParamsAction')}
-            onClick={props.onEditDrawParams}
-          >
-            <SettingsNavIcon size="sm" />
-          </button>
-        </Tooltip>
-        <Tooltip
-          content={
-            props.hasNonCancelledDraw
-              ? t('regulation.deactivateDrawBlockedHint')
-              : t('fiche.deactivateDraw')
-          }
-        >
-          <span className="structure-operational-tile__action-wrap">
-            <button
-              type="button"
-              className={compactDangerIcon}
-              disabled={deactivateBlocked}
-              aria-label={t('fiche.deactivateDraw')}
-              onClick={props.onDeactivateDraw}
-            >
-              {props.deactivateDrawPending ? (
-                <span
-                  className="ds-spinner ds-spinner--sm"
-                  aria-hidden="true"
-                />
-              ) : (
-                <TrashIcon size="sm" />
-              )}
-            </button>
-          </span>
-        </Tooltip>
-      </>
-    ) : null;
 
   const drawBlockedNote =
     props.showCreateBlockedCaption && props.createBlockedShort ? (
@@ -843,14 +752,7 @@ function DrawColumn(
       <span className="structure-operational-tile__action-wrap">
         <button
           type="button"
-          className={[
-            compactDangerIcon,
-            props.compositionLayout
-              ? 'structure-operational-strip__composition-draw-deactivate'
-              : null,
-          ]
-            .filter(Boolean)
-            .join(' ')}
+          className={`${compactDangerIcon} structure-operational-strip__composition-draw-deactivate`}
           disabled={deactivateBlocked}
           aria-label={t('fiche.deactivateDraw')}
           onClick={props.onDeactivateDraw}
@@ -912,12 +814,11 @@ function DrawColumn(
   let body: ReactNode;
 
   const readOnlyCompletedFinal = props.stageStatus === 'Completed';
-  const compositionExploitation =
-    props.compositionLayout &&
-    !shouldShowCompositionPrepActions(props.compositionTileMode ?? 'prep');
+  const compositionExploitation = !shouldShowCompositionPrepActions(
+    props.compositionTileMode ?? 'prep',
+  );
 
   const showDrawReadinessChecklist =
-    props.compositionLayout &&
     shouldShowCompositionPrepActions(props.compositionTileMode ?? 'prep') &&
     drawEngaged &&
     !props.drawApplied &&
@@ -947,7 +848,7 @@ function DrawColumn(
     );
   } else if (readOnlyCompletedFinal && drawEngaged) {
     if (props.drawApplied) {
-      body = props.compositionLayout ? (
+      body = (
         <div className="structure-operational-strip__composition-draw">
           <StripOperationalMessage kind="success">
             {t('fiche.operational.draw.appliedMessage')}
@@ -958,21 +859,6 @@ function DrawColumn(
             { variant: 'secondary', viewDrawWorkflow: true },
           )}
         </div>
-      ) : (
-        <StripDrawAppliedPanel
-          message={t('fiche.operational.draw.appliedMessage')}
-          action={
-            <button
-              type="button"
-              className={secondaryBtn}
-              data-action="view-draw-workflow"
-              onClick={props.onOpenDrawWorkflow}
-            >
-              <ViewIcon size="sm" />
-              {t('fiche.viewDrawWorkflow')}
-            </button>
-          }
-        />
       );
     } else {
       body = (
@@ -981,13 +867,13 @@ function DrawColumn(
         </StripOperationalMessage>
       );
     }
-  } else if (props.compositionLayout && showActivate) {
+  } else if (showActivate) {
     body = (
       <div className="structure-operational-strip__composition-draw">
         {compositionLaunchButton(t('fiche.activateDraw'), props.onActivateDraw)}
       </div>
     );
-  } else if (props.compositionLayout && drawEngaged) {
+  } else if (drawEngaged) {
     const launchLabel = props.drawApplied
       ? t('fiche.viewDrawWorkflow')
       : t('fiche.performDraw');
@@ -1053,158 +939,6 @@ function DrawColumn(
         {drawReadinessList}
       </div>
     );
-  } else if (showActivate) {
-    body = (
-      <div className="structure-operational-strip__empty">
-        <EmptyState
-          variant="idle"
-          action={
-            <button
-              type="button"
-              className={primaryBtn}
-              onClick={props.onActivateDraw}
-            >
-              <DrawPendingIcon size="sm" />
-              {t('fiche.activateDraw')}
-            </button>
-          }
-        >
-          {t('fiche.operational.draw.activateHint')}
-        </EmptyState>
-      </div>
-    );
-  } else if (drawEngaged && props.drawApplied) {
-    body = (
-      <>
-        {props.staleDrawResolutionPanel}
-        <StripDrawAppliedPanel
-          message={t('fiche.operational.draw.appliedMessage')}
-          action={
-            <button
-              type="button"
-              className={secondaryBtn}
-              data-action="view-draw-workflow"
-              onClick={props.onOpenDrawWorkflow}
-            >
-              <ViewIcon size="sm" />
-              {t('fiche.viewDrawWorkflow')}
-            </button>
-          }
-        />
-      </>
-    );
-  } else if (drawEngaged) {
-    const drawLabel = props.activeDraw
-      ? t('fiche.openDrawWorkflow')
-      : t('fiche.performDraw');
-    const poolMeter = resolveDrawPoolMeterCopy({
-      t,
-      filled: props.poolFilled,
-      capacity,
-      unknownCapacity,
-    });
-    const showDrawPoolGauge =
-      props.showResolvedPoolGauge &&
-      !unknownCapacity &&
-      !props.compositionLayout;
-
-    body = (
-      <>
-        {showDrawPoolGauge ? (
-          <MetricRow
-            aside={
-              <RatioAside
-                current={props.poolFilled}
-                capacity={capacity}
-                label={t('fiche.drawCtaTeamsCaption')}
-                poolTone={poolTone}
-              />
-            }
-            meter={
-              <>
-                {drawBlockedNote ? (
-                  <div className="structure-operational-strip__message-stack">
-                    {drawBlockedNote}
-                  </div>
-                ) : null}
-                <MetricGaugeBlock
-                  message={poolMeter.text}
-                  messageKind={poolMeter.kind}
-                  gauge={
-                    <StructureOperationalRatioGauge
-                      current={props.poolFilled}
-                      capacity={capacity}
-                      caption={t('fiche.drawCtaTeamsCaption')}
-                      ariaLabel={t('fiche.operational.placement.poolMeterAria')}
-                      poolTone={poolTone}
-                      layout="trackOnly"
-                    />
-                  }
-                />
-              </>
-            }
-          />
-        ) : (
-          <>
-            {drawBlockedNote ? (
-              <div className="structure-operational-strip__message-stack">
-                {drawBlockedNote}
-              </div>
-            ) : null}
-            {!props.compositionLayout ? (
-              <StripOperationalMessage kind={poolMeter.kind}>
-                {poolMeter.text}
-              </StripOperationalMessage>
-            ) : null}
-          </>
-        )}
-        <div className="structure-operational-strip__section-actions">
-          {props.showDrawCta ? (
-            props.blockPerformDrawCta ? (
-              <Tooltip content={props.createBlockedShort ?? drawLabel}>
-                <span className="structure-operational-tile__action-wrap">
-                  <button type="button" className={primaryBtn} disabled>
-                    <DrawPendingIcon size="sm" />
-                    {drawLabel}
-                  </button>
-                </span>
-              </Tooltip>
-            ) : (
-              <button
-                type="button"
-                className={primaryBtn}
-                onClick={
-                  props.activeDraw
-                    ? props.onOpenDrawWorkflow
-                    : props.onOpenDrawWorkflow
-                }
-              >
-                <DrawPendingIcon size="sm" />
-                {drawLabel}
-              </button>
-            )
-          ) : null}
-          {props.showReleaseCta ? (
-            <button
-              type="button"
-              className={secondaryBtn}
-              disabled={props.releasePending || props.releaseDisabled}
-              title={props.releaseDisabledReason ?? undefined}
-              onClick={props.onReleasePlacements}
-            >
-              {props.releasePending ? (
-                <PendingLabel>{tDraw('releasingPlacements')}</PendingLabel>
-              ) : (
-                <>
-                  <UnlockIcon size="sm" />
-                  {props.releaseButtonLabel}
-                </>
-              )}
-            </button>
-          ) : null}
-        </div>
-      </>
-    );
   } else {
     body = (
       <StripOperationalMessage kind="info">
@@ -1224,7 +958,6 @@ function DrawColumn(
         ) : undefined
       }
       titleChipRefreshing={props.titleChipRefreshing}
-      toolbar={props.compositionLayout ? null : toolbar}
     >
       <SectionUpdatingBody
         updating={
@@ -1246,7 +979,6 @@ function renderMatchProductionPrerequisiteGauge(
   t: TFunction<'structure'>,
   gauge: StructureMatchProductionGauge,
   compositionMode: CompositionTileMode,
-  asideMatchsTile: boolean,
 ): ReactNode {
   switch (gauge.messageCode) {
     case 'PrerequisiteComposition':
@@ -1256,11 +988,7 @@ function renderMatchProductionPrerequisiteGauge(
           resolved={gauge.current}
           total={gauge.capacity}
           mode={compositionMode}
-          className={
-            asideMatchsTile
-              ? 'structure-phase-match-tile__roster-resolution-gauge'
-              : undefined
-          }
+          className="structure-phase-match-tile__roster-resolution-gauge"
         />
       );
     case 'PrerequisiteCupEntryRound':
@@ -1305,9 +1033,6 @@ function renderMatchProductionPrerequisiteGauge(
 
 function MatchesColumn({
   index,
-  titleChipRefreshing,
-  competitionId,
-  competitionStatus,
   stage,
   structureStages,
   presentation,
@@ -1318,14 +1043,9 @@ function MatchesColumn({
   materializeConfirmOpen: _materializeConfirmOpen,
   setMaterializeConfirmOpen,
   onOpenSwissPreview,
-  omitLifecycle = false,
-  hideSectionHead = false,
   placement: _placement = null,
 }: {
   index: number;
-  titleChipRefreshing?: boolean;
-  competitionId: string;
-  competitionStatus: CompetitionStatus;
   stage: StructureStageHubSummary;
   structureStages: readonly StructureStageHubSummary[];
   presentation: MaterializePresentation | null;
@@ -1336,8 +1056,6 @@ function MatchesColumn({
   materializeConfirmOpen: boolean;
   setMaterializeConfirmOpen: (open: boolean) => void;
   onOpenSwissPreview: (returnFocusRef: RefObject<HTMLElement | null>) => void;
-  omitLifecycle?: boolean;
-  hideSectionHead?: boolean;
   placement?: StructurePlacementOperationalSectionProps | null;
 }) {
   const { t } = useTranslation('structure');
@@ -1346,7 +1064,6 @@ function MatchesColumn({
   const swissGaugeLegendId = useId();
 
   const materialize = stage.materialize;
-  const asideMatchsTile = hideSectionHead;
   const hubProduction = stage.matchProductionPresentation;
   const gaugeView = resolveMatchProductionGaugeView(stage);
   const gaugeRatio = gaugeView?.ratio ?? null;
@@ -1355,7 +1072,6 @@ function MatchesColumn({
   const showMaterializeCta = matchProductionMaterializeVisible(stage);
   const showDematerializeCta = matchProductionDematerializeVisible(stage);
   const asideStripContent = resolveAsideMatchsStripContent(stage, presentation);
-  const showViewMatchesLink = asideStripContent.showViewMatchesLink;
 
   const showProduction = shouldShowProductionInMatchsSection(stage);
 
@@ -1381,9 +1097,6 @@ function MatchesColumn({
         }
       : { text: '', kind: 'info' as StripOperationalMessageKind };
 
-  const productionBusy =
-    materializeMutation.isPending || dematerializeMutation.isPending;
-
   const ratioLabel =
     productionGaugeMode === 'determined'
       ? t('fiche.operational.production.determinedRatioLabel')
@@ -1395,12 +1108,6 @@ function MatchesColumn({
     productionGaugeMode === 'determined'
       ? t('fiche.operational.production.meterCaptionDetermined')
       : t('fiche.operational.production.meterCaptionMatches');
-
-  const toolbar = showViewMatchesLink ? (
-    <TextLink to={`/stages/${stage.stageId}/matches`}>
-      {t('fiche.materialize.viewPhaseMatches')}
-    </TextLink>
-  ) : null;
 
   const canShowMetric =
     showProduction && gaugeRatio != null && hubProduction != null;
@@ -1539,26 +1246,6 @@ function MatchesColumn({
           }
         />
       );
-    } else if (
-      showProduction &&
-      materialize &&
-      !asideMatchsTile &&
-      gaugeRatio == null &&
-      prerequisiteGauge == null
-    ) {
-      productionGauge = (
-        <div className="structure-operational-strip__empty">
-          <EmptyState
-            variant="idle"
-            icon={<EmptySelectionIcon size="lg" />}
-            title={
-              presentation === 'blocked'
-                ? materializeDisabledCaption(materialize, t, stage)
-                : t('fiche.operational.production.emptyStructuralTitle')
-            }
-          />
-        </div>
-      );
     }
   }
 
@@ -1582,12 +1269,10 @@ function MatchesColumn({
           t,
           prerequisiteGauge,
           asideCompositionMode,
-          asideMatchsTile,
         )
       : null;
 
   const asideBlockedCompactMessage =
-    asideMatchsTile &&
     showProduction &&
     hubProduction?.showPrimaryGauge !== false &&
     frozenPartial == null &&
@@ -1601,24 +1286,17 @@ function MatchesColumn({
       </StripOperationalMessage>
     ) : null;
 
-  const asideCompactProblemSlot =
-    asideMatchsTile && asideBlockedCompactMessage ? (
-      <div className="structure-operational-strip__aside-problem">
-        {asideBlockedCompactMessage}
-      </div>
-    ) : null;
+  const asideCompactProblemSlot = asideBlockedCompactMessage ? (
+    <div className="structure-operational-strip__aside-problem">
+      {asideBlockedCompactMessage}
+    </div>
+  ) : null;
 
-  const asidePrerequisiteSlot =
-    asideMatchsTile && prerequisiteGaugeSection ? (
-      <div className="structure-operational-strip__aside-problem">
-        {prerequisiteGaugeSection}
-      </div>
-    ) : null;
-
-  const stripPrerequisiteSlot =
-    !asideMatchsTile && prerequisiteGaugeSection != null
-      ? prerequisiteGaugeSection
-      : null;
+  const asidePrerequisiteSlot = prerequisiteGaugeSection ? (
+    <div className="structure-operational-strip__aside-problem">
+      {prerequisiteGaugeSection}
+    </div>
+  ) : null;
 
   const productionLeadingActions =
     asideStripContent.showProductionLeadingActions ? (
@@ -1786,13 +1464,7 @@ function MatchesColumn({
   let matchesContent: ReactNode;
 
   if (stage.status === 'Draft') {
-    matchesContent = omitLifecycle ? null : (
-      <StructurePhaseDraftMatchsPrepare
-        competitionId={competitionId}
-        stage={stage}
-        competitionStatus={competitionStatus}
-      />
-    );
+    matchesContent = null;
   } else if (stage.status === 'Completed') {
     const progress = stage.lifecycle?.matchProgress;
     matchesContent =
@@ -1872,81 +1544,49 @@ function MatchesColumn({
         />
       ) : null;
 
-    if (asideMatchsTile) {
-      matchesContent = (
-        <>
-          {productionGaugeBlock}
-          {entryMaterializedMatchesStartAlert}
-          {asideCompactProblemSlot}
-          {productionErrors}
-          {exploitationGauge}
-          {swissReadyGenerateGuidanceBlock}
-          {swissDualRow ? (
-            <>
-              <div className="structure-operational-strip__production-actions structure-operational-strip__production-actions--tile structure-operational-strip__production-actions--tile-dual">
-                {swissNextRoundBlock}
-                {productionLeadingActions}
-              </div>
-            </>
-          ) : (
-            <>
+    matchesContent = (
+      <>
+        {productionGaugeBlock}
+        {entryMaterializedMatchesStartAlert}
+        {asideCompactProblemSlot}
+        {productionErrors}
+        {exploitationGauge}
+        {swissReadyGenerateGuidanceBlock}
+        {swissDualRow ? (
+          <>
+            <div className="structure-operational-strip__production-actions structure-operational-strip__production-actions--tile structure-operational-strip__production-actions--tile-dual">
               {swissNextRoundBlock}
-              {productionLeadingActions ? (
-                <div
-                  className={
-                    showMaterializeCta && showDematerializeCta
-                      ? 'structure-operational-strip__production-actions structure-operational-strip__production-actions--tile structure-operational-strip__production-actions--tile-dual'
-                      : 'structure-operational-strip__production-actions structure-operational-strip__production-actions--tile'
-                  }
-                >
-                  {productionLeadingActions}
-                </div>
-              ) : null}
-            </>
-          )}
-          {asidePrerequisiteSlot}
-          {followUpMessage}
-        </>
-      );
-    } else {
-      matchesContent = (
-        <>
-          {productionGaugeBlock}
-          {entryMaterializedMatchesStartAlert}
-          {followUpMessage}
-          {productionErrors}
-          {exploitationGauge}
-          {swissReadyGenerateGuidanceBlock}
-          {swissNextRoundBlock}
-          {omitLifecycle && productionLeadingActions ? (
-            <div className="structure-operational-strip__production-actions structure-operational-strip__production-actions--tile">
               {productionLeadingActions}
             </div>
-          ) : null}
-          {omitLifecycle ? null : (
-            <StructurePhaseMatchsLifecycleBlock
-              competitionId={competitionId}
-              stage={stage}
-              productionBusy={productionBusy}
-              leadingActions={productionLeadingActions}
-            />
-          )}
-          {stripPrerequisiteSlot}
-        </>
-      );
-    }
+          </>
+        ) : (
+          <>
+            {swissNextRoundBlock}
+            {productionLeadingActions ? (
+              <div
+                className={
+                  showMaterializeCta && showDematerializeCta
+                    ? 'structure-operational-strip__production-actions structure-operational-strip__production-actions--tile structure-operational-strip__production-actions--tile-dual'
+                    : 'structure-operational-strip__production-actions structure-operational-strip__production-actions--tile'
+                }
+              >
+                {productionLeadingActions}
+              </div>
+            ) : null}
+          </>
+        )}
+        {asidePrerequisiteSlot}
+        {followUpMessage}
+      </>
+    );
   }
-
-  const effectiveToolbar = hideSectionHead ? null : toolbar;
 
   return (
     <StripSection
       index={index}
       sectionId="operational-matchs"
       title={t('fiche.operational.cluster.matches')}
-      titleChipRefreshing={titleChipRefreshing}
-      titlePresentation={hideSectionHead ? 'hidden' : 'chip'}
-      toolbar={effectiveToolbar}
+      titlePresentation="hidden"
     >
       {matchesContent}
     </StripSection>

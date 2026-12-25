@@ -667,7 +667,6 @@
         "title": "Occupation des places",
         "groupPlacer": "Placer",
         "groupDraw": "Tirage",
-        "poolMeterAria": "Équipes résolues pour le tirage",
         "meterAria": "Places occupées sur le tableau",
         "meterCaptionOccupied": "places occupées",
         "ratioLabel_one": "occupée",
@@ -693,7 +692,6 @@
         }
       },
       "draw": {
-        "activateHint": "Affecter aléatoirement les équipes dans la phase.",
         "appliedMessage": "Un tirage au sort a été appliqué pour cette phase.",
         "unavailable": "Le tirage n’est pas disponible pour cette phase.",
         "readiness": {
@@ -706,11 +704,6 @@
           "teamsAllKnownNoQuota": "Équipes connues depuis l’amont : {{current}}",
           "bracketPlacesOccupiedNone": "Places occupées sur le tableau : aucun",
           "bracketPlacesOccupiedCount": "Places occupées sur le tableau : {{count}}"
-        },
-        "stateMessage": {
-          "unknown": "Capacité indisponible pour le vivier de tirage.",
-          "pool": "{{filled}} équipes résolues sur {{capacity}} pour le tirage.",
-          "poolReady": "Toutes les équipes de la phase sont prêtes. Le tirage peut être lancé."
         },
         "loading": "Chargement du tirage…"
       },
@@ -780,7 +773,6 @@
     "teamsCount_one": "{{count}} équipe",
     "teamsCount_other": "{{count}} équipes",
     "statsAria": "Faits de la phase",
-    "openDrawWorkflow": "Ouvrir le tirage",
     "viewDrawWorkflow": "Voir le tirage",
     "performDraw": "Lancer le tirage",
     "activateDraw": "Activer le tirage",
@@ -789,7 +781,6 @@
     "drawParams": "Paramètres du tirage",
     "drawParamsAction": "Paramètres",
     "deactivateDraw": "Désactiver le tirage",
-    "drawCtaTeamsCaption": "résolues",
     "drawModeRandomShort": "Aléatoire",
     "drawModeRandom": "Tirage aléatoire",
     "drawWorkflow": {

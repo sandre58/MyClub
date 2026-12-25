@@ -667,7 +667,6 @@
         "title": "Place occupancy",
         "groupPlacer": "Place",
         "groupDraw": "Draw",
-        "poolMeterAria": "Teams resolved for the draw",
         "meterAria": "Occupied bracket places",
         "meterCaptionOccupied": "places occupied",
         "ratioLabel_one": "occupied",
@@ -694,7 +693,6 @@
       },
       "draw": {
         "loading": "Loading draw state…",
-        "activateHint": "Enable the draw to resolve teams and run an execution.",
         "appliedMessage": "A random draw has been applied for this phase.",
         "unavailable": "Draw is not available for this phase.",
         "readiness": {
@@ -707,11 +705,6 @@
           "teamsAllKnownNoQuota": "Teams known from previous phases: {{current}}",
           "bracketPlacesOccupiedNone": "Occupied places on the draw: none",
           "bracketPlacesOccupiedCount": "Occupied places on the draw: {{count}}"
-        },
-        "stateMessage": {
-          "unknown": "Capacity unavailable for the draw pool.",
-          "pool": "{{filled}} teams resolved out of {{capacity}} for the draw.",
-          "poolReady": "Every team in the phase is ready. You can run the draw."
         }
       },
       "production": {
@@ -780,7 +773,6 @@
     "teamsCount_one": "{{count}} team",
     "teamsCount_other": "{{count}} teams",
     "statsAria": "Phase facts",
-    "openDrawWorkflow": "Open draw",
     "viewDrawWorkflow": "View draw",
     "performDraw": "Run the draw",
     "activateDraw": "Activate draw",
@@ -789,7 +781,6 @@
     "drawParams": "Draw settings",
     "drawParamsAction": "Settings",
     "deactivateDraw": "Deactivate draw",
-    "drawCtaTeamsCaption": "resolved teams",
     "drawModeRandomShort": "Random",
     "drawModeRandom": "Random draw",
     "drawWorkflow": {
