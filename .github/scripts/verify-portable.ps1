@@ -6,6 +6,9 @@
     The folder of the version.
 .PARAMETER Previous
     The folder of an earlier version: installed first, then updated to the package.
+.PARAMETER PreviousDowngrade
+    An older release than -Package. Used only to assert that its update command refuses a newer install.
+    When omitted, -Previous is used; when the latest release matches the built package, pass a strictly older folder here.
 .PARAMETER Version
     The version the application must report when it starts.
 .PARAMETER ForeignBackup
@@ -16,6 +19,7 @@
 param(
     [Parameter(Mandatory = $true)] [string] $Package,
     [string] $Previous,
+    [string] $PreviousDowngrade,
     [string] $Version,
     [string] $ForeignBackup,
     [string] $BackupOutput
@@ -156,7 +160,12 @@ try {
     Assert ((Test-Competition 'Portable check') -and (Test-Media $media)) 'the update lost data'
     Assert (Test-Path -LiteralPath "$install.previous") 'the previous program folder was not kept'
 
-    if ($Previous) {
+    if ($PreviousDowngrade -and (Test-Path -LiteralPath $PreviousDowngrade)) {
+        $downgradeSource = (Resolve-Path -LiteralPath $PreviousDowngrade).Path
+        Invoke-PlayUpExpectFailure $downgradeSource 'update' $install $data 'newer than version'
+        Assert ((Test-Competition 'Portable check') -and (Test-Media $media)) 'a refused downgrade left data unavailable'
+    }
+    elseif ($Previous -and -not $PSBoundParameters.ContainsKey('PreviousDowngrade')) {
         Invoke-PlayUpExpectFailure $Previous 'update' $install $data 'newer than version'
         Assert ((Test-Competition 'Portable check') -and (Test-Media $media)) 'a refused downgrade left data unavailable'
     }

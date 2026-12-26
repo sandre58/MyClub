@@ -410,15 +410,19 @@ jobs:
           path: ${{ runner.temp }}/foreign
 
       # Once a release exists, the package must update an installation of the latest one.
-      - name: Download the latest release
+      - name: Download recent releases
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[].tagName')"
-          if [[ -n "${tag}" ]]; then
-            gh release download "${tag}" --pattern 'playup-win-x64-*.zip' --dir "${RUNNER_TEMP}/release"
-            7z x -o"${RUNNER_TEMP}/previous" "${RUNNER_TEMP}"/release/*.zip >/dev/null
+          mapfile -t tags < <(gh release list --exclude-drafts --exclude-pre-releases --limit 2 --json tagName --jq '.[].tagName')
+          if [[ ${#tags[@]} -ge 1 ]]; then
+            gh release download "${tags[0]}" --pattern 'playup-win-x64-*.zip' --dir "${RUNNER_TEMP}/release-latest"
+            7z x -o"${RUNNER_TEMP}/previous" "${RUNNER_TEMP}"/release-latest/*.zip >/dev/null
+          fi
+          if [[ ${#tags[@]} -ge 2 ]]; then
+            gh release download "${tags[1]}" --pattern 'playup-win-x64-*.zip' --dir "${RUNNER_TEMP}/release-older"
+            7z x -o"${RUNNER_TEMP}/previous-older" "${RUNNER_TEMP}"/release-older/*.zip >/dev/null
           fi
 
       # Windows PowerShell 5.1, the version of a machine where nothing can be installed.
@@ -427,7 +431,10 @@ jobs:
         run: |
           $previous = Join-Path $env:RUNNER_TEMP 'previous'
           if (-not (Test-Path -LiteralPath $previous)) { $previous = '' }
+          $previousOlder = Join-Path $env:RUNNER_TEMP 'previous-older'
+          if (-not (Test-Path -LiteralPath $previousOlder)) { $previousOlder = '' }
           .github/scripts/verify-portable.ps1 -Package "$env:RUNNER_TEMP/package" -Previous $previous `
+            -PreviousDowngrade $previousOlder `
             -ForeignBackup "$env:RUNNER_TEMP/foreign/docker.zip" `
             -BackupOutput "$env:RUNNER_TEMP/backup"
 
