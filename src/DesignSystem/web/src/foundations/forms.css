@@ -635,6 +635,7 @@
   font-size: var(--text-label);
   font-weight: var(--font-weight-semibold);
   line-height: var(--leading-tight);
+  text-align: start;
   cursor: pointer;
   transition:
     border-color var(--motion-duration) var(--motion-easing),
