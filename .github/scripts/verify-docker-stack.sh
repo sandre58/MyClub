@@ -92,15 +92,18 @@ playup restore "${backup}"
 curl -sf -o /dev/null "${url}/api/media/${media}/content" || fail "the second restore lost the media file"
 
 # start refuses a newer image without update (installed-release.json vs image version).
-playup stop
-docker rm playup-prod-app-1 playup-prod-postgres-1 >/dev/null
-PLAYUP_DB_PASSWORD="$(grep '^PLAYUP_DB_PASSWORD=' "${data}/docker.env" | cut -d= -f2-)" \
-  docker compose --env-file "${data}/docker.env" --file "${stack}/compose.yml" --file "${stack}/compose.build.yml" \
-  build --build-arg VERSION=9.9.9-start-guard app >/dev/null
-if refusal="$(NO_COLOR=1 playup start 2>&1)"; then fail "start upgraded without update"; fi
-tr '\n|' '  ' <<< "${refusal}" | tr -s ' ' | grep -q 'Run .update. instead of .start' || fail "start refused for another reason: ${refusal}"
-playup update ${build[@]+"${build[@]}"}
-curl -sf "${url}/health/ready" >/dev/null || fail "update did not recover after a refused start"
+# Needs compose.build.yml; release archives ship only the pre-built image.
+if [[ -z "${PLAYUP_STACK_DIR:-}" ]]; then
+  playup stop
+  docker rm playup-prod-app-1 playup-prod-postgres-1 >/dev/null
+  PLAYUP_DB_PASSWORD="$(grep '^PLAYUP_DB_PASSWORD=' "${data}/docker.env" | cut -d= -f2-)" \
+    docker compose --env-file "${data}/docker.env" --file "${stack}/compose.yml" --file "${stack}/compose.build.yml" \
+    build --build-arg VERSION=9.9.9-start-guard app >/dev/null
+  if refusal="$(NO_COLOR=1 playup start 2>&1)"; then fail "start upgraded without update"; fi
+  tr '\n|' '  ' <<< "${refusal}" | tr -s ' ' | grep -q 'Run .update. instead of .start' || fail "start refused for another reason: ${refusal}"
+  playup update ${build[@]+"${build[@]}"}
+  curl -sf "${url}/health/ready" >/dev/null || fail "update did not recover after a refused start"
+fi
 
 playup update
 curl -sf "${url}/api/competitions" | grep -q 'Stack check' || fail "the update lost the competition"
