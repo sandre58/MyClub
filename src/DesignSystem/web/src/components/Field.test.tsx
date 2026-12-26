@@ -58,6 +58,20 @@ describe('Field', () => {
     );
   });
 
+  it('allows multiple children when htmlFor is omitted', () => {
+    render(
+      <Field label="Ranking criteria">
+        <p className="ds-field__message ds-field__message--hint">
+          Reorder list
+        </p>
+        <button type="button">Points</button>
+      </Field>,
+    );
+
+    expect(screen.getByText('Ranking criteria')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Points' })).toBeInTheDocument();
+  });
+
   it('merges aria-describedby when the control already references another id', () => {
     const controlId = 'format-select';
 
