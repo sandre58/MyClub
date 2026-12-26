@@ -23,7 +23,13 @@ if [[ "${actual}" != "${sha256}" ]]; then
   exit 1
 fi
 
-unzip -q "${work}/postgresql.zip" 'pgsql/bin/*' 'pgsql/lib/*' 'pgsql/share/*' -d "${work}"
+# Git Bash does not always have unzip: the tar of Windows also reads zip archives.
+if command -v unzip >/dev/null; then
+  unzip -q "${work}/postgresql.zip" 'pgsql/bin/*' 'pgsql/lib/*' 'pgsql/share/*' -d "${work}"
+else
+  "$(cygpath -u "${SYSTEMROOT}")/System32/tar.exe" -xf "$(cygpath -w "${work}/postgresql.zip")" \
+    -C "$(cygpath -w "${work}")" pgsql/bin pgsql/lib pgsql/share
+fi
 mkdir -p "${out}"
 cp -R "${work}/pgsql/bin" "${work}/pgsql/lib" "${work}/pgsql/share" "${out}/"
 
