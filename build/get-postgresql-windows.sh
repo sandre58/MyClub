@@ -4,7 +4,7 @@
 set -euo pipefail
 
 version="18.7-1"
-sha256=""
+sha256="ead0bbc27fb678fa24dcf86b738981323042abd073c744103bf7f3aed23f9a33"
 
 if [[ $# -ne 1 ]]; then
   echo "Usage: $0 <output folder>" >&2
