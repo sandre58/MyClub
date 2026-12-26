@@ -59,8 +59,20 @@ function Invoke-PlayUpExpectFailure([string] $folder, [string] $command, [string
     $script = Join-Path $folder 'playup.ps1'
     $options = @($command, '-InstallDirectory', $installDir, '-DataDirectory', $dataDir)
     $shell = Get-PlayUpShell
-    $output = & $shell.Path -NoProfile @($shell.Bypass) -File $script @options 2>&1 | Out-String
-    if ($LASTEXITCODE -eq 0) { throw "'$command' was expected to fail for install/data paths." }
+    $output = ''
+    $exitCode = 0
+  # A failing child prints to stderr; with Stop, that would abort this verifier.
+  $previous = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $output = & $shell.Path -NoProfile @($shell.Bypass) -File $script @options 2>&1 | Out-String
+        $exitCode = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previous
+    }
+
+    if ($exitCode -eq 0) { throw "'$command' was expected to fail for install/data paths." }
     if ($output -notmatch $pattern) { throw "unexpected refusal: $output" }
 }
 
