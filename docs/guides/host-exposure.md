@@ -129,6 +129,12 @@ A refused bind ends the process with exit code **1**, so scripts and service man
 
 Development keeps **warn-only** behaviour (no startup block).
 
+## Container
+
+In the [production stack](install-docker.md) the Host listens on all interfaces **inside its container**, because Docker forwards the published port to the container's network interface, not to its loopback. The stack therefore sets `PlayUp:Host:AllowNonLoopbackBind=true`, and the protection is the published address: `127.0.0.1:5290` accepts connections from this machine only. PostgreSQL has no published port.
+
+Do not remove `127.0.0.1` from the `ports` entry: Docker would then publish the anonymous API on every interface, and on Linux its rules bypass the usual host firewall. Containers of the same stack can reach the application and the database.
+
 ## Related tooling
 
 | Component | Network posture |

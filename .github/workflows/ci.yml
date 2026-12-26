@@ -352,3 +352,15 @@ jobs:
           name: playwright-host
           path: src/PlayUp/web/test-results/
           retention-days: 7
+
+  docker-stack:
+    name: Docker — Production stack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Build, start and check the production stack
+        run: bash .github/scripts/verify-docker-stack.sh

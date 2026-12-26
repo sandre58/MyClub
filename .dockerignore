@@ -1,0 +1,19 @@
+# Only what the image build needs; nothing local or secret.
+**/.git
+**/.env
+**/.env.*
+**/secrets.json
+**/appsettings.*.local.json
+**/.local
+**/bin
+**/obj
+**/obj\\*
+**/node_modules
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+TestResults
+.idea
+.vs
+.vscode
