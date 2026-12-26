@@ -20,3 +20,11 @@ export {
 } from './setThemePreference';
 export { useThemeRoot } from './useThemeRoot';
 export { reapplyThemeToDom } from './reapplyThemeToDom';
+export {
+  PRE_PAINT_DARK_CANVAS,
+  createPrePaintThemeInlineScript,
+  prePaintDarkFallbackCss,
+  resolveThemeFromStorageKey,
+  runPrePaintTheme,
+} from './prePaintTheme';
+export { resolvePreferenceFromStorageKey } from './storage';

@@ -49,41 +49,47 @@
 .ds-status--tone-neutral,
 .ds-status--tone-done {
   --status-ink: var(--color-text-secondary);
+  --status-ink-strong: var(--color-text-primary);
 }
 
 .ds-status--tone-info {
   --status-ink: var(--color-info);
+  --status-ink-strong: var(--color-info-strong);
 }
 
 .ds-status--tone-success {
   --status-ink: var(--color-success);
+  --status-ink-strong: var(--color-success-strong);
 }
 
 .ds-status--tone-live {
   --status-ink: var(--color-live);
+  --status-ink-strong: var(--color-live-strong);
 }
 
 .ds-status--tone-attention {
   --status-ink: var(--color-attention);
+  --status-ink-strong: var(--color-attention-strong);
 }
 
 .ds-status--tone-error {
   --status-ink: var(--color-error);
-}
-
-.ds-status--soft,
-.ds-status--outline,
-.ds-status--plain {
-  color: light-dark(var(--status-ink), color-mix(in srgb, var(--status-ink) 58%, white));
+  --status-ink-strong: var(--color-error-strong);
 }
 
 .ds-status--soft {
   --status-wash: 18%;
+  color: light-dark(var(--status-ink-strong), color-mix(in srgb, var(--status-ink) 58%, white));
   background: color-mix(in srgb, var(--status-ink) var(--status-wash), transparent);
 }
 
 .ds-status--soft.ds-status--tone-live {
-  --status-wash: 22%;
+  --status-wash: 19%;
+}
+
+.ds-status--outline,
+.ds-status--plain {
+  color: light-dark(var(--status-ink), color-mix(in srgb, var(--status-ink) 58%, white));
 }
 
 .ds-status--outline {
