@@ -26,6 +26,8 @@ In the folder of the version, from the Command Prompt (in PowerShell, a quoted a
 
 It copies the program to `%LOCALAPPDATA%\Programs\PlayUp`, creates the database with a generated password, and starts the application on <http://127.0.0.1:5290>. PostgreSQL listens on `127.0.0.1:5442`. Nothing starts with Windows: after a restart, run `start`.
 
+PostgreSQL cannot use a path with accented characters, which some user profiles have: the script gives it the short Windows name of the folder. If the disk has no short names, the script says so; install into folders without accents with `-InstallDirectory` and `-DataDirectory`, to be repeated on each command.
+
 `playup.cmd` runs the script even when the execution policy blocks scripts. A policy imposed on the machine can still refuse it.
 
 ## Use

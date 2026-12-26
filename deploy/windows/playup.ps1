@@ -72,9 +72,31 @@ function Get-Url {
     return "http://127.0.0.1:$(Get-Setting 'PLAYUP_PORT' '5290')"
 }
 
+# The PostgreSQL server of Windows fails on a path with accented characters, such as that of some user
+# profiles: it is given the short (8.3) name of the folder, which has none.
+function Get-ServerPath([string] $folder) {
+    $plain = '^[\x20-\x7E]*$'
+    if (-not $onWindows -or $folder -cmatch $plain -or -not (Test-Path -LiteralPath $folder)) { return $folder }
+
+    $short = (New-Object -ComObject Scripting.FileSystemObject).GetFolder($folder).ShortPath
+    if ($short -cnotmatch $plain) {
+        throw "PostgreSQL cannot use '$folder': it has accented characters and no short name. Install with -InstallDirectory and -DataDirectory set to folders without them."
+    }
+
+    return $short
+}
+
+function Get-Binary([string] $tool) {
+    return Join-Path (Get-ServerPath $binaries) "$tool$suffix"
+}
+
+function Get-Cluster {
+    return Join-Path (Get-ServerPath $DataDirectory) 'db'
+}
+
 # PowerShell does not stop on a failed native command: every call is checked.
 function Invoke-Tool([string] $tool) {
-    & (Join-Path $binaries "$tool$suffix") @args
+    & (Get-Binary $tool) @args
     if ($LASTEXITCODE -ne 0) {
         throw "$tool failed with exit code $LASTEXITCODE."
     }
@@ -88,7 +110,7 @@ function Invoke-Sql([string] $sql, [string] $database) {
     # Without a byte order mark, which psql would read as part of the statement.
     $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
     $options = Get-ClientOptions
-    $sql | & (Join-Path $binaries "psql$suffix") @options -d $database -X -q -tA -v ON_ERROR_STOP=1
+    $sql | & (Get-Binary psql) @options -d $database -X -q -tA -v ON_ERROR_STOP=1
     if ($LASTEXITCODE -ne 0) {
         throw "The SQL command failed on '$database'."
     }
@@ -96,7 +118,7 @@ function Invoke-Sql([string] $sql, [string] $database) {
 
 function Test-DatabaseServer {
     if (-not (Test-Path -LiteralPath (Join-Path $cluster 'PG_VERSION'))) { return $false }
-    & (Join-Path $binaries "pg_ctl$suffix") status -D $cluster | Out-Null
+    & (Get-Binary pg_ctl) status -D (Get-Cluster) | Out-Null
     return $LASTEXITCODE -eq 0
 }
 
@@ -105,23 +127,24 @@ function Start-DatabaseServer {
 
     New-Item -ItemType Directory -Force -Path $logs | Out-Null
     $port = Get-Setting 'PLAYUP_DB_PORT' '5442'
-    $log = Join-Path $logs 'postgres.log'
+    $log = Join-Path (Get-ServerPath $logs) 'postgres.log'
+    $data = Get-Cluster
     if ($onWindows) {
         # Started without inheriting the handles of this console, which the server would otherwise hold open.
-        $arguments = "start -w -D `"$cluster`" -l `"$log`" -o `"-p $port`""
-        $process = Start-Process -FilePath (Join-Path $binaries 'pg_ctl.exe') -ArgumentList $arguments -WindowStyle Hidden -PassThru
+        $arguments = "start -w -D `"$data`" -l `"$log`" -o `"-p $port`""
+        $process = Start-Process -FilePath (Get-Binary pg_ctl) -ArgumentList $arguments -WindowStyle Hidden -PassThru
         $null = $process.Handle
         $process.WaitForExit()
         if ($process.ExitCode -ne 0) { throw "PostgreSQL did not start: see '$log'." }
     }
     else {
-        Invoke-Tool pg_ctl start -w -D $cluster -l $log -o "-p $port" | Out-Host
+        Invoke-Tool pg_ctl start -w -D $data -l $log -o "-p $port" | Out-Host
     }
 }
 
 function Stop-DatabaseServer {
     if (Test-DatabaseServer) {
-        Invoke-Tool pg_ctl stop -w -m fast -D $cluster | Out-Host
+        Invoke-Tool pg_ctl stop -w -m fast -D (Get-Cluster) | Out-Host
     }
 }
 
@@ -307,7 +330,7 @@ function Initialize-Data {
     if ($hasCluster) { return }
 
     # Created beside its place, then renamed: an interrupted creation is never taken for a database.
-    $new = "$cluster.new"
+    $new = "$(Get-Cluster).new"
     Remove-Item -LiteralPath $new -Recurse -Force -ErrorAction SilentlyContinue
     $passwordFile = Join-Path (Split-Path $settingsFile -Parent) 'initdb.pwd'
     try {
