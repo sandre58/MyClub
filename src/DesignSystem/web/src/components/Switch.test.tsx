@@ -159,9 +159,9 @@ describe('ToggleButtonGroup', () => {
     const user = userEvent.setup();
 
     function Harness() {
-      const [value, setValue] = useState<
-        'alpha' | 'beta' | 'gamma' | 'delta'
-      >('alpha');
+      const [value, setValue] = useState<'alpha' | 'beta' | 'gamma' | 'delta'>(
+        'alpha',
+      );
       return (
         <ToggleButtonGroup
           value={value}

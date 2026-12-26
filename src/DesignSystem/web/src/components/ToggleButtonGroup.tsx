@@ -157,8 +157,7 @@ export function ToggleButtonGroup<T extends string>({
       {options.map((option, index) => {
         const selected = value === option.value;
         const optionDisabled = disabled || Boolean(option.disabled);
-        const tabIndex =
-          optionDisabled || !selected ? -1 : 0;
+        const tabIndex = optionDisabled || !selected ? -1 : 0;
         return (
           <button
             key={option.value}
