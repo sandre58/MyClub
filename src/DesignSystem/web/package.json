@@ -9,6 +9,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./prePaintTheme": "./src/theme/prePaintThemeSnippet.ts",
     "./testing": "./src/testing/index.ts",
     "./*.css": "./src/*.css"
   },
