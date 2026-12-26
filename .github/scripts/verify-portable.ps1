@@ -80,6 +80,24 @@ function Assert([bool] $condition, [string] $message) {
     if (-not $condition) { throw $message }
 }
 
+function Get-PortableRelease([string] $folder) {
+    return Get-Content -LiteralPath (Join-Path $folder 'app/release.json') -Raw | ConvertFrom-Json
+}
+
+function Test-CandidateIntroducesMigrationsBeyondPrevious([string] $candidateFolder, [string] $previousFolder) {
+    $candidate = Get-PortableRelease $candidateFolder
+    $previous = Get-PortableRelease $previousFolder
+    foreach ($context in @('playup', 'media')) {
+        foreach ($migration in @($candidate.migrations.$context)) {
+            if (@($previous.migrations.$context) -notcontains $migration) {
+                return $true
+            }
+        }
+    }
+
+    return $false
+}
+
 function Add-Competition([string] $name) {
     Invoke-RestMethod -Method Post -Uri "$url/api/competitions" -ContentType 'application/json' -Body "{`"name`":`"$name`"}" -UseBasicParsing | Out-Null
 }
@@ -157,8 +175,16 @@ try {
     Assert (Test-Path -LiteralPath "$install.previous") 'the previous program folder was not kept'
 
     if ($Previous) {
-        Invoke-PlayUpExpectFailure $Previous 'update' $install $data 'newer than version'
-        Assert ((Test-Competition 'Portable check') -and (Test-Media $media)) 'a refused downgrade left data unavailable'
+        $previousFolder = (Resolve-Path -LiteralPath $Previous).Path
+        if (Test-CandidateIntroducesMigrationsBeyondPrevious $package $previousFolder) {
+            Invoke-PlayUpExpectFailure $previousFolder 'update' $install $data 'newer than version'
+            Assert ((Test-Competition 'Portable check') -and (Test-Media $media)) 'a refused downgrade left data unavailable'
+        }
+        else {
+            Write-Host (
+                'Skipping downgrade-rejection check: candidate app/release.json migrations match -Previous; ' +
+                'Assert-DatabaseSupportedByRelease would not refuse this update.')
+        }
     }
 
     if ($ForeignBackup) {
