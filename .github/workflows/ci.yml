@@ -25,6 +25,7 @@ jobs:
         run: |
           bash .github/scripts/run-verify-http-contract-docs-fixtures.sh
           bash .github/scripts/run-verify-markdown-links-fixtures.sh
+          bash .github/scripts/run-verify-portable-migration-gate-fixtures.sh
 
       - name: Verify relative Markdown links
         run: python3 .github/scripts/verify-markdown-links.py
