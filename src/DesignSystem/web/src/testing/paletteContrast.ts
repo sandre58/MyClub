@@ -19,6 +19,30 @@ export const SURFACES = [
 export const TONES = ['brand', 'live', 'success', 'attention', 'error', 'info'];
 export const TEXT_ROLES = ['text-primary', 'text-secondary', ...TONES];
 
+/** Soft `Status` semantic tones + neutral (done shares neutral ink). */
+export const STATUS_SOFT_TONES = [
+  'live',
+  'success',
+  'attention',
+  'error',
+  'info',
+  'neutral',
+] as const;
+
+/** Surfaces a soft badge may sit on (wash composites over the backdrop). */
+export const STATUS_SOFT_SURFACES = [
+  'canvas',
+  'surface',
+  'surface-secondary',
+] as const;
+
+/** Matches `status.css` soft wash and dark ink recipe. */
+export const STATUS_SOFT_RECIPE = {
+  washDefault: 0.18,
+  washLive: 0.19,
+  darkInkOnTone: 0.58,
+} as const;
+
 /**
  * Opaque color declarations (`#rrggbb` or `oklch(…)`) of the first rule block,
  * or of the block opened by `selector`, resolved to hex.
@@ -75,10 +99,37 @@ function ratio(palette: Palette, fg: string, bg: string): number {
   return contrastRatio(a, b) ?? 0;
 }
 
+function statusSoftInk(
+  palette: Palette,
+  toneName: (typeof STATUS_SOFT_TONES)[number],
+  theme: 'light' | 'dark',
+  toneStrong: number,
+): { ink: string; fg: string; wash: number } {
+  const wash =
+    toneName === 'live'
+      ? STATUS_SOFT_RECIPE.washLive
+      : STATUS_SOFT_RECIPE.washDefault;
+  if (toneName === 'neutral') {
+    const ink = palette[p('text-secondary')];
+    const fg =
+      theme === 'light'
+        ? palette[p('text-primary')]
+        : mix(ink, '#FFFFFF', STATUS_SOFT_RECIPE.darkInkOnTone);
+    return { ink, fg, wash };
+  }
+  const ink = palette[p(toneName)];
+  const fg =
+    theme === 'light'
+      ? mix(ink, palette[p('text-primary')], toneStrong)
+      : mix(ink, '#FFFFFF', STATUS_SOFT_RECIPE.darkInkOnTone);
+  return { ink, fg, wash };
+}
+
 /** Every contrast pair the design system promises for one resolved theme. */
 export function paletteContrastChecks(
   palette: Palette,
   tone: { soft: number; strong: number },
+  theme: 'light' | 'dark',
 ): ContrastCheck[] {
   const checks: ContrastCheck[] = [];
   for (const role of TEXT_ROLES) {
@@ -123,6 +174,22 @@ export function paletteContrastChecks(
       ratio: contrastRatio(strongInk, softFill) ?? 0,
       min: 4.5,
     });
+  }
+  for (const statusTone of STATUS_SOFT_TONES) {
+    const { ink, fg, wash } = statusSoftInk(
+      palette,
+      statusTone,
+      theme,
+      tone.strong,
+    );
+    for (const surface of STATUS_SOFT_SURFACES) {
+      const washFill = mix(ink, palette[p(surface)], wash);
+      checks.push({
+        label: `status soft ${statusTone} on ${surface}`,
+        ratio: contrastRatio(fg, washFill) ?? 0,
+        min: 4.5,
+      });
+    }
   }
   return checks;
 }
