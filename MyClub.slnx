@@ -1,77 +1,66 @@
 <Solution>
-  <Folder Name="/src/" />
-  <Folder Name="/src/DesignSystem/">
-    <Project Path="src/DesignSystem/web/MyClub.DesignSystem.Web.esproj">
-      <Build />
-      <Deploy />
-    </Project>
+  <Folder Name="/ai/" />
+  <Folder Name="/ai/agents/" />
+  <Folder Name="/ai/agents/skills/" />
+  <Folder Name="/ai/agents/skills/fluentassertions/">
+    <File Path=".agents/skills/fluentassertions/.gitignore" />
   </Folder>
-  <Folder Name="/src/PlayUp/">
-    <Project Path="src/PlayUp/MyClub.PlayUp.Application/MyClub.PlayUp.Application.csproj" />
-    <Project Path="src/PlayUp/MyClub.PlayUp.Domain/MyClub.PlayUp.Domain.csproj" />
-    <Project Path="src/PlayUp/MyClub.PlayUp.Host/MyClub.PlayUp.Host.csproj" />
-    <Project Path="src/PlayUp/MyClub.PlayUp.Infrastructure/MyClub.PlayUp.Infrastructure.csproj" />
-    <Project Path="src/PlayUp/web/MyClub.PlayUp.Web.esproj">
-      <Build />
-      <Deploy />
-    </Project>
+  <Folder Name="/ai/claude/">
+    <File Path=".claude/settings.json" />
   </Folder>
-  <Folder Name="/src/PlayUp/Support/">
-    <Project Path="src/PlayUp/MyClub.PlayUp.TestKit/MyClub.PlayUp.TestKit.csproj" />
+  <Folder Name="/ai/claude/hooks/">
+    <File Path=".claude/hooks/subagent-rule.mjs" />
   </Folder>
-  <Folder Name="/src/PlayUp/Development/">
-    <Project Path="src/PlayUp/MyClub.PlayUp.Development/MyClub.PlayUp.Development.csproj" />
-    <Project Path="src/PlayUp/MyClub.PlayUp.DevRunner/MyClub.PlayUp.DevRunner.csproj" />
+  <Folder Name="/ai/claude/rules/">
+    <File Path=".claude/rules/csharp.md" />
+    <File Path=".claude/rules/design.md" />
+    <File Path=".claude/rules/ef-migrations.md" />
+    <File Path=".claude/rules/host-api.md" />
+    <File Path=".claude/rules/i18n.md" />
+    <File Path=".claude/rules/testing.md" />
+    <File Path=".claude/rules/web.md" />
   </Folder>
-  <Folder Name="/src/Media/">
-    <Project Path="src/Media/MyClub.Media.Application/MyClub.Media.Application.csproj" />
-    <Project Path="src/Media/MyClub.Media.Domain/MyClub.Media.Domain.csproj" />
-    <Project Path="src/Media/MyClub.Media.Infrastructure/MyClub.Media.Infrastructure.csproj" />
+  <Folder Name="/ai/claude/skills/" />
+  <Folder Name="/ai/claude/skills/audit-before-pr/">
+    <File Path=".claude/skills/audit-before-pr/SKILL.md" />
   </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/MyClub.Media.Application.Tests/MyClub.Media.Application.Tests.csproj" />
-    <Project Path="tests/MyClub.Media.Domain.Tests/MyClub.Media.Domain.Tests.csproj" />
-    <Project Path="tests/MyClub.Media.Infrastructure.Tests/MyClub.Media.Infrastructure.Tests.csproj" />
-    <Project Path="tests/MyClub.PlayUp.Application.Tests/MyClub.PlayUp.Application.Tests.csproj" />
-    <Project Path="tests/MyClub.PlayUp.Development.Tests/MyClub.PlayUp.Development.Tests.csproj" />
-    <Project Path="tests/MyClub.PlayUp.DevRunner.Tests/MyClub.PlayUp.DevRunner.Tests.csproj" />
-    <Project Path="tests/MyClub.PlayUp.Domain.Tests/MyClub.PlayUp.Domain.Tests.csproj" />
-    <Project Path="tests/MyClub.PlayUp.Host.Tests/MyClub.PlayUp.Host.Tests.csproj" />
-    <Project Path="tests/MyClub.PlayUp.Infrastructure.Tests/MyClub.PlayUp.Infrastructure.Tests.csproj" />
-    <Project Path="tests/MyClub.PlayUp.TestKit.Tests/MyClub.PlayUp.TestKit.Tests.csproj" />
+  <Folder Name="/ai/claude/skills/cross-design-review/">
+    <File Path=".claude/skills/cross-design-review/SKILL.md" />
   </Folder>
-  <Folder Name="/build/">
-    <File Path=".config/dotnet-tools.json" />
-    <File Path=".editorconfig" />
-    <File Path=".runsettings" />
-    <File Path="Directory.Build.props" />
-    <File Path="Directory.Build.targets" />
-    <File Path="Directory.Packages.props" />
-    <File Path="NuGet.config" />
-    <File Path="build/code-analysis.props" />
-    <File Path="build/dependencies.props" />
-    <File Path="build/repo.props" />
-    <File Path="global.json" />
-    <File Path="package.json" />
-    <File Path="stylecop.json" />
+  <Folder Name="/ai/cursor/" />
+  <Folder Name="/ai/cursor/commands/">
+    <File Path=".cursor/commands/audit-before-pr.md" />
+    <File Path=".cursor/commands/cross-design-review.md" />
   </Folder>
-  <Folder Name="/docker/">
-    <File Path=".env.example" />
-    <File Path="compose.yml" />
+  <Folder Name="/ai/cursor/rules/">
+    <File Path=".cursor/rules/architecture.mdc" />
+    <File Path=".cursor/rules/csharp.mdc" />
+    <File Path=".cursor/rules/design-system.mdc" />
+    <File Path=".cursor/rules/documentation.mdc" />
+    <File Path=".cursor/rules/ef-migrations.mdc" />
+    <File Path=".cursor/rules/general.mdc" />
+    <File Path=".cursor/rules/host-api.mdc" />
+    <File Path=".cursor/rules/i18n.mdc" />
+    <File Path=".cursor/rules/loading-states.mdc" />
+    <File Path=".cursor/rules/playup-web-quality.mdc" />
+    <File Path=".cursor/rules/testing.mdc" />
+    <File Path=".cursor/rules/workflow.mdc" />
   </Folder>
-  <Folder Name="/run/">
-    <File Path=".run/PlayUp Host.run.xml" />
-    <File Path=".run/PlayUp Web.run.xml" />
-    <File Path=".run/PlayUp Host + Web.run.xml" />
-    <File Path=".run/PlayUp DevRunner.run.xml" />
+  <Folder Name="/ai/cursor/rules/design/">
+    <File Path=".cursor/rules/design/00-design-principles.mdc" />
+    <File Path=".cursor/rules/design/01-brand.mdc" />
+    <File Path=".cursor/rules/design/02-tokens.mdc" />
+    <File Path=".cursor/rules/design/03-typography.mdc" />
+    <File Path=".cursor/rules/design/04-layout.mdc" />
+    <File Path=".cursor/rules/design/05-surfaces.mdc" />
+    <File Path=".cursor/rules/design/06-components.mdc" />
+    <File Path=".cursor/rules/design/07-navigation.mdc" />
+    <File Path=".cursor/rules/design/08-data-display.mdc" />
+    <File Path=".cursor/rules/design/09-icons.mdc" />
+    <File Path=".cursor/rules/design/10-motion.mdc" />
+    <File Path=".cursor/rules/design/11-patterns.mdc" />
   </Folder>
   <Folder Name="/docs/">
-    <File Path="AGENTS.md" />
-    <File Path="CLAUDE.md" />
-    <File Path="CONTRIBUTING.md" />
-    <File Path="LICENSE" />
-    <File Path="README.md" />
-    <File Path="SECURITY.md" />
     <File Path="docs/README.md" />
     <File Path="docs/architecture.md" />
   </Folder>
@@ -92,94 +81,175 @@
     <File Path="docs/guides/getting-started.md" />
     <File Path="docs/guides/host-exposure.md" />
     <File Path="docs/guides/http-api-contract.md" />
+    <File Path="docs/guides/install-docker.md" />
+    <File Path="docs/guides/install-windows.md" />
     <File Path="docs/guides/local-persistence.md" />
     <File Path="docs/guides/media.md" />
+    <File Path="docs/guides/publishing.md" />
+    <File Path="docs/guides/releases.md" />
     <File Path="docs/guides/seed-catalog.md" />
     <File Path="docs/guides/troubleshooting.md" />
   </Folder>
-  <Folder Name="/git/">
-    <File Path=".gitattributes" />
-    <File Path=".gitignore" />
-    <File Path=".gitmessage" />
+  <Folder Name="/docs/repository/">
+    <File Path="AGENTS.md" />
+    <File Path="CLAUDE.md" />
+    <File Path="CONTRIBUTING.md" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+    <File Path="SECURITY.md" />
   </Folder>
-  <Folder Name="/github/">
+  <Folder Name="/ide/" />
+  <Folder Name="/ide/run/">
+    <File Path=".run/PlayUp DevRunner.run.xml" />
+    <File Path=".run/PlayUp Host + Web.run.xml" />
+    <File Path=".run/PlayUp Host.run.xml" />
+    <File Path=".run/PlayUp Web.run.xml" />
+  </Folder>
+  <Folder Name="/ide/solution/">
+    <File Path="MyClub.sln.DotSettings" />
+    <File Path="MyClub.slnLaunch" />
+    <File Path="MyClub.slnx" />
+  </Folder>
+  <Folder Name="/src/" />
+  <Folder Name="/src/DesignSystem/">
+    <Project Path="src/DesignSystem/web/MyClub.DesignSystem.Web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/src/Media/">
+    <Project Path="src/Media/MyClub.Media.Application/MyClub.Media.Application.csproj" />
+    <Project Path="src/Media/MyClub.Media.Domain/MyClub.Media.Domain.csproj" />
+    <Project Path="src/Media/MyClub.Media.Infrastructure/MyClub.Media.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/PlayUp/">
+    <Project Path="src/PlayUp/MyClub.PlayUp.Application/MyClub.PlayUp.Application.csproj" />
+    <Project Path="src/PlayUp/MyClub.PlayUp.Domain/MyClub.PlayUp.Domain.csproj" />
+    <Project Path="src/PlayUp/MyClub.PlayUp.Host/MyClub.PlayUp.Host.csproj" />
+    <Project Path="src/PlayUp/MyClub.PlayUp.Infrastructure/MyClub.PlayUp.Infrastructure.csproj" />
+    <Project Path="src/PlayUp/web/MyClub.PlayUp.Web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/src/PlayUp/Development/">
+    <Project Path="src/PlayUp/MyClub.PlayUp.DevRunner/MyClub.PlayUp.DevRunner.csproj" />
+    <Project Path="src/PlayUp/MyClub.PlayUp.Development/MyClub.PlayUp.Development.csproj" />
+  </Folder>
+  <Folder Name="/src/PlayUp/Support/">
+    <Project Path="src/PlayUp/MyClub.PlayUp.TestKit/MyClub.PlayUp.TestKit.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/Media/">
+    <Project Path="tests/MyClub.Media.Application.Tests/MyClub.Media.Application.Tests.csproj" />
+    <Project Path="tests/MyClub.Media.Domain.Tests/MyClub.Media.Domain.Tests.csproj" />
+    <Project Path="tests/MyClub.Media.Infrastructure.Tests/MyClub.Media.Infrastructure.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/PlayUp/">
+    <Project Path="tests/MyClub.PlayUp.Application.Tests/MyClub.PlayUp.Application.Tests.csproj" />
+    <Project Path="tests/MyClub.PlayUp.DevRunner.Tests/MyClub.PlayUp.DevRunner.Tests.csproj" />
+    <Project Path="tests/MyClub.PlayUp.Development.Tests/MyClub.PlayUp.Development.Tests.csproj" />
+    <Project Path="tests/MyClub.PlayUp.Domain.Tests/MyClub.PlayUp.Domain.Tests.csproj" />
+    <Project Path="tests/MyClub.PlayUp.Host.Tests/MyClub.PlayUp.Host.Tests.csproj" />
+    <Project Path="tests/MyClub.PlayUp.Infrastructure.Tests/MyClub.PlayUp.Infrastructure.Tests.csproj" />
+    <Project Path="tests/MyClub.PlayUp.TestKit.Tests/MyClub.PlayUp.TestKit.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Shared/">
+    <File Path="tests/Shared/IntegrationFactAttribute.cs" />
+    <File Path="tests/Shared/TestPostgres.cs" />
+  </Folder>
+  <Folder Name="/tooling/" />
+  <Folder Name="/tooling/build/">
+    <File Path=".config/dotnet-tools.json" />
+    <File Path=".editorconfig" />
+    <File Path=".runsettings" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="Directory.Packages.props" />
+    <File Path="NuGet.config" />
+    <File Path="build/build-migration-bundles.sh" />
+    <File Path="build/code-analysis.props" />
+    <File Path="build/dependencies.props" />
+    <File Path="build/get-postgresql-windows.sh" />
+    <File Path="build/package-docker.sh" />
+    <File Path="build/package-portable.sh" />
+    <File Path="build/repo.props" />
+    <File Path="build/write-release-manifest.sh" />
+    <File Path="global.json" />
+    <File Path="package.json" />
+    <File Path="stylecop.json" />
+  </Folder>
+  <Folder Name="/tooling/ci/">
     <File Path=".github/CODEOWNERS" />
     <File Path=".github/PULL_REQUEST_TEMPLATE.md" />
     <File Path=".github/dependabot.yml" />
   </Folder>
-  <Folder Name="/github/workflows/">
-    <File Path=".github/workflows/ci.yml" />
-    <File Path=".github/workflows/nightly.yml" />
-  </Folder>
-  <Folder Name="/github/ISSUE_TEMPLATE/">
+  <Folder Name="/tooling/ci/ISSUE_TEMPLATE/">
     <File Path=".github/ISSUE_TEMPLATE/bug.yml" />
     <File Path=".github/ISSUE_TEMPLATE/config.yml" />
     <File Path=".github/ISSUE_TEMPLATE/feature.yml" />
     <File Path=".github/ISSUE_TEMPLATE/task.yml" />
   </Folder>
-  <Folder Name="/github/scripts/">
+  <Folder Name="/tooling/ci/scripts/">
     <File Path=".github/scripts/report-slow-tests.py" />
     <File Path=".github/scripts/restore-with-diagnostics.sh" />
     <File Path=".github/scripts/run-verify-http-contract-docs-fixtures.sh" />
     <File Path=".github/scripts/run-verify-markdown-links-fixtures.sh" />
+    <File Path=".github/scripts/verify-delivery.sh" />
+    <File Path=".github/scripts/verify-docker-restore.sh" />
+    <File Path=".github/scripts/verify-docker-stack.sh" />
     <File Path=".github/scripts/verify-http-contract-docs.py" />
     <File Path=".github/scripts/verify-markdown-links.py" />
+    <File Path=".github/scripts/verify-migration-bundles.sh" />
     <File Path=".github/scripts/verify-nuget-vulnerable-packages.sh" />
+    <File Path=".github/scripts/verify-portable.ps1" />
   </Folder>
-  <Folder Name="/claude/">
-    <File Path=".claude/settings.json" />
+  <Folder Name="/tooling/ci/scripts/fixtures/" />
+  <Folder Name="/tooling/ci/scripts/fixtures/http-contract-docs/">
+    <File Path=".github/scripts/fixtures/http-contract-docs/guide-api-group.md" />
+    <File Path=".github/scripts/fixtures/http-contract-docs/guide-complete.md" />
+    <File Path=".github/scripts/fixtures/http-contract-docs/guide-missing-route.md" />
+    <File Path=".github/scripts/fixtures/http-contract-docs/guide-orphan-entry.md" />
+    <File Path=".github/scripts/fixtures/http-contract-docs/program-api-group.cs" />
+    <File Path=".github/scripts/fixtures/http-contract-docs/program-other-group.cs" />
   </Folder>
-  <Folder Name="/claude/hooks/">
-    <File Path=".claude/hooks/subagent-rule.mjs" />
+  <Folder Name="/tooling/ci/scripts/fixtures/http-contract-docs/host-complete/">
+    <File Path=".github/scripts/fixtures/http-contract-docs/host-complete/Endpoints.cs" />
   </Folder>
-  <Folder Name="/claude/rules/">
-    <File Path=".claude/rules/csharp.md" />
-    <File Path=".claude/rules/design.md" />
-    <File Path=".claude/rules/ef-migrations.md" />
-    <File Path=".claude/rules/host-api.md" />
-    <File Path=".claude/rules/i18n.md" />
-    <File Path=".claude/rules/testing.md" />
-    <File Path=".claude/rules/web.md" />
+  <Folder Name="/tooling/ci/scripts/fixtures/http-contract-docs/host-mapgroup/">
+    <File Path=".github/scripts/fixtures/http-contract-docs/host-mapgroup/Endpoints.cs" />
   </Folder>
-  <Folder Name="/claude/skills/" />
-  <Folder Name="/claude/skills/audit-before-pr/">
-    <File Path=".claude/skills/audit-before-pr/SKILL.md" />
+  <Folder Name="/tooling/ci/scripts/fixtures/http-contract-docs/host-nonliteral/">
+    <File Path=".github/scripts/fixtures/http-contract-docs/host-nonliteral/Endpoints.cs" />
   </Folder>
-  <Folder Name="/claude/skills/cross-design-review/">
-    <File Path=".claude/skills/cross-design-review/SKILL.md" />
+  <Folder Name="/tooling/ci/workflows/">
+    <File Path=".github/workflows/ci.yml" />
+    <File Path=".github/workflows/nightly.yml" />
+    <File Path=".github/workflows/release.yml" />
   </Folder>
-  <Folder Name="/cursor/" />
-  <Folder Name="/cursor/commands/">
-    <File Path=".cursor/commands/audit-before-pr.md" />
-    <File Path=".cursor/commands/cross-design-review.md" />
+  <Folder Name="/tooling/deploy/" />
+  <Folder Name="/tooling/deploy/common/">
+    <File Path="deploy/common/PlayUpBackup.psm1" />
   </Folder>
-  <Folder Name="/cursor/rules/">
-    <File Path=".cursor/rules/architecture.mdc" />
-    <File Path=".cursor/rules/csharp.mdc" />
-    <File Path=".cursor/rules/design-system.mdc" />
-    <File Path=".cursor/rules/documentation.mdc" />
-    <File Path=".cursor/rules/ef-migrations.mdc" />
-    <File Path=".cursor/rules/general.mdc" />
-    <File Path=".cursor/rules/host-api.mdc" />
-    <File Path=".cursor/rules/i18n.mdc" />
-    <File Path=".cursor/rules/loading-states.mdc" />
-    <File Path=".cursor/rules/playup-web-quality.mdc" />
-    <File Path=".cursor/rules/testing.mdc" />
-    <File Path=".cursor/rules/workflow.mdc" />
+  <Folder Name="/tooling/deploy/docker/">
+    <File Path="deploy/docker/Dockerfile" />
+    <File Path="deploy/docker/compose.build.yml" />
+    <File Path="deploy/docker/compose.yml" />
+    <File Path="deploy/docker/playup.cmd" />
+    <File Path="deploy/docker/playup.ps1" />
   </Folder>
-  <Folder Name="/cursor/rules/design/">
-    <File Path=".cursor/rules/design/00-design-principles.mdc" />
-    <File Path=".cursor/rules/design/01-brand.mdc" />
-    <File Path=".cursor/rules/design/02-tokens.mdc" />
-    <File Path=".cursor/rules/design/03-typography.mdc" />
-    <File Path=".cursor/rules/design/04-layout.mdc" />
-    <File Path=".cursor/rules/design/05-surfaces.mdc" />
-    <File Path=".cursor/rules/design/06-components.mdc" />
-    <File Path=".cursor/rules/design/07-navigation.mdc" />
-    <File Path=".cursor/rules/design/08-data-display.mdc" />
-    <File Path=".cursor/rules/design/09-icons.mdc" />
-    <File Path=".cursor/rules/design/10-motion.mdc" />
-    <File Path=".cursor/rules/design/11-patterns.mdc" />
+  <Folder Name="/tooling/deploy/windows/">
+    <File Path="deploy/windows/playup.cmd" />
+    <File Path="deploy/windows/playup.ps1" />
+  </Folder>
+  <Folder Name="/tooling/git/">
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path=".gitmessage" />
+  </Folder>
+  <Folder Name="/tooling/local-dev/">
+    <File Path=".dockerignore" />
+    <File Path=".env.example" />
+    <File Path="compose.yml" />
   </Folder>
 </Solution>
-
