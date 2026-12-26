@@ -19,7 +19,7 @@ const dark = { ...light, ...hexVars(darkCss) };
 
 const themes = [
   {
-    name: 'light',
+    name: 'light' as const,
     palette: light,
     tone: {
       soft: amount(lightCss, '--primitive-tone-soft'),
@@ -27,7 +27,7 @@ const themes = [
     },
   },
   {
-    name: 'dark',
+    name: 'dark' as const,
     palette: dark,
     tone: {
       soft: amount(darkCss, '--primitive-tone-soft'),
@@ -38,8 +38,8 @@ const themes = [
 
 describe.each(themes)(
   'default palette contrast — $name',
-  ({ palette, tone }) => {
-    it.each(paletteContrastChecks(palette, tone))(
+  ({ name, palette, tone }) => {
+    it.each(paletteContrastChecks(palette, tone, name))(
       '$label ≥ $min:1',
       ({ ratio, min }) => {
         expect(ratio).toBeGreaterThanOrEqual(min);

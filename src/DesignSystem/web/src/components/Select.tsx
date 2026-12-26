@@ -35,6 +35,8 @@ export type SelectProps = {
   clearLabel?: string;
   id?: string;
   'aria-label'?: string;
+  'aria-labelledby'?: string;
+  'aria-describedby'?: string;
   className?: string;
 };
 
@@ -124,6 +126,8 @@ export function Select({
   clearLabel = 'Vider',
   id,
   'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
   className = '',
 }: SelectProps) {
   const autoId = useId();
@@ -391,6 +395,8 @@ export function Select({
         data-invalid={invalid ? 'true' : 'false'}
         data-open={open ? 'true' : 'false'}
         aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy}
+        aria-describedby={ariaDescribedBy}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-controls={present ? listId : undefined}
