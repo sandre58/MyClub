@@ -89,4 +89,9 @@ curl -sf -o /dev/null "${url}/api/media/${media}/content" || fail "the second re
 playup update
 curl -sf "${url}/api/competitions" | grep -q 'Stack check' || fail "the update lost the competition"
 playup stop
+# Handed to the Windows job, which must be able to restore it.
+if [[ -n "${PLAYUP_BACKUP_OUTPUT:-}" ]]; then
+  mkdir -p "${PLAYUP_BACKUP_OUTPUT}"
+  cp "${backup}" "${PLAYUP_BACKUP_OUTPUT}/docker.zip"
+fi
 echo "ok production stack"

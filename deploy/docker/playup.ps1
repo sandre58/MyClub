@@ -66,11 +66,7 @@ function New-Settings {
         throw "The database volume exists but '$settingsFile' is missing. Restore that file."
     }
 
-    $bytes = New-Object byte[] 24
-    $generator = [System.Security.Cryptography.RandomNumberGenerator]::Create()
-    $generator.GetBytes($bytes)
-    $generator.Dispose()
-    $password = -join ($bytes | ForEach-Object { $_.ToString('x2') })
+    $password = New-PlayUpPassword
 
     New-Item -ItemType Directory -Force -Path $DataDirectory | Out-Null
     Set-Content -Path $settingsFile -Encoding Ascii -Value "PLAYUP_DB_PASSWORD=$password"
@@ -78,9 +74,7 @@ function New-Settings {
 }
 
 function Get-Setting([string] $name) {
-    $line = @(Get-Content $settingsFile) -match "^$name=" | Select-Object -Last 1
-    if ($line) { return $line.Split('=', 2)[1].Trim().Trim('"', "'") }
-    return ''
+    return Get-PlayUpSetting $settingsFile $name
 }
 
 function Get-PublishedPort {
@@ -90,24 +84,10 @@ function Get-PublishedPort {
     return '5290'
 }
 
-function Test-Ready([string] $url) {
-    foreach ($attempt in 1..60) {
-        try {
-            Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 5 | Out-Null
-            return $true
-        }
-        catch {
-            Start-Sleep -Seconds 1
-        }
-    }
-
-    return $false
-}
-
 function Start-App {
     Invoke-Compose up --detach app
     $address = "http://127.0.0.1:$(Get-PublishedPort)"
-    if (-not (Test-Ready "$address/health/ready")) {
+    if (-not (Test-PlayUpReady "$address/health/ready")) {
         Invoke-Compose logs --tail 20 app
         Invoke-Compose stop app
         throw "Play'Up is not ready, see the log above. 'start' never migrates an existing database: run 'update', which backs it up first."
@@ -119,7 +99,7 @@ function Start-App {
 # The existing container, whatever image has been built since.
 function Resume-App {
     Invoke-Compose start app
-    if (-not (Test-Ready "http://127.0.0.1:$(Get-PublishedPort)/health/ready")) {
+    if (-not (Test-PlayUpReady "http://127.0.0.1:$(Get-PublishedPort)/health/ready")) {
         Write-Warning "Play'Up restarted but is not ready: see 'docker logs playup-prod-app-1'."
     }
 }
@@ -144,16 +124,9 @@ function Invoke-InMedia([string] $script) {
 
 # What the backup module needs to know about this stack.
 $stack = @{
-    StartDatabase       = {
-        Invoke-Compose up --detach --wait postgres
-
-        # A restore interrupted between the two renames leaves no "playup" database.
-        $names = @(Invoke-Sql "select datname from pg_database where datname in ('playup', 'playup_previous');" 'postgres')
-        if ($names -notcontains 'playup' -and $names -contains 'playup_previous') {
-            Invoke-Sql 'alter database playup_previous rename to playup;' 'postgres' | Out-Null
-        }
-    }
-    InvokeSql           = { param($sql) Invoke-Sql $sql }
+    Name                = ''
+    StartServer         = { Invoke-Compose up --detach --wait postgres }
+    InvokeSql           = { param($sql, $database) Invoke-Sql $sql $database }
     IsAppRunning        = { [bool](Invoke-Compose ps --status running --quiet app) }
     StopApp             = { Invoke-Compose stop app }
     StartApp            = { Start-App }
@@ -180,7 +153,7 @@ $stack = @{
     }
 
     # The image that will run.
-    GetImageRelease     = {
+    GetRelease          = {
         Read-Release (Invoke-Compose run --rm --no-deps -T --entrypoint cat app /app/release.json)
     }
 
@@ -198,24 +171,9 @@ $stack = @{
     }
 
     LoadDatabase        = {
-        param($file)
+        param($file, $database)
         Invoke-Compose cp $file postgres:/tmp/restore.dump
-        Invoke-Sql 'drop database if exists playup_restore with (force);' 'postgres'
-        Invoke-Sql 'create database playup_restore;' 'postgres'
-        Invoke-Compose exec -T postgres pg_restore -U playup -d playup_restore --no-owner --no-acl --exit-on-error /tmp/restore.dump
-    }
-
-    SwapDatabase        = {
-        Invoke-Sql 'drop database if exists playup_previous with (force);' 'postgres'
-        Invoke-Sql "select pg_terminate_backend(pid) from pg_stat_activity where datname in ('playup', 'playup_restore') and pid <> pg_backend_pid();" 'postgres'
-        Invoke-Sql 'alter database playup rename to playup_previous;' 'postgres'
-        try {
-            Invoke-Sql 'alter database playup_restore rename to playup;' 'postgres'
-        }
-        catch {
-            Invoke-Sql 'alter database playup_previous rename to playup;' 'postgres'
-            throw
-        }
+        Invoke-Compose exec -T postgres pg_restore -U playup -d $database --no-owner --no-acl --exit-on-error /tmp/restore.dump
     }
 
     ExportMedia         = { param($directory) Invoke-Compose cp app:/data/media/. $directory }
@@ -238,13 +196,7 @@ $stack = @{
             "chown `$APP_UID . $previous")
     }
 
-    DiscardPrevious     = {
-        param($previous)
-        Invoke-Sql 'drop database if exists playup_previous with (force);' 'postgres'
-        if ($previous) {
-            Invoke-InMedia "rm -rf /data/media/$previous"
-        }
-    }
+    DiscardMedia        = { param($previous) Invoke-InMedia "rm -rf /data/media/$previous" }
 }
 
 if (-not (Test-Path $settingsFile)) {
@@ -301,7 +253,7 @@ switch ($Command) {
             $backup = (Get-Content -LiteralPath $updateMarker -Raw).Trim()
         }
         else {
-            Set-Content -LiteralPath $updateMarker -Encoding Ascii -Value $backup
+            Set-Content -LiteralPath $updateMarker -Encoding UTF8 -Value $backup
         }
 
         try {
@@ -315,7 +267,7 @@ switch ($Command) {
         }
     }
     'start' {
-        & $stack.StartDatabase
+        Start-PlayUpDatabase $stack
 
         # The Media history table is the last thing a first migration creates.
         $isNew = Invoke-Sql "select to_regclass('media.__ef_migrations_history') is null;"
@@ -324,5 +276,7 @@ switch ($Command) {
         }
 
         Start-App
+        # The database matches the application: an earlier failed update is over.
+        Remove-Item -LiteralPath $updateMarker -ErrorAction SilentlyContinue
     }
 }

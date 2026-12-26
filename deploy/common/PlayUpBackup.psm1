@@ -1,5 +1,5 @@
 # Backup and restore of a Play'Up installation, whatever runs it. The caller gives a
-# "stack": a hashtable of script blocks that act on its database, media files and
+# "stack": a hashtable of script blocks that act on its database server, media files and
 # application. Must run on Windows PowerShell 5.1.
 #
 # A backup is a zip archive:
@@ -17,6 +17,85 @@ $formatVersion = 1
 # Names given by the Media module; anything else in the folder is not a media file.
 $mediaFileName = '^[0-9a-f]{32}\.(png|jpg|webp)$'
 
+<#
+.SYNOPSIS
+    Starts the database server.
+#>
+function Start-PlayUpDatabase {
+    param($Stack)
+
+    & $Stack.StartServer | Out-Host
+
+    # A restore interrupted between the two renames leaves no "playup" database.
+    $names = @(& $Stack.InvokeSql "select datname from pg_database where datname in ('playup', 'playup_previous');" 'postgres')
+    if ($names -notcontains 'playup' -and $names -contains 'playup_previous') {
+        & $Stack.InvokeSql 'alter database playup_previous rename to playup;' 'postgres' | Out-Null
+    }
+}
+
+function Remove-Database($stack, [string] $name) {
+    & $stack.InvokeSql "drop database if exists $name with (force);" 'postgres' | Out-Host
+}
+
+# Puts the restored database in place of the current one, which is kept until the end.
+function Switch-Database($stack) {
+    Remove-Database $stack 'playup_previous'
+    & $stack.InvokeSql "select pg_terminate_backend(pid) from pg_stat_activity where datname in ('playup', 'playup_restore') and pid <> pg_backend_pid();" 'postgres' | Out-Host
+    & $stack.InvokeSql 'alter database playup rename to playup_previous;' 'postgres' | Out-Host
+    try {
+        & $stack.InvokeSql 'alter database playup_restore rename to playup;' 'postgres' | Out-Host
+    }
+    catch {
+        & $stack.InvokeSql 'alter database playup_previous rename to playup;' 'postgres' | Out-Host
+        throw
+    }
+}
+
+<#
+.SYNOPSIS
+    A new database password, as hexadecimal characters.
+#>
+function New-PlayUpPassword {
+    $bytes = New-Object byte[] 24
+    $generator = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    $generator.GetBytes($bytes)
+    $generator.Dispose()
+    return -join ($bytes | ForEach-Object { $_.ToString('x2') })
+}
+
+<#
+.SYNOPSIS
+    Waits up to about a minute for the URL to answer with success.
+#>
+function Test-PlayUpReady {
+    param([string] $Url)
+
+    foreach ($attempt in 1..60) {
+        try {
+            Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 5 | Out-Null
+            return $true
+        }
+        catch {
+            Start-Sleep -Seconds 1
+        }
+    }
+
+    return $false
+}
+
+<#
+.SYNOPSIS
+    The value of a "name=value" line of a settings file, or an empty text.
+#>
+function Get-PlayUpSetting {
+    param([string] $File, [string] $Name)
+
+    # Read as UTF-8: a folder can hold accented characters.
+    $line = @(Get-Content -LiteralPath $File -Encoding UTF8) -match "^$Name=" | Select-Object -Last 1
+    if ($line) { return $line.Split('=', 2)[1].Trim().Trim('"', "'") }
+    return ''
+}
+
 function Get-FileSha256([string] $path) {
     return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
@@ -29,12 +108,12 @@ function New-StagingFolder([string] $dataDirectory) {
 
 # Migration identifiers recorded in the database; empty for a database without tables.
 function Get-AppliedMigration($stack, [string] $historyTable) {
-    $exists = @(& $stack.InvokeSql "select to_regclass('$historyTable') is not null;")
+    $exists = @(& $stack.InvokeSql "select to_regclass('$historyTable') is not null;" 'playup')
     if ("$exists".Trim() -ne 't') {
         return @()
     }
 
-    return @(& $stack.InvokeSql "select ""MigrationId"" from $historyTable order by 1;") | Where-Object { $_ }
+    return @(& $stack.InvokeSql "select ""MigrationId"" from $historyTable order by 1;" 'playup') | Where-Object { $_ }
 }
 
 function Get-DatabaseMigration($stack) {
@@ -45,8 +124,9 @@ function Get-DatabaseMigration($stack) {
 }
 
 # Present while the database and the media files may not belong together.
-function Get-RestoreMarker([string] $dataDirectory) {
-    return Join-Path $dataDirectory 'restore-in-progress.txt'
+# Each way of running has its own, as both can use the same folder.
+function Get-RestoreMarker([string] $dataDirectory, [string] $name) {
+    return Join-Path $dataDirectory "restore-in-progress$name.txt"
 }
 
 <#
@@ -55,9 +135,9 @@ function Get-RestoreMarker([string] $dataDirectory) {
     does not list.
 #>
 function Assert-NoInterruptedRestore {
-    param([string] $DataDirectory)
+    param([string] $DataDirectory, [string] $Name)
 
-    $marker = Get-RestoreMarker $DataDirectory
+    $marker = Get-RestoreMarker $DataDirectory $Name
     if (Test-Path -LiteralPath $marker) {
         throw "A restore did not finish. Run 'restore' again, with the backup to get back. $(Get-Content -LiteralPath $marker -Raw)"
     }
@@ -141,8 +221,8 @@ function New-ArchivePath([string] $dataDirectory, [string] $prefix) {
 function Backup-PlayUp {
     param($Stack, [string] $DataDirectory, [string] $CopyTo, [switch] $KeepStopped)
 
-    Assert-NoInterruptedRestore $DataDirectory
-    & $Stack.StartDatabase | Out-Host
+    Assert-NoInterruptedRestore $DataDirectory $Stack.Name
+    Start-PlayUpDatabase $Stack
     if (-not (Test-DatabaseHasData $Stack)) {
         throw 'There is nothing to back up: the database is empty.'
     }
@@ -219,7 +299,7 @@ function Restore-PlayUp {
     try {
         $manifest = Expand-Archived $Archive $stage
 
-        $release = & $Stack.GetImageRelease
+        $release = & $Stack.GetRelease
         $unknown = @()
         foreach ($context in 'playup', 'media') {
             $unknown += @($manifest.migrations.$context) | Where-Object { @($release.migrations.$context) -notcontains $_ }
@@ -229,7 +309,7 @@ function Restore-PlayUp {
             throw "This backup (version $($manifest.appVersion)) is newer than the application: unknown migrations $($unknown -join ', '). Install that version first."
         }
 
-        & $Stack.StartDatabase | Out-Host
+        Start-PlayUpDatabase $Stack
         $wasRunning = [bool](& $Stack.IsAppRunning)
         & $Stack.StopApp | Out-Host
 
@@ -242,7 +322,9 @@ function Restore-PlayUp {
 
         # Everything that can fail on the content of the backup happens beside the data in use.
         try {
-            & $Stack.LoadDatabase (Join-Path $stage 'database.dump') | Out-Host
+            Remove-Database $Stack 'playup_restore'
+            & $Stack.InvokeSql 'create database playup_restore;' 'postgres' | Out-Host
+            & $Stack.LoadDatabase (Join-Path $stage 'database.dump') 'playup_restore' | Out-Host
             & $Stack.StageMedia (Join-Path $stage 'media') | Out-Host
         }
         catch {
@@ -255,18 +337,18 @@ function Restore-PlayUp {
         }
 
         $previousMedia = '.previous-' + [DateTime]::Now.ToString('yyyyMMddHHmmss')
-        $marker = Get-RestoreMarker $DataDirectory
+        $marker = Get-RestoreMarker $DataDirectory $Stack.Name
         $hint = if ($safety) { "What it was replacing is saved in: $safety" } else { '' }
         # A marker left by an earlier attempt names the data that matters.
         if (Test-Path -LiteralPath $marker) {
             $hint = "$(Get-Content -LiteralPath $marker -Raw)".Trim()
         }
         else {
-            Set-Content -LiteralPath $marker -Encoding Ascii -Value $hint
+            Set-Content -LiteralPath $marker -Encoding UTF8 -Value $hint
         }
 
         try {
-            & $Stack.SwapDatabase | Out-Host
+            Switch-Database $Stack
             & $Stack.SwapMedia $previousMedia | Out-Host
             Remove-Item -LiteralPath $marker
             & $Stack.Migrate | Out-Host
@@ -278,7 +360,10 @@ function Restore-PlayUp {
         }
 
         # Without a safety backup, the replaced media files are the only copy: they are kept.
-        & $Stack.DiscardPrevious $(if ($safety) { $previousMedia } else { '' }) | Out-Host
+        Remove-Database $Stack 'playup_previous'
+        if ($safety) {
+            & $Stack.DiscardMedia $previousMedia | Out-Host
+        }
         if (-not $safety) {
             Write-Host "Media files that were there before are kept in the media folder, under '$previousMedia'."
         }
@@ -290,4 +375,5 @@ function Restore-PlayUp {
     }
 }
 
-Export-ModuleMember -Function Backup-PlayUp, Restore-PlayUp, Assert-NoInterruptedRestore
+Export-ModuleMember -Function Backup-PlayUp, Restore-PlayUp, Assert-NoInterruptedRestore, Start-PlayUpDatabase,
+    New-PlayUpPassword, Test-PlayUpReady, Get-PlayUpSetting
