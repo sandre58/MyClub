@@ -66,17 +66,22 @@ function formatNumber(n: number, precision?: number): string {
   return n.toFixed(precision);
 }
 
-function parseInput(raw: string): number | null {
-  const trimmed = raw.trim();
-  if (
-    trimmed.length === 0 ||
+function isIncompleteNumericDraft(trimmed: string): boolean {
+  return (
     trimmed === '-' ||
     trimmed === '.' ||
-    trimmed === '-.'
-  ) {
+    trimmed === '-.' ||
+    trimmed === ',' ||
+    trimmed === '-,'
+  );
+}
+
+function parseInput(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (trimmed.length === 0 || isIncompleteNumericDraft(trimmed)) {
     return null;
   }
-  const n = Number(trimmed);
+  const n = Number(trimmed.replace(',', '.'));
   return Number.isFinite(n) ? n : null;
 }
 
@@ -124,6 +129,7 @@ export function InputNumber({
   const intervalRef = useRef<number | null>(null);
   const stepByRef = useRef<(direction: 1 | -1) => void>(() => undefined);
   const currentRef = useRef(current);
+  const stepPointerActivatedRef = useRef(false);
 
   function stopRepeat() {
     if (delayRef.current != null) {
@@ -212,7 +218,19 @@ export function InputNumber({
       return;
     }
     event.preventDefault();
+    stepPointerActivatedRef.current = true;
     startRepeat(direction);
+  }
+
+  function handleStepClick(direction: 1 | -1) {
+    if (disabled) {
+      return;
+    }
+    if (stepPointerActivatedRef.current) {
+      stepPointerActivatedRef.current = false;
+      return;
+    }
+    stepBy(direction);
   }
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
@@ -241,7 +259,17 @@ export function InputNumber({
   function handleBlur(event: FocusEvent<HTMLInputElement>) {
     setFocused(false);
     if (!disabled) {
-      emit(parseInput(draft));
+      const trimmed = draft.trim();
+      if (trimmed.length === 0) {
+        emit(null);
+      } else {
+        const parsed = parseInput(draft);
+        if (parsed == null) {
+          setDraft(formattedValue);
+        } else {
+          emit(parsed);
+        }
+      }
     }
     onBlur?.(event);
   }
@@ -310,6 +338,7 @@ export function InputNumber({
           disabled={decDisabled}
           aria-label="Diminuer"
           onPointerDown={(event) => handleStepPointerDown(-1, event)}
+          onClick={() => handleStepClick(-1)}
           {...stepPointerHandlers}
         >
           <MinusIcon size="sm" aria-hidden="true" />
@@ -338,6 +367,7 @@ export function InputNumber({
           disabled={incDisabled}
           aria-label="Augmenter"
           onPointerDown={(event) => handleStepPointerDown(1, event)}
+          onClick={() => handleStepClick(1)}
           {...stepPointerHandlers}
         >
           <PlusIcon size="sm" aria-hidden="true" />
@@ -393,6 +423,7 @@ export function InputNumber({
             disabled={incDisabled}
             aria-label="Augmenter"
             onPointerDown={(event) => handleStepPointerDown(1, event)}
+            onClick={() => handleStepClick(1)}
             {...stepPointerHandlers}
           >
             <ChevronUpIcon size="sm" aria-hidden="true" />
@@ -404,6 +435,7 @@ export function InputNumber({
             disabled={decDisabled}
             aria-label="Diminuer"
             onPointerDown={(event) => handleStepPointerDown(-1, event)}
+            onClick={() => handleStepClick(-1)}
             {...stepPointerHandlers}
           >
             <ChevronDownIcon size="sm" aria-hidden="true" />
