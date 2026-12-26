@@ -18,12 +18,14 @@ COPY --from=web-build /src/src/PlayUp/web/dist/ /
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 # The architecture of the image: the bundles must match its runtime.
 ARG TARGETARCH
+ARG VERSION=0.0.0
 WORKDIR /src
 COPY . .
 COPY --from=web / /web-dist/
-RUN dotnet publish src/PlayUp/MyClub.PlayUp.Host --configuration Release --output /out -p:PlayUpWebDist=/web-dist \
+RUN dotnet publish src/PlayUp/MyClub.PlayUp.Host --configuration Release --output /out -p:PlayUpWebDist=/web-dist -p:Version="$VERSION" \
     && dotnet tool restore \
-    && BUNDLE_SELF_CONTAINED=false bash build/build-migration-bundles.sh "linux-$([ "$TARGETARCH" = arm64 ] && echo arm64 || echo x64)" /out/bundles
+    && BUNDLE_SELF_CONTAINED=false bash build/build-migration-bundles.sh "linux-$([ "$TARGETARCH" = arm64 ] && echo arm64 || echo x64)" /out/bundles \
+    && bash build/write-release-manifest.sh /out/release.json "$VERSION"
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0
 WORKDIR /app

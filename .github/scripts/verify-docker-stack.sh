@@ -53,5 +53,40 @@ docker rm playup-prod-app-1 playup-prod-postgres-1 >/dev/null
 playup start
 curl -sf "${url}/api/competitions" | grep -q 'Stack check' || fail "the competition was lost"
 curl -sf -o /dev/null "${url}/api/media/${media}/content" || fail "the media file was lost"
+
+# A backup restores the data it was taken from, and removes what was added since.
+playup backup
+backup="$(ls "${data}"/backups/playup-*.zip)"
+curl -sf "${url}/health/ready" >/dev/null || fail "the application did not restart after the backup"
+curl -sf -H 'Content-Type: application/json' -d '{"name":"Added after the backup"}' "${url}/api/competitions" >/dev/null
+playup restore "${backup}"
+competitions="$(curl -sf "${url}/api/competitions")"
+grep -q 'Stack check' <<< "${competitions}" || fail "the restore lost the competition"
+if grep -q 'Added after the backup' <<< "${competitions}"; then fail "the restore merged the data"; fi
+curl -sf -o /dev/null "${url}/api/media/${media}/content" || fail "the restore lost the media file"
+
+# A new installation takes the backup of another one.
+docker compose --env-file "${data}/docker.env" --file "${root}/deploy/docker/compose.yml" --profile tools down --volumes >/dev/null 2>&1
+rm "${data}/docker.env"
+playup restore "${backup}"
+curl -sf "${url}/api/competitions" | grep -q 'Stack check' || fail "the new installation has no competition"
+curl -sf -o /dev/null "${url}/api/media/${media}/content" || fail "the new installation has no media file"
+
+# A backup from a newer version is refused and changes nothing.
+mkdir "${data}/newer" && (cd "${data}/newer" && unzip -q "${backup}" &&
+  sed -i 's/"20261224102102_InitialPlayUp"/"99990101000000_FromANewerVersion"/' manifest.json && zip -qr ../newer.zip .)
+if refusal="$(NO_COLOR=1 playup restore "${data}/newer.zip" 2>&1)"; then fail "a newer backup was restored"; fi
+# The message is wrapped by PowerShell.
+tr '\n|' '  ' <<< "${refusal}" | tr -s ' ' | grep -q 'is newer than the application' || fail "refused for another reason: ${refusal}"
+curl -sf "${url}/health/ready" >/dev/null || fail "the refusal stopped the application"
+
+# After an interrupted restore, only a restore is accepted.
+echo "interrupted" > "${data}/restore-in-progress.txt"
+if playup start >/dev/null 2>&1; then fail "start was accepted after an interrupted restore"; fi
+playup restore "${backup}"
+curl -sf -o /dev/null "${url}/api/media/${media}/content" || fail "the second restore lost the media file"
+
+playup update
+curl -sf "${url}/api/competitions" | grep -q 'Stack check' || fail "the update lost the competition"
 playup stop
 echo "ok production stack"
