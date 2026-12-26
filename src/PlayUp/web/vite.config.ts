@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { prePaintThemeHtmlPlugin } from './plugins/prePaintThemeHtml.ts';
 
 // Dev only: the browser calls /api on the Vite origin and Vite forwards to the
 // ASP.NET Host, so no CORS is needed in development.
@@ -7,7 +8,7 @@ const apiProxyTarget =
   process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:5287';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), prePaintThemeHtmlPlugin()],
   resolve: {
     // Prevent duplicate React when both `react-dom/client` and `react-dom` (createPortal) are imported.
     dedupe: ['react', 'react-dom'],
