@@ -143,6 +143,60 @@ function Assert-NoInterruptedRestore {
     }
 }
 
+function Get-PathComparison {
+    if ($env:OS -eq 'Windows_NT' -or [Environment]::OSVersion.Platform -eq 'Win32NT') {
+        return 'OrdinalIgnoreCase'
+    }
+
+    return 'Ordinal'
+}
+
+function Test-NestedOrEqualDirectory([string] $first, [string] $second) {
+    $comparison = Get-PathComparison
+    $first = $first.TrimEnd('\', '/')
+    $second = $second.TrimEnd('\', '/')
+    if ($first.Equals($second, $comparison)) { return $true }
+
+    foreach ($parent in $first, $second) {
+        $child = if ($parent -ceq $first) { $second } else { $first }
+        $prefix = $parent + [System.IO.Path]::DirectorySeparatorChar
+        if ($child.StartsWith($prefix, $comparison)) { return $true }
+    }
+
+    return $false
+}
+
+<#
+.SYNOPSIS
+    Refuses identical or nested program and data folders.
+#>
+function Assert-InstallDataDirectories {
+    param([string] $InstallDirectory, [string] $DataDirectory)
+
+    if (Test-NestedOrEqualDirectory $InstallDirectory $DataDirectory) {
+        throw ("The program folder and the data folder must be separate and must not contain each other. " +
+            "Got -InstallDirectory '$InstallDirectory' and -DataDirectory '$DataDirectory'.")
+    }
+}
+
+<#
+.SYNOPSIS
+    Refuses when the database has migrations the release does not know.
+#>
+function Assert-DatabaseSupportedByRelease($stack, $release) {
+    $unknown = @()
+    foreach ($context in 'playup', 'media') {
+        $applied = @(Get-AppliedMigration $stack $(
+            if ($context -eq 'playup') { 'public."__EFMigrationsHistory"' } else { 'media.__ef_migrations_history' }))
+        $unknown += $applied | Where-Object { @($release.migrations.$context) -notcontains $_ }
+    }
+
+    if ($unknown.Count -gt 0) {
+        throw ("The installed database is newer than version $($release.version): unknown migrations $($unknown -join ', '). " +
+            'Install that version or restore a backup from it.')
+    }
+}
+
 function Test-DatabaseHasData($stack) {
     $migrations = Get-DatabaseMigration $stack
     return ($migrations.playup.Count + $migrations.media.Count) -gt 0
@@ -375,5 +429,6 @@ function Restore-PlayUp {
     }
 }
 
-Export-ModuleMember -Function Backup-PlayUp, Restore-PlayUp, Assert-NoInterruptedRestore, Start-PlayUpDatabase,
-    New-PlayUpPassword, Test-PlayUpReady, Get-PlayUpSetting
+Export-ModuleMember -Function Backup-PlayUp, Restore-PlayUp, Assert-NoInterruptedRestore, Assert-InstallDataDirectories,
+    Assert-DatabaseSupportedByRelease, Start-PlayUpDatabase, New-PlayUpPassword, Test-PlayUpReady, Get-PlayUpSetting,
+    Test-NestedOrEqualDirectory

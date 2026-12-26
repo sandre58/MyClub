@@ -25,9 +25,11 @@ param(
     [Parameter(Position = 1)]
     [string] $Path,
     [string] $CopyTo,
-    [string] $InstallDirectory = (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs/PlayUp'),
+    [string] $InstallDirectory,
     [string] $DataDirectory = (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'PlayUp')
 )
+
+if (-not $InstallDirectory) { $InstallDirectory = $PSScriptRoot }
 
 # Must run on Windows PowerShell 5.1. It also runs on Linux, to be tested there.
 Set-StrictMode -Version 2
@@ -51,6 +53,7 @@ function Resolve-FullPath([string] $value) {
 $InstallDirectory = Resolve-FullPath $InstallDirectory
 $DataDirectory = Resolve-FullPath $DataDirectory
 $source = Resolve-FullPath $PSScriptRoot
+Assert-InstallDataDirectories $InstallDirectory $DataDirectory
 
 $application = Join-Path $InstallDirectory 'app'
 $binaries = Join-Path $InstallDirectory 'pgsql/bin'
@@ -384,11 +387,19 @@ function Assert-ArchiveFolder {
 }
 
 if ($Command -eq 'stop') {
-    if (Test-Path -LiteralPath $hostExecutable) {
-        Stop-Application
-        Stop-DatabaseServer
+    if (-not (Test-Path -LiteralPath $hostExecutable)) {
+        Write-Host "Play'Up is not installed in '$InstallDirectory'."
+        exit 0
     }
 
+    $dbRunning = Test-DatabaseServer
+    if (@(Get-HostProcess).Count -eq 0 -and -not $dbRunning) {
+        Write-Host "Play'Up is not running."
+        exit 0
+    }
+
+    Stop-Application
+    Stop-DatabaseServer
     exit 0
 }
 
@@ -439,6 +450,9 @@ switch ($Command) {
         Assert-ArchiveFolder
         Assert-Installed
         Set-ClientEnvironment
+        $targetRelease = Get-Content -LiteralPath (Join-Path $source 'app/release.json') -Raw | ConvertFrom-Json
+        Start-PlayUpDatabase $stack
+        Assert-DatabaseSupportedByRelease $stack $targetRelease
         $backup = Backup-PlayUp -Stack $stack -DataDirectory $DataDirectory -CopyTo $CopyTo -KeepStopped
         # The files of a running server cannot be replaced.
         Stop-DatabaseServer
@@ -451,6 +465,8 @@ switch ($Command) {
         catch {
             Remove-Item -LiteralPath $InstallDirectory -Recurse -Force -ErrorAction SilentlyContinue
             Move-Item -LiteralPath $previous -Destination $InstallDirectory
+            Start-DatabaseServer
+            Resume-Application
             throw
         }
 

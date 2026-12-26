@@ -93,6 +93,7 @@ function Start-App {
         throw "Play'Up is not ready, see the log above. 'start' never migrates an existing database: run 'update', which backs it up first."
     }
 
+    Save-InstalledRelease (& $stack.GetRelease)
     Write-Host "Play'Up is ready: $address"
 }
 
@@ -118,6 +119,20 @@ function Read-Release([string[]] $lines) {
     return ($lines -join "`n") | ConvertFrom-Json
 }
 
+function Get-InstalledReleaseFile {
+    return Join-Path $DataDirectory 'installed-release.json'
+}
+
+function Get-PersistedInstalledRelease {
+    $file = Get-InstalledReleaseFile
+    if (-not (Test-Path -LiteralPath $file)) { return $null }
+    return Read-Release (Get-Content -LiteralPath $file)
+}
+
+function Save-InstalledRelease($release) {
+    Set-Content -LiteralPath (Get-InstalledReleaseFile) -Encoding Ascii -Value (ConvertTo-Json $release -Depth 5 -Compress)
+}
+
 function Invoke-InMedia([string] $script) {
     Invoke-Compose run --rm --no-deps -T --user root --entrypoint sh app -c "set -e; $script"
 }
@@ -135,14 +150,19 @@ $stack = @{
 
     # The version that last ran: the existing container, even when a newer image is already built.
     GetInstalledVersion = {
+        $persisted = Get-PersistedInstalledRelease
+        if ($persisted) { return [string]$persisted.version }
+
         if (-not (Invoke-Compose ps --all --quiet app)) {
             Invoke-Compose up --no-start app | Out-Host
         }
 
-        $file = Join-Path $DataDirectory 'installed-release.json'
+        $file = Join-Path $DataDirectory 'installed-release.tmp.json'
         try {
             Invoke-Compose cp app:/app/release.json $file | Out-Host
-            return (Read-Release (Get-Content -LiteralPath $file)).version
+            $release = Read-Release (Get-Content -LiteralPath $file)
+            Save-InstalledRelease $release
+            return [string]$release.version
         }
         catch {
             return 'unknown'
@@ -199,6 +219,17 @@ $stack = @{
     DiscardMedia        = { param($previous) Invoke-InMedia "rm -rf /data/media/$previous" }
 }
 
+function Assert-StartVersionMatches {
+    $persisted = Get-PersistedInstalledRelease
+    if (-not $persisted) { return }
+
+    $target = & $stack.GetRelease
+    if ([string]$persisted.version -ne [string]$target.version) {
+        throw ("Installed version is $($persisted.version) but this folder has $($target.version). " +
+            "Run 'update' instead of 'start': 'update' backs up before migrating.")
+    }
+}
+
 if (-not (Test-Path $settingsFile)) {
     if ($Command -in 'stop', 'backup', 'update') {
         Write-Host 'Nothing to do: Play''Up was never started.'
@@ -249,6 +280,13 @@ switch ($Command) {
     'update' {
         # Fetches the image of this version while the current one still runs: an unreachable registry stops here.
         Invoke-Compose run --rm --no-deps -T --entrypoint true app
+        if (-not (Invoke-Compose ps --all --quiet app)) {
+            Invoke-Compose up --no-start app | Out-Host
+        }
+
+        $targetRelease = & $stack.GetRelease
+        Start-PlayUpDatabase $stack
+        Assert-DatabaseSupportedByRelease $stack $targetRelease
         $backup = Backup-PlayUp -Stack $stack -DataDirectory $DataDirectory -CopyTo $CopyTo -KeepStopped
         if (Test-Path -LiteralPath $updateMarker) {
             # A half-migrated database was just backed up: the earlier backup is the one to go back to.
@@ -269,6 +307,7 @@ switch ($Command) {
         }
     }
     'start' {
+        Assert-StartVersionMatches
         Start-PlayUpDatabase $stack
 
         # The Media history table is the last thing a first migration creates.
