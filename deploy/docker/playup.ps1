@@ -247,6 +247,8 @@ switch ($Command) {
         Remove-Item -LiteralPath $updateMarker -ErrorAction SilentlyContinue
     }
     'update' {
+        # Fetches the image of this version while the current one still runs: an unreachable registry stops here.
+        Invoke-Compose run --rm --no-deps -T --entrypoint true app
         $backup = Backup-PlayUp -Stack $stack -DataDirectory $DataDirectory -CopyTo $CopyTo -KeepStopped
         if (Test-Path -LiteralPath $updateMarker) {
             # A half-migrated database was just backed up: the earlier backup is the one to go back to.

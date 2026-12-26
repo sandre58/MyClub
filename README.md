@@ -42,6 +42,12 @@ Vision, product roadmap, and architectural decisions are maintained in **Notion*
 
 ---
 
+## Releases
+
+Play'Up is published on [GitHub Releases](https://github.com/sandre58/MyClub/releases) as a container image with its Docker stack, and as a Windows archive that needs no Docker or administrator rights. See [releases](docs/guides/releases.md) and, to install, [with Docker](docs/guides/install-docker.md) or [without](docs/guides/install-windows.md).
+
+---
+
 ## Vision
 
 Amateur clubs often run on spreadsheets, messaging apps, and tools that do not match sports workflows. MyClub aims to become a practical digital toolbox for volunteers, coaches, and organizers — simple, specialized, and adapted to amateur constraints.

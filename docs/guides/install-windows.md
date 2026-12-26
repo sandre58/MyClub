@@ -4,7 +4,9 @@ For a Windows machine without Docker, .NET or administrator rights. A version is
 
 ## Get the folder of a version
 
-No version is published yet. On a machine with the .NET SDK, Node.js, Git Bash and the Visual C++ redistributable files of Visual Studio or its Build Tools, from a clone:
+Download `playup-win-x64-X.Y.Z.zip` from the [releases](https://github.com/sandre58/MyClub/releases) and extract it.
+
+To run an unreleased version, build the folder on a machine with the .NET SDK, Node.js, Git Bash and the Visual C++ redistributable files of Visual Studio or its Build Tools, from a clone:
 
 ```bash
 npm ci

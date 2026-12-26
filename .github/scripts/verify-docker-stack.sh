@@ -2,10 +2,15 @@
 # Builds the production image, then starts, checks, restarts and removes the stack.
 # Needs: Docker and PowerShell (pwsh). Never run it on a machine with a real installation:
 # it deletes the production volumes, and refuses to start when they exist.
+# PLAYUP_STACK_DIR: the docker folder of a release archive, checked with the image it names
+# instead of building one from the clone.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-script="${root}/deploy/docker/playup.ps1"
+stack="${PLAYUP_STACK_DIR:-${root}/deploy/docker}"
+script="${stack}/playup.ps1"
+build=(-Build)
+[[ -z "${PLAYUP_STACK_DIR:-}" ]] || build=()
 url="http://127.0.0.1:5290"
 
 # Listed first: a failed listing must stop the script, not pass as "no volume".
@@ -19,7 +24,7 @@ data="$(mktemp -d)"
 cleanup() {
   local status=$?
   [[ ${status} -eq 0 ]] || docker logs playup-prod-app-1 >&2 || true
-  PLAYUP_DB_PASSWORD=unused docker compose --file "${root}/deploy/docker/compose.yml" --profile tools down --volumes >/dev/null 2>&1 || true
+  PLAYUP_DB_PASSWORD=unused docker compose --file "${stack}/compose.yml" --profile tools down --volumes >/dev/null 2>&1 || true
   rm -rf "${data}"
 }
 trap cleanup EXIT
@@ -33,7 +38,7 @@ fail() {
   exit 1
 }
 
-playup start -Build
+playup start ${build[@]+"${build[@]}"}
 curl -sf "${url}/health/ready" >/dev/null || fail "not ready"
 curl -sf "${url}/" | grep -qi '<!doctype html>' || fail "the web client is not served"
 
@@ -66,7 +71,7 @@ if grep -q 'Added after the backup' <<< "${competitions}"; then fail "the restor
 curl -sf -o /dev/null "${url}/api/media/${media}/content" || fail "the restore lost the media file"
 
 # A new installation takes the backup of another one.
-docker compose --env-file "${data}/docker.env" --file "${root}/deploy/docker/compose.yml" --profile tools down --volumes >/dev/null 2>&1
+docker compose --env-file "${data}/docker.env" --file "${stack}/compose.yml" --profile tools down --volumes >/dev/null 2>&1
 rm "${data}/docker.env"
 playup restore "${backup}"
 curl -sf "${url}/api/competitions" | grep -q 'Stack check' || fail "the new installation has no competition"

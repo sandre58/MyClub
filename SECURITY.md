@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-MyClub has no releases yet. Security fixes are provided on the **`main`** branch only.
+Security fixes are provided on the **`main`** branch and published in a new [release](docs/guides/releases.md). Only the latest release is supported: older ones are not patched.
 
 ## Reporting a Vulnerability
 

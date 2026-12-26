@@ -30,7 +30,7 @@
         <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
     </PropertyGroup>
 
-    <!-- Versioning — no releases yet -->
+    <!-- Versioning: a release passes the version of its tag with -p:Version -->
     <PropertyGroup>
         <Version>0.0.0</Version>
     </PropertyGroup>
