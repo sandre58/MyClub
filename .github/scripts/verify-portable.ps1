@@ -36,18 +36,44 @@ $copies = Join-Path $work 'copies'
 New-Item -ItemType Directory -Force -Path $copies | Out-Null
 
 # Run as a user would, in another process.
-function Invoke-PlayUp([string] $folder, [string] $command, [string] $path) {
+function Get-PlayUpShell {
+    $bypass = @()
+    if ($onWindows) { $bypass = @('-ExecutionPolicy', 'Bypass') }
+    return @{ Path = (Get-Process -Id $PID).Path; Bypass = $bypass }
+}
+
+function Invoke-PlayUp([string] $folder, [string] $command, [string] $path, [string] $installDir, [string] $dataDir) {
     $script = Join-Path $folder 'playup.ps1'
     $options = @($command)
     if ($path) { $options += $path }
-    $options += @('-InstallDirectory', $install, '-DataDirectory', $data)
+    $options += @('-InstallDirectory', $(if ($installDir) { $installDir } else { $install }), '-DataDirectory', $(if ($dataDir) { $dataDir } else { $data }))
     if ($command -eq 'backup') { $options += @('-CopyTo', $copies) }
     # Not through playup.cmd: cmd.exe mangles a command line that holds several quoted arguments.
-    $bypass = @()
-    if ($onWindows) { $bypass = @('-ExecutionPolicy', 'Bypass') }
-    & (Get-Process -Id $PID).Path -NoProfile @bypass -File $script @options | Out-Host
+    $shell = Get-PlayUpShell
+    & $shell.Path -NoProfile @($shell.Bypass) -File $script @options | Out-Host
 
     if ($LASTEXITCODE -ne 0) { throw "'$command' failed with exit code $LASTEXITCODE." }
+}
+
+function Invoke-PlayUpExpectFailure([string] $folder, [string] $command, [string] $installDir, [string] $dataDir, [string] $pattern) {
+    $script = Join-Path $folder 'playup.ps1'
+    $options = @($command, '-InstallDirectory', $installDir, '-DataDirectory', $dataDir)
+    $shell = Get-PlayUpShell
+    $output = ''
+    $exitCode = 0
+  # A failing child prints to stderr; with Stop, that would abort this verifier.
+  $previous = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $output = & $shell.Path -NoProfile @($shell.Bypass) -File $script @options 2>&1 | Out-String
+        $exitCode = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previous
+    }
+
+    if ($exitCode -eq 0) { throw "'$command' was expected to fail for install/data paths." }
+    if ($output -notmatch $pattern) { throw "unexpected refusal: $output" }
 }
 
 function Assert([bool] $condition, [string] $message) {
@@ -90,6 +116,12 @@ try {
         Assert ($LASTEXITCODE -eq 0) 'playup.cmd failed'
     }
 
+    $badInstall = Join-Path $work 'bad-install'
+    $badData = Join-Path $badInstall 'nested-data'
+    New-Item -ItemType Directory -Force -Path $badData | Out-Null
+    Invoke-PlayUpExpectFailure $package 'stop' $badInstall $badData 'must be separate'
+    Invoke-PlayUpExpectFailure $package 'stop' $badInstall $badInstall 'must be separate'
+
     Invoke-PlayUp $first 'install'
     Assert ((Invoke-WebRequest -Uri "$url/" -UseBasicParsing).Content -match '(?i)<!doctype html>') 'the web client is not served'
     if ($onWindows) {
@@ -123,6 +155,11 @@ try {
 
     Assert ((Test-Competition 'Portable check') -and (Test-Media $media)) 'the update lost data'
     Assert (Test-Path -LiteralPath "$install.previous") 'the previous program folder was not kept'
+
+    if ($Previous) {
+        Invoke-PlayUpExpectFailure $Previous 'update' $install $data 'newer than version'
+        Assert ((Test-Competition 'Portable check') -and (Test-Media $media)) 'a refused downgrade left data unavailable'
+    }
 
     if ($ForeignBackup) {
         Invoke-PlayUp $install 'restore' (Resolve-Path -LiteralPath $ForeignBackup).Path

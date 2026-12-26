@@ -16,6 +16,8 @@ To run an unreleased version, use a clone of the repository, in `deploy\docker`,
 
 `-Build` builds the image from the clone; leave it out to start the image already built. The application is then on <http://127.0.0.1:5290>.
 
+While a restore is in progress, `restore-in-progress.txt` sits beside `docker.env`. Do not start the stack from Docker Desktop then: only `playup restore` is safe until that file is gone. `playup start` and the other commands refuse to run anyway, but a manual start can leave the database and media files inconsistent.
+
 On a new installation, `start` creates the settings file and the database. It never migrates an existing database: if a new version needs a migration, `start` reports that the application is not ready and stops it. The data is unchanged, so run [`update`](#update) instead.
 
 ```bat
@@ -28,7 +30,7 @@ On a new installation, `start` creates the settings file and the database. It ne
 .\playup.cmd backup -CopyTo E:\PlayUp-backups
 ```
 
-The application stops during the backup, then restarts. The archive goes to `%LOCALAPPDATA%\PlayUp\backups`, with a copy in the `-CopyTo` folder, which should be outside this machine (USB drive, synchronised folder). To make it the default, add `PLAYUP_BACKUP_COPY=<folder>` to `docker.env`. Old backups are not deleted.
+The application stops during the backup, then restarts. The archive goes to `%LOCALAPPDATA%\PlayUp\backups`, with a copy in the `-CopyTo` folder, which should be outside this machine (USB drive, synchronised folder). To make it the default, add `PLAYUP_BACKUP_COPY=<folder>` to `docker.env` as soon as the settings file exists (right after the first `start`, before real data is entered). Old backups are not deleted.
 
 An archive holds the whole database and the media files, and no password. It is not encrypted: it contains the names that were entered.
 
