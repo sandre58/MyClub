@@ -397,12 +397,23 @@ jobs:
 
       - name: Build the package
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           npm ci
           (cd src/PlayUp/web && npm run build:delivery)
           dotnet tool restore
           bash build/get-postgresql-windows.sh "${RUNNER_TEMP}/postgresql"
-          bash build/package-portable.sh win-x64 "${RUNNER_TEMP}/postgresql" "${RUNNER_TEMP}/package"
+          # CI packages default to 0.0.0; once a release exists, the portable verifier
+          # must build strictly newer than the latest tag so a refused downgrade is exercised.
+          ci_version="0.0.0"
+          tag="$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[].tagName')"
+          if [[ -n "${tag}" ]]; then
+            base="${tag#v}"
+            IFS=. read -r major minor patch _ <<< "${base}"
+            ci_version="${major}.${minor}.$((patch + 1))"
+          fi
+          bash build/package-portable.sh win-x64 "${RUNNER_TEMP}/postgresql" "${RUNNER_TEMP}/package" "${ci_version}"
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
