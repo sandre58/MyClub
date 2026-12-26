@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Globalization;
+using System.Reflection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using MyClub.Media.Infrastructure.DependencyInjection;
@@ -121,7 +122,9 @@ try
 
     HostListenExposureGuard.Register(app);
 
-    Log.Information("Play'Up Host starting");
+    Log.Information(
+        "Play'Up Host {Version} starting",
+        typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
 
     // Created here so a new installation is ready before its first upload. A failure does not stop
     // the Host: /health stays up and /health/ready reports the folder.

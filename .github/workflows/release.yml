@@ -1,0 +1,219 @@
+name: "Play'Up — Release"
+
+# A tag vX.Y.Z publishes a release. A pull request that changes what a release is made of runs
+# the same build and checks, without publishing.
+on:
+  push:
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - ".github/workflows/release.yml"
+      - "build/**"
+      - "deploy/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Release — Version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Read the version of the tag
+        id: version
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
+            echo "version=0.0.0" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+
+          if [[ ! "${GITHUB_REF_NAME}" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::A release tag is vX.Y.Z, not '${GITHUB_REF_NAME}'"
+            exit 1
+          fi
+          echo "version=${GITHUB_REF_NAME#v}" >> "${GITHUB_OUTPUT}"
+
+      - name: The commit is on main and its CI succeeded
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "::error::The tagged commit is not on main"
+            exit 1
+          fi
+
+          succeeded="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${GITHUB_SHA}&branch=main&event=push&status=success" --jq '.total_count')"
+          if [[ "${succeeded}" == "0" ]]; then
+            echo "::error::No successful CI run on main for this commit. Wait for it, then run this workflow again."
+            exit 1
+          fi
+
+  web:
+    name: Release — Web client
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Build
+        run: |
+          npm ci
+          npm run web -- build:delivery
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: web
+          path: src/PlayUp/web/dist
+          retention-days: 1
+
+  windows:
+    name: Release — Windows archive
+    needs: [ version, web ]
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: web
+          path: src/PlayUp/web/dist
+
+      - name: Build the package
+        shell: bash
+        run: |
+          dotnet tool restore
+          bash build/get-postgresql-windows.sh "${RUNNER_TEMP}/postgresql"
+          bash build/package-portable.sh win-x64 "${RUNNER_TEMP}/postgresql" "${RUNNER_TEMP}/package" "${VERSION}"
+
+      - name: Check the package
+        shell: powershell
+        run: .github/scripts/verify-portable.ps1 -Package "$env:RUNNER_TEMP/package" -Version $env:VERSION
+
+      - name: Archive
+        shell: bash
+        run: |
+          cd "${RUNNER_TEMP}/package"
+          7z a -tzip "${RUNNER_TEMP}/playup-win-x64-${VERSION}.zip" . >/dev/null
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows
+          path: ${{ runner.temp }}/playup-win-x64-${{ needs.version.outputs.version }}.zip
+          retention-days: 1
+
+  docker:
+    name: Release — Image and Docker archive
+    needs: [ version, web ]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: web
+          path: ${{ runner.temp }}/web
+
+      - name: Build the image
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/myclub-playup:${VERSION}" >> "${GITHUB_ENV}"
+          docker buildx build --load --file deploy/docker/Dockerfile \
+            --build-context web="${RUNNER_TEMP}/web" \
+            --build-arg VERSION="${VERSION}" \
+            --label org.opencontainers.image.revision="${GITHUB_SHA}" \
+            --tag "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/myclub-playup:${VERSION}" .
+
+      # What is checked is what is published: the archive folder, with the image it names.
+      - name: Check the Docker archive and the image
+        run: |
+          bash build/package-docker.sh "${IMAGE}" "${RUNNER_TEMP}/stack"
+          PLAYUP_STACK_DIR="${RUNNER_TEMP}/stack/docker" bash .github/scripts/verify-docker-stack.sh
+
+      - name: Check the version of the image
+        run: |
+          [[ "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' "${IMAGE}")" == "${VERSION}" ]]
+          [[ "$(docker run --rm --entrypoint cat "${IMAGE}" /app/release.json)" == "{\"version\":\"${VERSION}\","* ]]
+
+      - name: Archive
+        run: |
+          (cd "${RUNNER_TEMP}/stack" && zip -qr "${RUNNER_TEMP}/playup-docker-${VERSION}.zip" .)
+          docker save "${IMAGE}" | gzip > "${RUNNER_TEMP}/image.tar.gz"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: docker
+          path: |
+            ${{ runner.temp }}/playup-docker-${{ needs.version.outputs.version }}.zip
+            ${{ runner.temp }}/image.tar.gz
+          retention-days: 1
+
+  publish:
+    name: Release — Publish
+    if: github.ref_type == 'tag'
+    needs: [ version, windows, docker ]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      packages: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: windows
+          path: assets
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: docker
+          path: assets
+
+      - name: Push the image
+        run: |
+          docker load --input assets/image.tar.gz
+          rm assets/image.tar.gz
+          echo "${GH_TOKEN}" | docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
+          docker push "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/myclub-playup:${VERSION}"
+
+      - name: Create the release
+        run: |
+          (cd assets && sha256sum ./*.zip | sed 's| \./| |' > SHA256SUMS.txt)
+          gh release create "${GITHUB_REF_NAME}" assets/* --repo "${GITHUB_REPOSITORY}" --verify-tag \
+            --title "Play'Up ${VERSION}" --generate-notes \
+            --notes "Container image: \`ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/myclub-playup:${VERSION}\`"

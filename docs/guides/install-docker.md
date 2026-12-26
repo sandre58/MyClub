@@ -2,9 +2,13 @@
 
 For a Windows machine with Docker Desktop. The stack in [`deploy/docker/`](../../deploy/docker/) is separate from the development `compose.yml`: its own project name (`playup-prod`), volumes and port.
 
-## Start
+## Get a version
 
-From a clone of the repository, in `deploy\docker`:
+Download `playup-docker-X.Y.Z.zip` from the [releases](https://github.com/sandre58/MyClub/releases) and extract it. Run the commands below in its `docker` folder, **without `-Build`**: the image of the version is downloaded.
+
+To run an unreleased version, use a clone of the repository, in `deploy\docker`, with `-Build`.
+
+## Start
 
 ```bat
 .\playup.cmd start -Build
@@ -50,13 +54,13 @@ If a restore is interrupted (power cut, closed window), the other commands refus
 
 ## Update
 
-Update the clone to the new version, then:
+With a release, extract the new archive and run `.\playup.cmd update` in its `docker` folder. With a clone, update it, then:
 
 ```bat
 .\playup.cmd update -Build
 ```
 
-`update` builds the image, backs up, migrates the database and starts the application. To go back, check out the previous version and restore the backup made before the **first** attempt of the update (the failure message names it), with `restore <file> -Build`. There is no down migration.
+`update` gets the new image, backs up, migrates the database and starts the application. To go back, use the previous version (its archive, or a checkout with `-Build`) and `restore` the backup made before the **first** attempt of the update (the failure message names it). There is no down migration.
 
 ## What is kept
 

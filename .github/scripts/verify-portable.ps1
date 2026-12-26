@@ -4,6 +4,10 @@
     restarts and updates it.
 .PARAMETER Package
     The folder of the version.
+.PARAMETER Previous
+    The folder of an earlier version: installed first, then updated to the package.
+.PARAMETER Version
+    The version the application must report when it starts.
 .PARAMETER ForeignBackup
     A backup made by the Docker stack, which must restore here.
 .PARAMETER BackupOutput
@@ -11,6 +15,8 @@
 #>
 param(
     [Parameter(Mandatory = $true)] [string] $Package,
+    [string] $Previous,
+    [string] $Version,
     [string] $ForeignBackup,
     [string] $BackupOutput
 )
@@ -22,6 +28,7 @@ Add-Type -AssemblyName System.Net.Http
 $onWindows = [Environment]::OSVersion.Platform -eq 'Win32NT'
 $url = 'http://127.0.0.1:5290'
 $package = (Resolve-Path -LiteralPath $Package).Path
+$first = if ($Previous) { (Resolve-Path -LiteralPath $Previous).Path } else { $package }
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ("Play Up essai $([char]0x00E9) " + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 $install = Join-Path $work 'program'
 $data = Join-Path $work 'data'
@@ -83,7 +90,7 @@ try {
         Assert ($LASTEXITCODE -eq 0) 'playup.cmd failed'
     }
 
-    Invoke-PlayUp $package 'install'
+    Invoke-PlayUp $first 'install'
     Assert ((Invoke-WebRequest -Uri "$url/" -UseBasicParsing).Content -match '(?i)<!doctype html>') 'the web client is not served'
     if ($onWindows) {
         $listening = @(Get-NetTCPConnection -State Listen -LocalPort 5290, 5442)
@@ -109,6 +116,11 @@ try {
     Assert ((Test-Competition 'Portable check') -and (Test-Media $media)) 'the data did not survive a restart'
 
     Invoke-PlayUp $package 'update'
+    if ($Version) {
+        $log = Get-Content -LiteralPath (Join-Path $data 'logs/host.log') -Raw
+        Assert ($log.Contains("`"Version`":`"$Version")) "the application does not report version $Version"
+    }
+
     Assert ((Test-Competition 'Portable check') -and (Test-Media $media)) 'the update lost data'
     Assert (Test-Path -LiteralPath "$install.previous") 'the previous program folder was not kept'
 
