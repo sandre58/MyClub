@@ -39,7 +39,7 @@ const darkDomain = {
 
 const themes = [
   {
-    name: 'light',
+    name: 'light' as const,
     palette: light,
     domain: lightDomain,
     tone: {
@@ -48,7 +48,7 @@ const themes = [
     },
   },
   {
-    name: 'dark',
+    name: 'dark' as const,
     palette: dark,
     domain: darkDomain,
     tone: {
@@ -60,8 +60,8 @@ const themes = [
 
 describe.each(themes)(
   "Play'Up theme contrast — $name",
-  ({ palette, domain, tone }) => {
-    it.each(paletteContrastChecks(palette, tone))(
+  ({ name, palette, domain, tone }) => {
+    it.each(paletteContrastChecks(palette, tone, name))(
       '$label ≥ $min:1',
       ({ ratio, min }) => {
         expect(ratio).toBeGreaterThanOrEqual(min);
