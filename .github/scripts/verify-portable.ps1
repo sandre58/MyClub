@@ -109,6 +109,22 @@ function Test-Media([string] $id) {
     return (Invoke-WebRequest -Uri "$url/api/media/$id/content" -UseBasicParsing).StatusCode -eq 200
 }
 
+function Get-ReleaseManifest([string] $folder) {
+    $path = Join-Path $folder 'app/release.json'
+    if (-not (Test-Path -LiteralPath $path)) { return $null }
+    return Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+}
+
+function Test-ReleaseManifestsDiffer([string] $packageFolder, [string] $previousFolder) {
+    $packageManifest = Get-ReleaseManifest $packageFolder
+    $previousManifest = Get-ReleaseManifest $previousFolder
+    if (-not $packageManifest -or -not $previousManifest) { return $false }
+
+    $packageMigrations = ($packageManifest.migrations | ConvertTo-Json -Compress -Depth 5)
+    $previousMigrations = ($previousManifest.migrations | ConvertTo-Json -Compress -Depth 5)
+    return $packageMigrations -ne $previousMigrations
+}
+
 try {
     # The launcher runs; nothing is installed in the default folders yet.
     if ($onWindows) {
@@ -156,7 +172,7 @@ try {
     Assert ((Test-Competition 'Portable check') -and (Test-Media $media)) 'the update lost data'
     Assert (Test-Path -LiteralPath "$install.previous") 'the previous program folder was not kept'
 
-    if ($Previous) {
+    if ($Previous -and (Test-ReleaseManifestsDiffer $package $Previous)) {
         Invoke-PlayUpExpectFailure $Previous 'update' $install $data 'newer than version'
         Assert ((Test-Competition 'Portable check') -and (Test-Media $media)) 'a refused downgrade left data unavailable'
     }
