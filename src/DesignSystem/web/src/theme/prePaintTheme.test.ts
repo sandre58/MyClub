@@ -3,10 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PRE_PAINT_DARK_CANVAS } from './prePaintThemeSnippet';
-import {
-  resolveThemeFromStorageKey,
-  runPrePaintTheme,
-} from './prePaintTheme';
+import { resolveThemeFromStorageKey, runPrePaintTheme } from './prePaintTheme';
 
 const storageKey = 'playup:theme';
 
