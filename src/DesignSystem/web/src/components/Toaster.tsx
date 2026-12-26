@@ -21,7 +21,7 @@ export type ToasterProps = {
 /**
  * Toast host — mount from ShellMain or the Design Lab board; portals to `document.body`.
  * Bottom-end stack; viewport-fixed above Dialog (z-40). Does not steal focus.
- * Soft fill (~16% tone), no border; tone icon + 2px progress (pauses on hover; shrinks left).
+ * Soft fill (~16% tone), no border; tone icon + 2px progress (pauses on hover or focus; shrinks left).
  */
 export function Toaster({ closeLabel = 'Fermer' }: ToasterProps) {
   const toasts = useSyncExternalStore(
@@ -64,6 +64,7 @@ function ToastView({
   const startedAtRef = useRef(0);
   const timerRef = useRef<number | null>(null);
   const leavingRef = useRef(false);
+  const pauseReasonsRef = useRef({ hover: false, focus: false });
 
   useEffect(() => {
     function clearTimer() {
@@ -79,6 +80,7 @@ function ToastView({
       }
       leavingRef.current = true;
       clearTimer();
+      pauseReasonsRef.current = { hover: false, focus: false };
       setPaused(false);
       setLeaving(true);
       setOpen(false);
@@ -97,6 +99,33 @@ function ToastView({
       }, delay);
     }
 
+    function isPausedByInteraction() {
+      const { hover, focus } = pauseReasonsRef.current;
+      return hover || focus;
+    }
+
+    function setPauseReason(reason: 'hover' | 'focus', active: boolean) {
+      const wasPaused = isPausedByInteraction();
+      pauseReasonsRef.current[reason] = active;
+      const isPaused = isPausedByInteraction();
+
+      if (isPaused && !wasPaused) {
+        setPaused(true);
+        if (timerRef.current != null) {
+          const elapsed = Date.now() - startedAtRef.current;
+          remainingRef.current = Math.max(0, remainingRef.current - elapsed);
+          clearTimer();
+        }
+      } else if (!isPaused && wasPaused) {
+        setPaused(false);
+        if (!leavingRef.current) {
+          scheduleDismiss(remainingRef.current);
+        }
+      } else {
+        setPaused(isPaused);
+      }
+    }
+
     const frame = requestAnimationFrame(() => {
       requestAnimationFrame(() => setOpen(true));
     });
@@ -105,29 +134,37 @@ function ToastView({
     const node = rootRef.current;
 
     function onEnter() {
-      setPaused(true);
-      if (timerRef.current != null) {
-        const elapsed = Date.now() - startedAtRef.current;
-        remainingRef.current = Math.max(0, remainingRef.current - elapsed);
-        clearTimer();
-      }
+      setPauseReason('hover', true);
     }
 
     function onLeaveHover() {
-      setPaused(false);
-      if (!leavingRef.current) {
-        scheduleDismiss(remainingRef.current);
+      setPauseReason('hover', false);
+    }
+
+    function onFocusIn() {
+      setPauseReason('focus', true);
+    }
+
+    function onFocusOut(event: FocusEvent) {
+      const related = event.relatedTarget;
+      if (related instanceof Node && node?.contains(related)) {
+        return;
       }
+      setPauseReason('focus', false);
     }
 
     node?.addEventListener('mouseenter', onEnter);
     node?.addEventListener('mouseleave', onLeaveHover);
+    node?.addEventListener('focusin', onFocusIn);
+    node?.addEventListener('focusout', onFocusOut);
 
     return () => {
       cancelAnimationFrame(frame);
       clearTimer();
       node?.removeEventListener('mouseenter', onEnter);
       node?.removeEventListener('mouseleave', onLeaveHover);
+      node?.removeEventListener('focusin', onFocusIn);
+      node?.removeEventListener('focusout', onFocusOut);
     };
   }, [toast.id]);
 
