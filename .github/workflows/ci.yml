@@ -364,3 +364,78 @@ jobs:
 
       - name: Build, start and check the production stack
         run: bash .github/scripts/verify-docker-stack.sh
+        env:
+          PLAYUP_BACKUP_OUTPUT: ${{ runner.temp }}/backup
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: backup-docker
+          path: ${{ runner.temp }}/backup/docker.zip
+          retention-days: 1
+
+  windows-package:
+    name: Windows — Portable package
+    needs: docker-stack
+    runs-on: windows-2025
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Build the package
+        shell: bash
+        run: |
+          npm ci
+          (cd src/PlayUp/web && npm run build:delivery)
+          dotnet tool restore
+          bash build/get-postgresql-windows.sh "${RUNNER_TEMP}/postgresql"
+          bash build/package-portable.sh win-x64 "${RUNNER_TEMP}/postgresql" "${RUNNER_TEMP}/package"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: backup-docker
+          path: ${{ runner.temp }}/foreign
+
+      # Windows PowerShell 5.1, the version of a machine where nothing can be installed.
+      - name: Install, back up, restore and update the package
+        shell: powershell
+        run: >
+          .github/scripts/verify-portable.ps1 -Package "$env:RUNNER_TEMP/package"
+          -ForeignBackup "$env:RUNNER_TEMP/foreign/docker.zip" -BackupOutput "$env:RUNNER_TEMP/backup"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: backup-portable
+          path: ${{ runner.temp }}/backup/portable.zip
+          retention-days: 1
+
+  cross-restore:
+    name: Docker — Restore a portable backup
+    needs: windows-package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: backup-portable
+          path: ${{ runner.temp }}/foreign
+
+      - name: Restore it into a new stack
+        run: bash .github/scripts/verify-docker-restore.sh "${RUNNER_TEMP}/foreign/portable.zip"
