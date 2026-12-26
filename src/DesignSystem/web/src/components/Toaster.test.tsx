@@ -115,4 +115,42 @@ describe('Toaster', () => {
 
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
+
+  it('pauses auto-dismiss while focus is inside the toast', () => {
+    vi.useFakeTimers();
+    render(<ToastHarness />);
+
+    act(() => {
+      notify.success('Focus pause');
+    });
+    const toast = screen.getByRole('status');
+    expect(toast).toHaveTextContent('Focus pause');
+
+    const close = screen.getByRole('button', { name: 'Fermer' });
+    act(() => {
+      close.focus();
+    });
+    expect(close).toHaveFocus();
+    expect(toast).toHaveAttribute('data-paused', 'true');
+
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Focus pause');
+
+    act(() => {
+      screen.getByRole('button', { name: 'Success' }).focus();
+    });
+    expect(close).not.toHaveFocus();
+    expect(toast).toHaveAttribute('data-paused', 'false');
+
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    act(() => {
+      vi.advanceTimersByTime(160);
+    });
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
 });
