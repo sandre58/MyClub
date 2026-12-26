@@ -1,0 +1,6 @@
+# Builds the image from a clone of the repository, instead of using an existing one.
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile

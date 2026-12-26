@@ -61,3 +61,9 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+###############################################################################
+# Scripts keep the line endings their interpreter needs, on every system.
+###############################################################################
+*.sh   text eol=lf
+*.cmd  text eol=crlf
