@@ -12,6 +12,7 @@ import { DS_MOTION_EXIT_MS } from '../motion';
 import { usePresence } from '../usePresence';
 import { useDismissLayer } from '../useDismissLayer';
 import { getFocusableElements, useFocusTrap } from '../useFocusTrap';
+import { acquireBodyScrollLock } from '../bodyScrollLock';
 import { Tooltip } from './Tooltip';
 
 export type DialogSize = 'sm' | 'md' | 'lg';
@@ -230,14 +231,13 @@ export function Dialog({
       current = parent;
     }
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = acquireBodyScrollLock();
 
     return () => {
       for (const element of inerted) {
         element.inert = false;
       }
-      document.body.style.overflow = previousOverflow;
+      releaseScrollLock();
     };
   }, [mounted]);
 
