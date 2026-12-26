@@ -12,11 +12,51 @@ From a clone of the repository, in `deploy\docker`:
 
 `-Build` builds the image from the clone; leave it out to start the image already built. The application is then on <http://127.0.0.1:5290>.
 
-On a new installation, `start` creates the settings file and the database. It never migrates an existing database: if a new version needs a migration, `start` reports that the application is not ready and stops it. The data is unchanged, so go back to the previous version: check it out and run `start -Build` again.
+On a new installation, `start` creates the settings file and the database. It never migrates an existing database: if a new version needs a migration, `start` reports that the application is not ready and stops it. The data is unchanged, so run [`update`](#update) instead.
 
 ```bat
 .\playup.cmd stop
 ```
+
+## Back up
+
+```bat
+.\playup.cmd backup -CopyTo E:\PlayUp-backups
+```
+
+The application stops during the backup, then restarts. The archive goes to `%LOCALAPPDATA%\PlayUp\backups`, with a copy in the `-CopyTo` folder, which should be outside this machine (USB drive, synchronised folder). To make it the default, add `PLAYUP_BACKUP_COPY=<folder>` to `docker.env`. Old backups are not deleted.
+
+An archive holds the whole database and the media files, and no password. It is not encrypted: it contains the names that were entered.
+
+## Restore
+
+```bat
+.\playup.cmd restore "E:\PlayUp-backups\playup-20270101-120000-000.zip"
+```
+
+The restore **replaces** the database and the media files; nothing is merged. It first saves what it replaces in a `before-restore-….zip` archive. A backup made by a newer version of the application is refused; an older one is migrated.
+
+This is also how to move data from another machine.
+
+If a restore is interrupted (power cut, closed window), the other commands refuse to run until a `restore` succeeds: the database and the media files may not belong together.
+
+### Rehearse before entering real data
+
+1. Start a new installation, create a competition and give it a logo.
+2. `backup -CopyTo <folder outside the machine>`.
+3. Delete the competition or create another one.
+4. `restore` the copy from that folder.
+5. Check that the first competition and its logo are back, and that the second change is gone.
+
+## Update
+
+Update the clone to the new version, then:
+
+```bat
+.\playup.cmd update -Build
+```
+
+`update` builds the image, backs up, migrates the database and starts the application. To go back, check out the previous version and restore the backup made before the **first** attempt of the update (the failure message names it), with `restore <file> -Build`. There is no down migration.
 
 ## What is kept
 
