@@ -2,7 +2,9 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef, useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { __resetBodyScrollLockForTests } from '../bodyScrollLock';
 import { clearToasts, notify } from '../toastStore';
+import { ConfirmDialog } from './ConfirmDialog';
 import { Dialog } from './Dialog';
 import { Toaster } from './Toaster';
 
@@ -46,6 +48,58 @@ function DialogHarness({
 describe('Dialog', () => {
   afterEach(() => {
     clearToasts();
+    __resetBodyScrollLockForTests();
+    document.body.style.overflow = '';
+  });
+
+  it('releases body scroll lock when stacked dialogs close together', async () => {
+    const user = userEvent.setup();
+
+    function StackedHarness() {
+      const [parentOpen, setParentOpen] = useState(true);
+      const [confirmOpen, setConfirmOpen] = useState(true);
+
+      return (
+        <div className="ds-root" data-font="plex" data-palette="slate">
+          <Dialog
+            open={parentOpen}
+            onClose={() => setParentOpen(false)}
+            title="Parent"
+            closeDisabled={confirmOpen}
+            trapFocus={!confirmOpen}
+          >
+            <p>Corps parent</p>
+          </Dialog>
+          <ConfirmDialog
+            open={confirmOpen}
+            title="Confirmer"
+            message="Quitter sans enregistrer ?"
+            confirmLabel="Quitter"
+            cancelLabel="Annuler"
+            danger
+            onCancel={() => {
+              setConfirmOpen(false);
+              setParentOpen(false);
+            }}
+            onConfirm={() => {
+              setConfirmOpen(false);
+              setParentOpen(false);
+            }}
+          />
+        </div>
+      );
+    }
+
+    render(<StackedHarness />);
+    expect(document.body.style.overflow).toBe('hidden');
+    await screen.findByRole('dialog', { name: 'Confirmer' });
+
+    await user.click(screen.getByRole('button', { name: 'Quitter' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(document.body.style.overflow).not.toBe('hidden');
   });
 
   it('opens with heading, focuses the first body control, and closes on Escape', async () => {
