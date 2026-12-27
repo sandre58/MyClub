@@ -19,6 +19,12 @@ import type {
   StatusVariant,
   ThemePreference,
   WaitSize,
+  EmptyStateIconSize,
+  EmptyStateProps,
+  EmptyStateSize,
+  EmptyStateVariant,
+  BackLinkProps,
+  PendingLabelProps,
 } from './index';
 
 const indexPath = join(dirname(fileURLToPath(import.meta.url)), 'index.ts');
@@ -38,12 +44,19 @@ type _ConsumerTypeExports = [
   StatusVariant,
   ThemePreference,
   WaitSize,
+  EmptyStateIconSize,
+  EmptyStateProps,
+  EmptyStateSize,
+  EmptyStateVariant,
+  BackLinkProps,
+  PendingLabelProps,
 ];
 void 0 satisfies _ConsumerTypeExports | undefined;
 
 /** Runtime values Play'Up imports from `@myclub/design-system`. */
 const REQUIRED_CONSUMER_VALUE_EXPORTS = [
   'Alert',
+  'BackLink',
   'Chip',
   'ChoiceSwatch',
   'ChoiceTile',
@@ -51,6 +64,7 @@ const REQUIRED_CONSUMER_VALUE_EXPORTS = [
   'ConfirmDialog',
   'Dialog',
   'DropDownButton',
+  'EmptyState',
   'Field',
   'FormGroup',
   'FormSection',
@@ -61,6 +75,7 @@ const REQUIRED_CONSUMER_VALUE_EXPORTS = [
   'Meter',
   'PageHead',
   'PanelHead',
+  'PendingLabel',
   'Popover',
   'RatioMessageGauge',
   'ReorderList',

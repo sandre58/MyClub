@@ -36,6 +36,7 @@ export {
 } from './components/Tooltip';
 
 export { Alert, type AlertProps, type AlertTone } from './components/Alert';
+export { BackLink, type BackLinkProps } from './components/BackLink';
 export { Chip, type ChipTone } from './components/Chip';
 export {
   ChoiceSwatch,
@@ -49,6 +50,13 @@ export {
   type ConfirmDialogProps,
 } from './components/ConfirmDialog';
 export { Dialog, type DialogProps, type DialogSize } from './components/Dialog';
+export {
+  EmptyState,
+  type EmptyStateIconSize,
+  type EmptyStateProps,
+  type EmptyStateSize,
+  type EmptyStateVariant,
+} from './components/EmptyState';
 export {
   DropDownButton,
   type DropDownButtonItem,
@@ -84,6 +92,10 @@ export {
 export { LinkProvider } from './components/LinkProvider';
 export { Meter, type MeterProps, type MeterTone } from './components/Meter';
 export { PageHead } from './components/PageHead';
+export {
+  PendingLabel,
+  type PendingLabelProps,
+} from './components/PendingLabel';
 export {
   PanelHead,
   type PanelHeadDensity,
