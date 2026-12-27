@@ -58,7 +58,10 @@ describe('focus foundation contract', () => {
     );
   });
 
-  it('does not use --focus-halo on the default .ds-input focus shell rule', () => {
+  it('applies --focus-halo on edit-field shells in focus.css (not a duplicate rule in forms.css)', () => {
+    expect(focusCss).toMatch(
+      /\.ds-root \.ds-input:is\(:focus[\s\S]*box-shadow:\s*var\(--focus-halo\)/,
+    );
     expect(formsCss).not.toMatch(
       /\.ds-input:focus-within,\s*\n\.ds-input:focus-visible\s*\{[^}]*--focus-halo/,
     );
@@ -74,14 +77,26 @@ describe('focus foundation contract', () => {
     expect(focusCss).not.toMatch(/--focus-field:/);
   });
 
-  it('uses brand border only on edit fields without extra box-shadow', () => {
+  it('pairs default brand border with --focus-halo on edit fields and preserves invalid/warning borders', () => {
     expect(focusCss).toMatch(
       /\.ds-root \.ds-input:is\(:focus[\s\S]*border-color:\s*var\(--color-brand\)/,
     );
     expect(focusCss).toMatch(
-      /\.ds-root \.ds-input:is\(:focus[\s\S]*box-shadow:\s*none/,
+      /\.ds-root \.ds-input:is\(:focus[\s\S]*box-shadow:\s*var\(--focus-halo\)/,
+    );
+    expect(formsCss).toMatch(
+      /\.ds-field\[data-invalid='true'\] \.ds-input:is\(:focus[\s\S]*border-color:\s*var\(--color-error\)/,
+    );
+    expect(formsCss).toMatch(
+      /\.ds-field\[data-tone='warning'\] \.ds-input:is\(:focus[\s\S]*border-color:\s*var\(--color-attention\)/,
     );
     expect(formsCss).not.toMatch(/--focus-field/);
+  });
+
+  it('applies --focus-halo on Upload picture-card :focus-visible', () => {
+    expect(focusCss).toMatch(
+      /\.ds-root \[tabindex\]\.ds-upload:focus-visible[\s\S]*box-shadow:\s*var\(--focus-halo\)/,
+    );
   });
 
   it('applies scroll-safe spacing from --focus-ring-extent on dialog body and utility', () => {
@@ -114,7 +129,7 @@ describe('focus foundation contract', () => {
       focusCss.indexOf('}', portalField) + 1,
     );
     expect(fieldBlock).toMatch(/border-color:\s*var\(--color-brand\)/);
-    expect(fieldBlock).toMatch(/box-shadow:\s*none/);
+    expect(fieldBlock).toMatch(/box-shadow:\s*var\(--focus-halo\)/);
   });
 
   it('does not reference undefined focus-related custom properties in design-system CSS', () => {
