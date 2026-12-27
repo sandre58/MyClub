@@ -4,6 +4,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
+import { useDesignSystemLabels } from '../labels';
 import { useSyncWhen } from '../useRenderSync';
 import { CloseIcon } from '../icons/coreIcons';
 import { PipetteIcon } from '../icons/coreIcons';
@@ -65,11 +66,16 @@ export function ColorPicker({
   disabled = false,
   placeholder = '#RRGGBB',
   allowClear = true,
-  clearLabel = 'Vider',
-  eyedropperLabel = 'Pipette',
+  clearLabel,
+  eyedropperLabel,
   id,
-  'aria-label': ariaLabel = 'Couleur',
+  'aria-label': ariaLabel,
 }: ColorPickerProps) {
+  const dsLabels = useDesignSystemLabels();
+  const resolvedClearLabel = clearLabel ?? dsLabels.clear;
+  const resolvedEyedropperLabel = eyedropperLabel ?? dsLabels.colorEyedropper;
+  const resolvedTriggerLabel = ariaLabel ?? dsLabels.colorTrigger;
+
   const autoId = useId();
   const triggerId = id ?? autoId;
   const panelId = `${triggerId}-panel`;
@@ -225,7 +231,7 @@ export function ColorPicker({
         tabIndex={disabled ? -1 : 0}
         data-disabled={disabled ? 'true' : 'false'}
         data-open={open ? 'true' : 'false'}
-        aria-label={ariaLabel}
+        aria-label={resolvedTriggerLabel}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-controls={open ? panelId : undefined}
@@ -261,11 +267,11 @@ export function ColorPicker({
           {display}
         </span>
         {showClear ? (
-          <Tooltip content={clearLabel}>
+          <Tooltip content={resolvedClearLabel}>
             <button
               type="button"
               className="ds-input__affix"
-              aria-label={clearLabel}
+              aria-label={resolvedClearLabel}
               tabIndex={-1}
               onClick={(event) => {
                 event.stopPropagation();
@@ -284,7 +290,7 @@ export function ColorPicker({
         anchorRef={rootRef}
         id={panelId}
         className="ds-color-picker__panel"
-        aria-label={ariaLabel}
+        aria-label={resolvedTriggerLabel}
         width={18.5 * 16}
         flipThreshold={280}
         dismissEnabled={() => !pickingRef.current}
@@ -294,10 +300,13 @@ export function ColorPicker({
           className="ds-color-picker__sv"
           style={{ ['--ds-color-hue' as string]: hueFill }}
           role="slider"
-          aria-label="Saturation et luminosité"
+          aria-label={dsLabels.colorSaturationBrightness}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuetext={`Saturation ${Math.round(hsv.s * 100)} %, luminosité ${Math.round(hsv.v * 100)} %`}
+          aria-valuetext={dsLabels.formatSaturationBrightnessValue(
+            Math.round(hsv.s * 100),
+            Math.round(hsv.v * 100),
+          )}
           tabIndex={disabled ? -1 : 0}
           onPointerDown={(event) => {
             if (!disabled) {
@@ -340,7 +349,7 @@ export function ColorPicker({
               ref={hueRef}
               className="ds-color-picker__hue"
               role="slider"
-              aria-label="Teinte"
+              aria-label={dsLabels.colorHue}
               aria-valuemin={0}
               aria-valuemax={360}
               aria-valuenow={Math.round(hsv.h)}
@@ -382,12 +391,12 @@ export function ColorPicker({
             aria-hidden="true"
           />
           {eyedropperSupported ? (
-            <Tooltip content={eyedropperLabel}>
+            <Tooltip content={resolvedEyedropperLabel}>
               <button
                 type="button"
                 className="ds-color-picker__eyedropper"
                 disabled={disabled}
-                aria-label={eyedropperLabel}
+                aria-label={resolvedEyedropperLabel}
                 onClick={() => {
                   void onEyedropper();
                 }}
@@ -404,7 +413,7 @@ export function ColorPicker({
               value={format}
               options={FORMAT_OPTIONS}
               disabled={disabled}
-              aria-label="Format de couleur"
+              aria-label={dsLabels.colorFormat}
               onChange={(next) => {
                 if (next === 'hex' || next === 'rgb' || next === 'hsb') {
                   setFormat(next);
@@ -423,7 +432,7 @@ export function ColorPicker({
               disabled={disabled}
               placeholder={placeholder}
               spellCheck={false}
-              aria-label="Valeur hexadécimale"
+              aria-label={dsLabels.colorHexValue}
               onChange={(event) => {
                 const next = event.target.value;
                 setHexDraft(next);
@@ -452,7 +461,7 @@ export function ColorPicker({
                     controls={false}
                     disabled={disabled}
                     leadingIcon={<span className="ds-color-picker__ch">R</span>}
-                    aria-label="Rouge"
+                    aria-label={dsLabels.colorRed}
                     onChange={(next) => {
                       if (next != null) {
                         commitRgb({ ...rgb, r: next });
@@ -468,7 +477,7 @@ export function ColorPicker({
                     controls={false}
                     disabled={disabled}
                     leadingIcon={<span className="ds-color-picker__ch">G</span>}
-                    aria-label="Vert"
+                    aria-label={dsLabels.colorGreen}
                     onChange={(next) => {
                       if (next != null) {
                         commitRgb({ ...rgb, g: next });
@@ -484,7 +493,7 @@ export function ColorPicker({
                     controls={false}
                     disabled={disabled}
                     leadingIcon={<span className="ds-color-picker__ch">B</span>}
-                    aria-label="Bleu"
+                    aria-label={dsLabels.colorBlue}
                     onChange={(next) => {
                       if (next != null) {
                         commitRgb({ ...rgb, b: next });
@@ -503,7 +512,7 @@ export function ColorPicker({
                     controls={false}
                     disabled={disabled}
                     leadingIcon={<span className="ds-color-picker__ch">H</span>}
-                    aria-label="Teinte"
+                    aria-label={dsLabels.colorHue}
                     onChange={(next) => {
                       if (next != null) {
                         commitHsv({ ...hsvRef.current, h: next });
@@ -519,7 +528,7 @@ export function ColorPicker({
                     controls={false}
                     disabled={disabled}
                     leadingIcon={<span className="ds-color-picker__ch">S</span>}
-                    aria-label="Saturation"
+                    aria-label={dsLabels.colorSaturation}
                     onChange={(next) => {
                       if (next != null) {
                         commitHsv({
@@ -538,7 +547,7 @@ export function ColorPicker({
                     controls={false}
                     disabled={disabled}
                     leadingIcon={<span className="ds-color-picker__ch">B</span>}
-                    aria-label="Luminosité"
+                    aria-label={dsLabels.colorBrightness}
                     onChange={(next) => {
                       if (next != null) {
                         commitHsv({

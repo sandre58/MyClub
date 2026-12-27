@@ -11,6 +11,7 @@ import {
   TOAST_DURATION_MS,
   type ToastItem,
 } from '../toastStore';
+import { useDesignSystemLabels } from '../labels';
 import { Tooltip } from './Tooltip';
 
 export type ToasterProps = {
@@ -23,7 +24,9 @@ export type ToasterProps = {
  * Bottom-end stack; viewport-fixed above Dialog (z-40). Does not steal focus.
  * Soft fill (~16% tone), no border; tone icon + 2px progress (pauses on hover or focus; shrinks left).
  */
-export function Toaster({ closeLabel = 'Fermer' }: ToasterProps) {
+export function Toaster({ closeLabel }: ToasterProps) {
+  const dsLabels = useDesignSystemLabels();
+  const resolvedCloseLabel = closeLabel ?? dsLabels.close;
   const toasts = useSyncExternalStore(
     subscribeToasts,
     getToastsSnapshot,
@@ -35,9 +38,13 @@ export function Toaster({ closeLabel = 'Fermer' }: ToasterProps) {
   }
 
   const toasterTree = (
-    <div className="ds-toaster" aria-label="Notifications">
+    <div className="ds-toaster" aria-label={dsLabels.notificationsRegion}>
       {toasts.map((toast) => (
-        <ToastView key={toast.id} toast={toast} closeLabel={closeLabel} />
+        <ToastView
+          key={toast.id}
+          toast={toast}
+          closeLabel={resolvedCloseLabel}
+        />
       ))}
     </div>
   );

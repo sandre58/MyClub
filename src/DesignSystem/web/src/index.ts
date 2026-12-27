@@ -55,3 +55,4 @@ export * from './icons/coreIcons';
 export * from './icons/Icon';
 export * from './icons/toastIcons';
 export * from './theme';
+export * from './labels';

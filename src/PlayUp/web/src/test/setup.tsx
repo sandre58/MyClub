@@ -2,11 +2,14 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeAll } from 'vitest';
-import { i18nReady } from '../i18n';
+import i18n, { i18nReady } from '../i18n';
+import { designSystemLabelsFromT } from '../i18n/designSystemLabels';
 import {
+  configureDesignSystemLabels,
   configureLinkRenderer,
   configureThemeStorage,
   getThemeStorageKey,
+  resetDesignSystemLabels,
   resetThemeState,
 } from '@myclub/design-system';
 import { renderRouterLink } from '../playup-ui/routerLink';
@@ -16,9 +19,18 @@ import { I18nTestProvider } from './renderWithI18n';
 configureThemeStorage('playup:theme');
 configureLinkRenderer(renderRouterLink);
 
+function syncDesignSystemLabelsFromI18n() {
+  configureDesignSystemLabels(
+    designSystemLabelsFromT(i18n.getFixedT(null, 'ds')),
+  );
+}
+
 beforeAll(async () => {
   await i18nReady;
+  syncDesignSystemLabelsFromI18n();
 });
+
+i18n.on('languageChanged', syncDesignSystemLabelsFromI18n);
 
 if (typeof window.matchMedia !== 'function') {
   window.matchMedia = (query: string) => ({
@@ -42,6 +54,8 @@ configure({
 
 afterEach(() => {
   window.localStorage.removeItem(getThemeStorageKey());
+  resetDesignSystemLabels();
+  syncDesignSystemLabelsFromI18n();
   resetThemeState('system');
   document.documentElement.removeAttribute('data-theme');
   document.documentElement.style.colorScheme = '';

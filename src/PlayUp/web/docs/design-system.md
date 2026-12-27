@@ -30,6 +30,7 @@ Stylesheet order (`src/playup.css`): `DesignSystem/web/src/index.css` → `app-t
 **Injection points** (the app wires them once in `main.tsx`):
 
 - **Links** — `configureLinkRenderer(renderLink)` once at startup (or `LinkProvider` for a subtree); `TextLink` renders through it (plain `<a href>` by default). Play'Up: `playup-ui/routerLink.tsx` (react-router), wired in `main.tsx` and `test/setup.tsx`.
+- **Built-in labels** — `LabelsProvider` (or `configureDesignSystemLabels`) supplies localized chrome (`close`, `increment`, color-picker `aria-label`s, …). Play'Up: `DesignSystemLabelsBridge` in `main.tsx` maps the `ds` i18n namespace into the provider so language preference updates portaled UI. Per-component props (`closeLabel`, `incrementLabel`, …) still win.
 - **Theme storage key** — `configureThemeStorage('playup:theme')` before `initTheme()` (default `ds:theme`).
 - **Brand marks** — `WaitMark mark={…}`, `Upload fallback={…}`: the DS takes a node, the app passes its lockup / crest (`playup-ui/components/WaitMark.tsx`).
 - **Font** — the DS defaults `--font-sans` to the platform UI font; the app sets its face and loads it (`app-theme/typography.css`, `app-theme/fonts.ts`).

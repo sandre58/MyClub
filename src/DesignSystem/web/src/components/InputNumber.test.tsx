@@ -37,7 +37,7 @@ describe('InputNumber', () => {
     const onChange = vi.fn();
     render(<InputNumber defaultValue={2} step={0.5} onChange={onChange} />);
 
-    const increment = screen.getByRole('button', { name: 'Augmenter' });
+    const increment = screen.getByRole('button', { name: 'Increase' });
     fireEvent.click(increment);
 
     expect(onChange).toHaveBeenCalledTimes(1);
@@ -49,7 +49,7 @@ describe('InputNumber', () => {
     const onChange = vi.fn();
     render(<InputNumber defaultValue={5} onChange={onChange} />);
 
-    const increment = screen.getByRole('button', { name: 'Augmenter' });
+    const increment = screen.getByRole('button', { name: 'Increase' });
     await user.click(increment);
 
     expect(onChange).toHaveBeenCalledTimes(1);

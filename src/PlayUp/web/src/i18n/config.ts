@@ -13,6 +13,7 @@ export const LOCALE_STORAGE_KEY = 'playup:locale';
  * Registered namespaces. Prefer extending these over inventing ad-hoc strings.
  */
 export const I18N_NAMESPACES = [
+  'ds',
   'common',
   'shell',
   'enums',

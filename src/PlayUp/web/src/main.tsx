@@ -13,6 +13,7 @@ import {
   configureThemeStorage,
   initTheme,
 } from '@myclub/design-system';
+import { DesignSystemLabelsBridge } from './i18n/DesignSystemLabelsBridge';
 import { renderRouterLink } from './playup-ui/routerLink';
 
 configureThemeStorage('playup:theme');
@@ -40,9 +41,11 @@ void mountAfterI18nReady({
       <StrictMode>
         <QueryClientProvider client={queryClient}>
           <I18nextProvider i18n={i18n}>
-            <BrowserRouter>
-              <App />
-            </BrowserRouter>
+            <DesignSystemLabelsBridge>
+              <BrowserRouter>
+                <App />
+              </BrowserRouter>
+            </DesignSystemLabelsBridge>
           </I18nextProvider>
         </QueryClientProvider>
       </StrictMode>,
