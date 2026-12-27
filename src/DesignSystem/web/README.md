@@ -9,13 +9,18 @@ vocabulary, brand, routing, i18n or API code.
 
 1. Depend on it through npm workspaces (root `package.json`):
    `"@myclub/design-system": "*"`.
-2. Styles, in this order:
+2. Styles, in this order (use [CSS cascade layers](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) so product CSS does not fight the design system):
 
    ```css
-   @import '@myclub/design-system/index.css'; /* tokens, default palette, foundations */
-   @import './app-theme/index.css'; /* the app: brand + chrome primitives, font */
-   @import './app-ui/index.css'; /* the app's own recipes (own class prefix) */
+   @layer app-base, ds, theme, recipes, pages;
+
+   @import './app-base.css' layer(app-base);
+   @import '@myclub/design-system/index.css' layer(ds); /* tokens, default palette, foundations */
+   @import './app-theme/index.css' layer(theme); /* brand + chrome primitives, font */
+   @import './app-ui/index.css' layer(recipes); /* the app's own recipes (own class prefix) */
    ```
+
+   Play'Up uses the layer names `playup-base`, `ds`, `theme`, `recipes`, and `pages` — see Play'Up `docs/design-system.md`.
 
    An app theme overrides `--primitive-brand*`, `--primitive-focus`,
    `--primitive-on-brand`, `--primitive-chrome*` and `--font-sans`; it never

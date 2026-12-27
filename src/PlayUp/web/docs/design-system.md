@@ -10,6 +10,22 @@ Operational SoT for the design system package `@myclub/design-system` (`src/Desi
 
 The design system is **application-agnostic**: it will serve several apps. Play'Up is one theme plus one set of product recipes on top of it.
 
+### CSS cascade layers (Play'Up)
+
+Stylesheet priority is fixed in `src/playup-layers.css` (lowest → highest). Later layers win over earlier ones without relying on `!important` or selector arms races.
+
+| Cascade layer | Stylesheet source                                          | Role                                                                              |
+| ------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `playup-base` | `src/index.css`                                            | Global reset, native control defaults, shared admin chrome                        |
+| `ds`          | `@myclub/design-system/index.css`                          | Tokens, default palette, generic `.ds-*` foundations                              |
+| `theme`       | `src/app-theme/index.css`                                  | Slate brand + chrome primitives, font, domain colors                              |
+| `recipes`     | `src/playup-ui/index.css`, `src/shell/*.css`               | Play'Up visual recipes (`.pu-*`) and shell — imported **unlayered** after `theme` |
+| `pages`       | `src/pages/**/*.css`, Design Lab / Foundations harness CSS | Route-local layout — **unlayered**, after recipes in the bundle                   |
+
+`playup-base`, `ds`, and `theme` use `layer()` in `src/playup.css`. Recipes and pages keep legacy document order so Design Lab and product surfaces match the pre-#748 visual baselines; lazy route CSS still loads after `playup-ui`.
+
+Entry: `src/playup.css` (loaded once from `main.tsx`). Token sheets are imported only through the `ds` + `theme` stack — not duplicated in `index.css`.
+
 | Layer                 | Path                                                                | Role                                                                   |
 | --------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | Default palette       | `DesignSystem/web/src/palettes/default.css`, `default-dark.css`     | Neutrals, semantic tones, generic brand + chrome (`--primitive-*`)     |
@@ -19,7 +35,7 @@ The design system is **application-agnostic**: it will serve several apps. Play'
 | App theme (Play'Up)   | `app-theme/`                                                        | Slate brand + chrome overrides, IBM Plex, numeric roles, domain colors |
 | App recipes (Play'Up) | `playup-ui/`                                                        | Lockups, crests, matches, standings, overview, home (`.pu-*` classes)  |
 
-Stylesheet order (`src/playup.css`): `DesignSystem/web/src/index.css` → `app-theme/index.css` → `playup-ui/index.css`. The app theme only overrides primitives; it never redefines `--color-*` roles.
+Stylesheet order (`src/playup.css` + route imports): layered `index.css` (`playup-base`) → `DesignSystem/web/src/index.css` (`ds`) → `app-theme/index.css` (`theme`), then unlayered `playup-ui/index.css` (recipes) and page/shell stylesheets (pages). The app theme only overrides primitives; it never redefines `--color-*` roles.
 
 ### DS boundary
 

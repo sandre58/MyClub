@@ -21,7 +21,6 @@ import {
 } from '@myclub/design-system';
 import { EntryCell } from '../playup-ui/components/EntryCell';
 import '../app-theme/fonts';
-import '../playup.css';
 import {
   AttentionBellIcon,
   AttentionIcon,

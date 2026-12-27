@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../app-theme/fonts';
-import '../playup.css';
 import './design-lab.css';
 import { Status } from '@myclub/design-system';
 import {

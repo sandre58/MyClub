@@ -1,7 +1,9 @@
 /*
- * Play'Up stylesheet entry: design system, then Play'Up theme, then
- * Play'Up UI recipes. Order matters (theme overrides default primitives).
+ * Play'Up stylesheet entry: layered playup-base → ds → theme, then recipes
+ * (playup-ui) unlayered for visual parity with pre-#748 bundles.
  */
-@import '@myclub/design-system/index.css';
-@import './app-theme/index.css';
+@import './playup-layers.css';
+@import './index.css' layer(playup-base);
+@import '@myclub/design-system/index.css' layer(ds);
+@import './app-theme/index.css' layer(theme);
 @import './playup-ui/index.css';
