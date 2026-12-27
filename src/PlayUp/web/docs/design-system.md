@@ -22,7 +22,7 @@ Stylesheet priority is fixed in `src/playup-layers.css` (lowest → highest). La
 | `recipes`     | `src/playup-ui/index.css`, `src/shell/*.css`               | Play'Up visual recipes (`.pu-*`) and shell layout chrome   |
 | `pages`       | `src/pages/**/*.css`, Design Lab / Foundations harness CSS | Route-local layout and dev harness surfaces                |
 
-`playup-base`, `ds`, `theme`, and `playup-ui` use `layer()` on their `@import` in `src/playup.css`. Shell stylesheets wrap rules in `@layer recipes`; page and harness CSS wrap rules in `@layer pages`. Each shell or lazy-loaded stylesheet repeats `@layer playup-base, ds, theme, recipes, pages;` at the top so layer order stays defined when that chunk loads before `playup-layers.css` in the bundle. Lazy route CSS still loads after the main `playup-ui` chunk, so `pages` wins over `recipes` for equally specific selectors.
+`playup-base`, `ds`, `theme`, and `playup-ui` use `layer()` on their `@import` in `src/playup.css`. Shell stylesheets wrap rules in `@layer recipes`; page and harness CSS wrap rules in `@layer pages`. Code-split page and harness stylesheets repeat `@layer playup-base, ds, theme, recipes, pages;` at the top so layer order stays defined when that chunk loads without `playup-layers.css` ahead of it. At equal specificity, `pages` wins over `recipes` because of cascade layer order, not because of stylesheet load order.
 
 Entry: `src/playup.css` (loaded once from `main.tsx`). Token sheets are imported only through the `ds` + `theme` stack — not duplicated in `index.css`.
 
@@ -35,7 +35,7 @@ Entry: `src/playup.css` (loaded once from `main.tsx`). Token sheets are imported
 | App theme (Play'Up)   | `app-theme/`                                                        | Slate brand + chrome overrides, IBM Plex, numeric roles, domain colors |
 | App recipes (Play'Up) | `playup-ui/`                                                        | Lockups, crests, matches, standings, overview, home (`.pu-*` classes)  |
 
-Stylesheet order (`src/playup.css` + route imports): layered `index.css` (`playup-base`) → `DesignSystem/web/src/index.css` (`ds`) → `app-theme/index.css` (`theme`) → `playup-ui/index.css` (`recipes`), then lazy `shell/*.css` (`recipes`) and `pages/**/*.css` / harness CSS (`pages`). The app theme only overrides primitives; it never redefines `--color-*` roles.
+Stylesheet order in the main bundle (`src/playup.css` via `main.tsx`, plus `shell/*.css` from the static `AppShell` import): layered `index.css` (`playup-base`) → `DesignSystem/web/src/index.css` (`ds`) → `app-theme/index.css` (`theme`) → `playup-ui/index.css` (`recipes`) and shell CSS (`recipes`). Route code-split chunks add `pages/**/*.css` and harness CSS (`pages`). The app theme only overrides primitives; it never redefines `--color-*` roles.
 
 ### DS boundary
 
