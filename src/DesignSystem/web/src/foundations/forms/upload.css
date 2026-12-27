@@ -10,7 +10,7 @@
   height: var(--ds-upload-size);
   margin: 0;
   padding: var(--space-8);
-  border: var(--border-width) dashed var(--color-border-strong);
+  border: var(--border-width) dashed var(--color-border-control);
   border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-text-secondary);
@@ -40,7 +40,7 @@
 }
 
 .ds-upload[data-disabled='true'] {
-  opacity: 0.55;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 

@@ -7,7 +7,7 @@
   min-height: var(--control-height);
   margin: 0;
   padding: var(--space-8) var(--space-12);
-  border: var(--border-width) solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-control);
   border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-text-primary);
@@ -39,7 +39,7 @@
 }
 
 .ds-choice-tile[data-disabled='true'] {
-  opacity: 0.55;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 

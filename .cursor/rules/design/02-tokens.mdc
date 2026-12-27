@@ -34,6 +34,7 @@ Palettes are authored in OKLCH (`oklch(L% C H)`); tune lightness for contrast.
   `border-control` (≥ 3:1).
 - Chrome: `--color-chrome` + `on-chrome` + `chrome-accent` (uses brand-bright).
 - Focus: `--color-focus`; geometry `--focus-ring-width`, `--focus-ring-offset`, `--focus-ring-extent` in `tokens/geometry.css`. Foundation aliases on `:root, .ds-root` in `foundations/focus.css`: `--focus-halo`, `--focus-inset`. Edit fields use border-only focus (`--color-brand`), not a box-shadow recipe — do not hard-code focus halos on `.ds-*` fields.
+- Disabled: `--opacity-disabled` in `tokens/geometry.css` — use on disabled controls instead of ad hoc opacities.
 
 ## Typography (numeric roles)
 

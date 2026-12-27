@@ -197,7 +197,7 @@
 
 .ds-shell-rail__link:disabled {
   cursor: default;
-  opacity: 0.48;
+  opacity: var(--opacity-disabled);
 }
 
 .ds-shell-rail__link:focus-visible {
