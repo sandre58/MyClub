@@ -83,7 +83,7 @@ export function RegulationPage() {
     );
   }
 
-  if (structureQuery.isError || !structureQuery.data) {
+  if (!structureQuery.data) {
     return (
       <main id="main" className="page page--regulation">
         <ErrorState error={structureQuery.error} />

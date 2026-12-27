@@ -202,7 +202,7 @@ export function AppShell() {
             data-attention-drawer-open={attentionDrawerOpen ? 'true' : 'false'}
           >
             <ShellMain>
-              <PageErrorBoundary>
+              <PageErrorBoundary resetKey={location.pathname}>
                 <Suspense fallback={<WaitMark>{t('loading')}</WaitMark>}>
                   <Outlet />
                 </Suspense>

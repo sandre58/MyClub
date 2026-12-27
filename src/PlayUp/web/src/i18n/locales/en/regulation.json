@@ -53,6 +53,7 @@
     "save": "Save",
     "saving": "Saving…",
     "savedToast": "Regulation saved.",
+    "teamBoundsInvalid": "The maximum must be at least the minimum.",
     "impactTitle": "Save regulation changes?",
     "impactConfirm": "Save",
     "impact": {

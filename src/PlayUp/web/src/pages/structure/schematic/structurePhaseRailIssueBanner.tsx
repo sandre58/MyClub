@@ -18,12 +18,14 @@ export function StructurePhaseRailIssueBanner({
   stage,
   onCancelStart,
   cancelStartPending = false,
+  cancelStartError = null,
 }: {
   codes: readonly string[];
   data: StructureView;
   stage: StructureStageHubSummary;
   onCancelStart?: () => void;
   cancelStartPending?: boolean;
+  cancelStartError?: unknown;
 }) {
   const { t } = useTranslation('structure');
 
@@ -85,6 +87,7 @@ export function StructurePhaseRailIssueBanner({
                   stage={stage}
                   onCancelStart={onCancelStart}
                   cancelStartPending={cancelStartPending}
+                  cancelStartError={cancelStartError}
                 />
               ) : null}
             </span>

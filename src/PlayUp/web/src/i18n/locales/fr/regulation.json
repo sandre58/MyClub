@@ -53,6 +53,7 @@
     "save": "Enregistrer",
     "saving": "Enregistrement…",
     "savedToast": "Règlement enregistré.",
+    "teamBoundsInvalid": "Le maximum doit être au moins égal au minimum.",
     "impactTitle": "Enregistrer les modifications du règlement ?",
     "impactConfirm": "Enregistrer",
     "impact": {

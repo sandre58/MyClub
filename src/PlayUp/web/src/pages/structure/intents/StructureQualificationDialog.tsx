@@ -261,18 +261,14 @@ export function StructureQualificationDialog({
 
   const qualificationHydrateKey = [
     stage.stageId,
-    sourceSchematicQuery.isSuccess ? '1' : '0',
-    mutation.isPending ? 'p' : '',
-    mutation.isSuccess ? 's' : '',
+    sourceSchematicQuery.data !== undefined ? '1' : '0',
     JSON.stringify(stage.qualificationIntents ?? []),
     groups.length,
   ].join('|');
 
+  // Neither a save attempt nor a failed refetch may reset the draft.
   useSyncWhen(
-    open &&
-      sourceSchematicQuery.isSuccess &&
-      !mutation.isPending &&
-      !mutation.isSuccess,
+    open && sourceSchematicQuery.data !== undefined,
     qualificationHydrateKey,
     () => {
       const apiIntents = stage.qualificationIntents ?? [];

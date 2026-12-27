@@ -151,8 +151,7 @@ function transitionActionIcon(
   }
 }
 
-type LifecycleChromePart =
-  'full' | 'actions' | 'messages' | 'header' | 'headerAlerts';
+type LifecycleChromePart = 'full' | 'actions' | 'messages' | 'header';
 
 function LifecycleMutationAlert({
   error,
@@ -259,23 +258,24 @@ export function StructurePhaseDraftMatchsPrepare({
     <LifecycleMutationAlert error={transitionMutation.error} t={t} />
   ) : null;
 
-  if (part === 'headerAlerts') {
-    return errorAlert;
-  }
-
   if (part === 'header') {
-    if (!prepareProjected) {
-      return null;
-    }
+    // Button and error share this instance, which owns the mutation.
     return (
-      <div className="structure-fiche__header-lifecycle-panel">
-        <div
-          className="structure-fiche__header-lifecycle-toolbar"
-          aria-label={t('lifecycle.state.Draft.lead')}
-        >
-          {prepareButton}
+      <>
+        {prepareProjected ? (
+          <div className="structure-fiche__header-lifecycle-panel">
+            <div
+              className="structure-fiche__header-lifecycle-toolbar"
+              aria-label={t('lifecycle.state.Draft.lead')}
+            >
+              {prepareButton}
+            </div>
+          </div>
+        ) : null}
+        <div className="structure-fiche__header-lifecycle-messages">
+          {errorAlert}
         </div>
-      </div>
+      </>
     );
   }
 
@@ -612,25 +612,26 @@ function StructurePhaseMatchsLifecycleBlockBody({
     </div>
   ) : null;
 
-  if (part === 'headerAlerts') {
-    return transitionMutation.isError ? (
-      <LifecycleMutationAlert error={transitionMutation.error} t={t} />
-    ) : null;
-  }
-
   if (part === 'header') {
-    if (!hasLifecycleActionsEnd) {
-      return null;
-    }
+    // Buttons and error share this instance, which owns the mutation.
     return (
-      <div className="structure-fiche__header-lifecycle-panel">
-        <div
-          className="structure-fiche__header-lifecycle-toolbar"
-          aria-label={blockAriaLabel}
-        >
-          {lifecycleActionsEnd}
+      <>
+        {hasLifecycleActionsEnd ? (
+          <div className="structure-fiche__header-lifecycle-panel">
+            <div
+              className="structure-fiche__header-lifecycle-toolbar"
+              aria-label={blockAriaLabel}
+            >
+              {lifecycleActionsEnd}
+            </div>
+          </div>
+        ) : null}
+        <div className="structure-fiche__header-lifecycle-messages">
+          {transitionMutation.isError ? (
+            <LifecycleMutationAlert error={transitionMutation.error} t={t} />
+          ) : null}
         </div>
-      </div>
+      </>
     );
   }
 

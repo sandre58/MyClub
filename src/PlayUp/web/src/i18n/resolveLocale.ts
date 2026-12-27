@@ -27,15 +27,14 @@ function localeFromNavigator(): SupportedLocale {
     return DEFAULT_LOCALE;
   }
 
-  const candidates = [
-    navigator.language,
-    ...(navigator.languages ?? []),
-  ].filter(Boolean);
+  const candidates = navigator.languages?.length
+    ? navigator.languages
+    : [navigator.language];
 
   for (const candidate of candidates) {
-    const base = candidate.split('-')[0]?.toLowerCase();
-    if (base === 'en') {
-      return 'en';
+    const base = candidate?.split('-')[0]?.toLowerCase();
+    if (base && isSupportedLocale(base)) {
+      return base;
     }
   }
 
@@ -43,7 +42,7 @@ function localeFromNavigator(): SupportedLocale {
 }
 
 /**
- * Boot order: valid localStorage → navigator en-* → fr.
+ * Boot order: valid localStorage → first supported browser language → fr.
  * In Vitest, skip navigator so the suite stays on the product default (fr)
  * unless a test explicitly sets playup:locale.
  */
