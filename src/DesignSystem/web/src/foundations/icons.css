@@ -7,8 +7,9 @@
  *   md 20px — nav, header actions (default)
  *   lg 24px — empty states, emphasis
  *
- * Content icons (Overview panels): design-system/icons/contentIcons.tsx
- * Chrome icons (nav / header / drawer): design-system/icons/shellIcons.tsx
+ * Product icon wrappers (Play'Up): src/PlayUp/web/src/playup-ui/icons/contentIcons.tsx
+ *   (panels / vocabulary) and shellIcons.tsx (nav / header / drawer).
+ * Core generic wrappers: icons/coreIcons.tsx and icons/toastIcons.tsx.
  *
  * No duotone in chrome; semantic colour comes from parent, not fills inside SVG.
  */

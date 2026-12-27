@@ -69,4 +69,6 @@ Stylesheet entry for Play'Up: `src/playup.css` (core → theme → recipes).
 - `DesignSystem/web/src/foundations/contrast.contract.test.ts` — default palette.
 - `app-theme/theme.contrast.test.ts` — Play'Up theme and medals.
 
-Next step: extract `DesignSystem/web/src/` into its own workspace package.
+## Workspace package (done)
+
+`@myclub/design-system` ships from `src/DesignSystem/web/` as an npm workspace package (repo root `package.json` workspaces). Play'Up web depends on it alongside `src/PlayUp/web/package.json` scripts.
