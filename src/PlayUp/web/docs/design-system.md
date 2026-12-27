@@ -265,6 +265,8 @@ There is **no** generic `Card` foundation (see `foundations/surfaces.css`). New 
 | **B. Selectable tile** | `SelectableTile` + `.ds-selectable-tile` + page layout (no check glyph) | Rich entity tile in a list or grid                                                   | Teams page, structure topology, qualif/prog rows, draw master                |
 | **C. Panel**           | `.ds-panel` (+ `PanelHead`)                                             | Content container (not decorative card farm)                                         | Overview, Classements, Matches hub, Stage                                    |
 
+Put tiles in a `ChoiceTileGroup`. A single choice is a `radiogroup` (one tab stop, arrow keys move the selection) and its tiles become radios; `multiple` keeps a group of checkboxes.
+
 **PanelHead** — leading section icon uses `color-brand` (`.ds-panel-head__icon`). Do not recolor section icons to neutral gray.
 
 **Also page-local (not a fourth family):**

@@ -9,6 +9,7 @@ import { assignEntryToSlot, clearSlotAssignment } from '../../../api';
 import { ApiError } from '../../../api';
 import { Alert } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
+import { ChoiceTileGroup } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
 import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
@@ -481,11 +482,10 @@ export function StructureManualPlacementDialog({
                     {t('manualPlacement.emptyPool')}
                   </EmptyState>
                 ) : (
-                  <div
+                  <ChoiceTileGroup
                     ref={teamsListRef}
                     tabIndex={-1}
                     className="structure-manual-placement__teams ds-scroll-safe"
-                    role="radiogroup"
                     aria-label={t('manualPlacement.teamLabel')}
                   >
                     {teamChoices.map((team) => {
@@ -525,7 +525,7 @@ export function StructureManualPlacementDialog({
                         />
                       );
                     })}
-                  </div>
+                  </ChoiceTileGroup>
                 )}
               </div>
             ) : null}

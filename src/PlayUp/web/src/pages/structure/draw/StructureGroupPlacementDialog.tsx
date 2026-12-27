@@ -13,6 +13,7 @@ import {
 } from '../../../api';
 import { Alert } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
+import { ChoiceTileGroup } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
@@ -787,7 +788,6 @@ export function StructureGroupPlacementDialog({
       : 'attention';
 
   const tileRole = multiSelect ? 'checkbox' : 'radio';
-  const teamGroupRole = tileRole === 'radio' ? 'radiogroup' : 'group';
 
   return (
     <>
@@ -1016,11 +1016,11 @@ export function StructureGroupPlacementDialog({
                     </>
                   }
                 />
-                <div
+                <ChoiceTileGroup
                   ref={teamsListRef}
                   tabIndex={-1}
                   className="structure-manual-placement__teams ds-scroll-safe"
-                  role={teamGroupRole}
+                  multiple={multiSelect}
                   aria-label={
                     multiSelect
                       ? t('groupPlacement.teamLabel')
@@ -1185,7 +1185,7 @@ export function StructureGroupPlacementDialog({
                           />
                         );
                       })}
-                </div>
+                </ChoiceTileGroup>
               </div>
             ) : null}
           </div>

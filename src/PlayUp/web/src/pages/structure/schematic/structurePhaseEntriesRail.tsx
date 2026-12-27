@@ -2,6 +2,8 @@ import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 // Population (Équipes) rail — affectation list + cardinality meter.
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FoldableTeamList } from './FoldableTeamList';
+import { resolutionOccupantNeedsBadge } from '../resolution/structureResolutionOccupants';
 import { Tooltip } from '@myclub/design-system';
 import {
   EmptySelectionIcon,
@@ -374,6 +376,16 @@ export function RootEntriesRail({
     );
   };
 
+  const hasStaleOccupant = (entryId: string) => {
+    const { occupant } = lookupListedResolutionOccupant(
+      resolutionIndex,
+      entryId,
+    );
+    return occupant != null && resolutionOccupantNeedsBadge(occupant);
+  };
+  const needsAction = (entry: StructureEntry) =>
+    entry.status !== 'Active' || hasStaleOccupant(entry.entryId);
+
   if (variant === 'composition-band') {
     const bandStateClass = runtimeMode
       ? null
@@ -396,7 +408,14 @@ export function RootEntriesRail({
           .join(' ')}
       >
         {compositionTeamRows && compositionTeamRows.length > 0 ? (
-          <ul className={teamListClass}>
+          <FoldableTeamList
+            key={stage.stageId}
+            count={compositionTeamRows.length}
+            openByDefault={compositionTeamRows.some(
+              (row) => row.entry != null && needsAction(row.entry),
+            )}
+            className={teamListClass}
+          >
             {compositionTeamRows.map((row) => {
               if (row.kind === 'inbound') {
                 const showUnplacedOpacity = qualifierSeatShowUnplacedOpacity(
@@ -444,7 +463,7 @@ export function RootEntriesRail({
               }
               return renderTeamCell(row.entry, row.provenance);
             })}
-          </ul>
+          </FoldableTeamList>
         ) : engagedPoolUndetermined ? (
           suppressRuntimeEmptyPresentation ? null : (
             <EmptyState variant="idle" icon={<EmptySelectionIcon size="lg" />}>
@@ -457,9 +476,14 @@ export function RootEntriesRail({
             </EmptyState>
           )
         ) : composed.length > 0 ? (
-          <ul className={teamListClass}>
+          <FoldableTeamList
+            key={stage.stageId}
+            count={composed.length}
+            openByDefault={composed.some(needsAction)}
+            className={teamListClass}
+          >
             {composed.map((entry) => renderTeamCell(entry))}
-          </ul>
+          </FoldableTeamList>
         ) : previewNames.length > 0 ? (
           <p className="structure-entries__preview" role="status">
             {previewNames.join(' · ')}

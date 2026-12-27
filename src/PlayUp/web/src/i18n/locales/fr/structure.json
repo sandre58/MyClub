@@ -1091,6 +1091,9 @@
     "sectionAffectation": "Équipes"
   },
   "entries": {
+    "showTeams_one": "Voir {{count}} équipe",
+    "showTeams_other": "Voir les {{count}} équipes",
+    "hideTeams": "Masquer les équipes",
     "originAffectation": "Équipes",
     "ineligibleOverlay_one": "{{count}} équipe plus éligible",
     "ineligibleOverlay_other": "{{count}} équipes plus éligibles",

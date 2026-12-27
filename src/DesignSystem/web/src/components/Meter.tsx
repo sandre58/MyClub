@@ -69,7 +69,15 @@ export function Meter({
           aria-hidden="true"
         >
           {marker.label != null ? (
-            <span className="ds-meter__marker-label">{marker.label}</span>
+            <span
+              className="ds-meter__marker-label"
+              style={{
+                // Slides from start- to end-aligned so it never leaves the track.
+                transform: `translateX(-${clamp01(marker.ratio) * 100}%)`,
+              }}
+            >
+              {marker.label}
+            </span>
           ) : null}
         </span>
       ) : null}

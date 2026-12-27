@@ -1,4 +1,7 @@
 {
+  "pageTitle": {
+    "home": "Accueil"
+  },
   "navigation": {
     "overview": "Vue d'ensemble",
     "structure": "Structure",

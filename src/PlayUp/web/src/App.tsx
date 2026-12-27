@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { type ComponentType, lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './AppLayout';
+import { RouteAnnouncer } from './shell/RouteAnnouncer';
 import { WaitMark } from './playup-ui/components/WaitMark';
 import i18n from './i18n';
 import { HomePage } from './pages/HomePage';
@@ -115,63 +116,69 @@ function RouteFallback() {
 
 export default function App() {
   return (
-    <Routes>
-      {FoundationsPlayground && (
-        <Route
-          path="/dev/foundations"
-          element={
-            <Suspense fallback={<RouteFallback />}>
-              <FoundationsPlayground />
-            </Suspense>
-          }
-        />
-      )}
-      {DesignLabPage && (
-        <Route
-          path="/design-lab"
-          element={
-            <Suspense fallback={<RouteFallback />}>
-              <DesignLabPage />
-            </Suspense>
-          }
-        />
-      )}
-      <Route path="/" element={<HomePage />} />
-      <Route path="/competitions" element={<Navigate to="/" replace />} />
-      <Route element={<AppLayout />}>
-        <Route
-          path="/competitions/:competitionId"
-          element={<CompetitionOverviewPage />}
-        />
-        <Route
-          path="/competitions/:competitionId/teams/:entryId"
-          element={<TeamsPage />}
-        />
-        <Route
-          path="/competitions/:competitionId/teams"
-          element={<TeamsPage />}
-        />
-        <Route
-          path="/competitions/:competitionId/regulation"
-          element={<RegulationPage />}
-        />
-        <Route
-          path="/competitions/:competitionId/structure"
-          element={<StructurePage />}
-        />
-        <Route
-          path="/competitions/:competitionId/classements"
-          element={<ClassementsPage />}
-        />
-        <Route
-          path="/competitions/:competitionId/matches"
-          element={<MatchHubPage />}
-        />
-        <Route path="/stages/:stageId/matches" element={<StageMatchesPage />} />
-        <Route path="/stages/:stageId" element={<StageLegacyRedirect />} />
-        <Route path="/matches/:matchId" element={<MatchPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+    <>
+      <RouteAnnouncer />
+      <Routes>
+        {FoundationsPlayground && (
+          <Route
+            path="/dev/foundations"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <FoundationsPlayground />
+              </Suspense>
+            }
+          />
+        )}
+        {DesignLabPage && (
+          <Route
+            path="/design-lab"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <DesignLabPage />
+              </Suspense>
+            }
+          />
+        )}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/competitions" element={<Navigate to="/" replace />} />
+        <Route element={<AppLayout />}>
+          <Route
+            path="/competitions/:competitionId"
+            element={<CompetitionOverviewPage />}
+          />
+          <Route
+            path="/competitions/:competitionId/teams/:entryId"
+            element={<TeamsPage />}
+          />
+          <Route
+            path="/competitions/:competitionId/teams"
+            element={<TeamsPage />}
+          />
+          <Route
+            path="/competitions/:competitionId/regulation"
+            element={<RegulationPage />}
+          />
+          <Route
+            path="/competitions/:competitionId/structure"
+            element={<StructurePage />}
+          />
+          <Route
+            path="/competitions/:competitionId/classements"
+            element={<ClassementsPage />}
+          />
+          <Route
+            path="/competitions/:competitionId/matches"
+            element={<MatchHubPage />}
+          />
+          <Route
+            path="/stages/:stageId/matches"
+            element={<StageMatchesPage />}
+          />
+          <Route path="/stages/:stageId" element={<StageLegacyRedirect />} />
+          <Route path="/matches/:matchId" element={<MatchPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </>
   );
 }

@@ -343,12 +343,8 @@ export function StructurePhaseCompositionBand({
       ) : null}
 
       {showCompositionDrawSection ? (
-        <section
-          className="structure-phase-composition__section structure-phase-composition__section--composition-draw"
-          aria-labelledby="composition-draw-heading"
-        >
+        <div className="structure-phase-composition__section structure-phase-composition__section--composition-draw">
           <PanelHead
-            id="composition-draw-heading"
             density="inset"
             titleStyle="section"
             icon={<DrawPendingIcon size="sm" />}
@@ -356,10 +352,7 @@ export function StructurePhaseCompositionBand({
             title={t('fiche.operational.cluster.draw')}
           />
           <div className="structure-phase-operational-bar">
-            <section
-              className="structure-fiche-section structure-fiche-section--operational"
-              aria-label={t('fiche.operational.cluster.draw')}
-            >
+            <div className="structure-fiche-section structure-fiche-section--operational">
               <StructurePhaseOperationalStrip
                 layoutVariant="composition"
                 placesStripLayout="full"
@@ -374,9 +367,9 @@ export function StructurePhaseCompositionBand({
                 structureHubBackgroundRefresh={structureHubBackgroundRefresh}
                 drawApplied={stageHasAppliedDraw}
               />
-            </section>
+            </div>
           </div>
-        </section>
+        </div>
       ) : null}
     </div>
   );

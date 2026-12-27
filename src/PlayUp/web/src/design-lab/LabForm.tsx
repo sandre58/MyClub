@@ -1,7 +1,11 @@
 import { useEffect, useId, useState, type SubmitEvent } from 'react';
 import { Clock3, Monitor, Moon, Sun } from 'lucide-react';
 import { Alert } from '@myclub/design-system';
-import { ChoiceSwatch, ChoiceTile } from '@myclub/design-system';
+import {
+  ChoiceSwatch,
+  ChoiceTile,
+  ChoiceTileGroup,
+} from '@myclub/design-system';
 import { ColorPicker } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
 import { FormGroup } from '@myclub/design-system';
@@ -447,7 +451,11 @@ export function LabForm() {
 
         <section className="ds-panel dlab-form__panel" aria-label="ChoiceTile">
           <h2 className="dlab-form__panel-title">ChoiceTile</h2>
-          <div className="ds-choice-tile-row" role="group" aria-label="Cartons">
+          <ChoiceTileGroup
+            multiple
+            className="ds-choice-tile-row"
+            aria-label="Cartons"
+          >
             <ChoiceTile
               label="Jaune"
               layout="inline"
@@ -475,7 +483,7 @@ export function LabForm() {
                 setCards((prev) => ({ ...prev, white: selected }))
               }
             />
-          </div>
+          </ChoiceTileGroup>
           <p className="dlab-form__hint">
             inline : une ligne, check centré. stacked : titre et description,
             check sur la première ligne.

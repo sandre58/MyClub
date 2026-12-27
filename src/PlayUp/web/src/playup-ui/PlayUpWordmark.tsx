@@ -13,7 +13,10 @@ export function PlayUpWordmark({
 }) {
   if (surface === 'home') {
     return (
+      // The wrapper carries the name: each theme hides one of the two images.
       <span
+        role="img"
+        aria-label="Play’Up"
         className={['pu-lockup-wordmark-pair', className]
           .filter(Boolean)
           .join(' ')}
@@ -21,7 +24,7 @@ export function PlayUpWordmark({
         <img
           className="pu-lockup-wordmark pu-lockup-wordmark--on-light"
           src="/brand/accueil-wordmark.png"
-          alt="Play’Up"
+          alt=""
           width={406}
           height={112}
           draggable={false}
@@ -33,7 +36,6 @@ export function PlayUpWordmark({
           width={406}
           height={112}
           draggable={false}
-          aria-hidden="true"
         />
       </span>
     );

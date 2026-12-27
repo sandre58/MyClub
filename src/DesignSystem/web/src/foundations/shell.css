@@ -106,7 +106,7 @@
   overflow: hidden;
   max-height: 2rem;
   padding: var(--space-4) var(--space-12);
-  color: color-mix(in srgb, var(--color-on-chrome) 48%, transparent);
+  color: color-mix(in srgb, var(--color-on-chrome) 60%, transparent);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.08em;
@@ -343,6 +343,11 @@
 
 .ds-shell-header__badge--warning {
   background: var(--color-attention);
+}
+
+/* The chrome stays dark in both themes: lift status ink so it reads on it. */
+.ds-shell-header .ds-status--soft {
+  color: color-mix(in srgb, var(--status-ink) 45%, white);
 }
 
 /* --- Workspace ----------------------------------------------------------- */

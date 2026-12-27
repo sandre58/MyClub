@@ -307,10 +307,9 @@ describe('Qualification dialog — Swiss cases', () => {
       await screen.findByRole('button', { name: 'Ajouter une qualification' }),
     );
     expect(
-      await screen.findByRole('checkbox', { name: 'Entrées' }),
+      await screen.findByRole('radio', { name: 'Entrées' }),
     ).toHaveAttribute('aria-checked', 'true');
-    expect(screen.queryByRole('radio', { name: 'Entrées' })).toBeNull();
-    await user.click(screen.getByRole('checkbox', { name: 'Place' }));
+    await user.click(screen.getByRole('radio', { name: 'Place' }));
     expect(
       await screen.findByText('Association des places'),
     ).toBeInTheDocument();

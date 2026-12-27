@@ -67,9 +67,18 @@
     background: var(--shell-rail-wash-hover);
   }
 
+  /* Competition logos are drawn for light surfaces; keep dark ones visible on the chrome. */
+  .shell-header__crest .team-crest--logo {
+    box-sizing: border-box;
+    padding: 2px;
+    border-radius: var(--radius-control);
+    background: var(--color-on-chrome);
+  }
+
   .shell-header__actions {
     display: flex;
-    flex-wrap: wrap;
+    flex: none;
+    flex-wrap: nowrap;
     align-items: center;
     gap: var(--space-8);
   }

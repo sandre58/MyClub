@@ -5,6 +5,7 @@ import { replaceStageDrawRules } from '../../../api';
 import { Alert } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
+import { ChoiceTileGroup } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
 import { InputNumber } from '@myclub/design-system';
@@ -226,10 +227,9 @@ export function DrawRulesDialog({
           }}
         >
           <Field label={t('regulation.drawModeLabel')}>
-            <div
+            <ChoiceTileGroup
               className="structure-qualification__scope-tiles"
               data-count="1"
-              role="radiogroup"
               aria-label={t('regulation.drawModeLabel')}
             >
               <ChoiceTile
@@ -242,7 +242,7 @@ export function DrawRulesDialog({
                   if (!selected) return;
                 }}
               />
-            </div>
+            </ChoiceTileGroup>
           </Field>
           {showPots ? (
             <SwitchPanel

@@ -787,7 +787,7 @@ describe('StructurePage Structure hub', () => {
       'League',
     );
     await user.click(
-      within(dialog).getByRole('checkbox', { name: /Championnat/i }),
+      within(dialog).getByRole('radio', { name: /Championnat/i }),
     );
     await user.click(
       within(dialog).getByRole('button', { name: /Créer la phase/i }),
@@ -1006,7 +1006,7 @@ describe('StructurePage Structure hub', () => {
     ).toBeInTheDocument();
 
     await user.click(
-      within(createDialog).getByRole('checkbox', { name: /Coupe/i }),
+      within(createDialog).getByRole('radio', { name: /Coupe/i }),
     );
     expect(
       within(createDialog).getByText(/Cette décision est irréversible/i),

@@ -433,6 +433,7 @@ function TopologyPanel({
     <>
       <FormSection
         id="topology"
+        headingLevel={2}
         className="structure-topology"
         icon={<StructureIcon size="md" aria-hidden="true" />}
         title={t('hub.topology')}

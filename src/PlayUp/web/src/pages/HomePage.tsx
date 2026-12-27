@@ -30,6 +30,7 @@ import {
 } from '../ui';
 import { declaredSchedule } from '../shell/competitionPeriod';
 import { PreferencesMenu } from '../shell/PreferencesMenu';
+import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { useThemeRoot } from '@myclub/design-system';
 import {
   COMPETITION_NAME_MAX_LENGTH,
@@ -45,6 +46,8 @@ export function HomePage() {
   const { t } = useTranslation('home');
   const { t: tc } = useTranslation('competitions');
   const { t: tCommon } = useTranslation('common');
+  const { t: tShell } = useTranslation('shell');
+  useDocumentTitle([tShell('pageTitle.home')]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const createTriggerRef = useRef<HTMLButtonElement>(null);
 

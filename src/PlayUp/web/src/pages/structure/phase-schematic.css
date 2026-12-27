@@ -102,7 +102,7 @@
   }
 
   /* Withdrawn occupant — muted, not empty (dashed) or pending construction (italic). */
-  .schematic-slot--withdrawn:not(.schematic-slot--empty) {
+  .schematic-slot--withdrawn:not(.schematic-slot--empty) .team-crest {
     opacity: 0.72;
   }
 

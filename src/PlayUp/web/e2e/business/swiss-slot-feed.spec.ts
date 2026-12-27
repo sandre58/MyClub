@@ -30,7 +30,7 @@ test.describe('Play’Up business (Host + PostgreSQL) — Swiss case feeds', () 
     await dialog
       .getByRole('button', { name: 'Ajouter une qualification' })
       .click();
-    await dialog.getByRole('checkbox', { name: 'Suisse' }).click();
+    await dialog.getByRole('radio', { name: 'Suisse' }).click();
     await dialog.getByRole('radio', { name: 'Place' }).click();
     await dialog
       .getByRole('combobox', { name: /Place pour 1er du classement général/ })
@@ -67,7 +67,7 @@ test.describe('Play’Up business (Host + PostgreSQL) — Swiss case feeds', () 
     await page.getByRole('button', { name: 'Ajouter une sortie' }).click();
     const dialog = page.getByRole('dialog', { name: /Progression — Coupe/ });
     await dialog.getByRole('button', { name: 'Ajouter une règle' }).click();
-    await dialog.getByRole('checkbox', { name: 'Suisse' }).click();
+    await dialog.getByRole('radio', { name: 'Suisse' }).click();
     await dialog.getByRole('radio', { name: 'Place' }).click();
     const map = dialog.getByRole('list', {
       name: 'Associer chaque match à une place',
