@@ -84,7 +84,7 @@
 }
 
 .ds-status--soft.ds-status--tone-live {
-  --status-wash: 19%;
+  --status-wash: 15%;
 }
 
 .ds-status--outline,

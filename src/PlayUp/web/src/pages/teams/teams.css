@@ -169,8 +169,14 @@
     text-align: left;
   }
 
-  .teams-tile[data-withdrawn='true'] .teams-tile__figure {
+  .teams-tile[data-withdrawn='true'] .teams-tile__figure .team-crest {
     opacity: 0.4;
+  }
+
+  /* Mute the name by colour: fading it would drop it below text contrast. */
+  .teams-tile[data-withdrawn='true'] .teams-tile__name {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-regular);
   }
 
   .teams-tile__figure {
