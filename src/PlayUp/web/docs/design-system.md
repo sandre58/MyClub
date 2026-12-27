@@ -81,13 +81,22 @@ Chosen in the Design Lab among scoped candidates (light and dark, live WCAG rati
 | Surface            | Role                                                                                                                  |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | `/dev/foundations` | Atom / token playground (Status, icons, crest, density, buttons CSS). **Not** the Form/Dialog/Toast specimen gallery. |
-| `/design-lab`      | Compositions + **specimens of real DS components** (Form, Dialog, Toast, …).                                          |
+| `/design-lab`      | Compositions + **specimens of real DS components** (Button, Form, Dialog, Toast, …).                                  |
 | Product            | Consumes DS; must adopt form stack for new/edited forms.                                                              |
 
 ### Design Lab anti-drift
 
 - Specimens import DS components only.
 - `design-lab.css` = harness (bar, viewport, boards) — never a parallel Input/Select/Dialog stylesheet.
+
+## Button
+
+- Canonical: `components/Button.tsx` + `foundations/actions.css` (`.ds-btn`, icon toolbars).
+- **React `Button`** composes the existing classes — variants (`primary`, `secondary`, `ghost`, `destructive`, `attention`), `size="sm"`, leading `icon`, `iconOnly` (+ `iconDensity` / `iconTone`), and `pending` (spinner + label, `disabled` + `aria-busy`). Navigation: optional `to` renders through the app link renderer (styled anchor); pending/disabled falls back to a disabled `<button>`.
+- **Icon-only** controls require an accessible name (`aria-label`). Pair with `Tooltip` for hint copy when useful.
+- **Pending** on mutations: pass `pending` and usually `pendingLabel`; do not hand-roll spinner/disabled wiring in new code.
+- Interactive specimen: Design Lab surface **Button** only. `/dev/foundations` still demonstrates raw CSS for atoms.
+- Adopt **`Button` in new code**; migrate hand-authored `ds-btn` markup when a product task already touches the page (no big-bang).
 
 ## Dialog
 

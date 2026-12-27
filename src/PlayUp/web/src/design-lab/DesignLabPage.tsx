@@ -31,6 +31,7 @@ import { LabScrollbars } from './LabScrollbars';
 import { LabForm } from './LabForm';
 import { LabRegulation } from './LabRegulation';
 import { LabStructurePageHead } from './LabStructurePageHead';
+import { LabButton } from './LabButton';
 import { LabWait, LabWaitAtom, type LabWaitKind } from './LabWait';
 import { Toaster } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
@@ -47,6 +48,7 @@ type LabView =
   | 'dialog'
   | 'toast'
   | 'tooltip'
+  | 'button'
   | 'scrollbars'
   | 'form'
   | 'regulation'
@@ -80,6 +82,7 @@ export function DesignLabPage() {
   const isDialogBoard = view === 'dialog';
   const isToastBoard = view === 'toast';
   const isTooltipBoard = view === 'tooltip';
+  const isButtonBoard = view === 'button';
   const isScrollbarsBoard = view === 'scrollbars';
   const isFormBoard = view === 'form';
   const isRegulationBoard = view === 'regulation';
@@ -158,6 +161,10 @@ export function DesignLabPage() {
       ) : isTooltipBoard ? (
         <main className="dlab-toast-board ds-shell-workspace">
           <LabTooltip />
+        </main>
+      ) : isButtonBoard ? (
+        <main className="dlab-toast-board ds-shell-workspace">
+          <LabButton />
         </main>
       ) : isScrollbarsBoard ? (
         <main className="dlab-toast-board ds-shell-workspace">
@@ -239,6 +246,7 @@ const viewOptions: Array<{ key: LabView; label: string }> = [
   { key: 'dialog', label: 'Dialog' },
   { key: 'toast', label: 'Toast' },
   { key: 'tooltip', label: 'Tooltip' },
+  { key: 'button', label: 'Button' },
   { key: 'scrollbars', label: 'Scrollbars' },
   { key: 'form', label: 'Form' },
   { key: 'regulation', label: 'Règlement' },
