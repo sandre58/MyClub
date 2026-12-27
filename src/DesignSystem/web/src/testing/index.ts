@@ -10,6 +10,12 @@ import { fileURLToPath } from 'node:url';
 
 export * from './paletteContrast';
 
+/** Dismiss-stack isolation for integration tests (Node / jsdom only). */
+export {
+  __dismissStackDepthForTests,
+  __resetDismissStackForTests,
+} from '../dismissStack';
+
 /** Absolute path of the design-system `src/` folder. */
 export const designSystemSrc = join(
   dirname(fileURLToPath(import.meta.url)),
