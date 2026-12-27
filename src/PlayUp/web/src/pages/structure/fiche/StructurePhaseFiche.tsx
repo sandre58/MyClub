@@ -71,6 +71,7 @@ import {
 } from '../../../model/structure/composition/structurePhaseFeeds';
 import { CompositionPopulationGauge } from '../composition/CompositionPopulationGauge';
 import { CompositionInboundResolvedGauge } from '../shared/CompositionInboundResolvedGauge';
+import { compactIcon } from '../shared/compactIconClassName';
 import { StructurePhaseCompositionBand } from './StructurePhaseCompositionBand';
 import { CompositionQualifiersResolvedMeta } from '../composition/CompositionQualifiersResolvedMeta';
 import { ExitKindMenu } from '../schematic/StructurePhaseRails';
@@ -85,9 +86,6 @@ import {
   StructurePhaseRegulationDialogs,
   StructurePhaseRulesDialogs,
 } from './StructurePhaseRulesDialogs';
-
-const compactIcon =
-  'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact';
 
 export function StructurePhaseFiche({
   data,
@@ -881,55 +879,60 @@ export function StructurePhaseFiche({
                 competitionId={data.competitionId}
               />
               <StructurePhaseCompositionBand
-                showCompositionBandEmpty={showCompositionBandEmpty}
-                compositionGridClass={compositionGridClass}
-                compositionEmptyAction={compositionEmptyAction}
-                showQualifiersSection={showQualifiersSection}
-                structureHubBackgroundRefresh={structureHubBackgroundRefresh}
-                qualifiersResolvedEyebrow={qualifiersResolvedEyebrow}
-                compositionComposeToolbar={compositionComposeToolbar}
-                feedGroups={qualifiersPanelGroups}
-                inboundComposition={stage.inboundComposition}
+                stage={stage}
+                competitionId={data.competitionId}
+                structureStages={data.stages}
                 entries={data.participants.entries}
-                formatKind={stage.formatKind}
-                schematicReady={schematicQuery.isSuccess}
                 schematic={
                   schematicQuery.isSuccess ? schematicQuery.data : undefined
                 }
-                entryPlaceProjections={entryPlaceProjections}
-                onViewPhase={onSelectStage}
-                renderAvalSourceAction={renderAvalSourceAction}
-                compositionPopulationGaugeFooter={compositionTeamsGaugeFooter}
-                sharedCompositionPopulationGauge={
-                  sharedCompositionPopulationGauge
-                }
-                showTeamsSection={showTeamsSection}
-                showCompositionContentEmpty={showCompositionContentEmpty}
-                showPopulationColumn={showPopulationColumn}
-                showPlaceAssignmentSection={showPlaceAssignmentSection}
-                showCompositionDrawSection={showCompositionDrawSection}
-                entryProvenanceByEntryId={entryProvenanceByEntryId}
-                compositionTeamRows={compositionTeamRows}
-                canCompose={canComposeTeams}
-                teamsComposeActionLabel={teamsComposeActionLabel}
-                compactIcon={compactIcon}
-                openCompose={openCompose}
-                teamsHasListContent={teamsHasListContent}
-                teamsRuntimePresentation={teamsRuntimePresentation}
-                capacityIssueBanner={railIssueBanner(capacityBanners)}
-                stage={stage}
-                placedEntryIds={placedEntryIds}
-                populationFeedVolume={populationFeedVolume}
-                placementOperationalProps={placementOperationalProps}
-                showPlacementBlock={showPlacementBlock}
-                showDrawCta={showDrawCta}
-                showActivateDrawCta={showActivateDrawCta}
-                competitionId={data.competitionId}
-                structureStages={data.stages}
-                materializePresentation={materializePresentation}
-                stageHasAppliedDraw={stageHasAppliedDraw}
-                compositionTileMode={compositionTileMode}
-                placesStripLayout={placesStripLayout}
+                schematicReady={schematicQuery.isSuccess}
+                backgroundRefresh={structureHubBackgroundRefresh}
+                layout={{
+                  bandEmpty: showCompositionBandEmpty,
+                  gridClass: compositionGridClass,
+                  tileMode: compositionTileMode,
+                  placesStripLayout,
+                  showQualifiers: showQualifiersSection,
+                  showTeams: showTeamsSection,
+                  showContentEmpty: showCompositionContentEmpty,
+                  showPopulationColumn,
+                  showPlaceAssignment: showPlaceAssignmentSection,
+                  showDrawColumn: showCompositionDrawSection,
+                  sharedPopulationGauge: sharedCompositionPopulationGauge,
+                }}
+                slots={{
+                  emptyAction: compositionEmptyAction,
+                  qualifiersEyebrow: qualifiersResolvedEyebrow,
+                  composeToolbar: compositionComposeToolbar,
+                  populationGauge: compositionTeamsGaugeFooter,
+                  capacityBanner: railIssueBanner(capacityBanners),
+                }}
+                qualifiers={{ feedGroups: qualifiersPanelGroups }}
+                teams={{
+                  rows: compositionTeamRows,
+                  provenanceByEntryId: entryProvenanceByEntryId,
+                  placedEntryIds,
+                  placeProjections: entryPlaceProjections,
+                  sourcesVolume: populationFeedVolume,
+                  hasListContent: teamsHasListContent,
+                  presentation: teamsRuntimePresentation,
+                  canCompose: canComposeTeams,
+                  composeActionLabel: teamsComposeActionLabel,
+                }}
+                operations={{
+                  placement: placementOperationalProps,
+                  materialize: materializePresentation,
+                  showPlacement: showPlacementBlock,
+                  showDrawCta,
+                  showActivateDrawCta,
+                  drawApplied: stageHasAppliedDraw,
+                }}
+                actions={{
+                  openCompose,
+                  onViewPhase: onSelectStage,
+                  renderSourceAction: renderAvalSourceAction,
+                }}
               />
             </div>
 

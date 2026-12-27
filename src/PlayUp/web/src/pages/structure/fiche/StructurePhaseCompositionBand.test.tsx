@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -68,58 +68,80 @@ const basePlacement: StructurePlacementOperationalSectionProps = {
   onDeactivateDraw: vi.fn(),
 };
 
-function renderBand(
-  overrides: Partial<ComponentProps<typeof StructurePhaseCompositionBand>> = {},
-) {
+type BandProps = ComponentProps<typeof StructurePhaseCompositionBand>;
+
+/** The values a test case varies, flat; `renderBand` groups them into props. */
+type BandCase = {
+  showCompositionBandEmpty?: boolean;
+  compositionTileMode?: BandProps['layout']['tileMode'];
+  showTeamsSection?: boolean;
+  showPopulationColumn?: boolean;
+  showPlaceAssignmentSection?: boolean;
+  showCompositionDrawSection?: boolean;
+  teamsRuntimePresentation?: BandProps['teams']['presentation'];
+  teamsHasListContent?: boolean;
+  placementOperationalProps?: StructurePlacementOperationalSectionProps;
+  showPlacementBlock?: boolean;
+  showDrawCta?: boolean;
+  stage?: StructureStageHubSummary;
+  entries?: BandProps['entries'];
+  capacityIssueBanner?: ReactNode;
+  compositionPopulationGaugeFooter?: ReactNode;
+};
+
+function renderBand(values: BandCase = {}) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  const props: ComponentProps<typeof StructurePhaseCompositionBand> = {
-    showCompositionBandEmpty: false,
-    compositionGridClass: 'structure-phase-composition__grid',
-    compositionEmptyAction: null,
-    showQualifiersSection: false,
-    structureHubBackgroundRefresh: false,
-    qualifiersResolvedEyebrow: null,
-    compositionComposeToolbar: null,
-    feedGroups: [],
-    inboundComposition: undefined,
-    entries: [],
-    formatKind: 'Cup',
-    schematicReady: false,
-    schematic: undefined,
-    entryPlaceProjections: new Map(),
-    renderAvalSourceAction: () => null,
-    compositionPopulationGaugeFooter: null,
-    sharedCompositionPopulationGauge: false,
-    showTeamsSection: false,
-    showCompositionContentEmpty: false,
-    showPopulationColumn: false,
-    showPlaceAssignmentSection: false,
-    showCompositionDrawSection: false,
-    entryProvenanceByEntryId: new Map(),
-    compositionTeamRows: null,
-    canCompose: false,
-    teamsComposeActionLabel: '',
-    compactIcon: 'ds-btn',
-    openCompose: vi.fn(),
-    teamsHasListContent: false,
-    teamsRuntimePresentation: { kind: 'list' },
-    capacityIssueBanner: null,
-    stage: baseStage,
-    placedEntryIds: new Set(),
-    populationFeedVolume: 0,
-    placementOperationalProps: null,
-    showPlacementBlock: false,
-    showDrawCta: false,
-    showActivateDrawCta: false,
+  const props: BandProps = {
+    stage: values.stage ?? baseStage,
     competitionId,
     structureStages: [baseStage],
-    materializePresentation: null,
-    stageHasAppliedDraw: false,
-    compositionTileMode: 'prep',
-    placesStripLayout: 'full',
-    ...overrides,
+    entries: values.entries ?? [],
+    schematic: undefined,
+    schematicReady: false,
+    backgroundRefresh: false,
+    layout: {
+      bandEmpty: values.showCompositionBandEmpty ?? false,
+      gridClass: 'structure-phase-composition__grid',
+      tileMode: values.compositionTileMode ?? 'prep',
+      placesStripLayout: 'full',
+      showQualifiers: false,
+      showTeams: values.showTeamsSection ?? false,
+      showContentEmpty: false,
+      showPopulationColumn: values.showPopulationColumn ?? false,
+      showPlaceAssignment: values.showPlaceAssignmentSection ?? false,
+      showDrawColumn: values.showCompositionDrawSection ?? false,
+      sharedPopulationGauge: false,
+    },
+    slots: {
+      emptyAction: null,
+      qualifiersEyebrow: null,
+      composeToolbar: null,
+      populationGauge: values.compositionPopulationGaugeFooter ?? null,
+      capacityBanner: values.capacityIssueBanner ?? null,
+    },
+    qualifiers: { feedGroups: [] },
+    teams: {
+      rows: null,
+      provenanceByEntryId: new Map(),
+      placedEntryIds: new Set(),
+      placeProjections: new Map(),
+      sourcesVolume: 0,
+      hasListContent: values.teamsHasListContent ?? false,
+      presentation: values.teamsRuntimePresentation ?? { kind: 'list' },
+      canCompose: false,
+      composeActionLabel: '',
+    },
+    operations: {
+      placement: values.placementOperationalProps ?? null,
+      materialize: null,
+      showPlacement: values.showPlacementBlock ?? false,
+      showDrawCta: values.showDrawCta ?? false,
+      showActivateDrawCta: false,
+      drawApplied: false,
+    },
+    actions: { openCompose: vi.fn(), renderSourceAction: () => null },
   };
 
   return render(

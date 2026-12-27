@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { GradientSeparator } from '@myclub/design-system';
@@ -16,134 +16,113 @@ import {
 import type {
   StageSchematic,
   StructureEntry,
-  StructureFormatKind,
-  StructureInboundComposition,
   StructureStageHubSummary,
 } from '../../../types';
 import { EmptyState } from '../../../ui';
 import { CompositionQualifiersPanel } from '../composition/CompositionQualifiersPanel';
+import { compactIcon } from '../shared/compactIconClassName';
 import { RootEntriesRail } from '../schematic/StructurePhaseRails';
 import { StructurePhaseOperationalStrip } from './StructurePhaseOperationalStrip';
 import type { CompositionQualifierFeedGroup } from '../../../model/structure/composition/structureCompositionQualifierFeeds';
 import type { EntryPlaceProjection } from '../../../model/structure/draw/structureEntryPlacementProjection';
-import type { StructurePlacementOperationalSectionProps } from '../../../model/structure/fiche/structurePlacementOperationalProps';
 import type { MaterializePresentation } from '../../../model/structure/fiche/structureMaterializeCopy';
 import type {
   CompositionTileMode,
   PlacesStripLayout,
   TeamsSectionRuntimePresentation,
 } from '../../../model/structure/composition/compositionTilePresentation';
+import type {
+  CompositionTeamProvenance,
+  CompositionTeamRow,
+} from '../../../model/structure/composition/compositionTeamsInboundRows';
 import { shouldShowCompositionPrepActions } from '../../../model/structure/composition/compositionTilePresentation';
 
+type PlacementStripProps = ComponentProps<
+  typeof StructurePhaseOperationalStrip
+>;
+
 export type StructurePhaseCompositionBandProps = {
-  showCompositionBandEmpty: boolean;
-  compositionGridClass: string;
-  compositionEmptyAction: ReactNode;
-  showQualifiersSection: boolean;
-  structureHubBackgroundRefresh: boolean;
-  qualifiersResolvedEyebrow: ReactNode;
-  compositionComposeToolbar: ReactNode;
-  feedGroups: CompositionQualifierFeedGroup[];
-  inboundComposition: StructureInboundComposition | null | undefined;
-  entries: readonly StructureEntry[];
-  formatKind: StructureFormatKind | null | undefined;
-  schematicReady: boolean;
-  schematic: StageSchematic | null | undefined;
-  entryPlaceProjections: ReadonlyMap<string, EntryPlaceProjection>;
-  onViewPhase?: (peerId: string) => void;
-  renderAvalSourceAction: (group: CompositionQualifierFeedGroup) => ReactNode;
-  compositionPopulationGaugeFooter: ReactNode;
-  sharedCompositionPopulationGauge: boolean;
-  showTeamsSection: boolean;
-  showCompositionContentEmpty: boolean;
-  showPopulationColumn: boolean;
-  showPlaceAssignmentSection: boolean;
-  showCompositionDrawSection: boolean;
-  entryProvenanceByEntryId: ReadonlyMap<
-    string,
-    import('../../../model/structure/composition/compositionTeamsInboundRows').CompositionTeamProvenance
-  >;
-  compositionTeamRows:
-    | import('../../../model/structure/composition/compositionTeamsInboundRows').CompositionTeamRow[]
-    | null;
-  canCompose: boolean;
-  teamsComposeActionLabel: string;
-  compactIcon: string;
-  openCompose: (initial: boolean) => void;
-  teamsHasListContent: boolean;
-  teamsRuntimePresentation: TeamsSectionRuntimePresentation;
-  capacityIssueBanner: ReactNode;
   stage: StructureStageHubSummary;
-  placedEntryIds: ReadonlySet<string>;
-  populationFeedVolume: number;
-  placementOperationalProps: StructurePlacementOperationalSectionProps | null;
-  showPlacementBlock: boolean;
-  showDrawCta: boolean;
-  showActivateDrawCta: boolean;
   competitionId: string;
   structureStages: readonly StructureStageHubSummary[];
-  materializePresentation: MaterializePresentation | null;
-  stageHasAppliedDraw: boolean;
-  compositionTileMode: CompositionTileMode;
-  placesStripLayout: PlacesStripLayout;
+  entries: readonly StructureEntry[];
+  schematic: StageSchematic | null | undefined;
+  schematicReady: boolean;
+  backgroundRefresh: boolean;
+  layout: {
+    bandEmpty: boolean;
+    gridClass: string;
+    tileMode: CompositionTileMode;
+    placesStripLayout: PlacesStripLayout;
+    showQualifiers: boolean;
+    showTeams: boolean;
+    showContentEmpty: boolean;
+    showPopulationColumn: boolean;
+    showPlaceAssignment: boolean;
+    showDrawColumn: boolean;
+    sharedPopulationGauge: boolean;
+  };
+  /** Content built by the fiche and placed by the band. */
+  slots: {
+    emptyAction: ReactNode;
+    qualifiersEyebrow: ReactNode;
+    composeToolbar: ReactNode;
+    populationGauge: ReactNode;
+    capacityBanner: ReactNode;
+  };
+  qualifiers: {
+    feedGroups: CompositionQualifierFeedGroup[];
+  };
+  teams: {
+    rows: CompositionTeamRow[] | null;
+    provenanceByEntryId: ReadonlyMap<string, CompositionTeamProvenance>;
+    placedEntryIds: ReadonlySet<string>;
+    placeProjections: ReadonlyMap<string, EntryPlaceProjection>;
+    sourcesVolume: number;
+    hasListContent: boolean;
+    presentation: TeamsSectionRuntimePresentation;
+    canCompose: boolean;
+    composeActionLabel: string;
+  };
+  operations: {
+    placement: PlacementStripProps['placement'];
+    materialize: MaterializePresentation | null;
+    showPlacement: boolean;
+    showDrawCta: boolean;
+    showActivateDrawCta: boolean;
+    drawApplied: boolean;
+  };
+  actions: {
+    openCompose: (focusSearch: boolean) => void;
+    onViewPhase?: (peerId: string) => void;
+    renderSourceAction: (group: CompositionQualifierFeedGroup) => ReactNode;
+  };
 };
 
 export function StructurePhaseCompositionBand({
-  showCompositionBandEmpty,
-  compositionGridClass,
-  compositionEmptyAction,
-  showQualifiersSection,
-  structureHubBackgroundRefresh,
-  qualifiersResolvedEyebrow,
-  compositionComposeToolbar,
-  feedGroups,
-  inboundComposition,
-  entries,
-  formatKind,
-  schematicReady,
-  schematic,
-  entryPlaceProjections,
-  onViewPhase,
-  renderAvalSourceAction,
-  compositionPopulationGaugeFooter,
-  sharedCompositionPopulationGauge,
-  showTeamsSection,
-  showCompositionContentEmpty,
-  showPopulationColumn,
-  showPlaceAssignmentSection,
-  showCompositionDrawSection,
-  entryProvenanceByEntryId,
-  compositionTeamRows,
-  canCompose,
-  teamsComposeActionLabel,
-  compactIcon,
-  openCompose,
-  teamsHasListContent,
-  teamsRuntimePresentation,
-  capacityIssueBanner,
   stage,
-  placedEntryIds,
-  populationFeedVolume,
-  placementOperationalProps,
-  showPlacementBlock,
-  showDrawCta,
-  showActivateDrawCta,
   competitionId,
   structureStages,
-  materializePresentation,
-  stageHasAppliedDraw,
-  compositionTileMode,
-  placesStripLayout,
+  entries,
+  schematic,
+  schematicReady,
+  backgroundRefresh,
+  layout,
+  slots,
+  qualifiers,
+  teams,
+  operations,
+  actions,
 }: StructurePhaseCompositionBandProps) {
   const { t } = useTranslation('structure');
-  const compositionPrep = shouldShowCompositionPrepActions(compositionTileMode);
-  if (showCompositionBandEmpty) {
+  const compositionPrep = shouldShowCompositionPrepActions(layout.tileMode);
+  if (layout.bandEmpty) {
     return (
       <EmptyState
         variant="idle"
         iconSize="lg"
         icon={<EmptySelectionIcon />}
-        action={compositionEmptyAction}
+        action={slots.emptyAction}
       >
         {t('entries.emptyCompositionBandHint')}
       </EmptyState>
@@ -151,8 +130,8 @@ export function StructurePhaseCompositionBand({
   }
 
   return (
-    <div className={compositionGridClass}>
-      {showQualifiersSection ? (
+    <div className={layout.gridClass}>
+      {layout.showQualifiers ? (
         <section
           className="structure-phase-composition__section"
           aria-labelledby="composition-qualifiers-heading"
@@ -162,48 +141,48 @@ export function StructurePhaseCompositionBand({
             density="inset"
             titleStyle="section"
             icon={<ArrowRightIcon size="sm" />}
-            iconRefreshing={structureHubBackgroundRefresh}
+            iconRefreshing={backgroundRefresh}
             title={t('population.sectionSources')}
-            aside={qualifiersResolvedEyebrow}
+            aside={slots.qualifiersEyebrow}
             metaVariant="count"
             actions={
-              compositionPrep && !showTeamsSection
-                ? compositionComposeToolbar
+              compositionPrep && !layout.showTeams
+                ? slots.composeToolbar
                 : undefined
             }
           />
           <CompositionQualifiersPanel
-            groups={feedGroups}
-            inboundComposition={inboundComposition}
+            groups={qualifiers.feedGroups}
+            inboundComposition={stage.inboundComposition}
             entries={entries}
-            formatKind={formatKind}
-            entryPlaceProjections={entryPlaceProjections}
+            formatKind={stage.formatKind}
+            entryPlaceProjections={teams.placeProjections}
             schematic={schematic}
             resolutionOccupants={stage.resolutionOccupants}
-            onViewPhase={onViewPhase}
-            renderGroupAction={renderAvalSourceAction}
+            onViewPhase={actions.onViewPhase}
+            renderGroupAction={actions.renderSourceAction}
           />
-          {compositionPopulationGaugeFooter &&
-          !sharedCompositionPopulationGauge &&
-          showQualifiersSection &&
-          !showTeamsSection &&
-          !showCompositionContentEmpty
-            ? compositionPopulationGaugeFooter
+          {slots.populationGauge &&
+          !layout.sharedPopulationGauge &&
+          layout.showQualifiers &&
+          !layout.showTeams &&
+          !layout.showContentEmpty
+            ? slots.populationGauge
             : null}
         </section>
       ) : null}
 
-      {showQualifiersSection &&
-      (showPopulationColumn ||
-        showPlaceAssignmentSection ||
-        showCompositionDrawSection) ? (
+      {layout.showQualifiers &&
+      (layout.showPopulationColumn ||
+        layout.showPlaceAssignment ||
+        layout.showDrawColumn) ? (
         <GradientSeparator
           orientation="responsive"
           className="structure-phase-composition__sep structure-phase-composition__sep--population"
         />
       ) : null}
 
-      {showTeamsSection ? (
+      {layout.showTeams ? (
         <section
           id="rail-entries"
           className="structure-phase-composition__section"
@@ -214,18 +193,18 @@ export function StructurePhaseCompositionBand({
             density="inset"
             titleStyle="section"
             icon={<TeamsIcon size="sm" />}
-            iconRefreshing={structureHubBackgroundRefresh}
+            iconRefreshing={backgroundRefresh}
             title={t('population.sectionAffectation')}
             actions={
-              compositionPrep && canCompose ? (
-                <Tooltip content={teamsComposeActionLabel}>
+              compositionPrep && teams.canCompose ? (
+                <Tooltip content={teams.composeActionLabel}>
                   <button
                     type="button"
                     className={compactIcon}
-                    aria-label={teamsComposeActionLabel}
-                    onClick={() => openCompose(false)}
+                    aria-label={teams.composeActionLabel}
+                    onClick={() => actions.openCompose(false)}
                   >
-                    {teamsHasListContent ? (
+                    {teams.hasListContent ? (
                       <PencilIcon size="sm" />
                     ) : (
                       <PlusIcon size="sm" />
@@ -235,13 +214,13 @@ export function StructurePhaseCompositionBand({
               ) : undefined
             }
           />
-          {teamsRuntimePresentation.kind === 'empty' ? (
+          {teams.presentation.kind === 'empty' ? (
             <EmptyState
               variant="idle"
               icon={<EmptySelectionIcon size="lg" />}
               title={t('composition.tile.engagedPoolEmpty')}
             />
-          ) : teamsRuntimePresentation.kind === 'undetermined' ? (
+          ) : teams.presentation.kind === 'undetermined' ? (
             <EmptyState variant="idle" icon={<EmptySelectionIcon size="lg" />}>
               <p className="structure-entries__engaged-undetermined-title">
                 {t('composition.tile.engagedPoolUndeterminedTitle')}
@@ -255,33 +234,31 @@ export function StructurePhaseCompositionBand({
               variant="composition-band"
               stage={stage}
               entries={entries}
-              formatKind={formatKind}
-              placedEntryIds={placedEntryIds}
-              entryPlaceProjections={entryPlaceProjections}
+              formatKind={stage.formatKind}
+              placedEntryIds={teams.placedEntryIds}
+              entryPlaceProjections={teams.placeProjections}
               schematicReady={schematicReady}
               schematic={schematic}
-              inboundComposition={inboundComposition}
-              sourcesConfiguredVolume={populationFeedVolume}
-              compositionTileMode={compositionTileMode}
-              entryProvenanceByEntryId={entryProvenanceByEntryId}
-              compositionTeamRows={compositionTeamRows}
+              inboundComposition={stage.inboundComposition}
+              sourcesConfiguredVolume={teams.sourcesVolume}
+              compositionTileMode={layout.tileMode}
+              entryProvenanceByEntryId={teams.provenanceByEntryId}
+              compositionTeamRows={teams.rows}
               suppressRuntimeEmptyPresentation
             />
           )}
-          {capacityIssueBanner}
-          {compositionPopulationGaugeFooter &&
-          showTeamsSection &&
-          !sharedCompositionPopulationGauge
-            ? compositionPopulationGaugeFooter
+          {slots.capacityBanner}
+          {slots.populationGauge &&
+          layout.showTeams &&
+          !layout.sharedPopulationGauge
+            ? slots.populationGauge
             : null}
         </section>
       ) : null}
 
-      {sharedCompositionPopulationGauge
-        ? compositionPopulationGaugeFooter
-        : null}
+      {layout.sharedPopulationGauge ? slots.populationGauge : null}
 
-      {showCompositionContentEmpty && !showTeamsSection ? (
+      {layout.showContentEmpty && !layout.showTeams ? (
         <section
           className="structure-phase-composition__section structure-phase-composition__section--population-empty"
           aria-label={t('entries.emptyCompositionBandHint')}
@@ -289,25 +266,23 @@ export function StructurePhaseCompositionBand({
           <EmptyState
             variant="idle"
             icon={<EmptySelectionIcon size="lg" />}
-            action={compositionEmptyAction}
+            action={slots.emptyAction}
           >
             {t('entries.emptyCompositionBandHint')}
           </EmptyState>
-          {compositionPopulationGaugeFooter
-            ? compositionPopulationGaugeFooter
-            : null}
+          {slots.populationGauge ? slots.populationGauge : null}
         </section>
       ) : null}
 
-      {showPopulationColumn &&
-      (showPlaceAssignmentSection || showCompositionDrawSection) ? (
+      {layout.showPopulationColumn &&
+      (layout.showPlaceAssignment || layout.showDrawColumn) ? (
         <GradientSeparator
           orientation="responsive"
           className="structure-phase-composition__sep structure-phase-composition__sep--before-manual-entries"
         />
       ) : null}
 
-      {showPlaceAssignmentSection ? (
+      {layout.showPlaceAssignment ? (
         <section
           className="structure-phase-composition__section structure-phase-composition__section--manual-entries"
           aria-labelledby="composition-place-assignment-heading"
@@ -317,7 +292,7 @@ export function StructurePhaseCompositionBand({
             density="inset"
             titleStyle="section"
             icon={<LayersIcon size="sm" />}
-            iconRefreshing={structureHubBackgroundRefresh}
+            iconRefreshing={backgroundRefresh}
             title={t('fiche.composition.placeAssignment')}
           />
           <div className="structure-phase-operational-bar">
@@ -327,29 +302,31 @@ export function StructurePhaseCompositionBand({
             >
               <StructurePhaseOperationalStrip
                 layoutVariant="composition"
-                placesStripLayout={placesStripLayout}
-                placement={placementOperationalProps}
-                showPlaces={showPlacementBlock}
-                showDraw={showDrawCta || showActivateDrawCta}
+                placesStripLayout={layout.placesStripLayout}
+                placement={operations.placement}
+                showPlaces={operations.showPlacement}
+                showDraw={
+                  operations.showDrawCta || operations.showActivateDrawCta
+                }
                 competitionId={competitionId}
                 stage={stage}
                 structureStages={structureStages}
-                presentation={materializePresentation}
-                structureHubBackgroundRefresh={structureHubBackgroundRefresh}
-                drawApplied={stageHasAppliedDraw}
+                presentation={operations.materialize}
+                structureHubBackgroundRefresh={backgroundRefresh}
+                drawApplied={operations.drawApplied}
               />
             </section>
           </div>
         </section>
       ) : null}
 
-      {showCompositionDrawSection ? (
+      {layout.showDrawColumn ? (
         <div className="structure-phase-composition__section structure-phase-composition__section--composition-draw">
           <PanelHead
             density="inset"
             titleStyle="section"
             icon={<DrawPendingIcon size="sm" />}
-            iconRefreshing={structureHubBackgroundRefresh}
+            iconRefreshing={backgroundRefresh}
             title={t('fiche.operational.cluster.draw')}
           />
           <div className="structure-phase-operational-bar">
@@ -358,15 +335,15 @@ export function StructurePhaseCompositionBand({
                 layoutVariant="composition"
                 placesStripLayout="full"
                 compositionDrawColumnHead
-                placement={placementOperationalProps}
+                placement={operations.placement}
                 showPlaces={false}
                 showDraw={true}
                 competitionId={competitionId}
                 stage={stage}
                 structureStages={structureStages}
-                presentation={materializePresentation}
-                structureHubBackgroundRefresh={structureHubBackgroundRefresh}
-                drawApplied={stageHasAppliedDraw}
+                presentation={operations.materialize}
+                structureHubBackgroundRefresh={backgroundRefresh}
+                drawApplied={operations.drawApplied}
               />
             </div>
           </div>
