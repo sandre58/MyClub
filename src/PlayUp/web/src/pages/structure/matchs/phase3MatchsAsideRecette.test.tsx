@@ -23,16 +23,16 @@ import type {
   StructureMaterialize,
   StructureStageHubSummary,
 } from '../../../types';
-import { classifyMaterializePresentation } from '../fiche/structureMaterializeCopy';
-import { attachMatchProductionPresentation } from './structureMatchProductionPresentation.testFixtures';
-import { readyMatchProductionHub } from './structureMatchProductionPresentation.testPayloads';
+import { classifyMaterializePresentation } from '../../../model/structure/fiche/structureMaterializeCopy';
+import { attachMatchProductionPresentation } from '../../../model/structure/matchs/structureMatchProductionPresentation.testFixtures';
+import { readyMatchProductionHub } from '../../../model/structure/matchs/structureMatchProductionPresentation.testPayloads';
 import { StructurePhaseFicheHeader } from '../fiche/StructurePhaseFicheHeader';
 import { StructurePhaseOperationalStrip } from '../fiche/StructurePhaseOperationalStrip';
 import {
   shouldShowAsideMatchsTile,
   shouldShowMatchExploitationProgress,
   shouldShowProductionInMatchsSection,
-} from './structureMatchsSectionUi';
+} from '../../../model/structure/matchs/structureMatchsSectionUi';
 
 const competitionId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 

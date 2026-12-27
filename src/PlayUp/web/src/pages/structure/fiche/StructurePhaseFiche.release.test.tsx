@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StageDraw, StageOverview } from '../../../types';
-import { resolveServerReleaseCta } from '../draw/drawActions';
+import { resolveServerReleaseCta } from '../../../model/structure/draw/drawActions';
 
 type ReleaseAction = NonNullable<StageDraw['actions']>['release'];
 

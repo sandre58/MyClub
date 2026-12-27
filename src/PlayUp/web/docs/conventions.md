@@ -2,21 +2,51 @@
 
 Source of truth for **file / component / CSS / hook / i18n key naming** in `src/PlayUp/web`.
 
-Product vocabulary (Stage → Phase, Entry → Équipe, …) lives in [i18n.md](./i18n.md) (Phase 2 glossary). This document does **not** redefine product copy.
+Product vocabulary (Stage → Phase, Entry → Équipe, …) lives in [i18n.md](./i18n.md) (glossary). This document does **not** redefine product copy.
 
 Preference for change: **suppression > simplification > factorisation > abstraction**. No mass renames for cosmetic homogeneity.
 
 ## Stack & tooling (facts, not promises)
 
-| Concern | Tool                                                                        |
-| ------- | --------------------------------------------------------------------------- |
-| Lint    | **Oxlint** (`.oxlintrc.json`) — not ESLint                                  |
-| Format  | **Prettier** (`.prettierrc.json`, `npm run format` / `format:check`)        |
-| Types   | `tsc -p … --noEmit` (`npm run typecheck`); `tsc -b` in `npm run build`      |
-| Tests   | Vitest + Testing Library (`npm run test:run`)                               |
-| Editor  | Rider/VS Code optional — **no** committed `.vscode/` folder in this package |
+| Concern | Tool                                                                   |
+| ------- | ---------------------------------------------------------------------- |
+| Lint    | **Oxlint** (`.oxlintrc.json`) — not ESLint                             |
+| Format  | **Prettier** (`.prettierrc.json`, `npm run format` / `format:check`)   |
+| Types   | `tsc -p … --noEmit` (`npm run typecheck`); `tsc -b` in `npm run build` |
+| Tests   | Vitest + Testing Library (`npm run test:run`)                          |
+| Editor  | Rider or VS Code, optional — `.vscode/launch.json` is committed        |
 
-CI `web` job: `format:check` → `lint` → `lint:css` → `test:run` → `build`. Oxlint **warnings** fail CI (`--deny-warnings`).
+Local checks before a push: [AGENTS.md](../../../../AGENTS.md). Oxlint **warnings** fail CI (`--deny-warnings`).
+
+## Folders and dependency direction
+
+```txt
+types → model → api, queryKeys → shell, ui.tsx → pages → App
+```
+
+| Folder                                | Holds                                                              | Must not import                                         |
+| ------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------- |
+| `types/`, `api/`                      | HTTP wire types and calls                                          | `pages/`                                                |
+| `model/`                              | Pure logic: diagnostics, navigation, problem messages, view models | React, TanStack Query, `playup-ui/`, `shell/`, `pages/` |
+| `playup-ui/`, `layout/`, `app-theme/` | Product visuals and brand                                          | `pages/`                                                |
+| `shell/`, `ui.tsx`                    | Application chrome and shared states                               | `pages/`                                                |
+| `pages/<domain>/`                     | Screens of one functional domain                                   | —                                                       |
+
+`model/` may import `types/`, `i18n/`, errors and constants from `api`, and `i18next`. A translation function is passed in as a parameter (`t`); type-only imports from packages are allowed.
+
+`pages/` is grouped by functional domain (`structure/`, `match/`, `teams/`, `regulation/`, `competition/`, `stage/`, `classements/`). Isolated pages (`HomePage`, `NotFoundPage`) stay at its root. This is not `features/`.
+
+`pages/structure/` is layered, and a layer imports only the layers below it, without cycles between folders:
+
+```txt
+shared/ → composition/, draw/, issues/, … → fiche/ → StructurePage.tsx
+```
+
+The phase fiche derives everything it shows from `model/structure/phase/buildPhaseView`, and holds its open dialog in one `PhaseDialog` state.
+
+[`src/architecture.contract.test.ts`](../src/architecture.contract.test.ts) enforces these rules.
+
+Do **not** invent other app-level folders (`hooks/`, `services/`, `features/`, `components/`) without an explicit architecture decision.
 
 ## Files
 
@@ -29,10 +59,6 @@ CI `web` job: `format:check` → `lint` → `lint:css` → `test:run` → `build
 | Page CSS (single isolated page)   | `PageName.css`             | `StructurePage.css` (page-local layout)    |
 | DS foundations                    | `kebab-case.css`           | `panels.css`, `selectable-tile.css`        |
 | DS React                          | `PascalCase.tsx`           | `Dialog.tsx`, `ChoiceTile.tsx`             |
-
-`pages/` is grouped by **functional domain** when a domain has multiple related files (`pages/structure/`, `match/`, `teams/`, `regulation/`, `competition/`, `stage/`, `classements/`). Isolated pages (e.g. `HomePage`, `NotFoundPage`) stay at the `pages/` root. This is not `features/`.
-
-Do **not** invent app-level `hooks/`, `services/`, `features/`, or `components/` folders without an explicit architecture decision ([README](../README.md) out-of-scope table).
 
 ## React & hooks
 
@@ -85,12 +111,6 @@ Decorative per-row glyphs stay out. `lucide-react` stays inside the icon wrapper
 - Product routes may stay French (`classements`, …) — intentional.
 - Query keys: English, stable, only via `queryKeys.ts`.
 
-## Out of scope here
-
-- DS tile/card unification → Phase 4 (`SelectableTile`, `npm run tile:check`).
-- Structure file splits → Phase 5 (`structureFluxRails` / `structure-fiche.css`, `npm run` scripts under `scripts/split-structure-*.mjs`).
-- Large CSS cleanup → Phase 6 (done: drop global `.field`; match `.form-row` / `.fieldset` in `matches.css`; dead Structure operational + fiche CSS; `npm run css:audit` → `scripts/audit-structure-fiche-css.mjs`).
-
 ## CSS tooling and audits
 
 | Goal                                         | Command                                                                                                                                             |
@@ -113,10 +133,8 @@ Rider shows **built-in CSS inspections** (duplicate properties, unknown properti
 
 Hygiene scripts (`frontend:audit`, …) are **report-only** — verify before deleting CSS or keys.
 
-## HTTP contract modules (Phase 7)
+## HTTP contract modules
 
 - Callers keep importing from barrels `src/api.ts` and `src/types.ts`.
 - Implementation lives under `src/api/*` and `src/types/*` by Host domain (competitions, entries, stages, matches, draws, …).
-- One HTTP path only (`src/api/http.ts`). No OpenAPI codegen in this phase.
-- Dead Stage construction wrappers removed when unused after Phase 1 (`addStageMatchday` / group / round / slot, `replaceStageMatchGenerationFormat`, `replaceStageSwissSettings`).
-- `queryKeys.competitions.workspace` removed (invalidate-only no-op; SPA has no GET workspace reader — Host route + `WorkspaceSummary` create response remain).
+- One HTTP path only (`src/api/http.ts`). No OpenAPI code generation.

@@ -25,8 +25,8 @@ import {
   EmptySelectionIcon,
   InfoIcon,
 } from '../../playup-ui/icons/contentIcons';
-import { StageFormatGlyph } from './structureFormatGlyph';
-import { structurePageHeadHubStepLabelKey } from './structurePageHeadHubStepCopy';
+import { StageFormatGlyph } from './shared/structureFormatGlyph';
+import { structurePageHeadHubStepLabelKey } from '../../model/structure/structurePageHeadHubStepCopy';
 import { structureFormatKindLabel } from '../../i18n/enumLabels';
 import { queryKeys } from '../../queryKeys';
 import {
@@ -47,7 +47,7 @@ import {
   type AttentionQueryPhase,
   isStructureHubOperationalSlicePending,
   resolveStructurePageHeadNoteKind,
-} from './structurePageHeadReadiness';
+} from '../../model/structure/structurePageHeadReadiness';
 import {
   AddPhaseDialog,
   RemovePhaseDialog,
@@ -57,21 +57,21 @@ import {
   StructurePhaseTileActions,
   StructureSinglePhaseBirth,
 } from './schematic/structurePhaseOrderControls';
-import { scheduleStructureRefresh } from './structureInvalidation';
+import { scheduleStructureRefresh } from './shared/structureInvalidation';
 import { StructureReadinessHint } from './issues/StructureReadinessHint';
-import { StructurePageHeadReadinessStatus } from './structurePageHeadReadinessStatus';
+import { StructurePageHeadReadinessStatus } from './shared/structurePageHeadReadinessStatus';
 import { StructurePhaseDrawHint } from './draw/StructurePhaseDrawHint';
 import { StructurePhaseFiche } from './fiche/StructurePhaseFiche';
-import { type StructureSectionId } from './structureHubSections';
-import { resolveStructureHubStages } from './schematic/structureResolveStages';
-import { outboundDestinationStageIds } from './intents/structureStageQualProgProjection';
+import { type StructureSectionId } from '../../model/structure/structureHubSections';
+import { resolveStructureHubStages } from '../../model/structure/schematic/structureResolveStages';
+import { outboundDestinationStageIds } from '../../model/structure/intents/structureStageQualProgProjection';
 import { topologyCardFacts } from './schematic/structureTopologyFacts';
 import {
   computeStructureReadinessSummary,
   type StructureReadinessSummary,
-} from './issues/structureReadinessSummary';
-import { StructureDiagnosticIssueIcon } from './issues/StructureDiagnosticIssueIcon';
-import { stageWorstPresentedDiagnosticTone } from './schematic/structureStageTopologyPresentation';
+} from '../../model/structure/issues/structureReadinessSummary';
+import { StructureDiagnosticIssueIcon } from './shared/StructureDiagnosticIssueIcon';
+import { stageWorstPresentedDiagnosticTone } from '../../model/structure/schematic/structureStageTopologyPresentation';
 import {
   parseStructureDeepLink,
   STRUCTURE_COMPOSE_PARAM,
@@ -83,7 +83,7 @@ import {
   STRUCTURE_SLOT_PARAM,
   STRUCTURE_STAGE_PARAM,
   type StructureFocusId,
-} from './structureNavigation';
+} from '../../model/structure/structureNavigation';
 import type { TFunction } from 'i18next';
 import './structure.css';
 /**

@@ -28,7 +28,7 @@ import type {
 import {
   resolveOverviewSportUnitLabel,
   structureStageById,
-} from '../structure/schematic/cupRoundDisplayLabel';
+} from '../../model/structure/schematic/cupRoundDisplayLabel';
 
 export function OutcomePodiumPanel({
   outcome,

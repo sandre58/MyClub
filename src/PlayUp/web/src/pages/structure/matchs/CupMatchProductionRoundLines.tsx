@@ -12,7 +12,7 @@ import type { StructureStageHubSummary } from '../../../types';
 import {
   cupMatchProductionRoundRows,
   cupMatchProductionShowsPerRoundBreakdown,
-} from './cupMatchProductionPresentation';
+} from '../../../model/structure/matchs/cupMatchProductionPresentation';
 
 function roundLineMessageKind(
   filled: number,

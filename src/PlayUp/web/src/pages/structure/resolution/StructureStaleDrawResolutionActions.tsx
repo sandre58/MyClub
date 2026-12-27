@@ -13,12 +13,12 @@ import {
   releaseFooterMode,
   releaseBlockReason,
   redoPresentation,
-} from '../draw/drawActions';
+} from '../../../model/structure/draw/drawActions';
 import {
   drawCreateBlockDetailNameIndex,
   formatDrawCreateBlockDetailLines,
-} from '../draw/drawCreateBlockDetail';
-import { StripOperationalDiagnosticMessage } from '../fiche/structureOperationalStripUi';
+} from '../../../model/structure/draw/drawCreateBlockDetail';
+import { StripOperationalDiagnosticMessage } from '../shared/structureOperationalStripUi';
 
 export type StructureStaleDrawResolutionActionsProps = {
   activeDraw: StageDraw | null;

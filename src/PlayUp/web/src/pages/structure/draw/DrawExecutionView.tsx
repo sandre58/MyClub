@@ -14,12 +14,12 @@ import {
   projectSlotDrawResult,
   resolveDrawDetailGuidance,
   type CupDrawCellLabels,
-} from './drawUi';
+} from '../../../model/structure/draw/drawUi';
 import { DrawSlotConfrontationGrid } from './DrawSlotConfrontationGrid';
 import { GroupsSchematicView } from '../schematic/GroupsSchematicView';
-import { groupsSchematicFromDrawDraft } from '../schematic/groupsSchematic';
+import { groupsSchematicFromDrawDraft } from '../../../model/structure/schematic/groupsSchematic';
 import { EmptyState } from '../../../ui';
-import { drawStageGroups } from './drawGroupStages';
+import { drawStageGroups } from '../../../model/structure/draw/drawGroupStages';
 
 export function DrawExecutionView({
   draw,

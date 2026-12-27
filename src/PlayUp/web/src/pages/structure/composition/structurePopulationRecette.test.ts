@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest';
 import runningRootU1Satisfied from '../__fixtures__/populationRecette/running-root-u1-satisfied.json';
 import runningRootU1Deficit from '../__fixtures__/populationRecette/running-root-u1-deficit-full-composition.json';
 import readyRootSevenSeats from '../__fixtures__/populationRecette/ready-root-seven-manual-entry-seats.json';
-import { structureDiagnosticTitleKey } from '../issues/structureDiagnosticPresentation';
-import { resolveStructureDiagnosticIssueTitleKey } from '../issues/structurePausedDiagnosticCopy';
-import { expectedPopulationOccupancy } from './structurePopulationVolume';
+import { structureDiagnosticTitleKey } from '../../../model/structure/issues/structureDiagnosticPresentation';
+import { resolveStructureDiagnosticIssueTitleKey } from '../../../model/structure/issues/structurePausedDiagnosticCopy';
+import { expectedPopulationOccupancy } from '../../../model/structure/composition/structurePopulationVolume';
 import {
   stageHasPopulationShortfall,
   stagePopulationGap,
-} from '../issues/structureReadinessSummary';
-import { stagePresentedIssueCodes } from '../issues/structureStagePresentedIssues';
+} from '../../../model/structure/issues/structureReadinessSummary';
+import { stagePresentedIssueCodes } from '../../../model/structure/issues/structureStagePresentedIssues';
 import type { StructureStageHubSummary, StructureView } from '../../../types';
 import { structureReadiness } from '../../../test/structureTestFixtures';
 

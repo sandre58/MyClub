@@ -7,7 +7,7 @@ import {
   genericNetworkLabel,
   isGenericNetworkFailure,
 } from './i18n/apiErrorLabel';
-import { formatStructureMutationMessage } from './pages/structure/problems/formatStructureMutationMessage';
+import { formatStructureMutationMessage } from './model/structure/problems/formatStructureMutationMessage';
 import {
   Alert,
   BackLink,

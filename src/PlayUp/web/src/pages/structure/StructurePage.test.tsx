@@ -15,9 +15,9 @@ import {
 } from '../../api';
 import type { StructureStageHubSummary, StructureView } from '../../types';
 import { StructurePage } from './StructurePage';
-import { relevantPhaseSections } from './structureHubSections';
+import { relevantPhaseSections } from '../../model/structure/structureHubSections';
 import { withFixturePresentedIssueCodes } from './issues/structurePresentedIssueCodes.fixture';
-import { readyMatchProductionHub } from './matchs/structureMatchProductionPresentation.testPayloads';
+import { readyMatchProductionHub } from '../../model/structure/matchs/structureMatchProductionPresentation.testPayloads';
 
 vi.mock('../../api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api')>();

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { TextInput } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import { CheckIcon, PencilIcon } from '../../../playup-ui/icons/contentIcons';
-import { StageFormatGlyph } from '../structureFormatGlyph';
+import { StageFormatGlyph } from '../shared/structureFormatGlyph';
 import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
 import { structureFormatKindLabel } from '../../../i18n/enumLabels';
 import type {
@@ -14,7 +14,7 @@ import type {
 } from '../../../types';
 import { MutationError, StageStatusBadge } from '../../../ui';
 import { StructurePhaseDrawHint } from '../draw/StructurePhaseDrawHint';
-import { shouldShowMatchsLifecycle } from '../problems';
+import { shouldShowMatchsLifecycle } from '../../../model/structure/problems';
 import { StructurePhaseHeaderLifecycle } from './StructurePhaseHeaderLifecycle';
 
 export function StructurePhaseFicheHeader({

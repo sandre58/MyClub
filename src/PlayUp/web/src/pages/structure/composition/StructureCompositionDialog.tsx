@@ -25,8 +25,8 @@ import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { useDiscardConfirm } from '@myclub/design-system';
 import type { StructureEntry, StructureStageHubSummary } from '../../../types';
 import { MutationError, PendingLabel } from '../../../ui';
-import { scheduleStructureRefresh } from '../structureInvalidation';
-import { resolvePlacesN } from './structurePlaces';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
+import { resolvePlacesN } from '../../../model/structure/composition/structurePlaces';
 
 type StructureCompositionDialogProps = {
   open: boolean;

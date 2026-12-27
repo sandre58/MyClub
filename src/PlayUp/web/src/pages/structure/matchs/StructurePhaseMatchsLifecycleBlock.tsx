@@ -21,8 +21,8 @@ import {
   mutationPendingLabel,
   revertActionLabel,
   transitionActionLabel,
-} from '../fiche/structurePhaseLifecycleActions';
-import { structureDiagnosticIssueCopyFromStage } from '../issues/structurePopulationShortfallPresentation';
+} from '../../../model/structure/fiche/structurePhaseLifecycleActions';
+import { structureDiagnosticIssueCopyFromStage } from '../../../model/structure/issues/structurePopulationShortfallPresentation';
 import {
   remediationHref,
   isLiveCompetitionForDraftCopy,
@@ -34,13 +34,13 @@ import {
   shouldShowLifecycleRemediationLink,
   shouldShowPrimaryBlockMessage,
   shouldShowRevertDisabledParagraph,
-} from '../problems';
+} from '../../../model/structure/problems';
 import {
   isLifecycleActionCode,
   isLifecycleRevertCode,
-} from '../fiche/structurePhaseStatusBandModel';
-import { useStructureStageLifecycleMutation } from '../fiche/useStructureStageLifecycleMutation';
-import { shouldShowCupEntryMaterializedMatchesStartAlert } from './cupMatchProductionPresentation';
+} from '../../../model/structure/fiche/structurePhaseStatusBandModel';
+import { useStructureStageLifecycleMutation } from '../shared/useStructureStageLifecycleMutation';
+import { shouldShowCupEntryMaterializedMatchesStartAlert } from '../../../model/structure/matchs/cupMatchProductionPresentation';
 
 const primaryBtn = 'ds-btn ds-btn--primary ds-btn--sm';
 const secondaryBtn = 'ds-btn ds-btn--secondary ds-btn--sm';

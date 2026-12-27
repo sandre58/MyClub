@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { queryKeys } from '../../queryKeys';
-import { overviewActionInvalidatesStageReads } from '../structure/structureInvalidation';
+import { overviewActionInvalidatesStageReads } from '../structure/shared/structureInvalidation';
 import type { OverviewAction, OverviewView } from '../../types';
 import {
   overviewActionKey,

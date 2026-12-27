@@ -1,7 +1,7 @@
 import type { StructureStageHubSummary, StructureView } from '../../../types';
-import { projectPresentedStageIssueCodes } from './structureDiagnosticPresentation';
-import { inboundPopulationConfiguredVolume } from '../composition/structurePopulationVolume';
-import { resolvePlacesN } from '../composition/structurePlaces';
+import { projectPresentedStageIssueCodes } from '../../../model/structure/issues/structureDiagnosticPresentation';
+import { inboundPopulationConfiguredVolume } from '../../../model/structure/composition/structurePopulationVolume';
+import { resolvePlacesN } from '../../../model/structure/composition/structurePlaces';
 
 /**
  * Test-only Host shape for fixtures. Production SPA reads `presentedIssueCodes`

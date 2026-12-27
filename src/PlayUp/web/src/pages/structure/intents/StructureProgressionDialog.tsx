@@ -57,20 +57,20 @@ import {
   StructureProgressionIntentEditor,
   type ProgRoundOption,
 } from './StructureProgressionIntentEditor';
-import { scheduleStructureRefresh } from '../structureInvalidation';
-import { sortiesAvalPeerStages } from './structureSortiesDestinations';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
+import { sortiesAvalPeerStages } from '../../../model/structure/intents/structureSortiesDestinations';
 import {
   buildOpeningSwissGrainMap,
   isMissingDestinationStage,
   type SwissDestinationGrain,
-} from './structureSortiesDestination';
+} from '../../../model/structure/intents/structureSortiesDestination';
 import { structureIssuePresentation } from '../../../shell/functionalProblemPresentation';
-import { findStructureIssueProblem } from '../../../shell/organizerProblemRead';
+import { findStructureIssueProblem } from '../../../model/problems/organizerProblemRead';
 import {
   championshipTerminalRound,
   roundsWithFixtures,
-} from './structureProgressionChampionshipPath';
-import { THIRD_PLACE_ROUND_NUMBER } from '../schematic/cupTreeShapeHelpers';
+} from '../../../model/structure/intents/structureProgressionChampionshipPath';
+import { THIRD_PLACE_ROUND_NUMBER } from '../../../model/structure/schematic/cupTreeShapeHelpers';
 import {
   countUnmappedPlaceSlots,
   emptyProgIntent,
@@ -88,10 +88,10 @@ import {
   isFormOnlyDestination,
   normalizeFormOnlyDestinationDraft,
   type ProgIntentDraft,
-} from './structureProgressionDraft';
-import { areProgressionPlacesLabeled } from '../draw/structurePlaceLabel';
-import { expectedPopulationWithProgDraft } from '../composition/structurePopulationVolume';
-import { resolveDestinationMeterCapacity } from '../composition/structurePlaces';
+} from '../../../model/structure/intents/structureProgressionDraft';
+import { areProgressionPlacesLabeled } from '../../../model/structure/draw/structurePlaceLabel';
+import { expectedPopulationWithProgDraft } from '../../../model/structure/composition/structurePopulationVolume';
+import { resolveDestinationMeterCapacity } from '../../../model/structure/composition/structurePlaces';
 
 type StructureProgressionDialogProps = {
   data: StructureView;

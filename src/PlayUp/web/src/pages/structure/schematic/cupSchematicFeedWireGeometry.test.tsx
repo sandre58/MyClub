@@ -30,7 +30,7 @@ import {
   isPointInsideSlotColumn,
   lastHorizontalWireSegment,
   parseWirePath,
-} from './cupSchematicFeedWireGeometry';
+} from '../../../model/structure/schematic/cupSchematicFeedWireGeometry';
 import { PhaseSchematic } from './phaseSchematic';
 
 await i18n.changeLanguage('fr');

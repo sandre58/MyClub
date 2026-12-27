@@ -1,8 +1,8 @@
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 
-import { invalidateStructureQueries } from './pages/structure/structureInvalidation';
-import { patchStageNameOptimistic } from './pages/structure/structureQueryCache';
+import { invalidateStructureQueries } from './pages/structure/shared/structureInvalidation';
+import { patchStageNameOptimistic } from './pages/structure/shared/structureQueryCache';
 import { queryKeys } from './queryKeys';
 
 const competitionId = 'competition';

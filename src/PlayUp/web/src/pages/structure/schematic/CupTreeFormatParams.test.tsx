@@ -15,7 +15,7 @@ import {
   firstRoundTeamCount,
   isValidCupTreeShape,
   MAX_FIRST_ROUND_CONFRONTATIONS,
-} from './cupTreeShapeHelpers';
+} from '../../../model/structure/schematic/cupTreeShapeHelpers';
 
 await i18n.changeLanguage('fr');
 

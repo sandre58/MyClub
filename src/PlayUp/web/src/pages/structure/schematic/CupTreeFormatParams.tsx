@@ -19,7 +19,7 @@ import {
   MIN_FIRST_ROUND_TEAM_COUNT,
   teamCountToFirstRoundConfrontations,
   thirdPlaceIsAvailable,
-} from './cupTreeShapeHelpers';
+} from '../../../model/structure/schematic/cupTreeShapeHelpers';
 
 type Props = {
   state: SkeletonFormState;

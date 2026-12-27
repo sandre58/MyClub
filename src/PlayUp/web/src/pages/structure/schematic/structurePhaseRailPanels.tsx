@@ -16,7 +16,7 @@ import type {
   StructureConfrontationSegment,
   StructureStageHubSummary,
 } from '../../../types';
-import { type ExitKind } from '../composition/structurePhaseFeeds';
+import { type ExitKind } from '../../../model/structure/composition/structurePhaseFeeds';
 
 const compactIcon =
   'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact';

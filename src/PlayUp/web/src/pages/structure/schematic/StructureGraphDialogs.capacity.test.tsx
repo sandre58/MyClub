@@ -15,7 +15,7 @@ import type {
   StructureStageHubSummary,
   StructureView,
 } from '../../../types';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { EditSkeletonDialog } from './StructureGraphDialogs';
 
 vi.mock('../../../api', async (importOriginal) => {
@@ -28,9 +28,9 @@ vi.mock('../../../api', async (importOriginal) => {
   };
 });
 
-vi.mock('../structureInvalidation', async (importOriginal) => {
+vi.mock('../shared/structureInvalidation', async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import('../structureInvalidation')>();
+    await importOriginal<typeof import('../shared/structureInvalidation')>();
   return {
     ...actual,
     scheduleStructureRefresh: vi.fn(actual.scheduleStructureRefresh),

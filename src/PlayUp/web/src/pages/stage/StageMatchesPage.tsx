@@ -21,7 +21,7 @@ import {
   matchScheduledLabel,
   matchSportingContext,
 } from '../match/matchListMeta';
-import { structureDeepLink } from '../structure/structureNavigation';
+import { structureDeepLink } from '../../model/structure/structureNavigation';
 
 export function StageMatchesPage() {
   const { stageId = '' } = useParams();

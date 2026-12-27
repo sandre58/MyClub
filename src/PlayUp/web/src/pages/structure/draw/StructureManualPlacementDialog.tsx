@@ -35,8 +35,8 @@ import {
   occupiedCupPlaceLabel,
   occupiedEntryIds,
   type ManualPlaceMode,
-} from './manualPlacementUi';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+} from '../../../model/structure/draw/manualPlacementUi';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { StructureManualPlacementSectionHead } from './StructureManualPlacementSectionHead';
 
 type StructureManualPlacementDialogProps = {

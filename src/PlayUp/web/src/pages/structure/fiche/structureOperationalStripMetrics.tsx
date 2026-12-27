@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { LoadingState, PendingLabel } from '../../../ui';
-import type { DrawCtaPoolTone } from '../draw/structureDrawCtaPool';
+import type { DrawCtaPoolTone } from '../../../model/structure/draw/structureDrawCtaPool';
 import {
   StripOperationalMessage,
   type StripOperationalMessageKind,
-} from './structureOperationalStripUi';
+} from '../shared/structureOperationalStripUi';
 
 export const primaryBtn = 'ds-btn ds-btn--primary ds-btn--sm';
 export const secondaryBtn = 'ds-btn ds-btn--secondary ds-btn--sm';

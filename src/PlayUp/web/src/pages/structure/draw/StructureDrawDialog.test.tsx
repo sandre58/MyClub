@@ -47,7 +47,7 @@ import type {
 } from '../../../types';
 import { StructureDrawDialog } from './StructureDrawDialog';
 import { queryKeys } from '../../../queryKeys';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import i18n from '../../../i18n';
 
 const scrollIntoViewMock = vi.fn();
@@ -61,9 +61,9 @@ afterAll(() => {
   Element.prototype.scrollIntoView = originalScrollIntoView;
 });
 
-vi.mock('../structureInvalidation', async (importOriginal) => {
+vi.mock('../shared/structureInvalidation', async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import('../structureInvalidation')>();
+    await importOriginal<typeof import('../shared/structureInvalidation')>();
   return {
     ...actual,
     scheduleStructureRefresh: vi.fn(actual.scheduleStructureRefresh),

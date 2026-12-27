@@ -6,16 +6,16 @@ import type {
   StructureInboundFeedRule,
   StageSchematic,
 } from '../../../types';
-import type { CompositionQualifierRule } from './structureCompositionQualifierFeeds';
-import type { InboundFeedSlotView } from './structureCompositionInboundHub';
+import type { CompositionQualifierRule } from '../../../model/structure/composition/structureCompositionQualifierFeeds';
+import type { InboundFeedSlotView } from '../../../model/structure/composition/structureCompositionInboundHub';
 import { CompositionQualifierRuleLabel } from './CompositionQualifierRuleLabel';
 import { StructurePhaseTeamLine } from './StructurePhaseTeamLine';
 import { structurePhaseTeamFreshnessAction } from './structurePhaseTeamFreshnessAction';
-import { qualifierSeatPlaceLabel } from './compositionQualifierSeatPlaceLabel';
+import { qualifierSeatPlaceLabel } from '../../../model/structure/composition/compositionQualifierSeatPlaceLabel';
 import {
   placedHintShortPlace,
   type EntryPlaceProjection,
-} from '../draw/structureEntryPlacementProjection';
+} from '../../../model/structure/draw/structureEntryPlacementProjection';
 import type { StructureResolutionOccupant } from '../../../types';
 
 export function CompositionQualifierRuleRow({

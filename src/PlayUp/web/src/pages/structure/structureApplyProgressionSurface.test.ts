@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = path.join(import.meta.dirname, '.');
+const MODEL_ROOT = path.join(ROOT, '../../model');
 
 function walk(dir: string): string[] {
   const entries = readdirSync(dir);
@@ -29,7 +30,7 @@ describe('Structure surface does not expose Apply progression CTA', () => {
       'Appliquer la progression',
     ];
     const offenders: string[] = [];
-    for (const file of walk(ROOT)) {
+    for (const file of [...walk(ROOT), ...walk(MODEL_ROOT)]) {
       if (
         file.includes('structureApplyProgressionSurface.test.ts') ||
         file.endsWith('structureInvalidation.ts')

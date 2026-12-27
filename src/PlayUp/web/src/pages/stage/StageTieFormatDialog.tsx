@@ -26,8 +26,8 @@ import type {
   StructureConfrontationSegment,
   StructureStageHubSummary,
 } from '../../types';
-import { displayCupRoundLabelForHubRound } from '../structure/schematic/cupRoundDisplayLabel';
-import { scheduleStructureRefresh } from '../structure/structureInvalidation';
+import { displayCupRoundLabelForHubRound } from '../../model/structure/schematic/cupRoundDisplayLabel';
+import { scheduleStructureRefresh } from '../structure/shared/structureInvalidation';
 import {
   applyPhaseFormToInheritedRounds,
   isRoundCustomized,

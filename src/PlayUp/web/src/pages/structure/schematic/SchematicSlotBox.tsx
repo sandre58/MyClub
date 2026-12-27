@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useId } from 'react';
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import type { SchematicCase } from '../../../types';
-import type { ManualPlacementStage } from '../draw/manualPlacementUi';
+import type { ManualPlacementStage } from '../../../model/structure/draw/manualPlacementUi';
 import { TeamCrest } from '../../../playup-ui/TeamCrest';
 import { Tooltip } from '@myclub/design-system';
 import {
@@ -11,25 +11,25 @@ import {
   PersonIcon,
   WithdrawIcon,
 } from '../../../playup-ui/icons/contentIcons';
-import { placeChromeLabel } from '../draw/structurePlaceLabel';
-import { resolveManualPlaceModeForFormat } from '../draw/manualPlacementUi';
-import { isSchematicPlacePlaceable } from './schematicPlaceable';
-import { resolveGroupSeatInteraction } from '../draw/manualGroupPlacementUi';
-import type { SchematicCupDensity } from './cupSchematicCupMetrics';
+import { placeChromeLabel } from '../../../model/structure/draw/structurePlaceLabel';
+import { resolveManualPlaceModeForFormat } from '../../../model/structure/draw/manualPlacementUi';
+import { isSchematicPlacePlaceable } from '../../../model/structure/schematic/schematicPlaceable';
+import { resolveGroupSeatInteraction } from '../../../model/structure/draw/manualGroupPlacementUi';
+import type { SchematicCupDensity } from '../../../model/structure/schematic/cupSchematicCupMetrics';
 import { useStructureCascadeReplace } from '../resolution/structureCascadeReplaceContext';
 import { useStructureResolutionRelease } from '../resolution/structureResolutionReleaseContext';
 import { StructureResolutionFreshnessBadge } from '../resolution/StructureResolutionFreshnessBadge';
 import {
   lookupSchematicCaseResolutionOccupant,
   type StructureResolutionOccupantIndex,
-} from '../resolution/structureResolutionOccupants';
-import { buildSchematicCaseTooltipModel } from './phaseSchematicTooltip';
+} from '../../../model/structure/resolution/structureResolutionOccupants';
+import { buildSchematicCaseTooltipModel } from '../../../model/structure/schematic/phaseSchematicTooltip';
 import {
   cupSchematicHiddenWinnerFeedLabel,
   feedOriginLabel,
   groupSeatAddress,
   structureCaseLabels,
-} from './schematicCaseLabels';
+} from '../../../model/structure/schematic/schematicCaseLabels';
 
 function isSchematicCaseWithdrawn(c?: SchematicCase | null): boolean {
   return c?.entry?.status === 'Withdrawn';

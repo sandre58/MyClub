@@ -4,7 +4,7 @@ import { PanelHead } from '@myclub/design-system';
 import { TextLink } from '@myclub/design-system';
 import { CreateMatchesIcon } from '../../../playup-ui/icons/contentIcons';
 import type { StructureStageHubSummary } from '../../../types';
-import { showViewMaterializedMatchesLink } from '../fiche/structureMaterializeCopy';
+import { showViewMaterializedMatchesLink } from '../../../model/structure/fiche/structureMaterializeCopy';
 
 export function StructurePhaseMatchTilePanel({
   stage,

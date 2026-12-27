@@ -42,7 +42,7 @@ import type {
 } from '../../../types';
 import { AddPhaseFormatParams } from './AddPhaseFormatParams';
 import { CupTreeFormatParams } from './CupTreeFormatParams';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { StructureProgressionDialog } from '../intents/StructureProgressionDialog';
 import { StructureQualificationDialog } from '../intents/StructureQualificationDialog';
 import {
@@ -53,8 +53,8 @@ import {
   skeletonPayload,
   skeletonStepValid,
 } from './structureSkeletonForm';
-import { insertSplitsLinkedPhases } from './structureInsertLinkedPhases';
-import { countInboundQualProgRules } from '../intents/structureStageQualProgProjection';
+import { insertSplitsLinkedPhases } from '../../../model/structure/schematic/structureInsertLinkedPhases';
+import { countInboundQualProgRules } from '../../../model/structure/intents/structureStageQualProgProjection';
 
 const ADD_PHASE_FORMATS: StructureFormatKind[] = [
   'Championship',

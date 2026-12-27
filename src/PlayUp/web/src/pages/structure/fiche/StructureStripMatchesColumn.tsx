@@ -14,29 +14,29 @@ import type {
   StructureStageHubSummary,
 } from '../../../types';
 import { MutationError, PendingLabel } from '../../../ui';
-import { StructureOperationalRatioGauge } from './StructureOperationalGauge';
-import type { StructurePlacementOperationalSectionProps } from './structurePlacementOperationalProps';
+import { StructureOperationalRatioGauge } from '../shared/StructureOperationalGauge';
+import type { StructurePlacementOperationalSectionProps } from '../../../model/structure/fiche/structurePlacementOperationalProps';
 import {
   materializeDisabledCaption,
   shouldConfirmCupMaterializeWithIncompleteEntryRound,
   type MaterializePresentation,
-} from './structureMaterializeCopy';
+} from '../../../model/structure/fiche/structureMaterializeCopy';
 import {
   drawPoolToneToRatioGaugeTone,
   operationalStripPoolTone,
-} from './structureOperationalCopy';
-import { resolveDrawCtaPoolTone } from '../draw/structureDrawCtaPool';
+} from '../../../model/structure/fiche/structureOperationalCopy';
+import { resolveDrawCtaPoolTone } from '../../../model/structure/draw/structureDrawCtaPool';
 import { CupMatchProductionFoldableSection } from '../matchs/CupMatchProductionFoldableSection';
-import { cupMatchProductionShowsPerRoundBreakdown } from '../matchs/cupMatchProductionPresentation';
-import { shouldShowCupEntryMaterializedMatchesStartAlert } from '../matchs/cupMatchProductionPresentation';
+import { cupMatchProductionShowsPerRoundBreakdown } from '../../../model/structure/matchs/cupMatchProductionPresentation';
+import { shouldShowCupEntryMaterializedMatchesStartAlert } from '../../../model/structure/matchs/cupMatchProductionPresentation';
 import { StructureMatchPhaseProgressGauge } from '../matchs/StructureMatchPhaseProgressGauge';
 import {
   resolveAsideMatchsStripContent,
   shouldShowProductionInMatchsSection,
-} from '../matchs/structureMatchsSectionUi';
+} from '../../../model/structure/matchs/structureMatchsSectionUi';
 import { CupEntryRoundPlacementGauge } from './CupEntryRoundPlacementGauge';
-import { CompositionInboundResolvedGauge } from '../composition/CompositionInboundResolvedGauge';
-import type { CompositionTileMode } from '../composition/compositionTilePresentation';
+import { CompositionInboundResolvedGauge } from '../shared/CompositionInboundResolvedGauge';
+import type { CompositionTileMode } from '../../../model/structure/composition/compositionTilePresentation';
 import {
   mapMessageKind,
   matchProductionDematerializeEnabled,
@@ -54,25 +54,25 @@ import {
   resolveMatchProductionMeterText,
   resolveMatchProductionPoolTone,
   toRatioMessageGaugeKind,
-} from '../matchs/structureMatchProductionPresentation';
+} from '../../../model/structure/matchs/structureMatchProductionPresentation';
 import {
   formatSwissMatchProgressCaption,
   resolveSwissMatchsGuidance,
-} from '../matchs/swissMatchsGuidance';
+} from '../../../model/structure/matchs/swissMatchsGuidance';
 import { StructureSwissGenerateNextRoundBlock } from '../matchs/StructureSwissGenerateNextRoundBlock';
 import {
   swissGenerateDisplayedBlockers,
   swissReadyGenerateGuidanceBlockers,
   swissShowsGenerateButtonInCluster,
-} from '../matchs/swissGenerateNextRoundStructure';
-import { swissServerBlockersDisplayedInMatchs } from '../matchs/swissGenerateNextRoundStructure';
-import { resolveMatchExploitationProgress } from '../matchs/structureMatchsSectionUi';
-import { resolveGroupsPlacementMeterCopy } from './structureOperationalStripMessages';
+} from '../../../model/structure/matchs/swissGenerateNextRoundStructure';
+import { swissServerBlockersDisplayedInMatchs } from '../../../model/structure/matchs/swissGenerateNextRoundStructure';
+import { resolveMatchExploitationProgress } from '../../../model/structure/matchs/structureMatchsSectionUi';
+import { resolveGroupsPlacementMeterCopy } from '../../../model/structure/fiche/structureOperationalStripMessages';
 import { StripSection } from './structureOperationalStripSection';
 import {
   StripOperationalMessage,
   type StripOperationalMessageKind,
-} from './structureOperationalStripUi';
+} from '../shared/structureOperationalStripUi';
 import {
   RatioAside,
   MetricRow,

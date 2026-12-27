@@ -20,12 +20,12 @@ import type {
   StructureStageHubSummary,
   ReplaceStageDrawRulesRequest,
 } from '../../../types';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import {
   maxGroupCapacity,
   resolveGroupCapacities,
-} from '../composition/groupCapacities';
-import { patchDrawRulesActivatedOptimistic } from '../structureQueryCache';
+} from '../../../model/structure/composition/groupCapacities';
+import { patchDrawRulesActivatedOptimistic } from '../shared/structureQueryCache';
 import {
   MatchRulesDialog,
   StandingRulesDialog,

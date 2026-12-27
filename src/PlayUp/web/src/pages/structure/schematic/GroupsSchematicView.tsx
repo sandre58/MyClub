@@ -7,7 +7,7 @@ import {
   groupsSchematicEntryAt,
   type GroupsSchematicEntry,
   type GroupsSchematicGroup,
-} from './groupsSchematic';
+} from '../../../model/structure/schematic/groupsSchematic';
 
 function placedAria(entry: GroupsSchematicEntry, labels: PlacedLabels): string {
   const already = `${entry.displayName}, ${labels.alreadyPlaced}`;

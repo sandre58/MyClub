@@ -15,7 +15,7 @@ import {
   isStructurePhaseRegulationEditable,
   situationHref,
 } from './situationRoutes';
-import { organizerProblemPresentationCode } from './organizerProblemRead';
+import { organizerProblemPresentationCode } from '../model/problems/organizerProblemRead';
 import type {
   CompetitionStageSummary,
   OrganizerProblemRead,
@@ -25,9 +25,9 @@ import {
   structureDiagnosticMeta,
   structureDiagnosticTone,
   type StructureDiagnosticTone,
-} from '../pages/structure/issues/structureDiagnosticPresentation';
-import type { StructureDiagnosticSeverityContext } from '../pages/structure/issues/structureDiagnosticSeverity';
-import { resolveStructureDiagnosticIssueTitleKey } from '../pages/structure/issues/structurePausedDiagnosticCopy';
+} from '../model/structure/issues/structureDiagnosticPresentation';
+import type { StructureDiagnosticSeverityContext } from '../model/structure/issues/structureDiagnosticSeverity';
+import { resolveStructureDiagnosticIssueTitleKey } from '../model/structure/issues/structurePausedDiagnosticCopy';
 
 /** Orthogonal signal tone (DS Alert / Status / toast mapping — design §6.3). */
 export type FunctionalProblemTone = 'danger' | 'warning' | 'info' | 'attention';

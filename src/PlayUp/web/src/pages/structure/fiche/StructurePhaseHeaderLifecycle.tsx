@@ -4,7 +4,7 @@ import type {
   CompetitionStatus,
   StructureStageHubSummary,
 } from '../../../types';
-import { shouldShowMatchsLifecycle } from './structurePhaseStatusBandModel';
+import { shouldShowMatchsLifecycle } from '../../../model/structure/fiche/structurePhaseStatusBandModel';
 import {
   StructurePhaseDraftMatchsPrepare,
   StructurePhaseMatchsLifecycleBlock,

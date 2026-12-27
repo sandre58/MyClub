@@ -4,7 +4,7 @@ import { queryKeys } from '../../../queryKeys';
 import {
   invalidateStructureQueries,
   scheduleQueryRefresh,
-} from '../structureInvalidation';
+} from '../shared/structureInvalidation';
 
 /** After a Swiss round is created — Structure, Overview, matches, consultation. */
 export async function refreshAfterSwissNextRoundCreated(

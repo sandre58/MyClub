@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDownIcon } from '../../../playup-ui/icons/shellIcons';
 import type { StructureStageHubSummary } from '../../../types';
 import { CupMatchProductionRoundLines } from './CupMatchProductionRoundLines';
-import { cupMatchProductionShowsPerRoundBreakdown } from './cupMatchProductionPresentation';
+import { cupMatchProductionShowsPerRoundBreakdown } from '../../../model/structure/matchs/cupMatchProductionPresentation';
 
 export function CupMatchProductionFoldableSection({
   stage,

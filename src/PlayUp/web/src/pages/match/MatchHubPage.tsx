@@ -32,7 +32,7 @@ import {
   resolveCupRoundLabelForMatch,
   stageRoundsForSportingContext,
   structureStageById,
-} from '../structure/schematic/cupRoundDisplayLabel';
+} from '../../model/structure/schematic/cupRoundDisplayLabel';
 import {
   matchHubNeedsStructureForCupLabels,
   matchResultTypeLabel,

@@ -23,8 +23,8 @@ import type {
   StructureStageHubSummary,
 } from '../../../types';
 import { MutationError } from '../../../ui';
-import { scheduleStructureRefresh } from '../structureInvalidation';
-import { freshnessAction } from './freshnessGuidance';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
+import { freshnessAction } from '../../../model/structure/resolution/freshnessGuidance';
 import { ResolutionReleaseContext } from './structureResolutionReleaseContext';
 
 type StructureResolutionReleaseActionProps = {

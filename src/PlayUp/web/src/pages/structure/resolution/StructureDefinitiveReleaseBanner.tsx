@@ -14,7 +14,7 @@ import { StructureDefinitiveReleaseDialog } from './StructureDefinitiveReleaseDi
 import {
   definitivePlaceText,
   primaryDefinitiveReleases,
-} from './structureDefinitiveRelease';
+} from '../../../model/structure/resolution/structureDefinitiveRelease';
 
 type StructureDefinitiveReleaseBannerProps = {
   stage: StructureStageHubSummary;

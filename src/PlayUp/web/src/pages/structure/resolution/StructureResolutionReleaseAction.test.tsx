@@ -23,11 +23,11 @@ import type {
   StructureResolutionOccupant,
   StructureStageHubSummary,
 } from '../../../types';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { StructureResolutionReleaseAction } from './StructureResolutionReleaseAction';
 import { useStructureResolutionRelease } from './structureResolutionReleaseContext';
 
-vi.mock('../structureInvalidation', () => ({
+vi.mock('../shared/structureInvalidation', () => ({
   scheduleStructureRefresh: vi.fn(),
 }));
 

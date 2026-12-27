@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { groupMiniSchematicSlotCount } from './groupMiniSchematicDisplay';
+import { groupMiniSchematicSlotCount } from '../../../model/structure/schematic/groupMiniSchematicDisplay';
 
 type Props = {
   name: string;

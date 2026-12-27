@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchStageSchematic } from '../../../api';
-import { orderBracketPairsForProgressionExpand } from '../structureOrdinalCompare';
+import { orderBracketPairsForProgressionExpand } from '../../../model/structure/structureOrdinalCompare';
 import { ChoiceTile } from '@myclub/design-system';
 import { ChoiceTileGroup } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
@@ -36,16 +36,16 @@ import type {
 } from '../../../types';
 import { EmptyState } from '../../../ui';
 import { DestinationDraftMeter } from './DestinationDraftMeter';
-import { resolveDestinationMeterCapacity } from '../composition/structurePlaces';
+import { resolveDestinationMeterCapacity } from '../../../model/structure/composition/structurePlaces';
 import { SortiesWhoWhereFlow } from './SortiesWhoWhereFlow';
 import {
   areProgressionPlacesLabeled,
   listLabeledPlaces,
   placeGrainForFormat,
   swissDestinationHasCases,
-} from '../draw/structurePlaceLabel';
+} from '../../../model/structure/draw/structurePlaceLabel';
 import { SwissCaseDestinationChoice } from './SwissCaseDestinationChoice';
-import { expectedPopulationWithProgDraft } from '../composition/structurePopulationVolume';
+import { expectedPopulationWithProgDraft } from '../../../model/structure/composition/structurePopulationVolume';
 import {
   expandContribution,
   fillEmptyPlaceKeysAllowingReuse,
@@ -59,8 +59,8 @@ import {
   swissDestinationGrain,
   type ProgIntentDraft,
   type ProgTargetKind,
-} from './structureProgressionDraft';
-import type { SwissDestinationGrain } from './structureSortiesDestination';
+} from '../../../model/structure/intents/structureProgressionDraft';
+import type { SwissDestinationGrain } from '../../../model/structure/intents/structureSortiesDestination';
 
 export type ProgRoundOption = {
   id: string;
