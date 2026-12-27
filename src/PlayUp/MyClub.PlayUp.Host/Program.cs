@@ -30,6 +30,10 @@ Log.Logger = new LoggerConfiguration()
     .WriteTo.Console(formatProvider: CultureInfo.InvariantCulture)
     .CreateLogger();
 
+// The logger of the Host once it is built. The static logger keeps the bootstrap one: Hosts that share a
+// process, as in tests, would otherwise write to each other's logger.
+var hostLogger = Log.Logger;
+
 try
 {
     var builder = WebApplication.CreateBuilder(args);
@@ -51,7 +55,7 @@ try
         {
             configuration.WriteTo.Console(new CompactJsonFormatter());
         }
-    });
+    }, preserveStaticLogger: true);
 
     var connectionString = builder.Configuration.GetConnectionString("PlayUp")
                            ?? throw new InvalidOperationException("Connection string 'PlayUp' is not configured.");
@@ -116,13 +120,14 @@ try
             mediaStorageRoot);
 
     var app = builder.Build();
+    hostLogger = app.Services.GetRequiredService<Serilog.ILogger>();
 
     // After Build, so that the migration bundles and the EF tools, which stop there, do not need a media folder.
     MediaStorageRootGuard.Check(app.Environment, app.Configuration);
 
     HostListenExposureGuard.Register(app);
 
-    Log.Information(
+    hostLogger.Information(
         "Play'Up Host {Version} starting",
         typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
 
@@ -134,14 +139,15 @@ try
     }
     catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
     {
-        Log.Warning(exception, "Media storage folder {StorageRoot} could not be created", mediaStorageRoot);
+        hostLogger.Warning(exception, "Media storage folder {StorageRoot} could not be created", mediaStorageRoot);
     }
 
     // Request logging wraps ExceptionHandler so completed status (incl. mapped 4xx/5xx) is logged once
     // at Information — handlers own Error for server failures; avoids a second Error from Serilog.
     app.UseMiddleware<CorrelationIdMiddleware>();
-    app.UseSerilogRequestLogging(static options =>
+    app.UseSerilogRequestLogging(options =>
     {
+        options.Logger = hostLogger;
         options.GetLevel = static (_, _, exception) =>
             exception is null ? LogEventLevel.Information : LogEventLevel.Error;
         options.MessageTemplate =
@@ -189,7 +195,7 @@ catch (Exception exception) when (exception is not HostAbortedException)
 {
     // HostAbortedException is thrown by EF Core design-time tools after resolving the host —
     // do not treat it as a fatal startup failure.
-    Log.Fatal(exception, "Play'Up Host terminated unexpectedly");
+    hostLogger.Fatal(exception, "Play'Up Host terminated unexpectedly");
     throw;
 }
 finally
