@@ -23,7 +23,7 @@
 
 .ds-input[data-disabled='true'],
 .ds-input:disabled {
-  opacity: 0.55;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 
@@ -86,7 +86,7 @@
 }
 
 .ds-input__affix:disabled {
-  opacity: 0.4;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 

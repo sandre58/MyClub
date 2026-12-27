@@ -38,7 +38,7 @@
 }
 
 .ds-reorder__handle[data-disabled='true'] {
-  opacity: 0.35;
+  opacity: var(--opacity-disabled);
   cursor: default;
 }
 

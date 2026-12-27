@@ -42,6 +42,7 @@
   transition: opacity var(--motion-duration) var(--motion-easing);
 }
 
+/* Gated inactive content — not --opacity-disabled (see docs/design-system.md). */
 .ds-switch-panel[data-enabled='false'] .ds-switch-panel__body {
   opacity: 0.48;
 }
