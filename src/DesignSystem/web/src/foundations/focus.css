@@ -50,14 +50,13 @@
   ) {
   outline: none;
   border-color: var(--color-brand);
-  box-shadow: none;
+  box-shadow: var(--focus-halo);
 }
 
 .ds-root [tabindex].ds-upload:focus-visible,
 .ds-popover [tabindex].ds-upload:focus-visible {
   outline: none;
-  border-color: var(--color-brand);
-  box-shadow: none;
+  box-shadow: var(--focus-halo);
 }
 
 [data-nav='keyboard'] > li > [data-active='true'] {
