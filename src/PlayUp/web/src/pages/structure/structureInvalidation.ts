@@ -105,6 +105,10 @@ function expandScope(
           kind: 'key',
           queryKey: queryKeys.competitions.attention(competitionId),
         },
+        {
+          kind: 'key',
+          queryKey: queryKeys.competitions.matchHub(competitionId),
+        },
       ];
     case 'graph':
       return [
@@ -116,9 +120,7 @@ function expandScope(
         {
           kind: 'predicate',
           predicate: (query) =>
-            Array.isArray(query.queryKey) &&
-            query.queryKey[0] === 'stages' &&
-            query.queryKey[2] === 'schematic',
+            query.queryKey[0] === queryKeys.stages.schematics[0],
         },
       ];
     default: {
@@ -227,5 +229,4 @@ export function invalidateAfterQualificationRulesReplace(
   competitionId: string,
 ): void {
   scheduleStructureRefresh(queryClient, competitionId, ['graph']);
-  scheduleQueryRefresh(queryClient, ['stages']);
 }

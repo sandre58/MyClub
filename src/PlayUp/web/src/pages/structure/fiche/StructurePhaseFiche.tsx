@@ -35,7 +35,7 @@ import { structureFormatKindLabel } from '../../../i18n/enumLabels';
 import { queryKeys } from '../../../queryKeys';
 import { notify } from '@myclub/design-system';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
-import { MutationError } from '../../../ui';
+import { ErrorState, MutationError } from '../../../ui';
 import { scheduleStructureRefresh } from '../structureInvalidation';
 import {
   patchDrawRulesDeactivatedOptimistic,
@@ -258,12 +258,14 @@ export function StructurePhaseFiche({
 
   const renameMutation = useMutation({
     mutationFn: (name: string) => renameStage(stage!.stageId, name),
-    onSuccess: (_data, name) => {
+    // A pending mutation takes the newest options, so the target is read at start.
+    onMutate: () => ({ stageId: stage!.stageId }),
+    onSuccess: (_data, name, target) => {
       setEditingName(false);
       patchStageNameOptimistic(
         queryClient,
         data.competitionId,
-        stage!.stageId,
+        target.stageId,
         name,
       );
     },
@@ -352,6 +354,9 @@ export function StructurePhaseFiche({
         stage.formatKind === 'Swiss' ||
         Boolean(stage.hasDrawRules)),
   });
+
+  const drawOverviewFailed =
+    drawOverviewQuery.isError && !drawOverviewQuery.data;
 
   const cupPairProductionStates = useMemo(() => {
     if (
@@ -541,7 +546,7 @@ export function StructurePhaseFiche({
   const drawBracketLaunchFacts =
     drawOverviewQuery.data?.drawBracketLaunchFacts ?? undefined;
   const drawGateReady =
-    drawOverviewQuery.isSuccess ||
+    drawOverviewQuery.data !== undefined ||
     stage.formatKind === 'Groups' ||
     stage.formatKind === 'Swiss' ||
     !showDrawCta;
@@ -761,6 +766,7 @@ export function StructurePhaseFiche({
           stageLifecycleMutation.mutate('RevertToReadyStage');
         }}
         cancelStartPending={
+          cancelStartStageId === stage.stageId &&
           stageLifecycleMutation.isPending &&
           stageLifecycleMutation.variables === 'RevertToReadyStage'
         }
@@ -1167,7 +1173,7 @@ export function StructurePhaseFiche({
           formatKind: stageDiagnosticContext.formatKind,
           stageStatus: stageDiagnosticContext.stageStatus,
         },
-        drawOperationalReady: drawGateReady,
+        drawOperationalReady: drawOverviewFailed ? undefined : drawGateReady,
         drawReadinessChecklist,
         placesDiagnostics:
           placesBannersForStrip.length > 0 ? (
@@ -1318,6 +1324,19 @@ export function StructurePhaseFiche({
           onCancelRename={cancelRename}
           onCommitRename={commitRename}
         />
+
+        {drawOverviewFailed ? (
+          <>
+            <ErrorState error={drawOverviewQuery.error} />
+            <button
+              type="button"
+              className="ds-btn ds-btn--secondary ds-btn--sm"
+              onClick={() => void drawOverviewQuery.refetch()}
+            >
+              {tCommon('unexpectedError.retry')}
+            </button>
+          </>
+        ) : null}
 
         <StructureCascadeReplaceAction
           stage={stage}

@@ -41,6 +41,11 @@ export async function invalidateAfterMatchMutation(
   queryClient: QueryClient,
   target: MatchMutationTarget,
 ): Promise<void> {
+  // No schematic is on screen here: dropping them makes the next visit read fresh.
+  queryClient.removeQueries({
+    queryKey: queryKeys.stages.schematics,
+    type: 'inactive',
+  });
   await Promise.all(
     matchMutationQueryKeys(target).map((queryKey) =>
       queryClient.invalidateQueries({

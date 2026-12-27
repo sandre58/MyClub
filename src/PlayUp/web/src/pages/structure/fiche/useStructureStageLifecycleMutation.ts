@@ -50,25 +50,27 @@ export function useStructureStageLifecycleMutation(
           break;
       }
     },
-    onSuccess: (_result, code) => {
+    // A pending mutation takes the newest options, so the target is read at start.
+    onMutate: () => ({ competitionId, stageId }),
+    onSuccess: (_result, code, target) => {
       // The phase status is the feedback. A success toast would repeat it.
       scheduleStructureRefresh(
         queryClient,
-        competitionId,
+        target.competitionId,
         ['hubStageShell', 'competitionReads'],
-        { stageId },
+        { stageId: target.stageId },
       );
       if (code !== 'CompleteStage') {
         return;
       }
 
       // A separate read. Closing the phase does not wait on it and does not fail with it.
-      void previewDefinitiveResolutionRelease(stageId, {
+      void previewDefinitiveResolutionRelease(target.stageId, {
         destinationStageId: null,
       })
         .then((preview) => {
           if (primaryDefinitiveReleases(preview).length > 0) {
-            offerHost?.publish(stageId, preview);
+            offerHost?.publish(target.stageId, preview);
           }
         })
         .catch(() => undefined);

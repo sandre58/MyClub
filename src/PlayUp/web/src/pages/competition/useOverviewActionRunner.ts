@@ -54,6 +54,9 @@ export function useOverviewActionRunner(data: OverviewView) {
 
       if (overviewActionInvalidatesStageReads(action.code)) {
         await queryClient.invalidateQueries({ queryKey: ['stages'] });
+        await queryClient.invalidateQueries({
+          queryKey: queryKeys.stages.schematics,
+        });
       }
 
       if (
@@ -66,6 +69,12 @@ export function useOverviewActionRunner(data: OverviewView) {
         });
         await queryClient.invalidateQueries({
           queryKey: queryKeys.competitions.structure(data.competitionId),
+        });
+        await queryClient.invalidateQueries({
+          queryKey: queryKeys.competitions.consultation(data.competitionId),
+        });
+        await queryClient.invalidateQueries({
+          queryKey: queryKeys.competitions.matchHub(data.competitionId),
         });
         if (action.stageId) {
           await queryClient.invalidateQueries({
