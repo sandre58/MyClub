@@ -10,9 +10,9 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseIcon, ChevronDownIcon } from '../icons/coreIcons';
-import { useDismissLayer } from '../useDismissLayer';
+import { useDismissLayer } from '../hooks/useDismissLayer';
 import { useDesignSystemLabels } from '../labels';
-import { usePresence } from '../usePresence';
+import { usePresence } from '../hooks/usePresence';
 import { Tooltip } from './Tooltip';
 
 export type SelectOption = {

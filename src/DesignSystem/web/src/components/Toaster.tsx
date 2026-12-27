@@ -10,7 +10,7 @@ import {
   subscribeToasts,
   TOAST_DURATION_MS,
   type ToastItem,
-} from '../toastStore';
+} from '../stores/toastStore';
 import { useDesignSystemLabels } from '../labels';
 import { Tooltip } from './Tooltip';
 

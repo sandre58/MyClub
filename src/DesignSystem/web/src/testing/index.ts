@@ -9,6 +9,10 @@ import { fileURLToPath } from 'node:url';
  */
 
 export * from './paletteContrast';
+export {
+  FORMS_FOUNDATION_SHEETS,
+  readFormsFoundationCss,
+} from './readFormsFoundationCss';
 
 /** Dismiss-stack isolation for integration tests (Node / jsdom only). */
 export {

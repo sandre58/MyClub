@@ -6,7 +6,7 @@ import {
   __dismissStackDepthForTests,
   __resetDismissStackForTests,
 } from '../dismissStack';
-import { useDismissLayer } from '../useDismissLayer';
+import { useDismissLayer } from '../hooks/useDismissLayer';
 import { Dialog } from './Dialog';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Select } from './Select';

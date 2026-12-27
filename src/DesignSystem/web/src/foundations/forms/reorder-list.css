@@ -1,0 +1,103 @@
+/* —— ReorderList —— */
+.ds-reorder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-reorder__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--control-height);
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  outline: none;
+}
+
+.ds-reorder__item:focus-visible {
+  border-color: var(--color-brand);
+  box-shadow: var(--focus-halo);
+}
+
+.ds-reorder__item[data-drop='true'] {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+
+.ds-reorder__handle {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-text-secondary);
+  cursor: grab;
+}
+
+.ds-reorder__handle[data-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ds-reorder__item[data-pinned='true'] {
+  background: var(--color-surface-subtle);
+}
+
+.ds-reorder__item:active .ds-reorder__handle:not([data-disabled='true']) {
+  cursor: grabbing;
+}
+
+.ds-reorder__index {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-round);
+  background: var(--color-surface-secondary);
+  color: var(--color-text-secondary);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-reorder__content {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+}
+
+.ds-reorder__remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.ds-reorder__remove:hover {
+  color: var(--color-error);
+  background: var(--color-error-soft);
+}
+
+.ds-reorder__remove:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-halo);
+}

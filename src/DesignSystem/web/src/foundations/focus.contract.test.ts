@@ -3,13 +3,15 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
+import { readFormsFoundationCss } from '../testing/readFormsFoundationCss';
+
 const dsSrc = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const foundationsDir = join(dirname(fileURLToPath(import.meta.url)), '.');
 
 const focusCss = readFileSync(join(foundationsDir, 'focus.css'), 'utf8');
 const geometryCss = readFileSync(join(dsSrc, 'tokens/geometry.css'), 'utf8');
-const formsCss = readFileSync(join(foundationsDir, 'forms.css'), 'utf8');
+const formsCss = readFormsFoundationCss();
 const dialogCss = readFileSync(join(foundationsDir, 'dialog.css'), 'utf8');
 
 const GLOBAL_FOCUS_SELECTOR =

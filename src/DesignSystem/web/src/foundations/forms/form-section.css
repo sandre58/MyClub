@@ -1,0 +1,103 @@
+/* —— FormSection —— */
+.ds-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-height: 0;
+  padding: var(--space-24);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-page);
+  box-sizing: border-box;
+}
+
+.ds-form-section__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.ds-form-section__toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-8);
+  margin-inline-start: auto;
+}
+
+.ds-form-section__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: calc(-1 * var(--space-8));
+}
+
+.ds-form-section__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-brand);
+  line-height: 0;
+}
+
+.ds-form-section__icon .ds-icon {
+  color: inherit;
+}
+
+.ds-form-section__copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ds-form-section__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.ds-form-section__description {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-meta);
+  line-height: var(--leading-tight);
+}
+
+.ds-form-section__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+  justify-content: flex-start;
+  align-items: stretch;
+}
+
+.ds-form-section__body .ds-form {
+  max-width: none;
+}
+
+.ds-form-section--compact {
+  gap: var(--space-8);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ds-form-section--compact .ds-form-section__head {
+  gap: var(--space-16);
+}
+
+.ds-form-section--compact .ds-form-section__icon .ds-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.ds-form-section--compact .ds-form-section__body {
+  gap: var(--space-8);
+}

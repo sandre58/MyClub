@@ -1,0 +1,15 @@
+/* —— Form stack —— */
+.ds-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 100%;
+  max-width: 28rem;
+}
+
+.ds-form--inline {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12) var(--space-16);
+  max-width: none;
+}

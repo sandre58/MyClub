@@ -1,0 +1,132 @@
+/* —— InputNumber —— */
+.ds-input-number[data-controls='true'] {
+  padding-inline-end: 0;
+  gap: var(--space-4);
+}
+
+.ds-input-number__controls {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-self: stretch;
+  width: 1.5rem;
+}
+
+.ds-input-number__step {
+  flex: 1 1 50%;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  border-radius: 0;
+}
+
+.ds-input-number__step:first-child {
+  border-start-end-radius: calc(var(--radius-control) - 1px);
+}
+
+.ds-input-number__step:last-child {
+  border-end-end-radius: calc(var(--radius-control) - 1px);
+}
+
+/* Horizontal − value + */
+.ds-input-number--split {
+  padding-inline: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.ds-input-number--split .ds-input__leading {
+  padding-inline-start: var(--space-12);
+}
+
+.ds-input-number--split .ds-input__control {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Centered value + optional unit/ordinal glued as one cluster between − and +. */
+.ds-input-number--split .ds-input-number__value {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding-inline: var(--space-4);
+}
+
+.ds-input-number--split .ds-input-number__value .ds-input__control {
+  flex: 0 1 auto;
+  width: 2.5ch;
+  min-width: 0;
+  padding-inline: 0;
+  text-align: right;
+}
+
+.ds-input-number--split .ds-input-number__step {
+  flex: none;
+  align-self: stretch;
+  width: 1.75rem;
+  height: auto;
+  min-height: 0;
+  border-radius: 0;
+  color: var(--color-text-secondary);
+}
+
+.ds-input-number--split .ds-input-number__step:first-child {
+  border-start-start-radius: calc(var(--radius-control) - 1px);
+  border-end-start-radius: calc(var(--radius-control) - 1px);
+}
+
+.ds-input-number--split .ds-input-number__step:last-child {
+  border-start-end-radius: calc(var(--radius-control) - 1px);
+  border-end-end-radius: calc(var(--radius-control) - 1px);
+}
+
+.ds-input-number--split .ds-input-number__step:hover:not(:disabled) {
+  color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+
+.ds-input-number__suffix {
+  flex: none;
+  color: var(--color-text-secondary);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.ds-input-number__prefix {
+  flex: none;
+  color: var(--color-text-secondary);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.ds-input-number--split .ds-input-number__suffix {
+  padding-inline-end: 0;
+}
+
+.ds-input-number[data-tone='success'] {
+  background: var(--color-success-soft);
+  border-color: var(--color-success-border);
+}
+
+.ds-input-number[data-tone='success'] .ds-input-number__prefix {
+  color: var(--color-success);
+}
+
+.ds-input-number[data-tone='danger'] {
+  background: var(--color-error-soft);
+  border-color: var(--color-error-border);
+}
+
+.ds-input-number[data-tone='danger'] .ds-input-number__prefix {
+  color: var(--color-error);
+}
