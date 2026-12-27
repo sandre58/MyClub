@@ -15,6 +15,10 @@ export function designSystemLabelsFromT(
     uploadImport: t('uploadImport'),
     remove: t('remove'),
     reorder: t('reorder'),
+    moveUp: t('moveUp'),
+    moveDown: t('moveDown'),
+    formatReorderMoved: (position, total) =>
+      t('reorderMoved', { position, total }),
     colorTrigger: t('colorTrigger'),
     colorEyedropper: t('colorEyedropper'),
     colorSaturationBrightness: t('colorSaturationBrightness'),

@@ -14,6 +14,9 @@ export type DesignSystemLabels = {
   uploadImport: string;
   remove: string;
   reorder: string;
+  moveUp: string;
+  moveDown: string;
+  formatReorderMoved: (position: number, total: number) => string;
   colorTrigger: string;
   colorEyedropper: string;
   colorSaturationBrightness: string;

@@ -5,8 +5,12 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { CloseIcon } from '../icons/coreIcons';
-import { GripIcon } from '../icons/coreIcons';
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  CloseIcon,
+  GripIcon,
+} from '../icons/coreIcons';
 import { useDesignSystemLabels } from '../labels';
 import { Tooltip } from './Tooltip';
 
@@ -29,6 +33,8 @@ export type ReorderListProps<T> = {
   renderContent: (item: T, index: number) => ReactNode;
   removeLabel?: string;
   dragLabel?: string;
+  moveUpLabel?: string;
+  moveDownLabel?: string;
   'aria-label'?: string;
 };
 
@@ -49,7 +55,7 @@ function moveItem<T>(list: T[], from: number, to: number): T[] {
 }
 
 /**
- * Ordered list with drag handle + remove. HTML5 DnD (no extra lib).
+ * Ordered list with move controls + remove. HTML5 DnD on the row (no extra lib).
  * Keyboard: Alt+ArrowUp / Alt+ArrowDown on the row.
  */
 export function ReorderList<T>({
@@ -64,14 +70,19 @@ export function ReorderList<T>({
   renderContent,
   removeLabel,
   dragLabel,
+  moveUpLabel,
+  moveDownLabel,
   'aria-label': ariaLabel,
 }: ReorderListProps<T>) {
   const dsLabels = useDesignSystemLabels();
   const resolvedRemoveLabel = removeLabel ?? dsLabels.remove;
   const resolvedDragLabel = dragLabel ?? dsLabels.reorder;
+  const resolvedMoveUpLabel = moveUpLabel ?? dsLabels.moveUp;
+  const resolvedMoveDownLabel = moveDownLabel ?? dsLabels.moveDown;
 
   const dragFrom = useRef<number | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
+  const [moveAnnouncement, setMoveAnnouncement] = useState('');
 
   function isDraggable(item: T, index: number): boolean {
     return !disabled && canDrag(item, index);
@@ -85,6 +96,12 @@ export function ReorderList<T>({
     return Math.max(minMoveIndex, Math.min(index, items.length - 1));
   }
 
+  function announcePosition(newIndex: number) {
+    setMoveAnnouncement(
+      dsLabels.formatReorderMoved(newIndex + 1, items.length),
+    );
+  }
+
   function tryMove(from: number, rawTo: number) {
     if (!isDraggable(items[from], from)) {
       return;
@@ -94,9 +111,15 @@ export function ReorderList<T>({
       return;
     }
     onReorder(moveItem(items, from, to));
+    announcePosition(to);
   }
 
   function handleDragStart(index: number, event: DragEvent) {
+    const target = event.target;
+    if (target instanceof Element && target.closest('button')) {
+      event.preventDefault();
+      return;
+    }
     if (!isDraggable(items[index], index)) {
       event.preventDefault();
       return;
@@ -143,71 +166,134 @@ export function ReorderList<T>({
     }
   }
 
+  function canMoveUp(index: number): boolean {
+    return isDraggable(items[index], index) && index > minMoveIndex;
+  }
+
+  function canMoveDown(index: number): boolean {
+    return isDraggable(items[index], index) && index < items.length - 1;
+  }
+
   return (
-    <ul
-      className="ds-reorder"
-      aria-label={ariaLabel}
-      aria-disabled={disabled || undefined}
-      {...(disabled ? { inert: true } : {})}
-    >
-      {items.map((item, index) => {
-        const key = getKey(item);
-        const draggable = isDraggable(item, index);
-        const removable = isRemovable(item, index);
-        return (
-          <li
-            key={key}
-            className="ds-reorder__item"
-            data-drop={dropIndex === index ? 'true' : 'false'}
-            data-pinned={draggable ? 'false' : 'true'}
-            draggable={draggable}
-            onDragStart={(event) => handleDragStart(index, event)}
-            onDragOver={(event) => handleDragOver(index, event)}
-            onDrop={(event) => handleDrop(index, event)}
-            onDragEnd={handleDragEnd}
-            onKeyDown={(event) => handleKeyDown(index, event)}
-            tabIndex={disabled ? -1 : 0}
-          >
-            {draggable ? (
-              <Tooltip content={resolvedDragLabel}>
+    <>
+      <ul
+        className="ds-reorder"
+        aria-label={ariaLabel}
+        aria-disabled={disabled || undefined}
+        {...(disabled ? { inert: true } : {})}
+      >
+        {items.map((item, index) => {
+          const key = getKey(item);
+          const draggable = isDraggable(item, index);
+          const removable = isRemovable(item, index);
+          return (
+            <li
+              key={key}
+              className="ds-reorder__item"
+              data-drop={dropIndex === index ? 'true' : 'false'}
+              data-pinned={draggable ? 'false' : 'true'}
+              draggable={draggable}
+              onDragStart={(event) => handleDragStart(index, event)}
+              onDragOver={(event) => handleDragOver(index, event)}
+              onDrop={(event) => handleDrop(index, event)}
+              onDragEnd={handleDragEnd}
+              onKeyDown={(event) => handleKeyDown(index, event)}
+              tabIndex={disabled ? -1 : 0}
+            >
+              {draggable ? (
+                <MoveControls
+                  moveUpLabel={resolvedMoveUpLabel}
+                  moveDownLabel={resolvedMoveDownLabel}
+                  canMoveUp={canMoveUp(index)}
+                  canMoveDown={canMoveDown(index)}
+                  onMoveUp={() => tryMove(index, index - 1)}
+                  onMoveDown={() => tryMove(index, index + 1)}
+                />
+              ) : (
                 <span
                   className="ds-reorder__handle"
                   aria-hidden="true"
-                  data-disabled="false"
+                  data-disabled="true"
+                  title={resolvedDragLabel}
                 >
                   <GripIcon size="sm" />
                 </span>
-              </Tooltip>
-            ) : (
-              <span
-                className="ds-reorder__handle"
-                aria-hidden="true"
-                data-disabled="true"
-              >
-                <GripIcon size="sm" />
+              )}
+              <span className="ds-reorder__index" aria-hidden="true">
+                {index + 1}
               </span>
-            )}
-            <span className="ds-reorder__index" aria-hidden="true">
-              {index + 1}
-            </span>
-            <div className="ds-reorder__content">
-              {renderContent(item, index)}
-            </div>
-            {removable ? (
-              <Tooltip content={resolvedRemoveLabel}>
-                <button
-                  type="button"
-                  className="ds-reorder__remove"
-                  aria-label={resolvedRemoveLabel}
-                  onClick={() => onRemove?.(item, index)}
-                >
-                  <CloseIcon size="sm" aria-hidden="true" />
-                </button>
-              </Tooltip>
-            ) : null}
-          </li>
-        );
-      })}
-    </ul>
+              <div className="ds-reorder__content">
+                {renderContent(item, index)}
+              </div>
+              {removable ? (
+                <Tooltip content={resolvedRemoveLabel}>
+                  <button
+                    type="button"
+                    className="ds-reorder__remove"
+                    aria-label={resolvedRemoveLabel}
+                    onClick={() => onRemove?.(item, index)}
+                  >
+                    <CloseIcon size="sm" aria-hidden="true" />
+                  </button>
+                </Tooltip>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      <div
+        className="ds-visually-hidden"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {moveAnnouncement}
+      </div>
+    </>
+  );
+}
+
+type MoveControlsProps = {
+  moveUpLabel: string;
+  moveDownLabel: string;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+};
+
+function MoveControls({
+  moveUpLabel,
+  moveDownLabel,
+  canMoveUp,
+  canMoveDown,
+  onMoveUp,
+  onMoveDown,
+}: MoveControlsProps) {
+  return (
+    <div className="ds-reorder__move" data-disabled="false">
+      <Tooltip content={moveUpLabel}>
+        <button
+          type="button"
+          className="ds-reorder__move-btn"
+          aria-label={moveUpLabel}
+          disabled={!canMoveUp}
+          onClick={onMoveUp}
+        >
+          <ChevronUpIcon size="sm" aria-hidden="true" />
+        </button>
+      </Tooltip>
+      <Tooltip content={moveDownLabel}>
+        <button
+          type="button"
+          className="ds-reorder__move-btn"
+          aria-label={moveDownLabel}
+          disabled={!canMoveDown}
+          onClick={onMoveDown}
+        >
+          <ChevronDownIcon size="sm" aria-hidden="true" />
+        </button>
+      </Tooltip>
+    </div>
   );
 }
