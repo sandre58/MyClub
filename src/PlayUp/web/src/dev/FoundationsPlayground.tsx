@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useThemeRoot } from '@myclub/design-system';
 import { AlreadyPlacedStatus } from '../playup-ui/components/AlreadyPlacedStatus';
 import {
   Status,
@@ -280,6 +281,7 @@ const statusTones: StatusTone[] = [
  * Reveals the final language — does not invent tokens.
  */
 export function FoundationsPlayground() {
+  useThemeRoot();
   const [grayscale, setGrayscale] = useState(false);
   const [density, setDensity] = useState<Density>('standard');
 
@@ -444,15 +446,17 @@ export function FoundationsPlayground() {
                 data-active="true"
               >
                 <OverviewNavIcon className="ds-shell-rail__icon" />
-                Vue d&apos;ensemble
+                <span className="ds-shell-rail__label">
+                  Vue d&apos;ensemble
+                </span>
               </a>
               <a className="ds-shell-rail__link" href="#ds-preview">
                 <StructureNavIcon className="ds-shell-rail__icon" />
-                Structure
+                <span className="ds-shell-rail__label">Structure</span>
               </a>
               <a className="ds-shell-rail__link" href="#ds-preview">
                 <MatchesNavIcon className="ds-shell-rail__icon" />
-                Matchs
+                <span className="ds-shell-rail__label">Matchs</span>
               </a>
             </nav>
           </aside>

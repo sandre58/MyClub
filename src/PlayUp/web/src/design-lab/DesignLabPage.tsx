@@ -32,8 +32,14 @@ import { LabRegulation } from './LabRegulation';
 import { LabStructurePageHead } from './LabStructurePageHead';
 import { LabButton } from './LabButton';
 import { LabWait, LabWaitAtom, type LabWaitKind } from './LabWait';
-import { Toaster } from '@myclub/design-system';
-import { Tooltip } from '@myclub/design-system';
+import {
+  Toaster,
+  Tooltip,
+  getThemePreference,
+  setThemePreference,
+  useThemeRoot,
+  type ThemePreference,
+} from '@myclub/design-system';
 import type { LabLifecycle } from './labData';
 import { useShellChromeMotion } from '../shell/useShellChromeMotion';
 
@@ -66,6 +72,7 @@ type LabView =
  * (surface + lifecycle state); everything else is the proposed product.
  */
 export function DesignLabPage() {
+  useThemeRoot();
   const [view, setView] = useState<LabView>('overview');
   const [lifecycle, setLifecycle] = useState<LabLifecycle>('live');
   const [railCollapsed, setRailCollapsed] = useState(false);
@@ -73,6 +80,8 @@ export function DesignLabPage() {
   const [phoneNavOpen, setPhoneNavOpen] = useState(false);
   const { motionViewport, chromeReady } = useShellChromeMotion(chromeVp);
   const [waitKind, setWaitKind] = useState<LabWaitKind>('c');
+  const [themePreference, setThemePreferenceState] =
+    useState<ThemePreference>(getThemePreference);
   const labShellRef = useRef<HTMLDivElement>(null);
 
   const isHome =
@@ -133,6 +142,7 @@ export function DesignLabPage() {
         waitKind={waitKind}
         railCollapsed={railCollapsed}
         chromeVp={chromeVp}
+        themePreference={themePreference}
         onView={setView}
         onLifecycle={setLifecycle}
         onWaitKind={setWaitKind}
@@ -144,12 +154,16 @@ export function DesignLabPage() {
             setRailCollapsed(true);
           }
         }}
+        onThemePreference={setThemePreferenceState}
       />
 
       {isWaitBoard ? (
         <LabWait />
       ) : isDialogBoard ? (
-        <main className="dlab-dialog-board ds-shell-workspace">
+        <main
+          className="dlab-dialog-board ds-shell-workspace"
+          data-visual-surface="dialog"
+        >
           <LabDialog />
         </main>
       ) : isToastBoard ? (
@@ -170,7 +184,10 @@ export function DesignLabPage() {
           <LabScrollbars />
         </main>
       ) : isFormBoard ? (
-        <main className="dlab-form-board ds-shell-workspace">
+        <main
+          className="dlab-form-board ds-shell-workspace"
+          data-visual-surface="form"
+        >
           <LabForm />
         </main>
       ) : isRegulationBoard ? (
@@ -280,22 +297,26 @@ function LabBar({
   waitKind,
   railCollapsed,
   chromeVp,
+  themePreference,
   onView,
   onLifecycle,
   onWaitKind,
   onRailCollapsed,
   onChromeVp,
+  onThemePreference,
 }: {
   view: LabView;
   lifecycle: LabLifecycle;
   waitKind: LabWaitKind;
   railCollapsed: boolean;
   chromeVp: LabChromeVp;
+  themePreference: ThemePreference;
   onView: (v: LabView) => void;
   onLifecycle: (l: LabLifecycle) => void;
   onWaitKind: (kind: LabWaitKind) => void;
   onRailCollapsed: (collapsed: boolean) => void;
   onChromeVp: (vp: LabChromeVp) => void;
+  onThemePreference: (preference: ThemePreference) => void;
 }) {
   const showWaitKind = view === 'home-loading' || view === 'overview-loading';
 
@@ -357,6 +378,29 @@ function LabBar({
             onClick={() => onChromeVp(option.key)}
           >
             {option.label}
+          </button>
+        ))}
+      </span>
+      <span className="dlab-bar__group">
+        <span className="dlab-bar__group-label">Theme</span>
+        {(
+          [
+            ['system', 'Système'],
+            ['light', 'Clair'],
+            ['dark', 'Sombre'],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            className="dlab-bar__chip"
+            data-active={themePreference === key}
+            onClick={() => {
+              setThemePreference(key);
+              onThemePreference(key);
+            }}
+          >
+            {label}
           </button>
         ))}
       </span>

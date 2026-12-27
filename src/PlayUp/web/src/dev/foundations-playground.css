@@ -258,6 +258,7 @@
   max-width: 100%;
   border-radius: var(--radius-panel);
   overflow: hidden;
+  color-scheme: dark;
 }
 
 .ds-code {
