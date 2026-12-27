@@ -70,3 +70,8 @@
   align-items: center;
   gap: var(--space-8);
 }
+
+[data-shell-vp='phone'] .shell-header__period,
+[data-shell-vp='phone'] .shell-header__meta-separator {
+  display: none;
+}

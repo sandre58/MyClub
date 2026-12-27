@@ -370,11 +370,6 @@
   flex: none;
 }
 
-[data-shell-vp='phone'] .shell-header__period,
-[data-shell-vp='phone'] .shell-header__meta-separator {
-  display: none;
-}
-
 [data-shell-vp='phone'] .ds-shell-workspace {
   /* No encastrement corner: the rail is gone, the workspace is flush under the bar. */
   border-start-start-radius: 0;

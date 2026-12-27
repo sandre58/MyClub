@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { fetchStructureView } from '../../api';
 import { Alert } from '@myclub/design-system';
-import { Chip, type ChipTone } from '@myclub/design-system';
+import { Chip, type PlayUpChipTone } from '../../playup-ui/components/Chip';
 import { FormSection } from '@myclub/design-system';
 import { PageHead } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
@@ -490,7 +490,7 @@ function PhaseTile({
 type PhaseRuleChip = {
   key: string;
   label: ReactNode;
-  tone?: ChipTone;
+  tone?: PlayUpChipTone;
   title?: string;
   /** Unbound heritable part — accent label on the phase tile. */
   overridden?: boolean;

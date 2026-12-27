@@ -7,6 +7,11 @@
 @import './foundations/numbers.css';
 @import './foundations/live.css';
 @import './foundations/team-crest.css';
+@import './foundations/chips-outcome.css';
+@import './foundations/outcome-points.css';
+@import './foundations/placed-hint.css';
+@import './foundations/dropdown-button-team.css';
+@import './foundations/tooltip-product.css';
 @import './foundations/match.css';
 @import './foundations/overview.css';
 @import './foundations/standings.css';

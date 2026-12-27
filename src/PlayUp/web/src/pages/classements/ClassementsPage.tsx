@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { fetchConsultation, fetchStructureView } from '../../api';
-import { StatChipPanel } from '@myclub/design-system';
+import { StatChipPanel } from '../../playup-ui/components/Chip';
 import { MatchRow, MatchRowScore } from '../../playup-ui/components/MatchRow';
 import { TextLink } from '@myclub/design-system';
 import { PageHead } from '@myclub/design-system';

@@ -27,21 +27,6 @@
   color: var(--color-brand);
 }
 
-.ds-chip--win {
-  background: var(--color-success-soft);
-  color: var(--color-success);
-}
-
-.ds-chip--draw {
-  background: var(--color-brand-soft);
-  color: var(--color-brand);
-}
-
-.ds-chip--loss {
-  background: var(--color-error-soft);
-  color: var(--color-error);
-}
-
 .ds-chip--rounded {
   width: 1.25rem;
   height: 1.25rem;
@@ -73,30 +58,6 @@
   flex: 1 1 0;
   min-width: 0;
   padding: var(--space-12) var(--space-8);
-}
-
-.ds-chip-panel--win {
-  background: var(--color-success-soft);
-}
-
-.ds-chip-panel--win .ds-chip-panel__value {
-  color: var(--color-success);
-}
-
-.ds-chip-panel--draw {
-  background: var(--color-info-soft);
-}
-
-.ds-chip-panel--draw .ds-chip-panel__value {
-  color: var(--color-info);
-}
-
-.ds-chip-panel--loss {
-  background: var(--color-overlay-hover);
-}
-
-.ds-chip-panel--loss .ds-chip-panel__value {
-  color: var(--color-text-secondary);
 }
 
 .ds-chip-panel__value {

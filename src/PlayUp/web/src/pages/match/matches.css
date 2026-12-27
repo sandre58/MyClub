@@ -141,6 +141,17 @@
   color: var(--color-info-strong);
 }
 
+/* Beats shell-main default ink links after DS drops :not(.matches-link). */
+.shell-main a.matches-link:not(.ds-btn):not(.ds-text-link):not(.ds-back-link),
+.shell-main a.matches-link:not(.ds-btn):not(.ds-text-link):not(.ds-back-link):hover {
+  color: var(--color-info);
+  text-decoration: none;
+}
+
+.shell-main a.matches-link:not(.ds-btn):not(.ds-text-link):not(.ds-back-link):hover {
+  color: var(--color-info-strong);
+}
+
 .matches-action {
   display: inline-flex;
   align-items: center;

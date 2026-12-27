@@ -18,7 +18,7 @@ import {
   resolveEngagedPoolResolution,
   type CompositionTileMode,
 } from './compositionTilePresentation';
-import type { ChipTone } from '@myclub/design-system';
+import type { PlayUpChipTone } from '../../../playup-ui/components/Chip';
 import {
   compactCompositionProvenanceBadge,
   fullInterPhaseProvenanceLabel,
@@ -28,7 +28,7 @@ import {
 export type CompositionTeamProvenance = {
   full: string;
   badge: string;
-  chipTone?: ChipTone;
+  chipTone?: PlayUpChipTone;
   progressionOutcome?: 'Winner' | 'Loser';
 };
 

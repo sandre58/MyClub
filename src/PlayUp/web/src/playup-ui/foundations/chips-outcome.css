@@ -1,0 +1,43 @@
+/*
+ * Sport outcome chip tones (win / draw / loss) and regulation stat panels.
+ * Class names stay on the ds-chip* surface so product pages need no churn.
+ */
+
+.ds-chip--win {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.ds-chip--draw {
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+}
+
+.ds-chip--loss {
+  background: var(--color-error-soft);
+  color: var(--color-error);
+}
+
+.ds-chip-panel--win {
+  background: var(--color-success-soft);
+}
+
+.ds-chip-panel--win .ds-chip-panel__value {
+  color: var(--color-success);
+}
+
+.ds-chip-panel--draw {
+  background: var(--color-info-soft);
+}
+
+.ds-chip-panel--draw .ds-chip-panel__value {
+  color: var(--color-info);
+}
+
+.ds-chip-panel--loss {
+  background: var(--color-overlay-hover);
+}
+
+.ds-chip-panel--loss .ds-chip-panel__value {
+  color: var(--color-text-secondary);
+}
