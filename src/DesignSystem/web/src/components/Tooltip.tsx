@@ -17,6 +17,16 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { usePresence } from '../hooks/usePresence';
+import { useResetWhenHidden } from '../hooks/useResetWhenHidden';
+import { DS_MOTION_EXIT_MS } from '../motion';
+import { DS_Z_INDEX_TOOLTIP } from '../overlayZIndex';
+import {
+  clampPanelLeft,
+  computeCaretInsetPx,
+  resolveTooltipSide,
+  subscribeAnchoredPlacement,
+  verticalFixedStyleTopBottom,
+} from '../overlayPlacement';
 import { claimTooltip, releaseTooltip } from '../stores/tooltipStore';
 
 export type TooltipSide = 'top' | 'bottom';
@@ -30,9 +40,6 @@ export const TOOLTIP_DELAY_CLOSE_MS = 100;
 export const TOOLTIP_LONG_PRESS_MS = 500;
 /** Auto-dismiss after show on coarse pointer. */
 export const TOOLTIP_MOBILE_DISMISS_MS = 3000;
-/** Match --motion-duration + small exit buffer (same as Popover). */
-const EXIT_MS = 200;
-
 const GAP_PX = 8;
 const VIEWPORT_PAD_PX = 8;
 const CARET_SIZE_PX = 6;
@@ -190,9 +197,8 @@ function TooltipActive({
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeFnRef = useRef<() => void>(() => undefined);
   const [open, setOpen] = useState(false);
-  const { present, state } = usePresence(open, EXIT_MS);
+  const { present, state } = usePresence(open, DS_MOTION_EXIT_MS);
   const [placement, setPlacement] = useState<Placement | undefined>();
-  const [prevPresent, setPrevPresent] = useState(present);
   const fine = useFinePointer();
   const mobileMode = resolveActivation(activation, child);
 
@@ -204,12 +210,9 @@ function TooltipActive({
   const openedByLongPress = useRef(false);
   const suppressClick = useRef(false);
 
-  if (present !== prevPresent) {
-    if (!present) {
-      setPlacement(undefined);
-    }
-    setPrevPresent(present);
-  }
+  useResetWhenHidden(present, () => {
+    setPlacement(undefined);
+  });
 
   const clearAllTimers = useCallback(() => {
     clearTimer(openTimer);
@@ -267,60 +270,42 @@ function TooltipActive({
       );
       const panelHeight = panel?.offsetHeight ?? 32;
 
-      let side: TooltipSide = preferredSide;
       const spaceAbove = rect.top - GAP_PX - VIEWPORT_PAD_PX;
       const spaceBelow =
         window.innerHeight - rect.bottom - GAP_PX - VIEWPORT_PAD_PX;
-      if (
-        preferredSide === 'top' &&
-        spaceAbove < panelHeight &&
-        spaceBelow > spaceAbove
-      ) {
-        side = 'bottom';
-      } else if (
-        preferredSide === 'bottom' &&
-        spaceBelow < panelHeight &&
-        spaceAbove > spaceBelow
-      ) {
-        side = 'top';
-      }
-
-      let left = rect.left + rect.width / 2 - panelWidth / 2;
-      left = Math.min(
-        window.innerWidth - VIEWPORT_PAD_PX - panelWidth,
-        Math.max(VIEWPORT_PAD_PX, left),
+      const side = resolveTooltipSide(
+        preferredSide,
+        spaceAbove,
+        spaceBelow,
+        panelHeight,
       );
 
+      const centeredLeft = rect.left + rect.width / 2 - panelWidth / 2;
+      const left = clampPanelLeft(centeredLeft, panelWidth, VIEWPORT_PAD_PX);
+
       const anchorCenterX = rect.left + rect.width / 2;
-      const caretInset = Math.min(
-        panelWidth - CARET_EDGE_PAD_PX - CARET_SIZE_PX,
-        Math.max(CARET_EDGE_PAD_PX, anchorCenterX - left - CARET_SIZE_PX / 2),
+      const caretInset = computeCaretInsetPx(
+        anchorCenterX,
+        left,
+        panelWidth,
+        CARET_SIZE_PX,
+        CARET_EDGE_PAD_PX,
       );
 
       setPlacement({
         side,
         style: {
           position: 'fixed',
-          top: side === 'bottom' ? rect.bottom + GAP_PX : undefined,
-          bottom:
-            side === 'top' ? window.innerHeight - rect.top + GAP_PX : undefined,
+          ...verticalFixedStyleTopBottom(rect, side, GAP_PX),
           left,
           maxWidth: MAX_WIDTH_PX,
-          zIndex: 60,
+          zIndex: DS_Z_INDEX_TOOLTIP,
           ['--ds-tooltip-caret-inset' as string]: `${caretInset}px`,
         },
       });
     }
 
-    place();
-    const raf = window.requestAnimationFrame(place);
-    window.addEventListener('resize', place);
-    window.addEventListener('scroll', place, true);
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener('resize', place);
-      window.removeEventListener('scroll', place, true);
-    };
+    return subscribeAnchoredPlacement(place, { extraAnimationFrame: true });
   }, [present, preferredSide, content]);
 
   useEffect(() => {

@@ -46,7 +46,7 @@ button.ds-text-link:hover {
   position: absolute;
   inset-inline-start: var(--space-16);
   inset-block-start: var(--space-16);
-  z-index: 50;
+  z-index: var(--z-index-popover);
   padding: var(--space-8) var(--space-12);
   border-radius: var(--radius-control);
   background: var(--color-surface);

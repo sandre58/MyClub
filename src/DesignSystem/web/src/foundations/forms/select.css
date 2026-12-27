@@ -41,7 +41,7 @@
 .ds-select__dropdown {
   /* position / top|bottom / left / width / max-height via inline style when portaled */
   /* Above Popover (50); below Tooltip (60) — Select nested in PreferencesMenu etc. */
-  z-index: 55;
+  z-index: var(--z-index-select);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);

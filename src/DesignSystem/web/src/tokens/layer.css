@@ -1,0 +1,12 @@
+/*
+ * Stacking order for portaled overlays (dialog → toast → popover → select → tooltip).
+ * Exposed on :root + .ds-root (same SoT as other token sheets).
+ */
+:root,
+.ds-root {
+  --z-index-dialog: 40;
+  --z-index-toast: 45;
+  --z-index-popover: 50;
+  --z-index-select: 55;
+  --z-index-tooltip: 60;
+}
