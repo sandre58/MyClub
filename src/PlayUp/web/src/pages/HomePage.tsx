@@ -19,7 +19,6 @@ import { TeamCrest } from '../playup-ui/TeamCrest';
 import { ChevronRightIcon, CloseIcon } from '../playup-ui/icons/shellIcons';
 import { PlusIcon } from '../playup-ui/icons/contentIcons';
 import '../app-theme/fonts';
-import '../playup.css';
 import { queryKeys } from '../queryKeys';
 import { toIntlLocale } from '../i18n/intlLocale';
 import {

@@ -1,5 +1,5 @@
 /*
- * Structure styles entry — import order = cascade order.
+ * Structure styles entry — import order = cascade order (pages layer).
  * @import must precede rules; do not add rules here.
  */
 @import './structure-core.css';

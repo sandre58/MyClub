@@ -640,6 +640,7 @@
 
 @container operational-bar (max-width: 42rem) {
   .structure-operational-strip {
+    /* !important — beats inline gridTemplateColumns from StructurePhaseOperationalStrip. */
     grid-template-columns: minmax(0, 1fr) !important;
     row-gap: var(--space-16);
     column-gap: 0;
@@ -683,6 +684,7 @@
 
 @container regulation-bar (width < 64rem) {
   .structure-phase-regulation {
+    /* !important — reserved for narrow regulation grid; beats inline column templates. */
     grid-template-columns: minmax(0, 1fr) !important;
     row-gap: var(--space-16);
     column-gap: 0;

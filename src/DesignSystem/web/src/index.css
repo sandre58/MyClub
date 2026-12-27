@@ -1,8 +1,8 @@
 /*
  * Design system — tokens, default palette and generic foundations.
  * Application-agnostic: no product vocabulary, brand or routing here.
- * An app imports this file, then its theme (brand, chrome, font), then its
- * own recipes (e.g. src/playup.css).
+ * An app imports this file inside a `ds` cascade layer (see README), then its
+ * theme, then its own recipes and pages.
  *
  * Scoped primarily to `.ds-root`; token sheets also expose the public API on
  * `:root` so early paint / admin chrome can consume the same SoT (no ladder in

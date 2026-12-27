@@ -2,7 +2,6 @@ import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation } from 'react-router-dom';
 import '../app-theme/fonts';
-import '../playup.css';
 import { useDismissLayer } from '@myclub/design-system';
 import './shell.css';
 import { AttentionDrawer } from './AttentionDrawer';

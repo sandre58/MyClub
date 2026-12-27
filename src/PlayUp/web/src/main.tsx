@@ -7,7 +7,7 @@ import App from './App.tsx';
 import { mountAfterI18nReady } from './appStartup';
 import i18n, { i18nReady } from './i18n';
 import { FALLBACK_LOCALE } from './i18n/config';
-import './index.css';
+import './playup.css';
 import {
   configureLinkRenderer,
   configureThemeStorage,

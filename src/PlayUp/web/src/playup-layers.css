@@ -1,0 +1,13 @@
+/*
+ * Play'Up CSS cascade layers (lowest → highest among layered rules).
+ *
+ *   playup-base — global reset and shared admin chrome (index.css via playup.css)
+ *   ds          — @myclub/design-system (tokens, palettes, foundations)
+ *   theme       — app theme overrides (brand, chrome, font, domain)
+ *   recipes     — playup-ui/ (+ shell CSS imported with routes)
+ *   pages       — pages/, design-lab, dev harness
+ *
+ * Recipes and pages load without layer() so bundle order matches pre-#748 surfaces;
+ * the DS stack above is layered so product CSS no longer needs !important over .ds-*.
+ */
+@layer playup-base, ds, theme, recipes, pages;
