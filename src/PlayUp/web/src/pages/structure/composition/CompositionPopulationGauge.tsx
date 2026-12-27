@@ -1,18 +1,18 @@
 import { useTranslation } from 'react-i18next';
 
 import { RatioMessageGauge } from '@myclub/design-system';
-import type { StructureDiagnosticPresentationContext } from '../issues/structureDiagnosticPresentationPolicy';
+import type { StructureDiagnosticPresentationContext } from '../../../model/structure/issues/structureDiagnosticPresentationPolicy';
 import {
   drawPoolToneToRatioGaugeTone,
   operationalStripPoolTone,
   resolvePlacementPoolTone,
-} from '../fiche/structureOperationalCopy';
+} from '../../../model/structure/fiche/structureOperationalCopy';
 import {
   isCompletedStageStatus,
   isDraftLikeStageStatus,
   isSuspendedStageStatus,
-} from '../fiche/structureOperationalMeterPresentation';
-import { resolveCompositionPopulationMeterCopy } from '../fiche/structureOperationalStripMessages';
+} from '../../../model/structure/fiche/structureOperationalMeterPresentation';
+import { resolveCompositionPopulationMeterCopy } from '../../../model/structure/fiche/structureOperationalStripMessages';
 
 /** Phase entries vs Places N — composition band (under Qualifiés / Équipes). */
 export function CompositionPopulationGauge({

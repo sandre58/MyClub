@@ -50,7 +50,7 @@ import { scheduleStructureRefresh } from '../structure/structureInvalidation';
 import {
   isMatchFrameBound,
   isStandingFrameBound,
-} from '../structure/structureHubSections';
+} from '../../model/structure/structureHubSections';
 import {
   ALL_RANKING_CRITERIA,
   DEFAULT_RANKING_CRITERIA,

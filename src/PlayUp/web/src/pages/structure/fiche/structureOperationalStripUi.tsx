@@ -7,11 +7,11 @@ import {
   StructureIssueIcon,
 } from '../../../playup-ui/icons/contentIcons';
 import type { IconSize } from '@myclub/design-system';
-import type { StructureDiagnosticTone } from '../issues/structureDiagnosticPresentation';
+import type { StripOperationalMessageKind } from '../../../model/structure/fiche/stripOperationalMessageKind';
+import type { StructureDiagnosticTone } from '../../../model/structure/issues/structureDiagnosticPresentation';
 import { StructureDiagnosticIssueIcon } from '../issues/StructureDiagnosticIssueIcon';
 
-export type StripOperationalMessageKind =
-  'info' | 'success' | 'attention' | 'danger';
+export type { StripOperationalMessageKind };
 
 function diagnosticToneToStripMessageKind(
   tone: StructureDiagnosticTone,

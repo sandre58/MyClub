@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { StructureStageHubSummary } from '../../../types';
 import { StructurePhaseCompositionBand } from './StructurePhaseCompositionBand';
-import type { StructurePlacementOperationalSectionProps } from '../fiche/structurePlacementOperationalProps';
+import type { StructurePlacementOperationalSectionProps } from '../../../model/structure/fiche/structurePlacementOperationalProps';
 
 vi.mock('../fiche/StructurePhaseOperationalStrip', () => ({
   StructurePhaseOperationalStrip: () => (

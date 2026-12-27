@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ApiError } from '../api';
-import { resolveLifecycleMutationMessage } from '../pages/structure/problems/resolveStructureProblemMessage';
+import { resolveLifecycleMutationMessage } from '../model/structure/problems/resolveStructureProblemMessage';
 import { renderWithI18n } from '../test/renderWithI18n';
 import {
   EmptyState,

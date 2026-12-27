@@ -6,14 +6,14 @@ import type {
   SchematicFeedWire,
   StageSchematic,
 } from '../../../types';
-import type { ManualPlacementStage } from '../draw/manualPlacementUi';
+import type { ManualPlacementStage } from '../../../model/structure/draw/manualPlacementUi';
 import { TrophyIcon } from '../../../playup-ui/icons/contentIcons';
-import { isSchematicPlacePlaceable } from './schematicPlaceable';
+import { isSchematicPlacePlaceable } from '../../../model/structure/schematic/schematicPlaceable';
 import {
   cupColumnYsWithHeaderOffset,
   type CupLayoutMetrics,
   type SchematicCupDensity,
-} from './cupSchematicCupMetrics';
+} from '../../../model/structure/schematic/cupSchematicCupMetrics';
 import {
   buildOrthoFeedWirePath,
   cupPairJunctionX,
@@ -28,16 +28,16 @@ import {
   resolveFeedWireSourceColumn,
   resolveFeedWireTargetAnchor,
   CUP_SLOT_WIRE_INSET,
-} from './cupSchematicFeedWireGeometry';
+} from '../../../model/structure/schematic/cupSchematicFeedWireGeometry';
 import {
   buildThirdPlaceLayout,
   measureThirdPlaceBlockHeight,
-} from './cupSchematicThirdPlace';
+} from '../../../model/structure/schematic/cupSchematicThirdPlace';
 import {
   competitiveRoundCountFromSchematic,
   displayCupRoundLabel,
-} from './cupRoundDisplayLabel';
-import type { StructureResolutionOccupantIndex } from '../resolution/structureResolutionOccupants';
+} from '../../../model/structure/schematic/cupRoundDisplayLabel';
+import type { StructureResolutionOccupantIndex } from '../../../model/structure/resolution/structureResolutionOccupants';
 import {
   connectionForLeaves,
   cupChampionPairTerminal,
@@ -46,7 +46,7 @@ import {
   type CupPairOrdinalState,
   type CupPairProductionState,
   type PairLabel,
-} from './cupSchematicColumns';
+} from '../../../model/structure/schematic/cupSchematicColumns';
 import { SlotBox } from './SchematicSlotBox';
 
 type CupMetrics = CupLayoutMetrics;

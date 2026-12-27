@@ -7,11 +7,11 @@ import type { StageDraw, StructureStageHubSummary } from '../../../types';
 import {
   drawCreateBlockDetailNameIndex,
   formatDrawCreateBlockDetailLines,
-} from './drawCreateBlockDetail';
+} from '../../../model/structure/draw/drawCreateBlockDetail';
 import {
   DRAW_RELEASE_ATTACHED_MATCHES,
   formatReleaseDrawnTeamsLabel,
-} from './drawActions';
+} from '../../../model/structure/draw/drawActions';
 import { MutationError } from '../../../ui';
 import { ApiError } from '../../../api/http';
 import { persistentStructureMutationSotHref } from '../../../persistentStructureMutationSot';

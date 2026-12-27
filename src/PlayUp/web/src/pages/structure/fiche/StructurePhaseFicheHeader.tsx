@@ -14,7 +14,7 @@ import type {
 } from '../../../types';
 import { MutationError, StageStatusBadge } from '../../../ui';
 import { StructurePhaseDrawHint } from '../draw/StructurePhaseDrawHint';
-import { shouldShowMatchsLifecycle } from '../problems';
+import { shouldShowMatchsLifecycle } from '../../../model/structure/problems';
 import { StructurePhaseHeaderLifecycle } from './StructurePhaseHeaderLifecycle';
 
 export function StructurePhaseFicheHeader({

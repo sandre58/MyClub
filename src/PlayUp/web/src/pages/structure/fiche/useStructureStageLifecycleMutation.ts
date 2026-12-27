@@ -12,7 +12,7 @@ import {
 } from '../../../api';
 import type { StructureStageLifecycleMutationCode } from '../../../types';
 import { useDefinitiveReleaseOffer } from '../resolution/definitiveReleaseOfferContext';
-import { primaryDefinitiveReleases } from '../resolution/structureDefinitiveRelease';
+import { primaryDefinitiveReleases } from '../../../model/structure/resolution/structureDefinitiveRelease';
 import { scheduleStructureRefresh } from '../structureInvalidation';
 
 export function useStructureStageLifecycleMutation(

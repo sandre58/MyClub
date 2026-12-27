@@ -12,7 +12,7 @@ import {
   stageAmbientKinds,
   stagePopulationGap,
 } from './structureReadinessSummary';
-import { withFixturePresentedIssueCodes } from './structurePresentedIssueCodes.fixture';
+import { withFixturePresentedIssueCodes } from '../../../pages/structure/issues/structurePresentedIssueCodes.fixture';
 
 function stage(
   partial: Partial<StructureStageHubSummary> &

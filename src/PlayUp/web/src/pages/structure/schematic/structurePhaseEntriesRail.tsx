@@ -3,7 +3,7 @@ import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FoldableTeamList } from './FoldableTeamList';
-import { resolutionOccupantNeedsBadge } from '../resolution/structureResolutionOccupants';
+import { resolutionOccupantNeedsBadge } from '../../../model/structure/resolution/structureResolutionOccupants';
 import { Tooltip } from '@myclub/design-system';
 import {
   EmptySelectionIcon,
@@ -27,33 +27,33 @@ import {
   isEntryPlacedInPhase,
   primaryPlaceLabel,
   showPerEntryPlacement,
-} from '../draw/structureEntryPlacementProjection';
-import { qualifierSeatShowUnplacedOpacity } from '../composition/qualifierSeatPresentation';
+} from '../../../model/structure/draw/structureEntryPlacementProjection';
+import { qualifierSeatShowUnplacedOpacity } from '../../../model/structure/composition/qualifierSeatPresentation';
 import { CompositionQualifierRuleRow } from '../composition/CompositionQualifierRuleRow';
-import { resolvePlacesN } from '../composition/structurePlaces';
-import { structureDiagnosticPresentation } from '../issues/structureDiagnosticPresentationPolicy';
+import { resolvePlacesN } from '../../../model/structure/composition/structurePlaces';
+import { structureDiagnosticPresentation } from '../../../model/structure/issues/structureDiagnosticPresentationPolicy';
 import { OccupancyMeter } from '../composition/OccupancyMeter';
-import { listComposedManualEntries } from '../composition/composedManualEntries';
-import { occupancyMeterState } from '../composition/occupancyMeterMath';
+import { listComposedManualEntries } from '../../../model/structure/composition/composedManualEntries';
+import { occupancyMeterState } from '../../../model/structure/composition/occupancyMeterMath';
 import {
   isDraftLikeStageStatus,
   isSuspendedStageStatus,
-} from '../fiche/structureOperationalMeterPresentation';
+} from '../../../model/structure/fiche/structureOperationalMeterPresentation';
 import {
   listEngagedCompositionEntries,
   resolveEngagedPoolResolution,
   type CompositionTileMode,
-} from '../composition/compositionTilePresentation';
+} from '../../../model/structure/composition/compositionTilePresentation';
 import type {
   CompositionTeamProvenance,
   CompositionTeamRow,
-} from '../composition/compositionTeamsInboundRows';
+} from '../../../model/structure/composition/compositionTeamsInboundRows';
 import { useStructureCascadeReplace } from '../resolution/structureCascadeReplaceContext';
 import { useStructureResolutionRelease } from '../resolution/structureResolutionReleaseContext';
 import {
   buildStructureResolutionOccupantIndex,
   lookupListedResolutionOccupant,
-} from '../resolution/structureResolutionOccupants';
+} from '../../../model/structure/resolution/structureResolutionOccupants';
 
 const emptyPlaceProjections = new Map<string, EntryPlaceProjection>();
 

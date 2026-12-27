@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { structureDiagnosticTone } from './structureDiagnosticPresentation';
+import { structureDiagnosticTone } from '../../../model/structure/issues/structureDiagnosticPresentation';
 import {
   resolveStructureDiagnosticIssueDescriptionKey,
   resolveStructureDiagnosticIssueTitleKey,
-} from './structurePausedDiagnosticCopy';
-import type { StructureDiagnosticSeverityContext } from './structureDiagnosticSeverity';
+} from '../../../model/structure/issues/structurePausedDiagnosticCopy';
+import type { StructureDiagnosticSeverityContext } from '../../../model/structure/issues/structureDiagnosticSeverity';
 import { StripOperationalDiagnosticMessage } from '../fiche/structureOperationalStripUi';
 
 export function StructureOperationalIssueBanner({

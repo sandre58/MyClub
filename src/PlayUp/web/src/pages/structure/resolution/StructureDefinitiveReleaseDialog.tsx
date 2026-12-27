@@ -20,7 +20,7 @@ import {
   definitivePlaceText,
   definitiveReleasePlaces,
   primaryDefinitiveReleases,
-} from './structureDefinitiveRelease';
+} from '../../../model/structure/resolution/structureDefinitiveRelease';
 
 type StructureDefinitiveReleaseDialogProps = {
   open: boolean;

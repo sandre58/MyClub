@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------
 
 import { OccupancyMeter } from '../composition/OccupancyMeter';
-import { occupancyMeterState } from '../composition/occupancyMeterMath';
+import { occupancyMeterState } from '../../../model/structure/composition/occupancyMeterMath';
 
 /** Expected destination occupancy (X) vs Places N (Y); +Z = current intent only. */
 export function DestinationDraftMeter({

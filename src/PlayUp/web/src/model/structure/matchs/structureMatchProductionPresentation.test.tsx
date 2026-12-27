@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { StructureStageHubSummary } from '../../../types';
-import { StructurePhaseOperationalStrip } from '../fiche/StructurePhaseOperationalStrip';
+import { StructurePhaseOperationalStrip } from '../../../pages/structure/fiche/StructurePhaseOperationalStrip';
 import { attachMatchProductionPresentation } from './structureMatchProductionPresentation.testFixtures';
 import { readyMatchProductionHub } from './structureMatchProductionPresentation.testPayloads';
 

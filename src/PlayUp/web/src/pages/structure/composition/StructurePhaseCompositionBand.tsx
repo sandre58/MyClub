@@ -24,16 +24,16 @@ import { EmptyState } from '../../../ui';
 import { CompositionQualifiersPanel } from './CompositionQualifiersPanel';
 import { RootEntriesRail } from '../schematic/StructurePhaseRails';
 import { StructurePhaseOperationalStrip } from '../fiche/StructurePhaseOperationalStrip';
-import type { CompositionQualifierFeedGroup } from './structureCompositionQualifierFeeds';
-import type { EntryPlaceProjection } from '../draw/structureEntryPlacementProjection';
-import type { StructurePlacementOperationalSectionProps } from '../fiche/structurePlacementOperationalProps';
-import type { MaterializePresentation } from '../fiche/structureMaterializeCopy';
+import type { CompositionQualifierFeedGroup } from '../../../model/structure/composition/structureCompositionQualifierFeeds';
+import type { EntryPlaceProjection } from '../../../model/structure/draw/structureEntryPlacementProjection';
+import type { StructurePlacementOperationalSectionProps } from '../../../model/structure/fiche/structurePlacementOperationalProps';
+import type { MaterializePresentation } from '../../../model/structure/fiche/structureMaterializeCopy';
 import type {
   CompositionTileMode,
   PlacesStripLayout,
   TeamsSectionRuntimePresentation,
-} from './compositionTilePresentation';
-import { shouldShowCompositionPrepActions } from './compositionTilePresentation';
+} from '../../../model/structure/composition/compositionTilePresentation';
+import { shouldShowCompositionPrepActions } from '../../../model/structure/composition/compositionTilePresentation';
 
 export type StructurePhaseCompositionBandProps = {
   showCompositionBandEmpty: boolean;
@@ -61,10 +61,11 @@ export type StructurePhaseCompositionBandProps = {
   showCompositionDrawSection: boolean;
   entryProvenanceByEntryId: ReadonlyMap<
     string,
-    import('./compositionTeamsInboundRows').CompositionTeamProvenance
+    import('../../../model/structure/composition/compositionTeamsInboundRows').CompositionTeamProvenance
   >;
   compositionTeamRows:
-    import('./compositionTeamsInboundRows').CompositionTeamRow[] | null;
+    | import('../../../model/structure/composition/compositionTeamsInboundRows').CompositionTeamRow[]
+    | null;
   canCompose: boolean;
   teamsComposeActionLabel: string;
   compactIcon: string;

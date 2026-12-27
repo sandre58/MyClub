@@ -35,7 +35,7 @@ import {
   occupiedCupPlaceLabel,
   occupiedEntryIds,
   type ManualPlaceMode,
-} from './manualPlacementUi';
+} from '../../../model/structure/draw/manualPlacementUi';
 import { scheduleStructureRefresh } from '../structureInvalidation';
 import { StructureManualPlacementSectionHead } from './StructureManualPlacementSectionHead';
 

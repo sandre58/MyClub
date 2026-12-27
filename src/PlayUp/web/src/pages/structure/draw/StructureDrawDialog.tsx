@@ -36,11 +36,11 @@ import {
   slotsHaveOccupants,
   resolveDrawHeroModel,
   sortDrawsNewestFirst,
-} from './drawUi';
+} from '../../../model/structure/draw/drawUi';
 import {
   drawCreateBlockDetailNameIndex,
   formatDrawCreateBlockDetailLines,
-} from './drawCreateBlockDetail';
+} from '../../../model/structure/draw/drawCreateBlockDetail';
 import {
   drawActionsOf,
   formatReleaseDrawnTeamsLabel,
@@ -48,9 +48,9 @@ import {
   releaseBlockReason,
   redoPresentation,
   releaseFooterMode,
-} from './drawActions';
-import { resolvePlacesN } from '../composition/structurePlaces';
-import { resolveGroupCapacities } from '../composition/groupCapacities';
+} from '../../../model/structure/draw/drawActions';
+import { resolvePlacesN } from '../../../model/structure/composition/structurePlaces';
+import { resolveGroupCapacities } from '../../../model/structure/composition/groupCapacities';
 import { functionalProblemPresentation } from '../../../shell/functionalProblemPresentation';
 import {
   DrawStatusBadge,
@@ -61,7 +61,7 @@ import {
 import { persistentStructureMutationSotHref } from '../../../persistentStructureMutationSot';
 import { DrawExecutionView } from './DrawExecutionView';
 import { DrawHeroFacts } from './DrawHeroFacts';
-import { drawGroupSeatCapacity } from './drawGroupStages';
+import { drawGroupSeatCapacity } from '../../../model/structure/draw/drawGroupStages';
 import { StructureDrawPreviousRuns } from './StructureDrawPreviousRuns';
 import {
   StructureDrawConfirmDialogs,

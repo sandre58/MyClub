@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { DEFAULT_LOCALE } from '../../i18n/config';
 import { resultTypeLabel } from '../../i18n/enumLabels';
 import { toIntlLocale } from '../../i18n/intlLocale';
-import { resolveCupRoundLabelForMatch } from '../structure/schematic/cupRoundDisplayLabel';
+import { resolveCupRoundLabelForMatch } from '../../model/structure/schematic/cupRoundDisplayLabel';
 import type { MatchSummary, StageRound } from '../../types';
 
 /**

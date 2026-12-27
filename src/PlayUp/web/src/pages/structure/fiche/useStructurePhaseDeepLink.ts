@@ -1,9 +1,9 @@
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import { useSyncWhen } from '@myclub/design-system';
 import type { StructureStageHubSummary } from '../../../types';
-import { canAuthorStageDrawRules } from '../draw/drawUi';
-import type { StructureSectionId } from '../structureHubSections';
-import type { StructureFocusId } from '../structureNavigation';
+import { canAuthorStageDrawRules } from '../../../model/structure/draw/drawUi';
+import type { StructureSectionId } from '../../../model/structure/structureHubSections';
+import type { StructureFocusId } from '../../../model/structure/structureNavigation';
 
 export type EditTarget =
   | 'qualification'

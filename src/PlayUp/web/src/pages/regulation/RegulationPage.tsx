@@ -46,7 +46,7 @@ import { RegulationEditorDialog } from './RegulationEditorDialog';
 import { regulationStagePersonalizedHintKey } from './regulationBindingHints';
 import { isPartOverridden, isStagePersonalized } from './regulationImpact';
 import { MatchRulesPanel, StandingRulesPanel } from './regulationRulePanels';
-import { structureDeepLink } from '../structure/structureNavigation';
+import { structureDeepLink } from '../../model/structure/structureNavigation';
 import type { TFunction } from 'i18next';
 import './regulation.css';
 

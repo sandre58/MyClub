@@ -18,11 +18,11 @@ import {
   indeterminacyExplanation,
   type FreshnessAction,
   type FreshnessNavigateIcon,
-} from './freshnessGuidance';
+} from '../../../model/structure/resolution/freshnessGuidance';
 import {
   isDefinitivelyUnconfirmed,
   resolutionOccupantNeedsBadge,
-} from './structureResolutionOccupants';
+} from '../../../model/structure/resolution/structureResolutionOccupants';
 
 const actionButtonClass =
   'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--xs structure-freshness-badge__action';

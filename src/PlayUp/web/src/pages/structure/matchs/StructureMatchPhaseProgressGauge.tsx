@@ -6,11 +6,11 @@ import { StructureOperationalRatioGauge } from '../fiche/StructureOperationalGau
 import {
   matchProgressAllClosed,
   matchProgressClosed,
-} from '../fiche/structurePhaseStatusBandModel';
+} from '../../../model/structure/fiche/structurePhaseStatusBandModel';
 import {
   formatSwissMatchProgressCaption,
   type SwissMatchsGuidanceView,
-} from './swissMatchsGuidance';
+} from '../../../model/structure/matchs/swissMatchsGuidance';
 import { StripOperationalMessage } from '../fiche/structureOperationalStripUi';
 
 function RatioAside({

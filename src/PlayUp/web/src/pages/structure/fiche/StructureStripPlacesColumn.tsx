@@ -2,18 +2,18 @@ import { useTranslation } from 'react-i18next';
 import { DropDownButton } from '@myclub/design-system';
 import { RatioMessageGauge } from '@myclub/design-system';
 import { PersonIcon } from '../../../playup-ui/icons/contentIcons';
-import type { StructurePlacementOperationalSectionProps } from './structurePlacementOperationalProps';
+import type { StructurePlacementOperationalSectionProps } from '../../../model/structure/fiche/structurePlacementOperationalProps';
 import {
   drawPoolToneToRatioGaugeTone,
   operationalStripPoolTone,
   resolvePlaceOccupancyTone,
-} from './structureOperationalCopy';
+} from '../../../model/structure/fiche/structureOperationalCopy';
 import {
   isCompletedStageStatus,
   isDraftLikeStageStatus,
   isSuspendedStageStatus,
-} from './structureOperationalMeterPresentation';
-import { resolvePlaceOccupancyMeterCopy } from './structureOperationalStripMessages';
+} from '../../../model/structure/fiche/structureOperationalMeterPresentation';
+import { resolvePlaceOccupancyMeterCopy } from '../../../model/structure/fiche/structureOperationalStripMessages';
 import { StripSection } from './structureOperationalStripSection';
 import {
   SectionUpdatingBody,

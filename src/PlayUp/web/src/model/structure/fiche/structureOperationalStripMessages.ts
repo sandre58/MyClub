@@ -7,7 +7,7 @@ import {
   isSuspendedStageStatus,
   presentationToneToMeterKind,
 } from './structureOperationalMeterPresentation';
-import type { StripOperationalMessageKind } from './structureOperationalStripUi';
+import type { StripOperationalMessageKind } from './stripOperationalMessageKind';
 import type { TopologyDrawExecutionBadge } from '../draw/drawUi';
 import { isPlacementDrawLaunchSignal } from '../draw/drawUi';
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';

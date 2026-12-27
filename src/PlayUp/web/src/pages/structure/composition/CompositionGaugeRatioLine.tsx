@@ -1,4 +1,4 @@
-import { compositionGaugeFilledTone } from './compositionGaugeFilledTone';
+import { compositionGaugeFilledTone } from '../../../model/structure/composition/compositionGaugeFilledTone';
 
 export function CompositionGaugeRatioLine({
   current,

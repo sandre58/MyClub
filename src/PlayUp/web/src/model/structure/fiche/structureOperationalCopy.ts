@@ -5,7 +5,7 @@ import type {
 } from '../../../types';
 import type { RatioMessageGaugeRatioTone } from '@myclub/design-system';
 import type { DrawCtaPoolTone } from '../draw/structureDrawCtaPool';
-import type { StripOperationalMessageKind } from './structureOperationalStripUi';
+import type { StripOperationalMessageKind } from './stripOperationalMessageKind';
 import {
   classifyMaterializePresentation,
   type MaterializePresentation,

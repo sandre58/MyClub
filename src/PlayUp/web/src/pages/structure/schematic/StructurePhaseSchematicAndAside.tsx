@@ -26,15 +26,15 @@ import { StructurePhaseMatchTilePanel } from '../matchs/StructurePhaseMatchTileP
 import { StructurePhaseOperationalStrip } from '../fiche/StructurePhaseOperationalStrip';
 import type { StructurePhaseHeroFact } from '../fiche/StructurePhaseFicheHeader';
 import { FluxGroupList, FluxRail } from './StructurePhaseRails';
-import { placementRuleParts } from '../composition/structurePhaseFeeds';
-import type { FeedGroup } from '../composition/structurePhaseFeeds';
-import { shouldShowMatchsSection } from '../matchs/structureMatchsSectionUi';
+import { placementRuleParts } from '../../../model/structure/composition/structurePhaseFeeds';
+import type { FeedGroup } from '../../../model/structure/composition/structurePhaseFeeds';
+import { shouldShowMatchsSection } from '../../../model/structure/matchs/structureMatchsSectionUi';
 import { StructureSchematicViewport } from './StructureSchematicViewport';
-import type { MaterializePresentation } from '../fiche/structureMaterializeCopy';
-import type { StructurePlacementOperationalSectionProps } from '../fiche/structurePlacementOperationalProps';
-import { buildStructureResolutionOccupantIndex } from '../resolution/structureResolutionOccupants';
+import type { MaterializePresentation } from '../../../model/structure/fiche/structureMaterializeCopy';
+import type { StructurePlacementOperationalSectionProps } from '../../../model/structure/fiche/structurePlacementOperationalProps';
+import { buildStructureResolutionOccupantIndex } from '../../../model/structure/resolution/structureResolutionOccupants';
 import { useStructureSlotFocus } from '../useStructureSlotFocus';
-import { swissCurrentRoundPairs } from './swissCurrentRoundPairs';
+import { swissCurrentRoundPairs } from '../../../model/structure/schematic/swissCurrentRoundPairs';
 
 export function StructurePhaseSchematicAndAside({
   showHeroStats,

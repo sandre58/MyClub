@@ -17,11 +17,11 @@ import type { StructureResolutionOccupant } from '../../../types';
 import {
   isDefinitivelyUnconfirmed,
   resolutionOccupantNeedsBadge,
-} from '../resolution/structureResolutionOccupants';
+} from '../../../model/structure/resolution/structureResolutionOccupants';
 import { structurePhaseTeamFreshnessAction } from './structurePhaseTeamFreshnessAction';
-import type { StructurePhaseTeamLineProps } from './structurePhaseTeamLineTypes';
+import type { StructurePhaseTeamLineProps } from '../../../model/structure/composition/structurePhaseTeamLineTypes';
 
-export type { StructurePhaseTeamLineProps } from './structurePhaseTeamLineTypes';
+export type { StructurePhaseTeamLineProps } from '../../../model/structure/composition/structurePhaseTeamLineTypes';
 
 function freshnessStateMetaLabel(
   occupant: StructureResolutionOccupant,

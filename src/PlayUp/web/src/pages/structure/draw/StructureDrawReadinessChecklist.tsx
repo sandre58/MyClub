@@ -4,7 +4,7 @@ import {
   CheckCircleIcon,
   StructureIssueIcon,
 } from '../../../playup-ui/icons/contentIcons';
-import type { DrawReadinessChecklistItem } from './drawUi';
+import type { DrawReadinessChecklistItem } from '../../../model/structure/draw/drawUi';
 
 function readinessFactualLabel(
   t: TFunction<'structure'>,

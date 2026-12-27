@@ -1,5 +1,5 @@
 import type { OrganizerProblemRead } from '../../../types';
-import { organizerProblemPresentationCode } from '../../../shell/organizerProblemRead';
+import { organizerProblemPresentationCode } from '../../problems/organizerProblemRead';
 import { PROBLEMS_LIFECYCLE_PREFIX } from './constants';
 import type { NormalizedLifecycleAnticipated } from './types';
 

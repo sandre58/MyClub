@@ -45,23 +45,23 @@ import { StructureGroupPlacementDialog } from '../draw/StructureGroupPlacementDi
 import {
   canSetGroupMembership,
   resolveGroupSeatInteraction,
-} from '../draw/manualGroupPlacementUi';
+} from '../../../model/structure/draw/manualGroupPlacementUi';
 import { StructureDrawDialogHost } from '../draw/StructureDrawDialogHost';
 import { StructureCompositionDialog } from '../composition/StructureCompositionDialog';
 import { useStructurePhaseDrawMutations } from './useStructurePhaseDrawMutations';
 import { StructurePhaseFicheHeader } from './StructurePhaseFicheHeader';
 import { StructureReadinessAttributedBlockerBanner } from '../issues/StructureReadinessAttributedBlockerBanner';
-import { blockerDetailsForStage } from '../issues/structureReadinessBlockerDetails';
+import { blockerDetailsForStage } from '../../../model/structure/issues/structureReadinessBlockerDetails';
 import { StructurePhaseSchematicAndAside } from '../schematic/StructurePhaseSchematicAndAside';
 import { StructurePhaseRailIssueBanner } from '../schematic/structurePhaseRailIssueBanner';
-import { materializePresentationForStage } from './structureOperationalCopy';
-import { shouldShowAsideMatchsTile } from '../matchs/structureMatchsSectionUi';
+import { materializePresentationForStage } from '../../../model/structure/fiche/structureOperationalCopy';
+import { shouldShowAsideMatchsTile } from '../../../model/structure/matchs/structureMatchsSectionUi';
 import { StructureOperationalIssueBanner } from '../issues/StructureOperationalIssueBanner';
 import {
   entryPlaceProjectionFromSchematic,
   placedEntryIdsFromSchematic,
-} from '../draw/structureEntryPlacementProjection';
-import { countSchematicOccupiedPlaces } from '../schematic/structurePlaceOccupancy';
+} from '../../../model/structure/draw/structureEntryPlacementProjection';
+import { countSchematicOccupiedPlaces } from '../../../model/structure/schematic/structurePlaceOccupancy';
 import {
   areDrawRulesLockedByExecution,
   canAuthorStageDrawRules,
@@ -69,49 +69,49 @@ import {
   drawCreateLaunchBlockCopy,
   pickActiveDraw,
   resolveDrawReadinessChecklist,
-} from '../draw/drawUi';
+} from '../../../model/structure/draw/drawUi';
 import {
   drawCreateBlockDetailNameIndex,
   formatDrawCreateBlockDetailLines,
-} from '../draw/drawCreateBlockDetail';
+} from '../../../model/structure/draw/drawCreateBlockDetail';
 import {
   formatReleaseDrawnTeamsLabel,
   resolveServerReleaseCta,
   releaseFooterMode,
-} from '../draw/drawActions';
+} from '../../../model/structure/draw/drawActions';
 import { StructureCascadeReplaceAction } from '../resolution/StructureCascadeReplaceAction';
 import { StructureDefinitiveReleaseBanner } from '../resolution/StructureDefinitiveReleaseBanner';
 import { StructureDefinitiveReleaseOffer } from '../resolution/StructureDefinitiveReleaseOffer';
 import { StructureResolutionReleaseAction } from '../resolution/StructureResolutionReleaseAction';
 import { StructureStaleDrawResolutionActions } from '../resolution/StructureStaleDrawResolutionActions';
-import { hasStaleDrawResolutionOccupant } from '../resolution/structureResolutionOccupants';
+import { hasStaleDrawResolutionOccupant } from '../../../model/structure/resolution/structureResolutionOccupants';
 import {
   isSlotFeedAwaitingDraw,
   structureIssueBannersForTile,
   structureIssuesForTile,
-} from '../issues/structureDiagnosticPresentation';
-import { structureDiagnosticContextFromStage } from '../issues/structureDiagnosticContext';
-import { structureFicheIssueCodes } from '../issues/structureStagePresentedIssues';
-import { stageHasPopulationShortfall } from '../issues/structureReadinessSummary';
-import { outboundSortiesFeeds } from '../intents/structureSortiesIntentFeed';
+} from '../../../model/structure/issues/structureDiagnosticPresentation';
+import { structureDiagnosticContextFromStage } from '../../../model/structure/issues/structureDiagnosticContext';
+import { structureFicheIssueCodes } from '../../../model/structure/issues/structureStagePresentedIssues';
+import { stageHasPopulationShortfall } from '../../../model/structure/issues/structureReadinessSummary';
+import { outboundSortiesFeeds } from '../../../model/structure/intents/structureSortiesIntentFeed';
 import {
   expectedPopulationOccupancy,
   inboundPopulationConfiguredVolume,
-} from '../composition/structurePopulationVolume';
+} from '../../../model/structure/composition/structurePopulationVolume';
 import {
   isMatchFrameBound,
   isStandingFrameBound,
   relevantPhaseSections,
   type StructureSectionId,
-} from '../structureHubSections';
-import { resolvePlacesN } from '../composition/structurePlaces';
-import { resolveStructurePhaseHeroFacts } from './structurePhaseHeroFacts';
-import type { StructureFocusId } from '../structureNavigation';
-import { canOfferGroupManualPlacement } from '../draw/manualGroupPlacementUi';
+} from '../../../model/structure/structureHubSections';
+import { resolvePlacesN } from '../../../model/structure/composition/structurePlaces';
+import { resolveStructurePhaseHeroFacts } from '../../../model/structure/fiche/structurePhaseHeroFacts';
+import type { StructureFocusId } from '../../../model/structure/structureNavigation';
+import { canOfferGroupManualPlacement } from '../../../model/structure/draw/manualGroupPlacementUi';
 import {
   listCupManualPlaces,
   listManualPlacesForFormat,
-} from '../draw/manualPlacementUi';
+} from '../../../model/structure/draw/manualPlacementUi';
 import '../../regulation/regulation-shared.css';
 
 import {
@@ -121,25 +121,25 @@ import {
   outboundFeeds,
   type ExitKind,
   type FeedGroup,
-} from '../composition/structurePhaseFeeds';
+} from '../../../model/structure/composition/structurePhaseFeeds';
 import { CompositionPopulationGauge } from '../composition/CompositionPopulationGauge';
 import { CompositionInboundResolvedGauge } from '../composition/CompositionInboundResolvedGauge';
 import { StructurePhaseCompositionBand } from '../composition/StructurePhaseCompositionBand';
-import { compositionQualifierFeedGroups } from '../composition/structureCompositionQualifierFeeds';
+import { compositionQualifierFeedGroups } from '../../../model/structure/composition/structureCompositionQualifierFeeds';
 import {
   hasCompositionTeamsInboundMerge,
   inboundEntryProvenanceByEntryId,
   resolveCompositionResolvedGaugeStats,
   listCompositionTeamRows,
-} from '../composition/compositionTeamsInboundRows';
+} from '../../../model/structure/composition/compositionTeamsInboundRows';
 import { CompositionQualifiersResolvedMeta } from '../composition/CompositionQualifiersResolvedMeta';
 import {
   resolveCompositionBandResolvedGaugeStats,
   resolveCompositionResolvedSeatCount,
   resolveCompositionTeamsGaugeVariant,
-} from '../composition/compositionBandGauge';
+} from '../../../model/structure/composition/compositionBandGauge';
 import { ExitKindMenu } from '../schematic/StructurePhaseRails';
-import { listComposedManualEntries } from '../composition/composedManualEntries';
+import { listComposedManualEntries } from '../../../model/structure/composition/composedManualEntries';
 import {
   hasEngagedTeamsSectionContent,
   resolveCompositionPopulationGaugeCurrent,
@@ -148,7 +148,7 @@ import {
   resolveTeamsSectionRuntimePresentation,
   shouldShowCompositionPrepActions,
   shouldShowCompositionTeamsSection,
-} from '../composition/compositionTilePresentation';
+} from '../../../model/structure/composition/compositionTilePresentation';
 import { StructurePhaseRegulationStrip } from '../regulation/StructurePhaseRegulationStrip';
 import { useStructureStageLifecycleMutation } from './useStructureStageLifecycleMutation';
 import {

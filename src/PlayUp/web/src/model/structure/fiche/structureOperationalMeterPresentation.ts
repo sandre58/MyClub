@@ -1,6 +1,6 @@
 import type { StageStatus } from '../../../types';
 import type { StructurePresentationTone } from '../issues/structureDiagnosticPresentationPolicy';
-import type { StripOperationalMessageKind } from './structureOperationalStripUi';
+import type { StripOperationalMessageKind } from './stripOperationalMessageKind';
 
 export function presentationToneToMeterKind(
   tone: StructurePresentationTone | null | undefined,

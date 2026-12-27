@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
 
 import { RatioMessageGauge } from '@myclub/design-system';
-import { resolveDrawCtaPoolTone } from '../draw/structureDrawCtaPool';
+import { resolveDrawCtaPoolTone } from '../../../model/structure/draw/structureDrawCtaPool';
 import {
   drawPoolToneToRatioGaugeTone,
   operationalStripPoolTone,
-} from './structureOperationalCopy';
+} from '../../../model/structure/fiche/structureOperationalCopy';
 import type { StripOperationalMessageKind } from './structureOperationalStripUi';
-import { resolveEntryRoundPlacementMeterCopy } from './structureOperationalStripMessages';
+import { resolveEntryRoundPlacementMeterCopy } from '../../../model/structure/fiche/structureOperationalStripMessages';
 
 /** Cup canonical entry-round pairs — compact footer gauge (same pattern as composition Entrées). */
 export function CupEntryRoundPlacementGauge({

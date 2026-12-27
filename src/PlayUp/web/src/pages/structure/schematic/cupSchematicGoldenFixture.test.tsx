@@ -7,7 +7,7 @@ import {
   cupTerminalWireEndX,
   lastHorizontalWireSegment,
   pathHasHorizontalToX,
-} from './cupSchematicFeedWireGeometry';
+} from '../../../model/structure/schematic/cupSchematicFeedWireGeometry';
 import { PhaseSchematic } from './phaseSchematic';
 
 const m = {

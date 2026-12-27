@@ -1,4 +1,7 @@
-import type { OrganizerProblemRead, StructureStageHubSummary } from '../types';
+import type {
+  OrganizerProblemRead,
+  StructureStageHubSummary,
+} from '../../types';
 
 /** i18n / presentation fact code (O1: canon when Application sent `problem`). */
 export function organizerProblemPresentationCode(

@@ -24,7 +24,7 @@ import { scheduleStructureRefresh } from '../structureInvalidation';
 import {
   maxGroupCapacity,
   resolveGroupCapacities,
-} from '../composition/groupCapacities';
+} from '../../../model/structure/composition/groupCapacities';
 import { patchDrawRulesActivatedOptimistic } from '../structureQueryCache';
 import {
   MatchRulesDialog,

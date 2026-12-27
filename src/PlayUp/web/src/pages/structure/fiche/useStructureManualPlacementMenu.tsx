@@ -11,11 +11,11 @@ import type {
 import {
   canShowManualPlacementTargetMenu,
   listGroupManualPlacementMenuItems,
-} from '../draw/manualGroupPlacementUi';
+} from '../../../model/structure/draw/manualGroupPlacementUi';
 import {
   listManualPlacementMenuItemsForFormat,
   listManualPlacesForFormat,
-} from '../draw/manualPlacementUi';
+} from '../../../model/structure/draw/manualPlacementUi';
 
 /** "Place manually" menu targets; the placement dialog state stays with the caller. */
 export function useStructureManualPlacementMenu({

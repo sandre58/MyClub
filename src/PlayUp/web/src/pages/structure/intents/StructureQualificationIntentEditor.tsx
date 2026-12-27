@@ -33,22 +33,22 @@ import type {
   StructureView,
 } from '../../../types';
 import { DestinationDraftMeter } from './DestinationDraftMeter';
-import { resolveDestinationMeterCapacity } from '../composition/structurePlaces';
+import { resolveDestinationMeterCapacity } from '../../../model/structure/composition/structurePlaces';
 import {
   acrossGroupsEligibleCount,
   hasHeterogeneousGroupCapacities,
   qualificationRankMax,
   type QualificationGroupCapacity,
-} from '../composition/groupCapacities';
+} from '../../../model/structure/composition/groupCapacities';
 import { SortiesWhoWhereFlow } from './SortiesWhoWhereFlow';
 import {
   areProgressionPlacesLabeled,
   listLabeledPlaces,
   placeGrainForFormat,
   swissDestinationHasCases,
-} from '../draw/structurePlaceLabel';
+} from '../../../model/structure/draw/structurePlaceLabel';
 import { SwissCaseDestinationChoice } from './SwissCaseDestinationChoice';
-import { expectedPopulationWithQualDraft } from '../composition/structurePopulationVolume';
+import { expectedPopulationWithQualDraft } from '../../../model/structure/composition/structurePopulationVolume';
 import {
   clampQualIntentRanks,
   expandOccurrences,
@@ -66,8 +66,8 @@ import {
   swissDestinationGrain,
   type QualIntentDraft,
   type QualTargetKind,
-} from './structureQualificationDraft';
-import type { SwissDestinationGrain } from './structureSortiesDestination';
+} from '../../../model/structure/intents/structureQualificationDraft';
+import type { SwissDestinationGrain } from '../../../model/structure/intents/structureSortiesDestination';
 
 function scopeKindIcon(
   kind: QualificationIntentSourceKind,

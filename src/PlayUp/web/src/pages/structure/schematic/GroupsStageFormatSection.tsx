@@ -15,7 +15,7 @@ import {
   maxGroupCapacity,
   sumGroupCapacities,
   MINIMUM_GROUP_INPUT_TEAMS,
-} from '../composition/groupCapacities';
+} from '../../../model/structure/composition/groupCapacities';
 import { GroupMiniSchematicCard } from './GroupMiniSchematicCard';
 import {
   applyAutomaticGroupDistribution,

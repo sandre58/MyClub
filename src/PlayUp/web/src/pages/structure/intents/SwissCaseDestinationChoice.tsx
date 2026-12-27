@@ -16,17 +16,17 @@ import {
   StructureIcon,
 } from '../../../playup-ui/icons/contentIcons';
 import type { StageSchematic } from '../../../types';
-import { listSwissCaseChoices } from '../draw/structurePlaceLabel';
+import { listSwissCaseChoices } from '../../../model/structure/draw/structurePlaceLabel';
 import {
   fillEmptyPlaceSlotKeys,
   resizeDestinationSlotKeys,
-} from './structurePlaceMapping';
+} from '../../../model/structure/intents/structurePlaceMapping';
 import type { StructureStageHubSummary } from '../../../types';
 import {
   isSwissDestinationGrainSwitchLocked,
   type SortiesDestinationFields,
   type SwissDestinationGrain,
-} from './structureSortiesDestination';
+} from '../../../model/structure/intents/structureSortiesDestination';
 
 export type SwissDestinationRow = {
   key: string;

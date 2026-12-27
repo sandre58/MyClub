@@ -4,7 +4,7 @@ import { DrawSlotConfrontationGrid } from './DrawSlotConfrontationGrid';
 import {
   buildCupDrawDisplayFromDto,
   type SlotConfrontationRow,
-} from './drawUi';
+} from '../../../model/structure/draw/drawUi';
 
 const rows: SlotConfrontationRow[] = [
   {

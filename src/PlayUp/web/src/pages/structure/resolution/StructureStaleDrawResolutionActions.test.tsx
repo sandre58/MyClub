@@ -7,7 +7,7 @@ import type { StageDraw, StructureStageHubSummary } from '../../../types';
 import { drawActions, hiddenDrawActions } from '../../../test/withDrawActions';
 import i18n from '../../../i18n';
 import { renderWithI18n } from '../../../test/renderWithI18n';
-import { DRAW_RELEASE_ATTACHED_MATCHES } from '../draw/drawActions';
+import { DRAW_RELEASE_ATTACHED_MATCHES } from '../../../model/structure/draw/drawActions';
 import { StructureStaleDrawResolutionActions } from './StructureStaleDrawResolutionActions';
 
 const structureStages: readonly StructureStageHubSummary[] = [

@@ -4,7 +4,7 @@ import {
   StructureIssueIcon,
 } from '../../../playup-ui/icons/contentIcons';
 import type { IconSize } from '@myclub/design-system';
-import type { StructureDiagnosticTone } from './structureDiagnosticPresentation';
+import type { StructureDiagnosticTone } from '../../../model/structure/issues/structureDiagnosticPresentation';
 
 export function StructureDiagnosticIssueIcon({
   tone,

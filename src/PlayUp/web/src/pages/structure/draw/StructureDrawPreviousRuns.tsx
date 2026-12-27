@@ -12,12 +12,12 @@ import type {
   StageGroupOverview,
   StageSlot,
 } from '../../../types';
-import { drawExecutionNumber } from './drawUi';
+import { drawExecutionNumber } from '../../../model/structure/draw/drawUi';
 import {
   drawActionsOf,
   releaseDrawnTargetCount,
   releaseHoldForDraw,
-} from './drawActions';
+} from '../../../model/structure/draw/drawActions';
 import { DrawStatusBadge } from '../../../ui';
 import type { TFunction } from 'i18next';
 import { DrawExecutionView } from './DrawExecutionView';

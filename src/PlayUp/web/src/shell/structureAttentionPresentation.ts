@@ -4,8 +4,8 @@ import type {
   OverviewSituationNature,
   StageStatus,
 } from '../types';
-import { structureDiagnosticMeta } from '../pages/structure/issues/structureDiagnosticPresentation';
-import { structureDiagnosticPresentation } from '../pages/structure/issues/structureDiagnosticPresentationPolicy';
+import { structureDiagnosticMeta } from '../model/structure/issues/structureDiagnosticPresentation';
+import { structureDiagnosticPresentation } from '../model/structure/issues/structureDiagnosticPresentationPolicy';
 
 const EXTRA_STRUCTURE_ATTENTION_SOURCES = new Set([
   'CupBracketInvalid',

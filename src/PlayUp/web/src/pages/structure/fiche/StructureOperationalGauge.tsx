@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { OccupancyMeter } from '../composition/OccupancyMeter';
-import { occupancyMeterState } from '../composition/occupancyMeterMath';
-import type { DrawCtaPoolTone } from '../draw/structureDrawCtaPool';
+import { occupancyMeterState } from '../../../model/structure/composition/occupancyMeterMath';
+import type { DrawCtaPoolTone } from '../../../model/structure/draw/structureDrawCtaPool';
 
 function OperationalGaugeReadiness({
   poolTone,

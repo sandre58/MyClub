@@ -15,7 +15,7 @@ import { structureDiagnosticIssueCopyFromStage } from '../issues/structurePopula
 import { materializeDisabledCaption } from '../fiche/structureMaterializeCopy';
 import { dematerializeDisabledCaption } from '../fiche/structureDematerializeCopy';
 import type { RatioMessageGaugeMessageKind } from '@myclub/design-system';
-import type { StripOperationalMessageKind } from '../fiche/structureOperationalStripUi';
+import type { StripOperationalMessageKind } from '../fiche/stripOperationalMessageKind';
 import { resolveDrawCtaPoolTone } from '../draw/structureDrawCtaPool';
 import { operationalStripPoolTone } from '../fiche/structureOperationalCopy';
 import {

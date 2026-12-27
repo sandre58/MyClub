@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { LoadingState, PendingLabel } from '../../../ui';
-import type { DrawCtaPoolTone } from '../draw/structureDrawCtaPool';
+import type { DrawCtaPoolTone } from '../../../model/structure/draw/structureDrawCtaPool';
 import {
   StripOperationalMessage,
   type StripOperationalMessageKind,

@@ -3,7 +3,7 @@ import {
   OverviewAttentionIcon,
   StructureIssueIcon,
 } from '../../../playup-ui/icons/contentIcons';
-import { structureReadinessHintTitle } from './structureAnomalyHintCopy';
+import { structureReadinessHintTitle } from '../../../model/structure/issues/structureAnomalyHintCopy';
 import { StructurePageHeadReadinessStatus } from '../structurePageHeadReadinessStatus';
 
 /** PageHead readiness signal — existence only (no catalogue, no CTAs). */

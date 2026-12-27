@@ -13,11 +13,11 @@ import {
   releaseFooterMode,
   releaseBlockReason,
   redoPresentation,
-} from '../draw/drawActions';
+} from '../../../model/structure/draw/drawActions';
 import {
   drawCreateBlockDetailNameIndex,
   formatDrawCreateBlockDetailLines,
-} from '../draw/drawCreateBlockDetail';
+} from '../../../model/structure/draw/drawCreateBlockDetail';
 import { StripOperationalDiagnosticMessage } from '../fiche/structureOperationalStripUi';
 
 export type StructureStaleDrawResolutionActionsProps = {

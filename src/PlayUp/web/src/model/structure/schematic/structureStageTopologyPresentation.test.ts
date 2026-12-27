@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { StructureStageHubSummary, StructureView } from '../../../types';
 import { stageWorstPresentedDiagnosticTone } from './structureStageTopologyPresentation';
-import { withFixturePresentedIssueCodes } from '../issues/structurePresentedIssueCodes.fixture';
+import { withFixturePresentedIssueCodes } from '../../../pages/structure/issues/structurePresentedIssueCodes.fixture';
 
 function view(stages: StructureStageHubSummary[]): StructureView {
   const draft = {

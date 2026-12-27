@@ -42,7 +42,7 @@ import {
   PendingLabel,
 } from '../../../ui';
 import { scheduleStructureRefresh } from '../structureInvalidation';
-import { ordinalRankSuffix } from './structureQualificationDraft';
+import { ordinalRankSuffix } from '../../../model/structure/intents/structureQualificationDraft';
 import {
   areCardsComplete,
   awardedRankCount,
@@ -56,7 +56,7 @@ import {
   serializeCards,
   type FinalRankingCardDraft,
   type PlacementIncompleteReason,
-} from './structureFinalRankingDraft';
+} from '../../../model/structure/intents/structureFinalRankingDraft';
 
 type StructureFinalRankingDialogProps = {
   data: StructureView;

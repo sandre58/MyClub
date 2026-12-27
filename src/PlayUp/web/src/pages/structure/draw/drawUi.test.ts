@@ -36,7 +36,7 @@ import {
   slotConfrontationRows,
   slotsHaveOccupants,
   sortDrawsNewestFirst,
-} from './drawUi';
+} from '../../../model/structure/draw/drawUi';
 
 function draw(partial: Partial<StageDraw> & Pick<StageDraw, 'id'>): StageDraw {
   return {

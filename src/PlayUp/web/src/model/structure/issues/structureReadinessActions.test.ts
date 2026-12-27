@@ -9,7 +9,7 @@ import {
   groupsManualPlacementActionEligible,
   resolveStructureDiagnosticNavigation,
 } from './structureReadinessActions';
-import { withFixturePresentedIssueCodes } from './structurePresentedIssueCodes.fixture';
+import { withFixturePresentedIssueCodes } from '../../../pages/structure/issues/structurePresentedIssueCodes.fixture';
 
 const competitionId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 

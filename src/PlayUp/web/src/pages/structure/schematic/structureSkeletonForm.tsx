@@ -6,7 +6,7 @@ import type {
 import {
   defaultCupRoundCount,
   isValidCupTreeShape,
-} from './cupTreeShapeHelpers';
+} from '../../../model/structure/schematic/cupTreeShapeHelpers';
 import {
   balancedGroupCapacities,
   capacitiesMatchBalancedDistribution,
@@ -16,7 +16,7 @@ import {
   resolveGroupCapacities,
   sumGroupCapacities,
   uniformGroupCapacity,
-} from '../composition/groupCapacities';
+} from '../../../model/structure/composition/groupCapacities';
 
 export type SkeletonFormState = {
   format: StructureFormatKind;

@@ -11,11 +11,11 @@ import type { StructureStageHubSummary } from '../../../types';
 import {
   resolvePlacesN,
   resolvePlacesPerGroup,
-} from '../composition/structurePlaces';
+} from '../../../model/structure/composition/structurePlaces';
 import {
   formatSwissRoundsProgress,
   swissRoundCounts,
-} from '../matchs/swissRoundCounts';
+} from '../../../model/structure/matchs/swissRoundCounts';
 import type { TFunction } from 'i18next';
 
 export type TopologyCardFact = {

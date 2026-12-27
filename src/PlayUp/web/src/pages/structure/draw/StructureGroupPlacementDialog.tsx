@@ -33,10 +33,10 @@ import type {
   StructureStageHubSummary,
 } from '../../../types';
 import { EmptyState, MutationError, PendingLabel } from '../../../ui';
-import { formatStructureMutationMessage } from '../problems/formatStructureMutationMessage';
+import { formatStructureMutationMessage } from '../../../model/structure/problems/formatStructureMutationMessage';
 import { scheduleStructureRefresh } from '../structureInvalidation';
 import { StructureManualPlacementSectionHead } from './StructureManualPlacementSectionHead';
-import { groupDeclaredCapacity } from '../composition/groupCapacities';
+import { groupDeclaredCapacity } from '../../../model/structure/composition/groupCapacities';
 import {
   buildSetGroupEntriesPayload,
   canReplaceInGroup,
@@ -59,7 +59,7 @@ import {
   entryGroupPlacementHint,
   type GroupStatusSuffix,
   type OtherGroupPlacementChoice,
-} from './manualGroupPlacementUi';
+} from '../../../model/structure/draw/manualGroupPlacementUi';
 
 type StructureGroupPlacementDialogProps = {
   open: boolean;

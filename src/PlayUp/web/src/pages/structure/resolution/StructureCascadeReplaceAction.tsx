@@ -19,13 +19,13 @@ import type {
 import { notify } from '@myclub/design-system';
 import { MutationError } from '../../../ui';
 import { scheduleStructureRefresh } from '../structureInvalidation';
-import { resolveLifecycleMutationMessage } from '../problems';
+import { resolveLifecycleMutationMessage } from '../../../model/structure/problems';
 import { CascadeReplaceContext } from './structureCascadeReplaceContext';
-import { isReplayableStale } from './structureResolutionOccupants';
+import { isReplayableStale } from '../../../model/structure/resolution/structureResolutionOccupants';
 import {
   swissUpstreamCorrection,
   swissUpstreamCorrectionMessage,
-} from './swissUpstreamCorrection';
+} from '../../../model/structure/resolution/swissUpstreamCorrection';
 
 type StructureCascadeReplaceActionProps = {
   stage: StructureStageHubSummary | null;

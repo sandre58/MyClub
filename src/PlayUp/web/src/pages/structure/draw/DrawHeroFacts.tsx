@@ -1,6 +1,9 @@
 import { type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { resolveDrawHeroModel, type DrawHeroLabel } from './drawUi';
+import {
+  resolveDrawHeroModel,
+  type DrawHeroLabel,
+} from '../../../model/structure/draw/drawUi';
 
 function drawHeroFactClass(label: DrawHeroLabel): string {
   const base = 'structure-qualification__fact';

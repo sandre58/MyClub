@@ -50,7 +50,7 @@ import type {
 import {
   groupDeclaredCapacity,
   type QualificationGroupCapacity,
-} from '../composition/groupCapacities';
+} from '../../../model/structure/composition/groupCapacities';
 import {
   EmptyState,
   LoadingState,
@@ -60,17 +60,17 @@ import {
 import { persistentStructureMutationSotHref } from '../../../persistentStructureMutationSot';
 import { StructureQualificationIntentEditor } from './StructureQualificationIntentEditor';
 import { invalidateAfterQualificationRulesReplace } from '../structureInvalidation';
-import { sortiesAvalPeerStages } from './structureSortiesDestinations';
+import { sortiesAvalPeerStages } from '../../../model/structure/intents/structureSortiesDestinations';
 import {
   buildOpeningSwissGrainMap,
   isMissingDestinationStage,
   type SwissDestinationGrain,
-} from './structureSortiesDestination';
-import { areProgressionPlacesLabeled } from '../draw/structurePlaceLabel';
-import { expectedPopulationWithQualDraft } from '../composition/structurePopulationVolume';
-import { resolveDestinationMeterCapacity } from '../composition/structurePlaces';
+} from '../../../model/structure/intents/structureSortiesDestination';
+import { areProgressionPlacesLabeled } from '../../../model/structure/draw/structurePlaceLabel';
+import { expectedPopulationWithQualDraft } from '../../../model/structure/composition/structurePopulationVolume';
+import { resolveDestinationMeterCapacity } from '../../../model/structure/composition/structurePlaces';
 import { structureIssuePresentation } from '../../../shell/functionalProblemPresentation';
-import { findStructureIssueProblem } from '../../../shell/organizerProblemRead';
+import { findStructureIssueProblem } from '../../../model/problems/organizerProblemRead';
 import {
   countUnmappedPlaceSlots,
   emptyQualIntent,
@@ -89,7 +89,7 @@ import {
   isFormOnlyDestination,
   normalizeFormOnlyDestinationDraft,
   type QualIntentDraft,
-} from './structureQualificationDraft';
+} from '../../../model/structure/intents/structureQualificationDraft';
 
 type StructureQualificationDialogProps = {
   data: StructureView;

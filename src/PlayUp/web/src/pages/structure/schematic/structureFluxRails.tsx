@@ -4,7 +4,7 @@ import { Chip } from '../../../playup-ui/components/Chip';
 import { PanelHead } from '@myclub/design-system';
 import { CompositionQualifierRuleLabel } from '../composition/CompositionQualifierRuleLabel';
 import { FeedGroupPhaseHead } from '../composition/FeedGroupPhaseHead';
-import { type FeedGroup } from '../composition/structurePhaseFeeds';
+import { type FeedGroup } from '../../../model/structure/composition/structurePhaseFeeds';
 
 export function FluxRuleRow({
   badge,

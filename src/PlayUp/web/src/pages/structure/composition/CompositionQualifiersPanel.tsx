@@ -7,18 +7,18 @@ import type {
   StructureInboundComposition,
   StructureResolutionOccupant,
 } from '../../../types';
-import type { CompositionQualifierFeedGroup } from './structureCompositionQualifierFeeds';
+import type { CompositionQualifierFeedGroup } from '../../../model/structure/composition/structureCompositionQualifierFeeds';
 import { CompositionQualifierRuleRow } from './CompositionQualifierRuleRow';
 import { FeedGroupPhaseHead } from './FeedGroupPhaseHead';
-import { inboundSeatsForFeedRule } from './structureCompositionInboundHub';
-import { qualifierSeatShowUnplacedOpacity } from './qualifierSeatPresentation';
-import type { EntryPlaceProjection } from '../draw/structureEntryPlacementProjection';
+import { inboundSeatsForFeedRule } from '../../../model/structure/composition/structureCompositionInboundHub';
+import { qualifierSeatShowUnplacedOpacity } from '../../../model/structure/composition/qualifierSeatPresentation';
+import type { EntryPlaceProjection } from '../../../model/structure/draw/structureEntryPlacementProjection';
 import { useStructureCascadeReplace } from '../resolution/structureCascadeReplaceContext';
 import { useStructureResolutionRelease } from '../resolution/structureResolutionReleaseContext';
 import {
   buildStructureResolutionOccupantIndex,
   lookupListedResolutionOccupant,
-} from '../resolution/structureResolutionOccupants';
+} from '../../../model/structure/resolution/structureResolutionOccupants';
 
 export function CompositionQualifiersPanel({
   groups,

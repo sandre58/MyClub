@@ -53,8 +53,8 @@ import {
   skeletonPayload,
   skeletonStepValid,
 } from './structureSkeletonForm';
-import { insertSplitsLinkedPhases } from './structureInsertLinkedPhases';
-import { countInboundQualProgRules } from '../intents/structureStageQualProgProjection';
+import { insertSplitsLinkedPhases } from '../../../model/structure/schematic/structureInsertLinkedPhases';
+import { countInboundQualProgRules } from '../../../model/structure/intents/structureStageQualProgProjection';
 
 const ADD_PHASE_FORMATS: StructureFormatKind[] = [
   'Championship',

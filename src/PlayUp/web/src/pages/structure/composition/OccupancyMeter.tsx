@@ -9,7 +9,7 @@ import {
   occupancyMeterRatio,
   occupancyMeterState,
   type OccupancyMeterState,
-} from './occupancyMeterMath';
+} from '../../../model/structure/composition/occupancyMeterMath';
 
 type OccupancyMeterProps = {
   as?: 'div' | 'span';
