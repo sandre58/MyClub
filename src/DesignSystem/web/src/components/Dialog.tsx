@@ -9,9 +9,9 @@ import {
 import { createPortal } from 'react-dom';
 import { CloseIcon } from '../icons/coreIcons';
 import { DS_MOTION_EXIT_MS } from '../motion';
-import { usePresence } from '../usePresence';
-import { useDismissLayer } from '../useDismissLayer';
-import { getFocusableElements, useFocusTrap } from '../useFocusTrap';
+import { useDismissLayer } from '../hooks/useDismissLayer';
+import { getFocusableElements, useFocusTrap } from '../hooks/useFocusTrap';
+import { usePresence } from '../hooks/usePresence';
 import { acquireBodyScrollLock } from '../bodyScrollLock';
 import { useDesignSystemLabels } from '../labels';
 import { Tooltip } from './Tooltip';

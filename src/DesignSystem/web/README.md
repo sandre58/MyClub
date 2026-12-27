@@ -54,6 +54,14 @@ vocabulary, brand, routing, i18n or API code.
 
 Sources are consumed directly by Vite and TypeScript (no build step).
 
+### Source layout
+
+- `src/foundations/forms.css` — barrel import for form control recipes;
+  `src/foundations/forms/*.css` — one sheet per component (same cascade order
+  as the former monolith).
+- `src/hooks/` — shared React hooks (`useDismissLayer`, `usePresence`, …).
+- `src/stores/` — module stores (`toastStore`, `tooltipStore`).
+
 ## Checks
 
 ```bash

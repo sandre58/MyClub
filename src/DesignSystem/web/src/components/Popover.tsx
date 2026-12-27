@@ -8,8 +8,8 @@ import {
   type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { useDismissLayer } from '../useDismissLayer';
-import { usePresence } from '../usePresence';
+import { useDismissLayer } from '../hooks/useDismissLayer';
+import { usePresence } from '../hooks/usePresence';
 
 export type PopoverAlign = 'start' | 'end';
 export type PopoverSide = 'below' | 'above';

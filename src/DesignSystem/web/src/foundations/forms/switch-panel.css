@@ -1,0 +1,47 @@
+/* —— SwitchPanel —— */
+.ds-switch-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-secondary);
+}
+
+.ds-switch-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.ds-switch-panel__copy {
+  min-width: 0;
+}
+
+.ds-switch-panel__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.ds-switch-panel__description {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-meta);
+  line-height: var(--leading-tight);
+}
+
+.ds-switch-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  transition: opacity var(--motion-duration) var(--motion-easing);
+}
+
+.ds-switch-panel[data-enabled='false'] .ds-switch-panel__body {
+  opacity: 0.48;
+}

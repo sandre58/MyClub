@@ -186,7 +186,7 @@ Do not collapse them: pulse activity ≠ tone chip.
 
 - Geometry: `--focus-ring-width` (2px), `--focus-ring-offset` (2px), and `--focus-ring-extent` (offset + width = 4px) in `tokens/geometry.css`. Semantic color `--color-focus` in `tokens/colors.css`.
 - Aliases on **`:root` and `.ds-root`** in `foundations/focus.css` (so portaled lists resolve tokens): `--focus-halo` (surface gap + outer ring, keyboard only), `--focus-inset` (2px inset ring for active list options when `data-nav="keyboard"`).
-- **Edit fields** (`.ds-input`, native `input` / `select` / `textarea` except checkbox, radio, range — including portaled Popover / Select surfaces): on `:focus` / `:focus-within` / `:focus-visible`, **state border** (`--color-brand` by default; `--color-error` / `--color-attention` when the parent `Field` is invalid or warning) **plus** outer `--focus-halo` on the shell (inner `.ds-input__control` stays borderless). Upload picture-card uses the same `--focus-halo` on `:focus-visible` (border still follows hover/focus brand rule in `forms.css`).
+- **Edit fields** (`.ds-input`, native `input` / `select` / `textarea` except checkbox, radio, range — including portaled Popover / Select surfaces): on `:focus` / `:focus-within` / `:focus-visible`, **state border** (`--color-brand` by default; `--color-error` / `--color-attention` when the parent `Field` is invalid or warning) **plus** outer `--focus-halo` on the shell (inner `.ds-input__control` stays borderless). Upload picture-card uses the same `--focus-halo` on `:focus-visible` (border still follows hover/focus brand rule in `foundations/forms/upload.css`).
 - **List options (Select, DropDownButton):** background on hover/active; **inner ring only** when the list has `data-nav="keyboard"` and the option has `data-active="true"`. Set `data-nav` to `pointer` on pointer open or list hover, `keyboard` on arrow / Enter / Space navigation.
 - **Other interactives** (buttons, links, tabs, choice tiles, checkboxes…): unchanged outer `--focus-halo` on `:focus-visible` only.
 - **Clipping:** `.ds-dialog__body` and `.ds-scroll-safe` use negative margin + padding from `--focus-ring-extent` so halos are not clipped in dialogs and internal scroll lists.
@@ -214,9 +214,22 @@ Do not collapse them: pulse activity ≠ tone chip.
 
 - Prefer `Alert` over bare `.ds-notice` when an icon helps scan. Soft-fill tone recipes in `feedback.css`.
 
+## BackLink
+
+- Drill-down back navigation: `BackLink` + `.ds-back-link` (left arrow + label).
+- Navigation uses the same link mechanism as `TextLink` (`configureLinkRenderer` / `LinkProvider`).
+- Play'Up re-exports from `ui.tsx` for existing imports; new code may import from `@myclub/design-system`.
+
+## PendingLabel
+
+- Inline mutation / short status: `PendingLabel` + `.ds-pending-label` (small `ds-spinner` + text).
+- Copy is always supplied by the app (i18n); the primitive has no built-in label catalog entry.
+- Specimen: `/dev/foundations` (Feedback states). Buttons keep the spinner glyph, not `WaitMark`.
+
 ## EmptyState
 
-- React: `EmptyState` in `ui.tsx`; styles in `foundations/panels.css` (`.ds-empty*`).
+- React: `EmptyState` in `@myclub/design-system`; Play'Up re-exports via `ui.tsx`. Styles in `foundations/panels.css` (`.ds-empty*`).
+- Specimen: `/dev/foundations` (Feedback states).
 - **variant** — `default` (left-aligned list empty) or `idle` (centered region empty: icon + title + optional hint/actions).
 - **size** — pick by vertical budget, not by page:
   - `default` — full list / panel empty (padding `space-24`, large icon when present).

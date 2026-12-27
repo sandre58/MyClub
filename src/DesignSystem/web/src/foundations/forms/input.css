@@ -1,0 +1,116 @@
+/* —— TextInput / ColorPicker shell —— */
+.ds-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding-inline: var(--space-12);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  box-sizing: border-box;
+  transition:
+    border-color var(--motion-duration) var(--motion-easing),
+    box-shadow var(--motion-duration) var(--motion-easing);
+}
+
+.ds-input:hover:not([data-disabled='true']):not(:disabled) {
+  border-color: var(--color-brand);
+}
+
+.ds-input[data-disabled='true'],
+.ds-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ds-input__leading {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.ds-input__control {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0 !important;
+  width: 100%;
+  margin: 0;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0;
+  background: transparent !important;
+  color: inherit;
+  font: inherit;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.ds-input__control:focus,
+.ds-input__control:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.ds-input__control::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.ds-input__control:disabled {
+  cursor: not-allowed;
+}
+
+.ds-input__affix {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.ds-input__affix:hover:not(:disabled) {
+  color: var(--color-text-primary);
+  background: var(--color-surface-secondary);
+}
+
+.ds-input__affix:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ds-input__affix:focus-visible {
+  box-shadow: var(--focus-halo);
+}
+
+.ds-input__affix[data-copied='true'] {
+  color: var(--color-success);
+}
+
+.ds-input__affix-tip {
+  position: absolute;
+  bottom: calc(100% + var(--space-4));
+  left: 50%;
+  z-index: 5;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-control);
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}

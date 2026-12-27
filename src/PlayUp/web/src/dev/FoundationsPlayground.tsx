@@ -13,7 +13,12 @@ import { TrendIcon } from '../playup-ui/TrendIcon';
 import { LiveStatus } from '../playup-ui/components/LiveStatus';
 import { TeamCrest } from '../playup-ui/TeamCrest';
 import { Tooltip } from '@myclub/design-system';
-import { GradientSeparator } from '@myclub/design-system';
+import {
+  BackLink,
+  EmptyState,
+  GradientSeparator,
+  PendingLabel,
+} from '@myclub/design-system';
 import { EntryCell } from '../playup-ui/components/EntryCell';
 import '../app-theme/fonts';
 import '../playup.css';
@@ -1064,6 +1069,8 @@ export function FoundationsPlayground() {
           </p>
         </section>
 
+        <FeedbackStatesPlaygroundSection />
+
         <section className="ds-section" aria-labelledby="section-tests">
           <p className="ds-section__kicker">Tests d’identité</p>
           <h2 id="section-tests" className="ds-heading">
@@ -1095,6 +1102,43 @@ export function FoundationsPlayground() {
         </section>
       </main>
     </div>
+  );
+}
+
+function FeedbackStatesPlaygroundSection() {
+  return (
+    <section className="ds-section" aria-labelledby="section-feedback-states">
+      <p className="ds-section__kicker">D3 — Feedback states</p>
+      <h2 id="section-feedback-states" className="ds-heading">
+        Empty · pending · back
+      </h2>
+      <p className="ds-body">
+        Primitives React partagées (<code>@myclub/design-system</code>) — le
+        libellé vient toujours du produit (i18n).
+      </p>
+      <div className="ds-stack">
+        <div className="ds-panel">
+          <p className="ds-label">EmptyState — default</p>
+          <EmptyState title="Aucun élément">
+            Les entrées apparaîtront ici dès que la phase sera prête.
+          </EmptyState>
+        </div>
+        <div className="ds-panel">
+          <p className="ds-label">EmptyState — idle · comfortable</p>
+          <EmptyState
+            variant="idle"
+            size="comfortable"
+            title="Rien à traiter"
+            hint="Les situations s’afficheront dans ce panneau."
+            icon={<HourglassIcon size="lg" />}
+          />
+        </div>
+        <div className="ds-row ds-row--align-center">
+          <PendingLabel>Traitement…</PendingLabel>
+          <BackLink to="/dev/foundations">Retour aux fondations</BackLink>
+        </div>
+      </div>
+    </section>
   );
 }
 

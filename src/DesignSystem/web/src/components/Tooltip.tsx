@@ -16,8 +16,8 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { usePresence } from '../usePresence';
-import { claimTooltip, releaseTooltip } from '../tooltipStore';
+import { usePresence } from '../hooks/usePresence';
+import { claimTooltip, releaseTooltip } from '../stores/tooltipStore';
 
 export type TooltipSide = 'top' | 'bottom';
 export type TooltipActivation = 'auto' | 'long-press' | 'tap';

@@ -7,7 +7,7 @@ import {
   getToastsSnapshot,
   notify,
   TOAST_MAX_VISIBLE,
-} from '../toastStore';
+} from '../stores/toastStore';
 
 function ToastHarness() {
   return (
