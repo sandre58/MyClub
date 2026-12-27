@@ -35,7 +35,8 @@ vocabulary, brand, routing, i18n or API code.
    initTheme();
    ```
 
-   Built-in chrome copy (close, clear, steppers, color-picker sliders, …) comes
+   Built-in chrome copy (close, clear, steppers, reorder move controls,
+   color-picker sliders, …) comes
    from English defaults or from `LabelsProvider` /
    `configureDesignSystemLabels`. Per-component props such as `closeLabel` still
    override individual strings. Components also take app content as props

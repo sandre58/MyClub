@@ -12,6 +12,10 @@ export const DEFAULT_DESIGN_SYSTEM_LABELS: DesignSystemLabels = {
   uploadImport: 'Import',
   remove: 'Remove',
   reorder: 'Reorder',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  formatReorderMoved: (position, total) =>
+    `Moved to position ${position} of ${total}`,
   colorTrigger: 'Color',
   colorEyedropper: 'Eyedropper',
   colorSaturationBrightness: 'Saturation and brightness',

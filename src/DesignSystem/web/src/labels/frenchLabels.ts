@@ -12,6 +12,10 @@ export const FRENCH_DESIGN_SYSTEM_LABELS: DesignSystemLabels = {
   uploadImport: 'Importer',
   remove: 'Retirer',
   reorder: 'Réordonner',
+  moveUp: 'Monter',
+  moveDown: 'Descendre',
+  formatReorderMoved: (position, total) =>
+    `Déplacé en position ${position} sur ${total}`,
   colorTrigger: 'Couleur',
   colorEyedropper: 'Pipette',
   colorSaturationBrightness: 'Saturation et luminosité',
