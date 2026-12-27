@@ -30,3 +30,7 @@ After the **first** release, make the `myclub-playup` package public in its GitH
 
 - A migration that a release contains is never regenerated or edited: installations have applied it. A change is a new migration.
 - The CI installs the latest release and updates it with the package it builds.
+
+## When the installation is checked
+
+The CI jobs `Docker — Production stack`, `Windows — Portable package` and `Docker — Restore a portable backup` run on every push to `main`. On a pull request, they run only when it changes a path selected by `.github/scripts/needs-delivery-checks.sh`; otherwise they are skipped, which counts as passed. Start the CI by hand on a branch to run them anyway.

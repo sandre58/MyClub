@@ -26,6 +26,7 @@ jobs:
           bash .github/scripts/run-verify-http-contract-docs-fixtures.sh
           bash .github/scripts/run-verify-markdown-links-fixtures.sh
           bash .github/scripts/run-verify-portable-migration-gate-fixtures.sh
+          bash .github/scripts/run-needs-delivery-checks-fixtures.sh
 
       - name: Verify relative Markdown links
         run: python3 .github/scripts/verify-markdown-links.py
@@ -354,8 +355,38 @@ jobs:
           path: src/PlayUp/web/test-results/
           retention-days: 7
 
+  delivery-scope:
+    name: Delivery — Scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      required: ${{ steps.scope.outputs.required }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The merge commit of the pull request and its parents.
+          fetch-depth: 2
+
+      - name: Can this change affect the installation?
+        id: scope
+        run: |
+          required=true
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
+            files="$(git diff --name-only --no-renames HEAD^1 HEAD)"
+            required="$(bash .github/scripts/needs-delivery-checks.sh <<< "${files}")"
+          fi
+          echo "required=${required}" >> "${GITHUB_OUTPUT}"
+          echo "Installation jobs required: ${required}"
+
+  # The three installation jobs are required checks: a skipped job counts as passed. They run when the
+  # scope is unknown, so that a failure of the job above does not skip them. Each has its own condition because
+  # the default one also requires the jobs before the previous one to succeed.
   docker-stack:
     name: Docker — Production stack
+    needs: delivery-scope
+    if: ${{ !cancelled() && needs.delivery-scope.outputs.required != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -377,6 +408,7 @@ jobs:
   windows-package:
     name: Windows — Portable package
     needs: docker-stack
+    if: ${{ !cancelled() && needs.docker-stack.result == 'success' }}
     runs-on: windows-2025
     timeout-minutes: 25
     permissions:
@@ -441,6 +473,7 @@ jobs:
   cross-restore:
     name: Docker — Restore a portable backup
     needs: windows-package
+    if: ${{ !cancelled() && needs.windows-package.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

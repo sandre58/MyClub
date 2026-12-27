@@ -191,8 +191,10 @@
     <File Path=".github/ISSUE_TEMPLATE/task.yml" />
   </Folder>
   <Folder Name="/tooling/ci/scripts/">
+    <File Path=".github/scripts/needs-delivery-checks.sh" />
     <File Path=".github/scripts/report-slow-tests.py" />
     <File Path=".github/scripts/restore-with-diagnostics.sh" />
+    <File Path=".github/scripts/run-needs-delivery-checks-fixtures.sh" />
     <File Path=".github/scripts/run-verify-http-contract-docs-fixtures.sh" />
     <File Path=".github/scripts/run-verify-markdown-links-fixtures.sh" />
     <File Path=".github/scripts/verify-delivery.sh" />
