@@ -1,0 +1,6 @@
+/* Structured tips (schematic case tooltips) need a bit more room. */
+
+.ds-tooltip:has(.schematic-case-tip) {
+  max-width: 20rem;
+  padding: var(--space-8) var(--space-12);
+}

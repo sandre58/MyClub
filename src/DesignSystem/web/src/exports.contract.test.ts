@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import * as publicApi from './index';
 import type {
   ChipTone,
+  DesignSystemLabels,
   DropDownButtonItem,
   DsLinkRenderer,
   FieldMessageTone,
@@ -24,6 +25,7 @@ const indexPath = join(dirname(fileURLToPath(import.meta.url)), 'index.ts');
 
 type _ConsumerTypeExports = [
   ChipTone,
+  DesignSystemLabels,
   DropDownButtonItem,
   DsLinkRenderer,
   FieldMessageTone,
@@ -65,7 +67,6 @@ const REQUIRED_CONSUMER_VALUE_EXPORTS = [
   'Select',
   'SelectableTile',
   'SelectionBar',
-  'StatChipPanel',
   'Status',
   'Switch',
   'SwitchPanel',
@@ -80,6 +81,7 @@ const REQUIRED_CONSUMER_VALUE_EXPORTS = [
   'Upload',
   'WaitMark',
   'clearToasts',
+  'configureDesignSystemLabels',
   'configureLinkRenderer',
   'configureThemeStorage',
   'contrastRatio',
@@ -87,9 +89,11 @@ const REQUIRED_CONSUMER_VALUE_EXPORTS = [
   'getThemeStorageKey',
   'getToastsSnapshot',
   'initTheme',
+  'LabelsProvider',
   'notify',
   'ratioMessageGaugeFillRatio',
   'ratioMessageGaugeMeterTone',
+  'resetDesignSystemLabels',
   'resetThemeState',
   'setThemePreference',
   'statusToneFromBadgeTone',
@@ -131,5 +135,10 @@ describe('design-system public entry point', () => {
     for (const name of REQUIRED_CONSUMER_VALUE_EXPORTS) {
       expect(publicApi).toHaveProperty(name);
     }
+  });
+
+  it('exposes the translation API entry symbols explicitly', () => {
+    expect(publicApi).toHaveProperty('DEFAULT_DESIGN_SYSTEM_LABELS');
+    expect(publicApi).toHaveProperty('useDesignSystemLabels');
   });
 });

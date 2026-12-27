@@ -1,6 +1,6 @@
 // Structure flux rails — Sorties / population list chrome.
 import type { ReactNode } from 'react';
-import { Chip } from '@myclub/design-system';
+import { Chip } from '../../../playup-ui/components/Chip';
 import { PanelHead } from '@myclub/design-system';
 import { CompositionQualifierRuleLabel } from '../composition/CompositionQualifierRuleLabel';
 import { FeedGroupPhaseHead } from '../composition/FeedGroupPhaseHead';

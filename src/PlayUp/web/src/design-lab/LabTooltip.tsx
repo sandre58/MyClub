@@ -1,4 +1,4 @@
-import { Chip } from '@myclub/design-system';
+import { Chip } from '../playup-ui/components/Chip';
 import { Status } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import { PencilIcon } from '../playup-ui/icons/contentIcons';

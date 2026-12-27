@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { CloseIcon } from '../icons/coreIcons';
 import { CheckIcon, CopyIcon } from '../icons/coreIcons';
+import { useDesignSystemLabels } from '../labels';
 import { Tooltip } from './Tooltip';
 
 export type TextInputProps = Omit<
@@ -32,9 +33,9 @@ export function TextInput({
   invalid = false,
   allowClear = false,
   allowCopy = false,
-  clearLabel = 'Vider',
-  copyLabel = 'Copier dans le presse-papiers',
-  copiedLabel = 'Copié',
+  clearLabel,
+  copyLabel,
+  copiedLabel,
   disabled,
   id,
   value,
@@ -42,6 +43,11 @@ export function TextInput({
   onChange,
   ...props
 }: TextInputProps) {
+  const dsLabels = useDesignSystemLabels();
+  const resolvedClearLabel = clearLabel ?? dsLabels.clear;
+  const resolvedCopyLabel = copyLabel ?? dsLabels.copyToClipboard;
+  const resolvedCopiedLabel = copiedLabel ?? dsLabels.copied;
+
   const autoId = useId();
   const inputId = id ?? autoId;
   const controlled = value !== undefined;
@@ -119,12 +125,12 @@ export function TextInput({
         onChange={handleChange}
       />
       {allowCopy ? (
-        <Tooltip content={copied ? copiedLabel : copyLabel}>
+        <Tooltip content={copied ? resolvedCopiedLabel : resolvedCopyLabel}>
           <button
             type="button"
             className="ds-input__affix"
             data-copied={copied ? 'true' : 'false'}
-            aria-label={copied ? copiedLabel : copyLabel}
+            aria-label={copied ? resolvedCopiedLabel : resolvedCopyLabel}
             disabled={disabled || current.length === 0}
             tabIndex={-1}
             onClick={() => {
@@ -138,18 +144,18 @@ export function TextInput({
             )}
             {copied ? (
               <span className="ds-input__affix-tip" role="status">
-                {copiedLabel}
+                {resolvedCopiedLabel}
               </span>
             ) : null}
           </button>
         </Tooltip>
       ) : null}
       {showClear ? (
-        <Tooltip content={clearLabel}>
+        <Tooltip content={resolvedClearLabel}>
           <button
             type="button"
             className="ds-input__affix"
-            aria-label={clearLabel}
+            aria-label={resolvedClearLabel}
             tabIndex={-1}
             onClick={() => emitValue('')}
           >

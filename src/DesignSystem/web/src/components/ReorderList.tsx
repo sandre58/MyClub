@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { CloseIcon } from '../icons/coreIcons';
 import { GripIcon } from '../icons/coreIcons';
+import { useDesignSystemLabels } from '../labels';
 import { Tooltip } from './Tooltip';
 
 export type ReorderListProps<T> = {
@@ -61,10 +62,14 @@ export function ReorderList<T>({
   minMoveIndex = 0,
   disabled = false,
   renderContent,
-  removeLabel = 'Retirer',
-  dragLabel = 'Réordonner',
+  removeLabel,
+  dragLabel,
   'aria-label': ariaLabel,
 }: ReorderListProps<T>) {
+  const dsLabels = useDesignSystemLabels();
+  const resolvedRemoveLabel = removeLabel ?? dsLabels.remove;
+  const resolvedDragLabel = dragLabel ?? dsLabels.reorder;
+
   const dragFrom = useRef<number | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
 
@@ -164,7 +169,7 @@ export function ReorderList<T>({
             tabIndex={disabled ? -1 : 0}
           >
             {draggable ? (
-              <Tooltip content={dragLabel}>
+              <Tooltip content={resolvedDragLabel}>
                 <span
                   className="ds-reorder__handle"
                   aria-hidden="true"
@@ -189,11 +194,11 @@ export function ReorderList<T>({
               {renderContent(item, index)}
             </div>
             {removable ? (
-              <Tooltip content={removeLabel}>
+              <Tooltip content={resolvedRemoveLabel}>
                 <button
                   type="button"
                   className="ds-reorder__remove"
-                  aria-label={removeLabel}
+                  aria-label={resolvedRemoveLabel}
                   onClick={() => onRemove?.(item, index)}
                 >
                   <CloseIcon size="sm" aria-hidden="true" />

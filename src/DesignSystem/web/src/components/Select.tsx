@@ -11,6 +11,7 @@ import {
 import { createPortal } from 'react-dom';
 import { CloseIcon, ChevronDownIcon } from '../icons/coreIcons';
 import { useDismissLayer } from '../useDismissLayer';
+import { useDesignSystemLabels } from '../labels';
 import { usePresence } from '../usePresence';
 import { Tooltip } from './Tooltip';
 
@@ -155,18 +156,22 @@ export function Select({
   value,
   defaultValue = null,
   onChange,
-  placeholder = 'Sélectionner…',
+  placeholder,
   disabled = false,
   invalid = false,
   leadingIcon,
   allowClear = false,
-  clearLabel = 'Vider',
+  clearLabel,
   id,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
   'aria-describedby': ariaDescribedBy,
   className = '',
 }: SelectProps) {
+  const dsLabels = useDesignSystemLabels();
+  const resolvedPlaceholder = placeholder ?? dsLabels.selectPlaceholder;
+  const resolvedClearLabel = clearLabel ?? dsLabels.clear;
+
   const autoId = useId();
   const triggerId = id ?? autoId;
   const listId = `${triggerId}-list`;
@@ -535,14 +540,14 @@ export function Select({
           className="ds-select__value"
           data-empty={selected ? 'false' : 'true'}
         >
-          {selected ? selected.label : placeholder}
+          {selected ? selected.label : resolvedPlaceholder}
         </span>
         {showClear ? (
-          <Tooltip content={clearLabel}>
+          <Tooltip content={resolvedClearLabel}>
             <button
               type="button"
               className="ds-input__affix"
-              aria-label={clearLabel}
+              aria-label={resolvedClearLabel}
               tabIndex={-1}
               onClick={(event) => {
                 event.stopPropagation();

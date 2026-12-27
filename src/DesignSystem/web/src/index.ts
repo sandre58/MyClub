@@ -36,12 +36,7 @@ export {
 } from './components/Tooltip';
 
 export { Alert, type AlertProps, type AlertTone } from './components/Alert';
-export {
-  Chip,
-  StatChipPanel,
-  type ChipTone,
-  type StatChipTone,
-} from './components/Chip';
+export { Chip, type ChipTone } from './components/Chip';
 export {
   ChoiceSwatch,
   ChoiceTile,
@@ -179,3 +174,12 @@ export {
   type ResolvedTheme,
   type ThemePreference,
 } from './theme';
+
+export type { DesignSystemLabels } from './labels/types';
+export { DEFAULT_DESIGN_SYSTEM_LABELS } from './labels/defaultLabels';
+export {
+  configureDesignSystemLabels,
+  resetDesignSystemLabels,
+  useDesignSystemLabels,
+} from './labels/context';
+export { LabelsProvider } from './labels/LabelsProvider';

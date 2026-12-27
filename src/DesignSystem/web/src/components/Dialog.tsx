@@ -13,6 +13,7 @@ import { usePresence } from '../usePresence';
 import { useDismissLayer } from '../useDismissLayer';
 import { getFocusableElements, useFocusTrap } from '../useFocusTrap';
 import { acquireBodyScrollLock } from '../bodyScrollLock';
+import { useDesignSystemLabels } from '../labels';
 import { Tooltip } from './Tooltip';
 
 export type DialogSize = 'sm' | 'md' | 'lg';
@@ -109,10 +110,12 @@ export function Dialog({
   trapFocus = true,
   returnFocusRef,
   size = 'sm',
-  closeLabel = 'Fermer',
+  closeLabel,
   initialFocus = 'body',
   focusKey,
 }: DialogProps) {
+  const dsLabels = useDesignSystemLabels();
+  const resolvedCloseLabel = closeLabel ?? dsLabels.close;
   const titleId = useId();
   const descriptionId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -286,12 +289,12 @@ export function Dialog({
               </p>
             ) : null}
           </div>
-          <Tooltip content={closeLabel}>
+          <Tooltip content={resolvedCloseLabel}>
             <button
               ref={closeButtonRef}
               type="button"
               className="ds-btn ds-btn--ghost ds-icon-button"
-              aria-label={closeLabel}
+              aria-label={resolvedCloseLabel}
               disabled={closeDisabled}
               onClick={onClose}
             >

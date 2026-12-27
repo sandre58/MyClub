@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Chip } from '@myclub/design-system';
+import { Chip } from '../../playup-ui/components/Chip';
 import { Meter, type MeterTone } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import { MatchRulesIcon, TimerIcon } from '../../playup-ui/icons/contentIcons';

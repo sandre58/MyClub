@@ -1,12 +1,8 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TeamCrest } from '../../playup-ui/TeamCrest';
-import {
-  PanelHead,
-  StatChipPanel,
-  TextLink,
-  Tooltip,
-} from '@myclub/design-system';
+import { PanelHead, TextLink, Tooltip } from '@myclub/design-system';
+import { StatChipPanel } from '../../playup-ui/components/Chip';
 import {
   OverviewAttentionIcon,
   RegulationIcon,

@@ -30,6 +30,7 @@ Stylesheet order (`src/playup.css`): `DesignSystem/web/src/index.css` → `app-t
 **Injection points** (the app wires them once in `main.tsx`):
 
 - **Links** — `configureLinkRenderer(renderLink)` once at startup (or `LinkProvider` for a subtree); `TextLink` renders through it (plain `<a href>` by default). Play'Up: `playup-ui/routerLink.tsx` (react-router), wired in `main.tsx` and `test/setup.tsx`.
+- **Built-in labels** — `LabelsProvider` (or `configureDesignSystemLabels`) supplies localized chrome (`close`, `increment`, color-picker `aria-label`s, …). Play'Up: `DesignSystemLabelsBridge` in `main.tsx` maps the `ds` i18n namespace into the provider so language preference updates portaled UI. Per-component props (`closeLabel`, `incrementLabel`, …) still win.
 - **Theme storage key** — `configureThemeStorage('playup:theme')` before `initTheme()` (default `ds:theme`).
 - **Brand marks** — `WaitMark mark={…}`, `Upload fallback={…}`: the DS takes a node, the app passes its lockup / crest (`playup-ui/components/WaitMark.tsx`).
 - **Font** — the DS defaults `--font-sans` to the platform UI font; the app sets its face and loads it (`app-theme/typography.css`, `app-theme/fonts.ts`).
@@ -181,7 +182,7 @@ Do not collapse them: pulse activity ≠ tone chip.
 - **Other interactives** (buttons, links, tabs, choice tiles, checkboxes…): unchanged outer `--focus-halo` on `:focus-visible` only.
 - **Clipping:** `.ds-dialog__body` and `.ds-scroll-safe` use negative margin + padding from `--focus-ring-extent` so halos are not clipped in dialogs and internal scroll lists.
 - **`forced-colors`:** `outline: 2px solid CanvasText` on `:focus-visible` and `.ds-input:focus-within` (Windows High Contrast ignores box-shadow).
-- **Measured contrast (WCAG, outer ring vs adjacent fill):** surface **5.55:1**; canvas **5.17:1**; chrome **3.23:1** — all ≥ 3:1.
+- **Measured contrast (WCAG, outer ring vs adjacent fill, Play'Up light `slate.css`):** surface **6.10:1**; canvas **5.49:1**; chrome **2.02:1**. `paletteContrast.ts` / CI enforce focus on canvas and surface (≥ 3:1); chrome is not in that contract and is below 3:1 with the current Slate focus on navy chrome.
 - Selectable tiles (family **B**) move the halo to the tile container via `:has(.ds-selectable-tile__trigger:focus-visible)` — `foundations/selectable-tile.css`.
 - Do not page-local override focus chrome on `.ds-*` controls; adjust tokens or the foundation recipe instead.
 
@@ -304,7 +305,8 @@ Fully rounded ends (`border-radius: 999px`) stay **local** where needed (progres
 
 ## Icons
 
-- SoT wrappers: `src/DesignSystem/web/src/icons/` — `Icon.tsx` + `contentIcons` / `shellIcons` / `metaIcons` / `toastIcons`.
+- Core (`src/DesignSystem/web/src/icons/`): `Icon.tsx`, `coreIcons.tsx`, `toastIcons.tsx` (package `@myclub/design-system`).
+- Play'Up product sets (`src/playup-ui/icons/`): `contentIcons.tsx`, `shellIcons.tsx`, `metaIcons.tsx`.
 - Pages and shell **must not** import `lucide-react` directly; add a named wrapper when a glyph is missing.
 - `design-lab/` may still import Lucide for playground specimens (prefer wrappers when they already exist).
 - Naming & placement rules: [conventions.md](./conventions.md) · Cursor rule `09-icons`.
