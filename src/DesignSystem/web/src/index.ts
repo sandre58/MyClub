@@ -12,17 +12,17 @@ export { contrastRatio } from './colorMath';
 export {
   useClearMutationsOnOpen,
   type ResettableMutation,
-} from './useClearMutationsOnOpen';
-export { useDiscardConfirm } from './useDiscardConfirm';
+} from './hooks/useClearMutationsOnOpen';
+export { useDiscardConfirm } from './hooks/useDiscardConfirm';
 export {
   useDismissLayer,
   type UseDismissLayerOptions,
-} from './useDismissLayer';
-export { useFocusTrap } from './useFocusTrap';
-export { usePresence, type PresenceState } from './usePresence';
-export { useOpenEdge, useSyncWhen } from './useRenderSync';
+} from './hooks/useDismissLayer';
+export { useFocusTrap } from './hooks/useFocusTrap';
+export { usePresence, type PresenceState } from './hooks/usePresence';
+export { useOpenEdge, useSyncWhen } from './hooks/useRenderSync';
 
-export { clearToasts, getToastsSnapshot, notify } from './toastStore';
+export { clearToasts, getToastsSnapshot, notify } from './stores/toastStore';
 
 export {
   TOOLTIP_DELAY_CLOSE_MS,

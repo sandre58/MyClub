@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useRef, useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { __resetBodyScrollLockForTests } from '../bodyScrollLock';
-import { clearToasts, notify } from '../toastStore';
+import { clearToasts, notify } from '../stores/toastStore';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Dialog } from './Dialog';
 import { Toaster } from './Toaster';

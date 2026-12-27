@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { pushDismissLayer } from './dismissStack';
+import { pushDismissLayer } from '../dismissStack';
 
 export type UseDismissLayerOptions = {
   /**

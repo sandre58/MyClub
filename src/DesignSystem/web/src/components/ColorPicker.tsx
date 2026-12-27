@@ -5,7 +5,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { useDesignSystemLabels } from '../labels';
-import { useSyncWhen } from '../useRenderSync';
+import { useSyncWhen } from '../hooks/useRenderSync';
 import { CloseIcon } from '../icons/coreIcons';
 import { PipetteIcon } from '../icons/coreIcons';
 import { TextInput } from './TextInput';
