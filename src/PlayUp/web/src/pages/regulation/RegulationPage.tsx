@@ -200,7 +200,7 @@ function FrameCard({
   children: ReactNode;
 }) {
   return (
-    <FormSection icon={icon} title={title}>
+    <FormSection icon={icon} title={title} headingLevel={2}>
       {children}
     </FormSection>
   );

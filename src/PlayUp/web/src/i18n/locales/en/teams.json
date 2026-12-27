@@ -4,6 +4,7 @@
   "plateauStillNeeded_other": "{{count}} more teams needed",
   "plateauMinimumReached": "✓ Minimum reached",
   "plateauCapReached": "Maximum capacity reached",
+  "plateauGaugeLabel": "Registered teams",
   "plateauMinMarker": "min. {{min}}",
   "plateauPlacesAvailable_one": "{{count}} place available",
   "plateauPlacesAvailable_other": "{{count}} places available",

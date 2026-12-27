@@ -1270,6 +1270,7 @@ function TeamsPlateauReading({
           <Meter
             ratio={fillRatio}
             tone={meterTone}
+            aria-label={t('plateauGaugeLabel')}
             aria-valuemin={0}
             aria-valuemax={maximumTeams}
             aria-valuenow={occupyingCount}

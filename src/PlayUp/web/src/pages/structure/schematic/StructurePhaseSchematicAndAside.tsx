@@ -244,10 +244,7 @@ export function StructurePhaseSchematicAndAside({
             />
             {shouldShowMatchsSection(stage) ? (
               <div className="structure-phase-operational-bar">
-                <section
-                  className="structure-fiche-section structure-fiche-section--operational"
-                  aria-labelledby="aside-matchs-heading"
-                >
+                <div className="structure-fiche-section structure-fiche-section--operational">
                   <StructurePhaseOperationalStrip
                     layoutVariant="aside-matchs"
                     placement={placementOperationalProps}
@@ -262,7 +259,7 @@ export function StructurePhaseSchematicAndAside({
                     }
                     drawApplied={stageHasAppliedDraw}
                   />
-                </section>
+                </div>
               </div>
             ) : null}
           </div>
