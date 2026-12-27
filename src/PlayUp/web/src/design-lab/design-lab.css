@@ -596,6 +596,28 @@
   flex-direction: column;
   gap: var(--space-16);
   padding: var(--space-16);
+  min-width: 0;
+}
+
+.dlab-form__panel[aria-label='OutcomePoints'] {
+  grid-column: 1 / -1;
+  max-width: 28rem;
+}
+
+.dlab-form__panel[aria-label='OutcomePoints'] .ds-outcome-points {
+  grid-template-columns: 1fr;
+}
+
+.dlab-form__panel[aria-label='OutcomePoints'] .ds-outcome-points__card {
+  min-width: 0;
+}
+
+.dlab-form__panel[aria-label='OutcomePoints'] .ds-outcome-points__value {
+  min-width: 0;
+}
+
+.dlab-form__panel[aria-label='OutcomePoints'] .ds-input-number--split {
+  width: 100%;
 }
 
 .dlab-form__panel--compose {
