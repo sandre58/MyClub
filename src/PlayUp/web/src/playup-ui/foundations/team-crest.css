@@ -94,3 +94,10 @@
 .team-crest--e {
   color: var(--color-error-strong);
 }
+
+/* Upload picture-card preview (teams logo field). */
+.ds-upload__preview .team-crest,
+.ds-upload__preview .team-crest--lg {
+  width: 70%;
+  height: auto;
+}

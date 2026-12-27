@@ -21,6 +21,39 @@ const ALLOWED_PACKAGES = [
 const SPECIFIER =
   /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|@import\s+|vi\.mock\(\s*)['"]([^'"]+)['"]/g;
 
+/** Product-only markers that belong in Play'Up `playup-ui/`, not the shared package. */
+const FORBIDDEN_PRODUCT_VOCABULARY: Array<{
+  label: string;
+  pattern: RegExp;
+  files?: (rel: string) => boolean;
+}> = [
+  { label: 'pu- class prefix', pattern: /\bpu-[a-z]/ },
+  {
+    label: 'shell-header__ (product chrome)',
+    pattern: /\.shell-header__/,
+  },
+  { label: 'matches-link', pattern: /\bmatches-link\b/ },
+  { label: 'schematic-case-tip', pattern: /\bschematic-case-tip\b/ },
+  { label: 'ds-outcome-points', pattern: /\bds-outcome-points\b/ },
+  { label: 'ds-placed-hint', pattern: /\bds-placed-hint\b/ },
+  {
+    label: 'ds-dropdown-button__item-secondary-team',
+    pattern: /\bds-dropdown-button__item-secondary-team\b/,
+  },
+  { label: 'team-crest', pattern: /\bteam-crest\b/ },
+  { label: 'ds-chip--win', pattern: /\.ds-chip--win\b/ },
+  { label: 'ds-chip--draw', pattern: /\.ds-chip--draw\b/ },
+  { label: 'ds-chip--loss', pattern: /\.ds-chip--loss\b/ },
+  { label: 'ds-chip-panel--win', pattern: /\.ds-chip-panel--win\b/ },
+  { label: 'ds-chip-panel--draw', pattern: /\.ds-chip-panel--draw\b/ },
+  { label: 'ds-chip-panel--loss', pattern: /\.ds-chip-panel--loss\b/ },
+  {
+    label: 'Chip outcome tones',
+    pattern: /'win'\s*\|\s*'draw'\s*\|\s*'loss'/,
+    files: (rel) => rel === 'components/Chip.tsx',
+  },
+];
+
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
@@ -52,19 +85,28 @@ function violations(): string[] {
   return found;
 }
 
+function productVocabularyLeaks(): string[] {
+  const leaks: string[] = [];
+  for (const file of files(root)) {
+    if (file.includes('.test.')) continue;
+    const rel = relative(root, file).replaceAll('\\', '/');
+    const text = readFileSync(file, 'utf8');
+    for (const rule of FORBIDDEN_PRODUCT_VOCABULARY) {
+      if (rule.files && !rule.files(rel)) continue;
+      if (rule.pattern.test(text)) {
+        leaks.push(`${rel} (${rule.label})`);
+      }
+    }
+  }
+  return leaks;
+}
+
 describe('design-system boundary', () => {
   it('imports nothing outside the package except react, lucide-react, test tools (and node: in testing/)', () => {
     expect(violations()).toEqual([]);
   });
 
   it('carries no product vocabulary in class names', () => {
-    const leaks = files(root)
-      .filter((file) => !file.includes('.test.'))
-      .flatMap((file) =>
-        [...readFileSync(file, 'utf8').matchAll(/\bpu-[a-z]/g)].map(() =>
-          relative(root, file),
-        ),
-      );
-    expect(leaks).toEqual([]);
+    expect(productVocabularyLeaks()).toEqual([]);
   });
 });
