@@ -1,9 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TextInput } from './TextInput';
 
 describe('TextInput', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   it('clears the value when the clear control is clicked', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
