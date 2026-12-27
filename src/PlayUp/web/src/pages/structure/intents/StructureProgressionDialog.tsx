@@ -271,16 +271,12 @@ export function StructureProgressionDialog({
   const progressionHydrateKey = [
     stage.stageId,
     sourceSchematicQuery.isLoading ? 'loading' : 'ready',
-    mutation.isPending ? 'p' : '',
-    mutation.isSuccess ? 's' : '',
     JSON.stringify(stage.progressionIntents ?? []),
   ].join('|');
 
+  // A save attempt may not reset the draft.
   useSyncWhen(
-    open &&
-      !sourceSchematicQuery.isLoading &&
-      !mutation.isPending &&
-      !mutation.isSuccess,
+    open && !sourceSchematicQuery.isLoading,
     progressionHydrateKey,
     () => {
       const fromIntents = stage.progressionIntents ?? [];

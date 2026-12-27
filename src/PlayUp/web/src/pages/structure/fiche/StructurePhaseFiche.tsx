@@ -313,6 +313,10 @@ export function StructurePhaseFiche({
     data.competitionId,
     stage?.stageId ?? '',
   );
+  // The mutation outlives a phase change; its error belongs to one phase only.
+  const [cancelStartStageId, setCancelStartStageId] = useState<string | null>(
+    null,
+  );
 
   useStructurePhaseDeepLink({
     stage,
@@ -752,12 +756,18 @@ export function StructurePhaseFiche({
         codes={codes}
         data={data}
         stage={stage}
-        onCancelStart={() =>
-          stageLifecycleMutation.mutate('RevertToReadyStage')
-        }
+        onCancelStart={() => {
+          setCancelStartStageId(stage.stageId);
+          stageLifecycleMutation.mutate('RevertToReadyStage');
+        }}
         cancelStartPending={
           stageLifecycleMutation.isPending &&
           stageLifecycleMutation.variables === 'RevertToReadyStage'
+        }
+        cancelStartError={
+          cancelStartStageId === stage.stageId
+            ? stageLifecycleMutation.error
+            : null
         }
       />
     );

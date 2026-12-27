@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSyncWhen } from '@myclub/design-system';
+import { useSyncWhen, useDismissLayer } from '@myclub/design-system';
 import {
   addDeclaredMember,
   removeDeclaredMember,
@@ -258,6 +258,14 @@ export function TeamRosterDrawer({
     setPendingRenameId(null);
     setRenameDraft('');
   }
+
+  // Above the page's selection layer, so Escape closes these first.
+  useDismissLayer(pendingRenameId != null, () => {
+    if (!renameMutation.isPending) {
+      clearRowEditors();
+    }
+  });
+  useDismissLayer(staffMenuOpen, () => setStaffMenuOpen(false));
 
   function submitAdd(role: DeclaredMemberRole) {
     const name = displayName.trim();

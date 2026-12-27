@@ -134,26 +134,18 @@ export function StructureFinalRankingDialog({
   const placementHydrateKey = [
     stage.stageId,
     overviewQuery.isLoading ? 'loading' : 'ready',
-    mutation.isPending ? 'p' : '',
-    mutation.isSuccess ? 's' : '',
     JSON.stringify(stage.finalRankings ?? []),
   ].join('|');
 
-  useSyncWhen(
-    open &&
-      !overviewQuery.isLoading &&
-      !mutation.isPending &&
-      !mutation.isSuccess,
-    placementHydrateKey,
-    () => {
-      const existing = stage.finalRankings ?? [];
-      const next = existing.length > 0 ? cardsFromApiPaths(existing) : [];
-      setCards(next);
-      setBaselineSerialized(serializeCards(next));
-      setSessionReady(true);
-      resetDiscard();
-    },
-  );
+  // A save attempt may not reset the draft.
+  useSyncWhen(open && !overviewQuery.isLoading, placementHydrateKey, () => {
+    const existing = stage.finalRankings ?? [];
+    const next = existing.length > 0 ? cardsFromApiPaths(existing) : [];
+    setCards(next);
+    setBaselineSerialized(serializeCards(next));
+    setSessionReady(true);
+    resetDiscard();
+  });
 
   const canAddNew = sourceOptions.length > 0;
   const canRemediate = cards.length > 0;

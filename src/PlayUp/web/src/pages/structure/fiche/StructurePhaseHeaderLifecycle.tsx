@@ -38,14 +38,6 @@ export function StructurePhaseHeaderLifecycle({
           competitionStatus={competitionStatus}
           part="header"
         />
-        <div className="structure-fiche__header-lifecycle-messages">
-          <StructurePhaseDraftMatchsPrepare
-            competitionId={competitionId}
-            stage={stage}
-            competitionStatus={competitionStatus}
-            part="headerAlerts"
-          />
-        </div>
       </HeaderLifecycleChrome>
     );
   }
@@ -62,14 +54,6 @@ export function StructurePhaseHeaderLifecycle({
         productionBusy={productionBusy}
         part="header"
       />
-      <div className="structure-fiche__header-lifecycle-messages">
-        <StructurePhaseMatchsLifecycleBlock
-          competitionId={competitionId}
-          stage={stage}
-          productionBusy={productionBusy}
-          part="headerAlerts"
-        />
-      </div>
     </HeaderLifecycleChrome>
   );
 }

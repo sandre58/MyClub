@@ -5,10 +5,14 @@ import i18n from '../i18n';
 
 type PageErrorBoundaryProps = {
   children: ReactNode;
+  /** A new value (the pathname) leaves the error screen. */
+  resetKey: string;
 };
 
 type PageErrorBoundaryState = {
   hasError: boolean;
+  /** `resetKey` the error screen belongs to; null until it is recorded. */
+  failedKey: string | null;
 };
 
 /**
@@ -18,10 +22,25 @@ export class PageErrorBoundary extends Component<
   PageErrorBoundaryProps,
   PageErrorBoundaryState
 > {
-  state: PageErrorBoundaryState = { hasError: false };
+  state: PageErrorBoundaryState = { hasError: false, failedKey: null };
 
   static getDerivedStateFromError(): PageErrorBoundaryState {
-    return { hasError: true };
+    return { hasError: true, failedKey: null };
+  }
+
+  static getDerivedStateFromProps(
+    props: PageErrorBoundaryProps,
+    state: PageErrorBoundaryState,
+  ): Partial<PageErrorBoundaryState> | null {
+    if (!state.hasError) {
+      return null;
+    }
+    if (state.failedKey === null) {
+      return { failedKey: props.resetKey };
+    }
+    return state.failedKey === props.resetKey
+      ? null
+      : { hasError: false, failedKey: null };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
@@ -29,7 +48,7 @@ export class PageErrorBoundary extends Component<
   }
 
   private handleRetry = () => {
-    this.setState({ hasError: false });
+    this.setState({ hasError: false, failedKey: null });
   };
 
   render() {

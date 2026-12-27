@@ -79,6 +79,9 @@ export function ShellHeader({
     presentableAttentionSituations(attentionWireItems, attentionPresentation),
   );
   const competitionStatus = status;
+  // Stays true while a retry is in flight, so the trigger does not flicker.
+  const attentionFailed =
+    !attentionQuery.data && attentionQuery.errorUpdateCount > 0;
   const periodLabel = formatCompetitionPeriod(
     scheduledStart,
     scheduledEnd,
@@ -124,6 +127,7 @@ export function ShellHeader({
         <AttentionTrigger
           buttonRef={attentionTriggerRef}
           count={attentionCount}
+          failed={attentionFailed}
           severityTone={attentionTone}
           drawerId={attentionDrawerId}
           drawerOpen={attentionDrawerOpen}
@@ -282,6 +286,7 @@ function ShellHeaderStatusBadge({
 
 function AttentionTrigger({
   count,
+  failed,
   severityTone,
   drawerId,
   drawerOpen,
@@ -289,6 +294,7 @@ function AttentionTrigger({
   buttonRef,
 }: {
   count: number;
+  failed: boolean;
   severityTone: 'blocking' | 'warning';
   drawerId?: string;
   drawerOpen: boolean;
@@ -297,8 +303,11 @@ function AttentionTrigger({
 }) {
   const { t } = useTranslation('shell');
   const hasAttention = count > 0;
-  const accessibleLabel = t('attention.trigger', { count });
-  const tooltipLabel = t('attention.label');
+  const canOpen = hasAttention || failed;
+  const accessibleLabel = failed
+    ? t('attention.loadError')
+    : t('attention.trigger', { count });
+  const tooltipLabel = failed ? t('attention.loadError') : t('attention.label');
 
   return (
     <Tooltip content={tooltipLabel}>
@@ -306,18 +315,26 @@ function AttentionTrigger({
         ref={buttonRef}
         type="button"
         className="ds-shell-header__bell ds-btn ds-btn--ghost ds-icon-button shell-header__attention shell-header__icon-control"
-        aria-expanded={hasAttention ? drawerOpen : undefined}
-        aria-haspopup={hasAttention ? 'dialog' : undefined}
-        aria-controls={hasAttention ? drawerId : undefined}
+        aria-expanded={canOpen ? drawerOpen : undefined}
+        aria-haspopup={canOpen ? 'dialog' : undefined}
+        aria-controls={canOpen ? drawerId : undefined}
         aria-label={accessibleLabel}
-        disabled={!hasAttention}
-        onClick={hasAttention ? onClick : undefined}
+        disabled={!canOpen}
+        onClick={canOpen ? onClick : undefined}
       >
         <AttentionBellIcon
           size="lg"
           className="shell-header__attention-icon"
           aria-hidden="true"
         />
+        {failed && (
+          <span
+            className="ds-shell-header__badge ds-shell-header__badge--warning"
+            aria-hidden="true"
+          >
+            !
+          </span>
+        )}
         {hasAttention && (
           <span
             className={`ds-shell-header__badge ds-num ds-shell-header__badge--${severityTone}`}

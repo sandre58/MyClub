@@ -180,6 +180,7 @@ export function StructurePhaseFicheHeader({
         <div className="structure-fiche__header-row structure-fiche__header-row--lifecycle">
           <div className="structure-fiche__header-lifecycle-cluster">
             <StructurePhaseHeaderLifecycle
+              key={stage.stageId}
               competitionId={competitionId}
               stage={stage}
               competitionStatus={competitionStatus}
