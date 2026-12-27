@@ -33,16 +33,16 @@ body:has(.shell),
  * on-chrome / local colors. Exit links carry their own color.
  */
 /* prettier-ignore */
-.shell-main a:not(.ds-btn):not(.ds-text-link):not(.ds-back-link),
-.ds-preview a:not(.ds-btn):not(.ds-text-link):not(.ds-back-link) {
+.shell-main a:not(.ds-btn):not(.ds-text-link):not(.ds-back-link):not(.ds-shell-rail__brand):not(.ds-shell-rail__link),
+.ds-preview a:not(.ds-btn):not(.ds-text-link):not(.ds-back-link):not(.ds-shell-rail__brand):not(.ds-shell-rail__link) {
   color: var(--color-ink);
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.18em;
 }
 
 /* prettier-ignore */
-.shell-main a:not(.ds-btn):not(.ds-text-link):not(.ds-back-link):hover,
-.ds-preview a:not(.ds-btn):not(.ds-text-link):not(.ds-back-link):hover {
+.shell-main a:not(.ds-btn):not(.ds-text-link):not(.ds-back-link):not(.ds-shell-rail__brand):not(.ds-shell-rail__link):hover,
+.ds-preview a:not(.ds-btn):not(.ds-text-link):not(.ds-back-link):not(.ds-shell-rail__brand):not(.ds-shell-rail__link):hover {
   color: var(--color-ink);
   text-decoration-thickness: 0.12em;
 }
