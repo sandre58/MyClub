@@ -38,24 +38,26 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
-    builder.Host.UseSerilog(static (context, services, configuration) =>
-    {
-        configuration
-            .ReadFrom.Configuration(context.Configuration)
-            .ReadFrom.Services(services)
-            .Enrich.FromLogContext();
+    builder.Host.UseSerilog(
+        static (context, services, configuration) =>
+        {
+            configuration
+                .ReadFrom.Configuration(context.Configuration)
+                .ReadFrom.Services(services)
+                .Enrich.FromLogContext();
 
-        if (context.HostingEnvironment.IsDevelopment())
-        {
-            configuration.WriteTo.Console(
-                outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj} {Properties:j}{NewLine}{Exception}",
-                formatProvider: CultureInfo.InvariantCulture);
-        }
-        else
-        {
-            configuration.WriteTo.Console(new CompactJsonFormatter());
-        }
-    }, preserveStaticLogger: true);
+            if (context.HostingEnvironment.IsDevelopment())
+            {
+                configuration.WriteTo.Console(
+                    outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj} {Properties:j}{NewLine}{Exception}",
+                    formatProvider: CultureInfo.InvariantCulture);
+            }
+            else
+            {
+                configuration.WriteTo.Console(new CompactJsonFormatter());
+            }
+        },
+        preserveStaticLogger: true);
 
     var connectionString = builder.Configuration.GetConnectionString("PlayUp")
                            ?? throw new InvalidOperationException("Connection string 'PlayUp' is not configured.");
