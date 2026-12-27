@@ -82,7 +82,7 @@ Chosen in the Design Lab among scoped candidates (light and dark, live WCAG rati
 | Surface            | Role                                                                                                                  |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | `/dev/foundations` | Atom / token playground (Status, icons, crest, density, buttons CSS). **Not** the Form/Dialog/Toast specimen gallery. |
-| `/design-lab`      | Compositions + **specimens of real DS components** (Form, Dialog, Toast, …).                                          |
+| `/design-lab`      | Compositions + **specimens of real DS components** (Button, Form, Dialog, Toast, …).                                  |
 | Product            | Consumes DS; must adopt form stack for new/edited forms.                                                              |
 
 ### Design Lab anti-drift
@@ -90,10 +90,19 @@ Chosen in the Design Lab among scoped candidates (light and dark, live WCAG rati
 - Specimens import DS components only.
 - `design-lab.css` = harness (bar, viewport, boards) — never a parallel Input/Select/Dialog stylesheet.
 
+## Button
+
+- Canonical: `components/Button.tsx` + `foundations/actions.css` (`.ds-btn`, icon toolbars).
+- **React `Button`** composes the existing classes — variants (`primary`, `secondary`, `ghost`, `destructive`, `attention`), `size="sm"`, leading `icon`, `iconOnly` (+ `iconDensity` / `iconTone`), and `pending` (spinner + label, `disabled` + `aria-busy`). Navigation: optional `to` renders through the app link renderer (styled anchor); pending/disabled falls back to a disabled `<button>`.
+- **Icon-only** controls require an accessible name (`aria-label`). Pair with `Tooltip` for hint copy when useful.
+- **Pending** on mutations: pass `pending` and usually `pendingLabel`; do not hand-roll spinner/disabled wiring in new code.
+- Interactive specimen: Design Lab surface **Button** only. `/dev/foundations` still demonstrates raw CSS for atoms.
+- Adopt **`Button` in new code**; migrate hand-authored `ds-btn` markup when a product task already touches the page (no big-bang).
+
 ## Dialog
 
 - Canonical: `components/Dialog.tsx` + `foundations/dialog.css`.
-- **Portal:** `createPortal` to `document.body` so `z-index: 40` stacks above shell chrome (workspace `isolation` no longer traps the overlay). Sibling portal hosts (toaster, tooltip, popover, select dropdown) stay outside the dialog `inert` walk.
+- **Portal:** `createPortal` to `document.body` so `--z-index-dialog` (40) stacks above shell chrome (workspace `isolation` no longer traps the overlay). Sibling portal hosts (toaster, tooltip, popover, select dropdown) stay outside the dialog `inert` walk. Full stack: `tokens/layer.css`.
 - **Close = icon X**; accessible name via `closeLabel` (default « Fermer »). Do **not** replace with a text « Fermer » button.
 - **Footer actions.** One right-aligned group. Order: destructive (`.ds-btn--destructive`) first, then a `--space-16` gap, then secondary actions, then the primary (`.ds-btn--primary`) last. Close stays the header X.
 - **Initial focus.** Default `initialFocus="body"` focuses the first control in the body, then the footer rule below. `initialFocus="footer"` uses that footer rule only: focus never lands in the body. `pickFooterInitialFocus` order: enabled `.ds-btn--primary`, then the first enabled footer button that is neither primary nor destructive, then the header close X. Never a destructive button. Never the body. Pass `focusKey` to apply that focus again while the dialog stays open. The Structure draw dialog is the only product surface that sets `initialFocus="footer"`. `ConfirmDialog` keeps the default body path; its message is not focusable, so a danger confirm follows the same footer rule and focuses the ghost cancel (then X), not the destructive confirm.
@@ -134,7 +143,7 @@ Chosen in the Design Lab among scoped candidates (light and dark, live WCAG rati
 ## Toast
 
 - `Toaster` + `toastStore` (`notify`) + `foundations/toast.css`.
-- Mount from `ShellMain` (or Design Lab); the component portals to `document.body` at `z-index: 45` so toasts stay above portaled dialogs.
+- Mount from `ShellMain` (or Design Lab); the component portals to `document.body` at `--z-index-toast` (45) so toasts stay above portaled dialogs.
 - Specimen: Design Lab **Toast**. Contract: Notion Toast decision.
 - Soft fill ≈ **16%** tone wash (icon + progress carry tone; no border). Docs previously said ~8% — CSS recipe is the SoT.
 

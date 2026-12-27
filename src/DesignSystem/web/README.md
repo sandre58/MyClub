@@ -60,6 +60,9 @@ Sources are consumed directly by Vite and TypeScript (no build step).
   `src/foundations/forms/*.css` — one sheet per component (same cascade order
   as the former monolith).
 - `src/hooks/` — shared React hooks (`useDismissLayer`, `usePresence`, …).
+- `src/overlayPlacement.ts` — anchored overlay placement + listener wiring
+  (Popover, Select, Tooltip). `src/overlayZIndex.ts` mirrors `tokens/layer.css`
+  for inline `zIndex`; CSS uses `--z-index-*` on portaled surfaces.
 - `src/stores/` — module stores (`toastStore`, `tooltipStore`).
 
 ## Checks

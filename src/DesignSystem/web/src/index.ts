@@ -37,6 +37,14 @@ export {
 
 export { Alert, type AlertProps, type AlertTone } from './components/Alert';
 export { BackLink, type BackLinkProps } from './components/BackLink';
+export {
+  Button,
+  type ButtonIconDensity,
+  type ButtonIconTone,
+  type ButtonProps,
+  type ButtonSize,
+  type ButtonVariant,
+} from './components/Button';
 export { Chip, type ChipTone } from './components/Chip';
 export {
   ChoiceSwatch,

@@ -6,7 +6,7 @@
 .ds-dialog {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: var(--z-index-dialog);
   display: flex;
   align-items: center;
   justify-content: center;
