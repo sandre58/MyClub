@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { fetchStageSchematic } from '../../../api';
 import { orderBracketPairsForProgressionExpand } from '../structureOrdinalCompare';
 import { ChoiceTile } from '@myclub/design-system';
+import { ChoiceTileGroup } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
 import { Select } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
@@ -363,10 +364,9 @@ export function StructureProgressionIntentEditor({
         feedsLabel={t('progression.feeds')}
         source={
           <>
-            <div
+            <ChoiceTileGroup
               className="structure-qualification__scope-tiles"
               data-count="2"
-              role="radiogroup"
               aria-label={t('progression.outcome')}
             >
               <ChoiceTile
@@ -389,7 +389,7 @@ export function StructureProgressionIntentEditor({
                   applyOutcome('Loser');
                 }}
               />
-            </div>
+            </ChoiceTileGroup>
 
             {showRoundField ? (
               <>
@@ -443,10 +443,9 @@ export function StructureProgressionIntentEditor({
                 {t('progression.emptyNoPeerBody')}
               </p>
             ) : (
-              <div
+              <ChoiceTileGroup
                 className="structure-qualification__scope-tiles"
                 data-count={String(Math.min(peerStages.length, 3))}
-                role="radiogroup"
                 aria-label={t('progression.destinationPhase')}
               >
                 {peerStages.map((peer) => (
@@ -462,14 +461,13 @@ export function StructureProgressionIntentEditor({
                     }}
                   />
                 ))}
-              </div>
+              </ChoiceTileGroup>
             )}
 
             {showKindChoice && destStageId ? (
-              <div
+              <ChoiceTileGroup
                 className="structure-qualification__scope-tiles"
                 data-count="2"
-                role="radiogroup"
                 aria-label={t('progression.destinationKind')}
               >
                 <ChoiceTile
@@ -492,7 +490,7 @@ export function StructureProgressionIntentEditor({
                     setTargetKind('place');
                   }}
                 />
-              </div>
+              </ChoiceTileGroup>
             ) : null}
 
             {swissChooser ? (

@@ -6,6 +6,7 @@
 import { useId, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceTile } from '@myclub/design-system';
+import { ChoiceTileGroup } from '@myclub/design-system';
 import { Select } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import { ToastToneIcon } from '@myclub/design-system';
@@ -125,10 +126,9 @@ export function SwissCaseDestinationChoice({
 
   return (
     <>
-      <div
+      <ChoiceTileGroup
         className="structure-qualification__scope-tiles"
         data-count="2"
-        role="radiogroup"
         aria-label={t(`${copyPrefix}.destinationKind`)}
       >
         {wrapTile(
@@ -141,7 +141,7 @@ export function SwissCaseDestinationChoice({
           grainSwitchLocked && grain !== 'case',
           grainLockMessage,
         )}
-      </div>
+      </ChoiceTileGroup>
       {grain !== 'case' ? null : loading ? (
         <ul
           className="structure-qualification__place-map structure-qualification__place-map--skeleton"

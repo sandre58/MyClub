@@ -1,4 +1,7 @@
 {
+  "pageTitle": {
+    "home": "Home"
+  },
   "navigation": {
     "overview": "Overview",
     "structure": "Structure",

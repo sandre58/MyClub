@@ -1,4 +1,12 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  type ComponentPropsWithRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { CheckIcon } from '../icons/coreIcons';
 
 export type ChoiceTileProps = {
@@ -15,7 +23,7 @@ export type ChoiceTileProps = {
    */
   leadingPlacement?: 'start' | 'above';
   disabled?: boolean;
-  /** `radio` for single-select groups; default `checkbox`. */
+  /** Defaults to `radio` inside a single-choice `ChoiceTileGroup`, else `checkbox`. */
   role?: 'checkbox' | 'radio';
   /** Locked at capacity but still keyboard-reachable (`aria-disabled`). */
   unavailable?: boolean;
@@ -47,7 +55,7 @@ export function ChoiceTile({
   leading,
   leadingPlacement = 'start',
   disabled = false,
-  role = 'checkbox',
+  role: roleProp,
   unavailable = false,
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
@@ -55,6 +63,8 @@ export function ChoiceTile({
   reserveSelectionMark = false,
   id,
 }: ChoiceTileProps) {
+  const inRadioGroup = useContext(RadioGroupContext);
+  const role = roleProp ?? (inRadioGroup ? 'radio' : 'checkbox');
   const buttonRef = useRef<HTMLButtonElement>(null);
   const retainFocusRef = useRef(false);
   const inactive = disabled || unavailable;
@@ -138,6 +148,88 @@ export function ChoiceTile({
         </span>
       ) : null}
     </button>
+  );
+}
+
+const RadioGroupContext = createContext(false);
+
+const NEXT_KEYS = ['ArrowRight', 'ArrowDown'];
+const PREVIOUS_KEYS = ['ArrowLeft', 'ArrowUp'];
+
+function enabledRadios(group: HTMLElement): HTMLButtonElement[] {
+  return [
+    ...group.querySelectorAll<HTMLButtonElement>('[role="radio"]'),
+  ].filter(
+    (radio) =>
+      !radio.disabled && radio.getAttribute('aria-disabled') !== 'true',
+  );
+}
+
+export type ChoiceTileGroupProps = Omit<
+  ComponentPropsWithRef<'div'>,
+  'role'
+> & {
+  /** Several tiles can be selected: a plain group of checkboxes. */
+  multiple?: boolean;
+};
+
+/**
+ * Container of `ChoiceTile`. Single choice by default: a radiogroup with one
+ * tab stop, where arrow keys move the selection.
+ */
+export function ChoiceTileGroup({
+  multiple = false,
+  onKeyDown,
+  ref,
+  children,
+  ...rest
+}: ChoiceTileGroupProps) {
+  const groupRef = useRef<HTMLDivElement | null>(null);
+
+  useLayoutEffect(() => {
+    const group = groupRef.current;
+    if (!group || multiple) return;
+    const radios = enabledRadios(group);
+    const tabStop =
+      radios.find((radio) => radio.getAttribute('aria-checked') === 'true') ??
+      radios[0];
+    for (const radio of radios) {
+      radio.tabIndex = radio === tabStop ? 0 : -1;
+    }
+  });
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event);
+    if (multiple || event.defaultPrevented || !groupRef.current) return;
+    const radios = enabledRadios(groupRef.current);
+    const from = radios.indexOf(event.target as HTMLButtonElement);
+    const step = NEXT_KEYS.includes(event.key)
+      ? 1
+      : PREVIOUS_KEYS.includes(event.key)
+        ? -1
+        : 0;
+    if (from < 0 || step === 0) return;
+    event.preventDefault();
+    const target = radios[(from + step + radios.length) % radios.length]!;
+    target.focus();
+    target.click();
+  };
+
+  return (
+    <RadioGroupContext value={!multiple}>
+      <div
+        {...rest}
+        ref={(node) => {
+          groupRef.current = node;
+          if (typeof ref === 'function') ref(node);
+          else if (ref) ref.current = node;
+        }}
+        role={multiple ? 'group' : 'radiogroup'}
+        onKeyDown={handleKeyDown}
+      >
+        {children}
+      </div>
+    </RadioGroupContext>
   );
 }
 

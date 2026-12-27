@@ -2,6 +2,7 @@ import { useCallback, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
+import { ChoiceTileGroup } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
 import { InputNumber } from '@myclub/design-system';
 import { SwitchPanel } from '@myclub/design-system';
@@ -136,9 +137,8 @@ export function CupTreeFormatParams({
           lockFirstRound ? t('cupShape.firstRoundLockedHint') : undefined
         }
       >
-        <div
+        <ChoiceTileGroup
           className="structure-add-phase__bracket-tiles structure-cup-shape__team-tiles"
-          role="radiogroup"
           aria-label={t('cupShape.firstRoundTeamCount')}
         >
           {CUP_FIRST_ROUND_QUICK_TEAM_TILES.map((teams) => {
@@ -226,7 +226,7 @@ export function CupTreeFormatParams({
               </div>
             ) : null}
           </div>
-        </div>
+        </ChoiceTileGroup>
       </Field>
 
       {customTeamInvalid ? (
@@ -236,9 +236,8 @@ export function CupTreeFormatParams({
       ) : null}
 
       <Field label={t('cupShape.roundCount')} required>
-        <div
+        <ChoiceTileGroup
           className="structure-add-phase__bracket-tiles structure-add-phase__bracket-tiles--cup-rounds"
-          role="radiogroup"
           aria-label={t('cupShape.roundCount')}
         >
           {roundTileValues.map((count) => (
@@ -264,7 +263,7 @@ export function CupTreeFormatParams({
               }}
             />
           ))}
-        </div>
+        </ChoiceTileGroup>
       </Field>
 
       {thirdPlaceAvailable ? (

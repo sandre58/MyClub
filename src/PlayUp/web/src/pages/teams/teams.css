@@ -163,7 +163,7 @@
     align-items: stretch;
     gap: var(--space-8);
     width: 100%;
-    min-height: 11.25rem;
+    min-height: 10.5rem;
     padding: var(--space-8) var(--space-12) var(--space-12);
     color: inherit;
     text-align: left;
@@ -180,9 +180,12 @@
     gap: var(--space-8);
   }
 
+  /* Overlaid so the hidden toolbar does not push the identity down. */
   .teams-tile__chrome {
-    position: relative;
-    z-index: 1;
+    position: absolute;
+    inset-block-start: var(--space-8);
+    inset-inline: var(--space-12);
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: space-between;

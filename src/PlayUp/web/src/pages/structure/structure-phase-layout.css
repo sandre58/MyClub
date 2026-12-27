@@ -541,6 +541,14 @@
     min-height: 0;
   }
 
+  .structure-entries__teams[hidden] {
+    display: none;
+  }
+
+  .structure-entries__fold {
+    align-self: flex-start;
+  }
+
   .structure-entries__teams--band {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));

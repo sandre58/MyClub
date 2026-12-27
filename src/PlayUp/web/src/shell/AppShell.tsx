@@ -9,6 +9,9 @@ import { PageErrorBoundary } from './PageErrorBoundary';
 import { ShellHeader } from './ShellHeader';
 import { ShellMain } from './ShellMain';
 import { ShellSidebar } from './ShellSidebar';
+import { resolveActiveDestination } from './shellDestinations';
+import { useDocumentTitle } from './useDocumentTitle';
+import { useShellCompetitionContext } from './useShellCompetitionContext';
 import { SHELL_ATTENTION_DRAWER_PANEL_ID } from './shellIds';
 import { useThemeRoot } from '@myclub/design-system';
 import { useShellChromeMotion } from './useShellChromeMotion';
@@ -25,6 +28,16 @@ export function AppShell() {
   const { t } = useTranslation('common');
   const location = useLocation();
   const viewport = useShellViewport();
+  const { t: tShell } = useTranslation('shell');
+  const { competitionName, state } = useShellCompetitionContext();
+  const destination = resolveActiveDestination(location.pathname);
+  useDocumentTitle(
+    state === 'loading'
+      ? null
+      : destination
+        ? [tShell(`navigation.${destination}`), competitionName]
+        : [t('notFoundPage.title')],
+  );
   const attentionTriggerRef = useRef<HTMLButtonElement>(null);
   const navMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);

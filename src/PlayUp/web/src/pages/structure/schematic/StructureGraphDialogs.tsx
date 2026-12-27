@@ -12,6 +12,7 @@ import {
 } from '../../../api';
 import { Alert } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
+import { ChoiceTileGroup } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
@@ -279,10 +280,9 @@ export function AddPhaseDialog({
             />
           </Field>
 
-          <div
+          <ChoiceTileGroup
             className="structure-qualification__scope-tiles"
             data-count="4"
-            role="radiogroup"
             aria-label={t('skeleton.phaseType')}
           >
             {ADD_PHASE_FORMATS.map((format) => (
@@ -301,7 +301,7 @@ export function AddPhaseDialog({
                 }}
               />
             ))}
-          </div>
+          </ChoiceTileGroup>
 
           <div
             className="structure-add-phase__props"
@@ -537,10 +537,9 @@ export function EditSkeletonDialog({
             mutation.mutate();
           }}
         >
-          <div
+          <ChoiceTileGroup
             className="structure-qualification__scope-tiles"
             data-count="1"
-            role="group"
             aria-label={t('skeleton.phaseType')}
           >
             <ChoiceTile
@@ -551,7 +550,7 @@ export function EditSkeletonDialog({
               disabled
               onChange={() => undefined}
             />
-          </div>
+          </ChoiceTileGroup>
 
           {cupShapeEdit ? (
             <CupTreeFormatParams

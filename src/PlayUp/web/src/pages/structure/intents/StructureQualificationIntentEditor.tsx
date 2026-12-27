@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { fetchStageSchematic } from '../../../api';
 import { Alert } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
+import { ChoiceTileGroup } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
 import { InputNumber } from '@myclub/design-system';
 import { Select } from '@myclub/design-system';
@@ -420,10 +421,9 @@ export function StructureQualificationIntentEditor({
         feedsLabel={t('qualification.feeds')}
         source={
           <>
-            <div
+            <ChoiceTileGroup
               className="structure-qualification__scope-tiles"
               data-count={String(scopeOptions.length)}
-              role="radiogroup"
               aria-label={t('qualification.scope')}
             >
               {scopeOptions.map(({ value, labelKey, descriptionKey }) => {
@@ -459,7 +459,7 @@ export function StructureQualificationIntentEditor({
                   />
                 );
               })}
-            </div>
+            </ChoiceTileGroup>
 
             {showAcrossHeterogeneousWarning ? (
               <Alert tone="warning" role="status">
@@ -645,10 +645,9 @@ export function StructureQualificationIntentEditor({
                 {t('qualification.emptyNoPeerBody')}
               </p>
             ) : (
-              <div
+              <ChoiceTileGroup
                 className="structure-qualification__scope-tiles"
                 data-count={String(Math.min(peerStages.length, 3))}
-                role="radiogroup"
                 aria-label={t('qualification.destinationPhase')}
               >
                 {peerStages.map((peer) => {
@@ -707,14 +706,13 @@ export function StructureQualificationIntentEditor({
                     />
                   );
                 })}
-              </div>
+              </ChoiceTileGroup>
             )}
 
             {showKindChoice && destStageId ? (
-              <div
+              <ChoiceTileGroup
                 className="structure-qualification__scope-tiles"
                 data-count="2"
-                role="radiogroup"
                 aria-label={t('qualification.destinationKind')}
               >
                 <ChoiceTile
@@ -737,7 +735,7 @@ export function StructureQualificationIntentEditor({
                     setTargetKind('place');
                   }}
                 />
-              </div>
+              </ChoiceTileGroup>
             ) : null}
 
             {swissChooser ? (

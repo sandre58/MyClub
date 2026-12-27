@@ -49,7 +49,9 @@ export { Chip, type ChipTone } from './components/Chip';
 export {
   ChoiceSwatch,
   ChoiceTile,
+  ChoiceTileGroup,
   type ChoiceSwatchProps,
+  type ChoiceTileGroupProps,
   type ChoiceTileProps,
 } from './components/ChoiceTile';
 export { ColorPicker, type ColorPickerProps } from './components/ColorPicker';
