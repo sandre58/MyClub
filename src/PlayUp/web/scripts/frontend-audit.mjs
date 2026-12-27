@@ -233,7 +233,10 @@ for (const f of cssFiles.filter((f) =>
 console.log(`\nDuplicate-block groups (sampled): ${dupCount}+`);
 
 // Structure tsx file count
-const structureFiles = walk(path.join(srcRoot, 'pages/structure'));
+const structureFiles = [
+  ...walk(path.join(srcRoot, 'pages/structure')),
+  ...walk(path.join(srcRoot, 'model/structure')),
+];
 console.log('\n=== STRUCTURE MODULE ===');
 console.log('Files:', structureFiles.length);
 console.log(

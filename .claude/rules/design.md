@@ -2,6 +2,7 @@
 paths:
   - "src/PlayUp/web/**/*.{tsx,css}"
   - "src/PlayUp/web/src/pages/**/*{Presentation,PresentationPolicy,Tone}.ts"
+  - "src/PlayUp/web/src/model/**/*{Presentation,PresentationPolicy,Tone}.ts"
   - "src/PlayUp/web/src/app-theme/**/fonts.ts"
   - "src/PlayUp/web/src/layout/**/viewportBreakpoints.ts"
   - "src/PlayUp/web/src/playup-ui/**/*ClassName.ts"

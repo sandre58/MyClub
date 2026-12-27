@@ -47,7 +47,7 @@ Lifecycle bucket chooses **layout**; **summary copy/severity** also depends on s
 
 **Open (recette):** Running/Suspended with a **persistent structural gap** — summary must remain visible and classified (mode 2), not collapsed to mode 1.
 
-Signals already available for SPA (non-exhaustive): `stage.status`, `stage.actions`, `inboundComposition`, `compositionEntryCount`, draw overview (applied/published), `structureIssues` + [structureDiagnosticPresentationPolicy](../../../src/PlayUp/web/src/pages/structure/issues/structureDiagnosticPresentationPolicy.ts).
+Signals already available for SPA (non-exhaustive): `stage.status`, `stage.actions`, `inboundComposition`, `compositionEntryCount`, draw overview (applied/published), `structureIssues` + [structureDiagnosticPresentationPolicy](../../../src/PlayUp/web/src/model/structure/issues/structureDiagnosticPresentationPolicy.ts).
 
 ---
 
@@ -108,7 +108,7 @@ Introduce a single **composition band presentation mode** derived from `stage.st
 - strip layout: `full` vs `compactSummary` vs `historical`;
 - **Équipes** data source: affectation authoring (prep) vs composition runtime (exploitation / completed per §5.1).
 
-Reuse [structureDiagnosticPresentationPolicy](../../../src/PlayUp/web/src/pages/structure/issues/structureDiagnosticPresentationPolicy.ts) for gap severity in summary — do not fork a parallel rules engine.
+Reuse [structureDiagnosticPresentationPolicy](../../../src/PlayUp/web/src/model/structure/issues/structureDiagnosticPresentationPolicy.ts) for gap severity in summary — do not fork a parallel rules engine.
 
 **Agent gate:** §5.1 guardrails satisfied per format in recette R-CT-1…4 before merge.
 
