@@ -277,8 +277,12 @@ function MoveControls({
           type="button"
           className="ds-reorder__move-btn"
           aria-label={moveUpLabel}
-          disabled={!canMoveUp}
-          onClick={onMoveUp}
+          aria-disabled={canMoveUp ? undefined : true}
+          onClick={() => {
+            if (canMoveUp) {
+              onMoveUp();
+            }
+          }}
         >
           <ChevronUpIcon size="sm" aria-hidden="true" />
         </button>
@@ -288,8 +292,12 @@ function MoveControls({
           type="button"
           className="ds-reorder__move-btn"
           aria-label={moveDownLabel}
-          disabled={!canMoveDown}
-          onClick={onMoveDown}
+          aria-disabled={canMoveDown ? undefined : true}
+          onClick={() => {
+            if (canMoveDown) {
+              onMoveDown();
+            }
+          }}
         >
           <ChevronDownIcon size="sm" aria-hidden="true" />
         </button>

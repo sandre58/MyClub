@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_DESIGN_SYSTEM_LABELS } from '../labels/defaultLabels';
 import { LabelsProvider } from '../labels/LabelsProvider';
@@ -52,7 +53,97 @@ describe('ReorderList', () => {
     const moveUpForBeta = screen.getAllByRole('button', {
       name: DEFAULT_DESIGN_SYSTEM_LABELS.moveUp,
     })[0];
-    expect(moveUpForBeta).toBeDisabled();
+    expect(moveUpForBeta).toHaveAttribute('aria-disabled', 'true');
+    expect(moveUpForBeta).not.toBeDisabled();
+  });
+
+  it('keeps focus on the move control when the row reaches the last position', async () => {
+    const user = userEvent.setup();
+    function Harness() {
+      const [list, setList] = useState(['alpha', 'beta', 'gamma']);
+      return (
+        <ReorderList
+          items={list}
+          getKey={(item) => item}
+          onReorder={setList}
+          renderContent={(item) => item}
+        />
+      );
+    }
+    render(<Harness />);
+
+    const moveDownForGamma = screen.getAllByRole('button', {
+      name: DEFAULT_DESIGN_SYSTEM_LABELS.moveDown,
+    })[2];
+    moveDownForGamma.focus();
+    expect(document.activeElement).toBe(moveDownForGamma);
+    expect(moveDownForGamma).toHaveAttribute('aria-disabled', 'true');
+    expect(moveDownForGamma).not.toBeDisabled();
+
+    const moveUpForGamma = screen.getAllByRole('button', {
+      name: DEFAULT_DESIGN_SYSTEM_LABELS.moveUp,
+    })[2];
+    await user.click(moveUpForGamma);
+    expect(document.activeElement).toBe(moveUpForGamma);
+
+    const moveDownAfterUp = screen.getAllByRole('button', {
+      name: DEFAULT_DESIGN_SYSTEM_LABELS.moveDown,
+    })[1];
+    await user.click(moveDownAfterUp);
+    expect(document.activeElement).toBe(moveDownAfterUp);
+    expect(moveDownAfterUp).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('keeps focus on the move control when the row reaches minMoveIndex after a pinned row', async () => {
+    const user = userEvent.setup();
+    function Harness() {
+      const [list, setList] = useState(['pinned', 'beta', 'gamma']);
+      return (
+        <ReorderList
+          items={list}
+          getKey={(item) => item}
+          minMoveIndex={1}
+          canDrag={(item) => item !== 'pinned'}
+          onReorder={setList}
+          renderContent={(item) => item}
+        />
+      );
+    }
+    render(<Harness />);
+
+    const moveUpForGamma = screen.getAllByRole('button', {
+      name: DEFAULT_DESIGN_SYSTEM_LABELS.moveUp,
+    })[1];
+    await user.click(moveUpForGamma);
+    expect(document.activeElement).toBe(moveUpForGamma);
+
+    const moveUpAtMin = screen.getAllByRole('button', {
+      name: DEFAULT_DESIGN_SYSTEM_LABELS.moveUp,
+    })[0];
+    expect(moveUpAtMin).toHaveAttribute('aria-disabled', 'true');
+    expect(document.activeElement).toBe(moveUpAtMin);
+  });
+
+  it('keeps focus on the activated move control between intermediate positions', async () => {
+    const user = userEvent.setup();
+    function Harness() {
+      const [list, setList] = useState(items);
+      return (
+        <ReorderList
+          items={list}
+          getKey={(item) => item}
+          onReorder={setList}
+          renderContent={(item) => item}
+        />
+      );
+    }
+    render(<Harness />);
+
+    const moveDownForAlpha = screen.getAllByRole('button', {
+      name: DEFAULT_DESIGN_SYSTEM_LABELS.moveDown,
+    })[0];
+    await user.click(moveDownForAlpha);
+    expect(document.activeElement).toBe(moveDownForAlpha);
   });
 
   it('moves with Alt+ArrowDown and announces the new position', async () => {
