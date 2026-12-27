@@ -43,26 +43,34 @@ function target(file: string, specifier: string): string {
   return relative(root, found ?? base);
 }
 
+/** A quote or a semicolon in a comment would hide the import around it. */
+const withoutComments = (source: string) =>
+  source.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$|(?<=[,{]\s*)\/\/.*$/gm, '');
+
 const edges: Edge[] = files
   .filter((file) => !isTest(file))
   .flatMap((from) =>
-    [...readFileSync(join(root, from), 'utf8').matchAll(IMPORT)].map(
-      (match) => {
-        const specifier = match[3] ?? match[4];
-        const clause = match[2] ?? '';
-        const names = (/\{([^}]*)\}/.exec(clause)?.[1] ?? '')
-          .split(',')
-          .map((name) => name.trim())
-          .filter((name) => name && !name.startsWith('type '));
-        return {
-          from,
-          specifier,
-          to: target(from, specifier),
-          typeOnly: Boolean(match[1]),
-          names,
-        };
-      },
-    ),
+    [
+      ...withoutComments(readFileSync(join(root, from), 'utf8')).matchAll(
+        IMPORT,
+      ),
+    ].map((match) => {
+      const specifier = match[3] ?? match[4];
+      const clause = match[2] ?? '';
+      const defaultName = /^\s*(\*\s+as\s+)?[A-Za-z_$][\w$]*/.exec(clause)?.[0];
+      const names = (/\{([^}]*)\}/.exec(clause)?.[1] ?? '')
+        .split(',')
+        .concat(defaultName ?? [])
+        .map((name) => name.trim())
+        .filter((name) => name && !name.startsWith('type '));
+      return {
+        from,
+        specifier,
+        to: target(from, specifier),
+        typeOnly: Boolean(match[1]),
+        names,
+      };
+    }),
   );
 
 const describeEdge = (edge: Edge) => `${edge.from} -> ${edge.specifier}`;
@@ -110,6 +118,19 @@ describe('web architecture', () => {
         ),
       )
       .filter((edge) => within(edge.to, 'pages'))
+      .map(describeEdge);
+    expect(offenders).toEqual([]);
+  });
+
+  it('keeps the HTTP layer and the types below the shell', () => {
+    const offenders = edges
+      .filter(
+        (edge) =>
+          (within(edge.from, 'types', 'types.ts', 'api', 'api.ts') &&
+            within(edge.to, 'shell', 'ui.tsx')) ||
+          (within(edge.from, 'types', 'types.ts') &&
+            within(edge.to, 'model', 'api', 'api.ts')),
+      )
       .map(describeEdge);
     expect(offenders).toEqual([]);
   });

@@ -127,7 +127,6 @@ export function StructurePhaseFiche({
   const [manualPlacementMenuOpen, setManualPlacementMenuOpen] = useState(false);
   /** Remounts the group dialog for each new placement, keeping it mounted while it closes. */
   const [groupSession, setGroupSession] = useState(0);
-  const closeDialog = () => setDialog(null);
   const closeDialogOfKind = (...kinds: PhaseDialog['kind'][]) =>
     setDialog((current) =>
       current && kinds.includes(current.kind) ? null : current,
@@ -441,13 +440,14 @@ export function StructurePhaseFiche({
       const previous = current?.kind === 'edit' ? current : null;
       const target =
         typeof next === 'function' ? next(previous?.target ?? null) : next;
-      return target
-        ? {
-            kind: 'edit',
-            target,
-            sourceStage: previous?.sourceStage ?? null,
-          }
-        : null;
+      if (!target) {
+        return previous ? null : current;
+      }
+      return {
+        kind: 'edit',
+        target,
+        sourceStage: previous?.sourceStage ?? null,
+      };
     });
 
   const exitEditOptions = (): {
@@ -628,8 +628,8 @@ export function StructurePhaseFiche({
       structureStages={data.stages}
       onOpenConfirmRedo={() => setDialog({ kind: 'stale-redo' })}
       onOpenConfirmRelease={() => setDialog({ kind: 'stale-release' })}
-      onCancelConfirmRedo={closeDialog}
-      onCancelConfirmRelease={closeDialog}
+      onCancelConfirmRedo={() => closeDialogOfKind('stale-redo')}
+      onCancelConfirmRelease={() => closeDialogOfKind('stale-release')}
       detailGroups={drawOverviewQuery.data?.groups}
       detailRoster={data.participants.entries}
       onConfirmRedo={() => {
@@ -1058,7 +1058,7 @@ export function StructurePhaseFiche({
               data={data}
               stage={stage}
               open={dialog?.kind === 'skeleton'}
-              onClose={closeDialog}
+              onClose={() => closeDialogOfKind('skeleton')}
             />
             <StructurePhaseRulesDialogs
               data={data}
@@ -1068,7 +1068,7 @@ export function StructurePhaseFiche({
               }
               edit={edit}
               setEdit={setEdit}
-              closeRulesEdit={closeDialog}
+              closeRulesEdit={() => closeDialogOfKind('edit')}
               canAuthorDrawRulesP1={canAuthorDrawRulesP1}
               drawRulesLocked={drawRulesLocked}
             />
@@ -1090,7 +1090,7 @@ export function StructurePhaseFiche({
                 ) : null
               }
               onConfirm={() => deactivateDrawMutation.mutate()}
-              onCancel={closeDialog}
+              onCancel={() => closeDialogOfKind('deactivate-draw')}
             />
             <ConfirmDialog
               open={dialog?.kind === 'release'}
@@ -1115,7 +1115,7 @@ export function StructurePhaseFiche({
                 if (releaseMutation.isPending) {
                   return;
                 }
-                closeDialog();
+                closeDialogOfKind('release');
               }}
               onConfirm={() => {
                 if (!releasableDraw || releaseMutation.isPending) {
@@ -1131,11 +1131,11 @@ export function StructurePhaseFiche({
               structureStages={data.stages}
               blockDetailRoster={data.participants.entries}
               open={dialog?.kind === 'draw'}
-              onClose={closeDialog}
+              onClose={() => closeDialogOfKind('draw')}
             />
             <StructureCompositionDialog
               open={dialog?.kind === 'compose'}
-              onClose={closeDialog}
+              onClose={() => closeDialogOfKind('compose')}
               competitionId={data.competitionId}
               stage={stage}
               stages={data.stages}
@@ -1146,7 +1146,7 @@ export function StructurePhaseFiche({
             {dialog?.kind === 'manual' ? (
               <StructureManualPlacementDialog
                 open
-                onClose={closeDialog}
+                onClose={() => closeDialogOfKind('manual')}
                 competitionId={data.competitionId}
                 stage={stage}
                 structureStages={data.stages}
@@ -1158,7 +1158,7 @@ export function StructurePhaseFiche({
             <StructureGroupPlacementDialog
               key={groupSession}
               open={dialog?.kind === 'group'}
-              onClose={closeDialog}
+              onClose={() => closeDialogOfKind('group')}
               competitionId={data.competitionId}
               stage={stage}
               structureStages={data.stages}
