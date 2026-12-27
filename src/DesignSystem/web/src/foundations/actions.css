@@ -1,5 +1,8 @@
 /*
- * Action foundations — not a Button library.
+ * Action foundations — visual recipes for buttons and icon toolbars.
+ * React: `Button` in `@myclub/design-system` composes these classes (variants,
+ * sizes, icon-only, pending). CSS remains the SoT for appearance; adopt the
+ * component in new code, migrate existing markup when a task touches the page.
  * Primary = brand fill (lighter than ink).
  * One primary max per region. No pills, no glow, no underline on actions.
  */
@@ -145,7 +148,7 @@
 
 /*
  * Compact icon toolbar — chrome on tiles / dense rows.
- * Hit target 1.75rem, glyph sm. Not a React widget: compose ds-btn.
+ * Hit target 1.75rem, glyph sm. Compose with `Button` (`iconOnly`, `iconDensity`).
  */
 .ds-icon-toolbar {
   display: inline-flex;

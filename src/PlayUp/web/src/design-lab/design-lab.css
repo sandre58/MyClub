@@ -461,6 +461,46 @@
   gap: var(--space-4);
 }
 
+/* Button specimen board (harness only) */
+.dlab-button {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  max-width: 42rem;
+}
+
+.dlab-button__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.dlab-button__title {
+  margin: 0;
+  font-size: var(--text-display);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.dlab-button__lede {
+  margin: 0;
+  color: var(--color-text-secondary);
+  max-width: 36rem;
+}
+
+.dlab-button__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.dlab-button__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
 /* Tooltip board — surface vs ink lab mock (not a DS recipe) */
 .dlab-tooltip-compare {
   display: grid;
