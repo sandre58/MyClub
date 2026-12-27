@@ -175,6 +175,7 @@
     <File Path="build/package-portable.sh" />
     <File Path="build/repo.props" />
     <File Path="build/write-release-manifest.sh" />
+    <File Path="cliff.toml" />
     <File Path="global.json" />
     <File Path="package.json" />
     <File Path="stylecop.json" />
@@ -205,6 +206,7 @@
     <File Path=".github/scripts/verify-migration-bundles.sh" />
     <File Path=".github/scripts/verify-nuget-vulnerable-packages.sh" />
     <File Path=".github/scripts/verify-portable.ps1" />
+    <File Path=".github/scripts/verify-pr-title.sh" />
   </Folder>
   <Folder Name="/tooling/ci/scripts/fixtures/" />
   <Folder Name="/tooling/ci/scripts/fixtures/http-contract-docs/">
@@ -227,6 +229,7 @@
   <Folder Name="/tooling/ci/workflows/">
     <File Path=".github/workflows/ci.yml" />
     <File Path=".github/workflows/nightly.yml" />
+    <File Path=".github/workflows/pr-title.yml" />
     <File Path=".github/workflows/release.yml" />
   </Folder>
   <Folder Name="/tooling/deploy/" />

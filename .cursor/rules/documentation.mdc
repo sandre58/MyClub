@@ -31,6 +31,7 @@ alwaysApply: true
 
 - `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, contributor-facing `docs/**` → **English**.
 - Pull request **titles and bodies** created or drafted for this repository → **English**, professional tone (clear, concise, no slang or casual asides). Align with `.github/PULL_REQUEST_TEMPLATE.md` when filling a description.
+- Pull request **titles** follow Conventional Commits, `type(scope): description`, with the types of `.gitmessage` and `!` before `:` for a breaking change. They become release notes: describe the result, not the task. Never use the `[Zone]` prefix of issue titles. Check: `.github/scripts/verify-pr-title.sh "<title>"`.
 - Product narratives in Notion may be French.
 
 ## GitHub issues and project (task tracking)
@@ -49,5 +50,5 @@ alwaysApply: true
   - **Workflow & priority:** `⚠️ sensitive` (triggers `workflow.mdc`); `🔴 high` or `🟡 medium` (no priority label = low).
   - **Topics (optional on tasks):** `🔧 ci`, `📝 docs`, `🔒 security`, `🧪 tests`.
 - **Dependabot pull requests** (`.github/dependabot.yml`): use only labels from this list — `⚙️ repo` for nuget, dotnet-sdk, and npm updates; `⚙️ repo` and `🔧 ci` for github-actions updates.
-- **Title** — no application prefix (the label carries it); optional `[Zone]` prefix when it aids clarity (e.g. `[Structure] Allow groups of different sizes`).
+- **Title** — no application prefix (the label carries it); optional `[Zone]` prefix when it aids clarity (e.g. `[Structure] Allow groups of different sizes`). Issues only, never pull requests.
 - Keep issue bodies **lightweight**: no Tracking block, no milestone; no extra status labels on the issue itself.

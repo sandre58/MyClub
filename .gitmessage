@@ -15,6 +15,7 @@
 # build:    Changes that affect the build system or external dependencies
 # ci:       Changes to CI configuration files and scripts
 # chore:    Other changes that don't modify src or test files
+# revert:   Reverts a previous change
 #
 # Common scopes: repo, ci, deps, docs, build, test
 #
