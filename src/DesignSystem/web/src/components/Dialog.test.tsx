@@ -117,7 +117,7 @@ describe('Dialog', () => {
       expect(within(dialog).getByLabelText('Nom')).toHaveFocus();
     });
     expect(
-      within(dialog).getByRole('button', { name: 'Fermer' }),
+      within(dialog).getByRole('button', { name: 'Close' }),
     ).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
@@ -138,7 +138,7 @@ describe('Dialog', () => {
     await user.keyboard('{Escape}');
     expect(dialog).toBeInTheDocument();
     expect(
-      within(dialog).getByRole('button', { name: 'Fermer' }),
+      within(dialog).getByRole('button', { name: 'Close' }),
     ).toBeDisabled();
   });
 

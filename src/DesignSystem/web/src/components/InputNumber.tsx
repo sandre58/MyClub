@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { CloseIcon, ChevronDownIcon, ChevronUpIcon } from '../icons/coreIcons';
 import { MinusIcon, PlusIcon } from '../icons/coreIcons';
+import { useDesignSystemLabels } from '../labels';
 import { Tooltip } from './Tooltip';
 
 export type InputNumberControlsLayout = 'end' | 'split';
@@ -43,6 +44,8 @@ export type InputNumberProps = Omit<
   invalid?: boolean;
   allowClear?: boolean;
   clearLabel?: string;
+  incrementLabel?: string;
+  decrementLabel?: string;
 };
 
 const REPEAT_DELAY_MS = 400;
@@ -105,7 +108,9 @@ export function InputNumber({
   tone,
   invalid = false,
   allowClear = false,
-  clearLabel = 'Vider',
+  clearLabel,
+  incrementLabel,
+  decrementLabel,
   disabled,
   id,
   onBlur,
@@ -113,6 +118,11 @@ export function InputNumber({
   onKeyDown,
   ...props
 }: InputNumberProps) {
+  const dsLabels = useDesignSystemLabels();
+  const resolvedClearLabel = clearLabel ?? dsLabels.clear;
+  const resolvedIncrementLabel = incrementLabel ?? dsLabels.increment;
+  const resolvedDecrementLabel = decrementLabel ?? dsLabels.decrement;
+
   const autoId = useId();
   const inputId = id ?? autoId;
   const controlled = value !== undefined;
@@ -336,7 +346,7 @@ export function InputNumber({
           className="ds-input__affix ds-input-number__step"
           tabIndex={-1}
           disabled={decDisabled}
-          aria-label="Diminuer"
+          aria-label={resolvedDecrementLabel}
           onPointerDown={(event) => handleStepPointerDown(-1, event)}
           onClick={() => handleStepClick(-1)}
           {...stepPointerHandlers}
@@ -365,7 +375,7 @@ export function InputNumber({
           className="ds-input__affix ds-input-number__step"
           tabIndex={-1}
           disabled={incDisabled}
-          aria-label="Augmenter"
+          aria-label={resolvedIncrementLabel}
           onPointerDown={(event) => handleStepPointerDown(1, event)}
           onClick={() => handleStepClick(1)}
           {...stepPointerHandlers}
@@ -402,11 +412,11 @@ export function InputNumber({
         </span>
       ) : null}
       {showClear ? (
-        <Tooltip content={clearLabel}>
+        <Tooltip content={resolvedClearLabel}>
           <button
             type="button"
             className="ds-input__affix"
-            aria-label={clearLabel}
+            aria-label={resolvedClearLabel}
             tabIndex={-1}
             onClick={() => emit(null)}
           >
@@ -421,7 +431,7 @@ export function InputNumber({
             className="ds-input__affix ds-input-number__step"
             tabIndex={-1}
             disabled={incDisabled}
-            aria-label="Augmenter"
+            aria-label={resolvedIncrementLabel}
             onPointerDown={(event) => handleStepPointerDown(1, event)}
             onClick={() => handleStepClick(1)}
             {...stepPointerHandlers}
@@ -433,7 +443,7 @@ export function InputNumber({
             className="ds-input__affix ds-input-number__step"
             tabIndex={-1}
             disabled={decDisabled}
-            aria-label="Diminuer"
+            aria-label={resolvedDecrementLabel}
             onPointerDown={(event) => handleStepPointerDown(-1, event)}
             onClick={() => handleStepClick(-1)}
             {...stepPointerHandlers}

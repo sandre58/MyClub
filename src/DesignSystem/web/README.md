@@ -35,8 +35,11 @@ vocabulary, brand, routing, i18n or API code.
    initTheme();
    ```
 
-   Components take app content as props (`WaitMark mark`, `Upload fallback`,
-   labels such as `closeLabel`).
+   Built-in chrome copy (close, clear, steppers, color-picker sliders, …) comes
+   from English defaults or from `LabelsProvider` /
+   `configureDesignSystemLabels`. Per-component props such as `closeLabel` still
+   override individual strings. Components also take app content as props
+   (`WaitMark mark`, `Upload fallback`).
 
 4. Contrast: run `paletteContrastChecks` from `@myclub/design-system/testing`
    on the resolved app theme (see Play'Up `src/app-theme/theme.contrast.test.ts`).

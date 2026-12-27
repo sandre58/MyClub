@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { CheckIcon, TrashIcon } from '../icons/coreIcons';
 import { CloseIcon } from '../icons/coreIcons';
+import { useDesignSystemLabels } from '../labels';
 import { Dialog } from './Dialog';
 
 export type ConfirmDialogProps = {
@@ -52,7 +53,7 @@ export function ConfirmDialog({
   message,
   confirmLabel,
   cancelLabel,
-  closeLabel = 'Fermer',
+  closeLabel,
   danger = false,
   confirmIcon,
   confirmDisabled = false,
@@ -65,6 +66,8 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const dsLabels = useDesignSystemLabels();
+  const resolvedCloseLabel = closeLabel ?? dsLabels.close;
   const busy = confirmPending;
   const confirmLocked = confirmDisabled || busy;
   const leadingIcon =
@@ -76,7 +79,7 @@ export function ConfirmDialog({
       onClose={onCancel}
       title={title}
       size="sm"
-      closeLabel={closeLabel}
+      closeLabel={resolvedCloseLabel}
       closeDisabled={busy}
       footerStatus={footerStatus}
       footer={

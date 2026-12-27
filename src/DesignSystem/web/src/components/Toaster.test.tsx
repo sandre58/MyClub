@@ -55,7 +55,7 @@ describe('Toaster', () => {
     await user.click(screen.getByRole('button', { name: 'Success' }));
     expect(await screen.findByRole('status')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Fermer' }));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => {
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
@@ -126,7 +126,7 @@ describe('Toaster', () => {
     const toast = screen.getByRole('status');
     expect(toast).toHaveTextContent('Focus pause');
 
-    const close = screen.getByRole('button', { name: 'Fermer' });
+    const close = screen.getByRole('button', { name: 'Close' });
     act(() => {
       close.focus();
     });

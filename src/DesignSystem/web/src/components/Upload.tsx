@@ -5,6 +5,7 @@ import {
   type ReactNode,
 } from 'react';
 import { PlusIcon, TrashIcon } from '../icons/coreIcons';
+import { useDesignSystemLabels } from '../labels';
 import { Tooltip } from './Tooltip';
 
 export type UploadProps = {
@@ -33,10 +34,14 @@ export function Upload({
   uploading = false,
   disabled = false,
   accept = 'image/png,image/jpeg,image/webp',
-  emptyLabel = 'Importer',
-  removeLabel = 'Retirer',
+  emptyLabel,
+  removeLabel,
   onChange,
 }: UploadProps) {
+  const dsLabels = useDesignSystemLabels();
+  const resolvedEmptyLabel = emptyLabel ?? dsLabels.uploadImport;
+  const resolvedRemoveLabel = removeLabel ?? dsLabels.remove;
+
   const inputRef = useRef<HTMLInputElement>(null);
   const filled = Boolean(value) || fallback != null;
   const busy = disabled || uploading;
@@ -80,7 +85,7 @@ export function Upload({
       data-disabled={disabled ? 'true' : 'false'}
       role="button"
       tabIndex={busy ? -1 : 0}
-      aria-label={emptyLabel}
+      aria-label={resolvedEmptyLabel}
       aria-busy={uploading || undefined}
       onKeyDown={onCardKeyDown}
       onClick={() => {
@@ -111,17 +116,17 @@ export function Upload({
       ) : uploading ? null : (
         <span className="ds-upload__empty">
           <PlusIcon size="md" aria-hidden="true" />
-          <span className="ds-upload__empty-label">{emptyLabel}</span>
+          <span className="ds-upload__empty-label">{resolvedEmptyLabel}</span>
         </span>
       )}
 
       {filled && !uploading ? (
         <div className="ds-upload__toolbar">
-          <Tooltip content={removeLabel}>
+          <Tooltip content={resolvedRemoveLabel}>
             <button
               type="button"
               className="ds-upload__toolbar-btn"
-              aria-label={removeLabel}
+              aria-label={resolvedRemoveLabel}
               disabled={busy}
               onClick={clear}
             >
