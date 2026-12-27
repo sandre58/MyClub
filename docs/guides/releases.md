@@ -15,7 +15,8 @@ The version is in the file names, the image label, `release.json` (beside the ap
 
 1. Choose the version ([Semantic Versioning](https://semver.org)). Below `1.0.0`, a minor version may break.
 2. Check that the CI run of the commit of `main` to release has succeeded.
-3. Tag that commit and push the tag:
+3. Preview the [release notes](#release-notes).
+4. Tag that commit and push the tag:
 
    ```bash
    git tag v0.1.0 <commit>
@@ -25,6 +26,26 @@ The version is in the file names, the image label, `release.json` (beside the ap
 The `Play'Up — Release` workflow refuses a commit that is not on `main` or has no successful CI run. It builds the web client once, checks both ways of running, and publishes only if all checks pass.
 
 After the **first** release, make the `myclub-playup` package public in its GitHub settings, or the image cannot be pulled without signing in.
+
+## Release notes
+
+The workflow writes the notes with [git-cliff](https://git-cliff.org) (`cliff.toml`). Each squash commit on `main` since the previous tag is one entry, placed by its Conventional Commits type:
+
+| Title | Section |
+| :---- | :------ |
+| `!` before `:` | Breaking changes |
+| `feat`, `fix`, `perf` | New features, Bug fixes, Performance |
+| `refactor`, `docs`, `style`, `test`, `build`, `ci`, `chore` | Under the hood (collapsed) |
+| Scope starting with `deps` | Dependency updates (collapsed) |
+| Anything else | Other changes |
+
+To preview the notes of the next version, on an up-to-date `main` with its tags and after `npm ci` at the repository root:
+
+```bash
+npm run --silent release-notes -- --unreleased --tag v0.2.0
+```
+
+For an important version, add a few sentences of highlights by editing the release on GitHub.
 
 ## Rules once a release exists
 

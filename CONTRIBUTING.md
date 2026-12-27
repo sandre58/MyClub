@@ -59,7 +59,7 @@ Do **not** open public issues for security vulnerabilities — follow [SECURITY.
 3. Run the [checks before a push](AGENTS.md#checks-before-a-push).
 4. Fill the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
 
-**Commit messages:** [Conventional Commits](https://www.conventionalcommits.org/).
+**Pull request titles and commit messages:** [Conventional Commits](https://www.conventionalcommits.org/), with the types of [`.gitmessage`](.gitmessage), for example `fix(design-system): keep focus on ReorderList controls`. The CI checks the title: it becomes the squash commit subject and an entry of the [release notes](docs/guides/releases.md#release-notes). The `[Zone]` prefix is for issue titles only.
 
 ## Coding standards
 

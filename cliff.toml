@@ -1,0 +1,62 @@
+# Release notes. Reference: https://git-cliff.org/docs/configuration
+# One squash commit on main is one pull request: "type(scope)!: description (#number)".
+
+[changelog]
+trim = true
+body = """
+{%- macro entry(commit) -%}
+- {% if commit.scope %}**{{ commit.scope }}** · {% endif %}{{ commit.message | split(pat="\n") | first | trim | upper_first }}
+{% endmacro -%}
+{%- set repository = "https://github.com/sandre58/MyClub" -%}
+{%- if version %}
+📦 Container image: `ghcr.io/sandre58/myclub-playup:{{ version | trim_start_matches(pat="v") }}`
+{% endif %}
+{%- set breaking = commits | filter(attribute="breaking", value=true) %}
+{%- if breaking %}
+### ⚠️ Breaking changes
+
+{% for commit in breaking %}{{ self::entry(commit=commit) }}{% endfor %}
+{%- endif %}
+{%- for group, all in commits | group_by(attribute="group") %}
+{#- Commits without a recognized type have no "breaking" attribute: filtering on false would lose them. -#}
+{%- set moved = all | filter(attribute="breaking", value=true) | length %}
+{%- set count = all | length - moved %}
+{%- if count > 0 %}
+{%- set title = group | striptags | trim %}
+{%- if group is containing("collapsed") %}
+<details><summary>{{ title }} ({{ count }})</summary>
+
+{% for commit in all %}{% if not commit.breaking %}{{ self::entry(commit=commit) }}{% endif %}{% endfor %}
+</details>
+{% else %}
+### {{ title }}
+
+{% for commit in all %}{% if not commit.breaking %}{{ self::entry(commit=commit) }}{% endif %}{% endfor %}
+{%- endif %}
+{%- endif %}
+{%- endfor %}
+{%- if version and previous.version %}
+**Full changelog**: [{{ previous.version }}…{{ version }}]({{ repository }}/compare/{{ previous.version }}...{{ version }})
+{% endif %}
+"""
+
+[git]
+conventional_commits = true
+# A title without a recognized type is listed under "Other changes".
+filter_unconventional = false
+tag_pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+sort_commits = "oldest"
+commit_preprocessors = [
+  # Keep the pull request number, which GitHub adds last, and drop the issue numbers before it.
+  { pattern = '\A([^\n]*?)(?:\s*\((?:[A-Za-z]+ )?#\d+\))*\s*\(#(\d+)\)[ \r]*(\n|\z)', replace = "$1 ([#$2](https://github.com/sandre58/MyClub/pull/$2))$3" },
+]
+# The first match wins. The number in the comment orders the sections; "collapsed" folds them.
+# The types are those of .github/scripts/verify-pr-title.sh.
+commit_parsers = [
+  { message = '^(chore|build|ci|fix)\(deps[^)]*\)', group = "<!-- 5 collapsed -->📦 Dependency updates" },
+  { message = '^feat[(!:]', group = "<!-- 0 -->✨ New features" },
+  { message = '^fix[(!:]', group = "<!-- 1 -->🐛 Bug fixes" },
+  { message = '^perf[(!:]', group = "<!-- 2 -->⚡ Performance" },
+  { message = '^(refactor|docs|style|test|build|ci|chore)[(!:]', group = "<!-- 4 collapsed -->🔧 Under the hood" },
+  { message = '.*', group = "<!-- 3 -->📌 Other changes" },
+]
