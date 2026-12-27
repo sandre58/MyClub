@@ -14,13 +14,13 @@ The design system is **application-agnostic**: it will serve several apps. Play'
 
 Stylesheet priority is fixed in `src/playup-layers.css` (lowest → highest). Later layers win over earlier ones without relying on `!important` or selector arms races.
 
-| Cascade layer | Stylesheet source                                          | Role                                                       |
-| ------------- | ---------------------------------------------------------- | ---------------------------------------------------------- |
-| `playup-base` | `src/index.css`                                            | Global reset, native control defaults, shared admin chrome |
-| `ds`          | `@myclub/design-system/index.css`                          | Tokens, default palette, generic `.ds-*` foundations       |
-| `theme`       | `src/app-theme/index.css`                                  | Slate brand + chrome primitives, font, domain colors       |
+| Cascade layer | Stylesheet source                                          | Role                                                                              |
+| ------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `playup-base` | `src/index.css`                                            | Global reset, native control defaults, shared admin chrome                        |
+| `ds`          | `@myclub/design-system/index.css`                          | Tokens, default palette, generic `.ds-*` foundations                              |
+| `theme`       | `src/app-theme/index.css`                                  | Slate brand + chrome primitives, font, domain colors                              |
 | `recipes`     | `src/playup-ui/index.css`, `src/shell/*.css`               | Play'Up visual recipes (`.pu-*`) and shell — imported **unlayered** after `theme` |
-| `pages`       | `src/pages/**/*.css`, Design Lab / Foundations harness CSS | Route-local layout — **unlayered**, after recipes in the bundle                |
+| `pages`       | `src/pages/**/*.css`, Design Lab / Foundations harness CSS | Route-local layout — **unlayered**, after recipes in the bundle                   |
 
 `playup-base`, `ds`, and `theme` use `layer()` in `src/playup.css`. Recipes and pages keep legacy document order so Design Lab and product surfaces match the pre-#748 visual baselines; lazy route CSS still loads after `playup-ui`.
 
