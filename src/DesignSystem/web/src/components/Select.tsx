@@ -91,6 +91,43 @@ function initialActiveIndex(options: SelectOption[], current: string | null) {
   return firstEnabledIndex(options);
 }
 
+function isPrintableTypeAheadKey(event: KeyboardEvent) {
+  return (
+    event.key.length === 1 &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    !event.defaultPrevented
+  );
+}
+
+function indexForTypeAhead(
+  options: SelectOption[],
+  prefix: string,
+  activeIndex: number,
+) {
+  const lower = prefix.toLowerCase();
+  if (!lower) {
+    return -1;
+  }
+
+  const start = lower.length === 1 && activeIndex >= 0 ? activeIndex : -1;
+  for (let step = 0; step < options.length; step += 1) {
+    const index = (start + 1 + step) % options.length;
+    const option = options[index];
+    if (
+      option &&
+      isEnabled(option) &&
+      option.label.toLowerCase().startsWith(lower)
+    ) {
+      return index;
+    }
+  }
+  return -1;
+}
+
+const TYPE_AHEAD_RESET_MS = 500;
+
 const EXIT_MS = 200;
 /** Match `--space-4` gap under the shell. */
 const GAP_PX = 4;
@@ -135,6 +172,7 @@ export function Select({
   const listId = `${triggerId}-list`;
   const shellRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const typeAheadRef = useRef({ buffer: '', timeoutId: 0 });
   const controlled = value !== undefined;
   const [uncontrolled, setUncontrolled] = useState<string | null>(
     defaultValue ?? null,
@@ -159,6 +197,25 @@ export function Select({
   function closeList() {
     setOpen(false);
     setActiveIndex(-1);
+    typeAheadRef.current.buffer = '';
+    window.clearTimeout(typeAheadRef.current.timeoutId);
+  }
+
+  function applyTypeAhead(char: string, searchFromIndex: number = activeIndex) {
+    const typeAhead = typeAheadRef.current;
+    window.clearTimeout(typeAhead.timeoutId);
+    typeAhead.buffer += char;
+    typeAhead.timeoutId = window.setTimeout(() => {
+      typeAhead.buffer = '';
+    }, TYPE_AHEAD_RESET_MS);
+
+    const match = indexForTypeAhead(options, typeAhead.buffer, searchFromIndex);
+    setListNav('keyboard');
+    if (match >= 0) {
+      setActiveIndex(match);
+    } else if (!open) {
+      setActiveIndex(initialActiveIndex(options, current));
+    }
   }
 
   useDismissLayer(open && !disabled, () => {
@@ -243,6 +300,27 @@ export function Select({
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open || activeIndex < 0 || listNav !== 'keyboard') {
+      return;
+    }
+
+    const option = options[activeIndex];
+    if (!option) {
+      return;
+    }
+
+    const node = document.getElementById(`${listId}-opt-${option.value}`);
+    node?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [open, activeIndex, listNav, listId, options]);
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(typeAheadRef.current.timeoutId);
+    },
+    [],
+  );
+
   function emit(next: string | null) {
     if (!controlled) {
       setUncontrolled(next);
@@ -283,6 +361,11 @@ export function Select({
       return;
     }
 
+    if (event.key === 'Tab') {
+      closeList();
+      return;
+    }
+
     if (!open) {
       if (
         event.key === 'ArrowDown' ||
@@ -293,7 +376,34 @@ export function Select({
         event.preventDefault();
         setListNav('keyboard');
         openList();
+        return;
       }
+
+      if (isPrintableTypeAheadKey(event)) {
+        event.preventDefault();
+        setOpen(true);
+        applyTypeAhead(event.key, -1);
+      }
+      return;
+    }
+
+    if (event.key === 'Home') {
+      event.preventDefault();
+      setListNav('keyboard');
+      setActiveIndex(firstEnabledIndex(options));
+      return;
+    }
+
+    if (event.key === 'End') {
+      event.preventDefault();
+      setListNav('keyboard');
+      setActiveIndex(lastEnabledIndex(options));
+      return;
+    }
+
+    if (isPrintableTypeAheadKey(event)) {
+      event.preventDefault();
+      applyTypeAhead(event.key);
       return;
     }
 
@@ -405,6 +515,16 @@ export function Select({
         aria-disabled={disabled || undefined}
         onClick={toggleOpen}
         onKeyDown={onShellKeyDown}
+        onBlur={(event) => {
+          const related = event.relatedTarget as Node | null;
+          if (
+            shellRef.current?.contains(related) ||
+            listRef.current?.contains(related)
+          ) {
+            return;
+          }
+          closeList();
+        }}
       >
         {triggerLeading ? (
           <span className="ds-input__leading" aria-hidden="true">
