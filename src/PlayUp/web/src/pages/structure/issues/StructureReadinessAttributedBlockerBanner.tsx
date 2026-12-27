@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { StructureView } from '../../../types';
 import { readinessBlockerCodesForStage } from '../../../model/structure/issues/structureReadinessBlockerDetails';
-import { StripOperationalDiagnosticMessage } from '../fiche/structureOperationalStripUi';
+import { StripOperationalDiagnosticMessage } from '../shared/structureOperationalStripUi';
 
 const READINESS_FICHE_BLOCKER_CODES = ['CupBracketInvalid'] as const;
 

@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchMatchesByStage } from '../../../api';
 import type { StructureStageHubSummary } from '../../../types';
 import { StructurePhaseSchematicAndAside } from './StructurePhaseSchematicAndAside';
-import type { StructurePhaseHeroFact } from '../fiche/StructurePhaseFicheHeader';
+import type { StructurePhaseHeroFact } from './StructurePhaseFicheHeader';
 
 vi.mock('../../../api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../api')>();
@@ -18,11 +18,11 @@ vi.mock('../../../api', async (importOriginal) => {
   };
 });
 
-vi.mock('./phaseSchematic', () => ({
+vi.mock('../schematic/phaseSchematic', () => ({
   PhaseSchematic: () => null,
 }));
 
-vi.mock('./StructureSchematicViewport', () => ({
+vi.mock('../schematic/StructureSchematicViewport', () => ({
   StructureSchematicViewport: ({
     children,
   }: {

@@ -16,10 +16,10 @@ import type {
   StructureStageHubSummary,
 } from '../../../types';
 import { I18nTestProvider } from '../../../test/renderWithI18n';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { StructureDefinitiveReleaseBanner } from './StructureDefinitiveReleaseBanner';
 
-vi.mock('../structureInvalidation', () => ({
+vi.mock('../shared/structureInvalidation', () => ({
   scheduleStructureRefresh: vi.fn(),
 }));
 

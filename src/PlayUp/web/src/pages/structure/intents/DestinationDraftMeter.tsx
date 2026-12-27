@@ -2,7 +2,7 @@
 // Destination occupancy meter — Qual / Prog authoring tiles (shared chrome).
 // -----------------------------------------------------------------------
 
-import { OccupancyMeter } from '../composition/OccupancyMeter';
+import { OccupancyMeter } from '../shared/OccupancyMeter';
 import { occupancyMeterState } from '../../../model/structure/composition/occupancyMeterMath';
 
 /** Expected destination occupancy (X) vs Places N (Y); +Z = current intent only. */

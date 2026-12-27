@@ -4,7 +4,7 @@ import {
   StructureIssueIcon,
 } from '../../../playup-ui/icons/contentIcons';
 import { structureReadinessHintTitle } from '../../../model/structure/issues/structureAnomalyHintCopy';
-import { StructurePageHeadReadinessStatus } from '../structurePageHeadReadinessStatus';
+import { StructurePageHeadReadinessStatus } from '../shared/structurePageHeadReadinessStatus';
 
 /** PageHead readiness signal — existence only (no catalogue, no CTAs). */
 export function StructureReadinessHint({

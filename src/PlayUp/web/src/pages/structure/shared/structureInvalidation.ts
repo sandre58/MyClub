@@ -1,5 +1,5 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
-import { queryKeys } from '../../queryKeys';
+import { queryKeys } from '../../../queryKeys';
 
 export type StructureInvalidationScope =
   | 'hub'

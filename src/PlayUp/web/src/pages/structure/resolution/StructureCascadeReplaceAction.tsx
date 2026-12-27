@@ -18,7 +18,7 @@ import type {
 } from '../../../types';
 import { notify } from '@myclub/design-system';
 import { MutationError } from '../../../ui';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { resolveLifecycleMutationMessage } from '../../../model/structure/problems';
 import { CascadeReplaceContext } from './structureCascadeReplaceContext';
 import { isReplayableStale } from '../../../model/structure/resolution/structureResolutionOccupants';

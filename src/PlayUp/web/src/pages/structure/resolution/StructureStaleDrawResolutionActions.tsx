@@ -18,7 +18,7 @@ import {
   drawCreateBlockDetailNameIndex,
   formatDrawCreateBlockDetailLines,
 } from '../../../model/structure/draw/drawCreateBlockDetail';
-import { StripOperationalDiagnosticMessage } from '../fiche/structureOperationalStripUi';
+import { StripOperationalDiagnosticMessage } from '../shared/structureOperationalStripUi';
 
 export type StructureStaleDrawResolutionActionsProps = {
   activeDraw: StageDraw | null;

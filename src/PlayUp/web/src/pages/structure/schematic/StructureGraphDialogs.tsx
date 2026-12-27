@@ -42,7 +42,7 @@ import type {
 } from '../../../types';
 import { AddPhaseFormatParams } from './AddPhaseFormatParams';
 import { CupTreeFormatParams } from './CupTreeFormatParams';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { StructureProgressionDialog } from '../intents/StructureProgressionDialog';
 import { StructureQualificationDialog } from '../intents/StructureQualificationDialog';
 import {

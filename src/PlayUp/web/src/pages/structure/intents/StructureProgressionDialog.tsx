@@ -57,7 +57,7 @@ import {
   StructureProgressionIntentEditor,
   type ProgRoundOption,
 } from './StructureProgressionIntentEditor';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { sortiesAvalPeerStages } from '../../../model/structure/intents/structureSortiesDestinations';
 import {
   buildOpeningSwissGrainMap,

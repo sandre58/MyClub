@@ -9,7 +9,7 @@ import {
 import type { IconSize } from '@myclub/design-system';
 import type { StripOperationalMessageKind } from '../../../model/structure/fiche/stripOperationalMessageKind';
 import type { StructureDiagnosticTone } from '../../../model/structure/issues/structureDiagnosticPresentation';
-import { StructureDiagnosticIssueIcon } from '../issues/StructureDiagnosticIssueIcon';
+import { StructureDiagnosticIssueIcon } from './StructureDiagnosticIssueIcon';
 
 export type { StripOperationalMessageKind };
 

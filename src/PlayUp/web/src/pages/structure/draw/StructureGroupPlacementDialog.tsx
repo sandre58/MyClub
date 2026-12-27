@@ -34,7 +34,7 @@ import type {
 } from '../../../types';
 import { EmptyState, MutationError, PendingLabel } from '../../../ui';
 import { formatStructureMutationMessage } from '../../../model/structure/problems/formatStructureMutationMessage';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { StructureManualPlacementSectionHead } from './StructureManualPlacementSectionHead';
 import { groupDeclaredCapacity } from '../../../model/structure/composition/groupCapacities';
 import {

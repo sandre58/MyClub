@@ -20,7 +20,7 @@ import {
 import {
   scheduleQueryRefresh,
   scheduleStructureRefresh,
-} from '../structureInvalidation';
+} from '../shared/structureInvalidation';
 import { shouldShowMatchsSection } from '../../../model/structure/matchs/structureMatchsSectionUi';
 import {
   joinCompositionPlaceAssignmentSections,

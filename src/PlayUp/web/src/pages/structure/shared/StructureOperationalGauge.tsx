@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { OccupancyMeter } from '../composition/OccupancyMeter';
+import { OccupancyMeter } from './OccupancyMeter';
 import { occupancyMeterState } from '../../../model/structure/composition/occupancyMeterMath';
 import type { DrawCtaPoolTone } from '../../../model/structure/draw/structureDrawCtaPool';
 

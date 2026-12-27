@@ -5,7 +5,7 @@ import { StructureDefinitiveReleaseDialog } from './StructureDefinitiveReleaseDi
 import {
   DefinitiveReleaseOfferContext,
   type DefinitiveOffer,
-} from './definitiveReleaseOfferContext';
+} from '../shared/definitiveReleaseOfferContext';
 
 /**
  * Holds the grouped offer after a phase is closed. The lifecycle block unmounts

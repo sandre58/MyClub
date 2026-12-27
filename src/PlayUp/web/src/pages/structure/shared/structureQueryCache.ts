@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { queryKeys } from '../../queryKeys';
-import type { StructureStageHubSummary, StructureView } from '../../types';
+import { queryKeys } from '../../../queryKeys';
+import type { StructureStageHubSummary, StructureView } from '../../../types';
 import {
   invalidateStructureQueries,
   scheduleStructureRefresh,

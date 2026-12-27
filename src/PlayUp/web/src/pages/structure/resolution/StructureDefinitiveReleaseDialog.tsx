@@ -15,7 +15,7 @@ import { ApiError } from '../../../api/http';
 import { ConfirmDialog } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
 import { MutationError } from '../../../ui';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import {
   definitivePlaceText,
   definitiveReleasePlaces,

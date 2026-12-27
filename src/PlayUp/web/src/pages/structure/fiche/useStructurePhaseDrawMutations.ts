@@ -7,8 +7,8 @@ import {
   replaceStageDrawRules,
 } from '../../../api';
 import { redoAppliedDraw } from '../draw/drawRedo';
-import { scheduleStructureRefresh } from '../structureInvalidation';
-import { patchDrawRulesDeactivatedOptimistic } from '../structureQueryCache';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
+import { patchDrawRulesDeactivatedOptimistic } from '../shared/structureQueryCache';
 
 /**
  * Draw mutations of the phase fiche. The fiche stays mounted when the selected phase changes, and a

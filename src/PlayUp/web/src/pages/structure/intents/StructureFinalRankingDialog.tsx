@@ -41,7 +41,7 @@ import {
   MutationError,
   PendingLabel,
 } from '../../../ui';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { ordinalRankSuffix } from '../../../model/structure/intents/structureQualificationDraft';
 import {
   areCardsComplete,

@@ -46,7 +46,7 @@ import type {
   StructureStageHubSummary,
   StructureView,
 } from '../../types';
-import { scheduleStructureRefresh } from '../structure/structureInvalidation';
+import { scheduleStructureRefresh } from '../structure/shared/structureInvalidation';
 import {
   isMatchFrameBound,
   isStandingFrameBound,

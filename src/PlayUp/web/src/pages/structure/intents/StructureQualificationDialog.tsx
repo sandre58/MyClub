@@ -59,7 +59,7 @@ import {
 } from '../../../ui';
 import { persistentStructureMutationSotHref } from '../../../persistentStructureMutationSot';
 import { StructureQualificationIntentEditor } from './StructureQualificationIntentEditor';
-import { invalidateAfterQualificationRulesReplace } from '../structureInvalidation';
+import { invalidateAfterQualificationRulesReplace } from '../shared/structureInvalidation';
 import { sortiesAvalPeerStages } from '../../../model/structure/intents/structureSortiesDestinations';
 import {
   buildOpeningSwissGrainMap,

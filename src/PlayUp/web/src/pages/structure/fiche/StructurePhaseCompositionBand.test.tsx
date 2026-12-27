@@ -8,7 +8,7 @@ import type { StructureStageHubSummary } from '../../../types';
 import { StructurePhaseCompositionBand } from './StructurePhaseCompositionBand';
 import type { StructurePlacementOperationalSectionProps } from '../../../model/structure/fiche/structurePlacementOperationalProps';
 
-vi.mock('../fiche/StructurePhaseOperationalStrip', () => ({
+vi.mock('./StructurePhaseOperationalStrip', () => ({
   StructurePhaseOperationalStrip: () => (
     <div data-testid="composition-operational-strip" />
   ),

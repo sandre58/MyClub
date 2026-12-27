@@ -12,7 +12,7 @@ import { PendingLabel } from '../../../ui';
 import { StructureDrawReadinessChecklist } from '../draw/StructureDrawReadinessChecklist';
 import type { StructurePlacementOperationalSectionProps } from '../../../model/structure/fiche/structurePlacementOperationalProps';
 import { StripSection } from './structureOperationalStripSection';
-import { StripOperationalMessage } from './structureOperationalStripUi';
+import { StripOperationalMessage } from '../shared/structureOperationalStripUi';
 import { Link } from 'react-router-dom';
 import { shouldShowCompositionPrepActions } from '../../../model/structure/composition/compositionTilePresentation';
 import {

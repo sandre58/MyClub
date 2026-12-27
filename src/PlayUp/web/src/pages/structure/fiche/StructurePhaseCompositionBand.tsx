@@ -21,9 +21,9 @@ import type {
   StructureStageHubSummary,
 } from '../../../types';
 import { EmptyState } from '../../../ui';
-import { CompositionQualifiersPanel } from './CompositionQualifiersPanel';
+import { CompositionQualifiersPanel } from '../composition/CompositionQualifiersPanel';
 import { RootEntriesRail } from '../schematic/StructurePhaseRails';
-import { StructurePhaseOperationalStrip } from '../fiche/StructurePhaseOperationalStrip';
+import { StructurePhaseOperationalStrip } from './StructurePhaseOperationalStrip';
 import type { CompositionQualifierFeedGroup } from '../../../model/structure/composition/structureCompositionQualifierFeeds';
 import type { EntryPlaceProjection } from '../../../model/structure/draw/structureEntryPlacementProjection';
 import type { StructurePlacementOperationalSectionProps } from '../../../model/structure/fiche/structurePlacementOperationalProps';

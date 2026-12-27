@@ -21,19 +21,22 @@ import type {
 } from '../../../types';
 import { EmptyState } from '../../../ui';
 import { CompositionFinalRankingLabel } from '../composition/CompositionFinalRankingLabel';
-import { PhaseSchematic, type CupPairProductionState } from './phaseSchematic';
+import {
+  PhaseSchematic,
+  type CupPairProductionState,
+} from '../schematic/phaseSchematic';
 import { StructurePhaseMatchTilePanel } from '../matchs/StructurePhaseMatchTilePanel';
-import { StructurePhaseOperationalStrip } from '../fiche/StructurePhaseOperationalStrip';
-import type { StructurePhaseHeroFact } from '../fiche/StructurePhaseFicheHeader';
-import { FluxGroupList, FluxRail } from './StructurePhaseRails';
+import { StructurePhaseOperationalStrip } from './StructurePhaseOperationalStrip';
+import type { StructurePhaseHeroFact } from './StructurePhaseFicheHeader';
+import { FluxGroupList, FluxRail } from '../schematic/StructurePhaseRails';
 import { placementRuleParts } from '../../../model/structure/composition/structurePhaseFeeds';
 import type { FeedGroup } from '../../../model/structure/composition/structurePhaseFeeds';
 import { shouldShowMatchsSection } from '../../../model/structure/matchs/structureMatchsSectionUi';
-import { StructureSchematicViewport } from './StructureSchematicViewport';
+import { StructureSchematicViewport } from '../schematic/StructureSchematicViewport';
 import type { MaterializePresentation } from '../../../model/structure/fiche/structureMaterializeCopy';
 import type { StructurePlacementOperationalSectionProps } from '../../../model/structure/fiche/structurePlacementOperationalProps';
 import { buildStructureResolutionOccupantIndex } from '../../../model/structure/resolution/structureResolutionOccupants';
-import { useStructureSlotFocus } from '../useStructureSlotFocus';
+import { useStructureSlotFocus } from '../shared/useStructureSlotFocus';
 import { swissCurrentRoundPairs } from '../../../model/structure/schematic/swissCurrentRoundPairs';
 
 export function StructurePhaseSchematicAndAside({

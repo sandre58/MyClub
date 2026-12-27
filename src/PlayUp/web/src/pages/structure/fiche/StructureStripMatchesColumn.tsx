@@ -14,7 +14,7 @@ import type {
   StructureStageHubSummary,
 } from '../../../types';
 import { MutationError, PendingLabel } from '../../../ui';
-import { StructureOperationalRatioGauge } from './StructureOperationalGauge';
+import { StructureOperationalRatioGauge } from '../shared/StructureOperationalGauge';
 import type { StructurePlacementOperationalSectionProps } from '../../../model/structure/fiche/structurePlacementOperationalProps';
 import {
   materializeDisabledCaption,
@@ -35,7 +35,7 @@ import {
   shouldShowProductionInMatchsSection,
 } from '../../../model/structure/matchs/structureMatchsSectionUi';
 import { CupEntryRoundPlacementGauge } from './CupEntryRoundPlacementGauge';
-import { CompositionInboundResolvedGauge } from '../composition/CompositionInboundResolvedGauge';
+import { CompositionInboundResolvedGauge } from '../shared/CompositionInboundResolvedGauge';
 import type { CompositionTileMode } from '../../../model/structure/composition/compositionTilePresentation';
 import {
   mapMessageKind,
@@ -72,7 +72,7 @@ import { StripSection } from './structureOperationalStripSection';
 import {
   StripOperationalMessage,
   type StripOperationalMessageKind,
-} from './structureOperationalStripUi';
+} from '../shared/structureOperationalStripUi';
 import {
   RatioAside,
   MetricRow,

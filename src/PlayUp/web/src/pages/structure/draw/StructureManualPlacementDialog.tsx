@@ -36,7 +36,7 @@ import {
   occupiedEntryIds,
   type ManualPlaceMode,
 } from '../../../model/structure/draw/manualPlacementUi';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { StructureManualPlacementSectionHead } from './StructureManualPlacementSectionHead';
 
 type StructureManualPlacementDialogProps = {

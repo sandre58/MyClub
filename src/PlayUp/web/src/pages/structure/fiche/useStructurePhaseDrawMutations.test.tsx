@@ -4,14 +4,14 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { releaseDrawAlignedPlacements } from '../../../api';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { useStructurePhaseDrawMutations } from './useStructurePhaseDrawMutations';
 
 vi.mock('../../../api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../api')>()),
   releaseDrawAlignedPlacements: vi.fn(),
 }));
-vi.mock('../structureInvalidation', () => ({
+vi.mock('../shared/structureInvalidation', () => ({
   scheduleStructureRefresh: vi.fn(),
 }));
 

@@ -6,7 +6,7 @@ import {
   drawPoolToneToRatioGaugeTone,
   operationalStripPoolTone,
 } from '../../../model/structure/fiche/structureOperationalCopy';
-import type { StripOperationalMessageKind } from './structureOperationalStripUi';
+import type { StripOperationalMessageKind } from '../shared/structureOperationalStripUi';
 import { resolveEntryRoundPlacementMeterCopy } from '../../../model/structure/fiche/structureOperationalStripMessages';
 
 /** Cup canonical entry-round pairs — compact footer gauge (same pattern as composition Entrées). */

@@ -10,7 +10,7 @@ import {
   PencilIcon,
   PlusIcon,
 } from '../../../playup-ui/icons/contentIcons';
-import { StructureDiagnosticIssueIcon } from '../issues/StructureDiagnosticIssueIcon';
+import { StructureDiagnosticIssueIcon } from '../shared/StructureDiagnosticIssueIcon';
 import { StructurePhaseTeamLine } from '../composition/StructurePhaseTeamLine';
 import { entryCellListItemClassName } from '../../../playup-ui/components/entryCellListItemClassName';
 import { EmptyState } from '../../../ui';
@@ -32,7 +32,7 @@ import { qualifierSeatShowUnplacedOpacity } from '../../../model/structure/compo
 import { CompositionQualifierRuleRow } from '../composition/CompositionQualifierRuleRow';
 import { resolvePlacesN } from '../../../model/structure/composition/structurePlaces';
 import { structureDiagnosticPresentation } from '../../../model/structure/issues/structureDiagnosticPresentationPolicy';
-import { OccupancyMeter } from '../composition/OccupancyMeter';
+import { OccupancyMeter } from '../shared/OccupancyMeter';
 import { listComposedManualEntries } from '../../../model/structure/composition/composedManualEntries';
 import { occupancyMeterState } from '../../../model/structure/composition/occupancyMeterMath';
 import {

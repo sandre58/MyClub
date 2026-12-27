@@ -10,20 +10,6 @@ import { describe, expect, it } from 'vitest';
 
 const root = dirname(fileURLToPath(import.meta.url));
 
-/** Folder pairs under pages/structure that still import each other. It may only shrink. */
-const KNOWN_STRUCTURE_CYCLES: string[] = [
-  'pages/structure <> pages/structure/draw',
-  'pages/structure <> pages/structure/fiche',
-  'pages/structure <> pages/structure/issues',
-  'pages/structure <> pages/structure/schematic',
-  'pages/structure/composition <> pages/structure/fiche',
-  'pages/structure/composition <> pages/structure/schematic',
-  'pages/structure/fiche <> pages/structure/issues',
-  'pages/structure/fiche <> pages/structure/matchs',
-  'pages/structure/fiche <> pages/structure/resolution',
-  'pages/structure/fiche <> pages/structure/schematic',
-];
-
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
@@ -128,25 +114,45 @@ describe('web architecture', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('adds no import cycle between Structure folders', () => {
-    const folder = (file: string) => dirname(file);
-    const links = new Set(
-      edges
-        .filter(
-          (edge) =>
-            !edge.typeOnly &&
-            within(edge.from, 'pages/structure') &&
-            within(edge.to, 'pages/structure') &&
-            folder(edge.from) !== folder(edge.to),
-        )
-        .map((edge) => `${folder(edge.from)}>${folder(edge.to)}`),
+  const structureImports = edges.filter(
+    (edge) =>
+      !edge.typeOnly &&
+      /\.tsx?$/.test(edge.to) &&
+      within(edge.from, 'pages/structure') &&
+      within(edge.to, 'pages/structure'),
+  );
+
+  it('layers Structure: shared, features, fiche, page', () => {
+    const layer = (file: string) => {
+      const folder = dirname(file);
+      if (folder === 'pages/structure') return 3;
+      if (folder === 'pages/structure/fiche') return 2;
+      return folder === 'pages/structure/shared' ? 0 : 1;
+    };
+    const offenders = structureImports
+      .filter((edge) => layer(edge.from) < layer(edge.to))
+      .map(describeEdge);
+    expect(offenders).toEqual([]);
+  });
+
+  it('has no import cycle between Structure folders', () => {
+    const links = new Map<string, Set<string>>();
+    for (const edge of structureImports) {
+      const [from, to] = [dirname(edge.from), dirname(edge.to)];
+      if (from === to) continue;
+      links.set(from, (links.get(from) ?? new Set()).add(to));
+    }
+    const reaches = (from: string, to: string, seen: Set<string>): boolean =>
+      [...(links.get(from) ?? [])].some((next) => {
+        if (next === to) return true;
+        if (seen.has(next)) return false;
+        seen.add(next);
+        return reaches(next, to, seen);
+      });
+    const cyclic = [...links.keys()].filter((folder) =>
+      reaches(folder, folder, new Set()),
     );
-    const cycles = [...links]
-      .map((link) => link.split('>'))
-      .filter(([a, b]) => a < b && links.has(`${b}>${a}`))
-      .map(([a, b]) => `${a} <> ${b}`)
-      .sort();
-    expect(cycles).toEqual(KNOWN_STRUCTURE_CYCLES);
+    expect(cyclic).toEqual([]);
   });
 
   it('mocks only modules that exist', () => {

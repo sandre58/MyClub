@@ -5,7 +5,7 @@ import {
   resolveStructureDiagnosticIssueTitleKey,
 } from '../../../model/structure/issues/structurePausedDiagnosticCopy';
 import type { StructureDiagnosticSeverityContext } from '../../../model/structure/issues/structureDiagnosticSeverity';
-import { StripOperationalDiagnosticMessage } from '../fiche/structureOperationalStripUi';
+import { StripOperationalDiagnosticMessage } from '../shared/structureOperationalStripUi';
 
 export function StructureOperationalIssueBanner({
   codes,

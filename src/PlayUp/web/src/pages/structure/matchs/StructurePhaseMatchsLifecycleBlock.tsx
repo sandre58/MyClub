@@ -39,7 +39,7 @@ import {
   isLifecycleActionCode,
   isLifecycleRevertCode,
 } from '../../../model/structure/fiche/structurePhaseStatusBandModel';
-import { useStructureStageLifecycleMutation } from '../fiche/useStructureStageLifecycleMutation';
+import { useStructureStageLifecycleMutation } from '../shared/useStructureStageLifecycleMutation';
 import { shouldShowCupEntryMaterializedMatchesStartAlert } from '../../../model/structure/matchs/cupMatchProductionPresentation';
 
 const primaryBtn = 'ds-btn ds-btn--primary ds-btn--sm';

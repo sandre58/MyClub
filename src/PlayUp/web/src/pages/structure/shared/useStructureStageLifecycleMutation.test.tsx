@@ -21,7 +21,7 @@ vi.mock('../../../api', async (importOriginal) => {
   };
 });
 
-vi.mock('../structureInvalidation', () => ({
+vi.mock('./structureInvalidation', () => ({
   scheduleStructureRefresh: vi.fn(),
 }));
 

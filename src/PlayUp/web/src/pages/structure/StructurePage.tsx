@@ -25,7 +25,7 @@ import {
   EmptySelectionIcon,
   InfoIcon,
 } from '../../playup-ui/icons/contentIcons';
-import { StageFormatGlyph } from './structureFormatGlyph';
+import { StageFormatGlyph } from './shared/structureFormatGlyph';
 import { structurePageHeadHubStepLabelKey } from '../../model/structure/structurePageHeadHubStepCopy';
 import { structureFormatKindLabel } from '../../i18n/enumLabels';
 import { queryKeys } from '../../queryKeys';
@@ -57,9 +57,9 @@ import {
   StructurePhaseTileActions,
   StructureSinglePhaseBirth,
 } from './schematic/structurePhaseOrderControls';
-import { scheduleStructureRefresh } from './structureInvalidation';
+import { scheduleStructureRefresh } from './shared/structureInvalidation';
 import { StructureReadinessHint } from './issues/StructureReadinessHint';
-import { StructurePageHeadReadinessStatus } from './structurePageHeadReadinessStatus';
+import { StructurePageHeadReadinessStatus } from './shared/structurePageHeadReadinessStatus';
 import { StructurePhaseDrawHint } from './draw/StructurePhaseDrawHint';
 import { StructurePhaseFiche } from './fiche/StructurePhaseFiche';
 import { type StructureSectionId } from '../../model/structure/structureHubSections';
@@ -70,7 +70,7 @@ import {
   computeStructureReadinessSummary,
   type StructureReadinessSummary,
 } from '../../model/structure/issues/structureReadinessSummary';
-import { StructureDiagnosticIssueIcon } from './issues/StructureDiagnosticIssueIcon';
+import { StructureDiagnosticIssueIcon } from './shared/StructureDiagnosticIssueIcon';
 import { stageWorstPresentedDiagnosticTone } from '../../model/structure/schematic/structureStageTopologyPresentation';
 import {
   parseStructureDeepLink,

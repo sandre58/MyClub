@@ -50,7 +50,7 @@ import type {
   RankingCriterion,
   ReplaceRegulationRequest,
 } from '../../types';
-import { scheduleStructureRefresh } from '../structure/structureInvalidation';
+import { scheduleStructureRefresh } from '../structure/shared/structureInvalidation';
 import {
   buildRegulationImpactPreview,
   type FamilyImpactLine,

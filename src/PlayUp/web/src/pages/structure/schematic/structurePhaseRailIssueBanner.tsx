@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import type { StructureStageHubSummary, StructureView } from '../../../types';
-import { StructureDiagnosticIssueIcon } from '../issues/StructureDiagnosticIssueIcon';
+import { StructureDiagnosticIssueIcon } from '../shared/StructureDiagnosticIssueIcon';
 import { structureDiagnosticContextFromStage } from '../../../model/structure/issues/structureDiagnosticContext';
 import { structureDiagnosticTone } from '../../../model/structure/issues/structureDiagnosticPresentation';
 import {

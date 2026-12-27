@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 
-import { queryKeys } from '../../queryKeys';
+import { queryKeys } from '../../../queryKeys';
 import {
   collectStructureInvalidationDescriptors,
   invalidateAfterQualificationRulesReplace,

@@ -33,7 +33,7 @@ import {
 import { queryKeys } from '../../../queryKeys';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { ErrorState, MutationError } from '../../../ui';
-import { patchStageNameOptimistic } from '../structureQueryCache';
+import { patchStageNameOptimistic } from '../shared/structureQueryCache';
 import type { StructureStageHubSummary, StructureView } from '../../../types';
 import { EditSkeletonDialog } from '../schematic/StructureGraphDialogs';
 import { StructureManualPlacementDialog } from '../draw/StructureManualPlacementDialog';
@@ -50,7 +50,7 @@ import type { PhaseDialog } from './phaseDialog';
 import { StructurePhaseFicheHeader } from './StructurePhaseFicheHeader';
 import { StructureReadinessAttributedBlockerBanner } from '../issues/StructureReadinessAttributedBlockerBanner';
 import { blockerDetailsForStage } from '../../../model/structure/issues/structureReadinessBlockerDetails';
-import { StructurePhaseSchematicAndAside } from '../schematic/StructurePhaseSchematicAndAside';
+import { StructurePhaseSchematicAndAside } from './StructurePhaseSchematicAndAside';
 import { StructurePhaseRailIssueBanner } from '../schematic/structurePhaseRailIssueBanner';
 import { StructureOperationalIssueBanner } from '../issues/StructureOperationalIssueBanner';
 import { releaseFooterMode } from '../../../model/structure/draw/drawActions';
@@ -70,12 +70,12 @@ import {
   type FeedGroup,
 } from '../../../model/structure/composition/structurePhaseFeeds';
 import { CompositionPopulationGauge } from '../composition/CompositionPopulationGauge';
-import { CompositionInboundResolvedGauge } from '../composition/CompositionInboundResolvedGauge';
-import { StructurePhaseCompositionBand } from '../composition/StructurePhaseCompositionBand';
+import { CompositionInboundResolvedGauge } from '../shared/CompositionInboundResolvedGauge';
+import { StructurePhaseCompositionBand } from './StructurePhaseCompositionBand';
 import { CompositionQualifiersResolvedMeta } from '../composition/CompositionQualifiersResolvedMeta';
 import { ExitKindMenu } from '../schematic/StructurePhaseRails';
 import { StructurePhaseRegulationStrip } from '../regulation/StructurePhaseRegulationStrip';
-import { useStructureStageLifecycleMutation } from './useStructureStageLifecycleMutation';
+import { useStructureStageLifecycleMutation } from '../shared/useStructureStageLifecycleMutation';
 import {
   useStructurePhaseDeepLink,
   type EditTarget,

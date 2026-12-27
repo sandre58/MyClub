@@ -11,9 +11,9 @@ import {
   suspendStage,
 } from '../../../api';
 import type { StructureStageLifecycleMutationCode } from '../../../types';
-import { useDefinitiveReleaseOffer } from '../resolution/definitiveReleaseOfferContext';
+import { useDefinitiveReleaseOffer } from './definitiveReleaseOfferContext';
 import { primaryDefinitiveReleases } from '../../../model/structure/resolution/structureDefinitiveRelease';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from './structureInvalidation';
 
 export function useStructureStageLifecycleMutation(
   competitionId: string,
