@@ -14,15 +14,15 @@ The design system is **application-agnostic**: it will serve several apps. Play'
 
 Stylesheet priority is fixed in `src/playup-layers.css` (lowest → highest). Later layers win over earlier ones without relying on `!important` or selector arms races.
 
-| Cascade layer | Stylesheet source                                          | Role                                                                              |
-| ------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `playup-base` | `src/index.css`                                            | Global reset, native control defaults, shared admin chrome                        |
-| `ds`          | `@myclub/design-system/index.css`                          | Tokens, default palette, generic `.ds-*` foundations                              |
-| `theme`       | `src/app-theme/index.css`                                  | Slate brand + chrome primitives, font, domain colors                              |
-| `recipes`     | `src/playup-ui/index.css`, `src/shell/*.css`               | Play'Up visual recipes (`.pu-*`) and shell — imported **unlayered** after `theme` |
-| `pages`       | `src/pages/**/*.css`, Design Lab / Foundations harness CSS | Route-local layout — **unlayered**, after recipes in the bundle                   |
+| Cascade layer | Stylesheet source                                          | Role                                                       |
+| ------------- | ---------------------------------------------------------- | ---------------------------------------------------------- |
+| `playup-base` | `src/index.css`                                            | Global reset, native control defaults, shared admin chrome |
+| `ds`          | `@myclub/design-system/index.css`                          | Tokens, default palette, generic `.ds-*` foundations       |
+| `theme`       | `src/app-theme/index.css`                                  | Slate brand + chrome primitives, font, domain colors       |
+| `recipes`     | `src/playup-ui/index.css`, `src/shell/*.css`               | Play'Up visual recipes (`.pu-*`) and shell layout chrome   |
+| `pages`       | `src/pages/**/*.css`, Design Lab / Foundations harness CSS | Route-local layout and dev harness surfaces                |
 
-`playup-base`, `ds`, and `theme` use `layer()` in `src/playup.css`. Recipes and pages keep legacy document order so Design Lab and product surfaces match the pre-#748 visual baselines; lazy route CSS still loads after `playup-ui`.
+`playup-base`, `ds`, `theme`, and `playup-ui` use `layer()` on their `@import` in `src/playup.css`. Shell stylesheets wrap rules in `@layer recipes`; page and harness CSS wrap rules in `@layer pages`. Each shell or lazy-loaded stylesheet repeats `@layer playup-base, ds, theme, recipes, pages;` at the top so layer order stays defined when that chunk loads before `playup-layers.css` in the bundle. Lazy route CSS still loads after the main `playup-ui` chunk, so `pages` wins over `recipes` for equally specific selectors.
 
 Entry: `src/playup.css` (loaded once from `main.tsx`). Token sheets are imported only through the `ds` + `theme` stack — not duplicated in `index.css`.
 
@@ -35,7 +35,7 @@ Entry: `src/playup.css` (loaded once from `main.tsx`). Token sheets are imported
 | App theme (Play'Up)   | `app-theme/`                                                        | Slate brand + chrome overrides, IBM Plex, numeric roles, domain colors |
 | App recipes (Play'Up) | `playup-ui/`                                                        | Lockups, crests, matches, standings, overview, home (`.pu-*` classes)  |
 
-Stylesheet order (`src/playup.css` + route imports): layered `index.css` (`playup-base`) → `DesignSystem/web/src/index.css` (`ds`) → `app-theme/index.css` (`theme`), then unlayered `playup-ui/index.css` (recipes) and page/shell stylesheets (pages). The app theme only overrides primitives; it never redefines `--color-*` roles.
+Stylesheet order (`src/playup.css` + route imports): layered `index.css` (`playup-base`) → `DesignSystem/web/src/index.css` (`ds`) → `app-theme/index.css` (`theme`) → `playup-ui/index.css` (`recipes`), then lazy `shell/*.css` (`recipes`) and `pages/**/*.css` / harness CSS (`pages`). The app theme only overrides primitives; it never redefines `--color-*` roles.
 
 ### DS boundary
 

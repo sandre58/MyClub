@@ -7,7 +7,7 @@
  *   recipes     — playup-ui/ (+ shell CSS imported with routes)
  *   pages       — pages/, design-lab, dev harness
  *
- * Recipes and pages load without layer() so bundle order matches pre-#748 surfaces;
- * the DS stack above is layered so product CSS no longer needs !important over .ds-*.
+ * Recipes use layer(recipes) on playup-ui and @layer recipes in shell CSS; pages use
+ * @layer pages on route and harness stylesheets (lazy imports keep pages after recipes).
  */
 @layer playup-base, ds, theme, recipes, pages;
