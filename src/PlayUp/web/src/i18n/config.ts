@@ -30,6 +30,22 @@ export const I18N_NAMESPACES = [
   'errors',
 ] as const;
 
+type Namespace = (typeof I18N_NAMESPACES)[number];
+
+/**
+ * Loaded before the first render: shared copy, the shell and the Home page.
+ * Every other namespace loads with the page that needs it (`App.tsx`).
+ */
+export const BOOT_NAMESPACES: readonly Namespace[] = [
+  'ds',
+  'common',
+  'shell',
+  'enums',
+  'errors',
+  'home',
+  'competitions',
+];
+
 export function isSupportedLocale(value: string): value is SupportedLocale {
   return (SUPPORTED_LOCALES as readonly string[]).includes(value);
 }

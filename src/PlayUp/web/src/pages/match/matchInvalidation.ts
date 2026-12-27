@@ -29,7 +29,7 @@ export function matchMutationQueryKeys(
     queryKeys.matches.byStage(stageId),
     queryKeys.competitions.matchHub(competitionId),
     queryKeys.competitions.structure(competitionId),
-    queryKeys.stages.detail(stageId),
+    // Every stage read: the played one and the ones it may feed.
     ['stages'],
     queryKeys.competitions.overview(competitionId),
     queryKeys.competitions.consultation(competitionId),

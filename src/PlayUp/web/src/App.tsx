@@ -3,14 +3,19 @@ import { type ComponentType, lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './AppLayout';
 import { WaitMark } from './playup-ui/components/WaitMark';
+import i18n from './i18n';
 import { HomePage } from './pages/HomePage';
 
 function lazyNamedPage<
   Module extends Record<string, ComponentType>,
   Key extends keyof Module & string,
->(loader: () => Promise<Module>, exportName: Key) {
+>(loader: () => Promise<Module>, exportName: Key, namespaces: string[] = []) {
+  // The page renders once both its code and its translations are there.
   return lazy(async () => {
-    const module = await loader();
+    const [module] = await Promise.all([
+      loader(),
+      i18n.loadNamespaces(namespaces),
+    ]);
     return { default: module[exportName] };
   });
 }
@@ -18,18 +23,22 @@ function lazyNamedPage<
 const ClassementsPage = lazyNamedPage(
   () => import('./pages/classements/ClassementsPage'),
   'ClassementsPage',
+  ['classements', 'matches', 'structure'],
 );
 const CompetitionOverviewPage = lazyNamedPage(
   () => import('./pages/competition/CompetitionOverviewPage'),
   'CompetitionOverviewPage',
+  ['actions', 'draw', 'overview', 'structure'],
 );
 const MatchHubPage = lazyNamedPage(
   () => import('./pages/match/MatchHubPage'),
   'MatchHubPage',
+  ['matches', 'structure'],
 );
 const MatchPage = lazyNamedPage(
   () => import('./pages/match/MatchPage'),
   'MatchPage',
+  ['matches', 'structure'],
 );
 const NotFoundPage = lazyNamedPage(
   () => import('./pages/NotFoundPage'),
@@ -38,22 +47,27 @@ const NotFoundPage = lazyNamedPage(
 const RegulationPage = lazyNamedPage(
   () => import('./pages/regulation/RegulationPage'),
   'RegulationPage',
+  ['regulation', 'structure'],
 );
 const StageMatchesPage = lazyNamedPage(
   () => import('./pages/stage/StageMatchesPage'),
   'StageMatchesPage',
+  ['matches', 'structure'],
 );
 const StageLegacyRedirect = lazyNamedPage(
   () => import('./pages/stage/StageLegacyRedirect'),
   'StageLegacyRedirect',
+  ['structure'],
 );
 const StructurePage = lazyNamedPage(
   () => import('./pages/structure/StructurePage'),
   'StructurePage',
+  ['actions', 'draw', 'matches', 'regulation', 'structure', 'teams'],
 );
 const TeamsPage = lazyNamedPage(
   () => import('./pages/teams/TeamsPage'),
   'TeamsPage',
+  ['matches', 'structure', 'teams'],
 );
 
 /**
