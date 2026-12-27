@@ -1,9 +1,9 @@
 /*
- * Play'Up stylesheet entry: layered playup-base → ds → theme, then recipes
- * (playup-ui) unlayered for visual parity with pre-#748 bundles.
+ * Play'Up stylesheet entry: layered playup-base → ds → theme → recipes (playup-ui).
+ * Route/shell CSS declare the same layer order and use @layer recipes / @layer pages.
  */
 @import './playup-layers.css';
 @import './index.css' layer(playup-base);
 @import '@myclub/design-system/index.css' layer(ds);
 @import './app-theme/index.css' layer(theme);
-@import './playup-ui/index.css';
+@import './playup-ui/index.css' layer(recipes);

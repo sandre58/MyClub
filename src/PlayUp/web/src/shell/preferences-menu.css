@@ -1,43 +1,47 @@
-.shell-preferences {
-  position: relative;
-  display: inline-flex;
-}
+@layer playup-base, ds, theme, recipes, pages;
 
-.shell-preferences__trigger {
-  width: 2.5rem;
-  min-width: 2.5rem;
-  height: 2.5rem;
-  color: var(--color-text-secondary);
-}
+@layer recipes {
+  .shell-preferences {
+    position: relative;
+    display: inline-flex;
+  }
 
-.shell-preferences__trigger svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
+  .shell-preferences__trigger {
+    width: 2.5rem;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    color: var(--color-text-secondary);
+  }
 
-/* Shell header: match navy chrome icon controls. */
-.shell-header .shell-preferences__trigger {
-  color: var(--color-on-chrome);
-}
+  .shell-preferences__trigger svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
 
-.shell-header .shell-preferences__trigger:hover:not(:disabled) {
-  background: var(--shell-rail-wash-hover);
-}
+  /* Shell header: match navy chrome icon controls. */
+  .shell-header .shell-preferences__trigger {
+    color: var(--color-on-chrome);
+  }
 
-/* Content chrome on shared `.ds-popover` surface (gap from `.ds-popover`). */
-.shell-preferences__title {
-  margin: 0;
-  font-size: var(--text-meta);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
+  .shell-header .shell-preferences__trigger:hover:not(:disabled) {
+    background: var(--shell-rail-wash-hover);
+  }
 
-/* Home: pin to top-right of the home root (no shell header). */
-.pu-home > .shell-preferences--home {
-  position: absolute;
-  top: var(--space-16);
-  right: var(--space-16);
-  z-index: 5;
+  /* Content chrome on shared `.ds-popover` surface (gap from `.ds-popover`). */
+  .shell-preferences__title {
+    margin: 0;
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  /* Home: pin to top-right of the home root (no shell header). */
+  .pu-home > .shell-preferences--home {
+    position: absolute;
+    top: var(--space-16);
+    right: var(--space-16);
+    z-index: 5;
+  }
 }

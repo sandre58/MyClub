@@ -61,7 +61,7 @@ describe('composition qualifiers rule and hint (iter4)', () => {
 
   it('keeps the global feed rule label on meta size for non-qualifier rails', () => {
     const block = layoutCss.match(
-      /^\.structure-feed-group__rule-label\s*\{[^}]+\}/m,
+      /^\s*\.structure-feed-group__rule-label\s*\{[^}]+\}/m,
     );
     expect(block).not.toBeNull();
     expect(block![0]).toMatch(/var\(--text-meta\)/);
