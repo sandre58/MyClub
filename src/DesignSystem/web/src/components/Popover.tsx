@@ -10,6 +10,17 @@ import {
 import { createPortal } from 'react-dom';
 import { useDismissLayer } from '../hooks/useDismissLayer';
 import { usePresence } from '../hooks/usePresence';
+import { useResetWhenHidden } from '../hooks/useResetWhenHidden';
+import { DS_MOTION_EXIT_MS } from '../motion';
+import { DS_Z_INDEX_POPOVER } from '../overlayZIndex';
+import {
+  clampPanelLeft,
+  computeCaretInsetPx,
+  preferBelowForPopover,
+  remToPx,
+  subscribeAnchoredPlacement,
+  verticalFixedStyleBelowAbove,
+} from '../overlayPlacement';
 
 export type PopoverAlign = 'start' | 'end';
 export type PopoverSide = 'below' | 'above';
@@ -19,22 +30,6 @@ const VIEWPORT_PAD_PX = 16;
 const CARET_SIZE_PX = 8;
 /** Keep caret inset away from rounded corners. */
 const CARET_EDGE_PAD_PX = 12;
-/** Match --motion-duration (160ms) + small buffer for exit unmount. */
-const EXIT_MS = 200;
-
-function rootFontSizePx(): number {
-  if (typeof document === 'undefined') {
-    return 16;
-  }
-  const parsed = Number.parseFloat(
-    getComputedStyle(document.documentElement).fontSize,
-  );
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 16;
-}
-
-function remToPx(rem: number): number {
-  return rem * rootFontSizePx();
-}
 
 export type PopoverProps = {
   open: boolean;
@@ -101,20 +96,16 @@ export function Popover({
   width,
   contentWidth = false,
   flipThreshold = 280,
-  zIndex = 50,
+  zIndex = DS_Z_INDEX_POPOVER,
   dismissEnabled = true,
 }: PopoverProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const [placement, setPlacement] = useState<Placement | undefined>();
-  const { present, state } = usePresence(open, EXIT_MS);
-  const [prevPresent, setPrevPresent] = useState(present);
+  const { present, state } = usePresence(open, DS_MOTION_EXIT_MS);
 
-  if (present !== prevPresent) {
-    if (!present) {
-      setPlacement(undefined);
-    }
-    setPrevPresent(present);
-  }
+  useResetWhenHidden(present, () => {
+    setPlacement(undefined);
+  });
 
   useLayoutEffect(() => {
     if (!present) {
@@ -154,32 +145,30 @@ export function Popover({
       }
 
       let left = align === 'end' ? rect.right - panelWidth : rect.left;
-      if (left + panelWidth > window.innerWidth - VIEWPORT_PAD_PX) {
-        left = Math.max(
-          VIEWPORT_PAD_PX,
-          window.innerWidth - VIEWPORT_PAD_PX - panelWidth,
-        );
-      }
-      left = Math.max(VIEWPORT_PAD_PX, left);
+      left = clampPanelLeft(left, panelWidth, VIEWPORT_PAD_PX);
 
       const spaceBelow = window.innerHeight - rect.bottom - GAP_PX;
-      const preferBelow = spaceBelow >= flipThreshold || spaceBelow >= rect.top;
+      const preferBelow = preferBelowForPopover(
+        spaceBelow,
+        rect.top,
+        flipThreshold,
+      );
       const side: PopoverSide = preferBelow ? 'below' : 'above';
 
       const anchorCenterX = rect.left + rect.width / 2;
-      const caretInset = Math.min(
-        panelWidth - CARET_EDGE_PAD_PX - CARET_SIZE_PX,
-        Math.max(CARET_EDGE_PAD_PX, anchorCenterX - left - CARET_SIZE_PX / 2),
+      const caretInset = computeCaretInsetPx(
+        anchorCenterX,
+        left,
+        panelWidth,
+        CARET_SIZE_PX,
+        CARET_EDGE_PAD_PX,
       );
 
       setPlacement({
         side,
         style: {
           position: 'fixed',
-          top: preferBelow ? rect.bottom + GAP_PX : undefined,
-          bottom: preferBelow
-            ? undefined
-            : window.innerHeight - rect.top + GAP_PX,
+          ...verticalFixedStyleBelowAbove(rect, side, GAP_PX),
           left,
           width: panelWidth,
           zIndex,
@@ -188,26 +177,10 @@ export function Popover({
       });
     }
 
-    const schedule = () => {
-      placePanel();
-      if (contentWidth) {
-        requestAnimationFrame(placePanel);
-      }
-    };
-    schedule();
-    const panel = panelRef.current;
-    let observer: ResizeObserver | undefined;
-    if (contentWidth && panel) {
-      observer = new ResizeObserver(schedule);
-      observer.observe(panel);
-    }
-    window.addEventListener('resize', schedule);
-    window.addEventListener('scroll', schedule, true);
-    return () => {
-      window.removeEventListener('resize', schedule);
-      window.removeEventListener('scroll', schedule, true);
-      observer?.disconnect();
-    };
+    return subscribeAnchoredPlacement(placePanel, {
+      extraAnimationFrame: contentWidth,
+      observeResize: contentWidth ? panelRef.current : null,
+    });
   }, [present, align, width, contentWidth, flipThreshold, zIndex, anchorRef]);
 
   useDismissLayer(open, () => {

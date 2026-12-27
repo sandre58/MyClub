@@ -13,6 +13,14 @@ import { CloseIcon, ChevronDownIcon } from '../icons/coreIcons';
 import { useDismissLayer } from '../hooks/useDismissLayer';
 import { useDesignSystemLabels } from '../labels';
 import { usePresence } from '../hooks/usePresence';
+import { DS_MOTION_EXIT_MS } from '../motion';
+import { DS_Z_INDEX_SELECT } from '../overlayZIndex';
+import {
+  clampPanelLeft,
+  preferBelowForSelect,
+  subscribeAnchoredPlacement,
+  verticalFixedStyleBelowAbove,
+} from '../overlayPlacement';
 import { Tooltip } from './Tooltip';
 
 export type SelectOption = {
@@ -129,14 +137,11 @@ function indexForTypeAhead(
 
 const TYPE_AHEAD_RESET_MS = 500;
 
-const EXIT_MS = 200;
 /** Match `--space-4` gap under the shell. */
 const GAP_PX = 4;
 const VIEWPORT_PAD_PX = 16;
 /** Prefer below when at least this many px remain (otherwise flip above). */
 const FLIP_THRESHOLD_PX = 160;
-/** Above Popover (50); below Tooltip (60). Nested Select-in-Popover must float over its host. */
-const Z_INDEX = 55;
 
 type SelectSide = 'below' | 'above';
 
@@ -186,7 +191,7 @@ export function Select({
   const [activeIndex, setActiveIndex] = useState(-1);
   const [listNav, setListNav] = useState<'keyboard' | 'pointer'>('pointer');
   const [placement, setPlacement] = useState<Placement | undefined>();
-  const { present, state } = usePresence(open, EXIT_MS);
+  const { present, state } = usePresence(open, DS_MOTION_EXIT_MS);
   const current = controlled ? (value ?? null) : uncontrolled;
   const selected = options.find((option) => option.value === current) ?? null;
   const triggerLeading = leadingIcon ?? selected?.leading ?? null;
@@ -241,19 +246,15 @@ export function Select({
       const rect = shell.getBoundingClientRect();
       const width = rect.width;
 
-      let left = rect.left;
-      if (left + width > window.innerWidth - VIEWPORT_PAD_PX) {
-        left = Math.max(
-          VIEWPORT_PAD_PX,
-          window.innerWidth - VIEWPORT_PAD_PX - width,
-        );
-      }
-      left = Math.max(VIEWPORT_PAD_PX, left);
+      const left = clampPanelLeft(rect.left, width, VIEWPORT_PAD_PX);
 
       const spaceBelow = window.innerHeight - rect.bottom - GAP_PX;
       const spaceAbove = rect.top - GAP_PX;
-      const preferBelow =
-        spaceBelow >= FLIP_THRESHOLD_PX || spaceBelow >= spaceAbove;
+      const preferBelow = preferBelowForSelect(
+        spaceBelow,
+        spaceAbove,
+        FLIP_THRESHOLD_PX,
+      );
       const side: SelectSide = preferBelow ? 'below' : 'above';
       const available = preferBelow ? spaceBelow : spaceAbove;
       const maxHeight = Math.max(0, available - VIEWPORT_PAD_PX);
@@ -262,25 +263,16 @@ export function Select({
         side,
         style: {
           position: 'fixed',
-          top: preferBelow ? rect.bottom + GAP_PX : undefined,
-          bottom: preferBelow
-            ? undefined
-            : window.innerHeight - rect.top + GAP_PX,
+          ...verticalFixedStyleBelowAbove(rect, side, GAP_PX),
           left,
           width,
           maxHeight,
-          zIndex: Z_INDEX,
+          zIndex: DS_Z_INDEX_SELECT,
         },
       });
     }
 
-    placeList();
-    window.addEventListener('resize', placeList);
-    window.addEventListener('scroll', placeList, true);
-    return () => {
-      window.removeEventListener('resize', placeList);
-      window.removeEventListener('scroll', placeList, true);
-    };
+    return subscribeAnchoredPlacement(placeList);
   }, [present]);
 
   useEffect(() => {

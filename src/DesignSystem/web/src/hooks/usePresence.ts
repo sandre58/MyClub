@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { DS_MOTION_EXIT_MS } from '../motion';
 
 export type PresenceState = 'open' | 'closed';
 
@@ -8,7 +9,7 @@ export type PresenceState = 'open' | 'closed';
  */
 export function usePresence(
   open: boolean,
-  exitMs = 200,
+  exitMs = DS_MOTION_EXIT_MS,
 ): { present: boolean; state: PresenceState } {
   const [present, setPresent] = useState(open);
   const [state, setState] = useState<PresenceState>(open ? 'open' : 'closed');
