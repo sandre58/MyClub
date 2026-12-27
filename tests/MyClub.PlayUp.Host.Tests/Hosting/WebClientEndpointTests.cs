@@ -103,6 +103,22 @@ public sealed class WebClientEndpointTests : IDisposable
         response.Headers.CacheControl!.ToString().Should().Contain("immutable");
     }
 
+    [Theory]
+    [InlineData("/assets/index-abc123.js", "br")]
+    [InlineData("/", null)]
+    public async Task Only_hashed_assets_are_compressedAsync(string url, string? encoding)
+    {
+        WriteClient();
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(url, UriKind.Relative));
+        request.Headers.AcceptEncoding.ParseAdd("br");
+
+        using var response = await client.SendAsync(request);
+
+        response.Content.Headers.ContentEncoding.SingleOrDefault().Should().Be(encoding);
+    }
+
     [Fact]
     public async Task A_file_without_a_hash_is_revalidatedAsync()
     {

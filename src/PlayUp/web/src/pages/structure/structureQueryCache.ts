@@ -128,7 +128,6 @@ export function patchStageNameOptimistic(
     stageId,
   );
   patchStructureViewStage(queryClient, competitionId, stageId, { name });
-  commitStructureHubPatch(queryClient, session);
   void reconcileStructureHubPatch(queryClient, session);
   return session;
 }
@@ -149,7 +148,6 @@ export function patchDrawRulesActivatedOptimistic(
     hasDrawRules: true,
     ...(numberOfPots != null ? { numberOfPots } : {}),
   });
-  commitStructureHubPatch(queryClient, session);
   void reconcileStructureHubPatch(queryClient, session);
   return session;
 }
@@ -169,7 +167,6 @@ export function patchDrawRulesDeactivatedOptimistic(
     hasDrawRules: false,
     numberOfPots: null,
   });
-  commitStructureHubPatch(queryClient, session);
   void reconcileStructureHubPatch(queryClient, session);
   return session;
 }

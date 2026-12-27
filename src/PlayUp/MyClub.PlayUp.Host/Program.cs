@@ -103,6 +103,7 @@ try
     // Registered before AddProblemDetails so it takes precedence over the framework writer.
     builder.Services.AddSingleton<IProblemDetailsWriter, ProblemResponseWriter>();
     builder.Services.AddProblemDetails();
+    builder.Services.AddWebClientCompression();
     builder.Services.AddExceptionHandler<MediaExceptionHandler>();
     builder.Services.AddExceptionHandler<PlayUpExceptionHandler>();
 

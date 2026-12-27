@@ -64,20 +64,15 @@ async function invalidateAfterTeamsMutation(
   queryClient: QueryClient,
   competitionId: string,
 ) {
-  await Promise.all([
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.competitions.structure(competitionId),
-    }),
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.competitions.detail(competitionId),
-    }),
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.competitions.overview(competitionId),
-    }),
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.competitions.attention(competitionId),
-    }),
-  ]);
+  // Team names and withdrawals show on every competition, stage and match read.
+  await Promise.all(
+    [
+      queryKeys.competitions.scope(competitionId),
+      ['stages'],
+      queryKeys.stages.schematics,
+      ['matches'],
+    ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+  );
 }
 
 /**

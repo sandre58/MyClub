@@ -1,6 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { FALLBACK_LOCALE, I18N_NAMESPACES, SUPPORTED_LOCALES } from './config';
+import { BOOT_NAMESPACES, FALLBACK_LOCALE, SUPPORTED_LOCALES } from './config';
 import { localeBackend } from './localeBackend';
 import { resolveInitialLocale } from './resolveLocale';
 
@@ -18,7 +18,7 @@ export const i18nReady = i18n
     fallbackLng: FALLBACK_LOCALE,
     supportedLngs: [...SUPPORTED_LOCALES],
     load: 'languageOnly',
-    ns: [...I18N_NAMESPACES],
+    ns: [...BOOT_NAMESPACES],
     defaultNS: 'common',
     interpolation: {
       escapeValue: false,

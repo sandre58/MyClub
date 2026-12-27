@@ -52,17 +52,9 @@ async function invalidateAfterRosterMutation(
   queryClient: QueryClient,
   competitionId: string,
 ) {
-  await Promise.all([
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.competitions.structure(competitionId),
-    }),
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.competitions.detail(competitionId),
-    }),
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.competitions.overview(competitionId),
-    }),
-  ]);
+  await queryClient.invalidateQueries({
+    queryKey: queryKeys.competitions.scope(competitionId),
+  });
 }
 
 function membersOf(

@@ -243,12 +243,13 @@ export function MutationError({
   structureStages?: readonly StructureStageHubSummary[];
 }) {
   const { t } = useTranslation('common');
-  const { t: tStructure } = useTranslation('structure');
 
   const message =
-    structureStages !== undefined
-      ? formatStructureMutationMessage(tStructure, error, structureStages)
-      : formatError(error, t);
+    structureStages !== undefined ? (
+      <StructureMutationMessage error={error} stages={structureStages} />
+    ) : (
+      formatError(error, t)
+    );
 
   return (
     <Alert tone="danger" role="alert">
@@ -263,6 +264,18 @@ export function MutationError({
       ) : null}
     </Alert>
   );
+}
+
+/** Separate so that only structure callers need the `structure` namespace. */
+function StructureMutationMessage({
+  error,
+  stages,
+}: {
+  error: unknown;
+  stages: readonly StructureStageHubSummary[];
+}) {
+  const { t } = useTranslation('structure');
+  return formatStructureMutationMessage(t, error, stages);
 }
 
 function formatError(error: unknown, t: TFunction<'common'>): string {
