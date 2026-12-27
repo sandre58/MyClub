@@ -9,6 +9,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type SetStateAction,
   type ReactNode,
 } from 'react';
 import { useSyncWhen } from '@myclub/design-system';
@@ -33,11 +34,7 @@ import { queryKeys } from '../../../queryKeys';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { ErrorState, MutationError } from '../../../ui';
 import { patchStageNameOptimistic } from '../structureQueryCache';
-import type {
-  SchematicCase,
-  StructureStageHubSummary,
-  StructureView,
-} from '../../../types';
+import type { StructureStageHubSummary, StructureView } from '../../../types';
 import { EditSkeletonDialog } from '../schematic/StructureGraphDialogs';
 import { StructureManualPlacementDialog } from '../draw/StructureManualPlacementDialog';
 import { StructureGroupPlacementDialog } from '../draw/StructureGroupPlacementDialog';
@@ -49,6 +46,7 @@ import { StructureDrawDialogHost } from '../draw/StructureDrawDialogHost';
 import { StructureCompositionDialog } from '../composition/StructureCompositionDialog';
 import { useStructurePhaseDrawMutations } from './useStructurePhaseDrawMutations';
 import { buildPhaseView } from '../../../model/structure/phase/buildPhaseView';
+import type { PhaseDialog } from './phaseDialog';
 import { StructurePhaseFicheHeader } from './StructurePhaseFicheHeader';
 import { StructureReadinessAttributedBlockerBanner } from '../issues/StructureReadinessAttributedBlockerBanner';
 import { blockerDetailsForStage } from '../../../model/structure/issues/structureReadinessBlockerDetails';
@@ -122,56 +120,36 @@ export function StructurePhaseFiche({
     useIsFetching({
       queryKey: queryKeys.competitions.structure(data.competitionId),
     }) > 0;
-  const [edit, setEdit] = useState<EditTarget>(null);
-  const [rulesEditStage, setRulesEditStage] =
-    useState<StructureStageHubSummary | null>(null);
-  const [skeletonOpen, setSkeletonOpen] = useState(false);
+  const [dialog, setDialog] = useState<PhaseDialog | null>(null);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
-  const [drawWorkflowOpen, setDrawWorkflowOpen] = useState(false);
-  const [deactivateDrawOpen, setDeactivateDrawOpen] = useState(false);
-  const [releaseConfirmOpen, setReleaseConfirmOpen] = useState(false);
   const pendingViewDrawFocusRef = useRef(false);
-  const [staleRedoConfirmOpen, setStaleRedoConfirmOpen] = useState(false);
-  const [staleReleaseConfirmOpen, setStaleReleaseConfirmOpen] = useState(false);
-  const [composeOpen, setComposeOpen] = useState(false);
-  const [composeFocusSearch, setComposeFocusSearch] = useState(false);
-  const [manualOpen, setManualOpen] = useState(false);
-  const [manualSlotKey, setManualSlotKey] = useState<string | null>(null);
-  const [groupOpen, setGroupOpen] = useState(false);
-  const [groupPlace, setGroupPlace] = useState<SchematicCase | null>(null);
-  const [fixedGroupId, setFixedGroupId] = useState<string | null>(null);
   const [manualPlacementMenuOpen, setManualPlacementMenuOpen] = useState(false);
+  /** Remounts the group dialog for each new placement, keeping it mounted while it closes. */
   const [groupSession, setGroupSession] = useState(0);
+  const closeDialog = () => setDialog(null);
+  const closeDialogOfKind = (...kinds: PhaseDialog['kind'][]) =>
+    setDialog((current) =>
+      current && kinds.includes(current.kind) ? null : current,
+    );
 
   useSyncWhen(true, stage?.stageId ?? '', () => {
-    setEdit(null);
-    setRulesEditStage(null);
-    setSkeletonOpen(false);
+    setDialog(null);
     setEditingName(false);
     setNameDraft('');
-    setDrawWorkflowOpen(false);
-    setDeactivateDrawOpen(false);
-    setReleaseConfirmOpen(false);
-    setComposeOpen(false);
-    setComposeFocusSearch(false);
-    setManualOpen(false);
-    setManualSlotKey(null);
-    setGroupOpen(false);
-    setGroupPlace(null);
+    setManualPlacementMenuOpen(false);
   });
 
   const { deactivateDrawMutation, releaseMutation, staleRedoMutation } =
     useStructurePhaseDrawMutations({
       competitionId: data.competitionId,
       stageId: stage?.stageId ?? '',
-      onDeactivated: () => setDeactivateDrawOpen(false),
+      onDeactivated: () => closeDialogOfKind('deactivate-draw'),
       onReleased: () => {
-        setReleaseConfirmOpen(false);
-        setStaleReleaseConfirmOpen(false);
+        closeDialogOfKind('release', 'stale-release');
         pendingViewDrawFocusRef.current = true;
       },
-      onRedone: () => setStaleRedoConfirmOpen(false),
+      onRedone: () => closeDialogOfKind('stale-redo'),
     });
 
   const renameMutation = useMutation({
@@ -189,10 +167,13 @@ export function StructurePhaseFiche({
     },
   });
 
-  useClearMutationsOnOpen(deactivateDrawOpen, deactivateDrawMutation);
-  useClearMutationsOnOpen(releaseConfirmOpen, releaseMutation);
-  useClearMutationsOnOpen(staleRedoConfirmOpen, staleRedoMutation);
-  useClearMutationsOnOpen(staleReleaseConfirmOpen, releaseMutation);
+  useClearMutationsOnOpen(
+    dialog?.kind === 'deactivate-draw',
+    deactivateDrawMutation,
+  );
+  useClearMutationsOnOpen(dialog?.kind === 'release', releaseMutation);
+  useClearMutationsOnOpen(dialog?.kind === 'stale-redo', staleRedoMutation);
+  useClearMutationsOnOpen(dialog?.kind === 'stale-release', releaseMutation);
 
   const stageLifecycleMutation = useStructureStageLifecycleMutation(
     data.competitionId,
@@ -212,12 +193,7 @@ export function StructurePhaseFiche({
     initialDrawWorkflow,
     initialHighlightSlotKey,
     onInitialEditConsumed,
-    setEdit,
-    setRulesEditStage,
-    setSkeletonOpen,
-    setDrawWorkflowOpen,
-    setComposeOpen,
-    setComposeFocusSearch,
+    openDialog: setDialog,
     setManualPlacementMenuOpen,
   });
 
@@ -268,12 +244,8 @@ export function StructurePhaseFiche({
     stage,
     schematicQuery,
     t,
-    setGroupPlace,
-    setFixedGroupId,
+    openDialog: setDialog,
     setGroupSession,
-    setGroupOpen,
-    setManualSlotKey,
-    setManualOpen,
   });
 
   useLayoutEffect(() => {
@@ -453,24 +425,30 @@ export function StructurePhaseFiche({
       />
     );
 
-  const openCompose = (focusSearch = false) => {
-    setComposeFocusSearch(focusSearch);
-    setComposeOpen(true);
-  };
-
-  const closeRulesEdit = () => {
-    setEdit(null);
-    setRulesEditStage(null);
-  };
+  const openCompose = (focusSearch = false) =>
+    setDialog({ kind: 'compose', focusSearch });
 
   /** Open Qualif/Prog editor for a source stage without changing the selected stage card. */
   const openExitEdit = (
     kind: ExitKind,
     sourceStage: StructureStageHubSummary = stage,
-  ) => {
-    setRulesEditStage(sourceStage);
-    setEdit(kind);
-  };
+  ) => setDialog({ kind: 'edit', target: kind, sourceStage });
+
+  const edit: EditTarget = dialog?.kind === 'edit' ? dialog.target : null;
+  /** Editors opened from the fiche itself keep the source stage of the current editor. */
+  const setEdit = (next: SetStateAction<EditTarget>) =>
+    setDialog((current) => {
+      const previous = current?.kind === 'edit' ? current : null;
+      const target =
+        typeof next === 'function' ? next(previous?.target ?? null) : next;
+      return target
+        ? {
+            kind: 'edit',
+            target,
+            sourceStage: previous?.sourceStage ?? null,
+          }
+        : null;
+    });
 
   const exitEditOptions = (): {
     kind: ExitKind;
@@ -645,13 +623,13 @@ export function StructurePhaseFiche({
       releasePending={releaseMutation.isPending}
       redoError={staleRedoMutation.error}
       releaseError={releaseMutation.error}
-      confirmRedoOpen={staleRedoConfirmOpen}
-      confirmReleaseOpen={staleReleaseConfirmOpen}
+      confirmRedoOpen={dialog?.kind === 'stale-redo'}
+      confirmReleaseOpen={dialog?.kind === 'stale-release'}
       structureStages={data.stages}
-      onOpenConfirmRedo={() => setStaleRedoConfirmOpen(true)}
-      onOpenConfirmRelease={() => setStaleReleaseConfirmOpen(true)}
-      onCancelConfirmRedo={() => setStaleRedoConfirmOpen(false)}
-      onCancelConfirmRelease={() => setStaleReleaseConfirmOpen(false)}
+      onOpenConfirmRedo={() => setDialog({ kind: 'stale-redo' })}
+      onOpenConfirmRelease={() => setDialog({ kind: 'stale-release' })}
+      onCancelConfirmRedo={closeDialog}
+      onCancelConfirmRelease={closeDialog}
       detailGroups={drawOverviewQuery.data?.groups}
       detailRoster={data.participants.entries}
       onConfirmRedo={() => {
@@ -713,7 +691,7 @@ export function StructurePhaseFiche({
           : null,
         releasePending: releaseMutation.isPending,
         deactivateDrawPending: deactivateDrawMutation.isPending,
-        onOpenDrawWorkflow: () => setDrawWorkflowOpen(true),
+        onOpenDrawWorkflow: () => setDialog({ kind: 'draw' }),
         onActivateDraw: () => {
           if (canAuthorDrawRulesP1) {
             setEdit('tirage-activate');
@@ -727,8 +705,8 @@ export function StructurePhaseFiche({
         onManualPlace: () => {
           setManualPlacementMenuOpen(true);
         },
-        onReleasePlacements: () => setReleaseConfirmOpen(true),
-        onDeactivateDraw: () => setDeactivateDrawOpen(true),
+        onReleasePlacements: () => setDialog({ kind: 'release' }),
+        onDeactivateDraw: () => setDialog({ kind: 'deactivate-draw' }),
         slotFeedMissingActive,
         drawLaunchable: showDrawCta && launchAllowed,
         drawExecutionBadge: stage.drawExecutionBadge ?? null,
@@ -959,7 +937,7 @@ export function StructurePhaseFiche({
               showHeroStats={showHeroStats}
               heroFacts={heroFacts}
               canRebuild={canRebuild}
-              onOpenSkeleton={() => setSkeletonOpen(true)}
+              onOpenSkeleton={() => setDialog({ kind: 'skeleton' })}
               schematicQuery={schematicQuery}
               stage={stage}
               initialHighlightSlotKey={initialHighlightSlotKey}
@@ -970,8 +948,7 @@ export function StructurePhaseFiche({
               onManualPlaceActivate={(place) => {
                 const key = place.formPosition.slotKey?.trim();
                 if (!key) return;
-                setManualSlotKey(key);
-                setManualOpen(true);
+                setDialog({ kind: 'manual', slotKey: key });
               }}
               onGroupPlaceActivate={(place) => {
                 const interaction = resolveGroupSeatInteraction(place, {
@@ -990,15 +967,13 @@ export function StructurePhaseFiche({
                 if (!seatGroupId) {
                   return;
                 }
-                if (canSetGroupMembership(stage.actions ?? [])) {
-                  setGroupPlace(null);
-                  setFixedGroupId(seatGroupId);
-                } else {
-                  setFixedGroupId(null);
-                  setGroupPlace(place);
-                }
+                const membership = canSetGroupMembership(stage.actions ?? []);
                 setGroupSession((value) => value + 1);
-                setGroupOpen(true);
+                setDialog({
+                  kind: 'group',
+                  place: membership ? null : place,
+                  fixedGroupId: membership ? seatGroupId : null,
+                });
               }}
               groupActions={stage.actions}
               schematicIssuesBanner={(() => {
@@ -1082,21 +1057,23 @@ export function StructurePhaseFiche({
             <EditSkeletonDialog
               data={data}
               stage={stage}
-              open={skeletonOpen}
-              onClose={() => setSkeletonOpen(false)}
+              open={dialog?.kind === 'skeleton'}
+              onClose={closeDialog}
             />
             <StructurePhaseRulesDialogs
               data={data}
               stage={stage}
-              rulesEditStage={rulesEditStage}
+              rulesEditStage={
+                dialog?.kind === 'edit' ? dialog.sourceStage : null
+              }
               edit={edit}
               setEdit={setEdit}
-              closeRulesEdit={closeRulesEdit}
+              closeRulesEdit={closeDialog}
               canAuthorDrawRulesP1={canAuthorDrawRulesP1}
               drawRulesLocked={drawRulesLocked}
             />
             <ConfirmDialog
-              open={deactivateDrawOpen}
+              open={dialog?.kind === 'deactivate-draw'}
               title={t('regulation.deactivateDrawConfirmTitle')}
               message={t('regulation.deactivateDrawConfirmBody')}
               confirmLabel={t('fiche.deactivateDraw')}
@@ -1113,10 +1090,10 @@ export function StructurePhaseFiche({
                 ) : null
               }
               onConfirm={() => deactivateDrawMutation.mutate()}
-              onCancel={() => setDeactivateDrawOpen(false)}
+              onCancel={closeDialog}
             />
             <ConfirmDialog
-              open={releaseConfirmOpen}
+              open={dialog?.kind === 'release'}
               title={tDraw('confirmReleaseTitle')}
               message={tDraw('confirmRelease')}
               confirmLabel={releaseButtonLabel || tDraw('releasePlacements')}
@@ -1138,7 +1115,7 @@ export function StructurePhaseFiche({
                 if (releaseMutation.isPending) {
                   return;
                 }
-                setReleaseConfirmOpen(false);
+                closeDialog();
               }}
               onConfirm={() => {
                 if (!releasableDraw || releaseMutation.isPending) {
@@ -1153,52 +1130,44 @@ export function StructurePhaseFiche({
               stage={stage}
               structureStages={data.stages}
               blockDetailRoster={data.participants.entries}
-              open={drawWorkflowOpen}
-              onClose={() => setDrawWorkflowOpen(false)}
+              open={dialog?.kind === 'draw'}
+              onClose={closeDialog}
             />
             <StructureCompositionDialog
-              open={composeOpen}
-              onClose={() => {
-                setComposeOpen(false);
-                setComposeFocusSearch(false);
-              }}
+              open={dialog?.kind === 'compose'}
+              onClose={closeDialog}
               competitionId={data.competitionId}
               stage={stage}
               stages={data.stages}
               entries={data.participants.entries}
               reservedFromFeeds={populationFeedVolume}
-              focusSearch={composeFocusSearch}
+              focusSearch={dialog?.kind === 'compose' && dialog.focusSearch}
             />
-            {manualOpen && manualSlotKey != null ? (
+            {dialog?.kind === 'manual' ? (
               <StructureManualPlacementDialog
                 open
-                onClose={() => {
-                  setManualOpen(false);
-                  setManualSlotKey(null);
-                }}
+                onClose={closeDialog}
                 competitionId={data.competitionId}
                 stage={stage}
                 structureStages={data.stages}
                 entries={data.participants.entries}
                 cases={schematicQuery.data?.cases ?? []}
-                initialSlotKey={manualSlotKey}
+                initialSlotKey={dialog.slotKey}
               />
             ) : null}
             <StructureGroupPlacementDialog
               key={groupSession}
-              open={groupOpen}
-              onClose={() => {
-                setGroupOpen(false);
-                setGroupPlace(null);
-                setFixedGroupId(null);
-              }}
+              open={dialog?.kind === 'group'}
+              onClose={closeDialog}
               competitionId={data.competitionId}
               stage={stage}
               structureStages={data.stages}
               entries={data.participants.entries}
               cases={schematicQuery.data?.cases ?? []}
-              place={groupPlace}
-              fixedGroupId={fixedGroupId}
+              place={dialog?.kind === 'group' ? dialog.place : null}
+              fixedGroupId={
+                dialog?.kind === 'group' ? dialog.fixedGroupId : null
+              }
             />
             <StructurePhaseRegulationDialogs
               data={data}

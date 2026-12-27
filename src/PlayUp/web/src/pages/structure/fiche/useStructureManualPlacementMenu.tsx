@@ -2,12 +2,9 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { useMemo, type Dispatch, type SetStateAction } from 'react';
 import type { TFunction } from 'i18next';
 import type { fetchStageSchematic } from '../../../api';
+import type { PhaseDialog } from './phaseDialog';
 import { TeamCrest } from '../../../playup-ui/TeamCrest';
-import type {
-  SchematicCase,
-  StructureStageHubSummary,
-  StructureView,
-} from '../../../types';
+import type { StructureStageHubSummary, StructureView } from '../../../types';
 import {
   canShowManualPlacementTargetMenu,
   listGroupManualPlacementMenuItems,
@@ -23,12 +20,8 @@ export function useStructureManualPlacementMenu({
   stage,
   schematicQuery,
   t,
-  setGroupPlace,
-  setFixedGroupId,
+  openDialog,
   setGroupSession,
-  setGroupOpen,
-  setManualSlotKey,
-  setManualOpen,
 }: {
   data: StructureView;
   stage: StructureStageHubSummary | null;
@@ -37,12 +30,8 @@ export function useStructureManualPlacementMenu({
     'data' | 'isSuccess'
   >;
   t: TFunction<'structure'>;
-  setGroupPlace: Dispatch<SetStateAction<SchematicCase | null>>;
-  setFixedGroupId: Dispatch<SetStateAction<string | null>>;
+  openDialog: (dialog: PhaseDialog) => void;
   setGroupSession: Dispatch<SetStateAction<number>>;
-  setGroupOpen: Dispatch<SetStateAction<boolean>>;
-  setManualSlotKey: Dispatch<SetStateAction<string | null>>;
-  setManualOpen: Dispatch<SetStateAction<boolean>>;
 }) {
   const canShowManualPlacementMenu = stage
     ? canShowManualPlacementTargetMenu(stage, schematicQuery.data?.cases)
@@ -129,15 +118,12 @@ export function useStructureManualPlacementMenu({
   const onManualPlacementTargetSelect = (value: string) => {
     if (value.startsWith('group:')) {
       const nextGroupId = value.slice('group:'.length);
-      setGroupPlace(null);
-      setFixedGroupId(nextGroupId);
       setGroupSession((current) => current + 1);
-      setGroupOpen(true);
+      openDialog({ kind: 'group', place: null, fixedGroupId: nextGroupId });
       return;
     }
     if (value.startsWith('cup:')) {
-      setManualSlotKey(value.slice('cup:'.length));
-      setManualOpen(true);
+      openDialog({ kind: 'manual', slotKey: value.slice('cup:'.length) });
     }
   };
 

@@ -1,22 +1,12 @@
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
+import type { EditTarget, PhaseDialog } from './phaseDialog';
 import { useSyncWhen } from '@myclub/design-system';
 import type { StructureStageHubSummary } from '../../../types';
 import { canAuthorStageDrawRules } from '../../../model/structure/draw/drawUi';
 import type { StructureSectionId } from '../../../model/structure/structureHubSections';
 import type { StructureFocusId } from '../../../model/structure/structureNavigation';
 
-export type EditTarget =
-  | 'qualification'
-  | 'progression'
-  | 'placement'
-  | 'tirage-activate'
-  | 'tirage-params'
-  | 'confrontation'
-  | 'matchs'
-  | 'classement'
-  | 'rebind-match'
-  | 'rebind-standing'
-  | null;
+export type { EditTarget };
 
 /** Applies the fiche deep-link props: opens the matching surface and scrolls to focus. */
 export function useStructurePhaseDeepLink({
@@ -28,12 +18,7 @@ export function useStructurePhaseDeepLink({
   initialDrawWorkflow,
   initialHighlightSlotKey,
   onInitialEditConsumed,
-  setEdit,
-  setRulesEditStage,
-  setSkeletonOpen,
-  setDrawWorkflowOpen,
-  setComposeOpen,
-  setComposeFocusSearch,
+  openDialog,
   setManualPlacementMenuOpen,
 }: {
   stage: StructureStageHubSummary | null;
@@ -44,12 +29,7 @@ export function useStructurePhaseDeepLink({
   initialDrawWorkflow?: boolean;
   initialHighlightSlotKey?: string | null;
   onInitialEditConsumed?: () => void;
-  setEdit: Dispatch<SetStateAction<EditTarget>>;
-  setRulesEditStage: Dispatch<SetStateAction<StructureStageHubSummary | null>>;
-  setSkeletonOpen: Dispatch<SetStateAction<boolean>>;
-  setDrawWorkflowOpen: Dispatch<SetStateAction<boolean>>;
-  setComposeOpen: Dispatch<SetStateAction<boolean>>;
-  setComposeFocusSearch: Dispatch<SetStateAction<boolean>>;
+  openDialog: (dialog: PhaseDialog) => void;
   setManualPlacementMenuOpen: Dispatch<SetStateAction<boolean>>;
 }) {
   const initialNavigationKey = [
@@ -72,13 +52,12 @@ export function useStructurePhaseDeepLink({
       return;
     }
     if (initialDrawWorkflow && stage.hasDrawRules) {
-      setDrawWorkflowOpen(true);
+      openDialog({ kind: 'draw' });
       onInitialEditConsumed?.();
       return;
     }
     if (initialCompose) {
-      setComposeFocusSearch(true);
-      setComposeOpen(true);
+      openDialog({ kind: 'compose', focusSearch: true });
       onInitialEditConsumed?.();
       return;
     }
@@ -99,19 +78,21 @@ export function useStructurePhaseDeepLink({
         (stage.actions ?? []).includes('ReplaceDrawRules'),
       );
       if (canAuthor) {
-        setRulesEditStage(stage);
-        setEdit(stage.hasDrawRules ? 'tirage-params' : 'tirage-activate');
+        openDialog({
+          kind: 'edit',
+          target: stage.hasDrawRules ? 'tirage-params' : 'tirage-activate',
+          sourceStage: stage,
+        });
       }
       onInitialEditConsumed?.();
       return;
     }
     const target = map[initialEdit];
     if (target) {
-      setRulesEditStage(stage);
-      setEdit(target);
+      openDialog({ kind: 'edit', target, sourceStage: stage });
     } else if (initialEdit === 'construction') {
       if ((stage.actions ?? []).includes('RebuildStructure')) {
-        setSkeletonOpen(true);
+        openDialog({ kind: 'skeleton' });
       }
     }
     onInitialEditConsumed?.();
