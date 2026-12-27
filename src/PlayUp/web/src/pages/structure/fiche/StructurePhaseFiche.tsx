@@ -16,9 +16,7 @@ import { useTranslation } from 'react-i18next';
 import {
   fetchStageOverview,
   fetchStageSchematic,
-  releaseDrawAlignedPlacements,
   renameStage,
-  replaceStageDrawRules,
 } from '../../../api';
 import { ConfirmDialog } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
@@ -33,14 +31,9 @@ import {
 } from '../../../playup-ui/icons/contentIcons';
 import { structureFormatKindLabel } from '../../../i18n/enumLabels';
 import { queryKeys } from '../../../queryKeys';
-import { notify } from '@myclub/design-system';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { ErrorState, MutationError } from '../../../ui';
-import { scheduleStructureRefresh } from '../structureInvalidation';
-import {
-  patchDrawRulesDeactivatedOptimistic,
-  patchStageNameOptimistic,
-} from '../structureQueryCache';
+import { patchStageNameOptimistic } from '../structureQueryCache';
 import type {
   SchematicCase,
   StructureStageHubSummary,
@@ -54,8 +47,8 @@ import {
   resolveGroupSeatInteraction,
 } from '../draw/manualGroupPlacementUi';
 import { StructureDrawDialogHost } from '../draw/StructureDrawDialogHost';
-import { redoAppliedDraw } from '../draw/drawRedo';
 import { StructureCompositionDialog } from '../composition/StructureCompositionDialog';
+import { useStructurePhaseDrawMutations } from './useStructurePhaseDrawMutations';
 import { StructurePhaseFicheHeader } from './StructurePhaseFicheHeader';
 import { StructureReadinessAttributedBlockerBanner } from '../issues/StructureReadinessAttributedBlockerBanner';
 import { blockerDetailsForStage } from '../issues/structureReadinessBlockerDetails';
@@ -244,17 +237,18 @@ export function StructurePhaseFiche({
     setGroupPlace(null);
   });
 
-  const deactivateDrawMutation = useMutation({
-    mutationFn: () => replaceStageDrawRules(stage!.stageId, { clear: true }),
-    onSuccess: () => {
-      setDeactivateDrawOpen(false);
-      patchDrawRulesDeactivatedOptimistic(
-        queryClient,
-        data.competitionId,
-        stage!.stageId,
-      );
-    },
-  });
+  const { deactivateDrawMutation, releaseMutation, staleRedoMutation } =
+    useStructurePhaseDrawMutations({
+      competitionId: data.competitionId,
+      stageId: stage?.stageId ?? '',
+      onDeactivated: () => setDeactivateDrawOpen(false),
+      onReleased: () => {
+        setReleaseConfirmOpen(false);
+        setStaleReleaseConfirmOpen(false);
+        pendingViewDrawFocusRef.current = true;
+      },
+      onRedone: () => setStaleRedoConfirmOpen(false),
+    });
 
   const renameMutation = useMutation({
     mutationFn: (name: string) => renameStage(stage!.stageId, name),
@@ -267,41 +261,6 @@ export function StructurePhaseFiche({
         data.competitionId,
         target.stageId,
         name,
-      );
-    },
-  });
-
-  const releaseMutation = useMutation({
-    mutationFn: (drawId: string) =>
-      releaseDrawAlignedPlacements(stage!.stageId, drawId),
-    onSuccess: (result) => {
-      setReleaseConfirmOpen(false);
-      setStaleReleaseConfirmOpen(false);
-      pendingViewDrawFocusRef.current = true;
-      notify.success(tDraw('toastReleased', { count: result.releasedCount }));
-      scheduleStructureRefresh(
-        queryClient,
-        data.competitionId,
-        ['hubStageShell'],
-        {
-          stageId: stage!.stageId,
-        },
-      );
-    },
-  });
-
-  const staleRedoMutation = useMutation({
-    mutationFn: (drawId: string) => redoAppliedDraw(stage!.stageId, drawId),
-    onSuccess: () => {
-      setStaleRedoConfirmOpen(false);
-      notify.success(tDraw('toastCreated'));
-      scheduleStructureRefresh(
-        queryClient,
-        data.competitionId,
-        ['hubStageShell'],
-        {
-          stageId: stage!.stageId,
-        },
       );
     },
   });
