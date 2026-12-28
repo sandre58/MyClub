@@ -14,18 +14,13 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// Keyed by the stage identity. Commands that also depend on <see cref="Stage"/> state go through
 /// <see cref="StageDrawService"/>.
 /// </summary>
-public sealed class StageDraws : AggregateRoot<StageId>
+/// <remarks>
+/// Initializes a new instance of the <see cref="StageDraws"/> class (no draw).
+/// </remarks>
+/// <param name="id">The owning stage identity.</param>
+public sealed class StageDraws(StageId id) : AggregateRoot<StageId>(id)
 {
     private readonly List<Draw> _draws = [];
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="StageDraws"/> class (no draw).
-    /// </summary>
-    /// <param name="id">The owning stage identity.</param>
-    public StageDraws(StageId id)
-        : base(id)
-    {
-    }
 
     /// <summary>
     /// Gets the draws in creation order, cancelled ones included.

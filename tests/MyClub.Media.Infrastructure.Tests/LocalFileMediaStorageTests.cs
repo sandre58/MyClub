@@ -25,18 +25,18 @@ public sealed class LocalFileMediaStorageTests
 
             await using (var input = new MemoryStream(payload))
             {
-                await storage.SaveAsync(key, input);
+                await storage.Save(key, input);
             }
 
-            await using (var output = await storage.OpenReadAsync(key))
+            await using (var output = await storage.OpenRead(key))
             {
                 await using var buffer = new MemoryStream();
                 await output.CopyToAsync(buffer);
                 buffer.ToArray().Should().Equal(payload);
             }
 
-            (await storage.DeleteAsync(key)).Should().BeTrue();
-            (await storage.DeleteAsync(key)).Should().BeFalse();
+            (await storage.Delete(key)).Should().BeTrue();
+            (await storage.Delete(key)).Should().BeFalse();
         }
         finally
         {
@@ -61,7 +61,7 @@ public sealed class LocalFileMediaStorageTests
             var storage = new LocalFileMediaStorage(root);
             await using var input = new MemoryStream([1, 2, 3]);
 
-            var act = () => storage.SaveAsync("../escape.png", input);
+            var act = () => storage.Save("../escape.png", input);
 
             await act.Should().ThrowAsync<ArgumentException>();
         }
@@ -90,7 +90,7 @@ public sealed class LocalFileMediaStorageTests
             var path = Path.Combine(root, key);
             await using var input = new FailingAfterBytesStream([1, 2, 3, 4, 5], failAfterBytesRead: 2);
 
-            var act = () => storage.SaveAsync(key, input);
+            var act = () => storage.Save(key, input);
 
             await act.Should().ThrowAsync<IOException>();
             File.Exists(path).Should().BeFalse("a failed upload must not leave a partial file on disk");
@@ -124,7 +124,7 @@ public sealed class LocalFileMediaStorageTests
                 cancelAfterBytesRead: 3,
                 cancellationTokenSource: cts);
 
-            var act = () => storage.SaveAsync(key, input, cts.Token);
+            var act = () => storage.Save(key, input, cts.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();
             File.Exists(path).Should().BeFalse("a cancelled upload must not leave a partial file on disk");

@@ -11,7 +11,11 @@ namespace MyClub.PlayUp.Host.Serialization;
 /// <summary>
 /// JSON read failure caused by an enum value that the HTTP contract refuses.
 /// </summary>
-internal sealed class EnumJsonException : JsonException
+/// <remarks>
+/// Initializes a new instance of the <see cref="EnumJsonException"/> class.
+/// </remarks>
+/// <param name="enumType">Enum type that rejected the JSON value.</param>
+internal sealed class EnumJsonException(Type enumType) : JsonException($"{MessagePrefix} for {enumType.Name}.")
 {
     /// <summary>
     /// Prefix kept in serializer messages so Development and Production can recognise an enum refusal.
@@ -19,17 +23,7 @@ internal sealed class EnumJsonException : JsonException
     internal const string MessagePrefix = "Invalid enum value";
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="EnumJsonException"/> class.
-    /// </summary>
-    /// <param name="enumType">Enum type that rejected the JSON value.</param>
-    public EnumJsonException(Type enumType)
-        : base($"{MessagePrefix} for {enumType.Name}.")
-    {
-        EnumType = enumType;
-    }
-
-    /// <summary>
     /// Gets the enum type that rejected the JSON value.
     /// </summary>
-    public Type EnumType { get; }
+    public Type EnumType { get; } = enumType;
 }

@@ -44,7 +44,7 @@ internal static class WebClient
             {
                 Log.Warning(
                     "No web client in {WebRoot}: the Host serves the API only",
-                    app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot"));
+                    app.Environment.WebRootPath);
             }
 
             return;

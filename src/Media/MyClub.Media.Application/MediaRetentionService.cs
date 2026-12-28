@@ -31,7 +31,7 @@ public sealed class MediaRetentionService(
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns><see langword="true" /> when the media exists.</returns>
     public Task<bool> ClaimAsync(MediaId id, CancellationToken cancellationToken = default) =>
-        store.ClaimAsync(id, cancellationToken);
+        store.Claim(id, cancellationToken);
 
     /// <summary>
     /// Runs one purge pass.
@@ -61,19 +61,17 @@ public sealed class MediaRetentionService(
         var failures = new List<MediaPurgeFailure>();
 
         // Read before any deletion, so a file whose deletion fails below is not handled twice in this pass.
-        var knownKeys = (await store.ListStorageKeysAsync(cancellationToken).ConfigureAwait(false))
+        var knownKeys = (await store.ListStorageKeys(cancellationToken).ConfigureAwait(false))
             .ToHashSet(StringComparer.Ordinal);
 
-        await store.MarkAsync(referenced, now, cancellationToken).ConfigureAwait(false);
+        await store.Mark(referenced, now, cancellationToken).ConfigureAwait(false);
         var expired = await store.ListExpiredAsync(cutoff, cancellationToken).ConfigureAwait(false);
         foreach (var media in expired)
         {
             // Metadata first: a failure in between leaves a file without metadata, never the reverse.
-            if (await store.DeleteIfExpiredAsync(media.Id, cutoff, cancellationToken).ConfigureAwait(false))
-            {
-                deletedMedia.Add(media.Id.Value);
-                _ = await TryDeleteFileAsync(media.StorageKey, failures, cancellationToken).ConfigureAwait(false);
-            }
+            if (!await store.DeleteIfExpired(media.Id, cutoff, cancellationToken).ConfigureAwait(false)) continue;
+            deletedMedia.Add(media.Id.Value);
+            _ = await TryDeleteFileAsync(media.StorageKey, failures, cancellationToken).ConfigureAwait(false);
         }
 
         if (knownKeys.Count == 0)
@@ -102,7 +100,7 @@ public sealed class MediaRetentionService(
     {
         try
         {
-            return await storage.DeleteAsync(storageKey, cancellationToken).ConfigureAwait(false);
+            return await storage.Delete(storageKey, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {

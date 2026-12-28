@@ -14,7 +14,6 @@ using Microsoft.Extensions.DependencyInjection;
 using MyClub.Media.Application;
 using MyClub.Media.Domain;
 using MyClub.Media.Infrastructure.Persistence;
-using MyClub.PlayUp.Host.Contracts;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;

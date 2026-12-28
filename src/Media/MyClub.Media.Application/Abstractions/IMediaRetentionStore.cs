@@ -12,8 +12,8 @@ namespace MyClub.Media.Application.Abstractions;
 /// Persistence port for the retention of unreferenced media. Each operation is applied immediately.
 /// </summary>
 /// <remarks>
-/// A media carries the time since which no product data references it. <see cref="ClaimAsync"/> and
-/// <see cref="DeleteIfExpiredAsync"/> must be atomic with each other: either the claim keeps the media,
+/// A media carries the time since which no product data references it. <see cref="Claim"/> and
+/// <see cref="DeleteIfExpired"/> must be atomic with each other: either the claim keeps the media,
 /// or the deletion wins and the claim reports that the media does not exist.
 /// </remarks>
 public interface IMediaRetentionStore
@@ -24,7 +24,7 @@ public interface IMediaRetentionStore
     /// <param name="id">Media identity.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns><see langword="true" /> when the media exists.</returns>
-    Task<bool> ClaimAsync(MediaId id, CancellationToken cancellationToken = default);
+    Task<bool> Claim(MediaId id, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Clears the unreferenced time of referenced media and starts it for the other media that have none.
@@ -33,7 +33,7 @@ public interface IMediaRetentionStore
     /// <param name="now">Time recorded on newly unreferenced media.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that completes when the marks are saved.</returns>
-    Task MarkAsync(
+    Task Mark(
         IReadOnlyCollection<MediaId> referenced,
         DateTimeOffset now,
         CancellationToken cancellationToken = default);
@@ -53,12 +53,12 @@ public interface IMediaRetentionStore
     /// <param name="cutoff">Latest unreferenced time to delete.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns><see langword="true" /> when the metadata was deleted.</returns>
-    Task<bool> DeleteIfExpiredAsync(MediaId id, DateTimeOffset cutoff, CancellationToken cancellationToken = default);
+    Task<bool> DeleteIfExpired(MediaId id, DateTimeOffset cutoff, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Lists the storage keys of every media.
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The storage keys.</returns>
-    Task<IReadOnlyCollection<string>> ListStorageKeysAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<string>> ListStorageKeys(CancellationToken cancellationToken = default);
 }

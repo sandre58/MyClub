@@ -322,7 +322,7 @@ internal sealed class InMemoryPlayUpStore :
 
         public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-        public async Task SaveAsync(
+        public async Task Save(
             string storageKey,
             Stream content,
             CancellationToken cancellationToken = default)
@@ -332,10 +332,10 @@ internal sealed class InMemoryPlayUpStore :
             _blobs[storageKey] = buffer.ToArray();
         }
 
-        public Task<Stream> OpenReadAsync(string storageKey, CancellationToken cancellationToken = default) =>
+        public Task<Stream> OpenRead(string storageKey, CancellationToken cancellationToken = default) =>
             Task.FromResult<Stream>(new MemoryStream(_blobs[storageKey], false));
 
-        public Task<bool> DeleteAsync(string storageKey, CancellationToken cancellationToken = default) =>
+        public Task<bool> Delete(string storageKey, CancellationToken cancellationToken = default) =>
             Task.FromResult(_blobs.Remove(storageKey));
     }
 }

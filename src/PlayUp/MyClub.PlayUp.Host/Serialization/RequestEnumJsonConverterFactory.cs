@@ -40,15 +40,7 @@ internal sealed class RequestEnumJsonConverterFactory : JsonConverterFactory
         where TEnum : struct, Enum
     {
         /// <inheritdoc />
-        public override TEnum Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            if (reader.TokenType == JsonTokenType.Null)
-            {
-                throw new JsonException($"The JSON value could not be converted to {typeof(TEnum).Name}.");
-            }
-
-            return RequestEnumReader.Read<TEnum>(ref reader);
-        }
+        public override TEnum Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => reader.TokenType == JsonTokenType.Null ? throw new JsonException($"The JSON value could not be converted to {typeof(TEnum).Name}.") : RequestEnumReader.Read<TEnum>(ref reader);
 
         /// <inheritdoc />
         public override void Write(Utf8JsonWriter writer, TEnum value, JsonSerializerOptions options) =>

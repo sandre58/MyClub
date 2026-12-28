@@ -13,18 +13,13 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// Standing penalties of one stage (points deducted from an entry's standing in that stage).
 /// Owned by the penalties aggregate, not by <see cref="Stage"/>; keyed by the stage identity.
 /// </summary>
-public sealed class StageStandingPenalties : AggregateRoot<StageId>
+/// <remarks>
+/// Initializes a new instance of the <see cref="StageStandingPenalties"/> class (no penalties).
+/// </remarks>
+/// <param name="id">The owning stage identity.</param>
+public sealed class StageStandingPenalties(StageId id) : AggregateRoot<StageId>(id)
 {
     private readonly List<Penalty> _penalties = [];
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="StageStandingPenalties"/> class (no penalties).
-    /// </summary>
-    /// <param name="id">The owning stage identity.</param>
-    public StageStandingPenalties(StageId id)
-        : base(id)
-    {
-    }
 
     /// <summary>
     /// Gets the penalties in insertion order.

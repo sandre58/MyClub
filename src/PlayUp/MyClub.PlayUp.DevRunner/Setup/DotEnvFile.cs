@@ -62,7 +62,7 @@ internal static class DotEnvFile
 
     private static string ParseValue(string raw)
     {
-        if (raw.Length >= 2 && raw[0] is '"' or '\'' && raw[^1] == raw[0])
+        if (raw is ['"' or '\'', _, ..] && raw[^1] == raw[0])
         {
             return raw[1..^1];
         }

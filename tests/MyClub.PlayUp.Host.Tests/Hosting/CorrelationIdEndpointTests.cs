@@ -14,7 +14,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using MyClub.Media.Application;
 using MyClub.Media.Application.Abstractions;
-using MyClub.PlayUp.Host.Contracts;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -85,7 +84,7 @@ public sealed class CorrelationIdEndpointTests(HostPostgresFixture fixture)
             // Raised from a read because no route can trigger the only failure mapped to 500.
             var storage = new Mock<IMediaStorage>();
             storage
-                .Setup(candidate => candidate.OpenReadAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Setup(candidate => candidate.OpenRead(It.IsAny<string>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new ApplicationFailureException(
                     "Simulated storage failure.",
                     MediaApplicationErrorCodes.StorageDeleteFailed));

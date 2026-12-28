@@ -15,7 +15,7 @@ internal static class DevMediaStorageGuard
 {
     /// <summary>Files the operating system drops into folders; ignored and left in place.</summary>
     private static readonly HashSet<string> SystemFileNames =
-        new(StringComparer.OrdinalIgnoreCase) { ".DS_Store", "Thumbs.db", "desktop.ini" };
+        [with(StringComparer.OrdinalIgnoreCase), ".DS_Store", "Thumbs.db", "desktop.ini"];
 
     /// <summary>
     /// Lists the Media files of a storage folder, refusing a folder that holds anything else.

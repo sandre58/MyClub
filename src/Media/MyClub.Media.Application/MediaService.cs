@@ -50,31 +50,34 @@ public sealed class MediaService(
             originalName,
             _timeProvider.GetUtcNow());
 
-        using var payload = await ReadPayloadAsync(content, byteSize, cancellationToken).ConfigureAwait(false);
-        EnsureContentAllowed(media.ContentType, payload.GetBuffer().AsSpan(0, (int)payload.Length));
-        payload.Position = 0;
-
-        await storage
-            .SaveAsync(media.StorageKey, payload, cancellationToken)
-            .ConfigureAwait(false);
-
-        try
+        var payload = await ReadPayloadAsync(content, byteSize, cancellationToken).ConfigureAwait(false);
+        await using (payload)
         {
-            repository.Add(media);
-            await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch
-        {
+            EnsureContentAllowed(media.ContentType, payload.GetBuffer().AsSpan(0, (int)payload.Length));
+            payload.Position = 0;
+
+            await storage
+                .Save(media.StorageKey, payload, cancellationToken)
+                .ConfigureAwait(false);
+
             try
             {
-                await storage.DeleteAsync(media.StorageKey, CancellationToken.None).ConfigureAwait(false);
+                repository.Add(media);
+                await repository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             }
             catch
             {
-                // Best-effort cleanup; rethrow the original persistence failure.
-            }
+                try
+                {
+                    await storage.Delete(media.StorageKey, CancellationToken.None).ConfigureAwait(false);
+                }
+                catch
+                {
+                    // Best-effort cleanup; rethrow the original persistence failure.
+                }
 
-            throw;
+                throw;
+            }
         }
 
         return ToDto(media);
@@ -121,7 +124,7 @@ public sealed class MediaService(
         try
         {
             var stream = await storage
-                .OpenReadAsync(media.StorageKey, cancellationToken)
+                .OpenRead(media.StorageKey, cancellationToken)
                 .ConfigureAwait(false);
 
             return new MediaContentResult(stream, media.ContentType, media.ByteSize, media.OriginalName);
@@ -154,7 +157,7 @@ public sealed class MediaService(
 
         try
         {
-            _ = await storage.DeleteAsync(storageKey, cancellationToken).ConfigureAwait(false);
+            _ = await storage.Delete(storageKey, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
