@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Button } from '@myclub/design-system';
 import { FormSection } from '@myclub/design-system';
 import { GradientSeparator } from '@myclub/design-system';
 import { TextLink } from '@myclub/design-system';
@@ -28,9 +29,6 @@ import {
 } from './structureRegulationDigest.build';
 import { RegulationDigestFacts } from './structureRegulationDigest';
 
-const compactIcon =
-  'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact';
-
 function RegulationEditButton({
   editLabel,
   onEdit,
@@ -40,14 +38,16 @@ function RegulationEditButton({
 }) {
   return (
     <Tooltip content={editLabel}>
-      <button
+      <Button
         type="button"
-        className={compactIcon}
+        variant="ghost"
+        iconOnly
+        iconDensity="compact"
         aria-label={editLabel}
         onClick={onEdit}
       >
         <PencilIcon size="sm" />
-      </button>
+      </Button>
     </Tooltip>
   );
 }
