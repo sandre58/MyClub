@@ -266,7 +266,8 @@ public sealed record StructureReadinessDto(
 /// <param name="CompositionEntryIds">Runtime composition entry identities (stable order as stored).</param>
 /// <param name="CompositionCapacity">
 /// Target Places N at T (≠ composition set k). Cup = entry places (1st-round cardinality;
-/// ≠ total slotCount when multi-round); Championship/Swiss = Active;
+/// ≠ total slotCount when multi-round); Swiss = configured team count; root Championship =
+/// competition entries; fed Championship = expected population;
 /// Groups = sum of group capacities. Null means indeterminable, not zero.
 /// </param>
 /// <param name="CompositionPreviewNames">Display names for runtime composition (Draw / Live).</param>
@@ -316,6 +317,11 @@ public sealed record StructureReadinessDto(
 /// AcrossGroups then compares positions drawn from groups that did not play the same number of matches.
 /// </param>
 /// <param name="HeadToHeadMode">Stage StandingRules head-to-head mode when HasStandingRules.</param>
+/// <param name="InboundPopulationCount">Entries promised to this phase by saved qualification and progression paths.</param>
+/// <param name="ExpectedPopulationCount">Expected population of the saved phase: manual entries + inbound.</param>
+/// <param name="ReceivesCompetitionDefaults">
+/// True when replacing the competition regulation updates the bound parts of this phase.
+/// </param>
 public sealed record StructureStageHubSummaryDto(
     Guid StageId,
     string Name,
@@ -405,7 +411,10 @@ public sealed record StructureStageHubSummaryDto(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     SwissGenerateNextRoundReadinessDto? SwissGenerateNextRound = null,
     bool HasHeterogeneousGroupCapacities = false,
-    HeadToHeadMode? HeadToHeadMode = null);
+    HeadToHeadMode? HeadToHeadMode = null,
+    int InboundPopulationCount = 0,
+    int ExpectedPopulationCount = 0,
+    bool ReceivesCompetitionDefaults = false);
 
 /// <summary>Persisted cup-tree shape on a phase (read projection).</summary>
 /// <param name="FirstRoundConfrontations">Confrontations at competitive round 1.</param>

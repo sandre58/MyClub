@@ -90,7 +90,8 @@ public static class CompetitionFlowAnalyzer
             AnalyzeTopology(stages, drawsByStage, competition.StageIds.Count > 0 ? competition.StageIds[0] : null),
             AnalyzeCapacity(
                 stages,
-                competition.Entries.Count(entry => entry.Status == EntryStatus.Active)),
+                competition.Entries.Count(entry => entry.Status == EntryStatus.Active),
+                competition),
             AnalyzeExecution(stages),
             AnalyzeResult(stages));
     }
@@ -184,10 +185,15 @@ public static class CompetitionFlowAnalyzer
     /// </summary>
     /// <param name="stages">Competition stages.</param>
     /// <param name="activeEntryCount">Active competition entries (SourcePopulationShortfall heuristic).</param>
+    /// <param name="competition">
+    /// Owning competition. With it, the places verdicts compare to the Places N of the Structure read,
+    /// which also binds a root Championship; without it, to the structural capacity only.
+    /// </param>
     /// <returns>Capacity diagnostics.</returns>
     public static IReadOnlyList<CompetitionFlowDiagnostic> AnalyzeCapacity(
         IReadOnlyList<Stage> stages,
-        int activeEntryCount = 0)
+        int activeEntryCount = 0,
+        Competition? competition = null)
     {
         ArgumentNullException.ThrowIfNull(stages);
 
@@ -197,9 +203,11 @@ public static class CompetitionFlowAnalyzer
         {
             var capacity = StructurePopulationVolume.ResolvePlacesCapacity(stage);
             var expected = StructurePopulationVolume.ExpectedOccupancy(stage, stages);
-            var rootSwiss = stage.IsSwiss && StructureStageInboundTopology.IsRootComposition(stage, stages);
+            var placesN = competition is null
+                ? capacity
+                : StageCompositionCapacity.Resolve(competition, stage, stages);
 
-            if (capacity is { } places && !rootSwiss)
+            if (placesN is { } places)
             {
                 if (expected > places)
                 {

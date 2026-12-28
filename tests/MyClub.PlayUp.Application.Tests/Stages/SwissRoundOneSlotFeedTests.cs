@@ -219,12 +219,12 @@ public sealed class SwissRoundOneSlotFeedTests
     }
 
     [Fact]
-    public void Capacity_warning_is_limited_to_non_root_swiss_and_same_group_pairs()
+    public void Capacity_warning_covers_a_root_swiss_and_is_limited_to_same_group_pairs()
     {
         var root = Stage.Create(CompetitionId.New(), new StageName("Root"), SampleRegulations.Standard(), _clock);
         root.SetSwissSettings(new SwissSettings(3, 4));
         var rootDiagnostics = CompetitionFlowAnalyzer.AnalyzeCapacity([root]);
-        rootDiagnostics.Should().NotContain(row => row.Code == CompetitionFlowAnalyzer.PopulationShortfall);
+        rootDiagnostics.Should().Contain(row => row.Code == CompetitionFlowAnalyzer.PopulationShortfall);
 
         var (source, _, swiss) = GroupsIntoSwiss(4);
         source.AddGroup("B", _clock);

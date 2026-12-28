@@ -10,7 +10,6 @@ import {
   classifyReadinessHeaderTone,
   presentedStructureProblemsSuspendedOnly,
   stageAmbientKinds,
-  stagePopulationGap,
 } from './structureReadinessSummary';
 import { withFixturePresentedIssueCodes } from '../../../pages/structure/issues/structurePresentedIssueCodes.fixture';
 
@@ -133,7 +132,7 @@ describe('structureReadinessSummary', () => {
     const poules = stage({
       stageId: 'a',
       name: 'Poules',
-      structureIssues: ['DanglingQualificationTarget'],
+      structureIssues: ['DanglingQualificationTarget', 'PopulationShortfall'],
       manualEntryCount: 0,
       compositionCapacity: 8,
     });
@@ -150,11 +149,12 @@ describe('structureReadinessSummary', () => {
     expect(summary.presentedProblemCount).toBe(2);
   });
 
-  it('counts population shortfall under capacity when no structureIssues', () => {
+  it('counts the Host population shortfall under capacity', () => {
     const poules = stage({
       stageId: 'a',
       name: 'Poules',
       manualEntryCount: 0,
+      structureIssues: ['PopulationShortfall'],
       compositionCapacity: 8,
     });
     const data = view([poules]);
@@ -162,7 +162,6 @@ describe('structureReadinessSummary', () => {
     expect(summary.familyCounts).toEqual([{ family: 'capacity', count: 1 }]);
     expect(summary.headerTone).toBe('attention');
     expect(summary.showPageHeadNegative).toBe(false);
-    expect(stagePopulationGap(view([poules]), poules)).toBe(-8);
   });
 
   it('sets showPageHeadNegative when Ready population shortfall is danger', () => {
@@ -171,6 +170,7 @@ describe('structureReadinessSummary', () => {
       name: 'Poules',
       status: 'Ready',
       manualEntryCount: 0,
+      structureIssues: ['PopulationShortfall'],
       compositionCapacity: 8,
     });
     const data = view([poules]);
@@ -346,7 +346,7 @@ describe('structureReadinessSummary', () => {
     const poules = stage({
       stageId: 'a',
       name: 'Poules',
-      structureIssues: ['DanglingQualificationTarget'],
+      structureIssues: ['DanglingQualificationTarget', 'PopulationShortfall'],
       hasDrawRules: true,
       numberOfPots: null,
       manualEntryCount: 0,
@@ -365,12 +365,12 @@ describe('structureReadinessSummary', () => {
       stage({
         stageId: 's1',
         name: 'A',
-        structureIssues: ['SlotFeedMissing'],
+        structureIssues: ['SlotFeedMissing', 'PopulationShortfall'],
       }),
       stage({
         stageId: 's2',
         name: 'B',
-        structureIssues: ['CycleDetected'],
+        structureIssues: ['CycleDetected', 'PopulationShortfall'],
       }),
       stage({
         stageId: 's3',
@@ -408,6 +408,7 @@ describe('structureReadinessSummary', () => {
       status: 'Suspended',
       formatKind: 'Cup',
       manualEntryCount: 2,
+      structureIssues: ['PopulationShortfall'],
       compositionCapacity: 8,
     });
     const data = view([suspended]);

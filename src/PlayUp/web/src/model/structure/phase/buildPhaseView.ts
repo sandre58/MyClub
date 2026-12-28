@@ -33,10 +33,6 @@ import { structureFicheIssueCodes } from '../issues/structureStagePresentedIssue
 import { stageHasPopulationShortfall } from '../issues/structureReadinessSummary';
 import { outboundSortiesFeeds } from '../intents/structureSortiesIntentFeed';
 import {
-  expectedPopulationOccupancy,
-  inboundPopulationConfiguredVolume,
-} from '../composition/structurePopulationVolume';
-import {
   isMatchFrameBound,
   isStandingFrameBound,
   relevantPhaseSections,
@@ -133,8 +129,7 @@ export function buildPhaseView({
     if (stage.schematicOccupiedPlaceCount != null) {
       return stage.schematicOccupiedPlaceCount;
     }
-    const placesNForOccupancy =
-      stage.compositionCapacity ?? resolvePlacesN(stage);
+    const placesNForOccupancy = resolvePlacesN(stage);
     if (!schematic) {
       return null;
     }
@@ -185,10 +180,7 @@ export function buildPhaseView({
       : feedGroups;
   // Places N meter / Affectation reserve: Qual + Prog (Population and Place).
   // Place fills occupy capacity even though they skip the Population set.
-  const populationFeedVolume = inboundPopulationConfiguredVolume(
-    data,
-    stage.stageId,
-  );
+  const populationFeedVolume = stage.inboundPopulationCount ?? 0;
   const pathOutbounds = outboundFeeds(data, stage, language, t);
   const outbounds = outboundSortiesFeeds(
     data,
@@ -227,7 +219,7 @@ export function buildPhaseView({
   const hasNonCancelledDraw = (overview?.draws ?? []).some(
     (draw) => draw.status !== 'Cancelled',
   );
-  const placesN = stage.compositionCapacity ?? resolvePlacesN(stage);
+  const placesN = resolvePlacesN(stage);
   const poolFilled = stage.compositionEntryCount ?? 0;
   const isCompletedStage = stage.status === 'Completed';
   const showPoolHint =
@@ -376,13 +368,7 @@ export function buildPhaseView({
   );
   /** Detection for rails visibility / attention chrome (all tile-owned codes). */
   const exitsIssues = structureIssuesForTile(issueCodes, 'exits');
-  const capacityOwnedIssues = [
-    ...structureIssuesForTile(issueCodes, 'capacity'),
-    ...(stageHasPopulationShortfall(data, stage) &&
-    !issueCodes.includes('PopulationShortfall')
-      ? ['PopulationShortfall']
-      : []),
-  ];
+  const capacityOwnedIssues = structureIssuesForTile(issueCodes, 'capacity');
   const confrontationIssues = structureIssuesForTile(
     issueCodes,
     'confrontation',
@@ -396,7 +382,7 @@ export function buildPhaseView({
     capacityOwnedIssues,
     'capacity',
     {
-      meterExpressesPopulationAbsence: stageHasPopulationShortfall(data, stage),
+      meterExpressesPopulationAbsence: stageHasPopulationShortfall(stage),
     },
   );
   const confrontationBanners = structureIssueBannersForTile(
@@ -487,7 +473,7 @@ export function buildPhaseView({
   const populationMeterCurrent = resolveCompositionPopulationGaugeCurrent(
     compositionTileMode,
     stage,
-    expectedPopulationOccupancy(data, stage),
+    stage.expectedPopulationCount ?? 0,
   );
   const compositionResolvedGaugeStats =
     resolveCompositionBandResolvedGaugeStats(stage, placesN) ??

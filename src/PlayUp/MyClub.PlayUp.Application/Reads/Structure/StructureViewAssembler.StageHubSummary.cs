@@ -463,7 +463,10 @@ public static partial class StructureViewAssembler
             CupTreeRounds: regulationSlice.CupTreeRounds,
             CupEntryRoundConfrontationCount: workspaceSlice.CupEntryRoundConfrontationCount,
             HasHeterogeneousGroupCapacities: stage.Groups.Count > 0 && stage.UniformGroupCapacity is null,
-            HeadToHeadMode: standing?.HeadToHeadMode);
+            HeadToHeadMode: standing?.HeadToHeadMode,
+            InboundPopulationCount: StructurePopulationVolume.InboundConfiguredVolume(competitionStages, stage.Id),
+            ExpectedPopulationCount: StructurePopulationVolume.ExpectedOccupancy(stage, competitionStages),
+            ReceivesCompetitionDefaults: stage.ReceivesCompetitionDefaults);
 
         var swissGenerate = workspaceSlice.FormatKind == StructureFormatKind.Swiss
             ? SwissNextRoundPreviewAssembler.ToReadinessDto(

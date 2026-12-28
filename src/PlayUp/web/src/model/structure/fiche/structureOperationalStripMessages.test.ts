@@ -265,6 +265,17 @@ describe('resolvePlaceOccupancyMeterCopy', () => {
 });
 
 describe('resolveCompositionPopulationMeterCopy', () => {
+  it('words no gap the Host did not report', () => {
+    const result = resolveCompositionPopulationMeterCopy({
+      t: (key: string) => key,
+      current: 4,
+      capacity: 8,
+      structureIssues: [],
+    });
+    expect(result.kind).toBe('success');
+    expect(result.text).toBe('composition.gauge.populationComplete');
+  });
+
   it('uses pause readout for population shortfall in Suspended', () => {
     const result = resolveCompositionPopulationMeterCopy({
       t,

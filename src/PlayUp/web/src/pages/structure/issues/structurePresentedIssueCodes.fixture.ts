@@ -1,7 +1,5 @@
 import type { StructureStageHubSummary, StructureView } from '../../../types';
 import { projectPresentedStageIssueCodes } from '../../../model/structure/issues/structureDiagnosticPresentation';
-import { inboundPopulationConfiguredVolume } from '../../../model/structure/composition/structurePopulationVolume';
-import { resolvePlacesN } from '../../../model/structure/composition/structurePlaces';
 
 /**
  * Test-only Host shape for fixtures. Production SPA reads `presentedIssueCodes`
@@ -20,28 +18,21 @@ function fixtureHostEmitsMissingPotRules(
 }
 
 /**
- * Test-only: build explicit `presentedIssueCodes` for fixtures (Host graph + population shortfall
- * slice, plus MissingPotRules when Host readiness would emit it).
+ * Test-only: build explicit `presentedIssueCodes` for fixtures (Host graph slice, plus
+ * MissingPotRules when Host readiness would emit it).
  * Do not use in production code.
  */
 export function fixturePresentedIssueCodesFromStructure(
-  data: StructureView,
+  _data: StructureView,
   stage: StructureStageHubSummary,
 ): string[] {
   if (stage.status === 'Completed') {
     return [];
   }
-  const raw = [...(stage.structureIssues ?? [])];
-  const places = resolvePlacesN(stage);
-  if (places != null && places > 0) {
-    const entries =
-      (stage.manualEntryCount ?? 0) +
-      inboundPopulationConfiguredVolume(data, stage.stageId);
-    if (entries - places < 0 && !raw.includes('PopulationShortfall')) {
-      raw.push('PopulationShortfall');
-    }
-  }
-  const projected = projectPresentedStageIssueCodes(raw, stage);
+  const projected = projectPresentedStageIssueCodes(
+    stage.structureIssues ?? [],
+    stage,
+  );
   if (
     fixtureHostEmitsMissingPotRules(stage) &&
     !projected.includes('MissingPotRules')

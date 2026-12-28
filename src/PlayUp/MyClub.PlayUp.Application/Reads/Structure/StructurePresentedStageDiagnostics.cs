@@ -38,7 +38,7 @@ public static class StructurePresentedStageDiagnostics
             return [];
         }
 
-        var codes = new List<string>(ProjectPresentedStageIssueCodesFromStructure(view, stage));
+        var codes = new List<string>(ProjectPresentedStageIssueCodesFromStructure(stage));
 
         var transition = stage.Lifecycle?.Transition;
         if (transition is { Enabled: false, Code: OverviewAssembler.ActionStartStage })
@@ -95,19 +95,10 @@ public static class StructurePresentedStageDiagnostics
         AddDistinct(codes, PresentedAwaitingInboundQualification);
     }
 
-    /// <summary>SPA: <c>stagePresentedIssueCodes</c> structure slice (structure issues and population shortfall).</summary>
+    /// <summary>SPA: <c>stagePresentedIssueCodes</c> structure slice.</summary>
     public static IReadOnlyList<string> ProjectPresentedStageIssueCodesFromStructure(
-        StructureViewDto view,
-        StructureStageHubSummaryDto stage)
-    {
-        var raw = stage.StructureIssues?.ToList() ?? [];
-        if (StructurePopulationPresentation.ShouldSynthesizePopulationShortfall(view, stage, raw))
-        {
-            raw.Add(CompetitionFlowAnalyzer.PopulationShortfall);
-        }
-
-        return ProjectPresentedStageIssueCodes(raw, stage);
-    }
+        StructureStageHubSummaryDto stage) =>
+        ProjectPresentedStageIssueCodes(stage.StructureIssues ?? [], stage);
 
     /// <summary>SPA: <c>projectPresentedStageIssueCodes</c>.</summary>
     public static IReadOnlyList<string> ProjectPresentedStageIssueCodes(

@@ -11,7 +11,7 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
-/// Structural population volume helpers (aligned with SPA <c>structurePopulationVolume.ts</c>).
+/// Structural population volume helpers.
 /// </summary>
 public static class StructurePopulationVolume
 {

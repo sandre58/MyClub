@@ -5,11 +5,7 @@ import runningRootU1Deficit from '../__fixtures__/populationRecette/running-root
 import readyRootSevenSeats from '../__fixtures__/populationRecette/ready-root-seven-manual-entry-seats.json';
 import { structureDiagnosticTitleKey } from '../../../model/structure/issues/structureDiagnosticPresentation';
 import { resolveStructureDiagnosticIssueTitleKey } from '../../../model/structure/issues/structurePausedDiagnosticCopy';
-import { expectedPopulationOccupancy } from '../../../model/structure/composition/structurePopulationVolume';
-import {
-  stageHasPopulationShortfall,
-  stagePopulationGap,
-} from '../../../model/structure/issues/structureReadinessSummary';
+import { stageHasPopulationShortfall } from '../../../model/structure/issues/structureReadinessSummary';
 import { stagePresentedIssueCodes } from '../../../model/structure/issues/structureStagePresentedIssues';
 import type { StructureStageHubSummary, StructureView } from '../../../types';
 import { structureReadiness } from '../../../test/structureTestFixtures';
@@ -56,6 +52,7 @@ function hubFromObservation(
     hasTieFormat: false,
     formatKind: 'Championship',
     manualEntryCount: obs.manualEntryCount,
+    expectedPopulationCount: obs.expectedPopulationOccupancy,
     compositionEntryCount: obs.compositionEntryCount,
     compositionCapacity: obs.compositionCapacity,
     compositionIneligibleCount: obs.compositionIneligibleCount,
@@ -121,17 +118,12 @@ function titleKeysForCodes(
 
 function assertU1Counters(
   obs: PopulationRecetteObservation,
-  data: StructureView,
   hub: StructureStageHubSummary,
 ) {
-  expect(expectedPopulationOccupancy(data, hub)).toBe(
-    obs.expectedPopulationOccupancy,
-  );
   expect(obs.u1PopulationGap).toBe(
     obs.expectedPopulationOccupancy - obs.placesN,
   );
-  expect(stagePopulationGap(data, hub)).toBe(obs.u1PopulationGap);
-  expect(stageHasPopulationShortfall(data, hub)).toBe(obs.u1PopulationGap < 0);
+  expect(stageHasPopulationShortfall(hub)).toBe(obs.u1PopulationGap < 0);
 }
 
 function assertDiagnosticLayers(
@@ -139,7 +131,7 @@ function assertDiagnosticLayers(
   data: StructureView,
   hub: StructureStageHubSummary,
 ) {
-  assertU1Counters(obs, data, hub);
+  assertU1Counters(obs, hub);
 
   expect(hub.structureIssues).toEqual(obs.structureIssues);
   expect(stagePresentedIssueCodes(data, hub)).toEqual(obs.presentedIssueCodes);
@@ -151,8 +143,12 @@ function assertDiagnosticLayers(
   expect(presentedOnly).toEqual(obs.presentedOnlyIssueCodes);
 
   const stageStatus = obs.stageStatus as StructureStageHubSummary['status'];
-  expect(titleKeysForCodes(obs.structureIssues, stageStatus, hub)).toEqual(
-    obs.structureIssues.map((code) => structureDiagnosticTitleKey(code)),
+  // PopulationShortfall has a contextual title, asserted per scenario.
+  const contextFreeCodes = obs.structureIssues.filter(
+    (code) => code !== 'PopulationShortfall',
+  );
+  expect(titleKeysForCodes(contextFreeCodes, stageStatus, hub)).toEqual(
+    contextFreeCodes.map((code) => structureDiagnosticTitleKey(code)),
   );
   const expectedPresentedTitleKeys = obs.presentedIssueCodes.map((code) =>
     resolveStructureDiagnosticIssueTitleKey(code, stageStatus, {
@@ -182,10 +178,10 @@ describe('population recette fixtures (B/C observation)', () => {
     expect(obs.structureIssues).not.toContain('PopulationShortfall');
     expect(obs.presentedIssueCodes).not.toContain('PopulationShortfall');
     expect(obs.presentedOnlyIssueCodes).toEqual([]);
-    expect(stageHasPopulationShortfall(data, hub)).toBe(false);
+    expect(stageHasPopulationShortfall(hub)).toBe(false);
   });
 
-  it('ready root: raw SlotFeedMissing vs presented synthesis (population shortfall + roster)', () => {
+  it('ready root: shortfall from the Host flow analysis, roster gap in the presented codes', () => {
     const obs = readyRootSevenSeats as PopulationRecetteObservation;
     const hub = hubFromObservation(obs);
     const data = viewFromObservation(obs);
@@ -193,10 +189,10 @@ describe('population recette fixtures (B/C observation)', () => {
     assertDiagnosticLayers(obs, data, hub);
 
     expect(obs.structureIssues).toContain('SlotFeedMissing');
-    expect(obs.structureIssues).not.toContain('PopulationShortfall');
+    expect(obs.structureIssues).toContain('PopulationShortfall');
     expect(obs.presentedIssueCodes).toContain('PopulationShortfall');
     expect(obs.presentedIssueCodes).toContain('PhaseRosterIncomplete');
-    expect(obs.presentedOnlyIssueCodes).toContain('PopulationShortfall');
+    expect(obs.presentedOnlyIssueCodes).toEqual(['PhaseRosterIncomplete']);
     expect(obs.isRosterComplete).toBe(false);
     expect(obs.materializeDisabledReason).toBe('PhaseRosterIncomplete');
     expect(
@@ -217,7 +213,7 @@ describe('population recette fixtures (B/C observation)', () => {
     ).toBe('graph.issues.PopulationShortfall');
   });
 
-  it('running root population deficit: PopulationShortfall only in the presentation layer', () => {
+  it('running root population deficit: PopulationShortfall from the Host flow analysis', () => {
     const obs = runningRootU1Deficit as PopulationRecetteObservation;
     const hub = hubFromObservation(obs);
     const data = viewFromObservation(obs);
@@ -225,10 +221,10 @@ describe('population recette fixtures (B/C observation)', () => {
     assertDiagnosticLayers(obs, data, hub);
 
     expect(obs.compositionEntryCount).toBe(obs.compositionCapacity);
-    expect(obs.structureIssues).not.toContain('PopulationShortfall');
+    expect(obs.structureIssues).toEqual(['PopulationShortfall']);
     expect(obs.presentedIssueCodes).toEqual(['PopulationShortfall']);
-    expect(obs.presentedOnlyIssueCodes).toEqual(['PopulationShortfall']);
-    expect(stageHasPopulationShortfall(data, hub)).toBe(true);
+    expect(obs.presentedOnlyIssueCodes).toEqual([]);
+    expect(stageHasPopulationShortfall(hub)).toBe(true);
     expect(
       resolveStructureDiagnosticIssueTitleKey(
         'PopulationShortfall',

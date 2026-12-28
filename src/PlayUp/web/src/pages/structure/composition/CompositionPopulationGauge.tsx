@@ -20,11 +20,14 @@ export function CompositionPopulationGauge({
   capacity,
   className,
   presentationContext,
+  structureIssues,
 }: {
   current: number;
   capacity: number;
   className?: string;
   presentationContext?: StructureDiagnosticPresentationContext;
+  /** Host verdict codes; see resolveCompositionPopulationMeterCopy. */
+  structureIssues?: readonly string[];
 }) {
   const { t } = useTranslation('structure');
   const meter = resolveCompositionPopulationMeterCopy({
@@ -32,6 +35,7 @@ export function CompositionPopulationGauge({
     current,
     capacity,
     presentationContext,
+    structureIssues,
   });
   const ratioTone = resolvePlacementPoolTone(current, capacity);
   const stageStatus = presentationContext?.stageStatus;

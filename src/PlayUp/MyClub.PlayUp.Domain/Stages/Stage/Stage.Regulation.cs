@@ -82,6 +82,12 @@ public sealed partial class Stage
     }
 
     /// <summary>
+    /// Gets a value indicating whether replacing the competition regulation updates the bound parts
+    /// of this stage.
+    /// </summary>
+    public bool ReceivesCompetitionDefaults => Status is StageStatus.Draft;
+
+    /// <summary>
     /// Copies bound heritable parts from Competition defaults into this stage's effective regulation.
     /// Never mutates <see cref="DefaultsBinding"/>. No-op when status is not Draft:
     /// a Ready stage is re-synchronised when it returns to Draft (see <see cref="RevertToDraft"/>).
@@ -91,7 +97,7 @@ public sealed partial class Stage
         ArgumentNullException.ThrowIfNull(competitionRegulation);
         ArgumentNullException.ThrowIfNull(clock);
 
-        if (Status is not StageStatus.Draft)
+        if (!ReceivesCompetitionDefaults)
         {
             return;
         }

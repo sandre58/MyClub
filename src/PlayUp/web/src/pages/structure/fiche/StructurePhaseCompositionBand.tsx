@@ -80,7 +80,6 @@ export type StructurePhaseCompositionBandProps = {
     provenanceByEntryId: ReadonlyMap<string, CompositionTeamProvenance>;
     placedEntryIds: ReadonlySet<string>;
     placeProjections: ReadonlyMap<string, EntryPlaceProjection>;
-    sourcesVolume: number;
     hasListContent: boolean;
     presentation: TeamsSectionRuntimePresentation;
     canCompose: boolean;
@@ -244,7 +243,6 @@ export function StructurePhaseCompositionBand({
               schematicReady={schematicReady}
               schematic={schematic}
               inboundComposition={stage.inboundComposition}
-              sourcesConfiguredVolume={teams.sourcesVolume}
               compositionTileMode={layout.tileMode}
               entryProvenanceByEntryId={teams.provenanceByEntryId}
               compositionTeamRows={teams.rows}

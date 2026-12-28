@@ -6,8 +6,6 @@
 // -----------------------------------------------------------------------
 
 import type { StructureStageHubSummary, StructureView } from '../../../types';
-import { resolvePlacesN } from '../composition/structurePlaces';
-import { inboundPopulationConfiguredVolume } from '../composition/structurePopulationVolume';
 import {
   STRUCTURE_DIAGNOSTIC_FAMILIES,
   countStructureIssuesByFamily,
@@ -108,25 +106,11 @@ function headerToneFromStages(
   return 'none';
 }
 
-/** Occupancy gap: entries − Places N. Null when Places N unknown. */
-export function stagePopulationGap(
-  data: StructureView,
-  stage: StructureStageHubSummary,
-): number | null {
-  const places = resolvePlacesN(stage);
-  if (places == null || places <= 0) return null;
-  const entries =
-    (stage.manualEntryCount ?? 0) +
-    inboundPopulationConfiguredVolume(data, stage.stageId);
-  return entries - places;
-}
-
+/** Host verdict: the phase expects fewer entries than it has places. */
 export function stageHasPopulationShortfall(
-  data: StructureView,
   stage: StructureStageHubSummary,
 ): boolean {
-  const gap = stagePopulationGap(data, stage);
-  return gap != null && gap < 0;
+  return stage.structureIssues?.includes('PopulationShortfall') === true;
 }
 
 /**

@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------
-// Expected Places N occupancy (population-meter capacity).
-// Affectation + Qual + Prog (Population and Place). Qual draft substitutes
-// persisted Qual from the authoring source only.
+// Expected Places N occupancy of an unsaved draft: affectation + Qual + Prog
+// (Population and Place), the draft replacing the authoring source's saved rules.
+// The saved value comes from the Host (expectedPopulationCount).
 // -----------------------------------------------------------------------
 
 import type {
@@ -35,39 +35,6 @@ export function qualificationPathVolume(
     default:
       return Math.max(1, path.selectionValue || 1);
   }
-}
-
-/**
- * Configured inbound volume toward a phase Places N (Draft expected occupancy).
- * Qual (all sources) + Prog (Population and Place) — Place fills occupy capacity too.
- */
-export function inboundPopulationConfiguredVolume(
-  data: StructureView,
-  destinationStageId: string,
-): number {
-  let n = 0;
-  for (const source of data.stages) {
-    for (const edge of qualificationEdges(source)) {
-      if (qualificationEdgeDestination(edge) !== destinationStageId) continue;
-      n += qualificationEdgeVolume(edge);
-    }
-    for (const edge of progressionEdges(source)) {
-      if (progressionEdgeDestination(edge) !== destinationStageId) continue;
-      n += progressionEdgeVolume(edge);
-    }
-  }
-  return n;
-}
-
-/** Population meter — affectation authoring + inbound Qual/Prog configured volume. */
-export function expectedPopulationOccupancy(
-  data: StructureView,
-  destination: StructureStageHubSummary,
-): number {
-  return (
-    (destination.manualEntryCount ?? 0) +
-    inboundPopulationConfiguredVolume(data, destination.stageId)
-  );
 }
 
 /**

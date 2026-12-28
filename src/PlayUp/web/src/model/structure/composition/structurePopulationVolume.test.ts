@@ -4,8 +4,6 @@ import { inboundFeeds } from './structurePhaseFeeds';
 import {
   expectedPopulationWithQualDraft,
   expectedPopulationWithProgDraft,
-  expectedPopulationOccupancy,
-  inboundPopulationConfiguredVolume,
   qualificationPathVolume,
 } from './structurePopulationVolume';
 
@@ -41,6 +39,23 @@ function stage(
 
 function view(stages: StructureStageHubSummary[]): StructureView {
   return { stages } as StructureView;
+}
+
+/** Saved rules only: a source without any edge makes the empty draft a no-op. */
+function savedExpected(
+  data: StructureView,
+  destination: StructureStageHubSummary,
+): number {
+  return expectedPopulationWithQualDraft({
+    data,
+    destination,
+    sourceStageId: 'no-source',
+    draftQualVolume: 0,
+  });
+}
+
+function final_(data: StructureView): StructureStageHubSummary {
+  return data.stages.find((row) => row.stageId === 'final')!;
 }
 
 describe('structurePopulationVolume', () => {
@@ -91,10 +106,10 @@ describe('structurePopulationVolume', () => {
       }),
       stage({ stageId: 'final', name: 'Finale', compositionCapacity: 2 }),
     ]);
-    expect(inboundPopulationConfiguredVolume(data, 'final')).toBe(2);
+    expect(savedExpected(data, final_(data))).toBe(2);
   });
 
-  it('expectedPopulationOccupancy sums affectation and inbound feeds', () => {
+  it('sums affectation and saved inbound feeds', () => {
     const final = stage({
       stageId: 'final',
       name: 'Finale',
@@ -119,10 +134,10 @@ describe('structurePopulationVolume', () => {
       }),
       final,
     ]);
-    expect(expectedPopulationOccupancy(data, final)).toBe(4);
+    expect(savedExpected(data, final)).toBe(4);
   });
 
-  it('inboundPopulationConfiguredVolume matches the sum of inboundFeeds row volumes', () => {
+  it('saved edge volumes match the sum of inboundFeeds row volumes', () => {
     const final = stage({
       stageId: 'final',
       name: 'Finale',
@@ -149,8 +164,10 @@ describe('structurePopulationVolume', () => {
     ]);
     const feeds = inboundFeeds(data, 'final', 'fr', (key: string) => key);
     const feedVolume = feeds.reduce((sum, row) => sum + row.volume, 0);
-    expect(inboundPopulationConfiguredVolume(data, 'final')).toBe(feedVolume);
-    expect(expectedPopulationOccupancy(data, final)).toBe(
+    expect(savedExpected(data, final_(data))).toBe(
+      (final.manualEntryCount ?? 0) + feedVolume,
+    );
+    expect(savedExpected(data, final)).toBe(
       (final.manualEntryCount ?? 0) + feedVolume,
     );
   });
@@ -346,7 +363,7 @@ describe('structurePopulationVolume', () => {
       }),
       stage({ stageId: 'final', name: 'Finale', compositionCapacity: 8 }),
     ]);
-    expect(inboundPopulationConfiguredVolume(data, 'final')).toBe(3);
+    expect(savedExpected(data, final_(data))).toBe(3);
   });
 
   it('uses progressionIntents expandedPathCount for inbound volume', () => {
@@ -367,6 +384,6 @@ describe('structurePopulationVolume', () => {
       }),
       stage({ stageId: 'final', name: 'Finale', compositionCapacity: 8 }),
     ]);
-    expect(inboundPopulationConfiguredVolume(data, 'final')).toBe(4);
+    expect(savedExpected(data, final_(data))).toBe(4);
   });
 });

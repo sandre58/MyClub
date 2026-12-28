@@ -299,6 +299,12 @@ export interface StructureStageHubSummary {
   compositionBandResolvedCount?: number;
   /** Manual entries set size (Population tile). */
   manualEntryCount?: number;
+  /** Entries promised by saved Qual/Prog paths (Host). */
+  inboundPopulationCount?: number;
+  /** Expected population of the saved phase: manual entries + inbound (Host). */
+  expectedPopulationCount?: number;
+  /** Replacing the competition regulation updates the bound parts of this phase. */
+  receivesCompetitionDefaults?: boolean;
   /** Manual entry identities. */
   manualEntryIds?: string[] | null;
   /** Display names for manual entries. */

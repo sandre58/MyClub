@@ -39,7 +39,7 @@ public sealed class StructurePopulationRecetteTests
 
         hub.Status.Should().Be(StageStatus.Running);
         hub.IsRootComposition.Should().BeTrue();
-        var u1 = StructurePopulationPresentation.ExpectedOccupancy(view, hub);
+        var u1 = hub.ExpectedPopulationCount;
 
         AssertOccupationEligibilityWitness(
             view,
@@ -80,19 +80,18 @@ public sealed class StructurePopulationRecetteTests
         view.Participants.ActiveCount.Should().Be(8);
         view.Participants.OccupyingCount.Should().Be(8);
 
-        var u1 = StructurePopulationPresentation.ExpectedOccupancy(view, hub);
-        var places = StructurePopulationPresentation.ResolvePlacesN(hub);
+        var u1 = hub.ExpectedPopulationCount;
+        var places = hub.CompositionCapacity;
         u1.Should().Be(7);
         places.Should().Be(8);
         (u1 - places).Should().Be(-1);
 
         hub.StructureIssues.Should().Contain(StructureViewAssembler.IssueSlotFeedMissing);
-        hub.StructureIssues.Should().NotContain(CompetitionFlowAnalyzer.PopulationShortfall);
-
+        hub.StructureIssues.Should().Contain(CompetitionFlowAnalyzer.PopulationShortfall);
         hub.PresentedIssueCodes.Should().Contain(CompetitionFlowAnalyzer.PopulationShortfall);
         hub.PresentedIssueCodes.Should().Contain(
             StructureStageLifecycleAssembler.DisabledPhaseRosterIncomplete);
-        CodesOnlyInPresentation(hub).Should().Contain(CompetitionFlowAnalyzer.PopulationShortfall);
+        CodesOnlyInPresentation(hub).Should().NotContain(CompetitionFlowAnalyzer.PopulationShortfall);
 
         hub.Materialize.Should().NotBeNull();
         hub.Materialize.DisabledReason.Should().Be(
@@ -126,20 +125,16 @@ public sealed class StructurePopulationRecetteTests
         hub.CompositionEntryCount.Should().Be(8);
         hub.CompositionCapacity.Should().Be(8);
 
-        var u1 = StructurePopulationPresentation.ExpectedOccupancy(view, hub);
-        var places = StructurePopulationPresentation.ResolvePlacesN(hub);
+        var u1 = hub.ExpectedPopulationCount;
+        var places = hub.CompositionCapacity;
         u1.Should().Be(7);
         places.Should().Be(8);
         (u1 - places).Should().Be(-1);
         hub.CompositionEntryCount.Should().Be(places);
 
-        hub.StructureIssues.Should().NotContain(CompetitionFlowAnalyzer.PopulationShortfall);
+        hub.StructureIssues.Should().Contain(CompetitionFlowAnalyzer.PopulationShortfall);
         hub.PresentedIssueCodes.Should().Contain(CompetitionFlowAnalyzer.PopulationShortfall);
-        CodesOnlyInPresentation(hub).Should().Equal(CompetitionFlowAnalyzer.PopulationShortfall);
-        StructurePopulationPresentation.ShouldSynthesizePopulationShortfall(
-            view,
-            hub,
-            hub.StructureIssues ?? []).Should().BeTrue();
+        CodesOnlyInPresentation(hub).Should().BeEmpty();
 
         AssertPresentationParity(view, hub);
 
@@ -162,11 +157,11 @@ public sealed class StructurePopulationRecetteTests
         TestCompetition situation,
         bool expectPopulationShortfall)
     {
-        var places = StructurePopulationPresentation.ResolvePlacesN(hub);
-        var u1 = StructurePopulationPresentation.ExpectedOccupancy(view, hub);
+        var places = hub.CompositionCapacity;
+        var u1 = hub.ExpectedPopulationCount;
         places.Should().Be(8);
         u1.Should().Be(places);
-        view.Participants.OccupyingCount.Should().Be(places.Value);
+        view.Participants.OccupyingCount.Should().Be(places!.Value);
         view.Participants.ActiveCount.Should().Be(7);
         (view.Participants.OccupyingCount - view.Participants.ActiveCount).Should().Be(1);
         hub.CompositionEntryCount.Should().Be(places);
@@ -208,7 +203,7 @@ public sealed class StructurePopulationRecetteTests
         int inboundConfiguredVolume,
         bool isRosterComplete)
     {
-        var places = StructurePopulationPresentation.ResolvePlacesN(hub) ?? 0;
+        var places = hub.CompositionCapacity ?? 0;
         var raw = hub.StructureIssues?.ToArray() ?? [];
         var presented = hub.PresentedIssueCodes?.ToArray() ?? [];
         return new PopulationRecetteObservationDto(

@@ -57,6 +57,6 @@ public sealed class StructureViewProgressionPathCountTests
 
         var intent = view.Stages.Single(s => s.StageId == cup.Id.Value).ProgressionIntents!.Single();
         intent.ExpandedPathCount.Should().Be(expected);
-        StructurePopulationPresentation.InboundConfiguredVolume(view, peer.Id.Value).Should().Be(expected);
+        view.Stages.Single(stage => stage.StageId == peer.Id.Value).InboundPopulationCount.Should().Be(expected);
     }
 }
