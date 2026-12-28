@@ -67,6 +67,7 @@
       "keep_one": "{{count}} phase personnalisée ne sera pas modifiée.",
       "keep_other": "{{count}} phases personnalisées ne seront pas modifiées.",
       "noneUpdated": "Aucune phase ne sera mise à jour.",
+      "readyDeferred": "Les phases prêtes seront mises à jour à leur retour en Brouillon.",
       "runningIgnored": "Les phases déjà en cours ne seront pas modifiées.",
       "detailSeparator": " · ",
       "family": {

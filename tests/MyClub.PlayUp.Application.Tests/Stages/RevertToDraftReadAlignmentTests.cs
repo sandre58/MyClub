@@ -37,7 +37,7 @@ public sealed class RevertToDraftReadAlignmentTests
             situation.Competition.Entries[1].Id,
             _clock);
 
-        RevertToDraft.Execute(stage, [orphan], _clock);
+        RevertToDraft.Execute(situation.Competition, stage, [orphan], _clock);
         stage.Status.Should().Be(StageStatus.Draft);
 
         stage.Prepare(_clock);
@@ -82,7 +82,7 @@ public sealed class RevertToDraftReadAlignmentTests
             _clock);
         var materialized = MaterializeMatches.Execute(situation.Competition, stage, stage.DrawsOf(), [], _clock, situation.Stages);
 
-        var act = () => RevertToDraft.Execute(stage, materialized.CreatedMatches, _clock);
+        var act = () => RevertToDraft.Execute(situation.Competition, stage, materialized.CreatedMatches, _clock);
         act.Should().Throw<ApplicationFailureException>();
 
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>

@@ -24,7 +24,7 @@ public sealed class StageRevertLifecycleTests
         var stage = CreateReadyChampionship();
         stage.ClearDomainEvents();
 
-        stage.RevertToDraft(_clock);
+        stage.RevertToDraft(SampleRegulations.Standard(), _clock);
 
         stage.Status.Should().Be(StageStatus.Draft);
         stage.DomainEvents.Should().ContainSingle(e => e is StageRevertedToDraft);
@@ -35,7 +35,7 @@ public sealed class StageRevertLifecycleTests
     {
         var stage = CreateDraftChampionship();
 
-        var act = () => stage.RevertToDraft(_clock);
+        var act = () => stage.RevertToDraft(SampleRegulations.Standard(), _clock);
         act.Should().Throw<DomainException>();
     }
 

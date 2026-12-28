@@ -160,7 +160,7 @@ public sealed partial class UseCaseExecutor
 
                 var stageMatches =
                     await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
-                RevertToDraft.Execute(stage, stageMatches, clock);
+                RevertToDraft.Execute(competition, stage, stageMatches, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken);

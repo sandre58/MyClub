@@ -67,6 +67,7 @@
       "keep_one": "{{count}} custom stage will not be changed.",
       "keep_other": "{{count}} custom stages will not be changed.",
       "noneUpdated": "No stage will be updated.",
+      "readyDeferred": "Ready stages will be updated when they return to Draft.",
       "runningIgnored": "Stages already in progress will not be changed.",
       "detailSeparator": " · ",
       "family": {

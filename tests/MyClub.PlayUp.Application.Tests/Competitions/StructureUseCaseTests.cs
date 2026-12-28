@@ -166,6 +166,35 @@ public sealed class StructureUseCaseTests
         competition.Regulation.EntryRules.MaximumTeams.Should().Be(32);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Ready_stage_takes_new_defaults_only_when_it_returns_to_Draft(bool knockout)
+    {
+        var situation = TestCompetition.Create("Catch up", _clock)
+            .WithTeams("A", "B", "C", "D")
+            .WithStructure(knockout ? StructureIntent.Cup(4) : StructureIntent.Championship())
+            .PreparePrimaryStage();
+        var competition = situation.Competition;
+        var stage = situation.RequirePrimaryStage();
+        var before = stage.Regulation;
+        var replacement = new Regulation(
+            competition.Regulation.EntryRules,
+            new MatchRules(
+                new MatchDuration(40, 2, 10),
+                competition.Regulation.MatchRules.AdministrativeResultPolicy),
+            competition.Regulation.StandingRules);
+
+        ReplaceRegulation.Execute(competition, [stage], replacement, _clock);
+
+        stage.Regulation.Should().Be(before);
+
+        RevertToDraft.Execute(competition, stage, [], _clock);
+
+        stage.Regulation.MatchRules.Duration.Should().Be(new MatchDuration(40, 2, 10));
+        (stage.Regulation.StandingRules is null).Should().Be(knockout);
+    }
+
     [Fact]
     public void ConfigureStructure_championship_builds_matchdays()
     {
