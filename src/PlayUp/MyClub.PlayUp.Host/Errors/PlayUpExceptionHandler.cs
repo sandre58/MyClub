@@ -102,7 +102,7 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
 
     private static string? EnumReadCode(HttpContext httpContext, BadHttpRequestException badRequest)
     {
-        if (!RequestEnumErrorMapping.TryFindEnumException(badRequest, out _))
+        if (!RequestEnumErrorMapping.TryFindEnumException(badRequest))
         {
             return null;
         }

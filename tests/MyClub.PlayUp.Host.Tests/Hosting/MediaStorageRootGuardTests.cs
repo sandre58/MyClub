@@ -6,7 +6,6 @@
 
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Hosting.Internal;
 using MyClub.PlayUp.Host.Hosting;
 using Xunit;
@@ -47,6 +46,6 @@ public sealed class MediaStorageRootGuardTests
         MediaStorageRootGuard.Check(
             new HostingEnvironment { EnvironmentName = environment },
             new ConfigurationBuilder()
-                .AddInMemoryCollection([new(MediaStorageRootGuard.StorageRootConfigKey, storageRoot)])
+                .AddInMemoryCollection([new KeyValuePair<string, string?>(MediaStorageRootGuard.StorageRootConfigKey, storageRoot)])
                 .Build());
 }

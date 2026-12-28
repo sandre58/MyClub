@@ -58,20 +58,15 @@ internal static partial class RequestEnumErrorMapping
     /// Whether <paramref name="exception"/> or an inner exception is an enum read refusal.
     /// </summary>
     /// <param name="exception">Exception to inspect.</param>
-    /// <param name="enumException">The enum refusal when found.</param>
     /// <returns><see langword="true"/> when an enum refusal is present.</returns>
-    public static bool TryFindEnumException(Exception exception, out EnumJsonException? enumException)
+    public static bool TryFindEnumException(Exception exception)
     {
         for (var current = exception; current is not null; current = current.InnerException)
         {
-            if (current is EnumJsonException match)
-            {
-                enumException = match;
-                return true;
-            }
+            if (current is not EnumJsonException) continue;
+            return true;
         }
 
-        enumException = null;
         return false;
     }
 
@@ -142,99 +137,99 @@ internal static partial class RequestEnumErrorMapping
     [GeneratedRegex(@"\[\d+\]", RegexOptions.CultureInvariant)]
     private static partial Regex ArrayIndexRegex();
 
-    [GeneratedRegex(@"^/competitions/[^/]+/structure$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/competitions/[^/]+/structure$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex StructureConfigureRegex();
 
-    [GeneratedRegex(@"^/competitions/[^/]+/stages$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/competitions/[^/]+/stages$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex CompetitionStagesRegex();
 
-    [GeneratedRegex(@"^/competitions/[^/]+/stages/insert$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/competitions/[^/]+/stages/insert$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex CompetitionStagesInsertRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/structure$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/structure$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex StageStructureRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/match-generation-format$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/match-generation-format$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex MatchGenerationFormatRegex();
 
-    [GeneratedRegex(@"^/competitions/[^/]+/complete$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/competitions/[^/]+/complete$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex CompleteCompetitionRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/draws$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/draws$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex StageDrawsRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/draws/[^/]+/inputs$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/draws/[^/]+/inputs$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex StageDrawInputsRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/bind-to-competition$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/bind-to-competition$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex BindToCompetitionRegex();
 
-    [GeneratedRegex(@"^/matches/[^/]+/finish$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/matches/[^/]+/finish$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex MatchFinishRegex();
 
-    [GeneratedRegex(@"^/matches/[^/]+/result$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/matches/[^/]+/result$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex MatchResultRegex();
 
-    [GeneratedRegex(@"^/matches/[^/]+/recorded-goals$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/matches/[^/]+/recorded-goals$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex RecordedGoalsRegex();
 
-    [GeneratedRegex(@"^/matches/[^/]+/recorded-goals/[^/]+$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/matches/[^/]+/recorded-goals/[^/]+$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex RecordedGoalRegex();
 
-    [GeneratedRegex(@"^/matches/[^/]+/recorded-substitutions$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/matches/[^/]+/recorded-substitutions$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex RecordedSubstitutionsRegex();
 
-    [GeneratedRegex(@"^/matches/[^/]+/recorded-substitutions/[^/]+$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/matches/[^/]+/recorded-substitutions/[^/]+$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex RecordedSubstitutionRegex();
 
-    [GeneratedRegex(@"^/matches/[^/]+/declared-participations$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/matches/[^/]+/declared-participations$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex DeclaredParticipationsRegex();
 
-    [GeneratedRegex(@"^/matches/[^/]+/declared-participations/[^/]+/composition-status$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/matches/[^/]+/declared-participations/[^/]+/composition-status$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex CompositionStatusRegex();
 
-    [GeneratedRegex(@"^/competitions/[^/]+/entries/[^/]+/declared-members$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/competitions/[^/]+/entries/[^/]+/declared-members$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex DeclaredMembersRegex();
 
-    [GeneratedRegex(@"^/matches/[^/]+/recorded-disciplinary-events$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/matches/[^/]+/recorded-disciplinary-events$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex DisciplinaryEventsRegex();
 
-    [GeneratedRegex(@"^/matches/[^/]+/recorded-disciplinary-events/[^/]+$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/matches/[^/]+/recorded-disciplinary-events/[^/]+$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex DisciplinaryEventRegex();
 
-    [GeneratedRegex(@"^/competitions/[^/]+/regulation$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/competitions/[^/]+/regulation$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex RegulationRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/draw-rules$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/draw-rules$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex DrawRulesRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/progression-rules$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/progression-rules$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex ProgressionRulesRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/final-ranking-rules$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/final-ranking-rules$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex FinalRankingRulesRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/qualification-rules$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/qualification-rules$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex QualificationRulesRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/standing-rules$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/standing-rules$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex StandingRulesRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/resolution/cascade-preview$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/resolution/cascade-preview$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex CascadePreviewRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/resolution/cascade-replace$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/resolution/cascade-replace$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex CascadeReplaceRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/resolution/release-preview$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/resolution/release-preview$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex ReleasePreviewRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/resolution/release$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/resolution/release$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex ReleaseRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/resolution/release-definitive$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/resolution/release-definitive$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex ReleaseDefinitiveRegex();
 
-    [GeneratedRegex(@"^/stages/[^/]+/resolution/release-definitive-deleted$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/stages/[^/]+/resolution/release-definitive-deleted$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex ReleaseDefinitiveDeletedRegex();
 }

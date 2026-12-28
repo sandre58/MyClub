@@ -52,7 +52,7 @@ internal sealed class ProblemResponseWriter : IProblemDetailsWriter
     public ValueTask WriteAsync(ProblemDetailsContext context)
     {
         TryAddEnumReadCode(context);
-        return new(WriteAsync(context.HttpContext, context.ProblemDetails));
+        return new ValueTask(WriteAsync(context.HttpContext, context.ProblemDetails));
     }
 
     private static void TryAddEnumReadCode(ProblemDetailsContext context)
@@ -72,11 +72,9 @@ internal sealed class ProblemResponseWriter : IProblemDetailsWriter
             }
 
             var code = RequestEnumErrorMapping.FindCode(context.HttpContext.Request, path);
-            if (code is not null)
-            {
-                context.ProblemDetails.Extensions["code"] = code;
-                return;
-            }
+            if (code is null) continue;
+            context.ProblemDetails.Extensions["code"] = code;
+            return;
         }
     }
 }

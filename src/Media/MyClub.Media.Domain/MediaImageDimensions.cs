@@ -108,7 +108,7 @@ public static class MediaImageDimensions
                     return true;
 
                 // Other frame types are not decoded by browsers. DHT (C4) and DAC (CC) are tables.
-                case >= 0xC0 and <= 0xCF when marker is not (0xC4 or 0xCC):
+                case >= 0xC0 and <= 0xCF and not (0xC4 or 0xCC):
                     return false;
 
                 default:

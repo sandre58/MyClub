@@ -13,19 +13,14 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// Calendar schedule of one stage: materialized placements (one per attached <see cref="MatchId"/>).
 /// Owned by the schedule aggregate, not by <see cref="Stage"/>; keyed by the stage identity.
 /// </summary>
-public sealed class StageSchedule : AggregateRoot<StageId>
+/// <remarks>
+/// Initializes a new instance of the <see cref="StageSchedule"/> class (empty schedule).
+/// </remarks>
+/// <param name="id">The owning stage identity.</param>
+public sealed class StageSchedule(StageId id) : AggregateRoot<StageId>(id)
 {
     private readonly List<MatchPlacement> _placements = [];
     private Dictionary<MatchId, MatchPlacement>? _placementByMatchId;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="StageSchedule"/> class (empty schedule).
-    /// </summary>
-    /// <param name="id">The owning stage identity.</param>
-    public StageSchedule(StageId id)
-        : base(id)
-    {
-    }
 
     /// <summary>
     /// Gets the materialized calendar placements (one per attached match).

@@ -36,7 +36,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
         var matchId = Guid.NewGuid();
         var entryId = Guid.NewGuid();
         var drawId = Guid.NewGuid();
-        var structure = ApplicationErrorCodes.InvalidStructureIntent;
+        const string structure = ApplicationErrorCodes.InvalidStructureIntent;
 
         foreach (var route in StructureRoutes(competitionId, stageId))
         {

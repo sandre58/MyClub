@@ -26,7 +26,7 @@ public sealed class LocalFileMediaStorage : IMediaStorage, IMediaStorageInventor
     }
 
     /// <inheritdoc />
-    public async Task SaveAsync(string storageKey, Stream content, CancellationToken cancellationToken = default)
+    public async Task Save(string storageKey, Stream content, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(storageKey);
         ArgumentNullException.ThrowIfNull(content);
@@ -56,7 +56,7 @@ public sealed class LocalFileMediaStorage : IMediaStorage, IMediaStorageInventor
     }
 
     /// <inheritdoc />
-    public Task<Stream> OpenReadAsync(string storageKey, CancellationToken cancellationToken = default)
+    public Task<Stream> OpenRead(string storageKey, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(storageKey);
         cancellationToken.ThrowIfCancellationRequested();
@@ -79,7 +79,7 @@ public sealed class LocalFileMediaStorage : IMediaStorage, IMediaStorageInventor
     }
 
     /// <inheritdoc />
-    public Task<bool> DeleteAsync(string storageKey, CancellationToken cancellationToken = default)
+    public Task<bool> Delete(string storageKey, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(storageKey);
         cancellationToken.ThrowIfCancellationRequested();

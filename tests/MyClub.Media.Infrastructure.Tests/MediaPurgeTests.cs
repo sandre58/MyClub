@@ -94,11 +94,11 @@ public sealed class MediaPurgeTests(MediaPostgresFixture fixture) : IClassFixtur
         var claimContext = claimScope.ServiceProvider.GetRequiredService<MediaDbContext>();
         await using var transaction = await claimContext.Database.BeginTransactionAsync();
         (await claimScope.ServiceProvider.GetRequiredService<IMediaRetentionStore>()
-            .ClaimAsync(new MediaId(logo.Id))).Should().BeTrue();
+            .Claim(new MediaId(logo.Id))).Should().BeTrue();
 
         // The row is locked by the claim: the deletion waits for the commit.
         var deletion = purgeScope.ServiceProvider.GetRequiredService<IMediaRetentionStore>()
-            .DeleteIfExpiredAsync(new MediaId(logo.Id), cutoff);
+            .DeleteIfExpired(new MediaId(logo.Id), cutoff);
         await Task.Delay(TimeSpan.FromMilliseconds(500));
         deletion.IsCompleted.Should().BeFalse();
         await transaction.CommitAsync();
@@ -223,15 +223,15 @@ public sealed class MediaPurgeTests(MediaPostgresFixture fixture) : IClassFixtur
 
     private sealed class FailingDeleteStorage(IMediaStorage inner, string failingKey) : IMediaStorage
     {
-        public Task SaveAsync(string storageKey, Stream content, CancellationToken cancellationToken = default) =>
-            inner.SaveAsync(storageKey, content, cancellationToken);
+        public Task Save(string storageKey, Stream content, CancellationToken cancellationToken = default) =>
+            inner.Save(storageKey, content, cancellationToken);
 
-        public Task<Stream> OpenReadAsync(string storageKey, CancellationToken cancellationToken = default) =>
-            inner.OpenReadAsync(storageKey, cancellationToken);
+        public Task<Stream> OpenRead(string storageKey, CancellationToken cancellationToken = default) =>
+            inner.OpenRead(storageKey, cancellationToken);
 
-        public Task<bool> DeleteAsync(string storageKey, CancellationToken cancellationToken = default) =>
+        public Task<bool> Delete(string storageKey, CancellationToken cancellationToken = default) =>
             storageKey == failingKey
                 ? throw new IOException("The file is in use.")
-                : inner.DeleteAsync(storageKey, cancellationToken);
+                : inner.Delete(storageKey, cancellationToken);
     }
 }

@@ -225,7 +225,7 @@ public sealed class MediaImageDimensionsTests
 
     private static byte[] Vp8L(int width, int height)
     {
-        byte[] data = [0x2F, 0, 0, 0, 0];
+        byte[] data = [.. "/\0\0\0\0"u8];
         BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(1), (width - 1) | ((height - 1) << 14));
         return data;
     }

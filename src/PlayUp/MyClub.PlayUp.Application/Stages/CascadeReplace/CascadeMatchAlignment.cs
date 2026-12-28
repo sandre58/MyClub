@@ -16,17 +16,10 @@ namespace MyClub.PlayUp.Application.Stages;
 /// A null side is filled. A known side that differs is replaced.
 /// A finished match is returned to not played before a side changes.
 /// </summary>
-internal sealed class CascadeMatchAlignment
+internal sealed class CascadeMatchAlignment(Stage stage, IReadOnlyList<Match> matches)
 {
-    private readonly Stage _stage;
-    private readonly IReadOnlyList<Match> _matches;
+    private readonly IReadOnlyList<Match> _matches = [.. matches.Where(match => match.StageId.Equals(stage.Id))];
     private readonly Dictionary<(MatchId Match, Side Side), EntryId> _targets = [];
-
-    public CascadeMatchAlignment(Stage stage, IReadOnlyList<Match> matches)
-    {
-        _stage = stage;
-        _matches = [.. matches.Where(match => match.StageId.Equals(stage.Id))];
-    }
 
     public bool HasMatchFor(EntryId entryId) =>
         _matches.Any(match => Nullable.Equals(match.HomeEntryId, entryId) || Nullable.Equals(match.AwayEntryId, entryId));
@@ -37,7 +30,7 @@ internal sealed class CascadeMatchAlignment
     public void TargetSlot(SlotKey slotKey, EntryId entryId)
     {
         var byId = _matches.ToDictionary(match => match.Id);
-        foreach (var fixture in _stage.Rounds.SelectMany(round => round.Fixtures))
+        foreach (var fixture in stage.Rounds.SelectMany(round => round.Fixtures))
         {
             var onA = string.Equals(fixture.SlotAKey, slotKey.Value, StringComparison.Ordinal);
             var onB = string.Equals(fixture.SlotBKey, slotKey.Value, StringComparison.Ordinal);

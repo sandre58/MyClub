@@ -6,14 +6,11 @@
 
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using FluentAssertions;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 using MyClub.Media.Application;
 using MyClub.Media.Application.Abstractions;
 using MyClub.Media.Domain;
@@ -76,11 +73,12 @@ public sealed class MediaPurgeHostTests(HostPostgresFixture fixture)
         await MarkUnreferencedLongAgoAsync(host.Services, logo);
 
         // Runs after the references are read and the media is listed as expired, before its deletion.
-        HttpStatusCode? assignment = null;
-        hook.AfterListExpired = async () => assignment = await SetLogoAsync(client, competitionId, logo);
+        hook.LogoAssignmentFactory = factory;
+        hook.LogoAssignmentCompetitionId = competitionId;
+        hook.LogoAssignmentMediaId = logo;
         await PurgeAsync(host.Services);
 
-        assignment.Should().Be(HttpStatusCode.OK);
+        hook.LogoAssignmentResult.Should().Be(HttpStatusCode.OK);
         (await ContentStatusAsync(client, logo)).Should().Be(HttpStatusCode.OK);
     }
 
@@ -136,7 +134,8 @@ public sealed class MediaPurgeHostTests(HostPostgresFixture fixture)
         var logo = await UploadAsync(client);
         await MarkUnreferencedLongAgoAsync(host.Services, logo);
 
-        var purge = () => PurgeAsync(host.Services);
+        var services = host.Services;
+        var purge = () => PurgeAsync(services);
 
         await purge.Should().ThrowAsync<Exception>();
         (await ContentStatusAsync(client, logo)).Should().Be(HttpStatusCode.OK);
@@ -227,40 +226,48 @@ public sealed class MediaPurgeHostTests(HostPostgresFixture fixture)
 
     private sealed class PurgeHook
     {
-        public Func<Task>? AfterListExpired { get; set; }
+        public PlayUpWebApplicationFactory? LogoAssignmentFactory { get; set; }
+
+        public Guid? LogoAssignmentCompetitionId { get; set; }
+
+        public Guid? LogoAssignmentMediaId { get; set; }
+
+        public HttpStatusCode? LogoAssignmentResult { get; set; }
     }
 
     private sealed class HookedRetentionStore(IMediaRetentionStore inner, PurgeHook hook) : IMediaRetentionStore
     {
-        public Task<bool> ClaimAsync(MediaId id, CancellationToken cancellationToken = default) =>
-            inner.ClaimAsync(id, cancellationToken);
+        public Task<bool> Claim(MediaId id, CancellationToken cancellationToken = default) =>
+            inner.Claim(id, cancellationToken);
 
-        public Task MarkAsync(
+        public Task Mark(
             IReadOnlyCollection<MediaId> referenced,
             DateTimeOffset now,
             CancellationToken cancellationToken = default) =>
-            inner.MarkAsync(referenced, now, cancellationToken);
+            inner.Mark(referenced, now, cancellationToken);
 
         public async Task<IReadOnlyList<ExpiredMedia>> ListExpiredAsync(
             DateTimeOffset cutoff,
             CancellationToken cancellationToken = default)
         {
             var expired = await inner.ListExpiredAsync(cutoff, cancellationToken);
-            if (hook.AfterListExpired is { } action)
+            if (hook.LogoAssignmentFactory is not { } assignmentFactory || hook is not
+                    { LogoAssignmentCompetitionId: { } competitionId, LogoAssignmentMediaId: { } logoId })
             {
-                await action();
+                return expired;
             }
+
+            using var hookClient = assignmentFactory.CreateClient();
+            hook.LogoAssignmentResult = await SetLogoAsync(hookClient, competitionId, logoId);
 
             return expired;
         }
 
-        public Task<bool> DeleteIfExpiredAsync(
+        public Task<bool> DeleteIfExpired(
             MediaId id,
             DateTimeOffset cutoff,
-            CancellationToken cancellationToken = default) =>
-            inner.DeleteIfExpiredAsync(id, cutoff, cancellationToken);
+            CancellationToken cancellationToken = default) => inner.DeleteIfExpired(id, cutoff, cancellationToken);
 
-        public Task<IReadOnlyCollection<string>> ListStorageKeysAsync(CancellationToken cancellationToken = default) =>
-            inner.ListStorageKeysAsync(cancellationToken);
+        public Task<IReadOnlyCollection<string>> ListStorageKeys(CancellationToken cancellationToken = default) => inner.ListStorageKeys(cancellationToken);
     }
 }

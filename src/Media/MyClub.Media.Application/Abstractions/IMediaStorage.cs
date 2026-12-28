@@ -18,7 +18,7 @@ public interface IMediaStorage
     /// <param name="content">Payload stream.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that completes when the payload is stored.</returns>
-    Task SaveAsync(string storageKey, Stream content, CancellationToken cancellationToken = default);
+    Task Save(string storageKey, Stream content, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Opens a readable stream for the stored payload.
@@ -26,7 +26,7 @@ public interface IMediaStorage
     /// <param name="storageKey">Internal storage key.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A readable stream owned by the caller.</returns>
-    Task<Stream> OpenReadAsync(string storageKey, CancellationToken cancellationToken = default);
+    Task<Stream> OpenRead(string storageKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Deletes the stored payload if it exists.
@@ -37,5 +37,5 @@ public interface IMediaStorage
     /// <see langword="true" /> when a file was deleted;
     /// <see langword="false" /> when the key was already missing.
     /// </returns>
-    Task<bool> DeleteAsync(string storageKey, CancellationToken cancellationToken = default);
+    Task<bool> Delete(string storageKey, CancellationToken cancellationToken = default);
 }

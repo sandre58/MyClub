@@ -8,7 +8,6 @@ using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using FluentAssertions;
 using Moq;
-using MyClub.Media.Application;
 using MyClub.Media.Application.Abstractions;
 using MyClub.Media.Domain;
 using Xunit;
@@ -33,7 +32,7 @@ public sealed class MediaServiceTests
         string? savedKey = null;
 
         storage
-            .Setup(candidate => candidate.SaveAsync(
+            .Setup(candidate => candidate.Save(
                 It.IsAny<string>(),
                 It.IsAny<Stream>(),
                 It.IsAny<CancellationToken>()))
@@ -46,7 +45,7 @@ public sealed class MediaServiceTests
             .ThrowsAsync(new InvalidOperationException("db down"));
 
         storage
-            .Setup(candidate => candidate.DeleteAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Setup(candidate => candidate.Delete(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         var service = new MediaService(repository.Object, storage.Object);
@@ -57,7 +56,7 @@ public sealed class MediaServiceTests
         await act.Should().ThrowAsync<InvalidOperationException>();
         savedKey.Should().NotBeNullOrWhiteSpace();
         storage.Verify(
-            candidate => candidate.DeleteAsync(savedKey, It.IsAny<CancellationToken>()),
+            candidate => candidate.Delete(savedKey, It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
@@ -79,7 +78,7 @@ public sealed class MediaServiceTests
         (await act.Should().ThrowAsync<DomainException>())
             .Which.Code.Should().Be(MediaErrorCodes.ContentTypeMismatch);
         storage.Verify(
-            candidate => candidate.SaveAsync(
+            candidate => candidate.Save(
                 It.IsAny<string>(),
                 It.IsAny<Stream>(),
                 It.IsAny<CancellationToken>()),
@@ -129,7 +128,7 @@ public sealed class MediaServiceTests
         var repository = new Mock<IMediaRepository>();
         var storage = new Mock<IMediaStorage>();
         storage
-            .Setup(candidate => candidate.SaveAsync(
+            .Setup(candidate => candidate.Save(
                 It.IsAny<string>(),
                 It.IsAny<Stream>(),
                 It.IsAny<CancellationToken>()))
@@ -211,7 +210,7 @@ public sealed class MediaServiceTests
             .Returns(Task.CompletedTask);
         storage
             .InSequence(sequence)
-            .Setup(candidate => candidate.DeleteAsync(media.StorageKey, It.IsAny<CancellationToken>()))
+            .Setup(candidate => candidate.Delete(media.StorageKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         var service = new MediaService(repository.Object, storage.Object);
@@ -232,7 +231,7 @@ public sealed class MediaServiceTests
             .Setup(candidate => candidate.GetByIdAsync(media.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(media);
         storage
-            .Setup(candidate => candidate.DeleteAsync(media.StorageKey, It.IsAny<CancellationToken>()))
+            .Setup(candidate => candidate.Delete(media.StorageKey, It.IsAny<CancellationToken>()))
             .ThrowsAsync(new IOException("disk failure"));
 
         var service = new MediaService(repository.Object, storage.Object);

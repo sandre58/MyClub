@@ -7,7 +7,6 @@
 using Microsoft.AspNetCore.Mvc;
 using MyClub.Media.Application;
 using MyClub.Media.Domain;
-using MyClub.PlayUp.Host.Contracts;
 using MyClub.PlayUp.Host.Hosting;
 
 namespace MyClub.PlayUp.Host.Endpoints;
