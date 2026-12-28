@@ -2,7 +2,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { queryKeys } from '../../queryKeys';
-import { overviewActionInvalidatesStageReads } from '../structure/shared/structureInvalidation';
+import {
+  invalidateStructureQueries,
+  overviewActionInvalidatesStageReads,
+} from '../structure/shared/structureInvalidation';
 import type { OverviewAction, OverviewView } from '../../types';
 import {
   overviewActionKey,
@@ -45,12 +48,18 @@ export function useOverviewActionRunner(data: OverviewView) {
       return intent.run();
     },
     onSuccess: async (result, action) => {
-      await queryClient.invalidateQueries({
-        queryKey: queryKeys.competitions.overview(data.competitionId),
-      });
-      await queryClient.invalidateQueries({
-        queryKey: queryKeys.competitions.attention(data.competitionId),
-      });
+      const materializes =
+        action.code === 'MaterializeMatches' ||
+        action.code === 'MaterializeFromOccupiedSlots';
+
+      await invalidateStructureQueries(
+        queryClient,
+        data.competitionId,
+        // Materializing only adds matches to a stage; its match list is refreshed below.
+        materializes
+          ? ['competitionReads']
+          : ['competitionReads', 'matchReads'],
+      );
 
       if (overviewActionInvalidatesStageReads(action.code)) {
         await queryClient.invalidateQueries({ queryKey: ['stages'] });
@@ -59,23 +68,8 @@ export function useOverviewActionRunner(data: OverviewView) {
         });
       }
 
-      if (
-        action.code === 'MaterializeMatches' ||
-        action.code === 'MaterializeFromOccupiedSlots'
-      ) {
+      if (materializes) {
         const materialize = result as MaterializeResult;
-        await queryClient.invalidateQueries({
-          queryKey: queryKeys.competitions.detail(data.competitionId),
-        });
-        await queryClient.invalidateQueries({
-          queryKey: queryKeys.competitions.structure(data.competitionId),
-        });
-        await queryClient.invalidateQueries({
-          queryKey: queryKeys.competitions.consultation(data.competitionId),
-        });
-        await queryClient.invalidateQueries({
-          queryKey: queryKeys.competitions.matchHub(data.competitionId),
-        });
         if (action.stageId) {
           await queryClient.invalidateQueries({
             queryKey: queryKeys.matches.byStage(action.stageId),

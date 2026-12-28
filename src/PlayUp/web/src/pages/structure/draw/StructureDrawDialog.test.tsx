@@ -922,6 +922,30 @@ describe('StructureDrawDialog', () => {
       );
     });
 
+    it('refreshes competition and match reads after publish-and-apply', async () => {
+      const user = userEvent.setup();
+      vi.mocked(fetchStageOverview).mockResolvedValue(
+        overview([slotDraw({ inputsIntent: 'Partial' })], {
+          bracketPairs: cupBracketPairs,
+        }),
+      );
+      vi.mocked(publishAndApplyDraw).mockResolvedValue(undefined);
+      vi.mocked(scheduleStructureRefresh).mockClear();
+
+      renderDialog(slotEntryFormatStage(formatKind));
+      await user.click(
+        await screen.findByRole('button', { name: 'Valider le tirage' }),
+      );
+
+      await waitFor(() => {
+        expect(scheduleStructureRefresh).toHaveBeenCalledWith(
+          expect.anything(),
+          competitionId,
+          ['competitionReads', 'matchReads'],
+        );
+      });
+    });
+
     it('closes after publish-and-apply on a Partial slot draw', async () => {
       const user = userEvent.setup();
       vi.mocked(fetchStageOverview).mockResolvedValue(

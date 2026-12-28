@@ -30,13 +30,18 @@ export function useStructurePhaseDrawMutations({
   const queryClient = useQueryClient();
   const { t: tDraw } = useTranslation('draw');
   const readTarget = () => ({ competitionId, stageId });
-  const refresh = (target: ReturnType<typeof readTarget>) =>
+  const refresh = (target: ReturnType<typeof readTarget>) => {
     scheduleStructureRefresh(
       queryClient,
       target.competitionId,
       ['hubStageShell'],
       { stageId: target.stageId },
     );
+    scheduleStructureRefresh(queryClient, target.competitionId, [
+      'competitionReads',
+      'matchReads',
+    ]);
+  };
 
   const deactivateDrawMutation = useMutation({
     mutationFn: () => replaceStageDrawRules(stageId, { clear: true }),
