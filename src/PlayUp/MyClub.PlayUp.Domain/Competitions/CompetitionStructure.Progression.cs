@@ -167,18 +167,16 @@ public sealed partial class CompetitionStructure
                 continue;
             }
 
-            var kept = rules.Paths
-                .Where(path =>
-                    !(path.Destination.StageId.Equals(target.Id)
-                      && path.Destination.SlotKey is not null
-                      && removedKeys.Contains(SlotKey.Create(path.Destination.SlotKey).Value)))
-                .ToArray();
-            if (kept.Length == rules.Paths.Count)
+            var remaining = peer.ProgressionRulesWithout(path =>
+                path.Destination.StageId.Equals(target.Id)
+                && path.Destination.SlotKey is not null
+                && removedKeys.Contains(SlotKey.Create(path.Destination.SlotKey).Value));
+            if (ReferenceEquals(remaining, rules))
             {
                 continue;
             }
 
-            peers.Add((peer, kept.Length == 0 ? null : new ProgressionRules(kept)));
+            peers.Add((peer, remaining));
         }
 
         return peers;

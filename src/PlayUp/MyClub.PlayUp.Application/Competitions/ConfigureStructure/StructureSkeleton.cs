@@ -54,7 +54,8 @@ internal static class StructureSkeleton
     /// Replaces the topology of an existing stage with the one of <paramref name="intent" />.
     /// Groups keep their identity by position. Exit rules that use a removed group are removed;
     /// the rebuild is refused when such a rule belongs to another stage that is not Draft, or when
-    /// the change to the rules of this stage would break the feed of a Ready stage.
+    /// the change to the rules of this stage would break the feed of a Ready stage, or when the stage
+    /// has progression rules and the requested cup differs from the current one (the same cup is left as is).
     /// </summary>
     public static StructureRebuildImpact Rebuild(
         Competition competition,
@@ -69,6 +70,11 @@ internal static class StructureSkeleton
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(competitionStages);
+
+        if (stage.Regulation.ProgressionRules is not null && IsSameCup(stage, intent))
+        {
+            return new StructureRebuildImpact(0, 0, 0, 0, 0, 0, false, false);
+        }
 
         GroupId[] previousOrder = [.. stage.Groups.Select(group => group.Id)];
         var keptGroupCount = intent.Format == StructureFormatKind.Groups ? intent.GroupCapacities.Count : 0;
@@ -133,6 +139,15 @@ internal static class StructureSkeleton
         };
     }
 
+    private static bool IsSameCup(Stage stage, StructureIntent intent) =>
+        intent.Format is StructureFormatKind.Cup
+        && (intent.IsCupTree
+            ? stage.CupShape is { } shape
+              && shape.FirstRoundConfrontations == intent.FirstRoundConfrontations
+              && shape.RoundCount == intent.CupRoundCount
+              && shape.ThirdPlaceEnabled == intent.ThirdPlaceEnabled
+            : stage.CupShape is null && stage.Slots.Count == intent.BracketSize);
+
     /// <summary>
     /// Clears topology (including DrawRules) and returns an impact snapshot.
     /// </summary>
@@ -152,6 +167,8 @@ internal static class StructureSkeleton
         IClock clock,
         IReadOnlyList<Stage> competitionStages)
     {
+        stage.EnsureNoProgressionRulesForTreeReplacement();
+
         var impact = new StructureRebuildImpact(
             stage.Matchdays.Count,
             stage.Groups.Count,

@@ -39,12 +39,21 @@ public sealed partial class CompetitionStructure
     /// <param name="stage">Cup stage whose shape is replaced.</param>
     /// <param name="shape">New shape; first-round confrontation count must match the current tree.</param>
     /// <param name="clock">The clock used for domain events.</param>
+    /// <remarks>
+    /// An identical shape leaves a tree with progression rules untouched, since rebuilding it would
+    /// orphan them.
+    /// </remarks>
     public void ReplaceCupTreeShape(Stage stage, CupShape shape, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(shape);
         ArgumentNullException.ThrowIfNull(clock);
         RequireLoaded(stage);
+
+        if (stage.Regulation.ProgressionRules is not null && shape.Equals(stage.CupShape))
+        {
+            return;
+        }
 
         var currentFeeds = GetInboundFeedsFor(stage.Id);
         stage.EnsureCanReplaceCupTreeShape(shape, currentFeeds);

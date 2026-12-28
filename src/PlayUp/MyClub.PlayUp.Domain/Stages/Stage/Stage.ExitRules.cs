@@ -163,4 +163,40 @@ public sealed partial class Stage
         Regulation = Regulation.WithFinalRankingRules(finalRankingRules);
         Raise(new StageRegulationReplaced(Id, clock));
     }
+
+    /// <summary>
+    /// Returns this stage's progression rules without the paths matching <paramref name="isRemoved"/>,
+    /// dropping each affected intent as a whole.
+    /// </summary>
+    /// <param name="isRemoved">Selects the paths to remove.</param>
+    /// <returns>Remaining rules, or <see langword="null"/> when nothing remains.</returns>
+    public ProgressionRules? ProgressionRulesWithout(Func<ProgressionPath, bool> isRemoved)
+    {
+        ArgumentNullException.ThrowIfNull(isRemoved);
+        return Regulation.ProgressionRules?.WithoutPaths(
+            isRemoved,
+            (intent, path) => intent.Outcome == path.Outcome && IsProgressionSource(path, intent.RoundId));
+    }
+
+    /// <summary>
+    /// Tells whether <paramref name="path"/> starts from a confrontation of <paramref name="roundId"/>.
+    /// Without a cup tree, an intent expands over every pair.
+    /// </summary>
+    /// <param name="path">A progression path of this stage.</param>
+    /// <param name="roundId">The round of an intent.</param>
+    /// <returns><see langword="true"/> when the path source belongs to the round.</returns>
+    public bool IsProgressionSource(ProgressionPath path, RoundId roundId)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+
+        if (CupShape is not { } shape)
+        {
+            return true;
+        }
+
+        var pair = FindBracketPair(path.SourcePairKey);
+        return pair is not null
+               && CupBracketRoundMapping.ResolveRoundOwningPair(_rounds, shape, _bracketPairs, pair)?.Id
+                   .Equals(roundId) == true;
+    }
 }
