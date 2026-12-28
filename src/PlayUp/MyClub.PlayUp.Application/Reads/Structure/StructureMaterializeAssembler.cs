@@ -106,14 +106,15 @@ internal static class StructureMaterializeAssembler
         var entries = rosterReady
             ? ChampionshipSwissPhasePlaces.ResolveOccupyingRoster(competition, stage)
             : [];
-        var covered = CoveredDirectedPairs(stage.Id, matchSummaries);
+        var covered = CoveredPairs(stage, matchSummaries);
         var pairs = entries.Count < 2
             ? []
             : MaterializeMatches.BuildRoundRobinRounds(entries, stage.MatchGenerationFormat)
                 .SelectMany(round => round)
                 .ToArray();
         var determined = pairs.Length;
-        var materialized = pairs.Count(covered.Contains);
+        var materialized = pairs.Count(pair =>
+            covered.Contains(MaterializeMatches.CoverageKey(pair.Home, pair.Away, stage.MatchGenerationFormat)));
 
         var mutable = IsChampionshipOrGroupsMutable(competition, stage);
         var eligible = mutable && rosterReady && determined > 0 ? determined - materialized : 0;
@@ -138,7 +139,7 @@ internal static class StructureMaterializeAssembler
         IReadOnlyList<MatchSummaryRow> matchSummaries,
         StructureInboundCompositionDto? inboundComposition)
     {
-        var covered = CoveredDirectedPairs(stage.Id, matchSummaries);
+        var covered = CoveredPairs(stage, matchSummaries);
         var names = EntryDisplayNames.ToMap(competition);
         var groupsReady = stage.Groups.Count > 0
                           && stage.Groups.All(group => group.EntryIds.Count >= 2);
@@ -157,7 +158,8 @@ internal static class StructureMaterializeAssembler
                 .SelectMany(round => round);
             foreach (var (home, away) in pairs)
             {
-                var materialized = covered.Contains((home, away));
+                var materialized = covered.Contains(
+                    MaterializeMatches.CoverageKey(home, away, stage.MatchGenerationFormat));
                 var eligible = groupsReady && mutable && !materialized;
                 rows.Add(
                     new StructureMaterializeConfrontationDto(
@@ -481,13 +483,16 @@ internal static class StructureMaterializeAssembler
                     ? LabelVariantExhausted
                     : LabelVariantIdle;
 
-    private static HashSet<(EntryId Home, EntryId Away)> CoveredDirectedPairs(
-        StageId stageId,
+    private static HashSet<(EntryId First, EntryId Second)> CoveredPairs(
+        Stage stage,
         IReadOnlyList<MatchSummaryRow> matchSummaries) =>
     [
         .. matchSummaries
-            .Where(row => row.StageId.Equals(stageId) && row.HomeEntryId is not null && row.AwayEntryId is not null)
-            .Select(row => (row.HomeEntryId!.Value, row.AwayEntryId!.Value))
+            .Where(row => row.StageId.Equals(stage.Id) && row.HomeEntryId is not null && row.AwayEntryId is not null)
+            .Select(row => MaterializeMatches.CoverageKey(
+                row.HomeEntryId!.Value,
+                row.AwayEntryId!.Value,
+                stage.MatchGenerationFormat))
     ];
 
     private static string SideLabel(
