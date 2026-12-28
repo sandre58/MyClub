@@ -60,6 +60,7 @@ import {
   championshipTerminalRound,
   roundsWithFixtures,
 } from '../../../model/structure/intents/structureProgressionChampionshipPath';
+import { progressionSourcePairs } from '../../../model/structure/intents/structureProgressionSourcePairs';
 import { THIRD_PLACE_ROUND_NUMBER } from '../../../model/structure/schematic/cupTreeShapeHelpers';
 import {
   countUnmappedPlaceSlots,
@@ -212,18 +213,15 @@ export function StructureProgressionDialog({
     }
     return map;
   }, [overviewQuery.data?.rounds]);
-  const bracketPairs = useMemo(() => {
-    const all = overviewQuery.data?.bracketPairs ?? EMPTY_BRACKET_PAIRS;
-    if (!stage.cupShape) {
-      return all;
-    }
-    return all.filter(
-      (pair) =>
-        !pair.slotAKey.startsWith('PF-') && !pair.slotBKey.startsWith('PF-'),
+  const bracketPairs = overviewQuery.data?.bracketPairs ?? EMPTY_BRACKET_PAIRS;
+  const hasCupShape = stage.cupShape != null;
+  function sourcePairsFor(roundId: string) {
+    return progressionSourcePairs(
+      bracketPairs,
+      hasCupShape,
+      cupTreeRoundNumberByRoundId.get(roundId),
     );
-  }, [overviewQuery.data?.bracketPairs, stage.cupShape]);
-  const expandSourceCount =
-    bracketPairs.length > 0 ? bracketPairs.length : null; // null = derive from round fixtures
+  }
   const playableRounds = useMemo(() => roundsWithFixtures(rounds), [rounds]);
   const championshipTerminal = useMemo(
     () =>
@@ -238,6 +236,14 @@ export function StructureProgressionDialog({
     () => new Map(rounds.map((r) => [r.id, r])),
     [rounds],
   );
+
+  /** Expand preview for a known round: source pairs, else its fixtures. */
+  function expandedPathCountFor(round: ProgRoundOption): number {
+    const pairs = sourcePairsFor(round.id);
+    return hasCupShape || pairs.length > 0
+      ? pairs.length
+      : round.fixtures.length;
+  }
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -441,8 +447,7 @@ export function StructureProgressionDialog({
     if (championshipTerminal) {
       next.roundId = championshipTerminal.id;
       next.roundName = championshipTerminal.name;
-      next.expandedPathCount =
-        expandSourceCount ?? championshipTerminal.fixtures.length;
+      next.expandedPathCount = expandedPathCountFor(championshipTerminal);
     }
     setIntents((prev) => [...prev, next]);
     setExpandedId(next.id);
@@ -713,7 +718,7 @@ export function StructureProgressionDialog({
                       rounds={rounds}
                       playableRounds={playableRounds}
                       championshipTerminal={championshipTerminal}
-                      bracketPairs={bracketPairs}
+                      bracketPairs={sourcePairsFor(intent.roundId)}
                       roundsLoading={overviewQuery.isLoading}
                       draftEntriesByDestination={draftEntriesByDestination}
                       openingSwissGrain={
@@ -721,10 +726,9 @@ export function StructureProgressionDialog({
                       }
                       onChange={(next) => {
                         const round = roundById.get(next.roundId);
-                        const count =
-                          expandSourceCount ??
-                          round?.fixtures.length ??
-                          next.expandedPathCount;
+                        const count = round
+                          ? expandedPathCountFor(round)
+                          : next.expandedPathCount;
                         updateIntent({
                           ...next,
                           roundName: round?.name ?? next.roundName,

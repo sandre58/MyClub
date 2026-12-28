@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Stages;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -113,20 +114,10 @@ internal static class StructureQualProgHubIntentsMapper
         ProgressionRules rules)
     {
         var roundNameById = stage.Rounds.ToDictionary(r => r.Id, r => r.Name);
-        var expandCount = stage.IsSwiss
-            ? 0
-            : stage.BracketPairs.Count > 0
-                ? stage.BracketPairs.Count
-                : 0;
         return
         [
             .. rules.Intents.Select(intent =>
             {
-                var count = expandCount > 0
-                    ? expandCount
-                    : stage.Rounds
-                        .FirstOrDefault(r => r.Id.Equals(intent.RoundId))
-                        ?.Fixtures.Count ?? 0;
                 var destinationGroupIds = intent.DestinationGroupIds.Count == 0
                     ? null
                     : intent.DestinationGroupIds.Select(g => g.Value).ToArray();
@@ -138,11 +129,31 @@ internal static class StructureQualProgHubIntentsMapper
                     intent.Outcome,
                     intent.DestinationStageId.Value,
                     intent.DestinationSlotKeys,
-                    count,
+                    CountIntentPaths(stage, rules, intent),
                     destinationGroupIds,
                     intent.DestinationForm);
             })
         ];
+    }
+
+    // Counts the stored paths, the same ones the population volume counts. A source pair and outcome
+    // identify one path, so round and outcome identify the intent. Without a cup tree, an intent
+    // expands over every pair.
+    private static int CountIntentPaths(Stage stage, ProgressionRules rules, ProgressionIntent intent) =>
+        rules.Paths.Count(path => path.Outcome == intent.Outcome && IsSourceOfRound(stage, path, intent.RoundId));
+
+    private static bool IsSourceOfRound(Stage stage, ProgressionPath path, RoundId roundId)
+    {
+        if (stage.CupShape is not { } shape)
+        {
+            return true;
+        }
+
+        var pair = stage.BracketPairs.FirstOrDefault(candidate =>
+            string.Equals(candidate.PairKey, path.SourcePairKey, StringComparison.Ordinal));
+        return pair is not null
+               && CupBracketRoundMapping.ResolveRoundOwningPair(stage.Rounds, shape, stage.BracketPairs, pair)?.Id
+                   .Equals(roundId) == true;
     }
 
     private static List<StructureProgressionIntentDto> MapLegacyProgressionPaths(
