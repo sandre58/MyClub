@@ -91,8 +91,18 @@ public sealed class CliOptions
                 case "--seed" when i + 1 >= args.Length:
                     throw new InvalidOperationException("--seed requires an integer value.");
                 case "--seed":
-                    seed = int.Parse(args[++i], CultureInfo.InvariantCulture);
+                {
+                    var seedToken = args[++i];
+                    if (!int.TryParse(seedToken, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedSeed))
+                    {
+                        throw new InvalidOperationException(
+                            $"--seed requires an integer value (got '{seedToken}').");
+                    }
+
+                    seed = parsedSeed;
                     continue;
+                }
+
                 case "--scenarios" when i + 1 >= args.Length:
                     throw new InvalidOperationException("--scenarios requires a comma-separated id[:progress] list.");
                 case "--scenarios":
@@ -161,7 +171,21 @@ public sealed class CliOptions
             """);
 #pragma warning restore CA1303
 
-    private static IEnumerable<SeedSpec> ParseSpecs(string raw) =>
-        raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(SeedSpec.Parse);
+    private static SeedSpec[] ParseSpecs(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            throw new InvalidOperationException("At least one catalog id is required (comma-separated list).");
+        }
+
+        var specs = raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(SeedSpec.Parse)
+            .ToArray();
+        if (specs.Length == 0)
+        {
+            throw new InvalidOperationException("At least one catalog id is required (comma-separated list).");
+        }
+
+        return specs;
+    }
 }
