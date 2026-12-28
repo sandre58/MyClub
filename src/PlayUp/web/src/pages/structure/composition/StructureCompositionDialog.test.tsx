@@ -37,6 +37,10 @@ const compositionCss = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), '../structure-composition.css'),
   'utf8',
 );
+const compositionDialogSource = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), 'StructureCompositionDialog.tsx'),
+  'utf8',
+);
 
 function stage(
   partial: Partial<StructureStageHubSummary> = {},
@@ -482,8 +486,9 @@ describe('StructureCompositionDialog', () => {
     );
     expect(compositionCss).not.toMatch(/@media \(max-width: 36rem\)/);
     expect(compositionCss).not.toMatch(/structure-composition__check/);
-    expect(compositionCss).toMatch(
-      /\.ds-dialog:has\(\.structure-composition\) \.ds-dialog__body\s*\{[^}]*overflow:\s*hidden/,
+    expect(compositionDialogSource).toMatch(/height="fixed"/);
+    expect(compositionCss).not.toMatch(
+      /\.ds-dialog:has\(\.structure-composition\)/,
     );
     expect(compositionCss).toMatch(
       /\.structure-composition\s*\{[^}]*overflow:\s*hidden/,
