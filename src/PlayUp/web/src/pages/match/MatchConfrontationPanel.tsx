@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { PanelHead } from '@myclub/design-system';
 import { resultTypeLabel } from '../../i18n/enumLabels';
 import type { MatchConfrontation } from '../../types';
 import { formatScore } from '../../types/matches';
@@ -51,37 +52,30 @@ export function MatchConfrontationPanel({
   );
 
   return (
-    <section
-      className="ds-panel match-detail__confrontation"
-      aria-labelledby="match-confrontation-heading"
-    >
-      <h2 className="matches-panel__head" id="match-confrontation-heading">
-        {t('detail.confrontation.heading')}
-      </h2>
+    <section className="ds-panel" aria-labelledby="match-confrontation-heading">
+      <PanelHead
+        id="match-confrontation-heading"
+        title={t('detail.confrontation.heading')}
+      />
 
-      <ul className="match-detail__confrontation-legs">
+      <ul>
         {confrontation.legs.map((leg) => (
-          <li key={leg.matchId} className="match-detail__confrontation-leg">
-            <span className="match-detail__confrontation-leg-label">
-              {confrontationLegRowLabel(leg.legIndex, t)}
-            </span>
+          <li key={leg.matchId} className="plain-row">
+            <span>{confrontationLegRowLabel(leg.legIndex, t)}</span>
             {leg.score ? (
-              <span className="match-detail__confrontation-leg-score pu-num-row-score">
+              <span>
                 {formatScore(leg.score)}
                 {leg.resultType && leg.resultType !== 'Played' ? (
-                  <span className="match-detail__confrontation-leg-result">
-                    {' '}
-                    ({resultTypeLabel(leg.resultType)})
-                  </span>
+                  <span> ({resultTypeLabel(leg.resultType)})</span>
                 ) : null}
                 {leg.extraTimePlayed ? (
-                  <span className="match-detail__confrontation-leg-meta">
+                  <span className="caption">
                     {' '}
                     · {t('detail.confrontation.afterExtraTime')}
                   </span>
                 ) : null}
                 {leg.shootout ? (
-                  <span className="match-detail__confrontation-leg-meta">
+                  <span className="caption">
                     {' '}
                     ·{' '}
                     {t('detail.confrontation.shootoutLine', {
@@ -91,32 +85,25 @@ export function MatchConfrontationPanel({
                 ) : null}
               </span>
             ) : (
-              <span className="match-detail__confrontation-leg-pending">
-                {t('detail.confrontation.legPending')}
-              </span>
+              <span>{t('detail.confrontation.legPending')}</span>
             )}
           </li>
         ))}
       </ul>
 
       {aggregate ? (
-        <div className="match-detail__confrontation-aggregate">
-          <p className="match-detail__confrontation-phase">
+        <div>
+          <p>
             {aggregate.completedLegCount < 2
               ? t('detail.confrontation.afterLeg', {
                   index: latestCompletedLegIndex(confrontation),
                 })
               : t('detail.confrontation.aggregateHeading')}
           </p>
-          <p className="match-detail__confrontation-cumul pu-num-row-score">
+          <p>
             {firstName}{' '}
             <span className="ds-num">{aggregate.firstEntryGoals}</span>
-            <span
-              className="match-detail__confrontation-sep"
-              aria-hidden="true"
-            >
-              –
-            </span>
+            <span aria-hidden="true">–</span>
             <span className="ds-num">{aggregate.secondEntryGoals}</span>{' '}
             {secondName}
           </p>
@@ -158,7 +145,7 @@ function ConfrontationTieLines({
         : null;
 
   return (
-    <hgroup className="match-detail__confrontation-tie">
+    <hgroup>
       {tie.levelAtAggregate && !tie.awayGoalsFavorsEntryId ? (
         <p>{t('detail.confrontation.levelAtAggregate')}</p>
       ) : null}

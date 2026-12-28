@@ -8,7 +8,7 @@ import {
   recordDisciplinaryEvent,
   removeRecordedDisciplinaryEvent,
 } from '../../api';
-import { Field } from '@myclub/design-system';
+import { Field, PanelHead } from '@myclub/design-system';
 import { queryKeys } from '../../queryKeys';
 import {
   EmptyState,
@@ -140,10 +140,8 @@ export function MatchDisciplinaryPanel({ match }: { match: MatchDetail }) {
 
   return (
     <section className="ds-panel" aria-labelledby="discipline-heading">
-      <h2 className="matches-panel__head" id="discipline-heading">
-        {t('discipline.heading')}
-      </h2>
-      <p className="matches-panel__meta">{t('discipline.hint')}</p>
+      <PanelHead id="discipline-heading" title={t('discipline.heading')} />
+      <p className="caption">{t('discipline.hint')}</p>
 
       {!canMutate && (
         <p className="ds-notice ds-notice--info">{t('discipline.readOnly')}</p>
@@ -170,22 +168,22 @@ export function MatchDisciplinaryPanel({ match }: { match: MatchDetail }) {
           {t('discipline.emptyBody')}
         </EmptyState>
       ) : (
-        <ul className="match-discipline__list">
+        <ul className="plain-list">
           {events.map((evt) => {
             const participation = sheet.find(
               (row) => row.memberId === evt.memberId,
             );
             return (
               <li key={evt.disciplinaryEventId}>
-                <div className="match-discipline__row">
-                  <div className="match-discipline__identity">
-                    <span className="match-discipline__fact">
+                <div className="plain-row">
+                  <div className="plain-stack">
+                    <span>
                       {typeLabel(t, evt.type)}
                       {' · '}
                       {evt.memberDisplayName ?? evt.memberId}
                     </span>
                     {participation && (
-                      <span className="match-discipline__meta">
+                      <span className="caption">
                         {participation.side === 'Home'
                           ? t('detail.home')
                           : t('detail.away')}
@@ -197,10 +195,10 @@ export function MatchDisciplinaryPanel({ match }: { match: MatchDetail }) {
                     !noneAllowed &&
                     editingId !== evt.disciplinaryEventId &&
                     pendingRemoveId !== evt.disciplinaryEventId && (
-                      <div className="match-discipline__row-actions">
+                      <div className="plain-row">
                         <button
                           type="button"
-                          className="matches-action"
+                          className="ds-btn ds-btn--ghost"
                           disabled={busy}
                           onClick={() => beginEdit(evt)}
                         >
@@ -208,7 +206,7 @@ export function MatchDisciplinaryPanel({ match }: { match: MatchDetail }) {
                         </button>
                         <button
                           type="button"
-                          className="matches-action"
+                          className="ds-btn ds-btn--ghost"
                           disabled={busy}
                           onClick={() => {
                             setEditingId(null);
@@ -248,17 +246,14 @@ export function MatchDisciplinaryPanel({ match }: { match: MatchDetail }) {
                     )}
 
                   {canMutate && pendingRemoveId === evt.disciplinaryEventId && (
-                    <div
-                      className="match-discipline__confirm ds-notice ds-notice--warning"
-                      role="group"
-                    >
+                    <div className="ds-notice ds-notice--warning" role="group">
                       <p>
                         {t('discipline.removeConsequence', {
                           type: typeLabel(t, evt.type),
                           name: evt.memberDisplayName ?? evt.memberId,
                         })}
                       </p>
-                      <div className="match-discipline__confirm-actions">
+                      <div className="plain-row">
                         <button
                           type="button"
                           className="ds-btn ds-btn--destructive"
@@ -372,7 +367,7 @@ function DisciplinaryForm({
   }
 
   return (
-    <form className="match-discipline__form" onSubmit={handleSubmit}>
+    <form className="plain-stack" onSubmit={handleSubmit}>
       <Field label={t('discipline.member')} htmlFor={memberFieldId} required>
         <select
           id={memberFieldId}

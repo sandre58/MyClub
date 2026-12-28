@@ -12,7 +12,7 @@ import {
   TrashIcon,
 } from '../../playup-ui/icons/contentIcons';
 import { CloseIcon } from '../../playup-ui/icons/shellIcons';
-import { Field } from '@myclub/design-system';
+import { Field, PanelHead } from '@myclub/design-system';
 import { EmptyState, MutationError, PendingLabel } from '../../ui';
 import type {
   DeclaredParticipation,
@@ -130,10 +130,8 @@ export function MatchSubstitutionsPanel({ match }: { match: MatchDetail }) {
 
   return (
     <section className="ds-panel" aria-labelledby="subs-heading">
-      <h2 className="matches-panel__head" id="subs-heading">
-        {t('subs.heading')}
-      </h2>
-      <p className="matches-panel__meta">{t('subs.hint')}</p>
+      <PanelHead id="subs-heading" title={t('subs.heading')} />
+      <p className="caption">{t('subs.hint')}</p>
 
       {!canMutate && (
         <p className="ds-notice ds-notice--info">{t('subs.readOnly')}</p>
@@ -152,17 +150,17 @@ export function MatchSubstitutionsPanel({ match }: { match: MatchDetail }) {
           {t('subs.emptyBody')}
         </EmptyState>
       ) : (
-        <ul className="match-subs__list">
+        <ul className="plain-list">
           {substitutions.map((sub) => (
             <li key={sub.substitutionId}>
-              <div className="match-subs__row">
-                <div className="match-subs__identity">
-                  <span className="match-subs__pair">
+              <div className="plain-row">
+                <div className="plain-stack">
+                  <strong>
                     {sub.outDisplayName ?? sub.outMemberId}
                     {' → '}
                     {sub.inDisplayName ?? sub.inMemberId}
-                  </span>
-                  <span className="match-subs__meta">
+                  </strong>
+                  <span className="caption">
                     {sub.side === 'Home' ? t('detail.home') : t('detail.away')}
                   </span>
                 </div>
@@ -170,10 +168,10 @@ export function MatchSubstitutionsPanel({ match }: { match: MatchDetail }) {
                 {canMutate &&
                   editingId !== sub.substitutionId &&
                   pendingRemoveId !== sub.substitutionId && (
-                    <div className="match-subs__row-actions">
+                    <div className="plain-row">
                       <button
                         type="button"
-                        className="matches-action"
+                        className="ds-btn ds-btn--ghost"
                         disabled={busy}
                         onClick={() => beginEdit(sub)}
                       >
@@ -181,7 +179,7 @@ export function MatchSubstitutionsPanel({ match }: { match: MatchDetail }) {
                       </button>
                       <button
                         type="button"
-                        className="matches-action"
+                        className="ds-btn ds-btn--ghost"
                         disabled={busy}
                         onClick={() => {
                           setEditingId(null);
@@ -229,17 +227,14 @@ export function MatchSubstitutionsPanel({ match }: { match: MatchDetail }) {
                 )}
 
                 {canMutate && pendingRemoveId === sub.substitutionId && (
-                  <div
-                    className="match-subs__confirm ds-notice ds-notice--warning"
-                    role="group"
-                  >
+                  <div className="ds-notice ds-notice--warning" role="group">
                     <p>
                       {t('subs.removeConsequence', {
                         out: sub.outDisplayName ?? sub.outMemberId,
                         in: sub.inDisplayName ?? sub.inMemberId,
                       })}
                     </p>
-                    <div className="match-subs__confirm-actions">
+                    <div className="plain-row">
                       <button
                         type="button"
                         className="ds-btn ds-btn--destructive"
@@ -342,7 +337,7 @@ function SubstitutionForm({
 
   return (
     <form
-      className="match-subs__form"
+      className="plain-stack"
       onSubmit={(event: SubmitEvent) => {
         event.preventDefault();
         if (outMemberId.length === 0 || inMemberId.length === 0 || pending) {
@@ -355,9 +350,9 @@ function SubstitutionForm({
         });
       }}
     >
-      <fieldset className="match-subs__side-fieldset">
+      <fieldset>
         <legend>{t('subs.side')}</legend>
-        <label className="match-subs__radio">
+        <label>
           <input
             type="radio"
             name="sub-side"
@@ -367,7 +362,7 @@ function SubstitutionForm({
           />
           {t('detail.home')}
         </label>
-        <label className="match-subs__radio">
+        <label>
           <input
             type="radio"
             name="sub-side"
@@ -414,13 +409,13 @@ function SubstitutionForm({
       </Field>
 
       {outOptions.length === 0 && (
-        <p className="match-subs__hint">{t('subs.noOutEligible')}</p>
+        <p className="caption">{t('subs.noOutEligible')}</p>
       )}
       {outMemberId.length > 0 && inOptions.length === 0 && (
-        <p className="match-subs__hint">{t('subs.noInEligible')}</p>
+        <p className="caption">{t('subs.noInEligible')}</p>
       )}
 
-      <div className="match-subs__confirm-actions">
+      <div className="plain-row">
         <button
           type="submit"
           className="ds-btn ds-btn--primary"

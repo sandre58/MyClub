@@ -276,7 +276,7 @@ describe('MatchPage substitutions', () => {
     expect(setRunningScore).not.toHaveBeenCalled();
     expect(
       within(panel).getByText(/Dupont → Martin/, {
-        selector: '.match-subs__pair',
+        selector: 'strong',
       }),
     ).toBeInTheDocument();
   });
@@ -332,7 +332,7 @@ describe('MatchPage substitutions', () => {
 
     expect(
       within(panel).getByText(/Dupont → Martin/, {
-        selector: '.match-subs__pair',
+        selector: 'strong',
       }),
     ).toBeInTheDocument();
     expect(

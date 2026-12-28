@@ -18,7 +18,6 @@ import type {
   StructureEntry,
   StructureFormatKind,
 } from '../../types';
-import { panelProminenceClass } from './overviewComposition';
 import { ActionButtons } from './OverviewActionSections';
 import {
   buildGameRegulationTextFacts,
@@ -56,7 +55,7 @@ export function RegulationDimensionCard({
 
     return (
       <article
-        className={`${panelProminenceClass(regulation.prominence)} overview-config-card`}
+        className="ds-panel"
         aria-labelledby="overview-regulation"
         data-testid="overview-regulation-game"
       >
@@ -65,7 +64,7 @@ export function RegulationDimensionCard({
           title={t('dimensions.regulation.title')}
           icon={<RegulationIcon size="md" />}
         />
-        <div className="overview-regulation-game">
+        <div>
           {showPoints && (
             <ul className="ds-chip-panel-list ds-chip-panel-list--emphasis">
               <PointsChip
@@ -86,29 +85,14 @@ export function RegulationDimensionCard({
             </ul>
           )}
           {textFacts.length > 0 && (
-            <ul
-              className={
-                isCup
-                  ? 'overview-game-facts overview-game-facts--cup'
-                  : 'overview-game-facts overview-game-facts--support'
-              }
-            >
-              {textFacts.map((fact, index) => (
-                <li
-                  key={fact}
-                  className={
-                    isCup && index === 0
-                      ? 'overview-game-facts__primary'
-                      : undefined
-                  }
-                >
-                  {fact}
-                </li>
+            <ul className="plain-list">
+              {textFacts.map((fact) => (
+                <li key={fact}>{fact}</li>
               ))}
             </ul>
           )}
         </div>
-        <p className="overview-panel__footer">
+        <p className="caption">
           <OverviewLink to={href}>{hrefLabel}</OverviewLink>
         </p>
       </article>
@@ -119,7 +103,7 @@ export function RegulationDimensionCard({
 
   return (
     <article
-      className={panelProminenceClass(regulation.prominence)}
+      className="ds-panel"
       aria-labelledby="overview-regulation"
       data-testid="overview-regulation-construction"
     >
@@ -145,14 +129,14 @@ export function RegulationDimensionCard({
           label={t('dimensions.regulation.pointsLoss')}
         />
       </ul>
-      <p className="overview-panel__muted">
+      <p className="caption">
         {t('dimensions.regulation.formatDuration', {
           periods: competition.numberOfPeriods,
           duration: competition.durationPerPeriod,
         })}
       </p>
       <ActionButtons actions={actions} actionRunner={actionRunner} />
-      <p className="overview-panel__footer">
+      <p className="caption">
         <OverviewLink to={href}>{hrefLabel}</OverviewLink>
       </p>
     </article>
@@ -211,18 +195,15 @@ export function TeamsPanel({
   const belowMinimum = minimumTeams > 0 && activeCount < minimumTeams;
 
   return (
-    <article
-      className={panelProminenceClass(dimension.prominence)}
-      aria-labelledby="overview-teams"
-    >
+    <article className="ds-panel" aria-labelledby="overview-teams">
       <PanelHead
         id="overview-teams"
         title={t('dimensions.teams.title')}
         icon={<TeamsIcon size="md" />}
       />
-      <p className="overview-figure">
-        <span className="pu-overview-situation__num ds-num">{activeCount}</span>
-        <span className="overview-figure__label">
+      <p className="plain-row">
+        <span className="ds-num">{activeCount}</span>
+        <span>
           {identity
             ? t('dimensions.teams.figureLabelIdentity')
             : t('dimensions.teams.figureLabel')}
@@ -230,7 +211,7 @@ export function TeamsPanel({
       </p>
       {preview.length > 0 && (
         <ul
-          className="overview-crests"
+          className="plain-row"
           aria-label={
             identity
               ? t('dimensions.teams.crestsLabelIdentity')
@@ -238,7 +219,7 @@ export function TeamsPanel({
           }
         >
           {preview.map((entry) => (
-            <li key={entry.entryId} className="overview-crest">
+            <li key={entry.entryId}>
               <Tooltip content={entry.displayName}>
                 <TeamCrest
                   name={entry.displayName}
@@ -249,13 +230,11 @@ export function TeamsPanel({
               </Tooltip>
             </li>
           ))}
-          {overflow > 0 && (
-            <li className="overview-crest overview-crest--more">+{overflow}</li>
-          )}
+          {overflow > 0 && <li>+{overflow}</li>}
         </ul>
       )}
       {!identity && belowMinimum && (
-        <p className="overview-teams-minimum">
+        <p>
           <OverviewAttentionIcon size="sm" aria-hidden="true" />
           {t('dimensions.teams.minimumRequired', { minimumTeams })}
         </p>
@@ -263,7 +242,7 @@ export function TeamsPanel({
       {!identity && (
         <ActionButtons actions={actions} actionRunner={actionRunner} />
       )}
-      <p className="overview-panel__footer">
+      <p className="caption">
         <OverviewLink to={href}>{hrefLabel}</OverviewLink>
       </p>
     </article>
@@ -322,7 +301,7 @@ export function StructurePanel({
 
     return (
       <article
-        className={`${panelProminenceClass(dimension.prominence)} overview-config-card`}
+        className="ds-panel"
         aria-labelledby="overview-structure"
         data-testid="overview-structure-condensed"
       >
@@ -331,24 +310,19 @@ export function StructurePanel({
           title={t('dimensions.structure.title')}
           icon={<StructureIcon size="md" />}
         />
-        <div className="overview-structure-hero">
-          <p
-            className="pu-overview-situation__num ds-num"
-            data-testid="overview-structure-format"
-          >
+        <div>
+          <p className="ds-num" data-testid="overview-structure-format">
             {formatLabel}
           </p>
           {metrics.length > 0 && (
-            <ul className="overview-structure-pills">
+            <ul className="plain-list">
               {metrics.map((metric) => (
-                <li key={metric} className="overview-structure-pill">
-                  {metric}
-                </li>
+                <li key={metric}>{metric}</li>
               ))}
             </ul>
           )}
         </div>
-        <p className="overview-panel__footer">
+        <p className="caption">
           <OverviewLink to={href}>{hrefLabel}</OverviewLink>
         </p>
       </article>
@@ -357,7 +331,7 @@ export function StructurePanel({
 
   return (
     <article
-      className={panelProminenceClass(dimension.prominence)}
+      className="ds-panel"
       aria-labelledby="overview-structure"
       data-testid="overview-structure-construction"
     >
@@ -366,7 +340,7 @@ export function StructurePanel({
         title={t('dimensions.structure.title')}
         icon={<StructureIcon size="md" />}
       />
-      <ul className="overview-rows">
+      <ul className="plain-list">
         <StructureFactRow
           label={
             formatConfigured
@@ -429,7 +403,7 @@ export function StructurePanel({
         />
       </ul>
       <ActionButtons actions={actions} actionRunner={actionRunner} />
-      <p className="overview-panel__footer">
+      <p className="caption">
         <OverviewLink to={href}>{hrefLabel}</OverviewLink>
       </p>
     </article>
@@ -444,9 +418,9 @@ function StructureFactRow({
   detail?: string;
 }) {
   return (
-    <li className="overview-row">
-      <span className="overview-row__label">{label}</span>
-      {detail && <span className="overview-row__detail">{detail}</span>}
+    <li>
+      <span>{label}</span>
+      {detail && <span>{detail}</span>}
     </li>
   );
 }

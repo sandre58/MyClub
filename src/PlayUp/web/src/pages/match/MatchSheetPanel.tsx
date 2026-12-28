@@ -14,7 +14,7 @@ import {
   removeDeclaredParticipation,
   setDeclaredParticipationJerseyNumber,
 } from '../../api';
-import { Field } from '@myclub/design-system';
+import { Field, PanelHead } from '@myclub/design-system';
 import { queryKeys } from '../../queryKeys';
 import {
   CheckIcon,
@@ -66,10 +66,8 @@ export function MatchSheetPanel({ match }: { match: MatchDetail }) {
 
   return (
     <section className="ds-panel" aria-labelledby="sheet-heading">
-      <h2 className="matches-panel__head" id="sheet-heading">
-        {t('sheet.heading')}
-      </h2>
-      <p className="matches-panel__meta">{t('sheet.hint')}</p>
+      <PanelHead id="sheet-heading" title={t('sheet.heading')} />
+      <p className="caption">{t('sheet.hint')}</p>
 
       {!canMutate && (
         <p className="ds-notice ds-notice--info">{t('sheet.readOnly')}</p>
@@ -78,7 +76,7 @@ export function MatchSheetPanel({ match }: { match: MatchDetail }) {
       {structureQuery.isPending && <LoadingState size="region" />}
       {structureQuery.isError && <ErrorState error={structureQuery.error} />}
       {structureQuery.data && (
-        <div className="match-sheet__sides">
+        <div className="plain-stack">
           <SheetSideColumn
             match={match}
             side="Home"
@@ -242,11 +240,11 @@ function SheetSideColumn({
     removeMutation.isPending;
 
   return (
-    <div className="match-sheet__side" aria-label={sideLabel}>
-      <h3 className="match-sheet__side-title">{sideLabel}</h3>
+    <div className="plain-stack" role="group" aria-label={sideLabel}>
+      <h4>{sideLabel}</h4>
       {entry && (
-        <p className="match-sheet__side-meta">
-          <Link className="match-sheet__roster-link" to={rosterHref}>
+        <p className="caption">
+          <Link to={rosterHref}>
             {t('sheet.openRoster', { name: entry.displayName })}
           </Link>
         </p>
@@ -257,15 +255,13 @@ function SheetSideColumn({
           {t('sheet.emptyBody')}
         </EmptyState>
       ) : (
-        <ul className="match-sheet__list">
+        <ul className="plain-list">
           {participations.map((row) => (
             <li key={row.memberId}>
-              <div className="match-sheet__row">
-                <div className="match-sheet__identity">
-                  <span className="match-sheet__name">
-                    {row.displayName ?? row.memberId}
-                  </span>
-                  <span className="match-sheet__jersey">
+              <div className="plain-row">
+                <div className="plain-stack">
+                  <strong>{row.displayName ?? row.memberId}</strong>
+                  <span>
                     {row.jerseyNumber != null
                       ? t('sheet.jerseyValue', { number: row.jerseyNumber })
                       : t('sheet.jerseyNone')}
@@ -275,14 +271,11 @@ function SheetSideColumn({
                 {canMutate &&
                   pendingRemoveId !== row.memberId &&
                   jerseyEditId !== row.memberId && (
-                    <div className="match-sheet__row-actions">
+                    <div className="plain-row">
                       <button
                         type="button"
-                        className={
-                          row.compositionStatus === 'Starter'
-                            ? 'match-sheet__status match-sheet__status--active'
-                            : 'match-sheet__status'
-                        }
+                        className="ds-btn ds-btn--secondary ds-btn--sm"
+                        aria-pressed={row.compositionStatus === 'Starter'}
                         disabled={busy || row.compositionStatus === 'Starter'}
                         onClick={() =>
                           statusMutation.mutate({
@@ -295,11 +288,8 @@ function SheetSideColumn({
                       </button>
                       <button
                         type="button"
-                        className={
-                          row.compositionStatus === 'Bench'
-                            ? 'match-sheet__status match-sheet__status--active'
-                            : 'match-sheet__status'
-                        }
+                        className="ds-btn ds-btn--secondary ds-btn--sm"
+                        aria-pressed={row.compositionStatus === 'Bench'}
                         disabled={busy || row.compositionStatus === 'Bench'}
                         onClick={() =>
                           statusMutation.mutate({
@@ -312,7 +302,7 @@ function SheetSideColumn({
                       </button>
                       <button
                         type="button"
-                        className="matches-action"
+                        className="ds-btn ds-btn--ghost"
                         disabled={busy}
                         onClick={() => {
                           setPendingRemoveId(null);
@@ -328,7 +318,7 @@ function SheetSideColumn({
                       </button>
                       <button
                         type="button"
-                        className="matches-action"
+                        className="ds-btn ds-btn--ghost"
                         disabled={busy}
                         onClick={() => {
                           setJerseyEditId(null);
@@ -342,7 +332,6 @@ function SheetSideColumn({
 
                 {canMutate && jerseyEditId === row.memberId && (
                   <form
-                    className="match-sheet__jersey-form"
                     onSubmit={(event: SubmitEvent) => {
                       event.preventDefault();
                       if (jerseyMutation.isPending) {
@@ -373,7 +362,7 @@ function SheetSideColumn({
                         placeholder={t('sheet.jerseyPlaceholder')}
                       />
                     </Field>
-                    <div className="match-sheet__confirm-actions">
+                    <div className="plain-row">
                       <button
                         type="submit"
                         className="ds-btn ds-btn--primary"
@@ -406,7 +395,7 @@ function SheetSideColumn({
 
                 {canMutate && pendingRemoveId === row.memberId && (
                   <div
-                    className="match-sheet__confirm ds-notice ds-notice--warning"
+                    className="ds-notice ds-notice--warning"
                     role="group"
                     aria-label={t('sheet.removeConsequence', {
                       name: row.displayName ?? row.memberId,
@@ -417,7 +406,7 @@ function SheetSideColumn({
                         name: row.displayName ?? row.memberId,
                       })}
                     </p>
-                    <div className="match-sheet__confirm-actions">
+                    <div className="plain-row">
                       <button
                         type="button"
                         className="ds-btn ds-btn--destructive"
@@ -447,7 +436,7 @@ function SheetSideColumn({
                 )}
 
                 {!canMutate && (
-                  <span className="match-sheet__status-label">
+                  <span>
                     {row.compositionStatus === 'Starter'
                       ? t('sheet.starter')
                       : t('sheet.bench')}
@@ -463,7 +452,7 @@ function SheetSideColumn({
 
       {canMutate && (
         <form
-          className="match-sheet__add"
+          className="plain-stack"
           onSubmit={(event: SubmitEvent) => {
             event.preventDefault();
             if (memberId.length === 0 || addMutation.isPending) {
@@ -473,7 +462,7 @@ function SheetSideColumn({
           }}
         >
           {eligible.length === 0 ? (
-            <p className="match-sheet__no-eligible">
+            <p>
               {playersOf(entry).length === 0
                 ? t('sheet.noRoster')
                 : t('sheet.noneEligible')}{' '}
@@ -501,9 +490,9 @@ function SheetSideColumn({
                   ))}
                 </select>
               </Field>
-              <fieldset className="match-sheet__status-fieldset">
+              <fieldset>
                 <legend>{t('sheet.composition')}</legend>
-                <label className="match-sheet__radio">
+                <label>
                   <input
                     type="radio"
                     name={`composition-${side}`}
@@ -513,7 +502,7 @@ function SheetSideColumn({
                   />
                   {t('sheet.starter')}
                 </label>
-                <label className="match-sheet__radio">
+                <label>
                   <input
                     type="radio"
                     name={`composition-${side}`}

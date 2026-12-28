@@ -298,9 +298,7 @@ describe('matchNotFoundNavigation (A7)', () => {
         const homeHeading = await screen.findByRole('heading', {
           name: 'Domicile',
         });
-        const homeColumn = homeHeading.closest(
-          '.match-sheet__side',
-        ) as HTMLElement;
+        const homeColumn = homeHeading.closest('[role="group"]') as HTMLElement;
         await user.selectOptions(
           await within(homeColumn).findByLabelText(/Joueur/i),
           memberId,

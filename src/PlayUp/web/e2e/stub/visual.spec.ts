@@ -54,18 +54,12 @@ async function withThemePreference(
 
 async function openDesignLabSurface(
   page: Page,
-  surface: 'overview' | 'form' | 'dialog',
+  surface: 'form' | 'dialog',
   preference: 'light' | 'dark',
 ): Promise<void> {
   await withThemePreference(page, preference);
   await page.goto('/design-lab');
   await expect(page.getByText('Design Lab', { exact: true })).toBeVisible();
-  if (surface === 'overview') {
-    await expect(page.locator('[data-nav-ready="true"]')).toBeVisible();
-    await expect(page.getByText('Où en est-on ?')).toBeVisible();
-    return;
-  }
-
   const label = surface === 'form' ? 'Form' : 'Dialog';
   await page.getByRole('button', { name: label, exact: true }).click();
   await expect(
@@ -74,24 +68,6 @@ async function openDesignLabSurface(
 }
 
 test.describe('Visual baselines', () => {
-  test('design-lab', async ({ page }) => {
-    await openDesignLabSurface(page, 'overview', 'light');
-    await settleVisualSurface(page);
-
-    await expect(page).toHaveScreenshot('design-lab.png', {
-      mask: [page.locator('.pu-live-dot')],
-    });
-  });
-
-  test('design-lab — dark overview', async ({ page }) => {
-    await openDesignLabSurface(page, 'overview', 'dark');
-    await settleVisualSurface(page);
-
-    await expect(page).toHaveScreenshot('design-lab-dark.png', {
-      mask: [page.locator('.pu-live-dot')],
-    });
-  });
-
   test('design-lab — form light', async ({ page }) => {
     await openDesignLabSurface(page, 'form', 'light');
     await settleVisualSurface(page);

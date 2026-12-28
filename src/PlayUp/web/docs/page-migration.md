@@ -40,7 +40,7 @@ Do **not** big-bang migrate all pages. Apply this list when a product task alrea
 | `--space-2` / `--space-6` / `--space-10` | `--space-4` / `--space-8` / `--space-12` | forms.css + Structure hub |
 | `--font-weight-medium`                   | `--font-weight-semibold`                 | Structure hub             |
 | `--line-height-body`                     | `--leading-normal`                       | Structure dialogs         |
-| `--color-border-subtle`                  | `--color-border`                         | matches.css               |
+| `--color-border-subtle`                  | `--color-border`                         | Match pages               |
 | `--color-focus-ring` / `--color-accent`  | `--color-focus`                          | phase-schematic           |
 | `--color-text-tertiary`                  | `--color-text-secondary`                 | phase-schematic           |
 

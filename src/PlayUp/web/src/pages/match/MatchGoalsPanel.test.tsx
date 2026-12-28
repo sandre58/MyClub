@@ -266,7 +266,7 @@ describe('MatchPage goals', () => {
     });
     expect(
       within(goalsPanel as HTMLElement).getByText('Dupont', {
-        selector: '.match-goals__scorer',
+        selector: 'strong',
       }),
     ).toBeInTheDocument();
   });
@@ -317,7 +317,7 @@ describe('MatchPage goals', () => {
     ).toBeInTheDocument();
     expect(
       within(goalsPanel).getByText('Dupont', {
-        selector: '.match-goals__scorer',
+        selector: 'strong',
       }),
     ).toBeInTheDocument();
     await waitFor(() => {
@@ -383,7 +383,7 @@ describe('MatchPage goals', () => {
 
     expect(
       within(goalsPanel).getByText('Dupont', {
-        selector: '.match-goals__scorer',
+        selector: 'strong',
       }),
     ).toBeInTheDocument();
     expect(

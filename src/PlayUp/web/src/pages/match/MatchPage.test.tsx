@@ -428,9 +428,11 @@ describe('MatchPage', () => {
     expect(screen.getByText('Manche 2')).toBeInTheDocument();
     expect(screen.getByText('Aller')).toBeInTheDocument();
     expect(screen.getByText(/Après la manche 1/)).toBeInTheDocument();
-    const confrontationPanel = screen.getByRole('heading', {
-      name: 'Confrontation',
-    }).parentElement;
+    const confrontationPanel = screen
+      .getByRole('heading', {
+        name: 'Confrontation',
+      })
+      .closest('section');
     expect(confrontationPanel).toHaveTextContent('2–0');
     expect(confrontationPanel).toHaveTextContent('Alpha');
   });
