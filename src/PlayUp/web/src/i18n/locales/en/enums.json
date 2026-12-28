@@ -66,6 +66,7 @@
     "QualificationConflict": "Qualification conflict",
     "ProgressionPending": "Progression pending",
     "ProgressionConflict": "Progression conflict",
+    "TieUndecided": "Tie undecided",
     "DrawPending": "Draw pending",
     "StageReady": "Stage ready",
     "InsufficientParticipants": "Not enough teams",

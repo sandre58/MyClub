@@ -174,10 +174,26 @@ export interface MatchDetail {
   recordedSubstitutions?: RecordedSubstitution[];
   recordedDisciplinaryEvents?: RecordedDisciplinaryEvent[];
   confrontation?: MatchConfrontation | null;
+  /** Present on the deciding leg of a round confrontation only. */
+  resultEntry?: MatchResultEntryOptions | null;
+  canCorrectResult?: boolean;
+}
+
+export interface MatchShootoutCondition {
+  /** Home goals minus away goals of this leg that leave the tie level. */
+  goalDifference: number;
+  /** Only score that leaves the tie level when away goals apply. */
+  exactScore: MatchScore | null;
+}
+
+export interface MatchResultEntryOptions {
+  extraTimeAllowed: boolean;
+  penaltyShootoutAllowed: boolean;
+  shootoutWhen: MatchShootoutCondition | null;
 }
 
 /**
- * Body for POST /api/matches/{id}/finish — mirrors Host FinishMatchRequest (camelCase JSON).
+ * Body for POST /api/matches/{id}/finish and PUT /api/matches/{id}/result — mirrors Host FinishMatchRequest (camelCase JSON).
  * Shootout fields: send both or neither (Host rejects a partial pair).
  * `type` is a ResultType string enum member name (e.g. "Played").
  */

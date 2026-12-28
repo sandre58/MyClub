@@ -76,6 +76,9 @@ export function attentionSituationSubtitle(
   if (source === 'ProgressionPending') {
     return i18n.t('attention.rowSubtitle.progressionPending', { ns: 'shell' });
   }
+  if (source === 'TieUndecided') {
+    return i18n.t('attention.rowSubtitle.tieUndecided', { ns: 'shell' });
+  }
   if (
     source === 'ResolutionPerime' &&
     item.params?.qualificationCoalesced === 'True'

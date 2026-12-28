@@ -3,6 +3,7 @@ import { useId, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import {
+  correctMatchResult,
   fetchMatchDetail,
   fetchStageOverview,
   finishMatch,
@@ -27,7 +28,11 @@ import {
   type MatchScore,
   type MatchStatus,
 } from '../../types';
-import { invalidateAfterMatchMutation } from './matchInvalidation';
+import {
+  forgetOtherMatchReads,
+  invalidateAfterMatchMutation,
+} from './matchInvalidation';
+import { MatchResultForm } from './MatchResultForm';
 import { useMatchNotFoundHandler } from './matchNotFoundNavigation';
 import { formatKickoffParts } from './matchListMeta';
 import { MatchDisciplinaryPanel } from './MatchDisciplinaryPanel';
@@ -65,24 +70,13 @@ export function MatchPage() {
       {matchQuery.isError && <ErrorState error={matchQuery.error} />}
       {matchQuery.data && (
         <MatchDetailView
+          key={matchQuery.data.matchId}
           data={matchQuery.data}
           stageName={stageQuery.data?.name}
         />
       )}
     </main>
   );
-}
-
-function championshipFinish(
-  homeGoals: number,
-  awayGoals: number,
-): FinishMatchRequest {
-  return {
-    type: 'Played',
-    homeGoals,
-    awayGoals,
-    extraTimePlayed: false,
-  };
 }
 
 function MatchDetailView({
@@ -111,20 +105,40 @@ function MatchDetailView({
     onError: onMatchNotFound,
   });
 
+  const refreshAfterResult = () => {
+    forgetOtherMatchReads(queryClient);
+    return invalidateAfterMatchMutation(queryClient, data);
+  };
+
   const finishMutation = useMutation({
     mutationFn: (request: FinishMatchRequest) =>
       finishMatch(data.matchId, request),
-    onSuccess: () => invalidateAfterMatchMutation(queryClient, data),
+    onSuccess: refreshAfterResult,
+    onError: onMatchNotFound,
+  });
+
+  const [correcting, setCorrecting] = useState(false);
+  const correctMutation = useMutation({
+    mutationFn: (request: FinishMatchRequest) =>
+      correctMatchResult(data.matchId, request),
+    onSuccess: async () => {
+      await refreshAfterResult();
+      setCorrecting(false);
+    },
     onError: onMatchNotFound,
   });
 
   const mutationError =
-    startMutation.error ?? runningScoreMutation.error ?? finishMutation.error;
+    correctMutation.error ??
+    startMutation.error ??
+    runningScoreMutation.error ??
+    finishMutation.error;
 
   const busy =
     startMutation.isPending ||
     runningScoreMutation.isPending ||
-    finishMutation.isPending;
+    finishMutation.isPending ||
+    correctMutation.isPending;
 
   const participantsResolved = Boolean(data.home.entryId && data.away.entryId);
   const canStart = data.status === 'Scheduled' && participantsResolved;
@@ -244,6 +258,18 @@ function MatchDetailView({
         <p className="caption">{t('detail.scoreCaptionOfficial')}</p>
       ) : null}
 
+      {data.confrontation == null && data.result?.extraTimePlayed ? (
+        <p className="caption">{t('detail.confrontation.afterExtraTime')}</p>
+      ) : null}
+
+      {data.confrontation == null && data.result?.shootout ? (
+        <p className="caption">
+          {t('detail.confrontation.shootoutLine', {
+            score: `${data.result.shootout.homeGoals} – ${data.result.shootout.awayGoals}`,
+          })}
+        </p>
+      ) : null}
+
       {data.confrontation != null ? (
         <MatchConfrontationPanel confrontation={data.confrontation} />
       ) : null}
@@ -285,7 +311,7 @@ function MatchDetailView({
                   ? t('detail.finishFromLiveHint')
                   : t('detail.finishAfterHint')}
               </p>
-              <OfficialScoreForm
+              <MatchResultForm
                 key={
                   data.status === 'Live'
                     ? `${runningPrefill.homeGoals}-${runningPrefill.awayGoals}`
@@ -293,26 +319,63 @@ function MatchDetailView({
                 }
                 homeName={homeName}
                 awayName={awayName}
-                defaultHome={
-                  data.status === 'Live' ? runningPrefill.homeGoals : 0
-                }
-                defaultAway={
-                  data.status === 'Live' ? runningPrefill.awayGoals : 0
-                }
+                initial={{
+                  type: 'Played',
+                  ...(data.status === 'Live'
+                    ? runningPrefill
+                    : { homeGoals: 0, awayGoals: 0 }),
+                  extraTimePlayed: false,
+                  shootout: null,
+                }}
+                options={data.resultEntry ?? null}
                 pending={finishMutation.isPending}
                 submitLabel={t('detail.finish')}
                 pendingLabel={t('detail.finishing')}
                 hint={t('detail.finishHint')}
-                onSubmit={(homeGoals, awayGoals) =>
-                  finishMutation.mutate(
-                    championshipFinish(homeGoals, awayGoals),
-                  )
-                }
+                onSubmit={(request) => finishMutation.mutate(request)}
               />
             </section>
           )}
         </div>
       )}
+
+      {data.status === 'Finished' && data.result && data.canCorrectResult ? (
+        correcting ? (
+          <section className="ds-panel" aria-labelledby="correct-job-heading">
+            <PanelHead
+              id="correct-job-heading"
+              title={t('detail.correctResult')}
+            />
+            <p className="caption">{t('detail.correctHint')}</p>
+            <MatchResultForm
+              homeName={homeName}
+              awayName={awayName}
+              initial={data.result}
+              options={data.resultEntry ?? null}
+              pending={correctMutation.isPending}
+              submitLabel={t('detail.saveCorrection')}
+              pendingLabel={t('detail.savingCorrection')}
+              hint={t('detail.correctGoalsNotUpdated')}
+              onSubmit={(request) => correctMutation.mutate(request)}
+              onCancel={() => {
+                correctMutation.reset();
+                setCorrecting(false);
+              }}
+            />
+          </section>
+        ) : (
+          <div className="button-row">
+            <button
+              type="button"
+              className="ds-btn ds-btn--secondary"
+              disabled={busy}
+              onClick={() => setCorrecting(true)}
+            >
+              {t('detail.correctResult')}
+            </button>
+          </div>
+        )
+      ) : null}
 
       {participantsBlocked ? (
         <p className="ds-notice" role="status">
@@ -463,108 +526,6 @@ function parseNonNegativeInt(raw: string): number | null {
     return null;
   }
   return value;
-}
-
-function OfficialScoreForm({
-  homeName,
-  awayName,
-  defaultHome,
-  defaultAway,
-  pending,
-  submitLabel,
-  pendingLabel,
-  hint,
-  onSubmit,
-}: {
-  homeName: string;
-  awayName: string;
-  defaultHome: number;
-  defaultAway: number;
-  pending: boolean;
-  submitLabel: string;
-  pendingLabel: string;
-  hint: string;
-  onSubmit: (homeGoals: number, awayGoals: number) => void;
-}) {
-  const { t } = useTranslation('matches');
-  const id = useId();
-  const [homeGoals, setHomeGoals] = useState(String(defaultHome));
-  const [awayGoals, setAwayGoals] = useState(String(defaultAway));
-  const [localError, setLocalError] = useState<string | null>(null);
-
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const home = parseNonNegativeInt(homeGoals);
-    const away = parseNonNegativeInt(awayGoals);
-    if (home == null || away == null) {
-      setLocalError(t('detail.errorGoals'));
-      return;
-    }
-    setLocalError(null);
-    onSubmit(home, away);
-  }
-
-  return (
-    <form className="ds-form" onSubmit={handleSubmit} noValidate>
-      <fieldset disabled={pending}>
-        <legend className="fieldset__legend">{t('detail.finalScore')}</legend>
-        <div className="form-row">
-          <Field
-            label={t('detail.goalsOfficial', { name: homeName })}
-            htmlFor={`${id}-official-home`}
-          >
-            <input
-              id={`${id}-official-home`}
-              type="number"
-              min={0}
-              step={1}
-              inputMode="numeric"
-              value={homeGoals}
-              onChange={(e) => setHomeGoals(e.target.value)}
-            />
-          </Field>
-          <Field
-            label={t('detail.goalsOfficial', { name: awayName })}
-            htmlFor={`${id}-official-away`}
-          >
-            <input
-              id={`${id}-official-away`}
-              type="number"
-              min={0}
-              step={1}
-              inputMode="numeric"
-              value={awayGoals}
-              onChange={(e) => setAwayGoals(e.target.value)}
-            />
-          </Field>
-        </div>
-      </fieldset>
-
-      {localError && (
-        <p className="ds-notice ds-notice--danger" role="alert">
-          {localError}
-        </p>
-      )}
-
-      <div className="button-row">
-        <button
-          type="submit"
-          className="ds-btn ds-btn--primary"
-          disabled={pending}
-        >
-          {pending ? (
-            <PendingLabel>{pendingLabel}</PendingLabel>
-          ) : (
-            <>
-              <CheckIcon size="sm" />
-              {submitLabel}
-            </>
-          )}
-        </button>
-        <span className="caption">{hint}</span>
-      </div>
-    </form>
-  );
 }
 
 function RunningScoreForm({

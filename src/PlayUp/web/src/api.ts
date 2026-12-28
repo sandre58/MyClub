@@ -109,6 +109,7 @@ export {
   fetchMatchDetail,
   startMatch,
   finishMatch,
+  correctMatchResult,
   setRunningScore,
   addDeclaredParticipation,
   removeDeclaredParticipation,

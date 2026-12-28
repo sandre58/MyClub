@@ -55,3 +55,11 @@ export async function invalidateAfterMatchMutation(
     ),
   );
 }
+
+/**
+ * A result can change what sibling legs and fed matches display. Their ids are
+ * unknown here, so their cached reads are dropped and read fresh on next visit.
+ */
+export function forgetOtherMatchReads(queryClient: QueryClient): void {
+  queryClient.removeQueries({ queryKey: ['matches'], type: 'inactive' });
+}
