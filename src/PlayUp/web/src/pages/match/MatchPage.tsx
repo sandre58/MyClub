@@ -521,11 +521,11 @@ function displayedScore(data: MatchDetail): {
 }
 
 function parseNonNegativeInt(raw: string): number | null {
-  const value = Number(raw);
-  if (!Number.isInteger(value) || value < 0) {
+  if (raw.trim() === '') {
     return null;
   }
-  return value;
+  const value = Number(raw);
+  return Number.isInteger(value) && value >= 0 ? value : null;
 }
 
 function RunningScoreForm({

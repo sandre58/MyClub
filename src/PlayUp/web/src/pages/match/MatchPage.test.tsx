@@ -304,6 +304,35 @@ describe('MatchPage', () => {
     });
   });
 
+  it('Live: refuses an empty running score field', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchMatchDetail).mockResolvedValue(
+      baseMatch({
+        status: 'Live',
+        hasObservedLive: true,
+        runningScore: { homeGoals: 1, awayGoals: 0 },
+      }),
+    );
+
+    renderMatchPage();
+
+    await screen.findByText('En direct');
+
+    const runningHome = screen.getByLabelText(/Alpha — compteur/i);
+    await user.clear(runningHome);
+    expect(runningHome).toHaveValue(null);
+    await user.click(
+      screen.getByRole('button', { name: 'Mettre à jour le compteur' }),
+    );
+
+    expect(
+      await screen.findByText(
+        /Les buts doivent être des entiers positifs ou nuls/i,
+      ),
+    ).toBeInTheDocument();
+    expect(setRunningScore).not.toHaveBeenCalled();
+  });
+
   it('Live: running score update and Finish prefills from the counter', async () => {
     const user = userEvent.setup();
     vi.mocked(fetchMatchDetail).mockResolvedValue(
