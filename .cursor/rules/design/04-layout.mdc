@@ -52,11 +52,11 @@ Legacy rule: two-column groups collapse below **56rem**, dominant block first.
 
 ## Dialog content breakpoints (Structure / Regulation)
 
-Independent of the three tiers above: rules target **dialog panel** width (`container-type` on `.ds-dialog__panel`), not the viewport.
+Independent of the three tiers above: Structure dialog **content** rules use viewport `@media` width queries in `structure-dialogs.css` (not `@container` on the dialog panel).
 
 | Breakpoint | SoT in Git | Role |
 |---|---|---|
-| **28rem**, **30rem**, **36rem**, **40rem** | `pages/structure/structure-dialogs.css` | Intent editors, draw, composition, placement dialog content |
+| **28rem**, **30rem**, **36rem**, **40rem** | `pages/structure/structure-dialogs.css` | Intent editors, draw, composition dialog content |
 | **40rem**, **52rem** | `pages/regulation/regulation-shared.css` | Regulation / graph dialog content (52rem here, not page grid `51.999rem`) |
 
 Do not merge these with shell chrome (`48rem` / `64rem`) or page grid (`52rem` / `51.999rem`) without an explicit product decision.

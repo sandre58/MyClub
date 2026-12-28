@@ -50,7 +50,7 @@ type TeamIdentityDialogProps =
   | {
       mode: 'edit';
       competitionId: string;
-      entry: StructureEntry;
+      entry: StructureEntry | null;
       entries: StructureEntry[];
       open: boolean;
       onClose: () => void;
@@ -217,7 +217,7 @@ function EditMode({
   onClose,
 }: {
   competitionId: string;
-  entry: StructureEntry;
+  entry: StructureEntry | null;
   entries: StructureEntry[];
   open: boolean;
   onClose: () => void;
@@ -225,24 +225,24 @@ function EditMode({
   const { t } = useTranslation('teams');
   const queryClient = useQueryClient();
   const formId = useId();
-  const [name, setName] = useState(entry.displayName);
-  const [shortName, setShortName] = useState(entry.shortName ?? '');
+  const [name, setName] = useState(entry?.displayName ?? '');
+  const [shortName, setShortName] = useState(entry?.shortName ?? '');
   const [logoMediaId, setLogoMediaId] = useState<string | null>(
-    entry.logoMediaId ?? null,
+    entry?.logoMediaId ?? null,
   );
-  const [primaryColor, setPrimaryColor] = useState(entry.primaryColor ?? '');
+  const [primaryColor, setPrimaryColor] = useState(entry?.primaryColor ?? '');
   const [secondaryColor, setSecondaryColor] = useState(
-    entry.secondaryColor ?? '',
+    entry?.secondaryColor ?? '',
   );
   const [nameTouched, setNameTouched] = useState(false);
   const [shortNameTouched, setShortNameTouched] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const baselineName = entry.displayName;
-  const baselineShort = entry.shortName ?? '';
-  const baselineLogo = entry.logoMediaId ?? null;
-  const baselinePrimary = entry.primaryColor ?? '';
-  const baselineSecondary = entry.secondaryColor ?? '';
+  const baselineName = entry?.displayName ?? '';
+  const baselineShort = entry?.shortName ?? '';
+  const baselineLogo = entry?.logoMediaId ?? null;
+  const baselinePrimary = entry?.primaryColor ?? '';
+  const baselineSecondary = entry?.secondaryColor ?? '';
   const logoUpload = useLogoUpload(open, setLogoMediaId);
 
   const isDirty =
@@ -262,11 +262,14 @@ function EditMode({
   } = useDiscardConfirm(isDirty, onClose);
 
   useSyncWhen(
-    open,
+    Boolean(entry),
     entry
       ? `${entry.entryId}:${entry.displayName}:${entry.shortName ?? ''}:${entry.logoMediaId ?? ''}:${entry.primaryColor ?? ''}:${entry.secondaryColor ?? ''}`
       : '',
     () => {
+      if (!entry) {
+        return;
+      }
       setName(entry.displayName);
       setShortName(entry.shortName ?? '');
       setLogoMediaId(entry.logoMediaId ?? null);
@@ -279,7 +282,7 @@ function EditMode({
     },
   );
 
-  const duplicateName = hasDuplicateEntryName(entries, name, entry.entryId);
+  const duplicateName = hasDuplicateEntryName(entries, name, entry?.entryId);
 
   const nameError =
     (submitted || nameTouched) && name.trim().length === 0
@@ -292,6 +295,9 @@ function EditMode({
 
   const saveMutation = useMutation({
     mutationFn: async () => {
+      if (!entry) {
+        return;
+      }
       if (name.trim() !== entry.displayName) {
         await renameCompetitionEntry(competitionId, entry.entryId, {
           displayName: name.trim(),

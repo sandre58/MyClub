@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -11,6 +14,25 @@ import type {
   StructureStageHubSummary,
 } from '../../../types';
 import { StructureManualPlacementDialog } from './StructureManualPlacementDialog';
+
+const placementDialogsCss = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), '../structure-dialogs.css'),
+  'utf8',
+);
+const dialogFoundationCss = readFileSync(
+  join(
+    dirname(fileURLToPath(import.meta.url)),
+    '../../../../../../DesignSystem/web/src/foundations/dialog.css',
+  ),
+  'utf8',
+);
+const manualPlacementDialogSource = readFileSync(
+  join(
+    dirname(fileURLToPath(import.meta.url)),
+    'StructureManualPlacementDialog.tsx',
+  ),
+  'utf8',
+);
 
 vi.mock('../../../api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../api')>();
@@ -521,5 +543,26 @@ describe('StructureManualPlacementDialog', () => {
         'Cette équipe occupe déjà une autre place de la phase. Actualisez et réessayez.',
       ),
     ).toHaveLength(1);
+  });
+});
+
+describe('StructureManualPlacementDialog height', () => {
+  it('uses default dialog height and scrolls the team list inside the body', () => {
+    expect(manualPlacementDialogSource).not.toMatch(/height="fixed"/);
+    renderDialog({ initialSlotKey: 'A' });
+    const dialog = document.querySelector('.ds-dialog');
+    expect(dialog).toHaveAttribute('data-height', 'auto');
+    expect(
+      document.querySelector('.structure-manual-placement__teams'),
+    ).not.toBeNull();
+    expect(dialogFoundationCss).toMatch(
+      /\.ds-dialog__panel \{[^}]*max-height:\s*min\(90vh,\s*40rem\)/,
+    );
+    expect(placementDialogsCss).toMatch(
+      /\.structure-manual-placement__teams\s*\{[^}]*overflow:\s*auto/,
+    );
+    expect(placementDialogsCss).not.toMatch(
+      /\.ds-dialog:has\(\.structure-manual-placement\)/,
+    );
   });
 });

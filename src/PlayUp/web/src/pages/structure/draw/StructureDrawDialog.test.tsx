@@ -89,6 +89,13 @@ const drawDialogCss = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), '../structure-dialogs.css'),
   'utf8',
 );
+const dialogFoundationCss = readFileSync(
+  join(
+    dirname(fileURLToPath(import.meta.url)),
+    '../../../../../../DesignSystem/web/src/foundations/dialog.css',
+  ),
+  'utf8',
+);
 
 const stageId = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
 const competitionId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
@@ -306,6 +313,19 @@ const drawDialogSource = readFileSync(
 );
 
 describe('structure draw dialog height', () => {
+  it('renders fixed height chrome with an inner scroll region', () => {
+    renderDialog();
+    const dialog = document.querySelector('.ds-dialog');
+    expect(dialog).toHaveAttribute('data-height', 'fixed');
+    expect(document.querySelector('.structure-draw-dialog')).not.toBeNull();
+    expect(dialogFoundationCss).toMatch(
+      /\.ds-dialog\[data-height='fixed'\] \.ds-dialog__panel/,
+    );
+    expect(dialogFoundationCss).toMatch(
+      /\.ds-dialog\[data-height='fixed'\] \.ds-dialog__body[\s\S]*overflow:\s*hidden/,
+    );
+  });
+
   it('keeps the draw dialog in the shared panel rules', () => {
     expect(drawDialogCss).not.toMatch(/dvh/);
     expect(drawDialogSource).toMatch(/height="fixed"/);

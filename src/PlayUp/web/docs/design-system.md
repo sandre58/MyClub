@@ -118,7 +118,7 @@ Chosen in the Design Lab among scoped candidates (light and dark, live WCAG rati
 ## Dialog
 
 - Canonical: `components/Dialog.tsx` + `foundations/dialog.css`.
-- **`height`:** default `auto` (panel `max-height` only). `height="fixed"` sets `height` and `max-height` to `min(92vh, 52rem)` and makes the body a column flex region with `overflow: hidden` so only the inner scroll host moves (intent editors, draw, composition, placement). Specimen: Design Lab **Dialog** → « Hauteur fixe (lg) ».
+- **`height`:** default `auto` (panel `max-height` only). `height="fixed"` sets `height` and `max-height` to `min(92vh, 52rem)` and makes the body a column flex region with `overflow: hidden` so only the inner scroll host moves (intent editors, draw, composition). Manual placement dialogs stay on the default height. Specimen: Design Lab **Dialog** → « Hauteur fixe (lg) ».
 - **Portal:** `createPortal` to `document.body` so `--z-index-dialog` (40) stacks above shell chrome (workspace `isolation` no longer traps the overlay). Sibling portal hosts (toaster, tooltip, popover, select dropdown) stay outside the dialog `inert` walk. Full stack: `tokens/layer.css`.
 - **Close = icon X**; accessible name via `closeLabel` (default « Fermer »). Do **not** replace with a text « Fermer » button.
 - **Footer actions.** One right-aligned group. Order: destructive (`.ds-btn--destructive`) first, then a `--space-16` gap, then secondary actions, then the primary (`.ds-btn--primary`) last. Close stays the header X.
@@ -143,7 +143,7 @@ Page-local layout and appearance that stay in `structure-dialogs.css` / related 
 - **Intent editor rows** — `.structure-intent-editor__*` list, row, flow, place map (qualification / progression).
 - **Draw / placement** — `.structure-draw-dialog`, manual placement field stack (layout only).
 
-Dialog **content** breakpoints (independent of shell chrome and page grid tiers): `28rem`, `30rem`, `36rem`, `40rem` in `structure-dialogs.css` (container width, not viewport). Regulation shared surfaces use `40rem` and `52rem` in `pages/regulation/regulation-shared.css` instead of the page grid `51.999rem` narrow tier.
+Dialog **content** breakpoints (independent of shell chrome and page grid tiers): `28rem`, `30rem`, `36rem`, `40rem` as viewport `@media` width queries in `structure-dialogs.css` (not `@container` on the dialog panel). Regulation shared surfaces use `40rem` and `52rem` in `pages/regulation/regulation-shared.css` instead of the page grid `51.999rem` narrow tier.
 
 ## Match row
 
