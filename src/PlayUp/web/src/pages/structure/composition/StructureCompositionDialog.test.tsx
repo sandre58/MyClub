@@ -38,7 +38,10 @@ const compositionCss = readFileSync(
   'utf8',
 );
 const compositionDialogSource = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), 'StructureCompositionDialog.tsx'),
+  join(
+    dirname(fileURLToPath(import.meta.url)),
+    'StructureCompositionDialog.tsx',
+  ),
   'utf8',
 );
 
