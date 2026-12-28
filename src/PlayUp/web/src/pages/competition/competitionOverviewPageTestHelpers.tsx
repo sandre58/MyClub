@@ -112,7 +112,7 @@ export function inProgressLayoutBase(
 }
 
 export function expectOverviewRegionOrder(...regionTestIds: string[]) {
-  const overview = document.querySelector('.overview');
+  const overview = document.querySelector('[data-testid="overview-page"]');
   expect(overview).not.toBeNull();
   const elements = regionTestIds.map((id) =>
     overview!.querySelector(`[data-testid="${id}"]`),
@@ -127,7 +127,7 @@ export function expectOverviewRegionOrder(...regionTestIds: string[]) {
 }
 
 export function expectOverviewRegionsAbsent(...regionTestIds: string[]) {
-  const overview = document.querySelector('.overview');
+  const overview = document.querySelector('[data-testid="overview-page"]');
   expect(overview).not.toBeNull();
   for (const id of regionTestIds) {
     expect(overview!.querySelector(`[data-testid="${id}"]`)).toBeNull();

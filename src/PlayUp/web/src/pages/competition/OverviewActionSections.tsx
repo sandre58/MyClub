@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Alert } from '@myclub/design-system';
 import { PanelHead } from '@myclub/design-system';
-import { OverviewNextAction } from '../../playup-ui/components/OverviewNextAction';
 import {
   CheckCircleIcon,
   CheckIcon,
@@ -51,7 +50,7 @@ export function MaterializeFollowUpBanner({
         title={t('materializeFollowUp.heading')}
         icon={<NextActionIcon size="md" />}
       />
-      <p className="overview-panel__lede">
+      <p className="caption">
         {followUp.alreadyComplete && followUp.createdCount === 0
           ? t('materializeFollowUp.alreadyComplete', {
               count: followUp.attachedCount,
@@ -96,10 +95,7 @@ export function ActionButtons({
   }
 
   return (
-    <div
-      className="overview-actions"
-      aria-busy={actionRunner.mutation.isPending}
-    >
+    <div className="plain-row" aria-busy={actionRunner.mutation.isPending}>
       {actions.map((action, index) => {
         const key = overviewActionKey(action);
         const busy =
@@ -201,20 +197,15 @@ export function ClosureSection({
           id="overview-closure-hint"
         >
           {showReady ? (
-            <p
-              className="overview-closure__lead"
-              data-testid="overview-closure-ready"
-            >
+            <p data-testid="overview-closure-ready">
               {t('closure.canCompleteNormally')}
             </p>
           ) : null}
           {showBlockers ? (
             <>
-              <p className="overview-closure__lead">
-                {t('closure.blockersLabel')}
-              </p>
+              <p>{t('closure.blockersLabel')}</p>
               <ul
-                className="overview-closure__blockers"
+                className="plain-list"
                 data-testid="overview-closure-blockers"
               >
                 {blockers.map((code) => (
@@ -285,24 +276,14 @@ export function NaturalProgressionSection({
       ...(cycle ? [cycle] : []),
     ];
     return (
-      <OverviewNextAction
-        headingId="overview-progression"
-        heading={t('progression.heading')}
-        icon={<NextActionIcon size="md" />}
+      <NextActionPanel
         title={actionLabel(code!, matched?.params ?? undefined)}
         why={t(whyKey, {
           defaultValue: actionLabel(code!, matched?.params ?? undefined),
           ...matched?.params,
         })}
-        action={
-          actions.length > 0 ? (
-            <ActionButtons
-              actions={actions}
-              actionRunner={actionRunner}
-              emphasizeFirst
-            />
-          ) : null
-        }
+        actions={actions}
+        actionRunner={actionRunner}
       />
     );
   }
@@ -313,21 +294,46 @@ export function NaturalProgressionSection({
   }
 
   return (
-    <OverviewNextAction
-      headingId="overview-progression"
-      heading={t('progression.heading')}
-      icon={<NextActionIcon size="md" />}
+    <NextActionPanel
       title={actionLabel(calm.code)}
       why={t(`progression.codes.${calm.code}`, {
         defaultValue: actionLabel(calm.code),
       })}
-      action={
-        <ActionButtons
-          actions={[calm]}
-          actionRunner={actionRunner}
-          emphasizeFirst
-        />
-      }
+      actions={[calm]}
+      actionRunner={actionRunner}
     />
+  );
+}
+
+function NextActionPanel({
+  title,
+  why,
+  actions,
+  actionRunner,
+}: {
+  title: string;
+  why: string;
+  actions: OverviewAction[];
+  actionRunner: ActionRunner;
+}) {
+  const { t } = useTranslation('overview');
+
+  return (
+    <section className="ds-panel" aria-labelledby="overview-progression">
+      <PanelHead
+        id="overview-progression"
+        title={t('progression.heading')}
+        icon={<NextActionIcon size="md" />}
+      />
+      <p>
+        <strong>{title}</strong>
+      </p>
+      <p className="caption">{why}</p>
+      <ActionButtons
+        actions={actions}
+        actionRunner={actionRunner}
+        emphasizeFirst
+      />
+    </section>
   );
 }

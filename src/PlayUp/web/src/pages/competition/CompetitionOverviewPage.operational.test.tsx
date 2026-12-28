@@ -249,9 +249,6 @@ describe('CompetitionOverviewPage — En cours / Terminée', () => {
     expect(
       screen.queryByRole('heading', { name: 'Où en est-on ?' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByTestId('overview-region-sport')).not.toHaveClass(
-      'overview__sport--solo',
-    );
   });
 
   it('shows empty states for Dernières and Prochaines when units are null', async () => {
@@ -289,9 +286,6 @@ describe('CompetitionOverviewPage — En cours / Terminée', () => {
     expect(
       screen.queryByRole('heading', { name: 'Prochaine action' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByTestId('overview-region-sport')).toHaveClass(
-      'overview__sport--solo',
-    );
   });
 
   it('shows Prochaine action when En cours has a structural tip', async () => {

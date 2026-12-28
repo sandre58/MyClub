@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { fetchConsultation, fetchStructureView } from '../../api';
 import { StatChipPanel } from '../../playup-ui/components/Chip';
 import { MatchRow, MatchRowScore } from '../../playup-ui/components/MatchRow';
@@ -30,7 +30,7 @@ import type {
   StructureRegulationSummary,
 } from '../../types';
 import { EmptyState, ErrorState, LoadingState } from '../../ui';
-import './classements.css';
+import '../plain.css';
 
 /**
  * Standings workspace — GET /consultation (+ structure for standing points scale).
@@ -47,7 +47,7 @@ export function ClassementsPage() {
   });
 
   return (
-    <main id="main" className="page page--classements">
+    <main id="main" className="page">
       {query.isPending && !query.data && <LoadingState label={t('loading')} />}
       {query.isError && !query.data && <ErrorState error={query.error} />}
       {query.data && <ClassementsView data={query.data} />}
@@ -67,7 +67,7 @@ function ClassementsView({ data }: { data: ConsultationView }) {
   });
 
   return (
-    <div className="ds-page classements">
+    <div className="ds-page">
       <PageHead title={t('title')} />
 
       <ContextBand data={data} />
@@ -77,7 +77,7 @@ function ClassementsView({ data }: { data: ConsultationView }) {
         focusStageId={focusStageId}
       />
 
-      <div className="ds-grid-2 ds-grid-2--major classements__bottom">
+      <div className="ds-grid-2 ds-grid-2--major">
         <LastMatchdayPanel
           results={data.results}
           matchesHref={`/competitions/${data.competitionId}/matches`}
@@ -102,18 +102,14 @@ function ContextBand({ data }: { data: ConsultationView }) {
         : t('context.partialStructure');
 
   return (
-    <ul className="classements-band" aria-label={data.name}>
-      <li className="classements-band__chip">{data.name}</li>
-      <li className="classements-band__chip classements-band__chip--status">
-        {competitionStatusLabel(data.status)}
-      </li>
-      <li className="classements-band__chip classements-band__chip--muted">
+    <ul className="plain-row" aria-label={data.name}>
+      <li>{data.name}</li>
+      <li>{competitionStatusLabel(data.status)}</li>
+      <li className="caption">
         {t('context.format')}: {formatText}
       </li>
       {data.completionMode != null ? (
-        <li className="classements-band__chip classements-band__chip--muted">
-          {completionModeLabel(data.completionMode)}
-        </li>
+        <li className="caption">{completionModeLabel(data.completionMode)}</li>
       ) : null}
     </ul>
   );
@@ -160,14 +156,7 @@ function StandingsSection({
     );
   }
 
-  const tablesReady = standings.tables.length > 0 ? 'ready' : 'pending';
-  return (
-    <StandingsTables
-      key={`${focusStageId ?? ''}:${tablesReady}`}
-      standings={standings}
-      focusStageId={focusStageId}
-    />
-  );
+  return <StandingsTables standings={standings} focusStageId={focusStageId} />;
 }
 
 function StandingsTables({
@@ -177,41 +166,21 @@ function StandingsTables({
   standings: ConsultationStandingsSection;
   focusStageId: string | null;
 }) {
-  const [highlightStageId, setHighlightStageId] = useState(() =>
-    focusStageId &&
-    standings.tables.some((table) => table.stageId === focusStageId)
-      ? focusStageId
-      : null,
-  );
-
   useEffect(() => {
-    if (!highlightStageId) {
-      return;
-    }
     const scrollKey = standings.tables
       .map((table) => tableKey(table))
-      .find((key) => key.startsWith(`${highlightStageId}:`));
+      .find((key) => key.startsWith(`${focusStageId}:`));
     if (scrollKey) {
       const element = document.getElementById(`standings-panel-${scrollKey}`);
       element?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       element?.focus({ preventScroll: true });
     }
-    const timeout = window.setTimeout(() => {
-      setHighlightStageId(null);
-    }, 2_500);
-    return () => window.clearTimeout(timeout);
-  }, [highlightStageId, standings.tables]);
+  }, [focusStageId, standings.tables]);
 
   return (
-    <div className="classements__tables" data-testid="standings-tables">
+    <div className="plain-stack" data-testid="standings-tables">
       {standings.tables.map((table) => (
-        <StandingTableBlock
-          key={tableKey(table)}
-          table={table}
-          highlight={
-            highlightStageId != null && table.stageId === highlightStageId
-          }
-        />
+        <StandingTableBlock key={tableKey(table)} table={table} />
       ))}
     </div>
   );
@@ -221,13 +190,7 @@ function tableKey(table: ConsultationStandingTable): string {
   return `${table.stageId}:${table.groupId ?? table.scope}`;
 }
 
-function StandingTableBlock({
-  table,
-  highlight = false,
-}: {
-  table: ConsultationStandingTable;
-  highlight?: boolean;
-}) {
+function StandingTableBlock({ table }: { table: ConsultationStandingTable }) {
   const { t } = useTranslation('classements');
   const heading =
     table.scope === 'Group' && table.groupName
@@ -241,9 +204,7 @@ function StandingTableBlock({
     <section
       id={`standings-panel-${panelId}`}
       tabIndex={-1}
-      className={['ds-panel', highlight ? 'classements-panel--focus' : '']
-        .filter(Boolean)
-        .join(' ')}
+      className="ds-panel"
       aria-labelledby={`standings-${panelId}`}
     >
       <PanelHead
@@ -252,20 +213,18 @@ function StandingTableBlock({
         icon={<ClassementsNavIcon size="md" />}
       />
       {table.stageName && table.scope === 'Group' ? (
-        <p className="classements-panel__muted">{table.stageName}</p>
+        <p className="caption">{table.stageName}</p>
       ) : null}
 
       {table.rows.length === 0 ? (
         <EmptyState title={t('empty')} hint={t('emptyHint')} />
       ) : (
-        <div className="pu-standings-wrap">
-          <table className="pu-standings">
+        <div>
+          <table className="plain-table">
             <thead>
               <tr>
                 <th scope="col" aria-label={t('columns.position')} />
-                <th scope="col" className="team">
-                  {t('columns.team')}
-                </th>
+                <th scope="col">{t('columns.team')}</th>
                 <th scope="col" className="ds-num">
                   {t('columns.played')}
                 </th>
@@ -305,10 +264,10 @@ function StandingTableBlock({
 function StandingRow({ row }: { row: ConsultationStandingRow }) {
   return (
     <tr data-rank={row.position} data-testid={`standing-row-${row.entryId}`}>
-      <td className="rank ds-num">{row.position}</td>
-      <td className="team">
-        <span className="pu-standings__team">
-          <span className="pu-standings__team-name">{row.displayName}</span>
+      <td className="ds-num">{row.position}</td>
+      <td>
+        <span>
+          <span>{row.displayName}</span>
         </span>
       </td>
       <td className="ds-num">{row.played}</td>
@@ -318,7 +277,7 @@ function StandingRow({ row }: { row: ConsultationStandingRow }) {
       <td className="ds-num">{row.goalsFor}</td>
       <td className="ds-num">{row.goalsAgainst}</td>
       <td className="ds-num">{formatSigned(row.goalDifference)}</td>
-      <td className="pts ds-num pu-num-pts">{row.points}</td>
+      <td className="ds-num">{row.points}</td>
     </tr>
   );
 }
@@ -358,7 +317,7 @@ function LastMatchdayPanel({
         </div>
       )}
 
-      <div className="classements-panel__footer classements-panel__footer--start">
+      <div className="caption">
         <TextLink to={matchesHref}>{t('lastMatchday.openMatches')}</TextLink>
       </div>
     </section>
@@ -416,7 +375,7 @@ function ConsultationMatchRow({ match }: { match: ConsultationResult }) {
         ),
       }}
       score={score}
-      aside={note ? <span className="pu-match-row__note">{note}</span> : null}
+      aside={note ? <span>{note}</span> : null}
     />
   );
 }
@@ -440,13 +399,11 @@ function RegulationPanel({
         icon={<RegulationIcon size="md" />}
       />
 
-      <p className="classements-panel__lede">{t('regulation.lede')}</p>
+      <p className="caption">{t('regulation.lede')}</p>
 
       {regulation ? (
         <>
-          <p className="classements-panel__section-label">
-            {t('regulation.pointsHeading')}
-          </p>
+          <p>{t('regulation.pointsHeading')}</p>
           <ul className="ds-chip-panel-list">
             <PointsChip
               tone="win"
@@ -464,8 +421,8 @@ function RegulationPanel({
               label={t('regulation.pointsLoss')}
             />
           </ul>
-          <dl className="classements-facts">
-            <div className="classements-fact">
+          <dl>
+            <div>
               <dt>{t('regulation.match')}</dt>
               <dd>
                 {t('regulation.matchValue', {
@@ -474,7 +431,7 @@ function RegulationPanel({
                 })}
               </dd>
             </div>
-            <div className="classements-fact">
+            <div>
               <dt>{t('regulation.teams')}</dt>
               <dd>
                 {t('regulation.teamsValue', {
@@ -484,19 +441,15 @@ function RegulationPanel({
               </dd>
             </div>
           </dl>
-          <p className="classements-panel__muted">
-            {t('regulation.rankingHint')}
-          </p>
+          <p className="caption">{t('regulation.rankingHint')}</p>
         </>
       ) : loading ? (
         <LoadingState size="region" label={t('regulation.loading')} />
       ) : (
-        <p className="classements-panel__muted">
-          {t('regulation.unavailable')}
-        </p>
+        <p className="caption">{t('regulation.unavailable')}</p>
       )}
 
-      <div className="classements-panel__footer">
+      <div className="caption">
         <TextLink to={href}>{t('regulation.openStructure')}</TextLink>
       </div>
     </section>

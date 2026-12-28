@@ -9,18 +9,8 @@ import {
   setRunningScore,
   startMatch,
 } from '../../api';
-import {
-  MatchHero,
-  MatchHeroMetaItem,
-  MatchHeroScore,
-  MatchHeroScoreActions,
-} from '../../playup-ui/components/MatchHero';
-import { Field } from '@myclub/design-system';
-import { PageHead } from '@myclub/design-system';
-import { Status } from '@myclub/design-system';
-import { TeamCrest } from '../../playup-ui/TeamCrest';
-import { CalendarIcon, CheckIcon } from '../../playup-ui/icons/contentIcons';
-import { ClockIcon, PinIcon } from '../../playup-ui/icons/metaIcons';
+import { Field, PageHead, PanelHead, Status } from '@myclub/design-system';
+import { CheckIcon } from '../../playup-ui/icons/contentIcons';
 import { matchStatusLabel } from '../../i18n/enumLabels';
 import { queryKeys } from '../../queryKeys';
 import {
@@ -46,7 +36,7 @@ import { MatchGoalsPanel } from './MatchGoalsPanel';
 import { MatchSheetPanel } from './MatchSheetPanel';
 import { MatchSubstitutionsPanel } from './MatchSubstitutionsPanel';
 import { MatchConfrontationPanel } from './MatchConfrontationPanel';
-import './matches.css';
+import '../plain.css';
 
 /**
  * Championship match detail — two jobs for score, plus sheet:
@@ -70,7 +60,7 @@ export function MatchPage() {
   });
 
   return (
-    <main id="main" className="page page--matches">
+    <main id="main" className="page">
       {matchQuery.isPending && <LoadingState />}
       {matchQuery.isError && <ErrorState error={matchQuery.error} />}
       {matchQuery.data && (
@@ -157,34 +147,13 @@ function MatchDetailView({
   };
 
   const kickoffParts = formatKickoffParts(data.scheduledAt, i18n.language);
-  const scoreStepper =
-    canSetRunningScore &&
-    MatchHeroScoreActions({
-      homeIncrementLabel: t('detail.scoreStepHomeUp', { name: homeName }),
-      homeDecrementLabel: t('detail.scoreStepHomeDown', { name: homeName }),
-      awayIncrementLabel: t('detail.scoreStepAwayUp', { name: awayName }),
-      awayDecrementLabel: t('detail.scoreStepAwayDown', { name: awayName }),
-      disabled: busy,
-      onHomeIncrement: () =>
-        runningScoreMutation.mutate(
-          adjustRunningScore(data.runningScore, 'Home', 1),
-        ),
-      onHomeDecrement: () =>
-        runningScoreMutation.mutate(
-          adjustRunningScore(data.runningScore, 'Home', -1),
-        ),
-      onAwayIncrement: () =>
-        runningScoreMutation.mutate(
-          adjustRunningScore(data.runningScore, 'Away', 1),
-        ),
-      onAwayDecrement: () =>
-        runningScoreMutation.mutate(
-          adjustRunningScore(data.runningScore, 'Away', -1),
-        ),
-    });
+  const stepScore = (side: 'Home' | 'Away', delta: 1 | -1) =>
+    runningScoreMutation.mutate(
+      adjustRunningScore(data.runningScore, side, delta),
+    );
 
   return (
-    <div className="ds-page matches match-detail">
+    <div className="ds-page">
       <PageHead
         title={t('detail.titleVs', { home: homeName, away: awayName })}
         back={
@@ -194,81 +163,70 @@ function MatchDetailView({
         }
       />
 
-      <MatchHero
-        eyebrow={stageName}
-        status={
-          <MatchHeroStatus
+      <section className="ds-panel plain-stack">
+        <div className="plain-row">
+          {stageName ? <span className="ds-eyebrow">{stageName}</span> : null}
+          <MatchStatusLine
             status={data.status}
             official={board.source === 'official'}
           />
-        }
-        home={{
-          name: homeName,
-          crest: (
-            <TeamCrest
-              name={homeName}
-              logoMediaId={data.home.logoMediaId}
-              primaryColor={data.home.primaryColor}
-            />
-          ),
-          scoreActions: scoreStepper ? scoreStepper.home : undefined,
-        }}
-        away={{
-          name: awayName,
-          crest: (
-            <TeamCrest
-              name={awayName}
-              logoMediaId={data.away.logoMediaId}
-              primaryColor={data.away.primaryColor}
-            />
-          ),
-          scoreActions: scoreStepper ? scoreStepper.away : undefined,
-        }}
-        center={
-          <MatchHeroCenter
-            board={board}
-            busy={busy}
-            canStart={canStart}
-            startBlocked={startBlocked}
-            homeName={homeName}
-            awayName={awayName}
-            kickoffTime={kickoffParts.time}
-            onStart={() => startMutation.mutate()}
-            startPending={startMutation.isPending}
-          />
-        }
-        meta={
-          <>
-            {kickoffParts.date ? (
-              <MatchHeroMetaItem icon={<CalendarIcon size="sm" />}>
-                {kickoffParts.date}
-              </MatchHeroMetaItem>
-            ) : null}
-            {kickoffParts.time ? (
-              <MatchHeroMetaItem icon={<ClockIcon size="sm" />}>
-                {kickoffParts.time}
-              </MatchHeroMetaItem>
-            ) : null}
-            {stageName ? (
-              <MatchHeroMetaItem icon={<PinIcon size="sm" />}>
-                {stageName}
-              </MatchHeroMetaItem>
-            ) : null}
-            {data.confrontation != null ||
-            (data.legIndex != null && data.legIndex > 1) ? (
-              <MatchHeroMetaItem icon={<CalendarIcon size="sm" />}>
-                {t('detail.leg', {
+        </div>
+
+        <MatchScoreLine
+          board={board}
+          busy={busy}
+          canStart={canStart}
+          startBlocked={startBlocked}
+          homeName={homeName}
+          awayName={awayName}
+          kickoffTime={kickoffParts.time}
+          onStart={() => startMutation.mutate()}
+          startPending={startMutation.isPending}
+        />
+
+        {canSetRunningScore ? (
+          <div className="plain-row">
+            {(
+              [
+                ['detail.scoreStepHomeUp', homeName, 'Home', 1],
+                ['detail.scoreStepHomeDown', homeName, 'Home', -1],
+                ['detail.scoreStepAwayUp', awayName, 'Away', 1],
+                ['detail.scoreStepAwayDown', awayName, 'Away', -1],
+              ] as const
+            ).map(([labelKey, name, side, delta]) => (
+              <button
+                key={labelKey}
+                type="button"
+                className="ds-btn ds-btn--secondary ds-btn--sm"
+                aria-label={t(labelKey, { name })}
+                disabled={busy}
+                onClick={() => stepScore(side, delta)}
+              >
+                {name} {delta > 0 ? '+' : '−'}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        <p className="caption">
+          {[
+            kickoffParts.date,
+            kickoffParts.time,
+            data.confrontation != null ||
+            (data.legIndex != null && data.legIndex > 1)
+              ? t('detail.leg', {
                   index:
                     data.confrontation?.viewingLegIndex ?? data.legIndex ?? 1,
-                })}
-              </MatchHeroMetaItem>
-            ) : null}
-          </>
-        }
-      />
+                })
+              : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      </section>
 
       <div
-        className="match-detail__score-live"
+        className="ds-visually-hidden"
         aria-live="polite"
         aria-label={t('detail.scoreAria', {
           home: homeName,
@@ -279,13 +237,11 @@ function MatchDetailView({
       />
 
       {board.source === 'live' ? (
-        <p className="match-detail__caption">{t('detail.scoreCaptionLive')}</p>
+        <p className="caption">{t('detail.scoreCaptionLive')}</p>
       ) : null}
 
       {board.source === 'official' ? (
-        <p className="match-detail__caption">
-          {t('detail.scoreCaptionOfficial')}
-        </p>
+        <p className="caption">{t('detail.scoreCaptionOfficial')}</p>
       ) : null}
 
       {data.confrontation != null ? (
@@ -302,15 +258,14 @@ function MatchDetailView({
       <MatchDisciplinaryPanel match={data} />
 
       {(canSetRunningScore || canFinish) && (
-        <div className="match-detail__ops" aria-busy={busy}>
+        <div aria-busy={busy}>
           {canSetRunningScore && (
             <section className="ds-panel" aria-labelledby="counter-job-heading">
-              <h2 className="matches-panel__head" id="counter-job-heading">
-                {t('detail.runningScore')}
-              </h2>
-              <p className="matches-panel__meta">
-                {t('detail.runningScoreHint')}
-              </p>
+              <PanelHead
+                id="counter-job-heading"
+                title={t('detail.runningScore')}
+              />
+              <p className="caption">{t('detail.runningScoreHint')}</p>
               <RunningScoreForm
                 key={`${runningPrefill.homeGoals}-${runningPrefill.awayGoals}`}
                 homeName={homeName}
@@ -324,10 +279,8 @@ function MatchDetailView({
 
           {canFinish && (
             <section className="ds-panel" aria-labelledby="close-job-heading">
-              <h2 className="matches-panel__head" id="close-job-heading">
-                {t('detail.closeJob')}
-              </h2>
-              <p className="matches-panel__meta">
+              <PanelHead id="close-job-heading" title={t('detail.closeJob')} />
+              <p className="caption">
                 {data.status === 'Live'
                   ? t('detail.finishFromLiveHint')
                   : t('detail.finishAfterHint')}
@@ -378,7 +331,7 @@ function MatchDetailView({
   );
 }
 
-function MatchHeroStatus({
+function MatchStatusLine({
   status,
   official,
 }: {
@@ -386,38 +339,26 @@ function MatchHeroStatus({
   official: boolean;
 }) {
   const { t } = useTranslation('matches');
-
-  if (status === 'Live') {
-    return (
-      <span className="pu-status-live">
-        <span className="pu-live-dot" />
-        {matchStatusLabel(status)}
-      </span>
-    );
-  }
-
-  if (status === 'Finished' && official) {
-    return (
-      <Status density="context" tone="neutral" variant="soft" shape="rounded">
-        {`${matchStatusLabel(status)} · ${t('detail.scoreCaptionOfficial')}`}
-      </Status>
-    );
-  }
-
   const tone =
-    status === 'Scheduled' || status === 'Postponed' ? 'info' : 'neutral';
+    status === 'Live'
+      ? 'live'
+      : status === 'Scheduled' || status === 'Postponed'
+        ? 'info'
+        : 'neutral';
 
   return (
     <Status density="context" tone={tone} variant="soft" shape="rounded">
-      {matchStatusLabel(status)}
+      {status === 'Finished' && official
+        ? `${matchStatusLabel(status)} · ${t('detail.scoreCaptionOfficial')}`
+        : matchStatusLabel(status)}
     </Status>
   );
 }
 
-function MatchHeroCenter({
+function MatchScoreLine({
   board,
   canStart,
-  startBlocked = false,
+  startBlocked,
   kickoffTime,
   onStart,
   startPending,
@@ -427,7 +368,7 @@ function MatchHeroCenter({
 }: {
   board: ReturnType<typeof displayedScore>;
   canStart: boolean;
-  startBlocked?: boolean;
+  startBlocked: boolean;
   kickoffTime: string | null;
   onStart: () => void;
   startPending: boolean;
@@ -436,11 +377,32 @@ function MatchHeroCenter({
   awayName: string;
 }) {
   const { t } = useTranslation('matches');
+  const beforeStart = canStart || startBlocked;
 
-  if (canStart || startBlocked) {
-    return (
-      <>
-        <MatchHeroScore pending>{kickoffTime ?? '–'}</MatchHeroScore>
+  return (
+    <div className="plain-row">
+      <strong>{homeName}</strong>
+      <span
+        className="ds-num"
+        aria-label={
+          beforeStart || board.source === 'empty'
+            ? undefined
+            : t('detail.scoreAria', {
+                home: homeName,
+                away: awayName,
+                homeGoals: board.homeLabel,
+                awayGoals: board.awayLabel,
+              })
+        }
+      >
+        {beforeStart
+          ? (kickoffTime ?? '–')
+          : board.source === 'empty'
+            ? '–'
+            : `${board.homeDisplay} – ${board.awayDisplay}`}
+      </span>
+      <strong>{awayName}</strong>
+      {beforeStart ? (
         <button
           type="button"
           className="ds-btn ds-btn--primary"
@@ -456,29 +418,8 @@ function MatchHeroCenter({
             </>
           )}
         </button>
-      </>
-    );
-  }
-
-  if (board.source === 'empty') {
-    return <MatchHeroScore pending>–</MatchHeroScore>;
-  }
-
-  return (
-    <MatchHeroScore
-      ariaLabel={t('detail.scoreAria', {
-        home: homeName,
-        away: awayName,
-        homeGoals: board.homeLabel,
-        awayGoals: board.awayLabel,
-      })}
-    >
-      {board.homeDisplay}
-      <span className="pu-match-hero__sep" aria-hidden="true">
-        –
-      </span>
-      {board.awayDisplay}
-    </MatchHeroScore>
+      ) : null}
+    </div>
   );
 }
 
@@ -564,12 +505,8 @@ function OfficialScoreForm({
   }
 
   return (
-    <form
-      className="ds-form match-detail__score-form"
-      onSubmit={handleSubmit}
-      noValidate
-    >
-      <fieldset className="fieldset" disabled={pending}>
+    <form className="ds-form" onSubmit={handleSubmit} noValidate>
+      <fieldset disabled={pending}>
         <legend className="fieldset__legend">{t('detail.finalScore')}</legend>
         <div className="form-row">
           <Field
@@ -662,12 +599,8 @@ function RunningScoreForm({
   }
 
   return (
-    <form
-      className="ds-form match-detail__score-form"
-      onSubmit={handleSubmit}
-      noValidate
-    >
-      <fieldset className="fieldset" disabled={pending}>
+    <form className="ds-form" onSubmit={handleSubmit} noValidate>
+      <fieldset disabled={pending}>
         <legend className="fieldset__legend">
           {t('detail.runningScoreLegend')}
         </legend>

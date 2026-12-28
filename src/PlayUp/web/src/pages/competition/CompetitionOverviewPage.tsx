@@ -3,8 +3,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { fetchCompetitionOverview, fetchStructureView } from '../../api';
-import { ConfirmDialog } from '@myclub/design-system';
-import { AttentionGroup } from '../../playup-ui/components/AttentionGroup';
+import { ConfirmDialog, PanelHead } from '@myclub/design-system';
 import {
   OverviewAttentionIcon,
   PauseIcon,
@@ -50,7 +49,7 @@ import {
   StandingCompactPanel,
 } from './OverviewSportPanels';
 import { useOverviewActionRunner } from './useOverviewActionRunner';
-import './overview.css';
+import '../plain.css';
 
 /**
  * Competition Overview — GET /api/competitions/{id}/overview.
@@ -66,7 +65,7 @@ export function CompetitionOverviewPage() {
   });
 
   return (
-    <main id="main" className="page page--overview">
+    <main id="main" className="page">
       {query.isPending && !query.data && <LoadingState />}
       {query.isError && !query.data && <ErrorState error={query.error} />}
       {query.data && <OverviewViewBody data={query.data} />}
@@ -198,10 +197,7 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
 
   const operationalConfigBand =
     operationalOverview && showOperationalConfig ? (
-      <div
-        className="overview__config overview__mid overview__mid--condensed-config"
-        data-testid="overview-region-config"
-      >
+      <div className="plain-stack" data-testid="overview-region-config">
         {structureVisible && (
           <StructurePanel
             variant="condensed"
@@ -241,19 +237,9 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
 
   const showResultColumn = showStanding || showOutcome;
   const sportBand = showSport ? (
-    <div
-      className={
-        showResultColumn && showTemporalUnits
-          ? 'overview__sport'
-          : 'overview__sport overview__sport--solo'
-      }
-      data-testid="overview-region-sport"
-    >
+    <div className="plain-stack" data-testid="overview-region-sport">
       {showResultColumn && (
-        <div
-          className="overview__sport-stack"
-          data-testid="overview-sport-result-column"
-        >
+        <div className="plain-stack" data-testid="overview-sport-result-column">
           {showOutcome && data.competitionOutcome && (
             <OutcomePodiumPanel
               outcome={data.competitionOutcome}
@@ -270,7 +256,7 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
       )}
       {showTemporalUnits && (
         <div
-          className="overview__sport-stack"
+          className="plain-stack"
           data-testid="overview-sport-temporal-column"
         >
           {showRecentUnit && (
@@ -295,12 +281,12 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
   ) : null;
 
   return (
-    <div className="overview ds-page">
+    <div className="ds-page" data-testid="overview-page">
       {operationalOverview ? (
         <>
           {showAttention && (
             <div
-              className="overview__signals"
+              className="plain-stack"
               data-testid="overview-region-attention"
             >
               <AttentionSignalSection
@@ -313,7 +299,7 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
           {operationalConfigBand}
           {showProgression && (
             <div
-              className="overview__signals"
+              className="plain-stack"
               data-testid="overview-region-progression"
             >
               <NaturalProgressionSection
@@ -330,7 +316,7 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
         <>
           {showProgression && (
             <div
-              className="overview__signals"
+              className="plain-stack"
               data-testid="overview-region-progression"
             >
               <NaturalProgressionSection
@@ -344,7 +330,7 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
 
           {showAttention && (
             <div
-              className="overview__signals"
+              className="plain-stack"
               data-testid="overview-region-attention"
             >
               <AttentionSignalSection
@@ -356,10 +342,7 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
           )}
 
           {showCalendar && data.calendarSummary && (
-            <div
-              className="overview__sport overview__sport--solo"
-              data-testid="overview-region-calendar"
-            >
+            <div className="plain-stack" data-testid="overview-region-calendar">
               <CalendarSummaryPanel
                 summary={data.calendarSummary}
                 matchesHref={matchesHref}
@@ -368,14 +351,7 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
           )}
 
           {showPrepConfig && (
-            <div
-              className={
-                generatedCalendar
-                  ? 'overview__config overview__mid overview__mid--condensed-config'
-                  : 'overview__config overview__mid'
-              }
-              data-testid="overview-region-config"
-            >
+            <div className="plain-stack" data-testid="overview-region-config">
               {teamsVisible && (
                 <TeamsPanel
                   variant={generatedCalendar ? 'identity' : 'construction'}
@@ -402,7 +378,7 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
 
           {structureVisible && (
             <div
-              className="overview__structure"
+              className="plain-stack"
               data-testid="overview-region-structure"
             >
               <StructurePanel
@@ -421,10 +397,7 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
       )}
 
       {showClosure && (
-        <div
-          className="overview__closure"
-          data-testid="overview-region-closure"
-        >
+        <div className="plain-stack" data-testid="overview-region-closure">
           <ClosureSection
             hint={data.closureHint}
             actions={closureActions}
@@ -509,11 +482,12 @@ function AttentionSignalSection({
   }
 
   return (
-    <AttentionGroup
-      headingId="overview-situations"
-      heading={t('situations.heading')}
-      icon={<OverviewAttentionIcon size="md" />}
-    >
+    <section className="ds-panel" aria-labelledby="overview-situations">
+      <PanelHead
+        id="overview-situations"
+        title={t('situations.heading')}
+        icon={<OverviewAttentionIcon size="md" />}
+      />
       <ul className="shell-attention-drawer__list">
         {preview.map((situation) => (
           <AttentionSituationRow
@@ -524,10 +498,8 @@ function AttentionSignalSection({
         ))}
       </ul>
       {count > 2 && (
-        <p className="overview-panel__muted">
-          {t('attention.triageHint', { count })}
-        </p>
+        <p className="caption">{t('attention.triageHint', { count })}</p>
       )}
-    </AttentionGroup>
+    </section>
   );
 }

@@ -189,9 +189,7 @@ test.describe('Play’Up business (resolution freshness)', () => {
     ).toBeVisible();
     await expect(page.getByTestId('standings-tables')).toBeVisible();
     const panel = page.locator(`[id="standings-panel-${poulesId}:Overall"]`);
-    await expect(panel).toHaveClass(/classements-panel--focus/);
-    await page.waitForTimeout(2_800);
-    await expect(panel).not.toHaveClass(/classements-panel--focus/);
+    await expect(panel).toBeFocused();
   });
 
   test('Structure — qualification conflict coalesced when place is périmée', async ({

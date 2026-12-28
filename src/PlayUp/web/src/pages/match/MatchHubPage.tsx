@@ -4,14 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { fetchMatchHub, fetchStructureView } from '../../api';
 import { MatchRow, MatchRowScore } from '../../playup-ui/components/MatchRow';
-import { AttentionRow } from '../../playup-ui/components/AttentionRow';
-import { MatchRound } from '../../playup-ui/components/MatchRound';
-import { MatchRoundStatus } from '../../playup-ui/components/MatchRoundStatus';
 import { PageHead } from '@myclub/design-system';
 import { PanelHead } from '@myclub/design-system';
 import { Status } from '@myclub/design-system';
 import { TeamCrest } from '../../playup-ui/TeamCrest';
-import { OverviewAttentionIcon } from '../../playup-ui/icons/contentIcons';
 import {
   ClassementsNavIcon,
   MatchesNavIcon,
@@ -40,7 +36,7 @@ import {
   matchSportingContext,
 } from './matchListMeta';
 import type { StructureView } from '../../types';
-import './matches.css';
+import '../plain.css';
 
 /**
  * Matches workspace — overview stages + stage match lists.
@@ -82,7 +78,7 @@ export function MatchHubPage() {
   });
 
   return (
-    <main id="main" className="page page--matches">
+    <main id="main" className="page">
       {hubQuery.isPending && !detail && <LoadingState />}
       {hubQuery.error && !detail && <ErrorState error={hubQuery.error} />}
       {detail && (
@@ -149,7 +145,7 @@ function MatchesView({
   );
 
   return (
-    <div className="ds-page matches">
+    <div className="ds-page">
       <PageHead title={t('title')} />
 
       <ContextBand data={data} matchCount={rows.length} />
@@ -168,7 +164,7 @@ function MatchesView({
       ) : null}
 
       {!matchesPending && !matchesError ? (
-        <div className="ds-grid-2 ds-grid-2--major matches__bottom">
+        <div className="ds-grid-2 ds-grid-2--major">
           <NeedsResultPanel items={needsResult} />
           <ClassementsCrossLink href={classementsHref} rows={rows} />
         </div>
@@ -188,19 +184,11 @@ function ContextBand({
   const primaryStage = data.stages[0];
 
   return (
-    <ul className="matches-band" aria-label={data.name}>
-      <li className="matches-band__chip">{data.name}</li>
-      <li className="matches-band__chip matches-band__chip--status">
-        {competitionStatusLabel(data.status)}
-      </li>
-      {primaryStage ? (
-        <li className="matches-band__chip matches-band__chip--muted">
-          {primaryStage.name}
-        </li>
-      ) : null}
-      <li className="matches-band__chip matches-band__chip--muted">
-        {t('band.matches', { count: matchCount })}
-      </li>
+    <ul className="plain-row" aria-label={data.name}>
+      <li>{data.name}</li>
+      <li>{competitionStatusLabel(data.status)}</li>
+      {primaryStage ? <li className="caption">{primaryStage.name}</li> : null}
+      <li className="caption">{t('band.matches', { count: matchCount })}</li>
     </ul>
   );
 }
@@ -225,7 +213,7 @@ function CalendarPanel({
         title={t('calendar.heading')}
         icon={<MatchesNavIcon size="md" />}
       />
-      <p className="matches-panel__meta">
+      <p className="caption">
         {t('calendar.meta', {
           count: matchCount,
           matches: matchCount,
@@ -268,35 +256,14 @@ function MatchdaySection({
     bucket.rows.map((row) => row.match.status),
     t,
   );
-  const roundState = dayStatusToRoundState(status);
 
   return (
-    <MatchRound
-      id={`day-${bucket.key}`}
-      label={
-        <h3 id={`day-${bucket.key}`} className="pu-match-round__label">
-          {bucket.label}
-        </h3>
-      }
-      status={
-        roundState ? (
-          <MatchRoundStatus
-            state={roundState}
-            labels={{
-              current: t('calendar.dayStatus.live'),
-              partial: t('calendar.dayStatus.partial'),
-              done: t('calendar.dayStatus.finished'),
-              upcoming: t('calendar.dayStatus.upcoming'),
-            }}
-          />
-        ) : (
-          <span className="matches-day__status">
-            {t(`calendar.dayStatus.${status}`)}
-          </span>
-        )
-      }
-      sub={breakdown ?? undefined}
-    >
+    <section aria-labelledby={`day-${bucket.key}`}>
+      <div className="plain-row">
+        <h4 id={`day-${bucket.key}`}>{bucket.label}</h4>
+        <span className="caption">{t(`calendar.dayStatus.${status}`)}</span>
+      </div>
+      {breakdown ? <p className="caption">{breakdown}</p> : null}
       {bucket.rows.map(({ match, stageName }) => (
         <MatchResultRow
           key={match.matchId}
@@ -305,7 +272,7 @@ function MatchdaySection({
           structure={structure}
         />
       ))}
-    </MatchRound>
+    </section>
   );
 }
 
@@ -353,10 +320,9 @@ function MatchResultRow({
           {t('calendar.needsResult')}
         </Status>
       ) : match.status === 'Live' ? (
-        <span className="pu-status-live">
-          <span className="pu-live-dot" />
+        <Status density="context" tone="live" variant="soft" shape="rounded">
           {t('calendar.live')}
-        </span>
+        </Status>
       ) : match.status === 'Scheduled' ? (
         when ? (
           <span>{when}</span>
@@ -373,10 +339,10 @@ function MatchResultRow({
         <span>{t('calendar.pending')}</span>
       )}
       {resultKind && match.status === 'Finished' ? (
-        <span className="matches-result__meta">{resultKind}</span>
+        <span className="caption">{resultKind}</span>
       ) : null}
       {sporting && match.roundName == null && match.matchdayNumber == null ? (
-        <span className="matches-result__meta">{stageName}</span>
+        <span className="caption">{stageName}</span>
       ) : null}
     </>
   );
@@ -442,31 +408,21 @@ function NeedsResultPanel({ items }: { items: MatchHubRow[] }) {
         icon={<MatchesNavIcon size="md" />}
       />
       {items.length === 0 ? (
-        <p className="matches-panel__meta">{t('needsResult.clear')}</p>
+        <p className="caption">{t('needsResult.clear')}</p>
       ) : (
-        <div className="pu-overview-attention">
-          {items.slice(0, 5).map(({ match }) => {
-            const homeName = sideLabel(match.home);
-            const awayName = sideLabel(match.away);
-            return (
-              <AttentionRow
-                key={match.matchId}
-                count={1}
-                icon={<OverviewAttentionIcon size="sm" />}
-                title={`${homeName} — ${awayName}`}
-                detail={t('calendar.needsResult')}
-                action={
-                  <Link
-                    className="ds-btn ds-btn--primary"
-                    to={`/matches/${match.matchId}`}
-                  >
-                    {t('calendar.needsResult')}
-                  </Link>
-                }
-              />
-            );
-          })}
-        </div>
+        <ul className="plain-list">
+          {items.slice(0, 5).map(({ match }) => (
+            <li key={match.matchId} className="plain-row">
+              <span>{`${sideLabel(match.home)} — ${sideLabel(match.away)}`}</span>
+              <Link
+                className="ds-btn ds-btn--primary"
+                to={`/matches/${match.matchId}`}
+              >
+                {t('calendar.needsResult')}
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );
@@ -490,7 +446,7 @@ function ClassementsCrossLink({
           title={t('classements.heading')}
           icon={<ClassementsNavIcon size="md" />}
         />
-        <p className="matches-panel__meta">{t('classements.empty')}</p>
+        <p className="caption">{t('classements.empty')}</p>
       </section>
     );
   }
@@ -502,9 +458,9 @@ function ClassementsCrossLink({
         title={t('classements.heading')}
         icon={<ClassementsNavIcon size="md" />}
       />
-      <p className="matches-panel__meta">{t('classements.body')}</p>
-      <div className="matches-panel__footer">
-        <Link className="matches-link" to={href}>
+      <p className="caption">{t('classements.body')}</p>
+      <div className="caption">
+        <Link className="ds-text-link" to={href}>
           {t('classements.open')}
           <span aria-hidden="true">→</span>
         </Link>
@@ -572,23 +528,6 @@ function groupMatchesBySportingBucket(
 }
 
 type DayStatus = 'upcoming' | 'live' | 'finished' | 'partial' | 'other';
-
-function dayStatusToRoundState(
-  status: DayStatus,
-): 'done' | 'current' | 'upcoming' | 'partial' | null {
-  switch (status) {
-    case 'finished':
-      return 'done';
-    case 'live':
-      return 'current';
-    case 'partial':
-      return 'partial';
-    case 'upcoming':
-      return 'upcoming';
-    default:
-      return null;
-  }
-}
 
 function journéeStatus(statuses: MatchStatus[]): DayStatus {
   if (statuses.length === 0) {

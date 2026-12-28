@@ -188,14 +188,4 @@ export function orderSituationsForDisplay(
   });
 }
 
-export function panelProminenceClass(prominence: string): string {
-  if (isProminenceDominant(prominence)) {
-    return 'ds-panel overview-dimension--dominant';
-  }
-  if (isProminenceCondensed(prominence)) {
-    return 'ds-panel overview-dimension--condensed';
-  }
-  return 'ds-panel';
-}
-
 export type { OverviewProminence };

@@ -164,7 +164,7 @@ export function MatchGoalsPanel({ match }: { match: MatchDetail }) {
   return (
     <section className="ds-panel" aria-labelledby="goals-heading">
       <PanelHead id="goals-heading" title={t('goals.heading')} />
-      <p className="matches-panel__meta">{t('goals.hint')}</p>
+      <p className="caption">{t('goals.hint')}</p>
 
       {!canMutate && (
         <p className="ds-notice ds-notice--info">{t('goals.readOnly')}</p>
@@ -179,21 +179,15 @@ export function MatchGoalsPanel({ match }: { match: MatchDetail }) {
           {t('goals.emptyBody')}
         </EmptyState>
       ) : (
-        <div className="pu-match-timeline">
+        <div>
           {goals.map((goal) => (
             <div key={goal.goalId}>
-              <div className="pu-match-timeline__row" data-kind="goal">
-                <span
-                  className="pu-match-timeline__minute ds-num"
-                  aria-hidden="true"
-                >
-                  ·
-                </span>
-                <div className="match-goals__identity">
-                  <span className="match-goals__scorer">
+              <div className="plain-row">
+                <div className="plain-stack">
+                  <strong>
                     {goal.scorerDisplayName ?? goal.scorerMemberId}
-                  </span>
-                  <span className="match-goals__meta">
+                  </strong>
+                  <span className="caption">
                     {t('goals.credited', {
                       side:
                         goal.creditedSide === 'Home'
@@ -211,7 +205,7 @@ export function MatchGoalsPanel({ match }: { match: MatchDetail }) {
               {canMutate &&
                 editingGoalId !== goal.goalId &&
                 pendingRemoveId !== goal.goalId && (
-                  <div className="match-goals__row-actions">
+                  <div className="plain-row">
                     <button
                       type="button"
                       className="ds-btn ds-btn--ghost"
@@ -265,16 +259,13 @@ export function MatchGoalsPanel({ match }: { match: MatchDetail }) {
               )}
 
               {canMutate && pendingRemoveId === goal.goalId && (
-                <div
-                  className="match-goals__confirm ds-notice ds-notice--warning"
-                  role="group"
-                >
+                <div className="ds-notice ds-notice--warning" role="group">
                   <p>
                     {t('goals.removeConsequence', {
                       name: goal.scorerDisplayName ?? goal.scorerMemberId,
                     })}
                   </p>
-                  <div className="match-goals__confirm-actions">
+                  <div className="plain-row">
                     <button
                       type="button"
                       className="ds-btn ds-btn--destructive"
@@ -308,7 +299,7 @@ export function MatchGoalsPanel({ match }: { match: MatchDetail }) {
       )}
 
       {(mutationError != null || runningScoreError != null) && (
-        <div className="match-goals__errors">
+        <div className="plain-stack">
           {mutationError != null && <MutationError error={mutationError} />}
           {runningScoreError != null && (
             <>
@@ -380,7 +371,7 @@ function GoalForm({
 
   return (
     <form
-      className="match-goals__form"
+      className="plain-stack"
       onSubmit={(event: SubmitEvent) => {
         event.preventDefault();
         if (scorerId.length === 0 || pending) {
@@ -411,9 +402,9 @@ function GoalForm({
         </select>
       </Field>
 
-      <fieldset className="match-goals__side-fieldset">
+      <fieldset>
         <legend>{t('goals.creditedSide')}</legend>
-        <label className="match-goals__radio">
+        <label>
           <input
             type="radio"
             name="credited-side"
@@ -423,7 +414,7 @@ function GoalForm({
           />
           {t('detail.home')}
         </label>
-        <label className="match-goals__radio">
+        <label>
           <input
             type="radio"
             name="credited-side"
@@ -436,7 +427,7 @@ function GoalForm({
       </fieldset>
 
       {(showOwnGoalHint || isOwnGoal) && (
-        <p className="match-goals__csc">{t('goals.ownGoalHint')}</p>
+        <p className="caption">{t('goals.ownGoalHint')}</p>
       )}
 
       <Field label={t('goals.assister')} htmlFor={assisterFieldId}>
@@ -455,7 +446,7 @@ function GoalForm({
         </select>
       </Field>
 
-      <div className="match-goals__confirm-actions">
+      <div className="plain-row">
         <button
           type="submit"
           className="ds-btn ds-btn--primary"

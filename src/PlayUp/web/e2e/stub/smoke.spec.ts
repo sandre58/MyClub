@@ -42,7 +42,7 @@ test.describe('Play’Up smoke (stub API)', () => {
     await expect(
       page.getByRole('link', { name: /Vue d'ensemble/i }),
     ).toBeVisible();
-    await expect(page.locator('.overview')).toBeVisible();
+    await expect(page.getByTestId('overview-page')).toBeVisible();
   });
 
   test('Structure — ouvrir une fiche phase', async ({ page }) => {

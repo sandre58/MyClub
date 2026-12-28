@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { TFunction } from 'i18next';
-import { OverviewPodium } from '../../playup-ui/components/OverviewPodium';
 import {
   PanelHead,
   SelectableTile,
@@ -47,8 +46,10 @@ export function OutcomePodiumPanel({
   }
 
   const isPodium = outcome.presentation === 'Podium';
-  const second = isPodium ? byRank(2) : undefined;
-  const third = isPodium ? byRank(3) : undefined;
+  const places = [1, 2, 3]
+    .map(byRank)
+    .filter((place) => place != null)
+    .slice(0, isPodium ? 3 : 1);
   const winnerLabel = isPodium
     ? t('sport.outcomeChampionLabel')
     : t('sport.outcomeWinnerLabel');
@@ -60,59 +61,26 @@ export function OutcomePodiumPanel({
         title={t('sport.outcomeTitle')}
         icon={<ClassementsNavIcon size="md" />}
       />
-      {isPodium ? (
-        <OverviewPodium
-          testId="overview-outcome-podium"
-          presentation={outcome.presentation}
-          steps={[
-            {
-              rank: 1,
-              name: first.displayName,
-              subtitle: winnerLabel,
-              testId: `overview-outcome-${first.entryId}`,
-            },
-            ...(second
-              ? [
-                  {
-                    rank: 2 as const,
-                    name: second.displayName,
-                    testId: `overview-outcome-${second.entryId}`,
-                  },
-                ]
-              : []),
-            ...(third
-              ? [
-                  {
-                    rank: 3 as const,
-                    name: third.displayName,
-                    testId: `overview-outcome-${third.entryId}`,
-                  },
-                ]
-              : []),
-          ]}
-        />
-      ) : (
-        <div
-          className="overview-outcome overview-outcome--winner"
-          data-testid="overview-outcome-podium"
-          data-presentation={outcome.presentation}
-        >
-          <div
-            className="overview-outcome__hero"
-            data-testid={`overview-outcome-${first.entryId}`}
+      <div
+        className="plain-stack"
+        data-testid="overview-outcome-podium"
+        data-presentation={outcome.presentation}
+      >
+        {places.map((place) => (
+          <p
+            key={place.entryId}
+            className="plain-row"
+            data-testid={`overview-outcome-${place.entryId}`}
           >
-            <span
-              className="overview-outcome__hero-rank ds-tabular"
-              aria-hidden="true"
-            >
-              1
-            </span>
-            <p className="overview-outcome__hero-name">{first.displayName}</p>
-            <p className="overview-outcome__hero-label">{winnerLabel}</p>
-          </div>
-        </div>
-      )}
-      <p className="overview-panel__footer">
+            <span className="ds-num">{place.rank}</span>
+            <strong>{place.displayName}</strong>
+            {place.rank === 1 ? (
+              <span className="caption">{winnerLabel}</span>
+            ) : null}
+          </p>
+        ))}
+      </div>
+      <p>
         <TextLink to={href}>{t('sport.outcomeOpenFull')}</TextLink>
       </p>
     </section>
@@ -150,7 +118,7 @@ export function StandingCompactPanel({
       />
       {tables.length > 1 && (
         <div
-          className="overview-standing-nav"
+          className="plain-row"
           role="tablist"
           aria-label={t('sport.groupNav')}
         >
@@ -160,7 +128,6 @@ export function StandingCompactPanel({
               type="button"
               role="tab"
               aria-selected={index === safeIndex}
-              className="overview-standing-nav__tab"
               selected={index === safeIndex}
               onClick={() => setTableIndex(index)}
             >
@@ -169,20 +136,14 @@ export function StandingCompactPanel({
           ))}
         </div>
       )}
-      <div className="overview-standing-wrap">
-        <table className="overview-standing">
+      <div>
+        <table className="plain-table">
           <thead>
             <tr>
-              <th scope="col" className="overview-standing__num">
-                {t('sport.cols.position')}
-              </th>
+              <th scope="col">{t('sport.cols.position')}</th>
               <th scope="col">{t('sport.cols.team')}</th>
-              <th scope="col" className="overview-standing__num">
-                {t('sport.cols.played')}
-              </th>
-              <th scope="col" className="overview-standing__pts">
-                {t('sport.cols.points')}
-              </th>
+              <th scope="col">{t('sport.cols.played')}</th>
+              <th scope="col">{t('sport.cols.points')}</th>
             </tr>
           </thead>
           <tbody>
@@ -190,22 +151,17 @@ export function StandingCompactPanel({
               <tr
                 key={row.entryId}
                 data-testid={`overview-standing-${row.entryId}`}
-                className={
-                  row.position === 1
-                    ? 'overview-standing__row--leader'
-                    : undefined
-                }
               >
-                <td className="overview-standing__num">{row.position}</td>
-                <td className="overview-standing__team">{row.displayName}</td>
-                <td className="overview-standing__num">{row.played}</td>
-                <td className="overview-standing__pts">{row.points}</td>
+                <td>{row.position}</td>
+                <td>{row.displayName}</td>
+                <td>{row.played}</td>
+                <td>{row.points}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="overview-panel__footer">
+      <p className="caption">
         <TextLink to={href}>{t('sport.standingOpen')}</TextLink>
       </p>
     </section>
@@ -225,7 +181,7 @@ export function CalendarSummaryPanel({
 
   return (
     <section
-      className="ds-panel overview-calendar"
+      className="ds-panel"
       aria-labelledby={titleId}
       data-testid="overview-calendar-panel"
     >
@@ -234,13 +190,13 @@ export function CalendarSummaryPanel({
         title={t('dimensions.calendar.title')}
         icon={<CalendarIcon size="md" />}
       />
-      <p className="overview-calendar__totals">
+      <p className="caption">
         {t('dimensions.calendar.matchdays', { count: summary.matchdayCount })}
         {' · '}
         {t('dimensions.calendar.matches', { count: summary.matchCount })}
       </p>
       {summary.matchdays.length > 0 ? (
-        <ul className="overview-calendar__matchdays">
+        <ul>
           {summary.matchdays.map((matchday) => (
             <li key={matchday.matchdayNumber}>
               {t('dimensions.calendar.matchdayLine', {
@@ -252,14 +208,14 @@ export function CalendarSummaryPanel({
         </ul>
       ) : null}
       {next ? (
-        <div className="overview-calendar__next">
-          <p className="overview-calendar__next-heading">
+        <div>
+          <p>
             {t('dimensions.calendar.nextHeading')}
             {next.matchdayNumber != null
               ? ` · ${t('dimensions.calendar.nextMatchday', { number: next.matchdayNumber })}`
               : null}
           </p>
-          <p className="overview-calendar__next-line">
+          <p>
             {t('dimensions.calendar.nextLine', {
               home: next.homeDisplayName,
               away: next.awayDisplayName,
@@ -267,7 +223,7 @@ export function CalendarSummaryPanel({
           </p>
         </div>
       ) : null}
-      <p className="overview-panel__footer">
+      <p className="caption">
         <TextLink to={matchesHref}>{t('dimensions.openMatches')}</TextLink>
       </p>
     </section>
@@ -309,17 +265,15 @@ export function SportUnitPanel({
         title={title}
         icon={<MatchesNavIcon size="md" />}
       />
-      {subtitle ? (
-        <p className="overview-sport-unit__subtitle">{subtitle}</p>
-      ) : null}
+      {subtitle ? <p className="caption">{subtitle}</p> : null}
       {unit == null || unit.matches.length === 0 ? (
-        <p className="overview-sport-unit__empty">{empty}</p>
+        <p className="caption">{empty}</p>
       ) : (
-        <div className="overview-match-scroll">
+        <div>
           <SportMatchLineList matches={unit.matches} />
         </div>
       )}
-      <p className="overview-panel__footer">
+      <p className="caption">
         <TextLink to={matchesHref}>{t('dimensions.openMatches')}</TextLink>
       </p>
     </section>
@@ -347,7 +301,7 @@ function SportMatchLineList({ matches }: { matches: OverviewMatchLine[] }) {
   const { i18n } = useTranslation();
 
   return (
-    <ul className="overview-match-list">
+    <ul>
       {matches.map((match) => {
         const score =
           match.score != null
@@ -366,26 +320,16 @@ function SportMatchLineList({ matches }: { matches: OverviewMatchLine[] }) {
         return (
           <li key={match.matchId}>
             <Link
-              className={
-                isLive
-                  ? 'overview-match overview-match--live'
-                  : 'overview-match'
-              }
+              className="plain-row"
               to={`/matches/${match.matchId}`}
               data-testid={`overview-match-${match.matchId}`}
             >
-              <span className="overview-match__teams">
-                <span className="overview-match__name">
-                  {match.homeDisplayName}
-                </span>
-                <span className="overview-match__vs" aria-hidden="true">
-                  –
-                </span>
-                <span className="overview-match__name">
-                  {match.awayDisplayName}
-                </span>
+              <span className="plain-row">
+                <span>{match.homeDisplayName}</span>
+                <span aria-hidden="true">–</span>
+                <span>{match.awayDisplayName}</span>
               </span>
-              <span className="overview-match__aside">
+              <span>
                 {isLive ? (
                   <Status
                     density="context"
@@ -396,11 +340,11 @@ function SportMatchLineList({ matches }: { matches: OverviewMatchLine[] }) {
                     {t('sport.liveBadge')}
                   </Status>
                 ) : isFinished && score ? (
-                  <span className="overview-match__score">{score}</span>
+                  <span>{score}</span>
                 ) : (
-                  <span className="overview-match__when">{scheduledLabel}</span>
+                  <span>{scheduledLabel}</span>
                 )}
-                <span className="overview-match__chevron" aria-hidden="true">
+                <span aria-hidden="true">
                   <ChevronRightIcon size="sm" />
                 </span>
               </span>

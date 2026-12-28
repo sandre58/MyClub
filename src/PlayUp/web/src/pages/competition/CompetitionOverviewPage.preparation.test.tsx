@@ -778,9 +778,6 @@ describe('CompetitionOverviewPage — Construction / Préparation', () => {
     expect(
       within(structure).getByText('Format non configuré'),
     ).toBeInTheDocument();
-    expect(
-      structure.querySelector('.overview-row__mark'),
-    ).not.toBeInTheDocument();
   });
 
   it('renders regulation factual summary without transition readiness UI', async () => {

@@ -61,11 +61,7 @@ test.describe('Recette captures (opt-in)', () => {
     await expect(page.getByTestId('standings-tables')).toBeVisible();
     await expect(
       page.locator(`[id="standings-panel-${poulesId}:Overall"]`),
-    ).toHaveClass(/classements-panel--focus/);
-    await page.waitForTimeout(2_800);
-    await expect(
-      page.locator(`[id="standings-panel-${poulesId}:Overall"]`),
-    ).not.toHaveClass(/classements-panel--focus/);
+    ).toBeFocused();
     await page.screenshot({
       path: `${artifactsDir}/recette5-classements-after-focus.png`,
       fullPage: false,

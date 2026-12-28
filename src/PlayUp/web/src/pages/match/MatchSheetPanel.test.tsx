@@ -199,7 +199,7 @@ describe('MatchPage sheet', () => {
     ).toBeInTheDocument();
 
     const homeHeading = screen.getByRole('heading', { name: 'Domicile' });
-    const homeColumn = homeHeading.closest('.match-sheet__side');
+    const homeColumn = homeHeading.closest('[role="group"]');
     expect(homeColumn).not.toBeNull();
     await user.selectOptions(
       within(homeColumn as HTMLElement).getByLabelText(/Joueur/i),
@@ -224,7 +224,7 @@ describe('MatchPage sheet', () => {
       });
     });
     expect(
-      await screen.findByText('Dupont', { selector: '.match-sheet__name' }),
+      await screen.findByText('Dupont', { selector: 'strong' }),
     ).toBeInTheDocument();
     expect(screen.getByText('n°9')).toBeInTheDocument();
   });
@@ -300,7 +300,7 @@ describe('MatchPage sheet', () => {
     renderMatchPage();
 
     expect(
-      await screen.findByText('Dupont', { selector: '.match-sheet__name' }),
+      await screen.findByText('Dupont', { selector: 'strong' }),
     ).toBeInTheDocument();
     expect(screen.getByText(/n’est plus modifiable/i)).toBeInTheDocument();
     expect(
