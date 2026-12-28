@@ -528,7 +528,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
                 stage.Complete(_clock);
                 break;
             case StageTransition.RevertToDraft:
-                stage.RevertToDraft(_clock);
+                stage.RevertToDraft(SampleRegulations.Standard(), _clock);
                 break;
             case StageTransition.RevertToReady:
                 stage.RevertToReady(_clock);
