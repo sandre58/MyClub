@@ -199,12 +199,6 @@ export function resolveOverviewActionIntent(
         to: `/competitions/${competitionId}/structure`,
       };
 
-    case 'GenerateSchedule':
-    case 'ApplySchedule':
-      return stageId
-        ? navigateToStageStructure(competitionId, stageId)
-        : { kind: 'navigate', to: `/competitions/${competitionId}/matches` };
-
     case 'OpenMatches':
       return {
         kind: 'navigate',
