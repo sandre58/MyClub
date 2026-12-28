@@ -70,6 +70,16 @@ Team lists live in embedded JSON under `MyClub.PlayUp.Development/Datasets/` (di
 
 **Seed logos (internal only):** generated crests under `MyClub.PlayUp.Development/Assets/seed-logos/` (`teams/` and `competitions/`). Datasets reference relative paths (e.g. `teams/as-navadard.png`); DevRunner imports them into Media on seed (`logo_media_id`). The crests are invented, not club or competition artwork, and are not product design-system assets.
 
+### Local seed data (optional, never committed)
+
+Set `MYCLUB_DEV_SEED_DATA` to a folder on your machine to replace the generated data with your own. Keep the folder out of Git: `.local/` is already ignored, so `.local/seed-data` works. The folder mirrors the embedded layout:
+
+- `datasets/<key>.json`: same shape as the embedded datasets; replaces the dataset with the same `key`.
+- `squads.json`: same shape as `Generators/squads.json`; replaces the squad overlay. Teams missing from it get generated rosters.
+- `logos/<asset path>`: for example `logos/teams/<slug>.png`; replaces the logo with the same relative path.
+
+Missing entries fall back to the embedded data. The variable is read when the seed runs; it fails only when it names a folder that does not exist.
+
 ## Scenarios
 
 | Id | Progress? | Notes |

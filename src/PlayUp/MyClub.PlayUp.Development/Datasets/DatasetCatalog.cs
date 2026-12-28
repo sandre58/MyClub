@@ -29,7 +29,16 @@ public sealed class DatasetCatalog
     /// </summary>
     /// <param name="assembly">Assembly containing embedded datasets.</param>
     /// <returns>Catalog instance.</returns>
-    public static DatasetCatalog LoadFromAssembly(Assembly assembly)
+    public static DatasetCatalog LoadFromAssembly(Assembly assembly) => LoadFromAssembly(assembly, null);
+
+    /// <summary>
+    /// Loads the embedded datasets, then replaces or adds datasets from <c>datasets/*.json</c> under
+    /// <paramref name="overrideDirectory" /> when given.
+    /// </summary>
+    /// <param name="assembly">Assembly containing embedded datasets.</param>
+    /// <param name="overrideDirectory">Optional local seed data folder (see <c>SeedDataDirectory</c>).</param>
+    /// <returns>Catalog instance.</returns>
+    public static DatasetCatalog LoadFromAssembly(Assembly assembly, string? overrideDirectory)
     {
         ArgumentNullException.ThrowIfNull(assembly);
         var byKey = new Dictionary<string, DatasetDocument>(StringComparer.OrdinalIgnoreCase);
@@ -64,9 +73,39 @@ public sealed class DatasetCatalog
             }
         }
 
+        if (overrideDirectory is not null)
+        {
+            ApplyOverrides(byKey, Path.Combine(overrideDirectory, "datasets"));
+        }
+
         return byKey.Count == 0
             ? throw new InvalidOperationException("No Development datasets were embedded.")
             : new DatasetCatalog(byKey);
+    }
+
+    private static void ApplyOverrides(Dictionary<string, DatasetDocument> byKey, string datasetsDirectory)
+    {
+        if (!Directory.Exists(datasetsDirectory))
+        {
+            return;
+        }
+
+        foreach (var path in Directory.GetFiles(datasetsDirectory, "*.json").Order(StringComparer.Ordinal))
+        {
+            var document = JsonSerializer.Deserialize<DatasetDocument>(File.ReadAllText(path), JsonOptions)
+                           ?? throw new InvalidOperationException($"Invalid dataset JSON '{path}'.");
+            if (string.IsNullOrWhiteSpace(document.Key))
+            {
+                throw new InvalidOperationException($"Dataset '{path}' has no key.");
+            }
+
+            if (document.Teams.Count == 0)
+            {
+                throw new InvalidOperationException($"Dataset '{document.Key}' has no teams.");
+            }
+
+            byKey[document.Key] = document;
+        }
     }
 
     /// <summary>

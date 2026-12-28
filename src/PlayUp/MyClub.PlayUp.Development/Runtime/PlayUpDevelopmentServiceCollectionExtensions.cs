@@ -34,7 +34,7 @@ public static class PlayUpDevelopmentServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(options);
 
         services.AddSingleton(options);
-        services.AddSingleton(_ => DatasetCatalog.LoadFromAssembly(typeof(DatasetCatalog).Assembly));
+        services.AddSingleton(_ => DatasetCatalog.LoadFromAssembly(typeof(DatasetCatalog).Assembly, SeedDataDirectory.Current));
         services.AddScoped<SeedLogoImporter>();
         services.TryAddScoped<IMediaReferenceChecker, SeedMediaReferenceChecker>();
 
