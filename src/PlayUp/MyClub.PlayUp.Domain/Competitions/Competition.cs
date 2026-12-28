@@ -336,7 +336,7 @@ public sealed class Competition : AggregateRoot<CompetitionId>
 
     /// <summary>
     /// Hard-deletes an entry from the competition. Construction only (Draft or Ready).
-    /// Does not rebuild structure; leftover slot/group refs are holes.
+    /// Removes only the competition entry; place release is performed by the DeleteEntry use case.
     /// </summary>
     /// <param name="entryId">The entry identity.</param>
     /// <param name="clock">The clock used for domain events.</param>

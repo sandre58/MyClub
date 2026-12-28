@@ -14,7 +14,8 @@ namespace MyClub.PlayUp.Application.Competitions;
 
 /// <summary>
 /// Application use case: hard-delete an entry during construction (Draft/Ready).
-/// Detaches and removes matches that reference the entry; structure holes are left as-is.
+/// Detaches and removes matches that reference the entry, then frees the places the
+/// entry occupied (slots and direct assignments) on Draft stages.
 /// </summary>
 public static class DeleteEntry
 {
@@ -43,6 +44,7 @@ public static class DeleteEntry
         foreach (var stage in competitionStages)
         {
             stage.RemoveCompositionEntryIfPresent(entryId, clock);
+            stage.ReleasePlacesHeldByDeletedEntry(entryId, clock);
         }
 
         competition.DeleteEntry(entryId, clock);
@@ -88,7 +90,10 @@ public static class DeleteEntry
         stage.ManualEntries.Any(entry => entry.EntryId.Equals(entryId))
         || stage.CompositionEntries.Any(entry => entry.EntryId.Equals(entryId))
         || stage.Groups.Any(group => group.EntryIds.Contains(entryId))
-        || stage.FormPathResolutions.Any(resolution => resolution.EntryId.Equals(entryId));
+        || stage.FormPathResolutions.Any(resolution => resolution.EntryId.Equals(entryId))
+        || stage.Slots.Any(slot => slot.EntryId is { } occupant && occupant.Equals(entryId))
+        || stage.DirectAssignments.Any(assignment => assignment.EntryId.Equals(entryId))
+        || stage.SwissByeHistory.Any(bye => bye.EntryId.Equals(entryId));
 
     private static void EnsureDraftOnlyStageMutation(Stage stage)
     {
