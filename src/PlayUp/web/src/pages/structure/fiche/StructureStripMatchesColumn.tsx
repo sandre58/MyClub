@@ -492,48 +492,48 @@ export function StructureStripMatchesColumn({
                   showDematerializeCta);
               const button =
                 iconOnly && !dematerializeMutation.isPending ? (
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  iconOnly
-                  className="structure-operational-strip__dematerialize-btn structure-operational-strip__dematerialize-btn--icon"
-                  disabled={disabled}
-                  aria-label={dematerializeTitle}
-                  onClick={() => setDematerializeConfirmOpen(true)}
-                  icon={<TrashIcon size="sm" aria-hidden="true" />}
-                />
-              ) : iconOnly ? (
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  className="structure-operational-strip__dematerialize-btn structure-operational-strip__dematerialize-btn--icon"
-                  disabled={disabled}
-                  aria-label={dematerializeTitle}
-                  onClick={() => setDematerializeConfirmOpen(true)}
-                >
-                  <PendingLabel>{dematerializeTitle}</PendingLabel>
-                </Button>
-              ) : (
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  className="structure-operational-strip__dematerialize-btn structure-operational-strip__dematerialize-btn--full"
-                  disabled={disabled}
-                  aria-label={dematerializeTitle}
-                  onClick={() => setDematerializeConfirmOpen(true)}
-                  icon={
-                    dematerializeMutation.isPending ? undefined : (
-                      <TrashIcon size="sm" aria-hidden="true" />
-                    )
-                  }
-                >
-                  {dematerializeMutation.isPending ? (
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    iconOnly
+                    className="structure-operational-strip__dematerialize-btn structure-operational-strip__dematerialize-btn--icon"
+                    disabled={disabled}
+                    aria-label={dematerializeTitle}
+                    onClick={() => setDematerializeConfirmOpen(true)}
+                    icon={<TrashIcon size="sm" aria-hidden="true" />}
+                  />
+                ) : iconOnly ? (
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    className="structure-operational-strip__dematerialize-btn structure-operational-strip__dematerialize-btn--icon"
+                    disabled={disabled}
+                    aria-label={dematerializeTitle}
+                    onClick={() => setDematerializeConfirmOpen(true)}
+                  >
                     <PendingLabel>{dematerializeTitle}</PendingLabel>
-                  ) : (
-                    dematerializeTitle
-                  )}
-                </Button>
-              );
+                  </Button>
+                ) : (
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    className="structure-operational-strip__dematerialize-btn structure-operational-strip__dematerialize-btn--full"
+                    disabled={disabled}
+                    aria-label={dematerializeTitle}
+                    onClick={() => setDematerializeConfirmOpen(true)}
+                    icon={
+                      dematerializeMutation.isPending ? undefined : (
+                        <TrashIcon size="sm" aria-hidden="true" />
+                      )
+                    }
+                  >
+                    {dematerializeMutation.isPending ? (
+                      <PendingLabel>{dematerializeTitle}</PendingLabel>
+                    ) : (
+                      dematerializeTitle
+                    )}
+                  </Button>
+                );
               const tooltipContent =
                 disabled && dematerializeDisabledTitle
                   ? dematerializeDisabledTitle
