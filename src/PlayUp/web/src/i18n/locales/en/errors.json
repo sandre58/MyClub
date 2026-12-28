@@ -370,6 +370,7 @@
     "SwissRoundOnePlayed": "Upstream correction is impossible: round 1 has been played.",
     "SwissSettingsInvalid": "The Swiss-system settings are invalid for this phase.",
     "CupTreeInvalid": "The cup tree configuration is not valid.",
+    "CupTreeHasProgressions": "The cup tree cannot change while this phase has progressions. Remove them first.",
     "FormPathInvalid": "The form path is not valid.",
     "GroupConfigurationInvalid": "The group configuration is not valid.",
     "MatchdayInvalid": "The matchday number is not valid.",

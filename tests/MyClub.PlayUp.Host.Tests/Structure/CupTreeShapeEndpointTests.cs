@@ -13,6 +13,8 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
 using Xunit;
 
@@ -172,6 +174,82 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         GetCode(problem!).Should().Be(ApplicationErrorCodes.MaterializationPairKeyInvalid);
+    }
+
+    [IntegrationFact]
+    public async Task Put_cup_shape_with_progressions_returns_409_CupTreeHasProgressions_until_clearedAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client);
+
+        using var configure = await client.PostAsJsonAsync(
+            $"/api/competitions/{competitionId}/structure",
+            new ConfigureStructureRequest(
+                Format: StructureFormatKind.Cup,
+                FirstRoundConfrontations: 4,
+                RoundCount: 2,
+                ThirdPlace: false),
+            HostJson.Options);
+        var sourceId = (await configure.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
+            .Structure.Stages.Single().StageId;
+        using var add = await client.PostAsJsonAsync(
+            $"/api/competitions/{competitionId}/stages",
+            new AddCompetitionStageRequest(StructureFormatKind.Cup, "Next", BracketSize: 8),
+            HostJson.Options);
+        add.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        Guid destinationId;
+        Guid finalRoundId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+            var source = await stages.GetByIdForUpdateAsync(new StageId(sourceId));
+            finalRoundId = source!.Rounds.Single(round => round.CupTreeRoundNumber == 2).Id.Value;
+            var competition = await scope.ServiceProvider.GetRequiredService<ICompetitionRepository>()
+                .GetByIdForUpdateAsync(new CompetitionId(competitionId));
+            destinationId = competition!.StageIds.Single(id => id.Value != sourceId).Value;
+        }
+
+        using (var route = await client.PutAsJsonAsync(
+                   $"/api/stages/{sourceId}/progression-rules",
+                   new ReplaceStageProgressionRulesRequest(
+                   [
+                       new ProgressionIntentRequest(
+                           IntentId: null,
+                           Order: 1,
+                           RoundId: finalRoundId,
+                           Outcome: ProgressionOutcome.Winner,
+                           DestinationStageId: destinationId)
+                   ]),
+                   HostJson.Options))
+        {
+            route.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        using (var refused = await client.PutAsJsonAsync(
+                   $"/api/stages/{sourceId}/cup-shape",
+                   new ReplaceCupShapeRequest(RoundCount: 3, ThirdPlace: false),
+                   HostJson.Options))
+        {
+            refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
+            var problem = await refused.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+            GetCode(problem!).Should().Be(StageErrorCodes.CupTreeHasProgressions);
+        }
+
+        using (var clear = await client.PutAsJsonAsync(
+                   $"/api/stages/{sourceId}/progression-rules",
+                   new ReplaceStageProgressionRulesRequest(Clear: true),
+                   HostJson.Options))
+        {
+            clear.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        using var accepted = await client.PutAsJsonAsync(
+            $"/api/stages/{sourceId}/cup-shape",
+            new ReplaceCupShapeRequest(RoundCount: 3, ThirdPlace: false),
+            HostJson.Options);
+        accepted.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client)

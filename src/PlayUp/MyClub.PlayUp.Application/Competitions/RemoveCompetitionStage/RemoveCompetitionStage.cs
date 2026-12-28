@@ -125,20 +125,15 @@ public static class RemoveCompetitionStage
             return 0;
         }
 
-        var kept = rules.Paths
-            .Where(path => !path.Destination.StageId.Equals(removedId))
-            .ToArray();
-        var removed = rules.Paths.Count - kept.Length;
+        var remaining = peer.ProgressionRulesWithout(path => path.Destination.StageId.Equals(removedId));
+        var removed = rules.Paths.Count - (remaining?.Paths.Count ?? 0);
         if (removed == 0)
         {
             return 0;
         }
 
         EnsurePeerExitRulesRemainStructureMutable(peer);
-        structure.ReplaceProgressionRules(
-            peer,
-            kept.Length == 0 ? null : new ProgressionRules(kept),
-            clock);
+        structure.ReplaceProgressionRules(peer, remaining, clock);
         return removed;
     }
 

@@ -29,7 +29,7 @@ internal static class StructureQualProgHubIntentsMapper
         ProgressionRules? rules) =>
         rules is null || rules.Paths.Count == 0
             ? null
-            : rules.Intents.Count > 0
+            : IntentsAccountForEveryPath(stage, rules)
                 ? MapPersistedProgressionIntents(stage, rules)
                 : MapLegacyProgressionPaths(stage, rules);
 
@@ -136,25 +136,19 @@ internal static class StructureQualProgHubIntentsMapper
         ];
     }
 
-    // Counts the stored paths, the same ones the population volume counts. A source pair and outcome
-    // identify one path, so round and outcome identify the intent. Without a cup tree, an intent
-    // expands over every pair.
+    // Intents that no longer match the tree would hide paths the population volume counts;
+    // such rules are read from their paths instead.
+    private static bool IntentsAccountForEveryPath(Stage stage, ProgressionRules rules) =>
+        rules.Intents.Count > 0
+        && rules.Intents.All(intent => stage.HasRound(intent.RoundId))
+        && rules.Paths.All(path => rules.Intents.Any(intent => IsProducedBy(stage, path, intent)));
+
+    // A source pair and outcome identify one path, so round and outcome identify the intent.
     private static int CountIntentPaths(Stage stage, ProgressionRules rules, ProgressionIntent intent) =>
-        rules.Paths.Count(path => path.Outcome == intent.Outcome && IsSourceOfRound(stage, path, intent.RoundId));
+        rules.Paths.Count(path => IsProducedBy(stage, path, intent));
 
-    private static bool IsSourceOfRound(Stage stage, ProgressionPath path, RoundId roundId)
-    {
-        if (stage.CupShape is not { } shape)
-        {
-            return true;
-        }
-
-        var pair = stage.BracketPairs.FirstOrDefault(candidate =>
-            string.Equals(candidate.PairKey, path.SourcePairKey, StringComparison.Ordinal));
-        return pair is not null
-               && CupBracketRoundMapping.ResolveRoundOwningPair(stage.Rounds, shape, stage.BracketPairs, pair)?.Id
-                   .Equals(roundId) == true;
-    }
+    private static bool IsProducedBy(Stage stage, ProgressionPath path, ProgressionIntent intent) =>
+        path.Outcome == intent.Outcome && stage.IsProgressionSource(path, intent.RoundId);
 
     private static List<StructureProgressionIntentDto> MapLegacyProgressionPaths(
         Stage stage,
@@ -165,7 +159,6 @@ internal static class StructureQualProgHubIntentsMapper
         // Group destinations share one intent. GroupId and MatchNumber stay out of the
         // coalesce key; destinationGroupIds follow Expand (BracketPair order).
         var groups = rules.Paths
-            .Where(path => CupTreeReadSupport.ShouldProjectProgressionPath(stage, path))
             .GroupBy(path => (
                 DestinationStageId: path.Destination.StageId.Value,
                 path.Outcome,
