@@ -14,7 +14,7 @@ alwaysApply: false
 | Lint | **Oxlint** | `--deny-warnings`; do **not** add ESLint in parallel |
 | Types | `tsc` (`npm run typecheck`: `tsc -p … --noEmit` on app and node configs; `npm run build`: `tsc -b`) | Strict via `tsconfig` |
 | CSS lint | **Stylelint** | `lint:css` — `src/**/*.css` (CI); README notes some legacy page CSS intentionally out of scope for DS-only rules |
-| Hygiene audits | `frontend:audit`, `i18n:audit:repo`, `css:audit`, `i18n:audit`, `tile:check` | Global + structure-scoped `scripts/`; not CI gates (F1 / F1bis / AUD-0001) |
+| Orphan CSS report | `frontend:audit` | Report-only orphan PlayUp CSS / classes (`scripts/frontend-css-orphans-audit.mjs`); not a CI gate |
 | Coverage | Vitest V8 | `test:coverage` — measurement only, no CI threshold |
 
 Commands: `AGENTS.md` (**Checks before a push**).

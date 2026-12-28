@@ -309,7 +309,7 @@ Put tiles in a `ChoiceTileGroup`. A single choice is a `radiogroup` (one tab sto
 - React: `SelectableTile` sets `data-selected` and optional `tone="error"` (`data-tone="error"` only — no injected layout). Page classes supply triggers, chevrons, and panels.
 - Compose: `className="<page-layout>"` + `selected` prop, or manual `ds-selectable-tile` + `data-selected="true|false"`.
 - Hover / selected recipes live only in the foundation file (brand default; `[data-tone='error'][data-selected='true']` uses destructive error chrome, never brand).
-- Hygiene audit: `npm run tile:check` (not a CI gate — see `playup-web-quality.mdc`).
+- Optional orphan CSS report: `npm run frontend:audit` (includes design-system sources; not a CI gate — see `playup-web-quality.mdc`).
 
 #### Tuile repliable (B)
 
