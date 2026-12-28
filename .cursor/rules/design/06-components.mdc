@@ -22,7 +22,6 @@ Search these before building anything new. Reference implementations live in
 | `Meter` | Capsule progress fill (+ optional marker) | `DesignSystem/web/src/components/Meter.tsx` |
 | `SelectionBar` | Multi-select count + icon toolbar | `DesignSystem/web/src/components/SelectionBar.tsx` |
 | `MatchRow` | One match, state-driven (score / time / pill / live) | `playup-ui/components/MatchRow.tsx` |
-| Match Hero | Match object header, 3 states (scheduled/live/finished) | `playup-ui/components/MatchHero.tsx` |
 | `TeamCrest` | Team initials block | `playup-ui/TeamCrest.tsx` |
 | Status pill | `ds-status` tones (success/attention/error/info/neutral/live) | design system CSS |
 | `Chip` | Fact / rule token (neutral, soft, accent, win/draw/loss) — ≠ Status | `DesignSystem/web/src/components/Chip.tsx` |
@@ -42,14 +41,7 @@ Search these before building anything new. Reference implementations live in
 | AttentionSituationRow | Product triage row (drawer + overview) | `shell/AttentionSituationRow.tsx` |
 | Buttons | `ds-btn--primary/secondary/ghost` — one primary per surface | design system CSS |
 | Shell rail / header | Unified navy chrome + canvas workspace | `foundations/shell.css`, `shell/` |
-| AttentionRow (D9) | Count + icon + label + action — Lab/MatchHub, ≠ SituationRow | `playup-ui/components/AttentionRow.tsx` |
-| Cycle line | Lifecycle progress (Préparation → … → Terminée) | `playup-ui/components/CycleLine.tsx` |
-| Overview reading | Hero number + label + cycle (Lab hero) | `playup-ui/components/OverviewReading.tsx` |
-| Overview next action | Prochaine action panel | `playup-ui/components/OverviewNextAction.tsx` |
-| Overview podium | Terminée Top-3 blocks | `playup-ui/components/OverviewPodium.tsx` |
-| Standings table | Full grid + zones + trends | `playup-ui/foundations/standings.css`, `StandingsLegend.tsx` |
-| Match round | Journée section in calendar | `playup-ui/components/MatchRound.tsx` |
-| Match round status | Journée state pill / live | `playup-ui/components/MatchRoundStatus.tsx` |
+| Standings table | Base table grid | `playup-ui/foundations/standings.css` |
 | Home brand | Accueil lockup + tagline | `playup-ui/components/HomeBrand.tsx` |
 | Interactive row | Clickable list row, hover A wash | `foundations/interactive-row.css` |
 

@@ -23,10 +23,9 @@ Stylesheet entry for Play'Up: `src/playup.css` (core → theme → recipes).
 | `PlayUpLockupMark`, `PlayUpWordmark`, `HomeBrand`, `foundations/brand.css`, `foundations/home.css` | Play'Up brand assets and Accueil                                                                   |
 | `TeamCrest`, `foundations/team-crest.css`, `mediaContentUrl`                                       | Sport team identity; Media URL is Play'Up API                                                      |
 | `TrendIcon`                                                                                        | 12° brand angle (Play'Up)                                                                          |
-| `MatchHero`, `MatchRound`, `MatchRoundStatus`, `MatchRow`, `foundations/match.css`                 | Match domain                                                                                       |
+| `MatchRow`, `foundations/match.css`                                                                | Match domain                                                                                       |
 | `LiveStatus`, `foundations/live.css`                                                               | Live match status (the `live` tone itself stays core)                                              |
-| `Overview*`, `CycleLine`, `AttentionGroup`, `AttentionRow`, `foundations/overview.css`             | Competition overview                                                                               |
-| `StandingsLegend`, `OutcomePoints`, `pointsBaremeWarning`, `foundations/standings.css`             | Standings and points rules                                                                         |
+| `OutcomePoints`, `pointsBaremeWarning`, `foundations/standings.css`                                | Standings and points rules                                                                         |
 | `EntryCell`, `entryCellListItemClassName`, `AlreadyPlacedStatus`                                   | Draw / entries domain                                                                              |
 | `WaitMark` (wrapper)                                                                               | Passes the Play'Up mark to the core `WaitMark mark={…}`                                            |
 | `icons/contentIcons`, `shellIcons`, `metaIcons`                                                    | Product vocabulary icons; generic ones re-exported from `DesignSystem/web/src/icons/coreIcons.tsx` |

@@ -18,11 +18,7 @@ import {
 import { PlayUpLockupMark } from '../playup-ui/PlayUpLockupMark';
 import { PlayUpWordmark } from '../playup-ui/PlayUpWordmark';
 import { TeamCrest } from '../playup-ui/TeamCrest';
-import { LabOverview } from './LabOverview';
 import { LabHome } from './LabHome';
-import { LabMatches } from './LabMatches';
-import { LabMatchSheet } from './LabMatchSheet';
-import { LabStandings } from './LabStandings';
 import { LabDialog } from './LabDialog';
 import { LabToast } from './LabToast';
 import { LabTooltip } from './LabTooltip';
@@ -31,7 +27,7 @@ import { LabForm } from './LabForm';
 import { LabRegulation } from './LabRegulation';
 import { LabStructurePageHead } from './LabStructurePageHead';
 import { LabButton } from './LabButton';
-import { LabWait, LabWaitAtom, type LabWaitKind } from './LabWait';
+import { LabWait, type LabWaitKind } from './LabWait';
 import {
   Toaster,
   Tooltip,
@@ -57,11 +53,6 @@ type LabView =
   | 'scrollbars'
   | 'form'
   | 'regulation'
-  | 'overview'
-  | 'overview-loading'
-  | 'matches'
-  | 'match'
-  | 'standings'
   | 'structure-pagehead';
 
 /**
@@ -73,7 +64,7 @@ type LabView =
  */
 export function DesignLabPage() {
   useThemeRoot();
-  const [view, setView] = useState<LabView>('overview');
+  const [view, setView] = useState<LabView>('structure-pagehead');
   const [lifecycle, setLifecycle] = useState<LabLifecycle>('live');
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [chromeVp, setChromeVp] = useState<LabChromeVp>('desktop');
@@ -234,13 +225,6 @@ export function DesignLabPage() {
               />
             ) : null}
             <main className="dlab-main ds-shell-workspace">
-              {view === 'overview' && <LabOverview lifecycle={lifecycle} />}
-              {view === 'overview-loading' && (
-                <LabWaitAtom kind={waitKind} scale="page" />
-              )}
-              {view === 'matches' && <LabMatches />}
-              {view === 'match' && <LabMatchSheet lifecycle={lifecycle} />}
-              {view === 'standings' && <LabStandings />}
               {view === 'structure-pagehead' && <LabStructurePageHead />}
             </main>
           </div>
@@ -266,11 +250,6 @@ const viewOptions: Array<{ key: LabView; label: string }> = [
   { key: 'scrollbars', label: 'Scrollbars' },
   { key: 'form', label: 'Form' },
   { key: 'regulation', label: 'Règlement' },
-  { key: 'overview', label: "Vue d'ensemble" },
-  { key: 'overview-loading', label: "Vue d'ensemble chargement" },
-  { key: 'matches', label: 'Matchs' },
-  { key: 'match', label: 'Fiche match' },
-  { key: 'standings', label: 'Classements' },
   { key: 'structure-pagehead', label: 'Structure PageHead' },
 ];
 
@@ -318,7 +297,7 @@ function LabBar({
   onChromeVp: (vp: LabChromeVp) => void;
   onThemePreference: (preference: ThemePreference) => void;
 }) {
-  const showWaitKind = view === 'home-loading' || view === 'overview-loading';
+  const showWaitKind = view === 'home-loading';
 
   return (
     <div className="dlab-bar">
@@ -438,7 +417,7 @@ const labNavGroups: Array<{
   id: string;
   label: string;
   items: Array<{
-    key: LabView | 'teams' | 'regulation';
+    key: string;
     label: string;
     icon: typeof OverviewNavIcon;
     dest?: LabView;
@@ -452,7 +431,6 @@ const labNavGroups: Array<{
         key: 'overview',
         label: "Vue d'ensemble",
         icon: OverviewNavIcon,
-        dest: 'overview',
       },
     ],
   },
@@ -470,13 +448,11 @@ const labNavGroups: Array<{
         key: 'matches',
         label: 'Calendrier & matchs',
         icon: MatchesNavIcon,
-        dest: 'matches',
       },
       {
         key: 'standings',
         label: 'Classements',
         icon: ClassementsNavIcon,
-        dest: 'standings',
       },
     ],
   },
@@ -526,10 +502,9 @@ function LabRail({
             <p className="ds-shell-rail__group-label">{group.label}</p>
             {group.items.map((item) => {
               const Icon = item.icon;
-              const railView = view === 'overview-loading' ? 'overview' : view;
               const isActive =
                 item.dest !== undefined &&
-                item.dest === railView &&
+                item.dest === view &&
                 item.key === item.dest;
               if (!item.dest) {
                 return (

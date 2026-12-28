@@ -322,14 +322,11 @@ Structure qualification, progression, and draw **previous runs** share one anato
 - **Retired runs (draw)** — page applies light `opacity` (~0.85) on the whole error tile, including when open; hover and focus-visible return to opacity 1. Open state uses a single 1px error border and light error tint (no stacked inset ring). Prefer `variant="outline"` badges in the header meta cluster. Do not use brand selection on `tone="error"` tiles.
 - **Debt** — extract a shared `DisclosureTile` and migrate Qual / Prog / Draw in a follow-up (not required for parity).
 
-## Attention rows (two models — do not merge)
+## Attention rows
 
-|       | `AttentionRow` (DS)                  | `AttentionSituationRow` (Shell)          |
-| ----- | ------------------------------------ | ---------------------------------------- |
-| Role  | D9 Lab / Match Hub count+icon recipe | Product triage from GET `/attention`     |
-| Where | Overview Lab, MatchHub needs-result  | AttentionDrawer + Vue d’ensemble preview |
+`AttentionSituationRow` (Shell) is the product triage row for GET `/attention`, used by the AttentionDrawer and the Vue d’ensemble preview.
 
-**Functional errors (V1 Structure / Tirage / Placement):** product surfaces use `Alert` / `Status` / PageHead note / Topology / dialog Incomplete — mapped by `functionalProblemPresentation`. Do **not** reuse Lab `AttentionRow` specimens as the product error pattern, and do **not** absorb construction blockers into AttentionDrawer (Q1).
+**Functional errors (V1 Structure / Tirage / Placement):** product surfaces use `Alert` / `Status` / PageHead note / Topology / dialog Incomplete — mapped by `functionalProblemPresentation`. Do **not** absorb construction blockers into AttentionDrawer (Q1).
 
 ## Form stack
 

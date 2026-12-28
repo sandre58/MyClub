@@ -67,55 +67,6 @@
   background: var(--color-error);
 }
 
-.pu-standings tr[data-rank='1'] .pu-standings__team-name {
-  font-weight: var(--font-weight-bold);
-}
-
-.pu-standings__team {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-}
-
-.pu-standings__team-name {
-  font-weight: var(--font-weight-semibold);
-}
-
 .pu-standings td.pts {
   font-weight: var(--font-weight-bold);
-}
-
-.pu-standings-penalty {
-  display: inline-block;
-  margin-left: var(--space-8);
-  padding: 1px var(--space-8);
-  border-radius: var(--radius-control);
-  background: var(--color-attention-soft);
-  color: var(--color-attention);
-  font-size: var(--text-meta);
-  font-weight: var(--font-weight-semibold);
-}
-
-.pu-standings-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-16);
-  font-size: var(--text-meta);
-  color: var(--color-text-secondary);
-}
-
-.pu-standings-legend__item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-}
-
-.pu-standings-legend__swatch {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 2px;
-}
-
-.pu-standings-legend--spaced {
-  margin-bottom: var(--space-12);
 }
