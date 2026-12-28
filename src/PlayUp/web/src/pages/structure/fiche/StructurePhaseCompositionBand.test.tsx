@@ -127,7 +127,6 @@ function renderBand(values: BandCase = {}) {
       provenanceByEntryId: new Map(),
       placedEntryIds: new Set(),
       placeProjections: new Map(),
-      sourcesVolume: 0,
       hasListContent: values.teamsHasListContent ?? false,
       presentation: values.teamsRuntimePresentation ?? { kind: 'list' },
       canCompose: false,

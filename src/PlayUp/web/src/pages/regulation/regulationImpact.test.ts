@@ -57,6 +57,7 @@ function boundStage(
     stageId: id,
     name: id,
     status: 'Draft',
+    receivesCompetitionDefaults: true,
     teamCount: 8,
     matchCount: 0,
     numberOfPeriods: 2,
@@ -186,7 +187,12 @@ describe('regulationImpact', () => {
       form({ durationPerPeriod: 40 }),
       {
         regulation: seed,
-        stages: [boundStage('1', { status: 'Running' })],
+        stages: [
+          boundStage('1', {
+            status: 'Running',
+            receivesCompetitionDefaults: false,
+          }),
+        ],
         status: 'Draft',
       },
     );
@@ -204,7 +210,13 @@ describe('regulationImpact', () => {
       form({ durationPerPeriod: 40 }),
       {
         regulation: seed,
-        stages: [boundStage('1'), boundStage('2', { status: 'Ready' })],
+        stages: [
+          boundStage('1'),
+          boundStage('2', {
+            status: 'Ready',
+            receivesCompetitionDefaults: false,
+          }),
+        ],
         status: 'Draft',
       },
     );
@@ -224,6 +236,7 @@ describe('regulationImpact', () => {
       stages: [
         boundStage('1', {
           status: 'Ready',
+          receivesCompetitionDefaults: false,
           defaultsBinding: {
             matchDuration: { isBound: true },
             extraTime: { isBound: false },

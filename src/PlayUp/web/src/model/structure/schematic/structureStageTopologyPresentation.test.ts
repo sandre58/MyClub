@@ -78,6 +78,7 @@ describe('stageWorstPresentedDiagnosticTone', () => {
     const s = stage({
       stageId: 'a',
       manualEntryCount: 0,
+      structureIssues: ['PopulationShortfall'],
       compositionCapacity: 8,
     });
     const data = view([s]);

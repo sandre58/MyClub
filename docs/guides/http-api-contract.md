@@ -289,6 +289,19 @@ Structure hub read (product name **Structure**). Wire DTO type: `StructureViewDt
 
 Each `stages[]` hub row includes **`lifecycle`** — Structure N2 cycle band (Prepare / Start / Complete). Organizer copy is SPA i18n; the wire carries **codes + facts** only.
 
+#### `stages[]` places, population and regulation defaults
+
+The Host owns these values for the **saved** phase; clients do not derive them from other fields. Gauges on an unsaved draft are client-side.
+
+| Field | Type | Notes |
+| :--- | :--- | :--- |
+| `compositionCapacity` | integer \| null | Places of the phase. Swiss: its team count. Root Championship: the competition entries. Fed Championship: the entries it expects. Groups / Cup: the form. Null when unknown (no gauge) |
+| `inboundPopulationCount` | integer | Entries promised by saved qualification and progression paths targeting the phase |
+| `expectedPopulationCount` | integer | Manual entries plus inbound |
+| `receivesCompetitionDefaults` | boolean | True when replacing the competition regulation updates the bound parts (`defaultsBinding`) of the phase, that is in `Draft` |
+
+The codes `PopulationShortfall` and `OverCapacityEdge` in `structureIssues` are the only shortfall / over-capacity verdict: `expectedPopulationCount` compared with `compositionCapacity`. They apply to root phases too, Championship and Swiss included.
+
 #### `stages[].lifecycle`
 
 | Field | When | Notes |

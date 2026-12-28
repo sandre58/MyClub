@@ -2139,6 +2139,7 @@ describe('StructurePage Structure hub', () => {
               status: 'Ready',
               compositionCapacity: 8,
               manualEntryCount: 0,
+              structureIssues: ['PopulationShortfall'],
             }),
           ],
           readiness: {

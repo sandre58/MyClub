@@ -84,31 +84,34 @@ export function CompositionMeter({
     );
   }
 
+  // The Host decides the verdict; the gap only words it.
+  const shortfall =
+    stage?.structureIssues?.includes('PopulationShortfall') === true;
+  const surplus = stage?.structureIssues?.includes('OverCapacityEdge') === true;
   const gap = entries - places;
   const state = occupancyMeterState(entries, places);
-  const gapDiagnosticTone =
-    gap < 0
-      ? structureDiagnosticPresentation('PopulationShortfall', {
+  const gapDiagnosticTone = shortfall
+    ? structureDiagnosticPresentation('PopulationShortfall', {
+        formatKind: stage?.formatKind,
+        stageStatus: stage?.status,
+        manualEntryCount: stage?.manualEntryCount ?? 0,
+      }).tone
+    : surplus
+      ? structureDiagnosticPresentation('OverCapacityEdge', {
           formatKind: stage?.formatKind,
           stageStatus: stage?.status,
-          manualEntryCount: stage?.manualEntryCount ?? 0,
         }).tone
-      : gap > 0
-        ? structureDiagnosticPresentation('OverCapacityEdge', {
-            formatKind: stage?.formatKind,
-            stageStatus: stage?.status,
-          }).tone
-        : null;
-  const shortfallTone = gap < 0 ? gapDiagnosticTone : null;
-  const showDeficitChrome = gap < 0 && shortfallTone === 'danger';
-  const draftIncomplete = gap < 0 && isDraftLikeStageStatus(stage?.status);
-  const pausedPopulationGap = gap < 0 && isSuspendedStageStatus(stage?.status);
+      : null;
+  const showDeficitChrome = shortfall && gapDiagnosticTone === 'danger';
+  const draftIncomplete = shortfall && isDraftLikeStageStatus(stage?.status);
+  const pausedPopulationGap =
+    shortfall && isSuspendedStageStatus(stage?.status);
   const pausedPopulationSurplus =
-    gap > 0 && isSuspendedStageStatus(stage?.status);
+    surplus && isSuspendedStageStatus(stage?.status);
   const assemblyClass = [
     'structure-assembly',
     showDeficitChrome ? 'structure-assembly--deficit' : null,
-    gap > 0 ? 'structure-assembly--over' : null,
+    surplus ? 'structure-assembly--over' : null,
     draftIncomplete ? 'structure-assembly--incomplete' : null,
     pausedPopulationGap || pausedPopulationSurplus
       ? 'structure-assembly--paused'
@@ -137,7 +140,7 @@ export function CompositionMeter({
             <span>{t('entries.meter.places')}</span>
             <strong>{places}</strong>
           </div>
-          {gap !== 0 ? (
+          {shortfall || surplus ? (
             <p
               className={
                 draftIncomplete
@@ -162,7 +165,7 @@ export function CompositionMeter({
                   />
                 </span>
               ) : null}
-              {gap < 0
+              {shortfall
                 ? pausedPopulationGap
                   ? t('entries.meter.shortfallPaused', { count: Math.abs(gap) })
                   : t('entries.meter.shortfall', { count: Math.abs(gap) })
@@ -180,7 +183,6 @@ export function RootEntriesRail({
   stage,
   entries,
   sources,
-  sourcesConfiguredVolume = 0,
   canCompose,
   onEditCompose,
   variant = 'default',
@@ -199,8 +201,6 @@ export function RootEntriesRail({
   entries: readonly StructureEntry[];
   /** Inbound Qualif/Prog rules (same rail as Affectation teams). */
   sources?: ReactNode;
-  /** Expected volume from inbound rules (promised Entries, not yet necessarily in CompositionEntries). */
-  sourcesConfiguredVolume?: number;
   canCompose?: boolean;
   onEditCompose?: () => void;
   variant?: 'default' | 'composition-band';
@@ -230,8 +230,6 @@ export function RootEntriesRail({
     return map;
   }, [inboundComposition]);
   const placeProjections = entryPlaceProjections ?? emptyPlaceProjections;
-  const fromManualEntries = stage.manualEntryCount ?? 0;
-  const fromFeeds = sourcesConfiguredVolume;
   const n = resolvePlacesN(stage);
   const runtimeMode = compositionTileMode !== 'prep';
   const ineligible = runtimeMode
@@ -241,7 +239,7 @@ export function RootEntriesRail({
     ? (stage.compositionPreviewNames ?? [])
     : (stage.manualEntryPreviewNames ?? []);
   // Population gauge always covers authoring alimentations (never runtime membership).
-  const meterEntries = fromManualEntries + fromFeeds;
+  const meterEntries = stage.expectedPopulationCount ?? 0;
   const composed = useMemo(
     () =>
       runtimeMode
@@ -261,9 +259,9 @@ export function RootEntriesRail({
     state = 'E4';
   } else if (meterEntries === 0) {
     state = 'E0';
-  } else if (meterEntries > n) {
+  } else if (stage.structureIssues?.includes('OverCapacityEdge')) {
     state = 'E3';
-  } else if (meterEntries < n) {
+  } else if (stage.structureIssues?.includes('PopulationShortfall')) {
     state = 'E1';
   } else {
     state = 'E2';

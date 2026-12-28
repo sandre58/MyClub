@@ -151,10 +151,20 @@ export function resolveCompositionPopulationMeterCopy(input: {
   current: number;
   capacity: number;
   presentationContext?: StructureDiagnosticPresentationContext;
+  /**
+   * Host verdict codes of the saved phase, when `current` is its expected
+   * population. Omitted for a gauge that only describes the engaged pool.
+   */
+  structureIssues?: readonly string[];
 }): StripMeterCopy {
-  const { t, current, capacity, presentationContext } = input;
+  const { t, current, capacity, presentationContext, structureIssues } = input;
   const gap = current - capacity;
-  if (gap === 0) {
+  const unreported =
+    structureIssues != null &&
+    !structureIssues.includes(
+      gap < 0 ? 'PopulationShortfall' : 'OverCapacityEdge',
+    );
+  if (gap === 0 || unreported) {
     return {
       text: t('composition.gauge.populationComplete'),
       kind: 'success',

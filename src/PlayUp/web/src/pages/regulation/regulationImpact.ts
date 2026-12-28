@@ -228,10 +228,6 @@ export type RegulationImpactPreview = {
   hasKeptOverrides: boolean;
 };
 
-function isEligibleForPropagation(status: string): boolean {
-  return status === 'Draft';
-}
-
 function inheritsAnyPart(
   stage: StructureStageHubSummary,
   parts: HeritablePartKey[],
@@ -315,8 +311,8 @@ export function buildRegulationImpactPreview(
     competitionOnly.entry ||
     competitionOnly.discipline;
 
-  const eligible = data.stages.filter((stage) =>
-    isEligibleForPropagation(stage.status),
+  const eligible = data.stages.filter(
+    (stage) => stage.receivesCompetitionDefaults === true,
   );
 
   const byPart: Partial<Record<HeritablePartKey, PartImpactCounts>> = {};

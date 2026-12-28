@@ -22,7 +22,7 @@ public sealed class StructurePresentedAttentionCollectorTests
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 9, 30, 12, 0, 0, TimeSpan.Zero));
 
     [Fact]
-    public void Collect_synthesizes_PopulationShortfall_when_occupancy_below_Places_N()
+    public void Collect_reports_PopulationShortfall_when_occupancy_below_Places_N()
     {
         var competition = CreateCompetition.Execute("U1 shortfall", _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
@@ -43,8 +43,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         var hub = view.Stages.Single();
         hub.CompositionCapacity.Should().Be(8);
 
-        StructurePopulationPresentation.ShouldSynthesizePopulationShortfall(view, hub, [])
-            .Should().BeTrue();
+        hub.StructureIssues.Should().Contain(CompetitionFlowAnalyzer.PopulationShortfall);
 
         var items = new List<NeedsAttentionItemDto>();
         StructurePresentedAttentionCollector.Collect(view, items);

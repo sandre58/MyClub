@@ -589,6 +589,11 @@ export function StructurePhaseFiche({
     <CompositionPopulationGauge
       current={populationMeterCurrent}
       capacity={placesN!}
+      structureIssues={
+        compositionTileMode === 'prep'
+          ? (stage.structureIssues ?? [])
+          : undefined
+      }
       presentationContext={{
         formatKind: stageDiagnosticContext.formatKind,
         stageStatus: stageDiagnosticContext.stageStatus,
@@ -912,7 +917,6 @@ export function StructurePhaseFiche({
                   provenanceByEntryId: entryProvenanceByEntryId,
                   placedEntryIds,
                   placeProjections: entryPlaceProjections,
-                  sourcesVolume: populationFeedVolume,
                   hasListContent: teamsHasListContent,
                   presentation: teamsRuntimePresentation,
                   canCompose: canComposeTeams,

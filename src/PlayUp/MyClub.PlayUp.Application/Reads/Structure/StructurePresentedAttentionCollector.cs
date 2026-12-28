@@ -175,7 +175,7 @@ public static class StructurePresentedAttentionCollector
     internal static IReadOnlyList<string> StagePresentedIssueCodes(
         StructureViewDto view,
         StructureStageHubSummaryDto stage) =>
-        StructurePresentedStageDiagnostics.ProjectPresentedStageIssueCodesFromStructure(view, stage);
+        StructurePresentedStageDiagnostics.ProjectPresentedStageIssueCodesFromStructure(stage);
 
     /// <summary>SPA: <c>projectPresentedStageIssueCodes</c>.</summary>
     internal static IReadOnlyList<string> ProjectPresentedStageIssueCodes(

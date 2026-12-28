@@ -135,7 +135,7 @@ export function StructureDrawDialog({
   const bracketPairs = overviewQuery.data?.bracketPairs ?? [];
   const drawList = draws ?? EMPTY_DRAWS;
   const poolCount = stage.compositionEntryCount ?? 0;
-  const placesN = stage.compositionCapacity ?? resolvePlacesN(stage);
+  const placesN = resolvePlacesN(stage);
 
   const [confirm, setConfirm] = useState<ConfirmKind | null>(null);
   const [confirmDrawId, setConfirmDrawId] = useState<string | null>(null);

@@ -45,7 +45,7 @@ function stage(
 }
 
 describe('resolveDestinationMeterCapacity (2c)', () => {
-  it('hides meter capacity for fed Championship/Swiss destinations', () => {
+  it('hides meter capacity for a fed Championship destination', () => {
     expect(
       resolveDestinationMeterCapacity(
         stage({
@@ -55,6 +55,9 @@ describe('resolveDestinationMeterCapacity (2c)', () => {
         }),
       ),
     ).toBeNull();
+  });
+
+  it('keeps the team count of a fed Swiss destination', () => {
     expect(
       resolveDestinationMeterCapacity(
         stage({
@@ -63,7 +66,7 @@ describe('resolveDestinationMeterCapacity (2c)', () => {
           isRootComposition: false,
         }),
       ),
-    ).toBeNull();
+    ).toBe(8);
   });
 
   it('keeps capacity for root Championship and for Groups/Cup destinations', () => {
@@ -91,29 +94,7 @@ describe('resolveDestinationMeterCapacity (2c)', () => {
 });
 
 describe('resolvePlacesN', () => {
-  it('prefers compositionCapacity', () => {
-    expect(
-      resolvePlacesN(
-        stage({ compositionCapacity: 16, slotCount: 8, formatKind: 'Cup' }),
-      ),
-    ).toBe(16);
-  });
-
-  it('Cup falls back to slotCount for mono-round', () => {
-    expect(
-      resolvePlacesN(stage({ formatKind: 'Cup', slotCount: 8, roundCount: 1 })),
-    ).toBe(8);
-  });
-
-  it('Cup multi-round derives entry places from full tree (14 → 8)', () => {
-    expect(
-      resolvePlacesN(
-        stage({ formatKind: 'Cup', slotCount: 14, roundCount: 3 }),
-      ),
-    ).toBe(8);
-  });
-
-  it('Cup prefers compositionCapacity over slotCount', () => {
+  it('reads compositionCapacity, whatever the form counts', () => {
     expect(
       resolvePlacesN(
         stage({
@@ -126,41 +107,20 @@ describe('resolvePlacesN', () => {
     ).toBe(8);
   });
 
-  it('Groups sums per-group capacities', () => {
+  it('is unknown without compositionCapacity: no client fallback', () => {
+    expect(
+      resolvePlacesN(stage({ formatKind: 'Cup', slotCount: 8, roundCount: 1 })),
+    ).toBeNull();
     expect(
       resolvePlacesN(
         stage({
           formatKind: 'Groups',
           groupCount: 2,
           groupCapacities: [3, 5],
-          numberOfPots: null,
-          teamCount: 0,
-        }),
-      ),
-    ).toBe(8);
-    expect(
-      resolvePlacesN(
-        stage({
-          formatKind: 'Groups',
-          groupCount: 3,
-          groupCapacities: [4, 4, 3],
-          teamCount: 0,
-        }),
-      ),
-    ).toBe(11);
-  });
-
-  it('Groups derives from groupCount × numberOfPots when capacity missing', () => {
-    expect(
-      resolvePlacesN(
-        stage({
-          formatKind: 'Groups',
-          groupCount: 4,
           numberOfPots: 4,
-          teamCount: 0,
         }),
       ),
-    ).toBe(16);
+    ).toBeNull();
   });
 });
 

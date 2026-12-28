@@ -1,5 +1,5 @@
 {
-  "stageId": "01a15833-75ea-7473-a6f2-53b15c874558",
+  "stageId": "01a2bbc1-57eb-7732-acd2-1a2010874566",
   "stageStatus": "Ready",
   "manualEntryCount": 7,
   "compositionEntryCount": 7,
@@ -13,13 +13,13 @@
   "participantsOccupyingCount": 8,
   "withdrawnEntryCount": 0,
   "isRosterComplete": false,
-  "structureIssues": ["SlotFeedMissing"],
+  "structureIssues": ["PopulationShortfall", "SlotFeedMissing"],
   "presentedIssueCodes": [
-    "SlotFeedMissing",
     "PopulationShortfall",
+    "SlotFeedMissing",
     "PhaseRosterIncomplete"
   ],
-  "presentedOnlyIssueCodes": ["PopulationShortfall", "PhaseRosterIncomplete"],
+  "presentedOnlyIssueCodes": ["PhaseRosterIncomplete"],
   "materializeDisabledReason": "PhaseRosterIncomplete",
   "lifecycleTransitionDisabledReasonCode": "PhaseRosterIncomplete"
 }

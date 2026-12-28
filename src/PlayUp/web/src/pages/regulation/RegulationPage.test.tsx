@@ -73,6 +73,7 @@ function groupesStage(
     numberOfLegs: null,
     aggregateScoring: null,
     formatKind: 'Groups',
+    receivesCompetitionDefaults: true,
     defaultsBinding: binding({}),
     ...overrides,
   };
@@ -118,6 +119,7 @@ function finaleStage(
       { rank: 2, outcome: 'Loser', sourcePairKey: 'FINAL-1' },
     ],
     formatKind: 'Cup',
+    receivesCompetitionDefaults: true,
     defaultsBinding: binding({
       extraTime: false,
       penaltyShootout: false,
@@ -930,8 +932,14 @@ describe('RegulationPage', () => {
     vi.mocked(fetchStructureView).mockResolvedValue(
       structureView({
         stages: [
-          groupesStage({ status: 'Running' }),
-          finaleStage({ status: 'Running' }),
+          groupesStage({
+            status: 'Running',
+            receivesCompetitionDefaults: false,
+          }),
+          finaleStage({
+            status: 'Running',
+            receivesCompetitionDefaults: false,
+          }),
         ],
       }),
     );

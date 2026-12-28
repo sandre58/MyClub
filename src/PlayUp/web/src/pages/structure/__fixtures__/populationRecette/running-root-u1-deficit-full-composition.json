@@ -1,5 +1,5 @@
 {
-  "stageId": "01a15833-7557-7ecb-8217-7eab97ca22ed",
+  "stageId": "01a2bbc1-575f-7c58-bb17-af8f7003c060",
   "stageStatus": "Running",
   "manualEntryCount": 7,
   "compositionEntryCount": 8,
@@ -13,9 +13,9 @@
   "participantsOccupyingCount": 8,
   "withdrawnEntryCount": 0,
   "isRosterComplete": true,
-  "structureIssues": [],
+  "structureIssues": ["PopulationShortfall"],
   "presentedIssueCodes": ["PopulationShortfall"],
-  "presentedOnlyIssueCodes": ["PopulationShortfall"],
+  "presentedOnlyIssueCodes": [],
   "materializeDisabledReason": "StructureNotMutable",
   "lifecycleTransitionDisabledReasonCode": null
 }
