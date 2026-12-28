@@ -178,7 +178,7 @@ export function StructureStripMatchesColumn({
   setDematerializeConfirmOpen: (open: boolean) => void;
   materializeConfirmOpen: boolean;
   setMaterializeConfirmOpen: (open: boolean) => void;
-  onOpenSwissPreview: (returnFocusRef: RefObject<HTMLElement | null>) => void;
+  onOpenSwissPreview: (returnFocusRef: RefObject<HTMLButtonElement | null>) => void;
   placement?: StructurePlacementOperationalSectionProps | null;
 }) {
   const { t } = useTranslation('structure');
@@ -495,7 +495,6 @@ export function StructureStripMatchesColumn({
                   <Button
                     variant="destructive"
                     size="sm"
-                    iconOnly
                     className="structure-operational-strip__dematerialize-btn structure-operational-strip__dematerialize-btn--icon"
                     disabled={disabled}
                     aria-label={dematerializeTitle}

@@ -45,14 +45,14 @@ export function StructureSinglePhaseBirth({
         <Button
           variant="primary"
           className="structure-phase-birth__more"
-          iconOnly
           aria-label={menuButtonLabel}
           aria-haspopup="menu"
           aria-expanded={open}
           disabled={disabled}
           onClick={() => setOpen((current) => !current)}
-          icon={<ChevronDownIcon size="sm" />}
-        />
+        >
+          <ChevronDownIcon size="sm" />
+        </Button>
       </span>
       <Popover
         open={open}
