@@ -80,9 +80,9 @@ export function StructurePhaseOperationalStrip({
     useState(false);
   const [materializeConfirmOpen, setMaterializeConfirmOpen] = useState(false);
   const [swissPreviewOpen, setSwissPreviewOpen] = useState(false);
-  const swissPreviewReturnRef = useRef<HTMLElement | null>(null);
+  const swissPreviewReturnRef = useRef<HTMLButtonElement | null>(null);
 
-  const openSwissPreview = (returnFocusRef: RefObject<HTMLElement | null>) => {
+  const openSwissPreview = (returnFocusRef: RefObject<HTMLButtonElement | null>) => {
     if ((stage.swissGenerateNextRound?.generatedRoundCount ?? 0) < 1) {
       return;
     }

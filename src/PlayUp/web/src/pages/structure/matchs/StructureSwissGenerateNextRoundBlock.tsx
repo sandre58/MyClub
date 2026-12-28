@@ -12,14 +12,14 @@ export function StructureSwissGenerateNextRoundBlock({
   disabledButtonDescribedBy = null,
 }: {
   stage: StructureStageHubSummary;
-  onOpenPreview: (returnFocusRef: RefObject<HTMLElement | null>) => void;
+  onOpenPreview: (returnFocusRef: RefObject<HTMLButtonElement | null>) => void;
   /** When true, ready state renders only the button wrap (parent supplies tile-dual). */
   dualRowEmbed?: boolean;
   /** When set, disabled generate button references this id (gauge legend in Matchs tile). */
   disabledButtonDescribedBy?: string | null;
 }) {
   const { t: tActions } = useTranslation('actions');
-  const buttonRef = useRef<HTMLSpanElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const readiness = stage.swissGenerateNextRound;
   if (readiness == null) {
     return null;
@@ -34,7 +34,10 @@ export function StructureSwissGenerateNextRoundBlock({
 
   const readyButton = (
     <span
-      ref={buttonRef}
+      ref={(node) => {
+        buttonRef.current =
+          node?.querySelector<HTMLButtonElement>('button') ?? null;
+      }}
       className="structure-operational-tile__action-wrap structure-operational-strip__materialize-action-wrap"
     >
       <Button
