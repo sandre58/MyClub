@@ -5,9 +5,11 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Reads;
@@ -110,12 +112,14 @@ public static class MatchReadAssembler
                 scheduledAt,
                 resourceId,
                 origin,
-                confrontation);
+                confrontation) with
+            { CanCorrectResult = CanCorrect(match, competition, stage) };
         }
 
         fixtureId = found.FixtureId.Value;
         legIndex = found.LegIndex;
         confrontation = TryAssembleConfrontation(stage, found.FixtureId, match, entries, fixtureMatches);
+        var resultEntry = TryAssembleResultEntry(stage, found.FixtureId, found.LegIndex, match, fixtureMatches);
 
         return BuildDetail(
             match,
@@ -125,7 +129,11 @@ public static class MatchReadAssembler
             scheduledAt,
             resourceId,
             origin,
-            confrontation);
+            confrontation) with
+        {
+            ResultEntry = resultEntry,
+            CanCorrectResult = CanCorrect(match, competition, stage)
+        };
     }
 
     /// <summary>
@@ -221,6 +229,69 @@ public static class MatchReadAssembler
                 matchesForFixture,
                 tieFormat,
                 entries);
+    }
+
+    private static bool CanCorrect(Match match, Competition competition, Stage stage) =>
+        match.Status == MatchStatus.Finished
+        && StagePhaseExploitationGuard.AllowsMatchOperation(competition.Status)
+        && StagePhaseExploitationGuard.AllowsSportiveExploitation(stage.Status);
+
+    private static MatchResultEntryOptionsDto? TryAssembleResultEntry(
+        Stage stage,
+        FixtureId fixtureId,
+        int legIndex,
+        Match match,
+        IReadOnlyList<Match>? fixtureMatches)
+    {
+        var fixture = stage.FindFixture(fixtureId);
+        var round = stage.Rounds.FirstOrDefault(r => r.Fixtures.Any(f => f.Id.Equals(fixtureId)));
+        if (fixture is null || round is null)
+        {
+            return null;
+        }
+
+        var expectedLegs = CupConfrontationMaterializer.ExpectedLegsForFixture(stage, fixture);
+        if (legIndex != expectedLegs)
+        {
+            return null;
+        }
+
+        var tieFormat = Stage.ResolveEffectiveTieFormat(round, stage.Regulation);
+        var condition = expectedLegs == TieFormat.SingleLeg
+            ? ShootoutCondition.SingleLeg
+            : TryReturnLegCondition(tieFormat, fixture, match, fixtureMatches);
+        var shootoutAllowed = tieFormat.PenaltyShootoutRule is not null;
+
+        var shootoutWhen = shootoutAllowed && condition is { } level ? ToDto(level) : null;
+
+        return new MatchResultEntryOptionsDto(tieFormat.ExtraTimeRule is not null, shootoutAllowed, shootoutWhen);
+    }
+
+    private static MatchShootoutConditionDto ToDto(ShootoutCondition condition)
+    {
+        var exactScore = condition.ExactScore is { } exact
+            ? new MatchScoreDto(exact.HomeGoals, exact.AwayGoals)
+            : null;
+        return new MatchShootoutConditionDto(condition.GoalDifference, exactScore);
+    }
+
+    private static ShootoutCondition? TryReturnLegCondition(
+        TieFormat tieFormat,
+        Fixture fixture,
+        Match returnLeg,
+        IReadOnlyList<Match>? fixtureMatches)
+    {
+        var firstLegId = fixture.Attachments.FirstOrDefault(a => a.LegIndex == 1)?.MatchId;
+        var firstLeg = fixtureMatches?.FirstOrDefault(m => m.Id.Equals(firstLegId));
+
+        if (firstLeg is not { Result: { } result, HomeEntryId: { } firstHome, AwayEntryId: { } firstAway }
+            || returnLeg is not { HomeEntryId: { } returnHome, AwayEntryId: { } returnAway })
+        {
+            return null;
+        }
+
+        var recorded = new FirstLegPlayResult(firstHome, firstAway, firstLeg.Status, result.Score, result.Type);
+        return ShootoutCondition.ForReturnLeg(tieFormat, recorded, returnHome, returnAway);
     }
 
     private static MatchDetailDto BuildDetail(

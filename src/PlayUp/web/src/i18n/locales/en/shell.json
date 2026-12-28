@@ -57,6 +57,7 @@
       "progressionConflict": "The target slot holds a different team than the one expected after progression.",
       "progressionConflictForm": "The path resolution on the stage does not match the team expected by progression.",
       "progressionPending": "The source match is finished but progression has not been applied yet.",
+      "tieUndecided": "No team wins the confrontation, so nobody advances from it. Correct the result of the deciding match.",
       "resolutionPerimeQualificationCoalesced": "Place {{slotKey}} holds a different team than expected ({{actualEntryName}} instead of {{expectedEntryName}})."
     }
   },

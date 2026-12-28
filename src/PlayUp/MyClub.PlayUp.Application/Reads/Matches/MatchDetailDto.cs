@@ -29,6 +29,10 @@ namespace MyClub.PlayUp.Application.Reads;
 /// <param name="RecordedSubstitutions">Ordered substitution facts.</param>
 /// <param name="RecordedDisciplinaryEvents">Disciplinary facts.</param>
 /// <param name="Confrontation">Two-leg confrontation readout when applicable.</param>
+/// <param name="ResultEntry">
+/// Extra time and shootout options; <see langword="null" /> outside the deciding leg of a round confrontation.
+/// </param>
+/// <param name="CanCorrectResult">The finished result may currently be corrected.</param>
 public sealed record MatchDetailDto(
     Guid MatchId,
     Guid CompetitionId,
@@ -47,4 +51,6 @@ public sealed record MatchDetailDto(
     IReadOnlyList<RecordedGoalDto>? RecordedGoals = null,
     IReadOnlyList<RecordedSubstitutionDto>? RecordedSubstitutions = null,
     IReadOnlyList<RecordedDisciplinaryEventDto>? RecordedDisciplinaryEvents = null,
-    MatchConfrontationDto? Confrontation = null);
+    MatchConfrontationDto? Confrontation = null,
+    MatchResultEntryOptionsDto? ResultEntry = null,
+    bool CanCorrectResult = false);

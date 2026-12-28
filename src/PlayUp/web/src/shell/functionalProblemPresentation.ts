@@ -108,6 +108,7 @@ const RUNTIME_ATTENTION = new Set([
   'QualificationConflict',
   'ProgressionPending',
   'ProgressionConflict',
+  'TieUndecided',
 ]);
 
 const DRAW_CREATE_BLOCKS = new Set([

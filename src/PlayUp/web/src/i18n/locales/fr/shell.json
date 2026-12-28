@@ -57,6 +57,7 @@
       "progressionConflict": "La place cible contient une autre équipe que celle attendue après la progression.",
       "progressionConflictForm": "La résolution de parcours sur la phase ne correspond pas à l’équipe attendue par la progression.",
       "progressionPending": "Le match source est terminé mais la progression n’a pas encore été appliquée.",
+      "tieUndecided": "Aucune équipe ne remporte la confrontation, personne n’en sort qualifié. Corrigez le résultat du match décisif.",
       "resolutionPerimeQualificationCoalesced": "La place {{slotKey}} contient une autre équipe que celle attendue ({{actualEntryName}} au lieu de {{expectedEntryName}})."
     }
   },

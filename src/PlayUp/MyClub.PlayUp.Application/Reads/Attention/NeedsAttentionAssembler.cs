@@ -45,6 +45,9 @@ public static class NeedsAttentionAssembler
     /// <summary>Progression destination occupied by a different entry than outcome implies.</summary>
     public const string SourceProgressionConflict = "ProgressionConflict";
 
+    /// <summary>Every leg of a round confrontation is over and no side wins it.</summary>
+    public const string SourceTieUndecided = "TieUndecided";
+
     /// <summary>
     /// Fewer Active entries than EntryRules.MinimumTeams during construction (Draft/Ready only).
     /// </summary>
@@ -157,6 +160,7 @@ public static class NeedsAttentionAssembler
                 coalescedQualificationSlots,
                 penaltiesByStage);
             CollectProgressionAttentions(stage, stages, matches, items);
+            CollectUndecidedTies(competition, stage, matches, items);
             CupTreeReadSupport.CollectCupFormFeedAttentions(stage, matches, items);
         }
 
@@ -466,6 +470,56 @@ public static class NeedsAttentionAssembler
             }
         }
     }
+
+    private static void CollectUndecidedTies(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<MatchAttentionSlice> matches,
+        List<NeedsAttentionItemDto> items)
+    {
+        // Once the result can no longer be corrected there is nothing left to do.
+        if (stage.Status == StageStatus.Completed
+            || !StagePhaseExploitationGuard.AllowsMatchOperation(competition.Status))
+        {
+            return;
+        }
+
+        foreach (var round in stage.Rounds)
+        {
+            foreach (var fixture in round.Fixtures)
+            {
+                // A tie nobody wins because of withdrawals is final: correcting a score cannot settle it.
+                if (!AllLegsFinished(fixture, matches) || HasWithdrawalLeg(fixture, matches))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    _ = FixtureOutcomeResolver.Resolve(
+                        Stage.ResolveEffectiveTieFormat(round, stage.Regulation),
+                        FixtureConfrontationSnapshotAssembler.Assemble(fixture, matches));
+                }
+                catch (DomainException exception) when (exception.Code == StageErrorCodes.FixtureOutcomeUndecided)
+                {
+                    items.Add(new NeedsAttentionItemDto(
+                        SourceTieUndecided,
+                        SeverityBlocking,
+                        "Match",
+                        fixture.Attachments.MaxBy(a => a.LegIndex)!.MatchId.Value.ToString(),
+                        new Dictionary<string, string> { ["stageId"] = stage.Id.Value.ToString() }));
+                }
+                catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
+                {
+                    // Any other failure is a configuration or data problem, not a tie to settle.
+                }
+            }
+        }
+    }
+
+    private static bool HasWithdrawalLeg(Fixture fixture, IReadOnlyList<MatchAttentionSlice> matches) =>
+        matches.Any(match => fixture.Attachments.Any(attachment => attachment.MatchId.Equals(match.Id))
+                             && match.Result?.Type is ResultType.Forfeit or ResultType.WalkOver);
 
     /// <summary>
     /// Resolves the execution fixture for a structural SourcePairKey (Cup = PairKey).

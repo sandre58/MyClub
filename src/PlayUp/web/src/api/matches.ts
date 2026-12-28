@@ -43,6 +43,14 @@ export function finishMatch(
   return postNoContent(`/matches/${matchId}/finish`, request);
 }
 
+/** PUT /api/matches/{id}/result → 204 (finished matches only). */
+export function correctMatchResult(
+  matchId: string,
+  request: FinishMatchRequest,
+): Promise<void> {
+  return sendNoContent('PUT', `/matches/${matchId}/result`, request);
+}
+
 /** PUT /api/matches/{id}/running-score → 204 (Live only; absolute). */
 export function setRunningScore(
   matchId: string,

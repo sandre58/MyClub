@@ -116,6 +116,8 @@ public static class CompletionAnalyzer
                 case NeedsAttentionAssembler.SourceInsufficientParticipants:
                 // Population-shortfall signal on Structure — not an unresolved sporting operation.
                 case CompetitionFlowAnalyzer.PopulationShortfall:
+                // An undecided tie is reported to the organizer but does not hold back completion.
+                case NeedsAttentionAssembler.SourceTieUndecided:
                     continue;
             }
 

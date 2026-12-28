@@ -68,7 +68,7 @@ public sealed partial class UseCaseExecutor
 
     private static void EnsureStatusAllowsMatchOperation(CompetitionStatus status)
     {
-        if (status is CompetitionStatus.Completed or CompetitionStatus.Archived)
+        if (!StagePhaseExploitationGuard.AllowsMatchOperation(status))
         {
             throw new ApplicationFailureException(
                 $"Match operations are not allowed when competition is '{status}'.",
