@@ -441,7 +441,7 @@ public static class MatchReadAssembler
         var index = new Dictionary<MatchId, FixturePlacement>();
         var sequence = 0;
 
-        foreach (var round in stage.Rounds)
+        foreach (var round in CupTreeReadSupport.RoundsInFormOrder(stage))
         {
             foreach (var fixture in round.Fixtures)
             {

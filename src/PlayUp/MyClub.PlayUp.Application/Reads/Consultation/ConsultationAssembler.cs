@@ -311,7 +311,7 @@ public static class ConsultationAssembler
                     [.. matchday.Fixtures.Select(MapFixture)]))
                 .ToArray();
 
-            var rounds = stage.Rounds
+            var rounds = CupTreeReadSupport.RoundsInFormOrder(stage)
                 .Select(round => new ConsultationRoundStructureDto(
                     round.Id.Value,
                     round.Name,

@@ -84,12 +84,13 @@ public static partial class OverviewAssembler
 
         // Stage StandingRules when classifying; otherwise competition defaults  for display.
         var standing = (reference.Regulation.StandingRules ?? competition.Regulation.StandingRules).Points;
-        var entryRound = reference.Rounds.Count > 0 ? reference.Rounds[0] : null;
+        var roundsInOrder = CupTreeReadSupport.RoundsInFormOrder(reference);
+        var entryRound = roundsInOrder.Count > 0 ? roundsInOrder[0] : null;
         var tie = entryRound is not null
             ? Stage.ResolveEffectiveTieFormat(entryRound, reference.Regulation)
             : Stage.ResolveEffectiveDefault(reference.Regulation);
-        var variesByRound = reference.Rounds.Count > 1
-                            && reference.Rounds
+        var variesByRound = roundsInOrder.Count > 1
+                            && roundsInOrder
                                 .Select(round => Stage.ResolveEffectiveTieFormat(round, reference.Regulation))
                                 .DistinctBy(format => (
                                     format.NumberOfLegs,
