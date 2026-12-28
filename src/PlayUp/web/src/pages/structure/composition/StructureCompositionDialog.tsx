@@ -10,7 +10,7 @@ import { replaceStageManualEntries } from '../../../api';
 import { Chip } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
-import { Dialog } from '@myclub/design-system';
+import { Button, Dialog } from '@myclub/design-system';
 import { TextLink } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import {
@@ -351,30 +351,28 @@ export function StructureCompositionDialog({
         }
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--secondary"
+            <Button
+              variant="secondary"
               disabled={saveMutation.isPending || discardOpen}
               onClick={requestClose}
+              icon={<CloseIcon size="sm" />}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
-              type="button"
-              className="ds-btn ds-btn--primary"
+            </Button>
+            <Button
+              variant="primary"
               disabled={saveMutation.isPending || !dirty}
               onClick={() => saveMutation.mutate()}
+              icon={
+                saveMutation.isPending ? undefined : <CheckIcon size="sm" />
+              }
             >
               {saveMutation.isPending ? (
                 <PendingLabel>{t('composition.saving')}</PendingLabel>
               ) : (
-                <>
-                  <CheckIcon size="sm" />
-                  {t('composition.save')}
-                </>
+                t('composition.save')
               )}
-            </button>
+            </Button>
           </>
         }
       >
@@ -444,15 +442,15 @@ export function StructureCompositionDialog({
                   />
                 </span>
               </label>
-              <button
-                type="button"
-                className="ds-btn ds-btn--ghost structure-composition__select-all"
+              <Button
+                variant="ghost"
+                className="structure-composition__select-all"
                 disabled={!canSelectAll || saveMutation.isPending}
                 onClick={selectAllFiltered}
+                icon={<ListChecksIcon size="sm" />}
               >
-                <ListChecksIcon size="sm" />
                 {t('composition.selectAll')}
-              </button>
+              </Button>
             </div>
           </div>
 

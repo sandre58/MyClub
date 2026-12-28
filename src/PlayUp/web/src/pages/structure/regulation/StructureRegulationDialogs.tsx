@@ -3,6 +3,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { replaceStageDrawRules } from '../../../api';
 import { Alert } from '@myclub/design-system';
+import { Button } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
 import { ChoiceTileGroup } from '@myclub/design-system';
@@ -177,31 +178,31 @@ export function DrawRulesDialog({
         trapFocus={!discardOpen}
         footer={
           <>
-            <button
+            <Button
               type="button"
-              className="ds-btn ds-btn--ghost"
+              variant="ghost"
+              icon={<CloseIcon size="sm" />}
               onClick={requestClose}
               disabled={busy || discardOpen}
             >
-              <CloseIcon size="sm" />
               {rulesLocked ? tCommon('close') : tCommon('cancel')}
-            </button>
+            </Button>
             {rulesLocked ? null : (
-              <button
+              <Button
                 type="submit"
                 form={formId}
-                className="ds-btn ds-btn--primary"
+                variant="primary"
                 disabled={busy || discardOpen || !canSave}
+                icon={
+                  saveMutation.isPending ? undefined : <CheckIcon size="sm" />
+                }
               >
                 {saveMutation.isPending ? (
                   <PendingLabel>{t('regulation.saving')}</PendingLabel>
                 ) : (
-                  <>
-                    <CheckIcon size="sm" />
-                    {saveLabel}
-                  </>
+                  saveLabel
                 )}
-              </button>
+              </Button>
             )}
           </>
         }

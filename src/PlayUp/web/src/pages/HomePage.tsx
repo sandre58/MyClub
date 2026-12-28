@@ -9,6 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { createCompetition, fetchCompetitions } from '../api';
+import { Button } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { useOpenEdge } from '@myclub/design-system';
@@ -129,15 +130,18 @@ function CreateButton({
   buttonRef?: RefObject<HTMLButtonElement | null>;
 }) {
   return (
-    <button
-      ref={buttonRef}
-      type="button"
-      className="ds-btn ds-btn--primary"
-      onClick={onClick}
+    <span
+      ref={(node) => {
+        const button = node?.querySelector<HTMLButtonElement>('button') ?? null;
+        if (buttonRef) {
+          buttonRef.current = button;
+        }
+      }}
     >
-      <PlusIcon size="sm" />
-      {label}
-    </button>
+      <Button variant="primary" icon={<PlusIcon size="sm" />} onClick={onClick}>
+        {label}
+      </Button>
+    </span>
   );
 }
 
@@ -276,30 +280,27 @@ function CreateCompetitionDialog({
       size="sm"
       footer={
         <>
-          <button
-            type="button"
-            className="ds-btn ds-btn--ghost"
+          <Button
+            variant="ghost"
             disabled={mutation.isPending}
+            icon={<CloseIcon size="sm" />}
             onClick={onClose}
           >
-            <CloseIcon size="sm" />
             {tCommon('cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             form={formId}
-            className="ds-btn ds-btn--primary"
+            variant="primary"
             disabled={!canSubmit}
+            icon={mutation.isPending ? undefined : <PlusIcon size="sm" />}
           >
             {mutation.isPending ? (
               <PendingLabel>{t('create.submitting')}</PendingLabel>
             ) : (
-              <>
-                <PlusIcon size="sm" />
-                {t('create.submit')}
-              </>
+              t('create.submit')
             )}
-          </button>
+          </Button>
         </>
       }
       footerStatus={

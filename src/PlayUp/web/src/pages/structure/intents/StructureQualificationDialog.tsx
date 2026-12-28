@@ -15,7 +15,7 @@ import {
   fetchStageSchematic,
   replaceStageQualificationRules,
 } from '../../../api';
-import { Alert } from '@myclub/design-system';
+import { Alert, Button } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
@@ -532,30 +532,26 @@ export function StructureQualificationDialog({
         }
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--secondary"
+            <Button
+              variant="secondary"
               disabled={mutation.isPending || discardOpen}
               onClick={requestClose}
+              icon={<CloseIcon size="sm" />}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
-              type="button"
-              className="ds-btn ds-btn--primary"
+            </Button>
+            <Button
+              variant="primary"
               disabled={!canSave || !dirty}
               onClick={() => mutation.mutate()}
+              icon={mutation.isPending ? undefined : <CheckIcon size="sm" />}
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('qualification.saving')}</PendingLabel>
               ) : (
-                <>
-                  <CheckIcon size="sm" />
-                  {t('qualification.save')}
-                </>
+                t('qualification.save')
               )}
-            </button>
+            </Button>
           </>
         }
       >
@@ -583,17 +579,16 @@ export function StructureQualificationDialog({
                 </span>
               </div>
             </div>
-            <button
-              type="button"
-              className="ds-btn ds-btn--primary"
+            <Button
+              variant="primary"
               disabled={
                 !sessionReady || peerStages.length === 0 || mutation.isPending
               }
               onClick={addIntent}
+              icon={<PlusIcon size="sm" />}
             >
-              <PlusIcon size="sm" />
-              <span>{t('qualification.add')}</span>
-            </button>
+              {t('qualification.add')}
+            </Button>
           </div>
 
           {sessionReady &&
@@ -806,18 +801,18 @@ export function StructureQualificationDialog({
                             <ChevronDownIcon size="sm" />
                           </span>
                         </button>
-                        <button
-                          type="button"
-                          className="ds-btn ds-btn--ghost ds-btn--destructive ds-icon-button structure-qualification__trash"
+                        <Button
+                          variant="ghost"
+                          className="ds-btn--destructive structure-qualification__trash"
+                          iconOnly
                           aria-label={t('qualification.remove')}
                           disabled={mutation.isPending}
                           onClick={(event) => {
                             event.stopPropagation();
                             removeIntent(intent.id);
                           }}
-                        >
-                          <TrashIcon size="sm" />
-                        </button>
+                          icon={<TrashIcon size="sm" />}
+                        />
                       </div>
 
                       {isExpanded ? (

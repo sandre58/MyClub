@@ -7,7 +7,7 @@ import {
   fetchStageOverview,
   isStageDrawLaunchRefusalError,
 } from '../../../api';
-import { Alert } from '@myclub/design-system';
+import { Alert, Button } from '@myclub/design-system';
 import { WaitMark } from '../../../playup-ui/components/WaitMark';
 import { Status } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
@@ -483,9 +483,8 @@ export function StructureDrawDialog({
             }}
           >
             {activeDraw != null && canAbandon ? (
-              <button
-                type="button"
-                className="ds-btn ds-btn--destructive"
+              <Button
+                variant="destructive"
                 disabled={busy}
                 onClick={() => {
                   createMutation.reset();
@@ -500,12 +499,11 @@ export function StructureDrawDialog({
                     {tDraw('abandon')}
                   </>
                 )}
-              </button>
+              </Button>
             ) : null}
             {activeDraw != null && canCancelApplied ? (
-              <button
-                type="button"
-                className="ds-btn ds-btn--destructive"
+              <Button
+                variant="destructive"
                 disabled={busy}
                 onClick={() => {
                   createMutation.reset();
@@ -520,12 +518,11 @@ export function StructureDrawDialog({
                     {tDraw('cancelAppliedDraw')}
                   </>
                 )}
-              </button>
+              </Button>
             ) : null}
             {releaseTarget ? (
-              <button
-                type="button"
-                className="ds-btn ds-btn--secondary"
+              <Button
+                variant="secondary"
                 data-action="release-draw-placements"
                 disabled={busy || releaseFooterBlocked}
                 onClick={() => {
@@ -545,12 +542,11 @@ export function StructureDrawDialog({
                     )}
                   </>
                 )}
-              </button>
+              </Button>
             ) : null}
             {activeDraw != null && canRerun ? (
-              <button
-                type="button"
-                className="ds-btn ds-btn--secondary"
+              <Button
+                variant="secondary"
                 disabled={busy}
                 onClick={() => {
                   createMutation.reset();
@@ -565,25 +561,23 @@ export function StructureDrawDialog({
                     {tDraw('rerun')}
                   </>
                 )}
-              </button>
+              </Button>
             ) : null}
             {showLaunch ? (
               createBlockedShort != null ? (
                 <Tooltip content={createBlockedShort}>
-                  <button
-                    type="button"
-                    className="ds-btn ds-btn--primary"
+                  <Button
+                    variant="primary"
                     disabled
                     aria-label={t('fiche.drawWorkflow.create')}
                   >
                     <RandomIcon size="sm" />
                     {t('fiche.drawWorkflow.create')}
-                  </button>
+                  </Button>
                 </Tooltip>
               ) : (
-                <button
-                  type="button"
-                  className="ds-btn ds-btn--primary"
+                <Button
+                  variant="primary"
                   data-draw-run-trigger="launch"
                   disabled={busy || !canLaunch}
                   onClick={() => {
@@ -607,13 +601,12 @@ export function StructureDrawDialog({
                       {t('fiche.drawWorkflow.create')}
                     </>
                   )}
-                </button>
+                </Button>
               )
             ) : null}
             {activeDraw != null && canValidate ? (
-              <button
-                type="button"
-                className="ds-btn ds-btn--primary"
+              <Button
+                variant="primary"
                 disabled={busy}
                 onClick={() => {
                   createMutation.reset();
@@ -629,12 +622,11 @@ export function StructureDrawDialog({
                     {tDraw('validate')}
                   </>
                 )}
-              </button>
+              </Button>
             ) : null}
             {activeDraw != null && canApplyResume ? (
-              <button
-                type="button"
-                className="ds-btn ds-btn--primary"
+              <Button
+                variant="primary"
                 disabled={busy}
                 onClick={() => {
                   createMutation.reset();
@@ -649,12 +641,11 @@ export function StructureDrawDialog({
                     {tDraw('apply')}
                   </>
                 )}
-              </button>
+              </Button>
             ) : null}
             {activeDraw != null && canRedo ? (
-              <button
-                type="button"
-                className="ds-btn ds-btn--primary"
+              <Button
+                variant="primary"
                 disabled={busy}
                 onClick={() => {
                   createMutation.reset();
@@ -669,7 +660,7 @@ export function StructureDrawDialog({
                     {tDraw('redo')}
                   </>
                 )}
-              </button>
+              </Button>
             ) : null}
           </div>
         }

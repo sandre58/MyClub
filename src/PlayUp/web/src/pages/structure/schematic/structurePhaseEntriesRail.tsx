@@ -4,7 +4,7 @@ import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FoldableTeamList } from './FoldableTeamList';
 import { resolutionOccupantNeedsBadge } from '../../../model/structure/resolution/structureResolutionOccupants';
-import { Tooltip } from '@myclub/design-system';
+import { Button, Tooltip } from '@myclub/design-system';
 import {
   EmptySelectionIcon,
   PencilIcon,
@@ -56,9 +56,6 @@ import {
 } from '../../../model/structure/resolution/structureResolutionOccupants';
 
 const emptyPlaceProjections = new Map<string, EntryPlaceProjection>();
-
-const compactIcon =
-  'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact';
 
 /** Cardinality gauge — expected Population vs Places N (phase-aware chrome). */
 export function CompositionMeter({
@@ -287,14 +284,14 @@ export function RootEntriesRail({
   const manualEntriesEdit =
     canCompose && onEditCompose ? (
       <Tooltip content={manualEntriesActionLabel}>
-        <button
-          type="button"
-          className={compactIcon}
+        <Button
+          variant="ghost"
+          iconOnly
+          iconDensity="compact"
           aria-label={manualEntriesActionLabel}
           onClick={onEditCompose}
-        >
-          {hasTeams ? <PencilIcon size="sm" /> : <PlusIcon size="sm" />}
-        </button>
+          icon={hasTeams ? <PencilIcon size="sm" /> : <PlusIcon size="sm" />}
+        />
       </Tooltip>
     ) : null;
 

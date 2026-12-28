@@ -2,6 +2,7 @@ import { useQuery, useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
+import { Button } from '@myclub/design-system';
 
 import {
   previewDefinitiveResolutionRelease,
@@ -117,15 +118,15 @@ export function StructureDefinitiveReleaseBanner({
               </div>
             ) : null}
             {row.count > 0 ? (
-              <button
-                type="button"
-                className="ds-btn ds-btn--destructive ds-btn--sm"
+              <Button
+                variant="destructive"
+                size="sm"
                 onClick={() =>
                   setSession({ sourceId: row.sourceId, preview: row.preview })
                 }
               >
                 {t('resolution.definitiveRelease.release')}
-              </button>
+              </Button>
             ) : null}
           </section>
         ))}

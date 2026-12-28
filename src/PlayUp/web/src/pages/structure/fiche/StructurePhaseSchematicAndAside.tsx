@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { fetchMatchesByStage } from '../../../api';
 import { queryKeys } from '../../../queryKeys';
 import { GradientSeparator } from '@myclub/design-system';
-import { Tooltip } from '@myclub/design-system';
+import { Button, Tooltip } from '@myclub/design-system';
 import {
   ArrowRightIcon,
   AttributionIcon,
@@ -190,14 +190,15 @@ export function StructurePhaseSchematicAndAside({
               ) : null}
               {canRebuild ? (
                 <Tooltip content={t('fiche.editForme')}>
-                  <button
-                    type="button"
-                    className="ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact structure-phase-hero__edit-forme"
+                  <Button
+                    variant="ghost"
+                    iconOnly
+                    iconDensity="compact"
+                    className="structure-phase-hero__edit-forme"
                     aria-label={t('fiche.editForme')}
                     onClick={onOpenSkeleton}
-                  >
-                    <SettingsIcon size="sm" />
-                  </button>
+                    icon={<SettingsIcon size="sm" />}
+                  />
                 </Tooltip>
               ) : null}
             </div>

@@ -5,7 +5,7 @@
 
 import { useId, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChoiceTile } from '@myclub/design-system';
+import { Button, ChoiceTile } from '@myclub/design-system';
 import { ChoiceTileGroup } from '@myclub/design-system';
 import { Select } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
@@ -174,9 +174,8 @@ export function SwissCaseDestinationChoice({
                 {t(`${copy}.placeFillHint`)}
               </span>
               <Tooltip content={t(`${copy}.placeFillHint`)}>
-                <button
-                  type="button"
-                  className="ds-btn ds-btn--ghost"
+                <Button
+                  variant="ghost"
                   aria-describedby={fillHintId}
                   disabled={(() => {
                     const emptyCount = keys.filter((key) => !key.trim()).length;
@@ -192,10 +191,10 @@ export function SwissCaseDestinationChoice({
                   onClick={() =>
                     onSlotKeys(fillEmptyPlaceSlotKeys(keys, enabledIds))
                   }
+                  icon={<ListPlusIcon size="sm" />}
                 >
-                  <ListPlusIcon size="sm" />
                   {t(`${copy}.placeFillEmpties`)}
-                </button>
+                </Button>
               </Tooltip>
             </span>
           </div>

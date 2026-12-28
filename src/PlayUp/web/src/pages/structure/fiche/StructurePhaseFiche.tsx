@@ -19,8 +19,7 @@ import {
   fetchStageSchematic,
   renameStage,
 } from '../../../api';
-import { ConfirmDialog } from '@myclub/design-system';
-import { Tooltip } from '@myclub/design-system';
+import { Button, ConfirmDialog, Tooltip } from '@myclub/design-system';
 import {
   GroupsFormatIcon,
   LayersIcon,
@@ -71,7 +70,6 @@ import {
 } from '../../../model/structure/composition/structurePhaseFeeds';
 import { CompositionPopulationGauge } from '../composition/CompositionPopulationGauge';
 import { CompositionInboundResolvedGauge } from '../shared/CompositionInboundResolvedGauge';
-import { compactIcon } from '../shared/compactIconClassName';
 import { StructurePhaseCompositionBand } from './StructurePhaseCompositionBand';
 import { CompositionQualifiersResolvedMeta } from '../composition/CompositionQualifiersResolvedMeta';
 import { ExitKindMenu } from '../schematic/StructurePhaseRails';
@@ -726,30 +724,31 @@ export function StructurePhaseFiche({
       }
     : null;
   const compositionEmptyAction = canComposeTeams ? (
-    <button
-      type="button"
-      className="ds-btn ds-btn--primary"
+    <Button
+      variant="primary"
       onClick={() => openCompose(false)}
+      icon={<PlusIcon size="sm" aria-hidden="true" />}
     >
-      <PlusIcon size="sm" aria-hidden="true" />
       {t('entries.addAffectation')}
-    </button>
+    </Button>
   ) : null;
 
   const compositionComposeToolbar = canComposeTeams ? (
     <Tooltip content={teamsComposeActionLabel}>
-      <button
-        type="button"
-        className={compactIcon}
+      <Button
+        variant="ghost"
+        iconOnly
+        iconDensity="compact"
         aria-label={teamsComposeActionLabel}
         onClick={() => openCompose(false)}
-      >
-        {teamsHasListContent ? (
-          <PencilIcon size="sm" />
-        ) : (
-          <PlusIcon size="sm" />
-        )}
-      </button>
+        icon={
+          teamsHasListContent ? (
+            <PencilIcon size="sm" />
+          ) : (
+            <PlusIcon size="sm" />
+          )
+        }
+      />
     </Tooltip>
   ) : null;
   // Overflow removed — Edit/Delete live in the header toolbar.
@@ -765,14 +764,14 @@ export function StructurePhaseFiche({
     const kind: ExitKind = canEditQualif ? 'qualification' : 'progression';
     return (
       <Tooltip content={t('fiche.addExit')}>
-        <button
-          type="button"
-          className={compactIcon}
+        <Button
+          variant="ghost"
+          iconOnly
+          iconDensity="compact"
           aria-label={t('fiche.addExit')}
           onClick={() => openExitEdit(kind)}
-        >
-          <PlusIcon size="sm" />
-        </button>
+          icon={<PlusIcon size="sm" />}
+        />
       </Tooltip>
     );
   })();
@@ -782,28 +781,28 @@ export function StructurePhaseFiche({
       if (!canEditPlacement) return undefined;
       return (
         <Tooltip content={t('fiche.edit')}>
-          <button
-            type="button"
-            className={compactIcon}
+          <Button
+            variant="ghost"
+            iconOnly
+            iconDensity="compact"
             aria-label={t('fiche.edit')}
             onClick={() => setEdit('placement')}
-          >
-            <PencilIcon size="sm" />
-          </button>
+            icon={<PencilIcon size="sm" />}
+          />
         </Tooltip>
       );
     }
     if (!canCreateAttribution) return undefined;
     return (
       <Tooltip content={t('fiche.addAttribution')}>
-        <button
-          type="button"
-          className={compactIcon}
+        <Button
+          variant="ghost"
+          iconOnly
+          iconDensity="compact"
           aria-label={t('fiche.addAttribution')}
           onClick={() => setEdit('placement')}
-        >
-          <PlusIcon size="sm" />
-        </button>
+          icon={<PlusIcon size="sm" />}
+        />
       </Tooltip>
     );
   })();
@@ -827,7 +826,6 @@ export function StructurePhaseFiche({
           nameDraft={nameDraft}
           renameMutation={renameMutation}
           canRename={canRename && !isCompletedStage}
-          compactIcon={compactIcon}
           onNameDraftChange={setNameDraft}
           onBeginRename={beginRename}
           onCancelRename={cancelRename}
@@ -837,13 +835,13 @@ export function StructurePhaseFiche({
         {drawOverviewFailed ? (
           <>
             <ErrorState error={drawOverviewQuery.error} />
-            <button
-              type="button"
-              className="ds-btn ds-btn--secondary ds-btn--sm"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => void drawOverviewQuery.refetch()}
             >
               {tCommon('unexpectedError.retry')}
-            </button>
+            </Button>
           </>
         ) : null}
 

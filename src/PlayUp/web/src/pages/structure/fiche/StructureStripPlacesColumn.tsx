@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { DropDownButton } from '@myclub/design-system';
+import { Button, DropDownButton } from '@myclub/design-system';
 import { RatioMessageGauge } from '@myclub/design-system';
 import { PersonIcon } from '../../../playup-ui/icons/contentIcons';
 import type { StructurePlacementOperationalSectionProps } from '../../../model/structure/fiche/structurePlacementOperationalProps';
@@ -15,10 +15,7 @@ import {
 } from '../../../model/structure/fiche/structureOperationalMeterPresentation';
 import { resolvePlaceOccupancyMeterCopy } from '../../../model/structure/fiche/structureOperationalStripMessages';
 import { StripSection } from './structureOperationalStripSection';
-import {
-  SectionUpdatingBody,
-  secondaryBtn,
-} from './structureOperationalStripMetrics';
+import { SectionUpdatingBody } from './structureOperationalStripMetrics';
 
 export function StructureStripPlacesColumn(
   props: StructurePlacementOperationalSectionProps & {
@@ -143,14 +140,14 @@ export function StructureStripPlacesColumn(
                   emptyLabel={t('fiche.manualPlacementMenuEmpty')}
                 />
               ) : (
-                <button
-                  type="button"
-                  className={secondaryBtn}
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={props.onManualPlace}
+                  icon={<PersonIcon size="sm" />}
                 >
-                  <PersonIcon size="sm" />
                   {t('fiche.manualPlacementCta')}
-                </button>
+                </Button>
               )}
             </div>
           ) : null}

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Tooltip } from '@myclub/design-system';
+import { Button, Tooltip } from '@myclub/design-system';
 import {
   DrawPendingIcon,
   TrashIcon,
@@ -15,11 +15,7 @@ import { StripSection } from './structureOperationalStripSection';
 import { StripOperationalMessage } from '../shared/structureOperationalStripUi';
 import { Link } from 'react-router-dom';
 import { shouldShowCompositionPrepActions } from '../../../model/structure/composition/compositionTilePresentation';
-import {
-  SectionUpdatingBody,
-  primaryBtn,
-  secondaryBtn,
-} from './structureOperationalStripMetrics';
+import { SectionUpdatingBody } from './structureOperationalStripMetrics';
 
 export function StructureStripDrawColumn(
   props: StructurePlacementOperationalSectionProps & {
@@ -31,9 +27,6 @@ export function StructureStripDrawColumn(
     formatKind?: StructureStageHubSummary['formatKind'];
   },
 ) {
-  const compactDangerIcon =
-    'ds-btn ds-btn--destructive ds-icon-button ds-icon-button--compact';
-
   const { t } = useTranslation('structure');
   const { t: tDraw } = useTranslation('draw');
 
@@ -79,19 +72,22 @@ export function StructureStripDrawColumn(
       }
     >
       <span className="structure-operational-tile__action-wrap">
-        <button
-          type="button"
-          className={`${compactDangerIcon} structure-operational-strip__composition-draw-deactivate`}
+        <Button
+          variant="destructive"
+          iconOnly
+          iconDensity="compact"
+          className="structure-operational-strip__composition-draw-deactivate"
           disabled={deactivateBlocked}
           aria-label={t('fiche.deactivateDraw')}
           onClick={props.onDeactivateDraw}
-        >
-          {props.deactivateDrawPending ? (
-            <span className="ds-spinner ds-spinner--sm" aria-hidden="true" />
-          ) : (
-            <TrashIcon size="sm" />
-          )}
-        </button>
+          icon={
+            props.deactivateDrawPending ? (
+              <span className="ds-spinner ds-spinner--sm" aria-hidden="true" />
+            ) : (
+              <TrashIcon size="sm" />
+            )
+          }
+        />
       </span>
     </Tooltip>
   );
@@ -106,8 +102,7 @@ export function StructureStripDrawColumn(
       viewDrawWorkflow?: boolean;
     },
   ) => {
-    const btnClass =
-      options?.variant === 'secondary' ? secondaryBtn : primaryBtn;
+    const variant = options?.variant === 'secondary' ? 'secondary' : 'primary';
     const disabled = options?.disabled ?? false;
     const disabledTitle = options?.disabledTitle;
     const viewDrawAttrs = options?.viewDrawWorkflow
@@ -116,27 +111,27 @@ export function StructureStripDrawColumn(
     return disabled ? (
       <Tooltip content={disabledTitle ?? label}>
         <span className="structure-operational-tile__action-wrap structure-operational-strip__composition-draw-cta-wrap">
-          <button
-            type="button"
-            className={btnClass}
+          <Button
+            variant={variant}
+            size="sm"
             disabled
+            icon={<DrawPendingIcon size="sm" />}
             {...viewDrawAttrs}
           >
-            <DrawPendingIcon size="sm" />
             {label}
-          </button>
+          </Button>
         </span>
       </Tooltip>
     ) : (
-      <button
-        type="button"
-        className={btnClass}
+      <Button
+        variant={variant}
+        size="sm"
         onClick={onClick}
+        icon={<DrawPendingIcon size="sm" />}
         {...viewDrawAttrs}
       >
-        <DrawPendingIcon size="sm" />
         {label}
-      </button>
+      </Button>
     );
   };
 
@@ -235,34 +230,33 @@ export function StructureStripDrawColumn(
             : null}
           {drawSetupEditable ? (
             <div className="structure-operational-strip__composition-draw-toolbar">
-              <button
-                type="button"
-                className={`${secondaryBtn} structure-operational-strip__composition-draw-params`}
+              <Button
+                variant="secondary"
+                size="sm"
+                className="structure-operational-strip__composition-draw-params"
                 onClick={props.onEditDrawParams}
+                icon={<SettingsNavIcon size="sm" />}
               >
-                <SettingsNavIcon size="sm" />
                 {t('fiche.drawParamsAction')}
-              </button>
+              </Button>
               {compositionDrawDeactivate}
             </div>
           ) : null}
           {props.showReleaseCta ? (
-            <button
-              type="button"
-              className={secondaryBtn}
+            <Button
+              variant="secondary"
+              size="sm"
               disabled={props.releasePending || props.releaseDisabled}
               title={props.releaseDisabledReason ?? undefined}
               onClick={props.onReleasePlacements}
+              icon={props.releasePending ? undefined : <UnlockIcon size="sm" />}
             >
               {props.releasePending ? (
                 <PendingLabel>{tDraw('releasingPlacements')}</PendingLabel>
               ) : (
-                <>
-                  <UnlockIcon size="sm" />
-                  {props.releaseButtonLabel}
-                </>
+                props.releaseButtonLabel
               )}
-            </button>
+            </Button>
           ) : null}
         </div>
         {drawReadinessList}

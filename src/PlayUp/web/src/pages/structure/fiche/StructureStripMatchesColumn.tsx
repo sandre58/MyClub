@@ -4,7 +4,7 @@ import { useId, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { RatioMessageGauge } from '@myclub/design-system';
-import { Tooltip } from '@myclub/design-system';
+import { Button, Tooltip } from '@myclub/design-system';
 import {
   CreateMatchesIcon,
   TrashIcon,
@@ -77,7 +77,6 @@ import {
   RatioAside,
   MetricRow,
   MetricGaugeBlock,
-  primaryBtn,
 } from './structureOperationalStripMetrics';
 
 type MaterializeMutationResult = UseMutationResult<
@@ -179,7 +178,9 @@ export function StructureStripMatchesColumn({
   setDematerializeConfirmOpen: (open: boolean) => void;
   materializeConfirmOpen: boolean;
   setMaterializeConfirmOpen: (open: boolean) => void;
-  onOpenSwissPreview: (returnFocusRef: RefObject<HTMLElement | null>) => void;
+  onOpenSwissPreview: (
+    returnFocusRef: RefObject<HTMLButtonElement | null>,
+  ) => void;
   placement?: StructurePlacementOperationalSectionProps | null;
 }) {
   const { t } = useTranslation('structure');
@@ -247,7 +248,6 @@ export function StructureStripMatchesColumn({
       })
     : 'neutral';
 
-  const materializeBtnClass = primaryBtn;
   const materializeNeedsConfirm =
     materialize != null &&
     shouldConfirmCupMaterializeWithIncompleteEntryRound(materialize);
@@ -450,22 +450,24 @@ export function StructureStripMatchesColumn({
                 (cupMaterializeCopy?.label ?? accessibleName)
               );
               const button = (
-                <button
-                  type="button"
-                  className={materializeBtnClass}
+                <Button
+                  variant="primary"
+                  size="sm"
                   disabled={disabled}
                   aria-label={accessibleName}
                   onClick={requestMaterialize}
+                  icon={
+                    materializeMutation.isPending ? undefined : (
+                      <CreateMatchesIcon size="sm" aria-hidden="true" />
+                    )
+                  }
                 >
                   {materializeMutation.isPending ? (
                     <PendingLabel>{materializeLabelContent}</PendingLabel>
                   ) : (
-                    <>
-                      <CreateMatchesIcon size="sm" aria-hidden="true" />
-                      {materializeLabelContent}
-                    </>
+                    materializeLabelContent
                   )}
-                </button>
+                </Button>
               );
               const wrapClass =
                 'structure-operational-tile__action-wrap structure-operational-strip__materialize-action-wrap';
@@ -490,30 +492,49 @@ export function StructureStripMatchesColumn({
                 (stage.formatKind === 'Swiss' &&
                   swissGenerateInCluster &&
                   showDematerializeCta);
-              const button = (
-                <button
-                  type="button"
-                  className={
-                    iconOnly
-                      ? 'ds-btn ds-btn--destructive ds-btn--sm structure-operational-strip__dematerialize-btn structure-operational-strip__dematerialize-btn--icon'
-                      : 'ds-btn ds-btn--destructive ds-btn--sm structure-operational-strip__dematerialize-btn structure-operational-strip__dematerialize-btn--full'
-                  }
-                  disabled={disabled}
-                  aria-label={dematerializeTitle}
-                  onClick={() => setDematerializeConfirmOpen(true)}
-                >
-                  {dematerializeMutation.isPending ? (
+              const button =
+                iconOnly && !dematerializeMutation.isPending ? (
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    className="structure-operational-strip__dematerialize-btn structure-operational-strip__dematerialize-btn--icon"
+                    disabled={disabled}
+                    aria-label={dematerializeTitle}
+                    onClick={() => setDematerializeConfirmOpen(true)}
+                    icon={<TrashIcon size="sm" aria-hidden="true" />}
+                  />
+                ) : iconOnly ? (
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    className="structure-operational-strip__dematerialize-btn structure-operational-strip__dematerialize-btn--icon"
+                    disabled={disabled}
+                    aria-label={dematerializeTitle}
+                    onClick={() => setDematerializeConfirmOpen(true)}
+                  >
                     <PendingLabel>{dematerializeTitle}</PendingLabel>
-                  ) : iconOnly ? (
-                    <TrashIcon size="sm" aria-hidden="true" />
-                  ) : (
-                    <>
-                      <TrashIcon size="sm" aria-hidden="true" />
-                      {dematerializeTitle}
-                    </>
-                  )}
-                </button>
-              );
+                  </Button>
+                ) : (
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    className="structure-operational-strip__dematerialize-btn structure-operational-strip__dematerialize-btn--full"
+                    disabled={disabled}
+                    aria-label={dematerializeTitle}
+                    onClick={() => setDematerializeConfirmOpen(true)}
+                    icon={
+                      dematerializeMutation.isPending ? undefined : (
+                        <TrashIcon size="sm" aria-hidden="true" />
+                      )
+                    }
+                  >
+                    {dematerializeMutation.isPending ? (
+                      <PendingLabel>{dematerializeTitle}</PendingLabel>
+                    ) : (
+                      dematerializeTitle
+                    )}
+                  </Button>
+                );
               const tooltipContent =
                 disabled && dematerializeDisabledTitle
                   ? dematerializeDisabledTitle

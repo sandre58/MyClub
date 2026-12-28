@@ -6,6 +6,7 @@ import { fetchStructureView } from '../../api';
 import { Alert } from '@myclub/design-system';
 import { Chip, type PlayUpChipTone } from '../../playup-ui/components/Chip';
 import { FormSection } from '@myclub/design-system';
+import { Button } from '@myclub/design-system';
 import { PageHead } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import { TextLink } from '@myclub/design-system';
@@ -105,26 +106,24 @@ export function RegulationPage() {
           title={t('title')}
           actions={
             canReplace ? (
-              <button
-                type="button"
-                className="ds-btn ds-btn--primary"
+              <Button
+                variant="primary"
                 aria-label={t('editRegulation')}
+                icon={<PencilIcon size="sm" />}
                 onClick={() => setEditorOpen(true)}
               >
-                <PencilIcon size="sm" />
                 <span>{t('editRegulation')}</span>
-              </button>
+              </Button>
             ) : (
               <Tooltip content={t('editRegulationDisabledHint')}>
-                <button
-                  type="button"
-                  className="ds-btn ds-btn--primary"
+                <Button
+                  variant="primary"
                   disabled
                   aria-label={t('editRegulation')}
+                  icon={<PencilIcon size="sm" />}
                 >
-                  <PencilIcon size="sm" />
                   <span>{t('editRegulation')}</span>
-                </button>
+                </Button>
               </Tooltip>
             )
           }

@@ -11,7 +11,7 @@ import { Alert } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
 import { ChoiceTileGroup } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
-import { Dialog } from '@myclub/design-system';
+import { Button, Dialog } from '@myclub/design-system';
 import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
 import {
   CheckIcon,
@@ -368,34 +368,32 @@ export function StructureManualPlacementDialog({
         }
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--secondary"
+            <Button
+              variant="secondary"
               disabled={pending || discardOpen}
               onClick={requestClose}
+              icon={<CloseIcon size="sm" />}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
+            </Button>
             {canEdit ? (
-              <button
-                type="button"
-                className="ds-btn ds-btn--primary"
+              <Button
+                variant="primary"
                 disabled={pending || !canSave}
                 onClick={() => {
                   dismissPlaceChangedFooter();
                   saveMutation.mutate();
                 }}
+                icon={
+                  saveMutation.isPending ? undefined : <CheckIcon size="sm" />
+                }
               >
                 {saveMutation.isPending ? (
                   <PendingLabel>{t('manualPlacement.saving')}</PendingLabel>
                 ) : (
-                  <>
-                    <CheckIcon size="sm" />
-                    {t('manualPlacement.save')}
-                  </>
+                  t('manualPlacement.save')
                 )}
-              </button>
+              </Button>
             ) : null}
           </>
         }
@@ -455,9 +453,10 @@ export function StructureManualPlacementDialog({
                 <StructureManualPlacementSectionHead
                   label={t('manualPlacement.teamLabel')}
                   toolbar={
-                    <button
-                      type="button"
-                      className="ds-btn ds-btn--destructive ds-btn--sm structure-composition__select-all"
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      className="structure-composition__select-all"
                       disabled={entryId == null || pending}
                       aria-label={t('groupPlacement.removeAll')}
                       onClick={() => {
@@ -467,10 +466,10 @@ export function StructureManualPlacementDialog({
                         saveMutation.reset();
                         focusTeamList();
                       }}
+                      icon={<CloseIcon size="sm" />}
                     >
-                      <CloseIcon size="sm" />
                       {t('groupPlacement.removeAll')}
-                    </button>
+                    </Button>
                   }
                 />
                 {teamChoices.length === 0 && !baselineEntryId ? (
