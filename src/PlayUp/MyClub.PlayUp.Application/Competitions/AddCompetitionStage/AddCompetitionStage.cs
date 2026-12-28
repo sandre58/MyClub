@@ -27,6 +27,7 @@ public static class AddCompetitionStage
     /// <param name="competition">Owning competition.</param>
     /// <param name="intent">Validated format intent (name + kind + skeleton params).</param>
     /// <param name="clock">Clock for domain events.</param>
+    /// <param name="competitionStages">Existing stages when validating parallel root championships; omit or pass an incomplete list to skip that guard.</param>
     /// <returns>The new structured stage (caller must persist in one SaveChanges).</returns>
     public static Stage Execute(
         Competition competition,
