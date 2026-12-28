@@ -1,5 +1,5 @@
+import { Button } from '@myclub/design-system';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 
 export function NotFoundPage() {
   const { t } = useTranslation('common');
@@ -12,9 +12,9 @@ export function NotFoundPage() {
         <p className="ds-body">{t('notFoundPage.lede')}</p>
       </header>
       <p>
-        <Link className="ds-btn ds-btn--primary" to="/">
+        <Button variant="primary" to="/">
           {t('notFoundPage.home')}
-        </Link>
+        </Button>
       </p>
     </main>
   );

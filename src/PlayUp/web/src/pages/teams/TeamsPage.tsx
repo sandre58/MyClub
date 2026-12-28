@@ -18,6 +18,7 @@ import {
   withdrawCompetitionEntries,
   withdrawCompetitionEntry,
 } from '../../api';
+import { Button } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { Meter, type MeterTone } from '@myclub/design-system';
@@ -302,10 +303,10 @@ function TeamsView({
         ? removeLabel
         : removeDisabledHint;
 
-  const compactIcon =
-    'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact';
-  const compactDangerIcon =
-    'ds-btn ds-btn--destructive ds-icon-button ds-icon-button--compact';
+  const removeIconVariant =
+    removing === 'delete'
+      ? ({ variant: 'ghost' as const, className: 'ds-btn--destructive' })
+      : ({ variant: 'destructive' as const });
 
   const rosterOpen =
     selectedCount === 1 &&
@@ -344,9 +345,10 @@ function TeamsView({
                     >
                       {barRemoveEnabled ? (
                         <Tooltip content={removeLabel}>
-                          <button
-                            type="button"
-                            className={compactDangerIcon}
+                          <Button
+                            {...removeIconVariant}
+                            iconOnly
+                            iconDensity="compact"
                             disabled={removePending}
                             aria-label={removeLabel}
                             onClick={() => confirmAndRemove(selectedIds)}
@@ -356,13 +358,14 @@ function TeamsView({
                             ) : (
                               <WithdrawIcon size="sm" />
                             )}
-                          </button>
+                          </Button>
                         </Tooltip>
                       ) : (
                         <Tooltip content={barRemoveHint}>
-                          <button
-                            type="button"
-                            className={compactDangerIcon}
+                          <Button
+                            {...removeIconVariant}
+                            iconOnly
+                            iconDensity="compact"
                             disabled
                             aria-label={removeLabel}
                           >
@@ -371,44 +374,45 @@ function TeamsView({
                             ) : (
                               <WithdrawIcon size="sm" />
                             )}
-                          </button>
+                          </Button>
                         </Tooltip>
                       )}
                       <Tooltip content={t('clearSelection')}>
-                        <button
-                          type="button"
-                          className={compactIcon}
+                        <Button
+                          variant="ghost"
+                          iconOnly
+                          iconDensity="compact"
                           aria-label={t('clearSelection')}
                           onClick={() => goToSelection([])}
                         >
                           <CloseIcon size="sm" />
-                        </button>
+                        </Button>
                       </Tooltip>
                     </SelectionBar>
                   )}
                   {canAdd ? (
-                    <button
-                      type="button"
-                      className="ds-btn ds-btn--primary teams__add"
+                    <Button
+                      variant="primary"
+                      className="teams__add"
                       aria-label={t('addAction')}
+                      icon={<PlusIcon size="sm" />}
                       onClick={() => setAddOpen(true)}
                     >
-                      <PlusIcon size="sm" />
                       <span className="teams__add-label">{t('addAction')}</span>
-                    </button>
+                    </Button>
                   ) : (
                     <Tooltip content={t('addDisabledHint')}>
-                      <button
-                        type="button"
-                        className="ds-btn ds-btn--primary teams__add"
+                      <Button
+                        variant="primary"
+                        className="teams__add"
                         disabled
                         aria-label={t('addAction')}
+                        icon={<PlusIcon size="sm" />}
                       >
-                        <PlusIcon size="sm" />
                         <span className="teams__add-label">
                           {t('addAction')}
                         </span>
-                      </button>
+                      </Button>
                     </Tooltip>
                   )}
                 </div>
@@ -467,22 +471,24 @@ function TeamsView({
                       {!multi && (
                         <div className="ds-icon-toolbar">
                           <Tooltip content={t('editIdentityTooltip')}>
-                            <button
-                              type="button"
-                              className={compactIcon}
+                            <Button
+                              variant="ghost"
+                              iconOnly
+                              iconDensity="compact"
                               aria-label={t('editIdentity', {
                                 name: entry.displayName,
                               })}
                               onClick={() => setIdentityEntryId(entry.entryId)}
                             >
                               <PencilIcon size="sm" />
-                            </button>
+                            </Button>
                           </Tooltip>
                           {tileCanRemove ? (
                             <Tooltip content={removeLabel}>
-                              <button
-                                type="button"
-                                className={compactDangerIcon}
+                              <Button
+                                {...removeIconVariant}
+                                iconOnly
+                                iconDensity="compact"
                                 disabled={removePending}
                                 aria-label={tileRemoveLabel}
                                 onClick={() =>
@@ -494,13 +500,14 @@ function TeamsView({
                                 ) : (
                                   <WithdrawIcon size="sm" />
                                 )}
-                              </button>
+                              </Button>
                             </Tooltip>
                           ) : (
                             <Tooltip content={tileRemoveHint}>
-                              <button
-                                type="button"
-                                className={compactDangerIcon}
+                              <Button
+                                {...removeIconVariant}
+                                iconOnly
+                                iconDensity="compact"
                                 disabled
                                 aria-label={tileRemoveLabel}
                               >
@@ -509,7 +516,7 @@ function TeamsView({
                                 ) : (
                                   <WithdrawIcon size="sm" />
                                 )}
-                              </button>
+                              </Button>
                             </Tooltip>
                           )}
                         </div>
@@ -771,30 +778,29 @@ function AddEntryDialog({
         size="sm"
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--ghost"
+            <Button
+              variant="ghost"
               disabled={addMutation.isPending || discardOpen}
+              icon={<CloseIcon size="sm" />}
               onClick={requestClose}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               form={formId}
-              className="ds-btn ds-btn--primary"
+              variant="primary"
               disabled={!canSubmit}
+              icon={
+                addMutation.isPending ? undefined : <PlusIcon size="sm" />
+              }
             >
               {addMutation.isPending ? (
                 <PendingLabel>{t('adding')}</PendingLabel>
               ) : (
-                <>
-                  <PlusIcon size="sm" />
-                  {t('add')}
-                </>
+                t('add')
               )}
-            </button>
+            </Button>
           </>
         }
         footerStatus={
@@ -994,30 +1000,29 @@ function IdentityDialog({
         size="sm"
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--ghost"
+            <Button
+              variant="ghost"
               disabled={saveMutation.isPending || discardOpen}
+              icon={<CloseIcon size="sm" />}
               onClick={requestClose}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               form={formId}
-              className="ds-btn ds-btn--primary"
+              variant="primary"
               disabled={!canSubmit}
+              icon={
+                saveMutation.isPending ? undefined : <CheckIcon size="sm" />
+              }
             >
               {saveMutation.isPending ? (
                 <PendingLabel>{t('saving')}</PendingLabel>
               ) : (
-                <>
-                  <CheckIcon size="sm" />
-                  {t('saveIdentity')}
-                </>
+                t('saveIdentity')
               )}
-            </button>
+            </Button>
           </>
         }
         footerStatus={

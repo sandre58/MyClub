@@ -3,6 +3,7 @@ import { useId, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError, applyStageTieFormatEdits } from '../../api';
 import { Alert } from '@myclub/design-system';
+import { Button } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
@@ -436,30 +437,29 @@ export function TieFormatDialog({
         trapFocus={!discardOpen}
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--ghost"
+            <Button
+              variant="ghost"
               disabled={mutation.isPending || discardOpen}
+              icon={<CloseIcon size="sm" />}
               onClick={requestClose}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               form={formId}
-              className="ds-btn ds-btn--primary"
+              variant="primary"
               disabled={mutation.isPending || !canSave}
+              icon={
+                mutation.isPending ? undefined : <CheckIcon size="sm" />
+              }
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('regulation.saving')}</PendingLabel>
               ) : (
-                <>
-                  <CheckIcon size="sm" />
-                  {tReg('editor.save')}
-                </>
+                tReg('editor.save')
               )}
-            </button>
+            </Button>
           </>
         }
         footerStatus={
@@ -574,14 +574,14 @@ export function TieFormatDialog({
                       {showHistoricalDrift && driftRoundId ? (
                         <Alert tone="warning">
                           <p>{t('regulation.tieSingleRoundDriftHint')}</p>
-                          <button
-                            type="button"
-                            className="ds-btn ds-btn--secondary ds-btn--sm"
+                          <Button
+                            variant="secondary"
+                            size="sm"
                             disabled={mutation.isPending}
                             onClick={() => realignRoundToPhase(driftRoundId)}
                           >
                             {t('regulation.tieRealignToPhase')}
-                          </button>
+                          </Button>
                         </Alert>
                       ) : null}
                       <TieFormatFields

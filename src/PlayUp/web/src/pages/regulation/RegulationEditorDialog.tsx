@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { replaceCompetitionRegulation } from '../../api';
+import { Button } from '@myclub/design-system';
 import { ChoiceSwatch, ChoiceTile } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
@@ -429,30 +430,29 @@ export function RegulationEditorDialog({
         size="lg"
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--ghost"
+            <Button
+              variant="ghost"
               disabled={mutation.isPending || confirmOpen || discardOpen}
+              icon={<CloseIcon size="sm" />}
               onClick={requestClose}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               form={formId}
-              className="ds-btn ds-btn--primary"
+              variant="primary"
               disabled={mutation.isPending || !isDirty || teamBoundsInvalid}
+              icon={
+                mutation.isPending ? undefined : <CheckIcon size="sm" />
+              }
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('editor.saving')}</PendingLabel>
               ) : (
-                <>
-                  <CheckIcon size="sm" />
-                  {t('editor.save')}
-                </>
+                t('editor.save')
               )}
-            </button>
+            </Button>
           </>
         }
         footerStatus={
