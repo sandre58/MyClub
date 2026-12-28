@@ -19,7 +19,8 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </summary>
 /// <remarks>
 /// Orchestrates Domain primitives only (AddMatchday / AddFixture / Match.Create / AttachMatch).
-/// Idempotent when expected directed Home/Away pairs are already attached.
+/// Idempotent when expected pairs are already attached. Single round-robin coverage ignores
+/// home and away; double round-robin keeps directed legs distinct.
 /// Championship / Groups read <see cref="Stage.MatchGenerationFormat"/> (Single or Double Round-Robin + PairMirror).
 /// </remarks>
 public static class MaterializeMatches
@@ -87,7 +88,8 @@ public static class MaterializeMatches
     }
 
     /// <summary>
-    /// Count of determined Home/Away pairs not yet attached on <paramref name="stage" />.
+    /// Count of determined pairs not yet attached on <paramref name="stage" />.
+    /// Single round-robin treats a pair as covered whichever side each team is on.
     /// Zero when Championship/Groups cannot run <see cref="Execute"/> yet (or Cup/Swiss).
     /// </summary>
     public static int CountUncoveredDeterminedPairs(
@@ -125,7 +127,7 @@ public static class MaterializeMatches
         }
 
         var format = StructureSkeleton.InferFormat(stage);
-        var existingByPair = IndexExistingDirectedPairKeys(stage, existingMatches);
+        var existingByPair = IndexExistingCoverageKeys(stage, existingMatches);
         return format switch
         {
             StructureFormatKind.Championship => CountUncoveredChampionship(
@@ -143,7 +145,7 @@ public static class MaterializeMatches
         Competition competition,
         Stage stage,
         IReadOnlyList<Stage> competitionStages,
-        HashSet<(EntryId Home, EntryId Away)> existingByPair)
+        HashSet<(EntryId First, EntryId Second)> existingByPair)
     {
         if (!ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, competitionStages))
         {
@@ -153,28 +155,34 @@ public static class MaterializeMatches
         var entries = ChampionshipSwissPhasePlaces.ResolveOccupyingRoster(competition, stage);
         return entries.Count < 2
             ? 0
-            : CountMissingPairs(BuildRoundRobinRounds(entries, stage.MatchGenerationFormat), existingByPair);
+            : CountMissingPairs(
+                BuildRoundRobinRounds(entries, stage.MatchGenerationFormat),
+                existingByPair,
+                stage.MatchGenerationFormat);
     }
 
     private static int CountUncoveredGroups(
         Stage stage,
-        HashSet<(EntryId Home, EntryId Away)> existingByPair) =>
+        HashSet<(EntryId First, EntryId Second)> existingByPair) =>
         stage.Groups.Count == 0 || stage.Groups.Any(group => group.EntryIds.Count < 2)
             ? 0
             : stage.Groups.Sum(group =>
-                CountMissingPairs(BuildRoundRobinRounds([.. group.EntryIds], stage.MatchGenerationFormat),
-                    existingByPair));
+                CountMissingPairs(
+                    BuildRoundRobinRounds([.. group.EntryIds], stage.MatchGenerationFormat),
+                    existingByPair,
+                    stage.MatchGenerationFormat));
 
     private static int CountMissingPairs(
         IReadOnlyList<IReadOnlyList<(EntryId Home, EntryId Away)>> rounds,
-        HashSet<(EntryId Home, EntryId Away)> existingByPair)
+        HashSet<(EntryId First, EntryId Second)> existingByPair,
+        MatchGenerationFormat format)
     {
         var missing = 0;
         foreach (var round in rounds)
         {
             foreach (var (home, away) in round)
             {
-                if (!existingByPair.Contains(DirectedPair(home, away)))
+                if (!existingByPair.Contains(CoverageKey(home, away, format)))
                 {
                     missing++;
                 }
@@ -184,17 +192,17 @@ public static class MaterializeMatches
         return missing;
     }
 
-    private static HashSet<(EntryId Home, EntryId Away)> IndexExistingDirectedPairKeys(
+    private static HashSet<(EntryId First, EntryId Second)> IndexExistingCoverageKeys(
         Stage stage,
         IReadOnlyList<MatchSummaryRow> existingMatches)
     {
-        var keys = new HashSet<(EntryId Home, EntryId Away)>();
+        var keys = new HashSet<(EntryId First, EntryId Second)>();
         foreach (var match in existingMatches)
         {
             if (stage.HasMatch(match.Id)
                 && match is { HomeEntryId: { } home, AwayEntryId: { } away })
             {
-                keys.Add(DirectedPair(home, away));
+                keys.Add(CoverageKey(home, away, stage.MatchGenerationFormat));
             }
         }
 
@@ -242,7 +250,7 @@ public static class MaterializeMatches
                 ApplicationErrorCodes.MaterializationFailure);
         }
 
-        var existingByPair = IndexExistingDirectedPairs(stage, existingMatches);
+        var existing = IndexExistingCoverage(stage, existingMatches);
 
         var maxRounds = 0;
         var perGroupRounds = new List<IReadOnlyList<IReadOnlyList<(EntryId Home, EntryId Away)>>>();
@@ -263,7 +271,7 @@ public static class MaterializeMatches
         var expectedTotal = perGroupRounds.Sum(rounds => rounds.Sum(round => round.Count));
         var alreadyPresent = perGroupRounds
             .SelectMany(rounds => rounds.SelectMany(round => round))
-            .Count(pair => existingByPair.ContainsKey(DirectedPair(pair.Home, pair.Away)));
+            .Count(pair => existing.Keys.Contains(CoverageKey(pair.Home, pair.Away, stage.MatchGenerationFormat)));
         if (alreadyPresent == expectedTotal)
         {
             return new MaterializeMatchesResult(
@@ -283,8 +291,8 @@ public static class MaterializeMatches
                 var matchday = matchdaysByIndex[roundIndex];
                 foreach (var (home, away) in rounds[roundIndex])
                 {
-                    var key = DirectedPair(home, away);
-                    if (existingByPair.ContainsKey(key))
+                    var key = CoverageKey(home, away, stage.MatchGenerationFormat);
+                    if (existing.Keys.Contains(key))
                     {
                         continue;
                     }
@@ -293,14 +301,15 @@ public static class MaterializeMatches
                     var match = Match.Create(competition.Id, stage.Id, home, away, clock);
                     stage.AttachMatch(fixture.Id, match.Id, 1, clock);
                     created.Add(match);
-                    existingByPair[key] = match;
+                    existing.Keys.Add(key);
+                    existing.Matches.Add(match);
                 }
             }
         }
 
         return new MaterializeMatchesResult(
             created,
-            [.. existingByPair.Values.Select(match => match.Id)],
+            [.. existing.Matches.Select(match => match.Id)],
             false);
     }
 
@@ -311,11 +320,11 @@ public static class MaterializeMatches
         IReadOnlyList<IReadOnlyList<(EntryId Home, EntryId Away)>> rounds,
         IClock clock)
     {
-        var existingByPair = IndexExistingDirectedPairs(stage, existingMatches);
+        var existing = IndexExistingCoverage(stage, existingMatches);
 
         var expectedPairs = rounds.SelectMany(round => round).ToList();
         var missing = expectedPairs
-            .Where(pair => !existingByPair.ContainsKey(DirectedPair(pair.Home, pair.Away)))
+            .Where(pair => !existing.Keys.Contains(CoverageKey(pair.Home, pair.Away, stage.MatchGenerationFormat)))
             .ToList();
 
         if (missing.Count == 0)
@@ -335,8 +344,8 @@ public static class MaterializeMatches
             var matchday = matchdaysByIndex[roundIndex];
             foreach (var (home, away) in rounds[roundIndex])
             {
-                var key = DirectedPair(home, away);
-                if (existingByPair.ContainsKey(key))
+                var key = CoverageKey(home, away, stage.MatchGenerationFormat);
+                if (existing.Keys.Contains(key))
                 {
                     continue;
                 }
@@ -345,11 +354,12 @@ public static class MaterializeMatches
                 var match = Match.Create(competition.Id, stage.Id, home, away, clock);
                 stage.AttachMatch(fixture.Id, match.Id, 1, clock);
                 created.Add(match);
-                existingByPair[key] = match;
+                existing.Keys.Add(key);
+                existing.Matches.Add(match);
             }
         }
 
-        var attached = existingByPair.Values.Select(match => match.Id).ToArray();
+        var attached = existing.Matches.Select(match => match.Id).ToArray();
         return new MaterializeMatchesResult(created, attached, false);
     }
 
@@ -358,6 +368,8 @@ public static class MaterializeMatches
     /// </summary>
     /// <remarks>
     /// DoubleRoundRobin = first-leg circle packing + PairMirror (swap Home/Away), without H/A streak optimization.
+    /// Single round-robin and the first leg of double round-robin orient the fixed team's pair by round parity.
+    /// Home/away balance holds for a fresh generation; existing matches keep their sides.
     /// Contract is invariants B1–B6; circle method is the packing implementation used here.
     /// </remarks>
     public static IReadOnlyList<IReadOnlyList<(EntryId Home, EntryId Away)>> BuildRoundRobinRounds(
@@ -391,6 +403,8 @@ public static class MaterializeMatches
 
     /// <summary>
     /// Circle method: packs entries into rounds so each team plays at most once per round.
+    /// The fixed team is at home on even rounds and away on odd rounds; other pairs keep
+    /// home = working[i], away = working[n-1-i].
     /// </summary>
     internal static IReadOnlyList<IReadOnlyList<(EntryId Home, EntryId Away)>> CircleMethodRounds(
         IReadOnlyList<EntryId> entries)
@@ -423,7 +437,7 @@ public static class MaterializeMatches
                     continue;
                 }
 
-                roundPairs.Add(CanonicalOrdered(a, b));
+                roundPairs.Add(OrientCirclePair(a, b, i, round));
             }
 
             rounds.Add(roundPairs);
@@ -449,14 +463,24 @@ public static class MaterializeMatches
         CircleMethodRounds(
             [.. allPairs.SelectMany(pair => new[] { pair.Home, pair.Away }).Distinct()]);
 
-    private static Dictionary<(EntryId Home, EntryId Away), Match> IndexExistingDirectedPairs(
+    private static ExistingCoverage IndexExistingCoverage(
         Stage stage,
-        IReadOnlyList<Match> existingMatches) =>
-        existingMatches
-            .Where(match => stage.HasMatch(match.Id) && match.HomeEntryId is not null && match.AwayEntryId is not null)
-            .ToDictionary(
-                match => DirectedPair(match.HomeEntryId!.Value, match.AwayEntryId!.Value),
-                match => match);
+        IReadOnlyList<Match> existingMatches)
+    {
+        var coverage = new ExistingCoverage();
+        foreach (var match in existingMatches)
+        {
+            if (!stage.HasMatch(match.Id) || match.HomeEntryId is not { } home || match.AwayEntryId is not { } away)
+            {
+                continue;
+            }
+
+            coverage.Keys.Add(CoverageKey(home, away, stage.MatchGenerationFormat));
+            coverage.Matches.Add(match);
+        }
+
+        return coverage;
+    }
 
     private static void EnsureMatchdays(Stage stage, int requiredCount, IClock clock)
     {
@@ -469,10 +493,40 @@ public static class MaterializeMatches
         }
     }
 
-    private static (EntryId Home, EntryId Away) DirectedPair(EntryId home, EntryId away) => (home, away);
+    /// <summary>
+    /// Coverage identity of a confrontation for the given generation format.
+    /// </summary>
+    internal static (EntryId First, EntryId Second) CoverageKey(
+        EntryId home,
+        EntryId away,
+        MatchGenerationFormat format) =>
+        format == MatchGenerationFormat.SingleRoundRobin
+            ? CanonicalOrdered(home, away)
+            : (home, away);
 
-    private static (EntryId Home, EntryId Away) CanonicalOrdered(EntryId a, EntryId b) =>
+    private static (EntryId Home, EntryId Away) OrientCirclePair(
+        EntryId first,
+        EntryId second,
+        int pairIndex,
+        int round)
+    {
+        if (pairIndex == 0)
+        {
+            return round % 2 == 0 ? (first, second) : (second, first);
+        }
+
+        return (first, second);
+    }
+
+    private static (EntryId First, EntryId Second) CanonicalOrdered(EntryId a, EntryId b) =>
         a.Value.CompareTo(b.Value) <= 0 ? (a, b) : (b, a);
+
+    private sealed class ExistingCoverage
+    {
+        public HashSet<(EntryId First, EntryId Second)> Keys { get; } = [];
+
+        public List<Match> Matches { get; } = [];
+    }
 
     private static void EnsureMutable(Competition competition, Stage stage)
     {

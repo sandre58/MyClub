@@ -113,6 +113,14 @@ public sealed class MaterializeMatchesCascadeDuplicateTests
         unordered.Should().OnlyHaveUniqueItems();
     }
 
+    private static void AssertDirectedPairsAreUnique(IReadOnlyList<Match> matches)
+    {
+        matches
+            .Select(match => (match.HomeEntryId, match.AwayEntryId))
+            .Should()
+            .OnlyHaveUniqueItems();
+    }
+
     private static void AssertNoTeamTwiceOnAMatchday(Stage stage, IReadOnlyList<Match> matches)
     {
         var byId = matches.ToDictionary(match => match.Id);
@@ -171,6 +179,191 @@ public sealed class MaterializeMatchesCascadeDuplicateTests
         AssertNoDuplicateUnorderedPairs(world.DestinationMatches);
         AssertNoTeamTwiceOnAMatchday(world.Destination, world.DestinationMatches);
         AssertCoveredAfterCascade(world, world.Destination);
+    }
+
+    [Fact]
+    public void Championship_double_round_robin_cascade_keeps_legs_distinct_and_recreates_a_missing_return()
+    {
+        var world = ChampionshipFedByQualification(MatchGenerationFormat.DoubleRoundRobin);
+        world.DestinationMatches.Should().HaveCount(6);
+        world.DropFirstToFourth();
+        world.ConfirmCascade(world.Destination);
+
+        AssertCoveredAfterCascade(world, world.Destination);
+        var afterCascade = Generate(world, world.Destination, world.DestinationMatches);
+        afterCascade.CreatedMatches.Should().BeEmpty();
+
+        var outbound = world.DestinationMatches[0];
+        var reverse = world.DestinationMatches.Single(match =>
+            match.HomeEntryId.Equals(outbound.AwayEntryId) && match.AwayEntryId.Equals(outbound.HomeEntryId));
+        var reverseFixtureId = world.Destination.Matchdays
+            .SelectMany(matchday => matchday.Fixtures)
+            .First(fixture => fixture.MatchIds.Contains(reverse.Id))
+            .Id;
+        world.Destination.RevertToDraft(world.Competition.Regulation, _clock);
+        world.Destination.DetachMatch(reverseFixtureId, reverse.Id, _clock);
+        world.Destination.Prepare(_clock);
+        world.DestinationMatches.Remove(reverse);
+
+        MaterializeMatches.CountUncoveredDeterminedPairs(
+                world.Competition,
+                world.Destination,
+                world.DestinationMatches,
+                world.Stages)
+            .Should().Be(1);
+
+        var completed = Generate(world, world.Destination, world.DestinationMatches);
+        completed.CreatedMatches.Should().ContainSingle();
+        completed.CreatedMatches[0].HomeEntryId.Should().Be(reverse.HomeEntryId);
+        completed.CreatedMatches[0].AwayEntryId.Should().Be(reverse.AwayEntryId);
+        world.DestinationMatches.AddRange(completed.CreatedMatches);
+        world.DestinationMatches.Should().HaveCount(6);
+        AssertDirectedPairsAreUnique(world.DestinationMatches);
+    }
+
+    [Fact]
+    public void Groups_double_round_robin_cascade_keeps_legs_distinct_and_recreates_a_missing_return()
+    {
+        var world = GroupsFedByQualification(MatchGenerationFormat.DoubleRoundRobin);
+        world.DestinationMatches.Should().HaveCount(12);
+        world.DropFirstToFourth();
+        world.ConfirmCascade(world.Destination);
+
+        AssertCoveredAfterCascade(world, world.Destination);
+        Generate(world, world.Destination, world.DestinationMatches).CreatedMatches.Should().BeEmpty();
+
+        var outbound = world.DestinationMatches[0];
+        var reverse = world.DestinationMatches.Single(match =>
+            match.HomeEntryId.Equals(outbound.AwayEntryId) && match.AwayEntryId.Equals(outbound.HomeEntryId));
+        var reverseFixtureId = world.Destination.Matchdays
+            .SelectMany(matchday => matchday.Fixtures)
+            .First(fixture => fixture.MatchIds.Contains(reverse.Id))
+            .Id;
+        world.Destination.RevertToDraft(world.Competition.Regulation, _clock);
+        world.Destination.DetachMatch(reverseFixtureId, reverse.Id, _clock);
+        world.Destination.Prepare(_clock);
+        world.DestinationMatches.Remove(reverse);
+
+        MaterializeMatches.CountUncoveredDeterminedPairs(
+                world.Competition,
+                world.Destination,
+                world.DestinationMatches,
+                world.Stages)
+            .Should().Be(1);
+
+        var completed = Generate(world, world.Destination, world.DestinationMatches);
+        completed.CreatedMatches.Should().ContainSingle();
+        completed.CreatedMatches[0].HomeEntryId.Should().Be(reverse.HomeEntryId);
+        completed.CreatedMatches[0].AwayEntryId.Should().Be(reverse.AwayEntryId);
+    }
+
+    [Fact]
+    public void Single_round_robin_generated_with_lower_id_at_home_stays_complete()
+    {
+        var situation = TestCompetition.Create("Legacy-858", _clock)
+            .WithTeams("A", "B", "C", "D")
+            .WithStructure(StructureIntent.Championship());
+        var stage = situation.RequirePrimaryStage();
+        var ids = situation.Competition.Entries.Select(entry => entry.Id).OrderBy(id => id.Value).ToArray();
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(
+            situation.Competition,
+            stage,
+            new[] { stage }.DrawsByStage(),
+            [stage],
+            _clock);
+
+        var matches = new List<Match>();
+        var matchday = stage.Matchdays[0];
+        for (var i = 0; i < ids.Length; i++)
+        {
+            for (var j = i + 1; j < ids.Length; j++)
+            {
+                var fixture = stage.AddFixture(matchday.Id, _clock);
+                var match = Match.Create(situation.Competition.Id, stage.Id, ids[i], ids[j], _clock);
+                stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
+                matches.Add(match);
+            }
+        }
+
+        MaterializeMatches.CountUncoveredDeterminedPairs(situation.Competition, stage, matches, [stage])
+            .Should().Be(0);
+        var generated = MaterializeMatches.Execute(
+            situation.Competition,
+            stage,
+            stage.DrawsOf(),
+            matches,
+            _clock,
+            [stage]);
+        generated.CreatedMatches.Should().BeEmpty();
+        generated.AlreadyComplete.Should().BeTrue();
+        generated.AttachedMatchIds.Should().HaveCount(6);
+    }
+
+    [Fact]
+    public void Existing_inverted_duplicates_do_not_fail_generation_and_keep_every_attached_match()
+    {
+        var situation = TestCompetition.Create("Dup-858", _clock)
+            .WithTeams("A", "B", "C")
+            .WithStructure(StructureIntent.Championship());
+        var stage = situation.RequirePrimaryStage();
+        var ids = situation.Competition.Entries.Select(entry => entry.Id).OrderBy(id => id.Value).ToArray();
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(
+            situation.Competition,
+            stage,
+            new[] { stage }.DrawsByStage(),
+            [stage],
+            _clock);
+
+        var matchday = stage.Matchdays[0];
+        var first = Attach(situation.Competition, stage, matchday, ids[0], ids[1]);
+        var reverse = Attach(situation.Competition, stage, matchday, ids[1], ids[0]);
+        var second = Attach(situation.Competition, stage, matchday, ids[0], ids[2]);
+        var third = Attach(situation.Competition, stage, matchday, ids[1], ids[2]);
+        var existing = new List<Match> { first, reverse, second, third };
+
+        var generated = MaterializeMatches.Execute(
+            situation.Competition,
+            stage,
+            stage.DrawsOf(),
+            existing,
+            _clock,
+            [stage]);
+        generated.CreatedMatches.Should().BeEmpty();
+        generated.AlreadyComplete.Should().BeTrue();
+        generated.AttachedMatchIds.Should().HaveCount(4);
+        generated.AttachedMatchIds.Should().Contain(first.Id);
+        generated.AttachedMatchIds.Should().Contain(reverse.Id);
+        generated.AttachedMatchIds.Should().Contain(second.Id);
+        generated.AttachedMatchIds.Should().Contain(third.Id);
+    }
+
+    [Fact]
+    public void Played_inverted_match_is_unchanged_when_generation_runs_after_cascade()
+    {
+        var world = ChampionshipFedByQualification(MatchGenerationFormat.SingleRoundRobin);
+        world.DropFirstToFourth();
+        world.ConfirmCascade(world.Destination);
+
+        var inverted = world.DestinationMatches.First(match =>
+            match.HomeEntryId!.Value.Value.CompareTo(match.AwayEntryId!.Value.Value) > 0);
+        inverted.Finish(new MatchResult(ResultType.Played, new Score(3, 1)), _clock);
+        var home = inverted.HomeEntryId;
+        var away = inverted.AwayEntryId;
+
+        var generated = Generate(world, world.Destination, world.DestinationMatches);
+        generated.CreatedMatches.Should().BeEmpty();
+        inverted.Status.Should().Be(MatchStatus.Finished);
+        inverted.HomeEntryId.Should().Be(home);
+        inverted.AwayEntryId.Should().Be(away);
+        inverted.Result.Should().Be(new MatchResult(ResultType.Played, new Score(3, 1)));
+    }
+
+    private Match Attach(Competition competition, Stage stage, Matchday matchday, EntryId home, EntryId away)
+    {
+        var fixture = stage.AddFixture(matchday.Id, _clock);
+        var match = Match.Create(competition.Id, stage.Id, home, away, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
+        return match;
     }
 
     private IssueWorld ChampionshipFedByQualification(MatchGenerationFormat format)
@@ -251,7 +444,8 @@ public sealed class MaterializeMatchesCascadeDuplicateTests
             [],
             _clock,
             stages);
-        destinationCreated.CreatedMatches.Should().HaveCount(3);
+        destinationCreated.CreatedMatches.Should().HaveCount(
+            format == MatchGenerationFormat.DoubleRoundRobin ? 6 : 3);
 
         return new IssueWorld(
             _clock,
@@ -350,7 +544,8 @@ public sealed class MaterializeMatchesCascadeDuplicateTests
             [],
             _clock,
             stages);
-        destinationCreated.CreatedMatches.Should().HaveCount(6);
+        destinationCreated.CreatedMatches.Should().HaveCount(
+            format == MatchGenerationFormat.DoubleRoundRobin ? 12 : 6);
 
         return new IssueWorld(
             _clock,

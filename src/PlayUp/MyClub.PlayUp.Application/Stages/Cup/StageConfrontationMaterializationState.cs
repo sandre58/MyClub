@@ -135,9 +135,10 @@ internal static class StageConfrontationMaterializationState
             return 0;
         }
 
-        var covered = CoveredDirectedPairs(stage.Id, matchSummaries);
+        var covered = CoveredPairs(stage, matchSummaries);
         var pairs = ChampionshipDeterminedPairs(entries, stage.MatchGenerationFormat);
-        var materialized = pairs.Count(covered.Contains);
+        var materialized = pairs.Count(pair =>
+            covered.Contains(MaterializeMatches.CoverageKey(pair.Home, pair.Away, stage.MatchGenerationFormat)));
         return determined - materialized;
     }
 
@@ -171,7 +172,7 @@ internal static class StageConfrontationMaterializationState
             return 0;
         }
 
-        var covered = CoveredDirectedPairs(stage.Id, matchSummaries);
+        var covered = CoveredPairs(stage, matchSummaries);
         var determined = CountGroupsDeterminedConfrontations(stage);
         return determined == 0
             ? 0
@@ -180,7 +181,9 @@ internal static class StageConfrontationMaterializationState
                select MaterializeMatches.BuildRoundRobinRounds([.. @group.EntryIds], stage.MatchGenerationFormat)
                    .SelectMany(round => round)
                 into pairs
-               select pairs.Count(pair => !covered.Contains(pair))).Sum();
+               select pairs.Count(pair =>
+                   !covered.Contains(
+                       MaterializeMatches.CoverageKey(pair.Home, pair.Away, stage.MatchGenerationFormat)))).Sum();
     }
 
     private static int CountGroupsDeterminedConfrontations(Stage stage) =>
@@ -222,12 +225,15 @@ internal static class StageConfrontationMaterializationState
             competition));
     }
 
-    private static HashSet<(EntryId Home, EntryId Away)> CoveredDirectedPairs(
-        StageId stageId,
+    private static HashSet<(EntryId First, EntryId Second)> CoveredPairs(
+        Stage stage,
         IReadOnlyList<MatchSummaryRow> matchSummaries) =>
     [
         .. matchSummaries
-            .Where(row => row.StageId.Equals(stageId) && row.HomeEntryId is not null && row.AwayEntryId is not null)
-            .Select(row => (row.HomeEntryId!.Value, row.AwayEntryId!.Value))
+            .Where(row => row.StageId.Equals(stage.Id) && row.HomeEntryId is not null && row.AwayEntryId is not null)
+            .Select(row => MaterializeMatches.CoverageKey(
+                row.HomeEntryId!.Value,
+                row.AwayEntryId!.Value,
+                stage.MatchGenerationFormat))
     ];
 }
