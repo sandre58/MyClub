@@ -442,6 +442,42 @@ public sealed partial class Stage
     }
 
     /// <summary>
+    /// Clears every slot occupant, direct assignment, and recorded Swiss bye held by a
+    /// competition entry that is being deleted. Slots themselves remain. Composition
+    /// membership is not changed here.
+    /// </summary>
+    /// <remarks>
+    /// Distinct from <see cref="RemoveCompositionEntryIfPresent"/>: an occupant removed from
+    /// composition can still occupy a slot. Attached-match coherence is not re-checked; the
+    /// entry is leaving the competition.
+    /// </remarks>
+    /// <param name="entryId">Entry identity.</param>
+    /// <param name="clock">The clock used for domain events.</param>
+    public void ReleasePlacesHeldByDeletedEntry(EntryId entryId, IClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        var occupiedSlots = _slots
+            .Where(slot => slot.EntryId is { } occupant && occupant.Equals(entryId))
+            .ToList();
+        var heldDirectAssignment = _directAssignments.Exists(assignment => assignment.EntryId.Equals(entryId));
+        var heldSwissBye = _swissByeHistory.Exists(bye => bye.EntryId.Equals(entryId));
+        if (occupiedSlots.Count == 0 && !heldDirectAssignment && !heldSwissBye)
+        {
+            return;
+        }
+
+        EnsureStructureMutable();
+        foreach (var slot in occupiedSlots)
+        {
+            WriteSlotOccupant(slot, entryId: null, provenance: null, clock);
+        }
+
+        _directAssignments.RemoveAll(assignment => assignment.EntryId.Equals(entryId));
+        _swissByeHistory.RemoveAll(bye => bye.EntryId.Equals(entryId));
+        InvalidateLookupCaches();
+    }
+
+    /// <summary>
     /// Assigns an entry directly to a slot (configuration + synchronized resolution).
     /// Requires the entry to already belong to the stage population (no auto-admit).
     /// </summary>

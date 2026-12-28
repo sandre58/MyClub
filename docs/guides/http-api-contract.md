@@ -675,7 +675,7 @@ Withdraws an entry from the active composition. No request body.
 
 ### `POST /api/competitions/{competitionId}/entries/{entryId}/delete` → 200 `StructureViewDto`
 
-Deletes an entry when allowed. No request body.
+Deletes an entry when allowed. No request body. On Draft stages, deletion frees every slot and direct assignment held by the entry.
 
 | HTTP | When |
 | :--- | :--- |
@@ -685,7 +685,7 @@ Deletes an entry when allowed. No request body.
 
 ### `POST /api/competitions/{competitionId}/entry-lots/delete` → 200 `StructureViewDto`
 
-Batch delete entries. Body: `EntryIdsRequest` `{ "entryIds": ["<guid>", …] }`.
+Batch delete entries. Body: `EntryIdsRequest` `{ "entryIds": ["<guid>", …] }`. Same place-release rule as single-entry deletion; one refusal cancels the whole lot.
 
 | HTTP | When |
 | :--- | :--- |
