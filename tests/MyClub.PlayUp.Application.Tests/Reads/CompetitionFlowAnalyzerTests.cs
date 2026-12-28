@@ -22,6 +22,28 @@ public sealed class CompetitionFlowAnalyzerTests
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 10, 1, 12, 0, 0, TimeSpan.Zero));
 
     [Fact]
+    public void AnalyzeTopology_detects_parallel_root_championships()
+    {
+        var competition = CreateCompetition.Execute("Parallel-Root", _clock);
+        var first = AddCompetitionStage.Execute(competition, StructureIntent.Championship("A"), _clock, []);
+        var second = Stage.Create(
+            competition.Id,
+            new StageName("B"),
+            StageRegulation.MaterializeFrom(competition.Regulation),
+            StageId.New(),
+            _clock);
+        second.AddMatchday(1, _clock);
+        competition.AddStage(second.Id, _clock);
+        var stages = new[] { first, second };
+
+        var topology = CompetitionFlowAnalyzer.AnalyzeTopology(stages, stages.DrawsByStage(), first.Id);
+
+        topology.Where(d => d.Code == CompetitionFlowAnalyzer.ParallelRootChampionship).Should().HaveCount(2);
+        CompetitionFlowAnalyzer.IsPrepareGateIssue(CompetitionFlowAnalyzer.ParallelRootChampionship).Should().BeTrue();
+        CompetitionFlowAnalyzer.IsStructureGraphGateIssue(CompetitionFlowAnalyzer.ParallelRootChampionship).Should().BeTrue();
+    }
+
+    [Fact]
     public void AnalyzeTopology_detects_cycle_between_stages()
     {
         var competition = CreateCompetition.Execute("Cycle", _clock);

@@ -25,13 +25,18 @@ public sealed class InsertCompetitionStageExecutorTests
     public async Task Insert_invalid_anchor_does_not_add_or_saveAsync()
     {
         var competition = CreateCompetition.Execute("Exec-Insert", _clock);
-        var only = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Only"), _clock);
+        var only = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Only"), _clock, []);
 
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
         competitions
             .Setup(repository => repository.GetByIdForUpdateAsync(competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(competition);
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        stages
+            .Setup(repository => repository.GetByIdsForUpdateAsync(
+                competition.StageIds,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync([only]);
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         SetupExclusive(unitOfWork);
@@ -44,7 +49,7 @@ public sealed class InsertCompetitionStageExecutorTests
 
         var act = () => executor.InsertCompetitionStageAsync(
             competition.Id,
-            StructureIntent.Championship("Ghost"),
+            StructureIntent.Cup(2, "Ghost"),
             StageId.New(),
             StageInsertPosition.Before);
 

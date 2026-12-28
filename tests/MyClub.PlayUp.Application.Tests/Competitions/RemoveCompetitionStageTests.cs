@@ -25,11 +25,11 @@ public sealed class RemoveCompetitionStageTests
     public void Execute_scrubs_peer_progression_paths_targeting_removed_stage()
     {
         var competition = CreateCompetition.Execute("Cup-Remove", _clock);
-        var qf = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Quarter-Finals"), _clock);
+        var qf = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Quarter-Finals"), _clock, []);
         var pair = qf.BracketPairs.Should().ContainSingle().Subject;
         qf.AddFixture(qf.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
 
-        var sf = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Semi-Finals"), _clock);
+        var sf = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Semi-Finals"), _clock, [qf]);
 
         ReplaceStageProgressionRules.Execute(
             qf,
@@ -55,8 +55,8 @@ public sealed class RemoveCompetitionStageTests
     public void Execute_scrubs_peer_qualification_paths_targeting_removed_stage()
     {
         var competition = CreateCompetition.Execute("Groups-Remove", _clock);
-        var groups = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2, "Groups"), _clock);
-        var knockout = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Knockout"), _clock);
+        var groups = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2, "Groups"), _clock, []);
+        var knockout = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Knockout"), _clock, [groups]);
         AddStageSlot.Execute(knockout, competition, "QF1");
 
         ReplaceStageQualificationRules.Execute(
@@ -79,7 +79,7 @@ public sealed class RemoveCompetitionStageTests
     public void Execute_rejects_removing_last_stage()
     {
         var competition = CreateCompetition.Execute("Solo", _clock);
-        var only = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Only"), _clock);
+        var only = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Only"), _clock, []);
 
         var act = () => RemoveCompetitionStage.Execute(competition, only, [only], _clock);
 
@@ -91,8 +91,8 @@ public sealed class RemoveCompetitionStageTests
     public void Execute_rejects_scrubbing_qualification_paths_when_the_referencing_stage_is_Ready()
     {
         var competition = CreateCompetition.Execute("Groups-Remove-Ready", _clock);
-        var groups = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2, "Groups"), _clock);
-        var knockout = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Knockout"), _clock);
+        var groups = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2, "Groups"), _clock, []);
+        var knockout = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Knockout"), _clock, [groups]);
         AddStageSlot.Execute(knockout, competition, "QF1");
 
         ReplaceStageQualificationRules.Execute(
@@ -120,11 +120,11 @@ public sealed class RemoveCompetitionStageTests
     public void Execute_rejects_scrubbing_progression_paths_when_the_referencing_stage_is_Ready()
     {
         var competition = CreateCompetition.Execute("Cup-Remove-Ready", _clock);
-        var qf = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Quarter-Finals"), _clock);
+        var qf = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Quarter-Finals"), _clock, []);
         var pair = qf.BracketPairs.Should().ContainSingle().Subject;
         qf.AddFixture(qf.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
 
-        var sf = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Semi-Finals"), _clock);
+        var sf = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Semi-Finals"), _clock, [qf]);
 
         ReplaceStageProgressionRules.Execute(
             qf,

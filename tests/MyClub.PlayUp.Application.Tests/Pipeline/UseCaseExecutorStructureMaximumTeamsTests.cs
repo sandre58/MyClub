@@ -107,7 +107,7 @@ public sealed class UseCaseExecutorStructureMaximumTeamsTests
             BootstrapRegulation.Standard().MatchRules,
             BootstrapRegulation.Standard().StandingRules);
         var competition = CreateCompetition.Execute("Insert cap", regulation, _clock);
-        var anchor = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Anchor"), _clock);
+        var anchor = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Anchor"), _clock, []);
         int? capturedMaximum = null;
 
         var (competitions, stages, matches, unitOfWork) = CreateStructureRepositories(competition, anchor);
@@ -124,7 +124,7 @@ public sealed class UseCaseExecutorStructureMaximumTeamsTests
             teams =>
             {
                 capturedMaximum = teams;
-                return StructureIntent.Championship("Inserted");
+                return StructureIntent.Cup(2, "Inserted");
             },
             anchor.Id,
             StageInsertPosition.After);

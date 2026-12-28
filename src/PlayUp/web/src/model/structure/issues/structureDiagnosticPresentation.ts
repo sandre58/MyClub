@@ -81,6 +81,13 @@ const BY_CODE: Record<string, StructureDiagnosticMeta> = {
     tone: 'danger',
     titleKey: 'graph.issues.CycleDetected',
   },
+  ParallelRootChampionship: {
+    family: 'graph',
+    tile: 'capacity',
+    cta: 'structure',
+    tone: 'danger',
+    titleKey: 'graph.issues.ParallelRootChampionship',
+  },
   RoutingNondeterminism: {
     family: 'graph',
     tile: 'exits',

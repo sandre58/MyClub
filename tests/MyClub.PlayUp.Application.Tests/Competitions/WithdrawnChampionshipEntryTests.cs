@@ -91,8 +91,14 @@ public sealed class WithdrawnChampionshipEntryTests
     [Fact]
     public void Qualification_fed_phase_generates_and_starts_after_a_withdrawal()
     {
-        var (competition, league) = CreateChampionship();
-        var final = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Final"), _clock);
+        var competition = CreateCompetition.Execute("Withdrawal-Qual", _clock);
+        foreach (var index in Enumerable.Range(0, 4))
+        {
+            AddEntry.Execute(competition, $"T{index}", _clock);
+        }
+
+        var league = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock, []);
+        var final = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Final"), _clock, [league]);
         league.ReplaceQualificationRules(
             new QualificationRules(
             [

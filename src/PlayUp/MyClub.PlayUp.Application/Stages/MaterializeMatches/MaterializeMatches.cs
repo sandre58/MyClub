@@ -208,6 +208,8 @@ public static class MaterializeMatches
         IReadOnlyList<Match> existingMatches,
         IClock clock)
     {
+        ParallelRootChampionshipGuard.EnsureAllowed(competitionStages);
+
         if (!ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, competitionStages))
         {
             throw new ApplicationFailureException(

@@ -35,11 +35,13 @@ public static class InsertCompetitionStage
         StructureIntent intent,
         StageId anchorStageId,
         StageInsertPosition position,
-        IClock clock)
+        IClock clock,
+        IReadOnlyList<Stage>? competitionStages = null)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(clock);
+        competitionStages ??= [];
         EnsureStructureMutable(competition);
 
         if (!Enum.IsDefined(position))
@@ -57,7 +59,7 @@ public static class InsertCompetitionStage
         }
 
         var existing = competition.StageIds.ToArray();
-        var stage = AddCompetitionStage.Execute(competition, intent, clock);
+        var stage = AddCompetitionStage.Execute(competition, intent, clock, competitionStages);
         competition.SetStageOrder(Place(existing, stage.Id, anchorStageId, position), clock);
         return stage;
     }

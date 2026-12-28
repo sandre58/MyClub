@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Diagnostics.CodeAnalysis;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
@@ -39,6 +40,7 @@ public static class PrepareStage
     {
         ArgumentNullException.ThrowIfNull(competition);
         EnsureStageGates(target, drawsByStage, competitionStages);
+        EnsureNoParallelRootChampionships(target, competitionStages);
 
         if (CupPrepareBracketReadiness.ShouldSurfaceCupBracketInvalidBlocker(target))
         {
@@ -128,6 +130,24 @@ public static class PrepareStage
         throw new ApplicationFailureException(
             $"Stage '{target.Id}' slot feeds are invalid: {summary}.",
             ApplicationErrorCodes.SlotFeedsInvalid);
+    }
+
+    private static void EnsureNoParallelRootChampionships(Stage target, IReadOnlyList<Stage> competitionStages)
+    {
+        if (!ParallelRootChampionshipGuard.HasViolation(competitionStages))
+        {
+            return;
+        }
+
+        if (StructureSkeleton.InferFormat(target) is not StructureFormatKind.Championship
+            || !StructureStageInboundTopology.IsRootComposition(target, competitionStages))
+        {
+            return;
+        }
+
+        throw new ApplicationFailureException(
+            ParallelRootChampionshipGuard.RefusalMessage,
+            ApplicationErrorCodes.InvalidStructureIntent);
     }
 
     private static void EnsureStructureGraph(

@@ -99,7 +99,9 @@ public sealed partial class UseCaseExecutor
             {
                 competition = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
                 var intent = buildIntent(competition.Regulation.EntryRules.MaximumTeams);
-                stage = AddCompetitionStage.Execute(competition, intent, clock);
+                var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
+                    .ConfigureAwait(false);
+                stage = AddCompetitionStage.Execute(competition, intent, clock, competitionStages);
                 stages.Add(stage);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -148,7 +150,15 @@ public sealed partial class UseCaseExecutor
             {
                 competition = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
                 var intent = buildIntent(competition.Regulation.EntryRules.MaximumTeams);
-                stage = InsertCompetitionStage.Execute(competition, intent, anchorStageId, position, clock);
+                var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
+                    .ConfigureAwait(false);
+                stage = InsertCompetitionStage.Execute(
+                    competition,
+                    intent,
+                    anchorStageId,
+                    position,
+                    clock,
+                    competitionStages);
                 stages.Add(stage);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
