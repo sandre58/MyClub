@@ -21,7 +21,7 @@ public sealed class SquadCatalog
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     private static readonly Lazy<SquadCatalog> Shared =
-        new(static () => LoadFromAssembly(typeof(SquadCatalog).Assembly));
+        new(static () => LoadFromAssembly(typeof(SquadCatalog).Assembly, Runtime.SeedDataDirectory.Current));
 
     private readonly IReadOnlyDictionary<string, IReadOnlyList<GeneratedSquadMember>> _byDisplayName;
 
@@ -39,9 +39,26 @@ public sealed class SquadCatalog
     /// </summary>
     /// <param name="assembly">Assembly containing the embedded JSON.</param>
     /// <returns>Catalog instance.</returns>
-    public static SquadCatalog LoadFromAssembly(Assembly assembly)
+    public static SquadCatalog LoadFromAssembly(Assembly assembly) => LoadFromAssembly(assembly, null);
+
+    /// <summary>
+    /// Loads the squad catalog: <c>squads.json</c> under <paramref name="overrideDirectory" /> when present,
+    /// otherwise the embedded one.
+    /// </summary>
+    /// <param name="assembly">Assembly containing the embedded JSON.</param>
+    /// <param name="overrideDirectory">Optional local seed data folder (see <c>SeedDataDirectory</c>).</param>
+    /// <returns>Catalog instance.</returns>
+    public static SquadCatalog LoadFromAssembly(Assembly assembly, string? overrideDirectory)
     {
         ArgumentNullException.ThrowIfNull(assembly);
+        var overridePath = overrideDirectory is null
+            ? null
+            : Path.Combine(overrideDirectory, "squads.json");
+        if (overridePath is not null && File.Exists(overridePath))
+        {
+            return Parse(File.ReadAllText(overridePath), overridePath);
+        }
+
         const string marker = ".Generators.squads.json";
         var resourceName = assembly.GetManifestResourceNames()
                                .FirstOrDefault(name => name.EndsWith(marker, StringComparison.OrdinalIgnoreCase))
@@ -50,8 +67,13 @@ public sealed class SquadCatalog
         using var stream = assembly.GetManifestResourceStream(resourceName)
                            ?? throw new InvalidOperationException($"Missing embedded resource '{resourceName}'.");
         using var reader = new StreamReader(stream);
-        var document = JsonSerializer.Deserialize<Dictionary<string, SquadJson>>(reader.ReadToEnd(), JsonOptions)
-                       ?? throw new InvalidOperationException($"Invalid squads JSON '{resourceName}'.");
+        return Parse(reader.ReadToEnd(), resourceName);
+    }
+
+    private static SquadCatalog Parse(string json, string sourceName)
+    {
+        var document = JsonSerializer.Deserialize<Dictionary<string, SquadJson>>(json, JsonOptions)
+                       ?? throw new InvalidOperationException($"Invalid squads JSON '{sourceName}'.");
 
         var byName = new Dictionary<string, IReadOnlyList<GeneratedSquadMember>>(StringComparer.Ordinal);
         foreach (var (displayName, squad) in document)

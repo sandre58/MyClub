@@ -44,7 +44,7 @@ Fixed UX / Structure / Règlement scenarios (`empty-workspace`, `draft-empty`, `
 
 | Catalog | CLI | Intention |
 | :--- | :--- | :-------- |
-| **Templates** | `--templates` | Inspired competitions (real-world names / logos). Approximation modulo Domain — not UX mid-states. |
+| **Templates** | `--templates` | Inspired competitions (real competition names; fictional clubs, players and crests). Approximation modulo Domain — not UX mid-states. |
 | **Scenarios** | `--scenarios` | UX / métier / QA situations (lifecycle, Structure, Règlement, Confrontation, Flux). |
 
 No third catalog. Règlement / Confrontation / Flux seeds are **scenarios**.
@@ -63,12 +63,22 @@ Five templates today. Capacity demos — not full real calendars. They are built
 
 Team lists live in embedded JSON under `MyClub.PlayUp.Development/Datasets/` (display name, short name, colors, `logoAsset`). Inspired templates also seed:
 
-- **Rosters** — real-inspired squads from `Generators/squads.json` (players + staff) on every dataset club, declared with `AddDeclaredMembers` (one write per squad: one `AddDeclaredMember` per player made every seed several times slower on PostgreSQL)
+- **Rosters** — fictional squads from `Generators/squads.json` (invented player and staff names) on every dataset club, declared with `AddDeclaredMembers` (one write per squad: one `AddDeclaredMember` per player made every seed several times slower on PostgreSQL)
 - **Competition dates** — the dataset window (`scheduledStart` / `scheduledEnd`)
 - **Match kickoffs** — a subset of matches get a `MatchPlacement` (date + dummy resource); others stay undated
 - **Match sheets, goals, assists, cards, substitutions** — filled through the match use cases on the first four matches of the last matchday or round each phase plays (`:running` / `:finished` / fixed completed templates); earlier matches keep a bare result. A sheet is about fifty use cases, one transaction each, so a sheet on every played match made template seeds several times slower on PostgreSQL. The template regulation authorizes yellow + red.
 
-**Seed logos (internal only):** crest/flag PNGs under `MyClub.PlayUp.Development/Assets/seed-logos/`. Datasets reference relative paths (e.g. `ligue-1/psg.png`); DevRunner imports them into Media on seed (`logo_media_id`). Not for redistribution or product DS.
+**Seed logos (internal only):** generated crests under `MyClub.PlayUp.Development/Assets/seed-logos/` (`teams/` and `competitions/`). Datasets reference relative paths (e.g. `teams/as-navadard.png`); DevRunner imports them into Media on seed (`logo_media_id`). The crests are invented, not club or competition artwork, and are not product design-system assets.
+
+### Local seed data (optional, never committed)
+
+Set `MYCLUB_DEV_SEED_DATA` to a folder on your machine to replace the generated data with your own. Keep the folder out of Git: `.local/` is already ignored, so `.local/seed-data` works. The folder mirrors the embedded layout:
+
+- `datasets/<key>.json`: same shape as the embedded datasets. The `key` property inside the JSON selects which embedded dataset is overridden; the filename does not have to match that key.
+- `squads.json`: same shape as `Generators/squads.json`; replaces the squad overlay. Teams missing from it get generated rosters.
+- `logos/<asset path>`: for example `logos/teams/<slug>.png`; replaces the logo with the same relative path.
+
+Missing entries fall back to the embedded data. The variable is read when the seed runs; it fails only when it names a folder that does not exist.
 
 ## Scenarios
 

@@ -35,6 +35,6 @@ public sealed class DatasetCatalogTests
             .OrderBy(name => name, StringComparer.Ordinal)
             .ToArray();
 
-        missing.Should().BeEmpty("every inspired dataset club should have a real squad overlay");
+        missing.Should().BeEmpty("every inspired dataset club should have a squad overlay");
     }
 }
