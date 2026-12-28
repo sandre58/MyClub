@@ -1,16 +1,16 @@
 import { useTranslation } from 'react-i18next';
 
 import type { StructureStageHubSummary, StructureView } from '../../../types';
-import { StructureDiagnosticIssueIcon } from '../issues/StructureDiagnosticIssueIcon';
-import { structureDiagnosticContextFromStage } from '../issues/structureDiagnosticContext';
-import { structureDiagnosticTone } from '../issues/structureDiagnosticPresentation';
+import { StructureDiagnosticIssueIcon } from '../shared/StructureDiagnosticIssueIcon';
+import { structureDiagnosticContextFromStage } from '../../../model/structure/issues/structureDiagnosticContext';
+import { structureDiagnosticTone } from '../../../model/structure/issues/structureDiagnosticPresentation';
 import {
   resolveStructureDiagnosticIssueDescriptionKey,
   resolveStructureDiagnosticIssueTitleKey,
-} from '../issues/structurePausedDiagnosticCopy';
-import { structureDiagnosticIssueCopyFromStage } from '../issues/structurePopulationShortfallPresentation';
+} from '../../../model/structure/issues/structurePausedDiagnosticCopy';
+import { structureDiagnosticIssueCopyFromStage } from '../../../model/structure/issues/structurePopulationShortfallPresentation';
 import { CupExploitationIncompleteEntryBannerAction } from '../issues/CupExploitationIncompleteEntryBannerAction';
-import { resolveCupExploitationIncompleteEntryDescription } from '../issues/cupExploitationIncompleteEntryPresentation';
+import { resolveCupExploitationIncompleteEntryDescription } from '../../../model/structure/issues/cupExploitationIncompleteEntryPresentation';
 
 export function StructurePhaseRailIssueBanner({
   codes,
@@ -18,12 +18,14 @@ export function StructurePhaseRailIssueBanner({
   stage,
   onCancelStart,
   cancelStartPending = false,
+  cancelStartError = null,
 }: {
   codes: readonly string[];
   data: StructureView;
   stage: StructureStageHubSummary;
   onCancelStart?: () => void;
   cancelStartPending?: boolean;
+  cancelStartError?: unknown;
 }) {
   const { t } = useTranslation('structure');
 
@@ -85,6 +87,7 @@ export function StructurePhaseRailIssueBanner({
                   stage={stage}
                   onCancelStart={onCancelStart}
                   cancelStartPending={cancelStartPending}
+                  cancelStartError={cancelStartError}
                 />
               ) : null}
             </span>

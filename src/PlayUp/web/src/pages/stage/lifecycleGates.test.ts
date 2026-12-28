@@ -4,7 +4,7 @@ import {
   drawActionsOf,
   isDrawActionAvailable,
   resolveServerReleaseCta,
-} from '../structure/draw/drawActions';
+} from '../../model/structure/draw/drawActions';
 
 function draw(overrides: Partial<StageDraw> = {}): StageDraw {
   return {

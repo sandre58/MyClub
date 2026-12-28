@@ -23,7 +23,7 @@
 
 .ds-input[data-disabled='true'],
 .ds-input:disabled {
-  opacity: 0.55;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 
@@ -36,23 +36,23 @@
 .ds-input__control {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 0 !important;
+  min-height: 0;
   width: 100%;
   margin: 0;
-  padding: 0 !important;
-  border: none !important;
+  padding: 0;
+  border: none;
   border-radius: 0;
-  background: transparent !important;
+  background: transparent;
   color: inherit;
   font: inherit;
-  box-shadow: none !important;
-  outline: none !important;
+  box-shadow: none;
+  outline: none;
 }
 
 .ds-input__control:focus,
 .ds-input__control:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
+  outline: none;
+  box-shadow: none;
 }
 
 .ds-input__control::placeholder {
@@ -86,7 +86,7 @@
 }
 
 .ds-input__affix:disabled {
-  opacity: 0.4;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 

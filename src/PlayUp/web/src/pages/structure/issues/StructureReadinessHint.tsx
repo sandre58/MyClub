@@ -3,8 +3,8 @@ import {
   OverviewAttentionIcon,
   StructureIssueIcon,
 } from '../../../playup-ui/icons/contentIcons';
-import { structureReadinessHintTitle } from './structureAnomalyHintCopy';
-import { StructurePageHeadReadinessStatus } from '../structurePageHeadReadinessStatus';
+import { structureReadinessHintTitle } from '../../../model/structure/issues/structureAnomalyHintCopy';
+import { StructurePageHeadReadinessStatus } from '../shared/structurePageHeadReadinessStatus';
 
 /** PageHead readiness signal — existence only (no catalogue, no CTAs). */
 export function StructureReadinessHint({

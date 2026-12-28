@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { displayCupRoundLabel } from './cupRoundDisplayLabel';
+import { displayCupRoundLabel } from '../../../model/structure/schematic/cupRoundDisplayLabel';
 import {
   cupMiniSchematicBrickCount,
   cupMiniSchematicRoundColumns,
-} from './cupMiniSchematicDisplay';
+} from '../../../model/structure/schematic/cupMiniSchematicDisplay';
 import {
   cupMiniSchematicUsesNamedRoundLabels,
   thirdPlaceIsAvailable,
-} from './cupTreeShapeHelpers';
+} from '../../../model/structure/schematic/cupTreeShapeHelpers';
 
 type Props = {
   firstRoundConfrontations: number;

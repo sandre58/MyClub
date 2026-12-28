@@ -6,7 +6,7 @@ import {
   attentionSituationSubtitle,
   attentionSituationTitle,
 } from './attentionRowCopy';
-import { organizerProblemPresentationCode } from './organizerProblemRead';
+import { organizerProblemPresentationCode } from '../model/problems/organizerProblemRead';
 import type { CompetitionStageSummary, OverviewSituation } from '../types';
 
 type AttentionSituationRowProps = {

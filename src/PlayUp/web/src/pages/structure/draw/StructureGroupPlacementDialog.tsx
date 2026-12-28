@@ -13,9 +13,10 @@ import {
 } from '../../../api';
 import { Alert } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
+import { ChoiceTileGroup } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
-import { Dialog } from '@myclub/design-system';
+import { Button, Dialog } from '@myclub/design-system';
 import {
   CheckIcon,
   EmptySelectionIcon,
@@ -32,10 +33,10 @@ import type {
   StructureStageHubSummary,
 } from '../../../types';
 import { EmptyState, MutationError, PendingLabel } from '../../../ui';
-import { formatStructureMutationMessage } from '../problems/formatStructureMutationMessage';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { formatStructureMutationMessage } from '../../../model/structure/problems/formatStructureMutationMessage';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { StructureManualPlacementSectionHead } from './StructureManualPlacementSectionHead';
-import { groupDeclaredCapacity } from '../composition/groupCapacities';
+import { groupDeclaredCapacity } from '../../../model/structure/composition/groupCapacities';
 import {
   buildSetGroupEntriesPayload,
   canReplaceInGroup,
@@ -58,7 +59,7 @@ import {
   entryGroupPlacementHint,
   type GroupStatusSuffix,
   type OtherGroupPlacementChoice,
-} from './manualGroupPlacementUi';
+} from '../../../model/structure/draw/manualGroupPlacementUi';
 
 type StructureGroupPlacementDialogProps = {
   open: boolean;
@@ -787,7 +788,6 @@ export function StructureGroupPlacementDialog({
       : 'attention';
 
   const tileRole = multiSelect ? 'checkbox' : 'radio';
-  const teamGroupRole = tileRole === 'radio' ? 'radiogroup' : 'group';
 
   return (
     <>
@@ -797,6 +797,7 @@ export function StructureGroupPlacementDialog({
         title={dialogTitle}
         description={t('groupPlacement.placeLead')}
         size="md"
+        height="fixed"
         closeLabel={tCommon('close')}
         closeDisabled={pending || discardOpen}
         trapFocus={!discardOpen}
@@ -825,36 +826,32 @@ export function StructureGroupPlacementDialog({
         }
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--secondary"
+            <Button
+              variant="secondary"
               disabled={pending || discardOpen}
               onClick={requestClose}
+              icon={<CloseIcon size="sm" />}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
+            </Button>
             {!showPlacementBlocked &&
             !compositionEmpty &&
             (mode === 'edit' || teamChoices.length > 0 || canSave) ? (
-              <button
-                type="button"
-                className="ds-btn ds-btn--primary"
+              <Button
+                variant="primary"
                 disabled={pending || !canSave}
                 onClick={() => {
                   dismissMembershipStaleFooter();
                   saveMutation.mutate();
                 }}
+                icon={pending ? undefined : <CheckIcon size="sm" />}
               >
                 {pending ? (
                   <PendingLabel>{t('manualPlacement.saving')}</PendingLabel>
                 ) : (
-                  <>
-                    <CheckIcon size="sm" />
-                    {primaryLabel}
-                  </>
+                  primaryLabel
                 )}
-              </button>
+              </Button>
             ) : null}
           </>
         }
@@ -887,33 +884,33 @@ export function StructureGroupPlacementDialog({
           {effectiveBatch ? (
             <>
               <div
-                className="structure-qualification__facts structure-manual-placement__facts"
+                className="structure-dialog-facts__facts structure-manual-placement__facts"
                 data-tone={batchStatsTone}
                 aria-live="polite"
               >
                 <span
-                  className="structure-qualification__fact structure-qualification__fact--secondary"
+                  className="structure-dialog-facts__fact structure-dialog-facts__fact--secondary"
                   data-fact="places"
                 >
-                  <span className="structure-qualification__fact-value">
+                  <span className="structure-dialog-facts__fact-value">
                     {groupCapacity}
                   </span>
-                  <span className="structure-qualification__fact-label">
+                  <span className="structure-dialog-facts__fact-label">
                     {t('groupPlacement.factPlaces', { count: groupCapacity })}
                   </span>
                 </span>
                 <span
-                  className="structure-qualification__fact-rule"
+                  className="structure-dialog-facts__fact-rule"
                   aria-hidden="true"
                 />
                 <span
-                  className="structure-qualification__fact structure-qualification__fact--primary"
+                  className="structure-dialog-facts__fact structure-dialog-facts__fact--primary"
                   data-fact="occupied"
                 >
-                  <span className="structure-qualification__fact-value">
+                  <span className="structure-dialog-facts__fact-value">
                     {checkedTeamCount}
                   </span>
-                  <span className="structure-qualification__fact-label">
+                  <span className="structure-dialog-facts__fact-label">
                     {t('groupPlacement.factOccupied', {
                       count: checkedTeamCount,
                     })}
@@ -983,20 +980,22 @@ export function StructureGroupPlacementDialog({
                   toolbar={
                     <>
                       {effectiveBatch ? (
-                        <button
-                          type="button"
-                          className="ds-btn ds-btn--ghost ds-btn--sm structure-composition__select-all"
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="structure-composition__select-all"
                           disabled={!canFillGroup || pending}
                           onClick={fillGroup}
+                          icon={<ListChecksIcon size="sm" />}
                         >
-                          <ListChecksIcon size="sm" />
                           {t('groupPlacement.fillGroup')}
-                        </button>
+                        </Button>
                       ) : null}
                       {effectiveBatch || mode === 'edit' ? (
-                        <button
-                          type="button"
-                          className="ds-btn ds-btn--destructive ds-btn--sm structure-composition__select-all"
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          className="structure-composition__select-all"
                           disabled={
                             pending ||
                             (effectiveBatch
@@ -1008,19 +1007,19 @@ export function StructureGroupPlacementDialog({
                               ? clearDecheckableSelection
                               : onClearSeatSelection
                           }
+                          icon={<CloseIcon size="sm" />}
                         >
-                          <CloseIcon size="sm" />
                           {t('groupPlacement.removeAll')}
-                        </button>
+                        </Button>
                       ) : null}
                     </>
                   }
                 />
-                <div
+                <ChoiceTileGroup
                   ref={teamsListRef}
                   tabIndex={-1}
                   className="structure-manual-placement__teams ds-scroll-safe"
-                  role={teamGroupRole}
+                  multiple={multiSelect}
                   aria-label={
                     multiSelect
                       ? t('groupPlacement.teamLabel')
@@ -1185,7 +1184,7 @@ export function StructureGroupPlacementDialog({
                           />
                         );
                       })}
-                </div>
+                </ChoiceTileGroup>
               </div>
             ) : null}
           </div>

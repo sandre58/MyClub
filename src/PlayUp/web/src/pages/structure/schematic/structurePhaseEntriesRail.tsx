@@ -2,13 +2,15 @@ import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 // Population (Équipes) rail — affectation list + cardinality meter.
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Tooltip } from '@myclub/design-system';
+import { FoldableTeamList } from './FoldableTeamList';
+import { resolutionOccupantNeedsBadge } from '../../../model/structure/resolution/structureResolutionOccupants';
+import { Button, Tooltip } from '@myclub/design-system';
 import {
   EmptySelectionIcon,
   PencilIcon,
   PlusIcon,
 } from '../../../playup-ui/icons/contentIcons';
-import { StructureDiagnosticIssueIcon } from '../issues/StructureDiagnosticIssueIcon';
+import { StructureDiagnosticIssueIcon } from '../shared/StructureDiagnosticIssueIcon';
 import { StructurePhaseTeamLine } from '../composition/StructurePhaseTeamLine';
 import { entryCellListItemClassName } from '../../../playup-ui/components/entryCellListItemClassName';
 import { EmptyState } from '../../../ui';
@@ -25,38 +27,35 @@ import {
   isEntryPlacedInPhase,
   primaryPlaceLabel,
   showPerEntryPlacement,
-} from '../draw/structureEntryPlacementProjection';
-import { qualifierSeatShowUnplacedOpacity } from '../composition/qualifierSeatPresentation';
+} from '../../../model/structure/draw/structureEntryPlacementProjection';
+import { qualifierSeatShowUnplacedOpacity } from '../../../model/structure/composition/qualifierSeatPresentation';
 import { CompositionQualifierRuleRow } from '../composition/CompositionQualifierRuleRow';
-import { resolvePlacesN } from '../composition/structurePlaces';
-import { structureDiagnosticPresentation } from '../issues/structureDiagnosticPresentationPolicy';
-import { OccupancyMeter } from '../composition/OccupancyMeter';
-import { listComposedManualEntries } from '../composition/composedManualEntries';
-import { occupancyMeterState } from '../composition/occupancyMeterMath';
+import { resolvePlacesN } from '../../../model/structure/composition/structurePlaces';
+import { structureDiagnosticPresentation } from '../../../model/structure/issues/structureDiagnosticPresentationPolicy';
+import { OccupancyMeter } from '../shared/OccupancyMeter';
+import { listComposedManualEntries } from '../../../model/structure/composition/composedManualEntries';
+import { occupancyMeterState } from '../../../model/structure/composition/occupancyMeterMath';
 import {
   isDraftLikeStageStatus,
   isSuspendedStageStatus,
-} from '../fiche/structureOperationalMeterPresentation';
+} from '../../../model/structure/fiche/structureOperationalMeterPresentation';
 import {
   listEngagedCompositionEntries,
   resolveEngagedPoolResolution,
   type CompositionTileMode,
-} from '../composition/compositionTilePresentation';
+} from '../../../model/structure/composition/compositionTilePresentation';
 import type {
   CompositionTeamProvenance,
   CompositionTeamRow,
-} from '../composition/compositionTeamsInboundRows';
+} from '../../../model/structure/composition/compositionTeamsInboundRows';
 import { useStructureCascadeReplace } from '../resolution/structureCascadeReplaceContext';
 import { useStructureResolutionRelease } from '../resolution/structureResolutionReleaseContext';
 import {
   buildStructureResolutionOccupantIndex,
   lookupListedResolutionOccupant,
-} from '../resolution/structureResolutionOccupants';
+} from '../../../model/structure/resolution/structureResolutionOccupants';
 
 const emptyPlaceProjections = new Map<string, EntryPlaceProjection>();
-
-const compactIcon =
-  'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact';
 
 /** Cardinality gauge — expected Population vs Places N (phase-aware chrome). */
 export function CompositionMeter({
@@ -285,14 +284,14 @@ export function RootEntriesRail({
   const manualEntriesEdit =
     canCompose && onEditCompose ? (
       <Tooltip content={manualEntriesActionLabel}>
-        <button
-          type="button"
-          className={compactIcon}
+        <Button
+          variant="ghost"
+          iconOnly
+          iconDensity="compact"
           aria-label={manualEntriesActionLabel}
           onClick={onEditCompose}
-        >
-          {hasTeams ? <PencilIcon size="sm" /> : <PlusIcon size="sm" />}
-        </button>
+          icon={hasTeams ? <PencilIcon size="sm" /> : <PlusIcon size="sm" />}
+        />
       </Tooltip>
     ) : null;
 
@@ -374,6 +373,16 @@ export function RootEntriesRail({
     );
   };
 
+  const hasStaleOccupant = (entryId: string) => {
+    const { occupant } = lookupListedResolutionOccupant(
+      resolutionIndex,
+      entryId,
+    );
+    return occupant != null && resolutionOccupantNeedsBadge(occupant);
+  };
+  const needsAction = (entry: StructureEntry) =>
+    entry.status !== 'Active' || hasStaleOccupant(entry.entryId);
+
   if (variant === 'composition-band') {
     const bandStateClass = runtimeMode
       ? null
@@ -396,7 +405,14 @@ export function RootEntriesRail({
           .join(' ')}
       >
         {compositionTeamRows && compositionTeamRows.length > 0 ? (
-          <ul className={teamListClass}>
+          <FoldableTeamList
+            key={stage.stageId}
+            count={compositionTeamRows.length}
+            openByDefault={compositionTeamRows.some(
+              (row) => row.entry != null && needsAction(row.entry),
+            )}
+            className={teamListClass}
+          >
             {compositionTeamRows.map((row) => {
               if (row.kind === 'inbound') {
                 const showUnplacedOpacity = qualifierSeatShowUnplacedOpacity(
@@ -444,7 +460,7 @@ export function RootEntriesRail({
               }
               return renderTeamCell(row.entry, row.provenance);
             })}
-          </ul>
+          </FoldableTeamList>
         ) : engagedPoolUndetermined ? (
           suppressRuntimeEmptyPresentation ? null : (
             <EmptyState variant="idle" icon={<EmptySelectionIcon size="lg" />}>
@@ -457,9 +473,14 @@ export function RootEntriesRail({
             </EmptyState>
           )
         ) : composed.length > 0 ? (
-          <ul className={teamListClass}>
+          <FoldableTeamList
+            key={stage.stageId}
+            count={composed.length}
+            openByDefault={composed.some(needsAction)}
+            className={teamListClass}
+          >
             {composed.map((entry) => renderTeamCell(entry))}
-          </ul>
+          </FoldableTeamList>
         ) : previewNames.length > 0 ? (
           <p className="structure-entries__preview" role="status">
             {previewNames.join(' · ')}

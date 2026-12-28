@@ -5,7 +5,7 @@ import { fetchStageOverview } from '../../api';
 import { WaitMark } from '../../playup-ui/components/WaitMark';
 import { queryKeys } from '../../queryKeys';
 import { ErrorState } from '../../ui';
-import { structureDeepLink } from '../structure/structureNavigation';
+import { structureDeepLink } from '../../model/structure/structureNavigation';
 
 /**
  * Legacy `/stages/:stageId` URLs redirect to Structure when the stage is bound

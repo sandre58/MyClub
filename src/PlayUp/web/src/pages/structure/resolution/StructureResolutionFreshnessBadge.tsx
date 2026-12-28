@@ -1,9 +1,9 @@
 import type { ReactNode, SyntheticEvent } from 'react';
-import { Link, useInRouterContext, useParams } from 'react-router-dom';
+import { useInRouterContext, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 
-import { Tooltip } from '@myclub/design-system';
+import { Button, Tooltip } from '@myclub/design-system';
 import {
   HourglassIcon,
   RefreshIcon,
@@ -18,14 +18,11 @@ import {
   indeterminacyExplanation,
   type FreshnessAction,
   type FreshnessNavigateIcon,
-} from './freshnessGuidance';
+} from '../../../model/structure/resolution/freshnessGuidance';
 import {
   isDefinitivelyUnconfirmed,
   resolutionOccupantNeedsBadge,
-} from './structureResolutionOccupants';
-
-const actionButtonClass =
-  'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--xs structure-freshness-badge__action';
+} from '../../../model/structure/resolution/structureResolutionOccupants';
 
 type FreshnessControl = 'replace' | 'release' | 'navigate';
 
@@ -294,9 +291,11 @@ function FreshnessBadgeBody({
     return (
       <BadgeActivationGuard>
         <Tooltip content={tip}>
-          <button
-            type="button"
-            className={actionButtonClass}
+          <Button
+            variant="ghost"
+            iconOnly
+            iconDensity="xs"
+            className="structure-freshness-badge__action"
             aria-label={ariaLabel}
             onClick={(event) => {
               stopSlotActivation(event);
@@ -306,9 +305,8 @@ function FreshnessBadgeBody({
               }
               onReplace?.(occupant);
             }}
-          >
-            {icon}
-          </button>
+            icon={icon}
+          />
         </Tooltip>
       </BadgeActivationGuard>
     );
@@ -318,14 +316,17 @@ function FreshnessBadgeBody({
     return (
       <BadgeActivationGuard>
         <Tooltip content={tip}>
-          <Link
-            to={action.href}
-            className={actionButtonClass}
-            aria-label={ariaLabel}
-            onClick={stopSlotActivation}
-          >
-            {icon}
-          </Link>
+          <span onClick={stopSlotActivation} onPointerDown={stopSlotActivation}>
+            <Button
+              to={action.href}
+              variant="ghost"
+              iconOnly
+              iconDensity="xs"
+              className="structure-freshness-badge__action"
+              aria-label={ariaLabel}
+              icon={icon}
+            />
+          </span>
         </Tooltip>
       </BadgeActivationGuard>
     );

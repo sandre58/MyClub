@@ -10,7 +10,7 @@ import { replaceStageManualEntries } from '../../../api';
 import { Chip } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
-import { Dialog } from '@myclub/design-system';
+import { Button, Dialog } from '@myclub/design-system';
 import { TextLink } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import {
@@ -25,8 +25,8 @@ import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { useDiscardConfirm } from '@myclub/design-system';
 import type { StructureEntry, StructureStageHubSummary } from '../../../types';
 import { MutationError, PendingLabel } from '../../../ui';
-import { scheduleStructureRefresh } from '../structureInvalidation';
-import { resolvePlacesN } from './structurePlaces';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
+import { resolvePlacesN } from '../../../model/structure/composition/structurePlaces';
 
 type StructureCompositionDialogProps = {
   open: boolean;
@@ -336,6 +336,7 @@ export function StructureCompositionDialog({
         open={open}
         onClose={requestClose}
         size="lg"
+        height="fixed"
         title={t('composition.title', { phase: stage.name })}
         description={t('composition.lede')}
         closeLabel={tCommon('close')}
@@ -351,37 +352,35 @@ export function StructureCompositionDialog({
         }
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--secondary"
+            <Button
+              variant="secondary"
               disabled={saveMutation.isPending || discardOpen}
               onClick={requestClose}
+              icon={<CloseIcon size="sm" />}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
-              type="button"
-              className="ds-btn ds-btn--primary"
+            </Button>
+            <Button
+              variant="primary"
               disabled={saveMutation.isPending || !dirty}
               onClick={() => saveMutation.mutate()}
+              icon={
+                saveMutation.isPending ? undefined : <CheckIcon size="sm" />
+              }
             >
               {saveMutation.isPending ? (
                 <PendingLabel>{t('composition.saving')}</PendingLabel>
               ) : (
-                <>
-                  <CheckIcon size="sm" />
-                  {t('composition.save')}
-                </>
+                t('composition.save')
               )}
-            </button>
+            </Button>
           </>
         }
       >
         <div className="structure-composition">
           <div className="structure-composition__chrome">
             <div
-              className="structure-qualification__facts structure-composition__facts"
+              className="structure-dialog-facts__facts structure-composition__facts"
               data-tone={tone ?? undefined}
               aria-live="polite"
             >
@@ -389,28 +388,28 @@ export function StructureCompositionDialog({
                 <Fragment key={fact.key}>
                   {index > 0 ? (
                     <span
-                      className="structure-qualification__fact-rule"
+                      className="structure-dialog-facts__fact-rule"
                       aria-hidden="true"
                     />
                   ) : null}
                   <span
                     className={[
-                      'structure-qualification__fact',
+                      'structure-dialog-facts__fact',
                       fact.key === 'selected'
-                        ? 'structure-qualification__fact--primary'
-                        : 'structure-qualification__fact--secondary',
+                        ? 'structure-dialog-facts__fact--primary'
+                        : 'structure-dialog-facts__fact--secondary',
                     ].join(' ')}
                     data-fact={fact.key}
                   >
                     <span
-                      className="structure-qualification__fact-value"
+                      className="structure-dialog-facts__fact-value"
                       data-zero={
                         fact.key === 'selected' && k === 0 ? 'true' : undefined
                       }
                     >
                       {fact.value}
                     </span>
-                    <span className="structure-qualification__fact-label">
+                    <span className="structure-dialog-facts__fact-label">
                       {fact.label}
                     </span>
                   </span>
@@ -444,15 +443,15 @@ export function StructureCompositionDialog({
                   />
                 </span>
               </label>
-              <button
-                type="button"
-                className="ds-btn ds-btn--ghost structure-composition__select-all"
+              <Button
+                variant="ghost"
+                className="structure-composition__select-all"
                 disabled={!canSelectAll || saveMutation.isPending}
                 onClick={selectAllFiltered}
+                icon={<ListChecksIcon size="sm" />}
               >
-                <ListChecksIcon size="sm" />
                 {t('composition.selectAll')}
-              </button>
+              </Button>
             </div>
           </div>
 

@@ -4,7 +4,7 @@ import { Alert } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
 import { InputNumber } from '@myclub/design-system';
 import { Switch } from '@myclub/design-system';
-import { ToggleButtonGroup } from '@myclub/design-system';
+import { Button, ToggleButtonGroup } from '@myclub/design-system';
 import { matchGenerationFormatLabel } from '../../../i18n/enumLabels';
 import type { MatchGenerationFormat } from '../../../types';
 import {
@@ -15,7 +15,7 @@ import {
   maxGroupCapacity,
   sumGroupCapacities,
   MINIMUM_GROUP_INPUT_TEAMS,
-} from '../composition/groupCapacities';
+} from '../../../model/structure/composition/groupCapacities';
 import { GroupMiniSchematicCard } from './GroupMiniSchematicCard';
 import {
   applyAutomaticGroupDistribution,
@@ -56,13 +56,13 @@ export function GroupsStageFormatSection({
   const maxCapacity = maxGroupCapacity(capacities);
 
   const autoDistributeButton = (
-    <button
-      type="button"
-      className="ds-btn ds-btn--secondary ds-btn--sm"
+    <Button
+      variant="secondary"
+      size="sm"
       onClick={() => onChange(applyAutomaticGroupDistribution(state))}
     >
       {t('structure.distributeAutomatically')}
-    </button>
+    </Button>
   );
 
   const matchGeneration = (

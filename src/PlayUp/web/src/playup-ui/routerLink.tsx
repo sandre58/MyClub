@@ -6,8 +6,9 @@ export const renderRouterLink: DsLinkRenderer = ({
   to,
   className,
   children,
+  'aria-label': ariaLabel,
 }) => (
-  <Link className={className} to={to}>
+  <Link className={className} to={to} aria-label={ariaLabel}>
     {children}
   </Link>
 );

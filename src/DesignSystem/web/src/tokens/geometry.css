@@ -8,6 +8,7 @@
   --radius-panel: 8px; /* panels, dialogs, popovers */
   --radius-round: 999px; /* fully rounded: pills, dots, switch, scrollbar thumb */
   --border-width: 1px;
+  --opacity-disabled: 0.55; /* harmonised disabled controls (#749) */
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
   --focus-ring-extent: calc(var(--focus-ring-offset) + var(--focus-ring-width));

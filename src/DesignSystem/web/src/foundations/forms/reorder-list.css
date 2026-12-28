@@ -37,7 +37,7 @@
 }
 
 .ds-reorder__handle[data-disabled='true'] {
-  opacity: 0.35;
+  opacity: var(--opacity-disabled);
 }
 
 .ds-reorder__item[data-pinned='true'] {
@@ -87,7 +87,7 @@
 }
 
 .ds-reorder__move-btn[aria-disabled='true'] {
-  opacity: 0.35;
+  opacity: var(--opacity-disabled);
   cursor: default;
 }
 

@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SchematicCase, StageSchematic } from '../../../types';
-import type { ManualPlacementStage } from '../draw/manualPlacementUi';
+import type { ManualPlacementStage } from '../../../model/structure/draw/manualPlacementUi';
 import '../phase-schematic.css';
-import type { SwissCurrentRoundPairs } from './swissCurrentRoundPairs';
-import type { StructureResolutionOccupantIndex } from '../resolution/structureResolutionOccupants';
-import type { CupPairProductionState } from './cupSchematicColumns';
+import type { SwissCurrentRoundPairs } from '../../../model/structure/schematic/swissCurrentRoundPairs';
+import type { StructureResolutionOccupantIndex } from '../../../model/structure/resolution/structureResolutionOccupants';
+import type { CupPairProductionState } from '../../../model/structure/schematic/cupSchematicColumns';
 import { CupSchematic } from './CupSchematic';
 import {
   ChampionshipSchematic,
@@ -16,7 +16,7 @@ import {
 export type {
   CupPairOrdinalState,
   CupPairProductionState,
-} from './cupSchematicColumns';
+} from '../../../model/structure/schematic/cupSchematicColumns';
 
 /**
  * Phase form schematic driven by StageSchematic DTO.

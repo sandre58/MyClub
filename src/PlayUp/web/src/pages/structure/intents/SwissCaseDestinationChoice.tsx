@@ -5,7 +5,8 @@
 
 import { useId, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChoiceTile } from '@myclub/design-system';
+import { Button, ChoiceTile } from '@myclub/design-system';
+import { ChoiceTileGroup } from '@myclub/design-system';
 import { Select } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import { ToastToneIcon } from '@myclub/design-system';
@@ -15,17 +16,17 @@ import {
   StructureIcon,
 } from '../../../playup-ui/icons/contentIcons';
 import type { StageSchematic } from '../../../types';
-import { listSwissCaseChoices } from '../draw/structurePlaceLabel';
+import { listSwissCaseChoices } from '../../../model/structure/draw/structurePlaceLabel';
 import {
   fillEmptyPlaceSlotKeys,
   resizeDestinationSlotKeys,
-} from './structurePlaceMapping';
+} from '../../../model/structure/intents/structurePlaceMapping';
 import type { StructureStageHubSummary } from '../../../types';
 import {
   isSwissDestinationGrainSwitchLocked,
   type SortiesDestinationFields,
   type SwissDestinationGrain,
-} from './structureSortiesDestination';
+} from '../../../model/structure/intents/structureSortiesDestination';
 
 export type SwissDestinationRow = {
   key: string;
@@ -125,10 +126,9 @@ export function SwissCaseDestinationChoice({
 
   return (
     <>
-      <div
-        className="structure-qualification__scope-tiles"
+      <ChoiceTileGroup
+        className="structure-dialog-scope-tiles"
         data-count="2"
-        role="radiogroup"
         aria-label={t(`${copyPrefix}.destinationKind`)}
       >
         {wrapTile(
@@ -141,42 +141,41 @@ export function SwissCaseDestinationChoice({
           grainSwitchLocked && grain !== 'case',
           grainLockMessage,
         )}
-      </div>
+      </ChoiceTileGroup>
       {grain !== 'case' ? null : loading ? (
         <ul
-          className="structure-qualification__place-map structure-qualification__place-map--skeleton"
+          className="structure-intent-editor__place-map structure-intent-editor__place-map--skeleton"
           aria-busy="true"
           aria-label={tCommon('loading')}
         >
           {Array.from({ length: Math.max(rows.length, 3) }).map((_, index) => (
             <li key={`swiss-skel-${index}`} aria-hidden="true">
-              <span className="structure-qualification__place-map-skel-label" />
-              <span className="structure-qualification__place-map-skel-control" />
+              <span className="structure-intent-editor__place-map-skel-label" />
+              <span className="structure-intent-editor__place-map-skel-control" />
             </li>
           ))}
         </ul>
       ) : choices.length === 0 ? (
-        <p className="structure-qualification__field-hint" role="status">
+        <p className="structure-intent-editor__field-hint" role="status">
           {t('swissDestination.emptyCases')}
         </p>
       ) : rows.length === 0 ? (
-        <p className="structure-qualification__field-hint" role="status">
+        <p className="structure-intent-editor__field-hint" role="status">
           {t(`${copy}.placeMapEmptySelection`)}
         </p>
       ) : (
-        <div className="structure-qualification__place-map-block">
-          <div className="structure-qualification__place-map-toolbar">
-            <p className="structure-qualification__place-map-heading">
+        <div className="structure-intent-editor__place-map-block">
+          <div className="structure-intent-editor__place-map-toolbar">
+            <p className="structure-intent-editor__place-map-heading">
               {t(`${copy}.placeMapHeading`)}
             </p>
-            <span className="structure-qualification__place-fill">
+            <span className="structure-intent-editor__place-fill">
               <span id={fillHintId} className="ds-visually-hidden">
                 {t(`${copy}.placeFillHint`)}
               </span>
               <Tooltip content={t(`${copy}.placeFillHint`)}>
-                <button
-                  type="button"
-                  className="ds-btn ds-btn--ghost"
+                <Button
+                  variant="ghost"
                   aria-describedby={fillHintId}
                   disabled={(() => {
                     const emptyCount = keys.filter((key) => !key.trim()).length;
@@ -192,15 +191,15 @@ export function SwissCaseDestinationChoice({
                   onClick={() =>
                     onSlotKeys(fillEmptyPlaceSlotKeys(keys, enabledIds))
                   }
+                  icon={<ListPlusIcon size="sm" />}
                 >
-                  <ListPlusIcon size="sm" />
                   {t(`${copy}.placeFillEmpties`)}
-                </button>
+                </Button>
               </Tooltip>
             </span>
           </div>
           <ul
-            className="structure-qualification__place-map ds-scroll-safe"
+            className="structure-intent-editor__place-map ds-scroll-safe"
             aria-label={t(`${copy}.placeMapAria`)}
           >
             {rows.map((row, index) => {
@@ -210,12 +209,12 @@ export function SwissCaseDestinationChoice({
               return (
                 <li key={row.key} data-invalid={rowInvalid ? 'true' : 'false'}>
                   <label
-                    className="structure-qualification__place-map-label"
+                    className="structure-intent-editor__place-map-label"
                     htmlFor={rowId}
                   >
                     {row.label}
                   </label>
-                  <div className="structure-qualification__place-map-control">
+                  <div className="structure-intent-editor__place-map-control">
                     <Select
                       id={rowId}
                       options={choices.map((choice) => {
@@ -252,7 +251,7 @@ export function SwissCaseDestinationChoice({
                     />
                     {rowInvalid ? (
                       <span
-                        className="structure-qualification__place-map-error"
+                        className="structure-intent-editor__place-map-error"
                         aria-hidden="true"
                       >
                         <ToastToneIcon tone="attention" size="sm" />

@@ -15,9 +15,9 @@ import {
 } from '../../api';
 import type { StructureStageHubSummary, StructureView } from '../../types';
 import { StructurePage } from './StructurePage';
-import { relevantPhaseSections } from './structureHubSections';
+import { relevantPhaseSections } from '../../model/structure/structureHubSections';
 import { withFixturePresentedIssueCodes } from './issues/structurePresentedIssueCodes.fixture';
-import { readyMatchProductionHub } from './matchs/structureMatchProductionPresentation.testPayloads';
+import { readyMatchProductionHub } from '../../model/structure/matchs/structureMatchProductionPresentation.testPayloads';
 
 vi.mock('../../api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api')>();
@@ -787,7 +787,7 @@ describe('StructurePage Structure hub', () => {
       'League',
     );
     await user.click(
-      within(dialog).getByRole('checkbox', { name: /Championnat/i }),
+      within(dialog).getByRole('radio', { name: /Championnat/i }),
     );
     await user.click(
       within(dialog).getByRole('button', { name: /Créer la phase/i }),
@@ -1006,7 +1006,7 @@ describe('StructurePage Structure hub', () => {
     ).toBeInTheDocument();
 
     await user.click(
-      within(createDialog).getByRole('checkbox', { name: /Coupe/i }),
+      within(createDialog).getByRole('radio', { name: /Coupe/i }),
     );
     expect(
       within(createDialog).getByText(/Cette décision est irréversible/i),

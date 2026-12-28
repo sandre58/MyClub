@@ -2,16 +2,16 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { StageStatus } from '../../../types';
-import { StructureOperationalRatioGauge } from '../fiche/StructureOperationalGauge';
+import { StructureOperationalRatioGauge } from '../shared/StructureOperationalGauge';
 import {
   matchProgressAllClosed,
   matchProgressClosed,
-} from '../fiche/structurePhaseStatusBandModel';
+} from '../../../model/structure/fiche/structurePhaseStatusBandModel';
 import {
   formatSwissMatchProgressCaption,
   type SwissMatchsGuidanceView,
-} from './swissMatchsGuidance';
-import { StripOperationalMessage } from '../fiche/structureOperationalStripUi';
+} from '../../../model/structure/matchs/swissMatchsGuidance';
+import { StripOperationalMessage } from '../shared/structureOperationalStripUi';
 
 function RatioAside({
   current,

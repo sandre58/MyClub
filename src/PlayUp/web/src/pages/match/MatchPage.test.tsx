@@ -299,7 +299,7 @@ describe('MatchPage', () => {
       refetchType: 'active',
     });
     expect(spy).toHaveBeenCalledWith({
-      queryKey: queryKeys.stages.detail(stageId),
+      queryKey: ['stages'],
       refetchType: 'active',
     });
   });

@@ -15,7 +15,7 @@ import { notify } from '@myclub/design-system';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
 import type { StageDraw, StructureStageHubSummary } from '../../../types';
 import { redoAppliedDraw } from './drawRedo';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { ApiError } from '../../../api/http';
 import type { ConfirmKind } from './StructureDrawConfirmDialogs';
 

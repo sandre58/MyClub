@@ -14,15 +14,14 @@ import type {
   StructureStageHubSummary,
   StructureStageLifecycleRevertCode,
 } from '../../../types';
-import { Alert } from '@myclub/design-system';
-import { Tooltip } from '@myclub/design-system';
+import { Alert, Button, Tooltip } from '@myclub/design-system';
 import { EmptyState, PendingLabel } from '../../../ui';
 import {
   mutationPendingLabel,
   revertActionLabel,
   transitionActionLabel,
-} from '../fiche/structurePhaseLifecycleActions';
-import { structureDiagnosticIssueCopyFromStage } from '../issues/structurePopulationShortfallPresentation';
+} from '../../../model/structure/fiche/structurePhaseLifecycleActions';
+import { structureDiagnosticIssueCopyFromStage } from '../../../model/structure/issues/structurePopulationShortfallPresentation';
 import {
   remediationHref,
   isLiveCompetitionForDraftCopy,
@@ -34,18 +33,13 @@ import {
   shouldShowLifecycleRemediationLink,
   shouldShowPrimaryBlockMessage,
   shouldShowRevertDisabledParagraph,
-} from '../problems';
+} from '../../../model/structure/problems';
 import {
   isLifecycleActionCode,
   isLifecycleRevertCode,
-} from '../fiche/structurePhaseStatusBandModel';
-import { useStructureStageLifecycleMutation } from '../fiche/useStructureStageLifecycleMutation';
-import { shouldShowCupEntryMaterializedMatchesStartAlert } from './cupMatchProductionPresentation';
-
-const primaryBtn = 'ds-btn ds-btn--primary ds-btn--sm';
-const secondaryBtn = 'ds-btn ds-btn--secondary ds-btn--sm';
-const suspendIconBtn = 'ds-btn ds-btn--attention ds-btn--sm ds-icon-button';
-const resumeIconBtn = 'ds-btn ds-btn--secondary ds-btn--sm ds-icon-button';
+} from '../../../model/structure/fiche/structurePhaseStatusBandModel';
+import { useStructureStageLifecycleMutation } from '../shared/useStructureStageLifecycleMutation';
+import { shouldShowCupEntryMaterializedMatchesStartAlert } from '../../../model/structure/matchs/cupMatchProductionPresentation';
 
 function revertActionIcon(code: StructureStageLifecycleRevertCode) {
   switch (code) {
@@ -61,18 +55,10 @@ function revertActionIcon(code: StructureStageLifecycleRevertCode) {
   }
 }
 
-function revertButtonClass(code: StructureStageLifecycleRevertCode): string {
-  switch (code) {
-    case 'SuspendStage':
-      return suspendIconBtn;
-    case 'ResumeStage':
-      return resumeIconBtn;
-    case 'RevertToDraftStage':
-    case 'RevertToReadyStage':
-      return `${secondaryBtn} ds-icon-button`;
-    default:
-      return secondaryBtn;
-  }
+function revertButtonVariant(
+  code: StructureStageLifecycleRevertCode,
+): 'attention' | 'secondary' {
+  return code === 'SuspendStage' ? 'attention' : 'secondary';
 }
 
 function revertShowsLabelOnlyInTooltip(
@@ -107,29 +93,44 @@ function LifecycleRevertIconButton({
   onActivate: () => void;
   t: ReturnType<typeof useTranslation<'structure'>>['t'];
 }) {
+  const iconOnlyControl = revertShowsLabelOnlyInTooltip(code);
+  const revertLabel = revertActionLabel(t, code);
+  const revertIcon =
+    pending && iconOnlyControl
+      ? revertPendingSpinner()
+      : pending
+        ? undefined
+        : revertActionIcon(code);
+
   return (
     <Tooltip content={tooltip}>
       <span className="structure-operational-tile__action-wrap">
-        <button
-          type="button"
-          className={revertButtonClass(code)}
-          disabled={busy || !enabled}
-          aria-label={revertActionLabel(t, code)}
-          onClick={onActivate}
-        >
-          {pending && revertShowsLabelOnlyInTooltip(code) ? (
-            revertPendingSpinner()
-          ) : pending ? (
-            <PendingLabel>{mutationPendingLabel(t, code)}</PendingLabel>
-          ) : (
-            <>
-              {revertActionIcon(code)}
-              {revertShowsLabelOnlyInTooltip(code)
-                ? null
-                : revertActionLabel(t, code)}
-            </>
-          )}
-        </button>
+        {iconOnlyControl ? (
+          <Button
+            variant={revertButtonVariant(code)}
+            size="sm"
+            iconOnly
+            disabled={busy || !enabled}
+            aria-label={revertLabel}
+            onClick={onActivate}
+            icon={revertIcon ?? revertActionIcon(code)}
+          />
+        ) : (
+          <Button
+            variant={revertButtonVariant(code)}
+            size="sm"
+            disabled={busy || !enabled}
+            aria-label={revertLabel}
+            onClick={onActivate}
+            icon={revertIcon}
+          >
+            {pending ? (
+              <PendingLabel>{mutationPendingLabel(t, code)}</PendingLabel>
+            ) : (
+              revertLabel
+            )}
+          </Button>
+        )}
       </span>
     </Tooltip>
   );
@@ -151,8 +152,7 @@ function transitionActionIcon(
   }
 }
 
-type LifecycleChromePart =
-  'full' | 'actions' | 'messages' | 'header' | 'headerAlerts';
+type LifecycleChromePart = 'full' | 'actions' | 'messages' | 'header';
 
 function LifecycleMutationAlert({
   error,
@@ -226,22 +226,24 @@ export function StructurePhaseDraftMatchsPrepare({
       : null;
 
   const prepareButtonInner = (
-    <button
-      type="button"
-      className={primaryBtn}
+    <Button
+      variant="primary"
+      size="sm"
       disabled={busy || !actionEnabled}
       aria-label={transitionActionLabel(t, 'PrepareStage')}
       onClick={() => transitionMutation.mutate('PrepareStage')}
+      icon={
+        transitionMutation.isPending
+          ? undefined
+          : transitionActionIcon('PrepareStage')
+      }
     >
       {transitionMutation.isPending ? (
         <PendingLabel>{mutationPendingLabel(t, 'PrepareStage')}</PendingLabel>
       ) : (
-        <>
-          {transitionActionIcon('PrepareStage')}
-          <span>{transitionActionLabel(t, 'PrepareStage')}</span>
-        </>
+        transitionActionLabel(t, 'PrepareStage')
       )}
-    </button>
+    </Button>
   );
 
   const prepareButton =
@@ -259,23 +261,24 @@ export function StructurePhaseDraftMatchsPrepare({
     <LifecycleMutationAlert error={transitionMutation.error} t={t} />
   ) : null;
 
-  if (part === 'headerAlerts') {
-    return errorAlert;
-  }
-
   if (part === 'header') {
-    if (!prepareProjected) {
-      return null;
-    }
+    // Button and error share this instance, which owns the mutation.
     return (
-      <div className="structure-fiche__header-lifecycle-panel">
-        <div
-          className="structure-fiche__header-lifecycle-toolbar"
-          aria-label={t('lifecycle.state.Draft.lead')}
-        >
-          {prepareButton}
+      <>
+        {prepareProjected ? (
+          <div className="structure-fiche__header-lifecycle-panel">
+            <div
+              className="structure-fiche__header-lifecycle-toolbar"
+              aria-label={t('lifecycle.state.Draft.lead')}
+            >
+              {prepareButton}
+            </div>
+          </div>
+        ) : null}
+        <div className="structure-fiche__header-lifecycle-messages">
+          {errorAlert}
         </div>
-      </div>
+      </>
     );
   }
 
@@ -528,12 +531,18 @@ function StructurePhaseMatchsLifecycleBlockBody({
       {showPrimaryButton && projectedAction
         ? (() => {
             const primaryInner = (
-              <button
-                type="button"
-                className={primaryBtn}
+              <Button
+                variant="primary"
+                size="sm"
                 disabled={busy || !actionEnabled}
                 aria-label={transitionActionLabel(t, projectedAction)}
                 onClick={() => transitionMutation.mutate(projectedAction)}
+                icon={
+                  transitionMutation.isPending &&
+                  pendingCode === projectedAction
+                    ? undefined
+                    : transitionActionIcon(projectedAction)
+                }
               >
                 {transitionMutation.isPending &&
                 pendingCode === projectedAction ? (
@@ -541,12 +550,9 @@ function StructurePhaseMatchsLifecycleBlockBody({
                     {mutationPendingLabel(t, projectedAction)}
                   </PendingLabel>
                 ) : (
-                  <>
-                    {transitionActionIcon(projectedAction)}
-                    <span>{transitionActionLabel(t, projectedAction)}</span>
-                  </>
+                  transitionActionLabel(t, projectedAction)
                 )}
-              </button>
+              </Button>
             );
             return primaryDisabledTooltip && !actionEnabled ? (
               <Tooltip content={primaryDisabledTooltip}>
@@ -612,25 +618,26 @@ function StructurePhaseMatchsLifecycleBlockBody({
     </div>
   ) : null;
 
-  if (part === 'headerAlerts') {
-    return transitionMutation.isError ? (
-      <LifecycleMutationAlert error={transitionMutation.error} t={t} />
-    ) : null;
-  }
-
   if (part === 'header') {
-    if (!hasLifecycleActionsEnd) {
-      return null;
-    }
+    // Buttons and error share this instance, which owns the mutation.
     return (
-      <div className="structure-fiche__header-lifecycle-panel">
-        <div
-          className="structure-fiche__header-lifecycle-toolbar"
-          aria-label={blockAriaLabel}
-        >
-          {lifecycleActionsEnd}
+      <>
+        {hasLifecycleActionsEnd ? (
+          <div className="structure-fiche__header-lifecycle-panel">
+            <div
+              className="structure-fiche__header-lifecycle-toolbar"
+              aria-label={blockAriaLabel}
+            >
+              {lifecycleActionsEnd}
+            </div>
+          </div>
+        ) : null}
+        <div className="structure-fiche__header-lifecycle-messages">
+          {transitionMutation.isError ? (
+            <LifecycleMutationAlert error={transitionMutation.error} t={t} />
+          ) : null}
         </div>
-      </div>
+      </>
     );
   }
 

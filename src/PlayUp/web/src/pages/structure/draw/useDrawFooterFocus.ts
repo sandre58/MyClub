@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import { useLayoutEffect } from 'react';
-import { pickDrawFooterFocusAfterRelease } from './drawUi';
+import { pickDrawFooterFocusAfterRelease } from '../../../model/structure/draw/drawUi';
 import type { ConfirmKind } from './StructureDrawConfirmDialogs';
 
 export function useDrawFooterFocus({

@@ -6,6 +6,7 @@ import { fetchStructureView } from '../../api';
 import { Alert } from '@myclub/design-system';
 import { Chip, type PlayUpChipTone } from '../../playup-ui/components/Chip';
 import { FormSection } from '@myclub/design-system';
+import { Button } from '@myclub/design-system';
 import { PageHead } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import { TextLink } from '@myclub/design-system';
@@ -46,7 +47,7 @@ import { RegulationEditorDialog } from './RegulationEditorDialog';
 import { regulationStagePersonalizedHintKey } from './regulationBindingHints';
 import { isPartOverridden, isStagePersonalized } from './regulationImpact';
 import { MatchRulesPanel, StandingRulesPanel } from './regulationRulePanels';
-import { structureDeepLink } from '../structure/structureNavigation';
+import { structureDeepLink } from '../../model/structure/structureNavigation';
 import type { TFunction } from 'i18next';
 import './regulation.css';
 
@@ -83,7 +84,7 @@ export function RegulationPage() {
     );
   }
 
-  if (structureQuery.isError || !structureQuery.data) {
+  if (!structureQuery.data) {
     return (
       <main id="main" className="page page--regulation">
         <ErrorState error={structureQuery.error} />
@@ -105,26 +106,24 @@ export function RegulationPage() {
           title={t('title')}
           actions={
             canReplace ? (
-              <button
-                type="button"
-                className="ds-btn ds-btn--primary"
+              <Button
+                variant="primary"
                 aria-label={t('editRegulation')}
+                icon={<PencilIcon size="sm" />}
                 onClick={() => setEditorOpen(true)}
               >
-                <PencilIcon size="sm" />
                 <span>{t('editRegulation')}</span>
-              </button>
+              </Button>
             ) : (
               <Tooltip content={t('editRegulationDisabledHint')}>
-                <button
-                  type="button"
-                  className="ds-btn ds-btn--primary"
+                <Button
+                  variant="primary"
                   disabled
                   aria-label={t('editRegulation')}
+                  icon={<PencilIcon size="sm" />}
                 >
-                  <PencilIcon size="sm" />
                   <span>{t('editRegulation')}</span>
-                </button>
+                </Button>
               </Tooltip>
             )
           }
@@ -200,7 +199,7 @@ function FrameCard({
   children: ReactNode;
 }) {
   return (
-    <FormSection icon={icon} title={title}>
+    <FormSection icon={icon} title={title} headingLevel={2}>
       {children}
     </FormSection>
   );

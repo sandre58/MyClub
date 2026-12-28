@@ -10,6 +10,22 @@ Operational SoT for the design system package `@myclub/design-system` (`src/Desi
 
 The design system is **application-agnostic**: it will serve several apps. Play'Up is one theme plus one set of product recipes on top of it.
 
+### CSS cascade layers (Play'Up)
+
+Stylesheet priority is fixed in `src/playup-layers.css` (lowest → highest). Later layers win over earlier ones without relying on `!important` or selector arms races.
+
+| Cascade layer | Stylesheet source                                          | Role                                                       |
+| ------------- | ---------------------------------------------------------- | ---------------------------------------------------------- |
+| `playup-base` | `src/index.css`                                            | Global reset, native control defaults, shared admin chrome |
+| `ds`          | `@myclub/design-system/index.css`                          | Tokens, default palette, generic `.ds-*` foundations       |
+| `theme`       | `src/app-theme/index.css`                                  | Slate brand + chrome primitives, font, domain colors       |
+| `recipes`     | `src/playup-ui/index.css`, `src/shell/*.css`               | Play'Up visual recipes (`.pu-*`) and shell layout chrome   |
+| `pages`       | `src/pages/**/*.css`, Design Lab / Foundations harness CSS | Route-local layout and dev harness surfaces                |
+
+`playup-base`, `ds`, `theme`, and `playup-ui` use `layer()` on their `@import` in `src/playup.css`. Shell stylesheets wrap rules in `@layer recipes`; page and harness CSS wrap rules in `@layer pages`. Code-split page and harness stylesheets repeat `@layer playup-base, ds, theme, recipes, pages;` at the top so layer order stays defined when that chunk loads without `playup-layers.css` ahead of it. At equal specificity, `pages` wins over `recipes` because of cascade layer order, not because of stylesheet load order.
+
+Entry: `src/playup.css` (loaded once from `main.tsx`). Token sheets are imported only through the `ds` + `theme` stack — not duplicated in `index.css`.
+
 | Layer                 | Path                                                                | Role                                                                   |
 | --------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | Default palette       | `DesignSystem/web/src/palettes/default.css`, `default-dark.css`     | Neutrals, semantic tones, generic brand + chrome (`--primitive-*`)     |
@@ -19,7 +35,7 @@ The design system is **application-agnostic**: it will serve several apps. Play'
 | App theme (Play'Up)   | `app-theme/`                                                        | Slate brand + chrome overrides, IBM Plex, numeric roles, domain colors |
 | App recipes (Play'Up) | `playup-ui/`                                                        | Lockups, crests, matches, standings, overview, home (`.pu-*` classes)  |
 
-Stylesheet order (`src/playup.css`): `DesignSystem/web/src/index.css` → `app-theme/index.css` → `playup-ui/index.css`. The app theme only overrides primitives; it never redefines `--color-*` roles.
+Stylesheet order in the main bundle (`src/playup.css` via `main.tsx`, plus `shell/*.css` from the static `AppShell` import): layered `index.css` (`playup-base`) → `DesignSystem/web/src/index.css` (`ds`) → `app-theme/index.css` (`theme`) → `playup-ui/index.css` (`recipes`) and shell CSS (`recipes`). Route code-split chunks add `pages/**/*.css` and harness CSS (`pages`). The app theme only overrides primitives; it never redefines `--color-*` roles.
 
 ### DS boundary
 
@@ -44,7 +60,8 @@ Public **`--color-*`** roles on `.ds-root` (see `tokens/colors.css`). Default pa
 - **`brand` vs `brand-fill`** — `--color-brand` colors text, links and icons (≥ 4.5:1 on canvas, surface and surface-secondary). `--color-brand-fill` (+ `-hover`) is the solid fill under `--color-on-brand` text (primary button, selected toggle, switch on). In dark they differ: a light brand for text, a deeper fill for buttons.
 - **Shadows** — `--color-shadow` / `--color-shadow-soft` (black, opacity per theme) and the composed `--shadow-overlay` / `--shadow-raised`. Never build a shadow from `--color-ink`: ink turns light in dark.
 - **`--color-workspace-edge`** — hairline between Shell chrome and the workspace. Transparent in light, visible in dark, where it adds to the chrome / canvas step (Play'Up chrome `oklch(33% 0.055 260)` vs dark canvas ≈ 1.4:1, guarded by `app-theme/theme.contrast.test.ts`).
-- **Field outlines** — `--color-border-control` reaches 3:1 on surface and raised surface (WCAG 1.4.11): `.ds-input`, native inputs, switch track off. `--color-border` / `--color-border-strong` / `--color-border-subtle` stay decorative.
+- **Field outlines** — `--color-border-control` reaches 3:1 on surface and raised surface (WCAG 1.4.11): `.ds-input`, native inputs, switch track off, **secondary buttons**, **choice tiles**, and the **Upload** dashed border. `--color-border` / `--color-border-strong` / `--color-border-subtle` stay decorative on panels and separators.
+- **Disabled controls** — `--opacity-disabled` (`tokens/geometry.css`, 0.55) on every disabled control recipe. Exceptions: primary/secondary buttons with an in-flight spinner (full opacity, wait cursor); `SwitchPanel` body when the switch is off (0.48 — gated inactive content, not a disabled control).
 - **Tones** — for `brand`, `success`, `attention`, `error`, `info`, `live`: `--color-{tone}-soft` (tinted fill), `--color-{tone}-border` (tinted outline), `--color-{tone}-strong` (text on soft, ≥ 4.5:1). Amounts are palette primitives (`--primitive-tone-soft/border/strong`), tuned per theme. Pages never write `color-mix()`; the only exception carries a `/* color-mix-allowed: reason */` comment.
 - **Surfaces** — `--color-surface-raised` (popover, dialog, tooltip, Select list; lighter than surface in dark), `--color-surface-subtle` (between surface and surface-secondary), `--color-surface-translucent` (frosted bars).
 - **Interaction** — `--color-overlay-hover` / `--color-overlay-pressed` (translucent, theme-aware) and `--color-scrim` under modal layers (dialog, drawer). Never ink at N% for these: ink turns light in dark.
@@ -101,6 +118,7 @@ Chosen in the Design Lab among scoped candidates (light and dark, live WCAG rati
 ## Dialog
 
 - Canonical: `components/Dialog.tsx` + `foundations/dialog.css`.
+- **`height`:** default `auto` (panel `max-height` only). `height="fixed"` sets `height` and `max-height` to `min(92vh, 52rem)` and makes the body a column flex region with `overflow: hidden` so only the inner scroll host moves (intent editors, draw, composition, placement). Specimen: Design Lab **Dialog** → « Hauteur fixe (lg) ».
 - **Portal:** `createPortal` to `document.body` so `--z-index-dialog` (40) stacks above shell chrome (workspace `isolation` no longer traps the overlay). Sibling portal hosts (toaster, tooltip, popover, select dropdown) stay outside the dialog `inert` walk. Full stack: `tokens/layer.css`.
 - **Close = icon X**; accessible name via `closeLabel` (default « Fermer »). Do **not** replace with a text « Fermer » button.
 - **Footer actions.** One right-aligned group. Order: destructive (`.ds-btn--destructive`) first, then a `--space-16` gap, then secondary actions, then the primary (`.ds-btn--primary`) last. Close stays the header X.
@@ -110,9 +128,22 @@ Chosen in the Design Lab among scoped candidates (light and dark, live WCAG rati
 
 ## Hero facts
 
-- Shared classes: `.structure-qualification__facts`, `.structure-qualification__fact`, `--primary` / `--secondary`, and `.structure-qualification__fact-rule` between facts.
+- Shared classes: `.structure-dialog-facts__facts`, `.structure-dialog-facts__fact`, `--primary` / `--secondary`, and `.structure-dialog-facts__fact-rule` between facts.
 - Order is secondary, then the rule, then primary. The container sets `aria-live="polite"`.
 - The draw dialog uses the same pattern: groups show the group count then the team count; a cup shows places then the team count. The facts stay the same whichever execution is selected.
+- Shared shell: `StructureIntentFiguresBanner` in `pages/structure/intents/` (presentation only).
+
+## Structure dialog page overrides (retained)
+
+Large authoring dialogs use `height="fixed"` on `Dialog` — **do not** reach into `.ds-dialog__*` from page CSS.
+
+Page-local layout and appearance that stay in `structure-dialogs.css` / related Structure sheets (`@layer pages`):
+
+- **Choice tile overrides** inside dialogs — cup format tiles, scope tiles (`.structure-dialog-scope-tiles` on `ChoiceTile`), final-ranking rank controls (`.structure-attribution__*`), domain tiles in fiche dialogs.
+- **Intent editor rows** — `.structure-intent-editor__*` list, row, flow, place map (qualification / progression).
+- **Draw / placement** — `.structure-draw-dialog`, manual placement field stack (layout only).
+
+Dialog **content** breakpoints (independent of shell chrome and page grid tiers): `28rem`, `30rem`, `36rem`, `40rem` in `structure-dialogs.css` (container width, not viewport). Regulation shared surfaces use `40rem` and `52rem` in `pages/regulation/regulation-shared.css` instead of the page grid `51.999rem` narrow tier.
 
 ## Match row
 
@@ -184,7 +215,7 @@ Do not collapse them: pulse activity ≠ tone chip.
 
 ## Focus (keyboard)
 
-- Geometry: `--focus-ring-width` (2px), `--focus-ring-offset` (2px), and `--focus-ring-extent` (offset + width = 4px) in `tokens/geometry.css`. Semantic color `--color-focus` in `tokens/colors.css`.
+- Geometry: `--focus-ring-width` (2px), `--focus-ring-offset` (2px), `--focus-ring-extent` (offset + width = 4px), and `--opacity-disabled` (0.55) in `tokens/geometry.css`. Semantic color `--color-focus` in `tokens/colors.css`.
 - Aliases on **`:root` and `.ds-root`** in `foundations/focus.css` (so portaled lists resolve tokens): `--focus-halo` (surface gap + outer ring, keyboard only), `--focus-inset` (2px inset ring for active list options when `data-nav="keyboard"`).
 - **Edit fields** (`.ds-input`, native `input` / `select` / `textarea` except checkbox, radio, range — including portaled Popover / Select surfaces): on `:focus` / `:focus-within` / `:focus-visible`, **state border** (`--color-brand` by default; `--color-error` / `--color-attention` when the parent `Field` is invalid or warning) **plus** outer `--focus-halo` on the shell (inner `.ds-input__control` stays borderless). Upload picture-card uses the same `--focus-halo` on `:focus-visible` (border still follows hover/focus brand rule in `foundations/forms/upload.css`).
 - **List options (Select, DropDownButton):** background on hover/active; **inner ring only** when the list has `data-nav="keyboard"` and the option has `data-active="true"`. Set `data-nav` to `pointer` on pointer open or list hover, `keyboard` on arrow / Enter / Space navigation.
@@ -247,6 +278,8 @@ There is **no** generic `Card` foundation (see `foundations/surfaces.css`). New 
 | **A. Choice tile**     | `ChoiceTile` + `.ds-choice-tile` (`role="checkbox"`, check glyph)       | Option inside a form, including a simple entity (crest + name) in a selection dialog | Structure scope, Regulation discipline, AddPhase format, Équipes affectation |
 | **B. Selectable tile** | `SelectableTile` + `.ds-selectable-tile` + page layout (no check glyph) | Rich entity tile in a list or grid                                                   | Teams page, structure topology, qualif/prog rows, draw master                |
 | **C. Panel**           | `.ds-panel` (+ `PanelHead`)                                             | Content container (not decorative card farm)                                         | Overview, Classements, Matches hub, Stage                                    |
+
+Put tiles in a `ChoiceTileGroup`. A single choice is a `radiogroup` (one tab stop, arrow keys move the selection) and its tiles become radios; `multiple` keeps a group of checkboxes.
 
 **PanelHead** — leading section icon uses `color-brand` (`.ds-panel-head__icon`). Do not recolor section icons to neutral gray.
 

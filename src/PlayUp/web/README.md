@@ -168,4 +168,4 @@ When reworking a business page, follow [docs/page-migration.md](./docs/page-migr
 | Sass / Tailwind / UI libraries | Notion decision to reopen styling stack       |
 | Auth / Host CORS / deploy prod | Product/platform need                         |
 
-Until then: Vitest + RTL, manual DTO mirrors in `types.ts`, progressive `pages/`.
+Until then: Vitest + RTL, manual DTO mirrors in `types.ts`, progressive `pages/`. Folder rules: [docs/conventions.md](./docs/conventions.md#folders-and-dependency-direction).

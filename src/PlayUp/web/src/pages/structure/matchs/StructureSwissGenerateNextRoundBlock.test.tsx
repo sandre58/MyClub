@@ -52,7 +52,8 @@ describe('StructureSwissGenerateNextRoundBlock', () => {
       name: /Générer le tour 1 \/ 3|Generate round 1 \/ 3/i,
     });
     await user.click(button);
-    expect(onOpenPreview).toHaveBeenCalled();
+    expect(onOpenPreview).toHaveBeenCalledTimes(1);
+    expect(onOpenPreview.mock.calls[0]![0].current).toBe(button);
   });
 
   it('shows disabled generate button without local blocker copy', () => {

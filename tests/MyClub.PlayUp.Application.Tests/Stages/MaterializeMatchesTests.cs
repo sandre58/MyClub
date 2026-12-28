@@ -144,7 +144,7 @@ public sealed class MaterializeMatchesTests
             .SelectMany(matchday => matchday.Fixtures)
             .First(fixture => fixture.MatchIds.Contains(drop.Id))
             .Id;
-        configured.Stage.RevertToDraft(_clock);
+        configured.Stage.RevertToDraft(competition.Regulation, _clock);
         configured.Stage.DetachMatch(dropFixtureId, drop.Id, _clock);
         configured.Stage.Prepare(_clock);
 

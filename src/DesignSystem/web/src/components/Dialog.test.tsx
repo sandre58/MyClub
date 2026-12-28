@@ -488,4 +488,33 @@ describe('Dialog', () => {
     expect(fieldStillFocused || focusOnDialogControl).toBe(true);
     expect(document.activeElement?.closest('.ds-toast')).toBeNull();
   });
+
+  it('applies fixed height chrome when height is fixed', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <div className="ds-root" data-font="plex" data-palette="slate">
+        <Dialog
+          open
+          onClose={() => {}}
+          title="Fixed height"
+          size="lg"
+          height="fixed"
+        >
+          <p>Scroll region</p>
+        </Dialog>
+      </div>,
+    );
+
+    const dialog = document.querySelector('.ds-dialog');
+    expect(dialog).toHaveAttribute('data-height', 'fixed');
+
+    const panel = document.querySelector('.ds-dialog__panel');
+    expect(panel).toBeTruthy();
+
+    await user.tab();
+    expect(
+      screen.getByRole('dialog', { name: 'Fixed height' }),
+    ).toBeInTheDocument();
+  });
 });

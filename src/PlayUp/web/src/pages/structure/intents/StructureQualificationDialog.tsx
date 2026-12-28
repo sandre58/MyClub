@@ -15,13 +15,10 @@ import {
   fetchStageSchematic,
   replaceStageQualificationRules,
 } from '../../../api';
-import { Alert } from '@myclub/design-system';
-import { ConfirmDialog } from '@myclub/design-system';
-import { Dialog } from '@myclub/design-system';
+import { Alert, Button } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import { ToastToneIcon } from '@myclub/design-system';
 import {
-  CheckIcon,
   EmptySelectionIcon,
   GroupsFormatIcon,
   OverviewAttentionIcon,
@@ -30,12 +27,10 @@ import {
   StructureIcon,
   StructureIssueIcon,
   SwissFormatIcon,
-  TrashIcon,
 } from '../../../playup-ui/icons/contentIcons';
-import {
-  ChevronDownIcon,
-  CloseIcon,
-} from '../../../playup-ui/icons/shellIcons';
+import { StructureIntentEditorShell } from './StructureIntentEditorShell';
+import { StructureIntentExpandableRow } from './StructureIntentExpandableRow';
+import { StructureIntentFiguresBanner } from './StructureIntentFiguresBanner';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
 import { useDiscardConfirm } from '@myclub/design-system';
@@ -50,27 +45,22 @@ import type {
 import {
   groupDeclaredCapacity,
   type QualificationGroupCapacity,
-} from '../composition/groupCapacities';
-import {
-  EmptyState,
-  LoadingState,
-  MutationError,
-  PendingLabel,
-} from '../../../ui';
+} from '../../../model/structure/composition/groupCapacities';
+import { EmptyState, LoadingState, MutationError } from '../../../ui';
 import { persistentStructureMutationSotHref } from '../../../persistentStructureMutationSot';
 import { StructureQualificationIntentEditor } from './StructureQualificationIntentEditor';
-import { invalidateAfterQualificationRulesReplace } from '../structureInvalidation';
-import { sortiesAvalPeerStages } from './structureSortiesDestinations';
+import { invalidateAfterQualificationRulesReplace } from '../shared/structureInvalidation';
+import { sortiesAvalPeerStages } from '../../../model/structure/intents/structureSortiesDestinations';
 import {
   buildOpeningSwissGrainMap,
   isMissingDestinationStage,
   type SwissDestinationGrain,
-} from './structureSortiesDestination';
-import { areProgressionPlacesLabeled } from '../draw/structurePlaceLabel';
-import { expectedPopulationWithQualDraft } from '../composition/structurePopulationVolume';
-import { resolveDestinationMeterCapacity } from '../composition/structurePlaces';
+} from '../../../model/structure/intents/structureSortiesDestination';
+import { areProgressionPlacesLabeled } from '../../../model/structure/draw/structurePlaceLabel';
+import { expectedPopulationWithQualDraft } from '../../../model/structure/composition/structurePopulationVolume';
+import { resolveDestinationMeterCapacity } from '../../../model/structure/composition/structurePlaces';
 import { structureIssuePresentation } from '../../../shell/functionalProblemPresentation';
-import { findStructureIssueProblem } from '../../../shell/organizerProblemRead';
+import { findStructureIssueProblem } from '../../../model/problems/organizerProblemRead';
 import {
   countUnmappedPlaceSlots,
   emptyQualIntent,
@@ -89,7 +79,7 @@ import {
   isFormOnlyDestination,
   normalizeFormOnlyDestinationDraft,
   type QualIntentDraft,
-} from './structureQualificationDraft';
+} from '../../../model/structure/intents/structureQualificationDraft';
 
 type StructureQualificationDialogProps = {
   data: StructureView;
@@ -261,18 +251,14 @@ export function StructureQualificationDialog({
 
   const qualificationHydrateKey = [
     stage.stageId,
-    sourceSchematicQuery.isSuccess ? '1' : '0',
-    mutation.isPending ? 'p' : '',
-    mutation.isSuccess ? 's' : '',
+    sourceSchematicQuery.data !== undefined ? '1' : '0',
     JSON.stringify(stage.qualificationIntents ?? []),
     groups.length,
   ].join('|');
 
+  // Neither a save attempt nor a failed refetch may reset the draft.
   useSyncWhen(
-    open &&
-      sourceSchematicQuery.isSuccess &&
-      !mutation.isPending &&
-      !mutation.isSuccess,
+    open && sourceSchematicQuery.data !== undefined,
     qualificationHydrateKey,
     () => {
       const apiIntents = stage.qualificationIntents ?? [];
@@ -469,401 +455,298 @@ export function StructureQualificationDialog({
     ? (stageNameById.get(contextDestinationId) ?? contextDestinationId)
     : null;
 
+  const footerStatus =
+    mutation.isError ||
+    overCapacityWarnings.length > 0 ||
+    hasDuplicateSources ||
+    saveBlockedReason ? (
+      <>
+        {mutation.isError ? (
+          <MutationError
+            error={mutation.error}
+            structureStages={data.stages}
+            sotHref={persistentStructureMutationSotHref(
+              mutation.error,
+              data.competitionId,
+            )}
+          />
+        ) : null}
+        {saveBlockedReason ? (
+          <Alert tone="danger" role="alert">
+            <p className="structure-intent-editor__hint-line">
+              {saveBlockedReason}
+            </p>
+          </Alert>
+        ) : null}
+        {hasDuplicateSources ? (
+          <Alert tone="warning" role="status">
+            <p className="structure-intent-editor__hint-line">
+              {t('qualification.duplicateWarning')}
+            </p>
+          </Alert>
+        ) : null}
+        {overCapacityWarnings.length > 0 ? (
+          <Alert tone="warning" role="status">
+            {overCapacityWarnings.map((warning) => (
+              <p
+                key={warning.stageId}
+                className="structure-intent-editor__hint-line"
+              >
+                {t('qualification.overCapacityWarning', {
+                  count: warning.count,
+                  capacity: warning.capacity,
+                  phase: warning.phase,
+                  draft: warning.draft,
+                })}
+              </p>
+            ))}
+          </Alert>
+        ) : null}
+      </>
+    ) : null;
+
   return (
-    <>
-      <Dialog
-        open={open}
-        onClose={requestClose}
-        title={t('qualification.title', { phase: stage.name })}
-        description={
-          contextDestinationName
-            ? t('qualification.hintFromDestination', { source: stage.name })
-            : t('qualification.hint')
-        }
-        size="lg"
-        closeLabel={tCommon('close')}
-        closeDisabled={mutation.isPending || discardOpen}
-        trapFocus={!discardOpen}
-        footerStatus={
-          mutation.isError ||
-          overCapacityWarnings.length > 0 ||
-          hasDuplicateSources ||
-          saveBlockedReason ? (
-            <>
-              {mutation.isError ? (
-                <MutationError
-                  error={mutation.error}
-                  structureStages={data.stages}
-                  sotHref={persistentStructureMutationSotHref(
-                    mutation.error,
-                    data.competitionId,
-                  )}
-                />
-              ) : null}
-              {saveBlockedReason ? (
-                <Alert tone="danger" role="alert">
-                  <p className="structure-qualification__hint-line">
-                    {saveBlockedReason}
-                  </p>
-                </Alert>
-              ) : null}
-              {hasDuplicateSources ? (
-                <Alert tone="warning" role="status">
-                  <p className="structure-qualification__hint-line">
-                    {t('qualification.duplicateWarning')}
-                  </p>
-                </Alert>
-              ) : null}
-              {overCapacityWarnings.length > 0 ? (
-                <Alert tone="warning" role="status">
-                  {overCapacityWarnings.map((warning) => (
-                    <p
-                      key={warning.stageId}
-                      className="structure-qualification__hint-line"
-                    >
-                      {t('qualification.overCapacityWarning', {
-                        count: warning.count,
-                        capacity: warning.capacity,
-                        phase: warning.phase,
-                        draft: warning.draft,
-                      })}
-                    </p>
-                  ))}
-                </Alert>
-              ) : null}
-            </>
-          ) : null
-        }
-        footer={
-          <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--secondary"
-              disabled={mutation.isPending || discardOpen}
-              onClick={requestClose}
-            >
-              <CloseIcon size="sm" />
-              {tCommon('cancel')}
-            </button>
-            <button
-              type="button"
-              className="ds-btn ds-btn--primary"
-              disabled={!canSave || !dirty}
-              onClick={() => mutation.mutate()}
-            >
-              {mutation.isPending ? (
-                <PendingLabel>{t('qualification.saving')}</PendingLabel>
-              ) : (
-                <>
-                  <CheckIcon size="sm" />
-                  {t('qualification.save')}
-                </>
-              )}
-            </button>
-          </>
-        }
-      >
-        <div className="structure-qualification">
-          <div className="structure-qualification__summary" aria-live="polite">
-            <div className="structure-qualification__facts">
-              <div className="structure-qualification__fact structure-qualification__fact--secondary">
-                <span className="structure-qualification__fact-value">
-                  {sessionReady ? intentCount : '—'}
-                </span>
-                <span className="structure-qualification__fact-label">
-                  {t('qualification.factIntents', { count: intentCount })}
-                </span>
-              </div>
-              <span
-                className="structure-qualification__fact-rule"
-                aria-hidden="true"
-              />
-              <div className="structure-qualification__fact structure-qualification__fact--primary">
-                <span className="structure-qualification__fact-value">
-                  {sessionReady ? entryTotal : '—'}
-                </span>
-                <span className="structure-qualification__fact-label">
-                  {t('qualification.factEntries', { count: entryTotal })}
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              className="ds-btn ds-btn--primary"
+    <StructureIntentEditorShell
+      open={open}
+      onRequestClose={requestClose}
+      title={t('qualification.title', { phase: stage.name })}
+      description={
+        contextDestinationName
+          ? t('qualification.hintFromDestination', { source: stage.name })
+          : t('qualification.hint')
+      }
+      closeLabel={tCommon('close')}
+      closeDisabled={mutation.isPending || discardOpen}
+      discardOpen={discardOpen}
+      onDiscardCancel={cancelDiscard}
+      onDiscardConfirm={confirmDiscard}
+      discardCopy={{
+        title: tReg('editor.discardTitle'),
+        message: tReg('editor.discardMessage'),
+        confirmLabel: tReg('editor.discardConfirm'),
+        cancelLabel: tCommon('cancel'),
+        closeLabel: tCommon('close'),
+      }}
+      footerStatus={footerStatus}
+      cancelLabel={tCommon('cancel')}
+      saveLabel={t('qualification.save')}
+      savingLabel={t('qualification.saving')}
+      savePending={mutation.isPending}
+      saveDisabled={!canSave}
+      saveDirty={dirty}
+      onSave={() => mutation.mutate()}
+      figuresBanner={
+        <StructureIntentFiguresBanner
+          facts={[
+            {
+              value: sessionReady ? intentCount : '—',
+              label: t('qualification.factIntents', { count: intentCount }),
+              tone: 'secondary',
+            },
+            {
+              value: sessionReady ? entryTotal : '—',
+              label: t('qualification.factEntries', { count: entryTotal }),
+              tone: 'primary',
+            },
+          ]}
+          addAction={
+            <Button
+              variant="primary"
               disabled={
                 !sessionReady || peerStages.length === 0 || mutation.isPending
               }
               onClick={addIntent}
+              icon={<PlusIcon size="sm" />}
             >
-              <PlusIcon size="sm" />
-              <span>{t('qualification.add')}</span>
-            </button>
-          </div>
-
-          {sessionReady &&
-          (missingDestinationCount > 0 || hostDanglingEcho.length > 0) ? (
-            <Alert tone="danger" role="status">
-              {missingDestinationCount > 0 ? (
-                <p className="structure-qualification__hint-line">
-                  {t('qualification.missingDestinationsAlert', {
-                    count: missingDestinationCount,
-                  })}
-                </p>
-              ) : null}
-              {hostDanglingEcho.length > 0 ? (
-                <p
-                  className={
-                    missingDestinationCount > 0
-                      ? 'structure-qualification__hint-line structure-qualification__hint-echo'
-                      : 'structure-qualification__hint-line'
-                  }
-                >
-                  {hostDanglingEcho.join(' · ')}
-                </p>
-              ) : null}
-            </Alert>
-          ) : null}
-
-          {!sessionReady ? (
-            sourceSchematicQuery.isError ? (
-              <MutationError
-                error={sourceSchematicQuery.error}
-                structureStages={data.stages}
-              />
-            ) : (
-              <LoadingState size="region" />
-            )
-          ) : peerStages.length === 0 ? (
-            <EmptyState
-              variant="idle"
-              icon={<StructureIcon size="lg" />}
-              title={t('qualification.emptyNoPeerTitle')}
-            >
-              {t('qualification.emptyNoPeerBody')}
-            </EmptyState>
-          ) : intents.length === 0 ? (
-            <EmptyState
-              variant="idle"
-              icon={<EmptySelectionIcon size="lg" />}
-              title={t('qualification.emptyTitle')}
-            >
-              {t('qualification.emptyBody')}
-            </EmptyState>
-          ) : (
-            <ul className="structure-qualification__list ds-scroll-safe">
-              {intents.map((intent) => {
-                const isExpanded = expandedId === intent.id;
-                const who =
-                  summarizeIntentWho(intent, locale, t) ||
-                  t('qualification.newPath');
-                const destId = intent.destinationStageId.trim();
-                const missingDest = isMissingDestinationStage(
-                  destId,
-                  stageById,
-                );
-                const destName = missingDest
-                  ? t('qualification.missingDestinationPhase')
-                  : (stageNameById.get(destId) ?? destId);
-                const occCount = expandOccurrences(intent, groups).length;
-                const filledSlots = (
-                  placeMapKeys(intent)?.keys ?? intent.destinationSlotKeys
-                ).filter((k) => k.trim());
-                // Form-only Champ/Swiss: no slot map — never show filled/count "0/N places"
-                // (that string is Cup/Groups Place mapping progress, not destination occupancy).
-                const where =
-                  intent.targetKind === 'place' &&
-                  intent.destinationForm &&
-                  destId
-                    ? occCount > 0
+              {t('qualification.add')}
+            </Button>
+          }
+        />
+      }
+      bannerAlert={
+        sessionReady &&
+        (missingDestinationCount > 0 || hostDanglingEcho.length > 0) ? (
+          <Alert tone="danger" role="status">
+            {missingDestinationCount > 0 ? (
+              <p className="structure-intent-editor__hint-line">
+                {t('qualification.missingDestinationsAlert', {
+                  count: missingDestinationCount,
+                })}
+              </p>
+            ) : null}
+            {hostDanglingEcho.length > 0 ? (
+              <p
+                className={
+                  missingDestinationCount > 0
+                    ? 'structure-intent-editor__hint-line structure-intent-editor__hint-echo'
+                    : 'structure-intent-editor__hint-line'
+                }
+              >
+                {hostDanglingEcho.join(' · ')}
+              </p>
+            ) : null}
+          </Alert>
+        ) : null
+      }
+    >
+      {!sessionReady ? (
+        sourceSchematicQuery.isError ? (
+          <MutationError
+            error={sourceSchematicQuery.error}
+            structureStages={data.stages}
+          />
+        ) : (
+          <LoadingState size="region" />
+        )
+      ) : peerStages.length === 0 ? (
+        <EmptyState
+          variant="idle"
+          icon={<StructureIcon size="lg" />}
+          title={t('qualification.emptyNoPeerTitle')}
+        >
+          {t('qualification.emptyNoPeerBody')}
+        </EmptyState>
+      ) : intents.length === 0 ? (
+        <EmptyState
+          variant="idle"
+          icon={<EmptySelectionIcon size="lg" />}
+          title={t('qualification.emptyTitle')}
+        >
+          {t('qualification.emptyBody')}
+        </EmptyState>
+      ) : (
+        <ul className="structure-intent-editor__list ds-scroll-safe">
+          {intents.map((intent) => {
+            const isExpanded = expandedId === intent.id;
+            const who =
+              summarizeIntentWho(intent, locale, t) ||
+              t('qualification.newPath');
+            const destId = intent.destinationStageId.trim();
+            const missingDest = isMissingDestinationStage(destId, stageById);
+            const destName = missingDest
+              ? t('qualification.missingDestinationPhase')
+              : (stageNameById.get(destId) ?? destId);
+            const occCount = expandOccurrences(intent, groups).length;
+            const filledSlots = (
+              placeMapKeys(intent)?.keys ?? intent.destinationSlotKeys
+            ).filter((k) => k.trim());
+            // Form-only Champ/Swiss: no slot map — never show filled/count "0/N places"
+            // (that string is Cup/Groups Place mapping progress, not destination occupancy).
+            const where =
+              intent.targetKind === 'place' && intent.destinationForm && destId
+                ? occCount > 0
+                  ? t('qualification.summary.whereCount', {
+                      phase: destName,
+                      count: occCount,
+                    })
+                  : `→ ${destName}`
+                : intent.targetKind === 'place' && destId
+                  ? t('qualification.summary.wherePlaceMapped', {
+                      phase: destName,
+                      filled: filledSlots.length,
+                      count: occCount,
+                    })
+                  : intent.targetKind === 'place'
+                    ? t('qualification.summary.wherePlaceFallback')
+                    : destId && occCount > 0
                       ? t('qualification.summary.whereCount', {
                           phase: destName,
                           count: occCount,
                         })
-                      : `→ ${destName}`
-                    : intent.targetKind === 'place' && destId
-                      ? t('qualification.summary.wherePlaceMapped', {
-                          phase: destName,
-                          filled: filledSlots.length,
-                          count: occCount,
-                        })
-                      : intent.targetKind === 'place'
-                        ? t('qualification.summary.wherePlaceFallback')
-                        : destId && occCount > 0
-                          ? t('qualification.summary.whereCount', {
-                              phase: destName,
-                              count: occCount,
-                            })
-                          : missingDest
-                            ? `→ ${destName}`
-                            : null;
-                const incompleteReason = incompleteIntentReason(
-                  intent,
-                  groups,
-                  placesLabeledFor(intent),
-                  intents,
-                );
-                const statusMessage =
-                  incompleteReason == null
-                    ? null
-                    : t(`qualification.incompleteHint${incompleteReason}`);
-                const sourceDuplicate = hasDuplicateSourceOccurrence(
-                  intent,
-                  intents,
-                  groups,
-                );
+                      : missingDest
+                        ? `→ ${destName}`
+                        : null;
+            const incompleteReason = incompleteIntentReason(
+              intent,
+              groups,
+              placesLabeledFor(intent),
+              intents,
+            );
+            const statusMessage =
+              incompleteReason == null
+                ? null
+                : t(`qualification.incompleteHint${incompleteReason}`);
+            const sourceDuplicate = hasDuplicateSourceOccurrence(
+              intent,
+              intents,
+              groups,
+            );
 
-                return (
-                  <li key={intent.id} className="structure-qualification__item">
-                    <div
-                      className={[
-                        'structure-qualification__tile',
-                        'ds-selectable-tile',
-                        missingDest
-                          ? 'structure-qualification__tile--missing-dest'
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                      data-selected={isExpanded ? 'true' : 'false'}
-                    >
-                      <div className="structure-qualification__hit">
-                        <button
-                          type="button"
-                          className="structure-qualification__row"
-                          onClick={() => toggleRow(intent)}
-                          aria-expanded={isExpanded}
+            return (
+              <li key={intent.id} className="structure-intent-editor__item">
+                <StructureIntentExpandableRow
+                  isExpanded={isExpanded}
+                  onToggle={() => toggleRow(intent)}
+                  scopeIcon={scopeKindIcon(intent.sourceKind, 'lg')}
+                  missingDestinationTile={missingDest}
+                  where={where}
+                  whereMissing={missingDest}
+                  whoRow={
+                    <>
+                      {missingDest ? (
+                        <Tooltip
+                          content={t(
+                            'qualification.missingDestinationTooltip',
+                            { id: destId },
+                          )}
                         >
                           <span
-                            className="structure-qualification__scope-icon"
+                            className="structure-intent-editor__blocking-mark"
                             aria-hidden="true"
                           >
-                            {scopeKindIcon(intent.sourceKind, 'lg')}
+                            <StructureIssueIcon size="sm" />
                           </span>
-                          <span className="structure-qualification__copy">
-                            <span className="structure-qualification__who-row">
-                              {missingDest ? (
-                                <Tooltip
-                                  content={t(
-                                    'qualification.missingDestinationTooltip',
-                                    { id: destId },
-                                  )}
-                                >
-                                  <span
-                                    className="structure-qualification__blocking-mark"
-                                    aria-hidden="true"
-                                  >
-                                    <StructureIssueIcon size="sm" />
-                                  </span>
-                                </Tooltip>
-                              ) : incompleteReason != null && statusMessage ? (
-                                <Tooltip content={statusMessage}>
-                                  <span
-                                    className="structure-qualification__blocking-mark"
-                                    aria-hidden="true"
-                                  >
-                                    <ToastToneIcon tone="attention" size="sm" />
-                                  </span>
-                                </Tooltip>
-                              ) : null}
-                              {sourceDuplicate ? (
-                                <Tooltip
-                                  content={t('qualification.duplicateTooltip')}
-                                >
-                                  <span
-                                    className="structure-qualification__dup-mark"
-                                    aria-hidden="true"
-                                  >
-                                    <OverviewAttentionIcon size="sm" />
-                                  </span>
-                                </Tooltip>
-                              ) : null}
-                              <span className="structure-qualification__who">
-                                {who}
-                              </span>
-                            </span>
-                            {where ? (
-                              <span
-                                className={[
-                                  'structure-qualification__where',
-                                  missingDest
-                                    ? 'structure-qualification__where--missing'
-                                    : null,
-                                ]
-                                  .filter(Boolean)
-                                  .join(' ')}
-                              >
-                                {where}
-                              </span>
-                            ) : null}
-                          </span>
+                        </Tooltip>
+                      ) : incompleteReason != null && statusMessage ? (
+                        <Tooltip content={statusMessage}>
                           <span
-                            className={[
-                              'structure-qualification__chevron',
-                              isExpanded
-                                ? 'structure-qualification__chevron--open'
-                                : null,
-                            ]
-                              .filter(Boolean)
-                              .join(' ')}
+                            className="structure-intent-editor__blocking-mark"
                             aria-hidden="true"
                           >
-                            <ChevronDownIcon size="sm" />
+                            <ToastToneIcon tone="attention" size="sm" />
                           </span>
-                        </button>
-                        <button
-                          type="button"
-                          className="ds-btn ds-btn--ghost ds-btn--destructive ds-icon-button structure-qualification__trash"
-                          aria-label={t('qualification.remove')}
-                          disabled={mutation.isPending}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            removeIntent(intent.id);
-                          }}
-                        >
-                          <TrashIcon size="sm" />
-                        </button>
-                      </div>
-
-                      {isExpanded ? (
-                        <div className="structure-qualification__panel">
-                          <StructureQualificationIntentEditor
-                            draft={intent}
-                            data={data}
-                            sourceStageId={stage.stageId}
-                            groups={groups}
-                            hasGroups={hasGroups}
-                            peerStages={peerStages}
-                            draftEntriesByDestination={
-                              draftEntriesByDestination
-                            }
-                            locale={locale}
-                            openingSwissGrain={
-                              openingSwissGrains.get(intent.id) ?? null
-                            }
-                            onChange={updateIntent}
-                          />
-                        </div>
+                        </Tooltip>
                       ) : null}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      </Dialog>
-
-      <ConfirmDialog
-        open={discardOpen}
-        title={tReg('editor.discardTitle')}
-        message={tReg('editor.discardMessage')}
-        confirmLabel={tReg('editor.discardConfirm')}
-        cancelLabel={tCommon('cancel')}
-        closeLabel={tCommon('close')}
-        danger
-        onCancel={cancelDiscard}
-        onConfirm={confirmDiscard}
-      />
-    </>
+                      {sourceDuplicate ? (
+                        <Tooltip content={t('qualification.duplicateTooltip')}>
+                          <span
+                            className="structure-intent-editor__dup-mark"
+                            aria-hidden="true"
+                          >
+                            <OverviewAttentionIcon size="sm" />
+                          </span>
+                        </Tooltip>
+                      ) : null}
+                      <span className="structure-intent-editor__who">
+                        {who}
+                      </span>
+                    </>
+                  }
+                  trashLabel={t('qualification.remove')}
+                  trashDisabled={mutation.isPending}
+                  onRemove={() => removeIntent(intent.id)}
+                  expandedPanel={
+                    <StructureQualificationIntentEditor
+                      draft={intent}
+                      data={data}
+                      sourceStageId={stage.stageId}
+                      groups={groups}
+                      hasGroups={hasGroups}
+                      peerStages={peerStages}
+                      draftEntriesByDestination={draftEntriesByDestination}
+                      locale={locale}
+                      openingSwissGrain={
+                        openingSwissGrains.get(intent.id) ?? null
+                      }
+                      onChange={updateIntent}
+                    />
+                  }
+                />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </StructureIntentEditorShell>
   );
 }

@@ -1,15 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import type { SchematicCase, StageSchematic } from '../../../types';
-import type { ManualPlacementStage } from '../draw/manualPlacementUi';
+import type { ManualPlacementStage } from '../../../model/structure/draw/manualPlacementUi';
 import {
   cupMetrics,
   measureCupMultiSize,
   type SchematicCupDensity,
-} from './cupSchematicCupMetrics';
-import { peelThirdPlaceColumn } from './cupSchematicThirdPlace';
-import { competitiveRoundCountFromSchematic } from './cupRoundDisplayLabel';
-import type { StructureResolutionOccupantIndex } from '../resolution/structureResolutionOccupants';
+} from '../../../model/structure/schematic/cupSchematicCupMetrics';
+import { peelThirdPlaceColumn } from '../../../model/structure/schematic/cupSchematicThirdPlace';
+import { competitiveRoundCountFromSchematic } from '../../../model/structure/schematic/cupRoundDisplayLabel';
+import type { StructureResolutionOccupantIndex } from '../../../model/structure/resolution/structureResolutionOccupants';
 import {
   buildSingleColumnFromSchematic,
   cupChampionPairTerminal,
@@ -17,7 +17,7 @@ import {
   partitionShapedCupColumns,
   resolveCupRoundCount,
   type CupPairProductionState,
-} from './cupSchematicColumns';
+} from '../../../model/structure/schematic/cupSchematicColumns';
 import { CupMultiRoundSchematic } from './CupMultiRoundSchematic';
 
 /* -- Cup: HTML slot columns + SVG bracket wires, shared pixel geometry. -- */

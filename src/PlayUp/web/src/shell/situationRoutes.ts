@@ -1,10 +1,10 @@
 import type { OverviewSituation } from '../types';
-import { structureDiagnosticMeta } from '../pages/structure/issues/structureDiagnosticPresentation';
+import { structureDiagnosticMeta } from '../model/structure/issues/structureDiagnosticPresentation';
 import {
   structureDeepLink,
   type StructureFocusId,
-} from '../pages/structure/structureNavigation';
-import type { StructureSectionId } from '../pages/structure/structureHubSections';
+} from '../model/structure/structureNavigation';
+import type { StructureSectionId } from '../model/structure/structureHubSections';
 
 /**
  * Resolve an Overview navigationHint / situation target to an existing SPA route.

@@ -3,8 +3,10 @@ import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { replaceStageDrawRules } from '../../../api';
 import { Alert } from '@myclub/design-system';
+import { Button } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
+import { ChoiceTileGroup } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
 import { InputNumber } from '@myclub/design-system';
@@ -19,12 +21,12 @@ import type {
   StructureStageHubSummary,
   ReplaceStageDrawRulesRequest,
 } from '../../../types';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import {
   maxGroupCapacity,
   resolveGroupCapacities,
-} from '../composition/groupCapacities';
-import { patchDrawRulesActivatedOptimistic } from '../structureQueryCache';
+} from '../../../model/structure/composition/groupCapacities';
+import { patchDrawRulesActivatedOptimistic } from '../shared/structureQueryCache';
 import {
   MatchRulesDialog,
   StandingRulesDialog,
@@ -176,31 +178,31 @@ export function DrawRulesDialog({
         trapFocus={!discardOpen}
         footer={
           <>
-            <button
+            <Button
               type="button"
-              className="ds-btn ds-btn--ghost"
+              variant="ghost"
+              icon={<CloseIcon size="sm" />}
               onClick={requestClose}
               disabled={busy || discardOpen}
             >
-              <CloseIcon size="sm" />
               {rulesLocked ? tCommon('close') : tCommon('cancel')}
-            </button>
+            </Button>
             {rulesLocked ? null : (
-              <button
+              <Button
                 type="submit"
                 form={formId}
-                className="ds-btn ds-btn--primary"
+                variant="primary"
                 disabled={busy || discardOpen || !canSave}
+                icon={
+                  saveMutation.isPending ? undefined : <CheckIcon size="sm" />
+                }
               >
                 {saveMutation.isPending ? (
                   <PendingLabel>{t('regulation.saving')}</PendingLabel>
                 ) : (
-                  <>
-                    <CheckIcon size="sm" />
-                    {saveLabel}
-                  </>
+                  saveLabel
                 )}
-              </button>
+              </Button>
             )}
           </>
         }
@@ -226,10 +228,9 @@ export function DrawRulesDialog({
           }}
         >
           <Field label={t('regulation.drawModeLabel')}>
-            <div
-              className="structure-qualification__scope-tiles"
+            <ChoiceTileGroup
+              className="structure-dialog-scope-tiles"
               data-count="1"
-              role="radiogroup"
               aria-label={t('regulation.drawModeLabel')}
             >
               <ChoiceTile
@@ -242,7 +243,7 @@ export function DrawRulesDialog({
                   if (!selected) return;
                 }}
               />
-            </div>
+            </ChoiceTileGroup>
           </Field>
           {showPots ? (
             <SwitchPanel

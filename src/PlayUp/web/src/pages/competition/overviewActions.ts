@@ -17,7 +17,7 @@ import {
   suspendCompetition,
 } from '../../api';
 import type { OverviewAction, OverviewView } from '../../types';
-import { structureDeepLink } from '../structure/structureNavigation';
+import { structureDeepLink } from '../../model/structure/structureNavigation';
 
 /**
  * Outcome of a Overview action click.

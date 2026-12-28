@@ -5,10 +5,13 @@ import { MatchRow } from '../../../playup-ui/components/MatchRow';
 import {
   formatSwissPreviewRankLabel,
   formatSwissPreviewStandingLabel,
-} from '../matchs/swissPreviewStandingLabel';
+} from '../../../model/structure/matchs/swissPreviewStandingLabel';
 import { AlreadyPlacedStatus } from '../../../playup-ui/components/AlreadyPlacedStatus';
 import { TeamCrest } from '../../../playup-ui/TeamCrest';
-import type { SlotConfrontationRow, SlotConfrontationSide } from './drawUi';
+import type {
+  SlotConfrontationRow,
+  SlotConfrontationSide,
+} from '../../../model/structure/draw/drawUi';
 
 function crestFor(side: SlotConfrontationSide): ReactElement {
   if (!side.entryId) {

@@ -9,6 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { createCompetition, fetchCompetitions } from '../api';
+import { Button } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { useOpenEdge } from '@myclub/design-system';
@@ -19,7 +20,6 @@ import { TeamCrest } from '../playup-ui/TeamCrest';
 import { ChevronRightIcon, CloseIcon } from '../playup-ui/icons/shellIcons';
 import { PlusIcon } from '../playup-ui/icons/contentIcons';
 import '../app-theme/fonts';
-import '../playup.css';
 import { queryKeys } from '../queryKeys';
 import { toIntlLocale } from '../i18n/intlLocale';
 import {
@@ -31,6 +31,7 @@ import {
 } from '../ui';
 import { declaredSchedule } from '../shell/competitionPeriod';
 import { PreferencesMenu } from '../shell/PreferencesMenu';
+import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { useThemeRoot } from '@myclub/design-system';
 import {
   COMPETITION_NAME_MAX_LENGTH,
@@ -46,6 +47,8 @@ export function HomePage() {
   const { t } = useTranslation('home');
   const { t: tc } = useTranslation('competitions');
   const { t: tCommon } = useTranslation('common');
+  const { t: tShell } = useTranslation('shell');
+  useDocumentTitle([tShell('pageTitle.home')]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const createTriggerRef = useRef<HTMLButtonElement>(null);
 
@@ -127,15 +130,18 @@ function CreateButton({
   buttonRef?: RefObject<HTMLButtonElement | null>;
 }) {
   return (
-    <button
-      ref={buttonRef}
-      type="button"
-      className="ds-btn ds-btn--primary"
-      onClick={onClick}
+    <span
+      ref={(node) => {
+        const button = node?.querySelector<HTMLButtonElement>('button') ?? null;
+        if (buttonRef) {
+          buttonRef.current = button;
+        }
+      }}
     >
-      <PlusIcon size="sm" />
-      {label}
-    </button>
+      <Button variant="primary" icon={<PlusIcon size="sm" />} onClick={onClick}>
+        {label}
+      </Button>
+    </span>
   );
 }
 
@@ -274,30 +280,27 @@ function CreateCompetitionDialog({
       size="sm"
       footer={
         <>
-          <button
-            type="button"
-            className="ds-btn ds-btn--ghost"
+          <Button
+            variant="ghost"
             disabled={mutation.isPending}
+            icon={<CloseIcon size="sm" />}
             onClick={onClose}
           >
-            <CloseIcon size="sm" />
             {tCommon('cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             form={formId}
-            className="ds-btn ds-btn--primary"
+            variant="primary"
             disabled={!canSubmit}
+            icon={mutation.isPending ? undefined : <PlusIcon size="sm" />}
           >
             {mutation.isPending ? (
               <PendingLabel>{t('create.submitting')}</PendingLabel>
             ) : (
-              <>
-                <PlusIcon size="sm" />
-                {t('create.submit')}
-              </>
+              t('create.submit')
             )}
-          </button>
+          </Button>
         </>
       }
       footerStatus={

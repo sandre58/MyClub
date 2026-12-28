@@ -29,7 +29,7 @@ export function matchMutationQueryKeys(
     queryKeys.matches.byStage(stageId),
     queryKeys.competitions.matchHub(competitionId),
     queryKeys.competitions.structure(competitionId),
-    queryKeys.stages.detail(stageId),
+    // Every stage read: the played one and the ones it may feed.
     ['stages'],
     queryKeys.competitions.overview(competitionId),
     queryKeys.competitions.consultation(competitionId),
@@ -41,6 +41,11 @@ export async function invalidateAfterMatchMutation(
   queryClient: QueryClient,
   target: MatchMutationTarget,
 ): Promise<void> {
+  // No schematic is on screen here: dropping them makes the next visit read fresh.
+  queryClient.removeQueries({
+    queryKey: queryKeys.stages.schematics,
+    type: 'inactive',
+  });
   await Promise.all(
     matchMutationQueryKeys(target).map((queryKey) =>
       queryClient.invalidateQueries({

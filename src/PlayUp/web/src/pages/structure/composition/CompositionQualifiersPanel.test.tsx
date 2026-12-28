@@ -7,7 +7,7 @@ import type { StructureResolutionOccupant } from '../../../types';
 import { renderWithI18n } from '../../../test/renderWithI18n';
 import { CompositionQualifiersPanel } from './CompositionQualifiersPanel';
 import { CompositionQualifierRuleRow } from './CompositionQualifierRuleRow';
-import type { CompositionQualifierFeedGroup } from './structureCompositionQualifierFeeds';
+import type { CompositionQualifierFeedGroup } from '../../../model/structure/composition/structureCompositionQualifierFeeds';
 import { ResolutionReleaseContext } from '../resolution/structureResolutionReleaseContext';
 import { CascadeReplaceContext } from '../resolution/structureCascadeReplaceContext';
 

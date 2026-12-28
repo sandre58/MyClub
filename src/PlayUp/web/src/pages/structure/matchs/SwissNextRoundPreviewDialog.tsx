@@ -4,19 +4,18 @@ import { useTranslation } from 'react-i18next';
 
 import { generateNextSwissRound, getSwissNextRoundPreview } from '../../../api';
 import { ApiError } from '../../../api/http';
-import { Alert } from '@myclub/design-system';
-import { Dialog } from '@myclub/design-system';
+import { Alert, Button, Dialog } from '@myclub/design-system';
 import { CheckIcon } from '../../../playup-ui/icons/contentIcons';
 import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
 import { LoadingState, PendingLabel } from '../../../ui';
 import { queryKeys } from '../../../queryKeys';
 import { apiErrorLabel } from '../../../i18n/apiErrorLabel';
-import { resolveLifecycleMutationMessage } from '../problems/resolveStructureProblemMessage';
+import { resolveLifecycleMutationMessage } from '../../../model/structure/problems/resolveStructureProblemMessage';
 import { DrawSlotConfrontationGrid } from '../draw/DrawSlotConfrontationGrid';
-import { swissGenerateNextRoundBlockerLabel } from './swissGenerateNextRoundBlockerLabel';
+import { swissGenerateNextRoundBlockerLabel } from '../../../model/structure/matchs/swissGenerateNextRoundBlockerLabel';
 import { refreshAfterSwissNextRoundCreated } from './swissNextRoundPreviewRefresh';
-import { swissPreviewPairsToDrawRows } from './swissNextRoundPreviewDrawProjection';
-import { formatSwissPreviewRankLabel } from './swissPreviewStandingLabel';
+import { swissPreviewPairsToDrawRows } from '../../../model/structure/matchs/swissNextRoundPreviewDrawProjection';
+import { formatSwissPreviewRankLabel } from '../../../model/structure/matchs/swissPreviewStandingLabel';
 
 const STALE_OR_REGENERATE_CODES = new Set([
   'Application.SwissRoundPreviewStale',
@@ -153,19 +152,17 @@ export function SwissNextRoundPreviewDialog({
       footerStatus={footerStatus}
       footer={
         <>
-          <button
-            type="button"
-            className="ds-btn ds-btn--secondary"
+          <Button
+            variant="secondary"
             disabled={createMutation.isPending}
             onClick={handleClose}
+            icon={<CloseIcon size="sm" />}
           >
-            <CloseIcon size="sm" />
             {tCommon('cancel')}
-          </button>
+          </Button>
           {ready ? (
-            <button
-              type="button"
-              className="ds-btn ds-btn--primary"
+            <Button
+              variant="primary"
               disabled={
                 createMutation.isPending ||
                 loading ||
@@ -176,18 +173,18 @@ export function SwissNextRoundPreviewDialog({
                 setSubmitError(null);
                 createMutation.mutate();
               }}
+              icon={
+                createMutation.isPending ? undefined : <CheckIcon size="sm" />
+              }
             >
               {createMutation.isPending ? (
                 <PendingLabel>
                   {t('fiche.swissNextRoundPreview.creating')}
                 </PendingLabel>
               ) : (
-                <>
-                  <CheckIcon size="sm" />
-                  {t('fiche.swissNextRoundPreview.createRound')}
-                </>
+                t('fiche.swissNextRoundPreview.createRound')
               )}
-            </button>
+            </Button>
           ) : null}
         </>
       }

@@ -2,10 +2,9 @@ import type { UseMutationResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { TextInput } from '@myclub/design-system';
-import { Tooltip } from '@myclub/design-system';
+import { Button, TextInput, Tooltip } from '@myclub/design-system';
 import { CheckIcon, PencilIcon } from '../../../playup-ui/icons/contentIcons';
-import { StageFormatGlyph } from '../structureFormatGlyph';
+import { StageFormatGlyph } from '../shared/structureFormatGlyph';
 import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
 import { structureFormatKindLabel } from '../../../i18n/enumLabels';
 import type {
@@ -14,7 +13,7 @@ import type {
 } from '../../../types';
 import { MutationError, StageStatusBadge } from '../../../ui';
 import { StructurePhaseDrawHint } from '../draw/StructurePhaseDrawHint';
-import { shouldShowMatchsLifecycle } from '../problems';
+import { shouldShowMatchsLifecycle } from '../../../model/structure/problems';
 import { StructurePhaseHeaderLifecycle } from './StructurePhaseHeaderLifecycle';
 
 export function StructurePhaseFicheHeader({
@@ -27,7 +26,6 @@ export function StructurePhaseFicheHeader({
   nameDraft,
   renameMutation,
   canRename,
-  compactIcon,
   onNameDraftChange,
   onBeginRename,
   onCancelRename,
@@ -42,7 +40,6 @@ export function StructurePhaseFicheHeader({
   nameDraft: string;
   renameMutation: UseMutationResult<void, Error, string, unknown>;
   canRename: boolean;
-  compactIcon: string;
   onNameDraftChange: (value: string) => void;
   onBeginRename: () => void;
   onCancelRename: () => void;
@@ -106,31 +103,37 @@ export function StructurePhaseFicheHeader({
               </div>
               <div className="ds-icon-toolbar">
                 <Tooltip content={t('fiche.confirmRename')}>
-                  <button
+                  <Button
                     type="submit"
-                    className="ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact ds-icon-button--affirm"
+                    variant="ghost"
+                    iconOnly
+                    iconDensity="compact"
+                    iconTone="affirm"
                     disabled={
                       renameMutation.isPending || nameDraft.trim().length === 0
                     }
                     aria-label={t('fiche.confirmRename')}
-                  >
-                    {renameMutation.isPending ? (
-                      <span className="ds-spinner" aria-hidden="true" />
-                    ) : (
-                      <CheckIcon size="sm" />
-                    )}
-                  </button>
+                    icon={
+                      renameMutation.isPending ? (
+                        <span className="ds-spinner" aria-hidden="true" />
+                      ) : (
+                        <CheckIcon size="sm" />
+                      )
+                    }
+                  />
                 </Tooltip>
                 <Tooltip content={tCommon('cancel')}>
-                  <button
+                  <Button
                     type="button"
-                    className="ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact ds-icon-button--dismiss"
+                    variant="ghost"
+                    iconOnly
+                    iconDensity="compact"
+                    iconTone="dismiss"
                     disabled={renameMutation.isPending}
                     aria-label={tCommon('cancel')}
                     onClick={onCancelRename}
-                  >
-                    <CloseIcon size="sm" />
-                  </button>
+                    icon={<CloseIcon size="sm" />}
+                  />
                 </Tooltip>
               </div>
               {renameMutation.isError ? (
@@ -150,14 +153,15 @@ export function StructurePhaseFicheHeader({
               </h2>
               {canRename ? (
                 <Tooltip content={t('fiche.editPhase')}>
-                  <button
+                  <Button
                     type="button"
-                    className={compactIcon}
+                    variant="ghost"
+                    iconOnly
+                    iconDensity="compact"
                     aria-label={t('fiche.editPhase')}
                     onClick={onBeginRename}
-                  >
-                    <PencilIcon size="sm" />
-                  </button>
+                    icon={<PencilIcon size="sm" />}
+                  />
                 </Tooltip>
               ) : null}
             </>
@@ -180,6 +184,7 @@ export function StructurePhaseFicheHeader({
         <div className="structure-fiche__header-row structure-fiche__header-row--lifecycle">
           <div className="structure-fiche__header-lifecycle-cluster">
             <StructurePhaseHeaderLifecycle
+              key={stage.stageId}
               competitionId={competitionId}
               stage={stage}
               competitionStatus={competitionStatus}

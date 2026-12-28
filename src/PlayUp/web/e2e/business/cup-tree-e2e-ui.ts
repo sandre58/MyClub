@@ -154,7 +154,7 @@ export async function openAddPhaseDialog(
   const dialog = page.getByRole('dialog', { name: 'Nouvelle phase' });
   await expect(dialog).toBeVisible();
   await dialog.getByLabel(/Nom de la phase/i).fill(phaseName);
-  await dialog.getByRole('checkbox', { name: /Coupe/i }).click();
+  await dialog.getByRole('radio', { name: /Coupe/i }).click();
   return;
 }
 

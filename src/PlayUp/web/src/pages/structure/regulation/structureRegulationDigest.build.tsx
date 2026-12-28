@@ -25,7 +25,7 @@ import type {
   StructureStageHubSummary,
 } from '../../../types';
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
-import { displayCupRoundLabelForHubRound } from '../schematic/cupRoundDisplayLabel';
+import { displayCupRoundLabelForHubRound } from '../../../model/structure/schematic/cupRoundDisplayLabel';
 
 export type RegulationDigestToken = {
   key: string;

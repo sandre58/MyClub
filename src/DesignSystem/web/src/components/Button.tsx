@@ -161,7 +161,15 @@ export function Button({
       );
     }
 
-    return renderLink({ to, className: classes, children: content });
+    return renderLink({
+      to,
+      className: classes,
+      children: content,
+      'aria-label':
+        'aria-label' in rest && typeof rest['aria-label'] === 'string'
+          ? rest['aria-label']
+          : undefined,
+    });
   }
 
   return (

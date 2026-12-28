@@ -21,6 +21,7 @@
   .ds-tooltip,
   .ds-tooltip::before,
   .ds-select__dropdown {
+    /* !important — must beat later-layer motion recipes (reduced motion, a11y). */
     animation: none !important;
     transition: none !important;
   }

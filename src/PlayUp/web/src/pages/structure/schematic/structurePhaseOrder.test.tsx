@@ -293,7 +293,7 @@ describe('Structure phase insert and reorder', () => {
       'Ouverture',
     );
     await user.click(
-      within(dialog).getByRole('checkbox', { name: /Championnat/i }),
+      within(dialog).getByRole('radio', { name: /Championnat/i }),
     );
     await user.click(
       within(dialog).getByRole('button', { name: /Insérer la phase/i }),
@@ -347,7 +347,7 @@ describe('Structure phase insert and reorder', () => {
       'Milieu',
     );
     await user.click(
-      within(dialog).getByRole('checkbox', { name: /Championnat/i }),
+      within(dialog).getByRole('radio', { name: /Championnat/i }),
     );
     await user.click(
       within(dialog).getByRole('button', { name: /Insérer la phase/i }),
@@ -539,7 +539,7 @@ describe('Structure phase insert and reorder', () => {
       'Milieu',
     );
     await user.click(
-      within(dialog).getByRole('checkbox', { name: /Championnat/i }),
+      within(dialog).getByRole('radio', { name: /Championnat/i }),
     );
     const submit = within(dialog).getByRole('button', {
       name: /Insérer la phase/i,

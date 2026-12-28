@@ -6,6 +6,7 @@ import {
   replaceStageMatchRules,
   replaceStageStandingRules,
 } from '../../api';
+import { Button } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
@@ -46,11 +47,11 @@ import type {
   StructureStageHubSummary,
   StructureView,
 } from '../../types';
-import { scheduleStructureRefresh } from '../structure/structureInvalidation';
+import { scheduleStructureRefresh } from '../structure/shared/structureInvalidation';
 import {
   isMatchFrameBound,
   isStandingFrameBound,
-} from '../structure/structureHubSections';
+} from '../../model/structure/structureHubSections';
 import {
   ALL_RANKING_CRITERIA,
   DEFAULT_RANKING_CRITERIA,
@@ -288,30 +289,27 @@ export function MatchRulesDialog({
         trapFocus={!discardOpen}
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--ghost"
+            <Button
+              variant="ghost"
               disabled={mutation.isPending || discardOpen}
+              icon={<CloseIcon size="sm" />}
               onClick={requestClose}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               form={formId}
-              className="ds-btn ds-btn--primary"
+              variant="primary"
               disabled={mutation.isPending || !canSave}
+              icon={mutation.isPending ? undefined : <CheckIcon size="sm" />}
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('regulation.saving')}</PendingLabel>
               ) : (
-                <>
-                  <CheckIcon size="sm" />
-                  {tReg('editor.save')}
-                </>
+                tReg('editor.save')
               )}
-            </button>
+            </Button>
           </>
         }
         footerStatus={
@@ -652,30 +650,27 @@ export function StandingRulesDialog({
         trapFocus={!discardOpen}
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--ghost"
+            <Button
+              variant="ghost"
               disabled={mutation.isPending || discardOpen}
+              icon={<CloseIcon size="sm" />}
               onClick={requestClose}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               form={formId}
-              className="ds-btn ds-btn--primary"
+              variant="primary"
               disabled={mutation.isPending || !canSave}
+              icon={mutation.isPending ? undefined : <CheckIcon size="sm" />}
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('regulation.saving')}</PendingLabel>
               ) : (
-                <>
-                  <CheckIcon size="sm" />
-                  {tReg('editor.save')}
-                </>
+                tReg('editor.save')
               )}
-            </button>
+            </Button>
           </>
         }
         footerStatus={

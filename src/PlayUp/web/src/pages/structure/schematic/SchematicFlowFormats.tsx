@@ -1,13 +1,13 @@
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import type { SchematicCase, StageSchematic } from '../../../types';
-import type { ManualPlacementStage } from '../draw/manualPlacementUi';
-import { groupSeatCounter } from '../draw/manualGroupPlacementUi';
+import type { ManualPlacementStage } from '../../../model/structure/draw/manualPlacementUi';
+import { groupSeatCounter } from '../../../model/structure/draw/manualGroupPlacementUi';
 import { GroupsSchematicView } from './GroupsSchematicView';
-import { groupsSchematicFromStageSchematic } from './groupsSchematic';
-import type { SwissCurrentRoundPairs } from './swissCurrentRoundPairs';
-import { swissEntryRoundLayout } from './swissEntryRoundLayout';
-import type { StructureResolutionOccupantIndex } from '../resolution/structureResolutionOccupants';
-import type { CupPairProductionState } from './cupSchematicColumns';
+import { groupsSchematicFromStageSchematic } from '../../../model/structure/schematic/groupsSchematic';
+import type { SwissCurrentRoundPairs } from '../../../model/structure/schematic/swissCurrentRoundPairs';
+import { swissEntryRoundLayout } from '../../../model/structure/schematic/swissEntryRoundLayout';
+import type { StructureResolutionOccupantIndex } from '../../../model/structure/resolution/structureResolutionOccupants';
+import type { CupPairProductionState } from '../../../model/structure/schematic/cupSchematicColumns';
 import { SlotBox } from './SchematicSlotBox';
 
 export function GroupsSchematic({

@@ -107,11 +107,18 @@ describe('Button', () => {
   });
 
   it('renders navigation through the configured link renderer', () => {
-    configureLinkRenderer(({ to, className, children }) => (
-      <a data-testid="router-link" href={to} className={className}>
-        {children}
-      </a>
-    ));
+    configureLinkRenderer(
+      ({ to, className, children, 'aria-label': ariaLabel }) => (
+        <a
+          data-testid="router-link"
+          href={to}
+          className={className}
+          aria-label={ariaLabel}
+        >
+          {children}
+        </a>
+      ),
+    );
 
     render(
       <Button variant="secondary" to="/teams">
@@ -123,6 +130,36 @@ describe('Button', () => {
     expect(link).toHaveAttribute('href', '/teams');
     expect(link).toHaveClass('ds-btn', 'ds-btn--secondary');
     expect(link).toHaveTextContent('Teams');
+  });
+
+  it('forwards aria-label on icon-only navigation buttons', () => {
+    configureLinkRenderer(
+      ({ to, className, children, 'aria-label': ariaLabel }) => (
+        <a
+          data-testid="router-link"
+          href={to}
+          className={className}
+          aria-label={ariaLabel}
+        >
+          {children}
+        </a>
+      ),
+    );
+
+    render(
+      <Button
+        variant="ghost"
+        to="/upstream"
+        iconOnly
+        iconDensity="xs"
+        aria-label="Go upstream"
+        icon={<span data-testid="glyph" />}
+      />,
+    );
+
+    const link = screen.getByRole('link', { name: 'Go upstream' });
+    expect(link).toHaveAttribute('href', '/upstream');
+    expect(screen.getByTestId('glyph')).toBeInTheDocument();
   });
 
   it('falls back to a disabled button when a link target is pending', () => {

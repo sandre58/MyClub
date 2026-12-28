@@ -1,6 +1,6 @@
 ---
 description: Play'Up layout — width strategy, gutters, asymmetric composition, density
-globs: src/PlayUp/web/**/*.{tsx,css}, src/PlayUp/web/src/pages/**/*{Presentation,PresentationPolicy,Tone}.ts, src/PlayUp/web/src/app-theme/**/fonts.ts, src/PlayUp/web/src/layout/**/viewportBreakpoints.ts, src/PlayUp/web/src/playup-ui/**/*ClassName.ts, src/DesignSystem/web/**/*.{tsx,css}, src/DesignSystem/web/src/**/{motion,colorMath,oklch,paletteContrast,usePresence}.ts, src/DesignSystem/web/src/**/*{Tone,Meter}.ts, src/DesignSystem/web/src/theme/*{Theme,ThemePreference,ThemeToDom,ThemeRoot}.ts, src/DesignSystem/web/src/theme/{config,storage,index}.ts
+globs: src/PlayUp/web/**/*.{tsx,css}, src/PlayUp/web/src/pages/**/*{Presentation,PresentationPolicy,Tone}.ts, src/PlayUp/web/src/model/**/*{Presentation,PresentationPolicy,Tone}.ts, src/PlayUp/web/src/app-theme/**/fonts.ts, src/PlayUp/web/src/layout/**/viewportBreakpoints.ts, src/PlayUp/web/src/playup-ui/**/*ClassName.ts, src/DesignSystem/web/**/*.{tsx,css}, src/DesignSystem/web/src/**/{motion,colorMath,oklch,paletteContrast,usePresence}.ts, src/DesignSystem/web/src/**/*{Tone,Meter}.ts, src/DesignSystem/web/src/theme/*{Theme,ThemePreference,ThemeToDom,ThemeRoot}.ts, src/DesignSystem/web/src/theme/{config,storage,index}.ts
 alwaysApply: false
 ---
 
@@ -49,3 +49,14 @@ Accueil (hors Shell): compact chrome at **48rem** (same as shell phone).
 Équipes below **52rem**: master-detail — checkbox = bulk selection (list stays visible); tile body = open roster (detail full width). Header ops row: plateau left, selection bar + Add right (`teams__ops-row`). See Notion page **Équipes** § Responsive.
 
 Legacy rule: two-column groups collapse below **56rem**, dominant block first.
+
+## Dialog content breakpoints (Structure / Regulation)
+
+Independent of the three tiers above: rules target **dialog panel** width (`container-type` on `.ds-dialog__panel`), not the viewport.
+
+| Breakpoint | SoT in Git | Role |
+|---|---|---|
+| **28rem**, **30rem**, **36rem**, **40rem** | `pages/structure/structure-dialogs.css` | Intent editors, draw, composition, placement dialog content |
+| **40rem**, **52rem** | `pages/regulation/regulation-shared.css` | Regulation / graph dialog content (52rem here, not page grid `51.999rem`) |
+
+Do not merge these with shell chrome (`48rem` / `64rem`) or page grid (`52rem` / `51.999rem`) without an explicit product decision.

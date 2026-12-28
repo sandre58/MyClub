@@ -253,7 +253,7 @@ describe('StructureQualificationDialog hydrate / groups (2b)', () => {
     // Primary fact = expandOccurrences volume after hydrate with groups.
     expect(
       await screen.findByText('6', {
-        selector: '.structure-qualification__fact-value',
+        selector: '.structure-dialog-facts__fact-value',
       }),
     ).toBeInTheDocument();
     // Champ destination normalizes to ForForm — summary is N qualifiés, not 0/N places.
@@ -280,7 +280,7 @@ describe('StructureQualificationDialog hydrate / groups (2b)', () => {
 
     expect(
       await screen.findByText('0', {
-        selector: '.structure-qualification__fact-value',
+        selector: '.structure-dialog-facts__fact-value',
       }),
     ).toBeInTheDocument();
     // Collapsed row has no whereCount when occCount is 0.
@@ -488,9 +488,9 @@ describe('StructureQualificationDialog hydrate / groups (2b)', () => {
       name: 'Associer chaque sélection à une place',
     });
     const sourceLabel = within(map).getByText('1er du classement général');
-    expect(sourceLabel).toHaveClass('structure-qualification__place-map-label');
+    expect(sourceLabel).toHaveClass('structure-intent-editor__place-map-label');
     expect(sourceLabel).not.toHaveClass(
-      'structure-qualification__place-map-label--stack',
+      'structure-intent-editor__place-map-label--stack',
     );
 
     await user.click(
@@ -632,7 +632,7 @@ describe('StructureQualificationDialog rank clamping', () => {
     );
 
     const editor = document.querySelector(
-      '.structure-qualification__editor',
+      '.structure-intent-editor__editor',
     ) as HTMLElement;
     const groupCombobox = within(editor)
       .getAllByRole('combobox')

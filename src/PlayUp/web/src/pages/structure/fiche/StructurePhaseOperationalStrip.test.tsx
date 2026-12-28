@@ -15,10 +15,10 @@ import type {
   StructureMaterialize,
   StructureStageHubSummary,
 } from '../../../types';
-import { classifyMaterializePresentation } from './structureMaterializeCopy';
-import { readyMatchProductionHub } from '../matchs/structureMatchProductionPresentation.testPayloads';
+import { classifyMaterializePresentation } from '../../../model/structure/fiche/structureMaterializeCopy';
+import { readyMatchProductionHub } from '../../../model/structure/matchs/structureMatchProductionPresentation.testPayloads';
 import { StructurePhaseOperationalStrip } from './StructurePhaseOperationalStrip';
-import type { StructurePlacementOperationalSectionProps } from './structurePlacementOperationalProps';
+import type { StructurePlacementOperationalSectionProps } from '../../../model/structure/fiche/structurePlacementOperationalProps';
 
 vi.mock('../../../api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../api')>();

@@ -3,6 +3,7 @@ import { cleanup, configure } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeAll } from 'vitest';
 import i18n, { i18nReady } from '../i18n';
+import { I18N_NAMESPACES } from '../i18n/config';
 import { designSystemLabelsFromT } from '../i18n/designSystemLabels';
 import {
   configureDesignSystemLabels,
@@ -27,6 +28,8 @@ function syncDesignSystemLabelsFromI18n() {
 
 beforeAll(async () => {
   await i18nReady;
+  // Tests render pages without the route loaders that bring their namespaces.
+  await i18n.loadNamespaces(I18N_NAMESPACES);
   syncDesignSystemLabelsFromI18n();
 });
 

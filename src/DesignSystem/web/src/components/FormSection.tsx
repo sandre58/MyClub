@@ -15,6 +15,8 @@ export type FormSectionProps = {
   footer?: ReactNode;
   /** For aria-labelledby on dialogs / landmarks. */
   id?: string;
+  /** Match the page outline: `2` when the section sits directly under the page title. */
+  headingLevel?: 2 | 3;
   /** `panel` = bordered card; `compact` = typographic section (e.g. Structure regulation strip). */
   variant?: FormSectionVariant;
   className?: string;
@@ -33,10 +35,12 @@ export function FormSection({
   toolbar,
   footer,
   id,
+  headingLevel = 3,
   variant = 'panel',
   className,
 }: FormSectionProps) {
   const titleId = id ? `${id}-title` : undefined;
+  const Title = headingLevel === 2 ? 'h2' : 'h3';
   const variantClass =
     variant === 'compact' ? 'ds-form-section--compact' : null;
 
@@ -55,9 +59,9 @@ export function FormSection({
           </span>
         ) : null}
         <div className="ds-form-section__copy">
-          <h3 id={titleId} className="ds-form-section__title">
+          <Title id={titleId} className="ds-form-section__title">
             {title}
-          </h3>
+          </Title>
           {description ? (
             <p
               className={['ds-form-section__description', descriptionClassName]

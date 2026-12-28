@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { redoBlockReason } from './drawActions';
+import { redoBlockReason } from '../../../model/structure/draw/drawActions';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const fr = JSON.parse(

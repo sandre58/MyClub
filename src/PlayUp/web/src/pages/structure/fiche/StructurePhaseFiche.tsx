@@ -9,6 +9,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type SetStateAction,
   type ReactNode,
 } from 'react';
 import { useSyncWhen } from '@myclub/design-system';
@@ -16,12 +17,9 @@ import { useTranslation } from 'react-i18next';
 import {
   fetchStageOverview,
   fetchStageSchematic,
-  releaseDrawAlignedPlacements,
   renameStage,
-  replaceStageDrawRules,
 } from '../../../api';
-import { ConfirmDialog } from '@myclub/design-system';
-import { Tooltip } from '@myclub/design-system';
+import { Button, ConfirmDialog, Tooltip } from '@myclub/design-system';
 import {
   GroupsFormatIcon,
   LayersIcon,
@@ -31,133 +29,52 @@ import {
   RoundsStatIcon,
   UnlockIcon,
 } from '../../../playup-ui/icons/contentIcons';
-import { structureFormatKindLabel } from '../../../i18n/enumLabels';
 import { queryKeys } from '../../../queryKeys';
-import { notify } from '@myclub/design-system';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
-import { MutationError } from '../../../ui';
-import { scheduleStructureRefresh } from '../structureInvalidation';
-import {
-  patchDrawRulesDeactivatedOptimistic,
-  patchStageNameOptimistic,
-} from '../structureQueryCache';
-import type {
-  SchematicCase,
-  StructureStageHubSummary,
-  StructureView,
-} from '../../../types';
+import { ErrorState, MutationError } from '../../../ui';
+import { patchStageNameOptimistic } from '../shared/structureQueryCache';
+import type { StructureStageHubSummary, StructureView } from '../../../types';
 import { EditSkeletonDialog } from '../schematic/StructureGraphDialogs';
 import { StructureManualPlacementDialog } from '../draw/StructureManualPlacementDialog';
 import { StructureGroupPlacementDialog } from '../draw/StructureGroupPlacementDialog';
 import {
   canSetGroupMembership,
   resolveGroupSeatInteraction,
-} from '../draw/manualGroupPlacementUi';
+} from '../../../model/structure/draw/manualGroupPlacementUi';
 import { StructureDrawDialogHost } from '../draw/StructureDrawDialogHost';
-import { redoAppliedDraw } from '../draw/drawRedo';
 import { StructureCompositionDialog } from '../composition/StructureCompositionDialog';
+import { useStructurePhaseDrawMutations } from './useStructurePhaseDrawMutations';
+import { buildPhaseView } from '../../../model/structure/phase/buildPhaseView';
+import type { PhaseDialog } from './phaseDialog';
 import { StructurePhaseFicheHeader } from './StructurePhaseFicheHeader';
 import { StructureReadinessAttributedBlockerBanner } from '../issues/StructureReadinessAttributedBlockerBanner';
-import { blockerDetailsForStage } from '../issues/structureReadinessBlockerDetails';
-import { StructurePhaseSchematicAndAside } from '../schematic/StructurePhaseSchematicAndAside';
+import { blockerDetailsForStage } from '../../../model/structure/issues/structureReadinessBlockerDetails';
+import { StructurePhaseSchematicAndAside } from './StructurePhaseSchematicAndAside';
 import { StructurePhaseRailIssueBanner } from '../schematic/structurePhaseRailIssueBanner';
-import { materializePresentationForStage } from './structureOperationalCopy';
-import { shouldShowAsideMatchsTile } from '../matchs/structureMatchsSectionUi';
 import { StructureOperationalIssueBanner } from '../issues/StructureOperationalIssueBanner';
-import {
-  entryPlaceProjectionFromSchematic,
-  placedEntryIdsFromSchematic,
-} from '../draw/structureEntryPlacementProjection';
-import { countSchematicOccupiedPlaces } from '../schematic/structurePlaceOccupancy';
-import {
-  areDrawRulesLockedByExecution,
-  canAuthorStageDrawRules,
-  stageHasPublishedAppliedDraw,
-  drawCreateLaunchBlockCopy,
-  pickActiveDraw,
-  resolveDrawReadinessChecklist,
-} from '../draw/drawUi';
-import {
-  drawCreateBlockDetailNameIndex,
-  formatDrawCreateBlockDetailLines,
-} from '../draw/drawCreateBlockDetail';
-import {
-  formatReleaseDrawnTeamsLabel,
-  resolveServerReleaseCta,
-  releaseFooterMode,
-} from '../draw/drawActions';
+import { releaseFooterMode } from '../../../model/structure/draw/drawActions';
 import { StructureCascadeReplaceAction } from '../resolution/StructureCascadeReplaceAction';
 import { StructureDefinitiveReleaseBanner } from '../resolution/StructureDefinitiveReleaseBanner';
 import { StructureDefinitiveReleaseOffer } from '../resolution/StructureDefinitiveReleaseOffer';
 import { StructureResolutionReleaseAction } from '../resolution/StructureResolutionReleaseAction';
 import { StructureStaleDrawResolutionActions } from '../resolution/StructureStaleDrawResolutionActions';
-import { hasStaleDrawResolutionOccupant } from '../resolution/structureResolutionOccupants';
-import {
-  isSlotFeedAwaitingDraw,
-  structureIssueBannersForTile,
-  structureIssuesForTile,
-} from '../issues/structureDiagnosticPresentation';
-import { structureDiagnosticContextFromStage } from '../issues/structureDiagnosticContext';
-import { structureFicheIssueCodes } from '../issues/structureStagePresentedIssues';
-import { stageHasPopulationShortfall } from '../issues/structureReadinessSummary';
-import { outboundSortiesFeeds } from '../intents/structureSortiesIntentFeed';
-import {
-  expectedPopulationOccupancy,
-  inboundPopulationConfiguredVolume,
-} from '../composition/structurePopulationVolume';
-import {
-  isMatchFrameBound,
-  isStandingFrameBound,
-  relevantPhaseSections,
-  type StructureSectionId,
-} from '../structureHubSections';
-import { resolvePlacesN } from '../composition/structurePlaces';
-import { resolveStructurePhaseHeroFacts } from './structurePhaseHeroFacts';
-import type { StructureFocusId } from '../structureNavigation';
-import { canOfferGroupManualPlacement } from '../draw/manualGroupPlacementUi';
-import {
-  listCupManualPlaces,
-  listManualPlacesForFormat,
-} from '../draw/manualPlacementUi';
+import { type StructureSectionId } from '../../../model/structure/structureHubSections';
+import { resolveStructurePhaseHeroFacts } from '../../../model/structure/fiche/structurePhaseHeroFacts';
+import type { StructureFocusId } from '../../../model/structure/structureNavigation';
 import '../../regulation/regulation-shared.css';
 
 import {
   exitKindsPresent,
-  groupFeeds,
-  inboundFeeds,
-  outboundFeeds,
   type ExitKind,
   type FeedGroup,
-} from '../composition/structurePhaseFeeds';
+} from '../../../model/structure/composition/structurePhaseFeeds';
 import { CompositionPopulationGauge } from '../composition/CompositionPopulationGauge';
-import { CompositionInboundResolvedGauge } from '../composition/CompositionInboundResolvedGauge';
-import { StructurePhaseCompositionBand } from '../composition/StructurePhaseCompositionBand';
-import { compositionQualifierFeedGroups } from '../composition/structureCompositionQualifierFeeds';
-import {
-  hasCompositionTeamsInboundMerge,
-  inboundEntryProvenanceByEntryId,
-  resolveCompositionResolvedGaugeStats,
-  listCompositionTeamRows,
-} from '../composition/compositionTeamsInboundRows';
+import { CompositionInboundResolvedGauge } from '../shared/CompositionInboundResolvedGauge';
+import { StructurePhaseCompositionBand } from './StructurePhaseCompositionBand';
 import { CompositionQualifiersResolvedMeta } from '../composition/CompositionQualifiersResolvedMeta';
-import {
-  resolveCompositionBandResolvedGaugeStats,
-  resolveCompositionResolvedSeatCount,
-  resolveCompositionTeamsGaugeVariant,
-} from '../composition/compositionBandGauge';
 import { ExitKindMenu } from '../schematic/StructurePhaseRails';
-import { listComposedManualEntries } from '../composition/composedManualEntries';
-import {
-  hasEngagedTeamsSectionContent,
-  resolveCompositionPopulationGaugeCurrent,
-  resolveCompositionTileMode,
-  resolvePlacesStripLayout,
-  resolveTeamsSectionRuntimePresentation,
-  shouldShowCompositionPrepActions,
-  shouldShowCompositionTeamsSection,
-} from '../composition/compositionTilePresentation';
 import { StructurePhaseRegulationStrip } from '../regulation/StructurePhaseRegulationStrip';
-import { useStructureStageLifecycleMutation } from './useStructureStageLifecycleMutation';
+import { useStructureStageLifecycleMutation } from '../shared/useStructureStageLifecycleMutation';
 import {
   useStructurePhaseDeepLink,
   type EditTarget,
@@ -167,12 +84,6 @@ import {
   StructurePhaseRegulationDialogs,
   StructurePhaseRulesDialogs,
 } from './StructurePhaseRulesDialogs';
-
-const compactIcon =
-  'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact';
-function stageActions(stage: StructureStageHubSummary): string[] {
-  return stage.actions ?? [];
-}
 
 export function StructurePhaseFiche({
   data,
@@ -205,113 +116,67 @@ export function StructurePhaseFiche({
     useIsFetching({
       queryKey: queryKeys.competitions.structure(data.competitionId),
     }) > 0;
-  const [edit, setEdit] = useState<EditTarget>(null);
-  const [rulesEditStage, setRulesEditStage] =
-    useState<StructureStageHubSummary | null>(null);
-  const [skeletonOpen, setSkeletonOpen] = useState(false);
+  const [dialog, setDialog] = useState<PhaseDialog | null>(null);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
-  const [drawWorkflowOpen, setDrawWorkflowOpen] = useState(false);
-  const [deactivateDrawOpen, setDeactivateDrawOpen] = useState(false);
-  const [releaseConfirmOpen, setReleaseConfirmOpen] = useState(false);
   const pendingViewDrawFocusRef = useRef(false);
-  const [staleRedoConfirmOpen, setStaleRedoConfirmOpen] = useState(false);
-  const [staleReleaseConfirmOpen, setStaleReleaseConfirmOpen] = useState(false);
-  const [composeOpen, setComposeOpen] = useState(false);
-  const [composeFocusSearch, setComposeFocusSearch] = useState(false);
-  const [manualOpen, setManualOpen] = useState(false);
-  const [manualSlotKey, setManualSlotKey] = useState<string | null>(null);
-  const [groupOpen, setGroupOpen] = useState(false);
-  const [groupPlace, setGroupPlace] = useState<SchematicCase | null>(null);
-  const [fixedGroupId, setFixedGroupId] = useState<string | null>(null);
   const [manualPlacementMenuOpen, setManualPlacementMenuOpen] = useState(false);
+  /** Remounts the group dialog for each new placement, keeping it mounted while it closes. */
   const [groupSession, setGroupSession] = useState(0);
+  const closeDialogOfKind = (...kinds: PhaseDialog['kind'][]) =>
+    setDialog((current) =>
+      current && kinds.includes(current.kind) ? null : current,
+    );
 
   useSyncWhen(true, stage?.stageId ?? '', () => {
-    setEdit(null);
-    setRulesEditStage(null);
-    setSkeletonOpen(false);
+    setDialog(null);
     setEditingName(false);
     setNameDraft('');
-    setDrawWorkflowOpen(false);
-    setDeactivateDrawOpen(false);
-    setReleaseConfirmOpen(false);
-    setComposeOpen(false);
-    setComposeFocusSearch(false);
-    setManualOpen(false);
-    setManualSlotKey(null);
-    setGroupOpen(false);
-    setGroupPlace(null);
+    setManualPlacementMenuOpen(false);
   });
 
-  const deactivateDrawMutation = useMutation({
-    mutationFn: () => replaceStageDrawRules(stage!.stageId, { clear: true }),
-    onSuccess: () => {
-      setDeactivateDrawOpen(false);
-      patchDrawRulesDeactivatedOptimistic(
-        queryClient,
-        data.competitionId,
-        stage!.stageId,
-      );
-    },
-  });
+  const { deactivateDrawMutation, releaseMutation, staleRedoMutation } =
+    useStructurePhaseDrawMutations({
+      competitionId: data.competitionId,
+      stageId: stage?.stageId ?? '',
+      onDeactivated: () => closeDialogOfKind('deactivate-draw'),
+      onReleased: () => {
+        closeDialogOfKind('release', 'stale-release');
+        pendingViewDrawFocusRef.current = true;
+      },
+      onRedone: () => closeDialogOfKind('stale-redo'),
+    });
 
   const renameMutation = useMutation({
     mutationFn: (name: string) => renameStage(stage!.stageId, name),
-    onSuccess: (_data, name) => {
+    // A pending mutation takes the newest options, so the target is read at start.
+    onMutate: () => ({ stageId: stage!.stageId }),
+    onSuccess: (_data, name, target) => {
       setEditingName(false);
       patchStageNameOptimistic(
         queryClient,
         data.competitionId,
-        stage!.stageId,
+        target.stageId,
         name,
       );
     },
   });
 
-  const releaseMutation = useMutation({
-    mutationFn: (drawId: string) =>
-      releaseDrawAlignedPlacements(stage!.stageId, drawId),
-    onSuccess: (result) => {
-      setReleaseConfirmOpen(false);
-      setStaleReleaseConfirmOpen(false);
-      pendingViewDrawFocusRef.current = true;
-      notify.success(tDraw('toastReleased', { count: result.releasedCount }));
-      scheduleStructureRefresh(
-        queryClient,
-        data.competitionId,
-        ['hubStageShell'],
-        {
-          stageId: stage!.stageId,
-        },
-      );
-    },
-  });
-
-  const staleRedoMutation = useMutation({
-    mutationFn: (drawId: string) => redoAppliedDraw(stage!.stageId, drawId),
-    onSuccess: () => {
-      setStaleRedoConfirmOpen(false);
-      notify.success(tDraw('toastCreated'));
-      scheduleStructureRefresh(
-        queryClient,
-        data.competitionId,
-        ['hubStageShell'],
-        {
-          stageId: stage!.stageId,
-        },
-      );
-    },
-  });
-
-  useClearMutationsOnOpen(deactivateDrawOpen, deactivateDrawMutation);
-  useClearMutationsOnOpen(releaseConfirmOpen, releaseMutation);
-  useClearMutationsOnOpen(staleRedoConfirmOpen, staleRedoMutation);
-  useClearMutationsOnOpen(staleReleaseConfirmOpen, releaseMutation);
+  useClearMutationsOnOpen(
+    dialog?.kind === 'deactivate-draw',
+    deactivateDrawMutation,
+  );
+  useClearMutationsOnOpen(dialog?.kind === 'release', releaseMutation);
+  useClearMutationsOnOpen(dialog?.kind === 'stale-redo', staleRedoMutation);
+  useClearMutationsOnOpen(dialog?.kind === 'stale-release', releaseMutation);
 
   const stageLifecycleMutation = useStructureStageLifecycleMutation(
     data.competitionId,
     stage?.stageId ?? '',
+  );
+  // The mutation outlives a phase change; its error belongs to one phase only.
+  const [cancelStartStageId, setCancelStartStageId] = useState<string | null>(
+    null,
   );
 
   useStructurePhaseDeepLink({
@@ -323,12 +188,7 @@ export function StructurePhaseFiche({
     initialDrawWorkflow,
     initialHighlightSlotKey,
     onInitialEditConsumed,
-    setEdit,
-    setRulesEditStage,
-    setSkeletonOpen,
-    setDrawWorkflowOpen,
-    setComposeOpen,
-    setComposeFocusSearch,
+    openDialog: setDialog,
     setManualPlacementMenuOpen,
   });
 
@@ -349,75 +209,26 @@ export function StructurePhaseFiche({
         Boolean(stage.hasDrawRules)),
   });
 
-  const cupPairProductionStates = useMemo(() => {
-    if (
-      !stage ||
-      (stage.formatKind !== 'Cup' && stage.formatKind !== 'Swiss') ||
-      !stage.materialize?.confrontations.length
-    ) {
-      return undefined;
-    }
-    const states: Record<string, 'eligible' | 'incomplete'> = {};
-    for (const row of stage.materialize.confrontations) {
-      if (row.materialized) {
-        continue;
-      }
-      if (row.eligible) {
-        states[row.key] = 'eligible';
-      } else if (!row.determined) {
-        states[row.key] = 'incomplete';
-      }
-    }
-    return Object.keys(states).length > 0 ? states : undefined;
-  }, [stage]);
+  const drawOverviewFailed =
+    drawOverviewQuery.isError && !drawOverviewQuery.data;
 
-  const occupiedPlacesCount = useMemo(() => {
-    if (!stage) {
-      return null;
-    }
-    if (stage.schematicOccupiedPlaceCount != null) {
-      return stage.schematicOccupiedPlaceCount;
-    }
-    const placesNForOccupancy =
-      stage.compositionCapacity ?? resolvePlacesN(stage);
-    if (!schematicQuery.isSuccess || !schematicQuery.data) {
-      return null;
-    }
-    return countSchematicOccupiedPlaces(
-      schematicQuery.data.cases,
-      stage.formatKind,
-      placesNForOccupancy,
-    );
-  }, [stage, schematicQuery.isSuccess, schematicQuery.data]);
-
-  const placedEntryIds = useMemo(() => {
-    if (!stage || !schematicQuery.isSuccess || !schematicQuery.data) {
-      return new Set<string>();
-    }
-    return placedEntryIdsFromSchematic(
-      schematicQuery.data.cases,
-      stage.formatKind,
-    );
-  }, [stage, schematicQuery.isSuccess, schematicQuery.data]);
-
-  const entryPlaceProjections = useMemo(() => {
-    if (!stage || !schematicQuery.isSuccess || !schematicQuery.data) {
-      return new Map();
-    }
-    return entryPlaceProjectionFromSchematic(
-      schematicQuery.data.cases,
-      stage.formatKind,
-      t,
-      schematicQuery.data,
-    );
-  }, [stage, schematicQuery.isSuccess, schematicQuery.data, t]);
-
-  const composedManualEntries = useMemo(() => {
-    if (!stage) {
-      return [];
-    }
-    return listComposedManualEntries(stage, data.participants.entries);
-  }, [stage, data.participants.entries]);
+  const schematic = schematicQuery.isSuccess ? schematicQuery.data : undefined;
+  const overview = drawOverviewQuery.data;
+  const view = useMemo(
+    () =>
+      stage
+        ? buildPhaseView({
+            data,
+            stage,
+            schematic,
+            overview,
+            language: i18n.language,
+            t,
+            tDraw,
+          })
+        : null,
+    [data, stage, schematic, overview, i18n.language, t, tDraw],
+  );
 
   const {
     canShowManualPlacementMenu,
@@ -428,12 +239,8 @@ export function StructurePhaseFiche({
     stage,
     schematicQuery,
     t,
-    setGroupPlace,
-    setFixedGroupId,
+    openDialog: setDialog,
     setGroupSession,
-    setGroupOpen,
-    setManualSlotKey,
-    setManualOpen,
   });
 
   useLayoutEffect(() => {
@@ -458,7 +265,7 @@ export function StructurePhaseFiche({
     releaseMutation.isPending,
   ]);
 
-  if (!stage) {
+  if (!stage || !view) {
     return (
       <section className="structure-fiche" aria-labelledby="fiche-empty">
         <h2 id="fiche-empty" className="structure-fiche__title">
@@ -469,155 +276,103 @@ export function StructurePhaseFiche({
     );
   }
 
-  const feeds = inboundFeeds(data, stage.stageId, i18n.language, t);
-  const feedGroups = groupFeeds(feeds);
-  const compositionQualifierGroups = compositionQualifierFeedGroups({
-    data,
-    inbound: stage.inboundComposition,
-    t,
-    intentFallbackGroups: feedGroups,
-  });
-  const qualifiersPanelGroups =
-    compositionQualifierGroups.length > 0
-      ? compositionQualifierGroups
-      : feedGroups;
-  // Places N meter / Affectation reserve: Qual + Prog (Population and Place).
-  // Place fills occupy capacity even though they skip the Population set.
-  const populationFeedVolume = inboundPopulationConfiguredVolume(
-    data,
-    stage.stageId,
-  );
-  const pathOutbounds = outboundFeeds(data, stage, i18n.language, t);
-  const outbounds = outboundSortiesFeeds(
-    data,
-    stage,
-    i18n.language,
-    t,
-    pathOutbounds,
-  );
-  const outboundGroups = groupFeeds(outbounds);
-  const matchBound = isMatchFrameBound(stage.defaultsBinding);
-  const standingBound = isStandingFrameBound(stage.defaultsBinding);
-  const sections = relevantPhaseSections(stage);
-  const actions = stageActions(stage);
-  const regulationHref = `/competitions/${data.competitionId}/regulation`;
-  const activeDraw = pickActiveDraw(drawOverviewQuery.data?.draws ?? []);
-  const drawRulesLocked = areDrawRulesLockedByExecution(
-    drawOverviewQuery.data?.draws ?? [],
-  );
-  const canReplaceDrawRules = actions.includes('ReplaceDrawRules');
-  /** P1 authoring (activate / params / deactivate) — Draft only; independent of P3 execution. */
-  const canAuthorDrawRulesP1 = canAuthorStageDrawRules(
-    stage.status,
-    canReplaceDrawRules,
-  );
-  /** Execution CTA only when DrawRules engage the mechanism. */
-  const showDrawCta = stage.hasDrawRules;
-  /**
-   * Secondary discovery CTA — Groups/Cup, mechanism not yet engaged.
-   * Visibility = format + !DrawRules + P1 authoring only.
-   * No occupation / Qual / Composition / Places N predicate (Activate ≠ coverage).
-   */
-  const showActivateDrawCta =
-    !stage.hasDrawRules &&
-    canAuthorDrawRulesP1 &&
-    (stage.formatKind === 'Cup' ||
-      stage.formatKind === 'Groups' ||
-      stage.formatKind === 'Swiss');
-  const hasNonCancelledDraw = (drawOverviewQuery.data?.draws ?? []).some(
-    (draw) => draw.status !== 'Cancelled',
-  );
-  const placesN = stage.compositionCapacity ?? resolvePlacesN(stage);
-  const poolFilled = stage.compositionEntryCount ?? 0;
-  const isCompletedStage = stage.status === 'Completed';
-  const showPoolHint =
-    !isCompletedStage && showDrawCta && placesN != null && placesN > 0;
-  const overviewSlots = drawOverviewQuery.data?.slots ?? [];
-  const overviewDraws = drawOverviewQuery.data?.draws ?? [];
-  const drawBracketLaunchFacts =
-    drawOverviewQuery.data?.drawBracketLaunchFacts ?? undefined;
-  const drawGateReady =
-    drawOverviewQuery.isSuccess ||
-    stage.formatKind === 'Groups' ||
-    stage.formatKind === 'Swiss' ||
-    !showDrawCta;
-  const launchRead = showDrawCta ? stage.drawCreateLaunch : undefined;
-  const launchAllowed = launchRead?.allowed === true;
-  const launchBlock =
-    showDrawCta && launchRead != null && !launchRead.allowed
-      ? drawCreateLaunchBlockCopy(launchRead.blockReasonCode)
-      : null;
-  const createBlockedReason = launchBlock?.reason ?? null;
-  const qualifiersConfiguredVolume =
-    stage.inboundComposition?.configuredVolume ??
-    feedGroups.reduce((sum, group) => sum + group.volume, 0);
-  const qualifiersResolvedCount = resolveCompositionResolvedSeatCount(stage);
-  const drawReadinessChecklist =
-    !isCompletedStage && drawGateReady && (showDrawCta || showActivateDrawCta)
-      ? resolveDrawReadinessChecklist({
-          compositionEntryCount: poolFilled,
-          placesN,
-          inboundResolvedCount: qualifiersResolvedCount,
-          inboundConfiguredVolume: qualifiersConfiguredVolume,
-          isRootComposition: stage.isRootComposition ?? true,
-          formatKind: stage.formatKind,
-          drawBracketLaunchFacts,
-          slots: overviewSlots,
-        })
-      : null;
-  const qualifiersInboundReady = stage.inboundComposition != null;
-  const createBlockPresentation = launchBlock?.presentation ?? null;
-  const createBlockedShort = launchBlock?.shortKey
-    ? t(launchBlock.shortKey)
-    : null;
-  const createBlockedNamedLines =
-    launchBlock != null && createBlockPresentation?.kind === 'inline'
-      ? formatDrawCreateBlockDetailLines(
-          stage.drawCreateLaunch?.blockDetail,
-          drawCreateBlockDetailNameIndex({
-            groups: drawOverviewQuery.data?.groups,
-            roster: data.participants.entries,
-          }),
-          t,
-        )
-      : [];
-  const stageHasAppliedDraw = stageHasPublishedAppliedDraw(overviewDraws);
-  const releaseCta = resolveServerReleaseCta({
-    draws: overviewDraws,
-    releaseCandidateDrawId: drawOverviewQuery.data?.releaseCandidateDrawId,
-  });
-  const releasableDraw = releaseCta.draw;
-  const releasableAlignedCount = releaseCta.aligned;
-  const showReleaseCta = releasableDraw != null && releasableAlignedCount > 0;
-  const releaseButtonLabel =
-    releasableDraw != null
-      ? formatReleaseDrawnTeamsLabel(tDraw, releasableDraw, overviewDraws)
-      : '';
-
-  /** Nouveau path blocked with nothing to manage in the dialog → disable primary CTA. */
-  const blockPerformDrawCta =
-    showDrawCta && !launchAllowed && !activeDraw && overviewDraws.length === 0;
-  /** Inline short caption on the stage card — skip when Release is the unblock action, and
-   * skip countMismatch when the filled/capacity ratio already carries the signal. */
-  const showCreateBlockedCaption =
-    !isCompletedStage &&
-    createBlockedShort != null &&
-    createBlockPresentation?.kind === 'inline' &&
-    !showReleaseCta &&
-    !(createBlockedReason === 'countMismatch' && showPoolHint) &&
-    createBlockedReason !== 'emptyPool' &&
-    createBlockedReason !== 'emptyPoolUpstream';
-  const canEditProg = actions.includes('ReplaceProgressionRules');
-  const canEditPlacement = actions.includes('ReplaceFinalRankingRules');
-  const canEditTie =
-    actions.includes('ReplaceDefaultTieFormat') ||
-    actions.includes('ReplaceRoundTieFormat');
-  const canEditMatch = actions.includes('ReplaceMatchRules');
-  const canEditStanding = actions.includes('ReplaceStandingRules');
-  const canRebind = actions.includes('BindToCompetition');
-  const canRename = actions.includes('RenameStage');
-  const canRebuild = actions.includes('RebuildStructure');
-  const canCompose = actions.includes('ReplaceManualEntries');
+  const {
+    cupPairProductionStates,
+    occupiedPlacesCount,
+    placedEntryIds,
+    entryPlaceProjections,
+    qualifiersPanelGroups,
+    populationFeedVolume,
+    outboundGroups,
+    matchBound,
+    standingBound,
+    regulationHref,
+    activeDraw,
+    drawRulesLocked,
+    canAuthorDrawRulesP1,
+    showDrawCta,
+    showActivateDrawCta,
+    hasNonCancelledDraw,
+    placesN,
+    poolFilled,
+    isCompletedStage,
+    showPoolHint,
+    overviewDraws,
+    drawGateReady,
+    launchAllowed,
+    createBlockedReason,
+    qualifiersConfiguredVolume,
+    qualifiersResolvedCount,
+    drawReadinessChecklist,
+    qualifiersInboundReady,
+    createBlockedShort,
+    createBlockedNamedLines,
+    stageHasAppliedDraw,
+    releaseCta,
+    releasableDraw,
+    releasableAlignedCount,
+    showReleaseCta,
+    releaseButtonLabel,
+    blockPerformDrawCta,
+    showCreateBlockedCaption,
+    canEditProg,
+    canEditPlacement,
+    canEditTie,
+    canEditMatch,
+    canEditStanding,
+    canRebind,
+    canRename,
+    canRebuild,
+    canEditQualif,
+    canManualPlace,
+    showPlacementBlock,
+    finalRankings,
+    hasExits,
+    hasAttribution,
+    canCreateExit,
+    canCreateAttribution,
+    slotFeedMissingActive,
+    placesBanners,
+    placesBannersForStrip,
+    exitsBanners,
+    capacityBanners,
+    confrontationBanners,
+    standingBanners,
+    attributionBanners,
+    showConfrontation,
+    showSortiesRail,
+    showAttributionRail,
+    showOutRail,
+    formatLabel,
+    materializePresentation,
+    showAsideMatchsSection,
+    compositionTileMode,
+    placesStripLayout,
+    compositionPrepActions,
+    canComposeTeams,
+    showPlaceAssignmentSection,
+    showCompositionDrawSection,
+    showAffectationSection,
+    compositionTeamRows,
+    entryProvenanceByEntryId,
+    showQualifiersSection,
+    teamsHasListContent,
+    showTeamsSection,
+    teamsRuntimePresentation,
+    showCompositionContentEmpty,
+    showCompositionBandEmpty,
+    showPopulationColumn,
+    populationMeterCurrent,
+    compositionResolvedGaugeStats,
+    showCompositionInboundResolvedGauge,
+    showCompositionPopulationGauge,
+    sharedCompositionPopulationGauge,
+    stageDiagnosticContext,
+    compositionTeamsGaugeVariant,
+    teamsComposeActionLabel,
+    showStaleDrawResolution,
+    compositionGridClass,
+  } = view;
 
   const beginRename = () => {
     if (!canRename || renameMutation.isPending) return;
@@ -642,144 +397,54 @@ export function StructurePhaseFiche({
     }
     renameMutation.mutate(next);
   };
-  const canEditQualif = actions.includes('ReplaceQualificationRules');
-  const canAssignEntryToSlot =
-    (stage.formatKind === 'Cup' || stage.formatKind === 'Swiss') &&
-    actions.includes('AssignEntryToSlot');
-  const canAssignEntryToGroup =
-    stage.formatKind === 'Groups' && actions.includes('AssignEntryToGroup');
-  /** Same capacity predicate as schematic click: at least one editable Cup place. */
-  const editableManualPlaceCount = (
-    stage.formatKind
-      ? listManualPlacesForFormat(
-          schematicQuery.data?.cases ?? [],
-          data.stages,
-          { formatKind: stage.formatKind },
-        )
-      : listCupManualPlaces(schematicQuery.data?.cases ?? [], data.stages)
-  ).filter((place) => place.mode === 'editable').length;
-  const canManualPlaceCup =
-    canAssignEntryToSlot &&
-    schematicQuery.isSuccess &&
-    editableManualPlaceCount > 0;
-  const canManualPlaceGroups =
-    canAssignEntryToGroup &&
-    schematicQuery.isSuccess &&
-    canOfferGroupManualPlacement(schematicQuery.data?.cases ?? [], actions);
-  const canManualPlace = canManualPlaceCup || canManualPlaceGroups;
-  const cupLikePlaces =
-    stage.formatKind === 'Cup' ||
-    (stage.formatKind == null && (stage.slotCount ?? 0) > 0);
-  const tracksOperationalPlaces =
-    placesN != null &&
-    placesN > 0 &&
-    (stage.formatKind === 'Championship' ||
-      stage.formatKind === 'Swiss' ||
-      stage.formatKind === 'Groups' ||
-      cupLikePlaces);
-  const showPlacementBlock =
-    showDrawCta ||
-    showActivateDrawCta ||
-    canManualPlace ||
-    tracksOperationalPlaces;
-  const finalRankings = stage.finalRankings ?? [];
-  const hasExits = outboundGroups.length > 0;
-  const hasAttribution = finalRankings.length > 0;
-  /** Inter-Stage only — no Sorties create without a downstream peer. */
-  const canAddExit = data.stages.length >= 2;
-  const canCreateExit = canAddExit && (canEditQualif || canEditProg);
-  const canCreateAttribution = canEditPlacement;
-  const issueCodes = structureFicheIssueCodes(data, stage);
-  const awaitingDraw = isSlotFeedAwaitingDraw(stage);
-  const slotFeedMissingActive =
-    issueCodes.includes('SlotFeedMissing') && !awaitingDraw;
-  /** Banners only — meter owns shortfall/over-capacity/NonRootUnfed(+empty); RESULT merged. */
-  const placesBanners = structureIssueBannersForTile(issueCodes, 'places', {
-    silenceSlotFeedMissing: awaitingDraw,
-  });
-  const placesBannersForStrip = placesBanners.filter(
-    (code) => !(slotFeedMissingActive && code === 'SlotFeedMissing'),
-  );
-  /** Detection for rails visibility / attention chrome (all tile-owned codes). */
-  const exitsIssues = structureIssuesForTile(issueCodes, 'exits');
-  const capacityOwnedIssues = [
-    ...structureIssuesForTile(issueCodes, 'capacity'),
-    ...(stageHasPopulationShortfall(data, stage) &&
-    !issueCodes.includes('PopulationShortfall')
-      ? ['PopulationShortfall']
-      : []),
-  ];
-  const confrontationIssues = structureIssuesForTile(
-    issueCodes,
-    'confrontation',
-  );
-  const attributionOwnedIssues = structureIssuesForTile(
-    issueCodes,
-    'attribution',
-  );
-  const exitsBanners = structureIssueBannersForTile(issueCodes, 'exits');
-  const capacityBanners = structureIssueBannersForTile(
-    capacityOwnedIssues,
-    'capacity',
-    {
-      meterExpressesPopulationAbsence: stageHasPopulationShortfall(data, stage),
-    },
-  );
-  const confrontationBanners = structureIssueBannersForTile(
-    issueCodes,
-    'confrontation',
-  );
-  const standingBanners = structureIssueBannersForTile(issueCodes, 'standing');
-  const attributionBanners = structureIssueBannersForTile(
-    issueCodes,
-    'attribution',
-  );
-  const showConfrontation =
-    sections.includes('confrontation') || confrontationIssues.length > 0;
-
-  const showSortiesRail = hasExits || canCreateExit || exitsIssues.length > 0;
-  /** Attribution = KO/Cup only (gated by ReplaceFinalRankingRules), or RESULT diagnostics. */
-  const showAttributionRail =
-    canEditPlacement || attributionOwnedIssues.length > 0;
-  const showOutRail = showSortiesRail || showAttributionRail;
-  const formatLabel = stage.formatKind
-    ? structureFormatKindLabel(stage.formatKind)
-    : null;
-
   const railIssueBanner = (codes: readonly string[]) =>
     codes.length === 0 ? undefined : (
       <StructurePhaseRailIssueBanner
         codes={codes}
         data={data}
         stage={stage}
-        onCancelStart={() =>
-          stageLifecycleMutation.mutate('RevertToReadyStage')
-        }
+        onCancelStart={() => {
+          setCancelStartStageId(stage.stageId);
+          stageLifecycleMutation.mutate('RevertToReadyStage');
+        }}
         cancelStartPending={
+          cancelStartStageId === stage.stageId &&
           stageLifecycleMutation.isPending &&
           stageLifecycleMutation.variables === 'RevertToReadyStage'
+        }
+        cancelStartError={
+          cancelStartStageId === stage.stageId
+            ? stageLifecycleMutation.error
+            : null
         }
       />
     );
 
-  const openCompose = (focusSearch = false) => {
-    setComposeFocusSearch(focusSearch);
-    setComposeOpen(true);
-  };
-
-  const closeRulesEdit = () => {
-    setEdit(null);
-    setRulesEditStage(null);
-  };
+  const openCompose = (focusSearch = false) =>
+    setDialog({ kind: 'compose', focusSearch });
 
   /** Open Qualif/Prog editor for a source stage without changing the selected stage card. */
   const openExitEdit = (
     kind: ExitKind,
     sourceStage: StructureStageHubSummary = stage,
-  ) => {
-    setRulesEditStage(sourceStage);
-    setEdit(kind);
-  };
+  ) => setDialog({ kind: 'edit', target: kind, sourceStage });
+
+  const edit: EditTarget = dialog?.kind === 'edit' ? dialog.target : null;
+  /** Editors opened from the fiche itself keep the source stage of the current editor. */
+  const setEdit = (next: SetStateAction<EditTarget>) =>
+    setDialog((current) => {
+      const previous = current?.kind === 'edit' ? current : null;
+      const target =
+        typeof next === 'function' ? next(previous?.target ?? null) : next;
+      if (!target) {
+        return previous ? null : current;
+      }
+      return {
+        kind: 'edit',
+        target,
+        sourceStage: previous?.sourceStage ?? null,
+      };
+    });
 
   const exitEditOptions = (): {
     kind: ExitKind;
@@ -904,113 +569,12 @@ export function StructurePhaseFiche({
     .filter((fact): fact is NonNullable<typeof fact> => fact != null);
 
   const showHeroStats = heroFacts.length > 0;
-  const materializePresentation = materializePresentationForStage(
-    stage,
-    data.status,
-    stage.status,
-  );
-  const showAsideMatchsSection = shouldShowAsideMatchsTile(
-    stage,
-    materializePresentation,
-  );
-  const compositionTileMode = resolveCompositionTileMode(stage);
-  const placesStripLayout = resolvePlacesStripLayout(compositionTileMode);
-  const compositionPrepActions =
-    shouldShowCompositionPrepActions(compositionTileMode);
-  const canComposeTeams =
-    canCompose && compositionPrepActions && !stageHasAppliedDraw;
-  const hasCompositionOperationalSignals =
-    showPlacementBlock || showDrawCta || showActivateDrawCta;
-  const showPlaceAssignmentSection =
-    compositionPrepActions && hasCompositionOperationalSignals;
-  const showCompositionDrawSection =
-    !compositionPrepActions && (showDrawCta || showActivateDrawCta);
-  const showAffectationSection =
-    showPlaceAssignmentSection || showCompositionDrawSection;
-  const mergeInboundIntoTeams = hasCompositionTeamsInboundMerge(
-    compositionTileMode,
-    qualifiersPanelGroups,
-  );
-  const compositionTeamRows = mergeInboundIntoTeams
-    ? listCompositionTeamRows(
-        compositionTileMode,
-        stage,
-        data.participants.entries,
-        qualifiersPanelGroups,
-        stage.inboundComposition,
-      )
-    : null;
-  const entryProvenanceByEntryId = inboundEntryProvenanceByEntryId(
-    qualifiersPanelGroups,
-  );
-  const showQualifiersSection =
-    compositionPrepActions && qualifiersPanelGroups.length > 0;
-  const teamsHasListContent = hasEngagedTeamsSectionContent(
-    compositionTileMode,
-    stage,
-    data.participants.entries,
-    { mergeInboundQualProg: mergeInboundIntoTeams },
-  );
-  const showTeamsSection = shouldShowCompositionTeamsSection(
-    compositionTileMode,
-    teamsHasListContent,
-    showQualifiersSection,
-    showAffectationSection,
-  );
-  const teamsRuntimePresentation = resolveTeamsSectionRuntimePresentation(
-    compositionTileMode,
-    stage,
-    data.participants.entries,
-    compositionTeamRows,
-  );
-  const showCompositionContentEmpty =
-    !showQualifiersSection && !teamsHasListContent && canComposeTeams;
-  const showCompositionBandEmpty =
-    showCompositionContentEmpty && !showAffectationSection;
-  const showPopulationColumn = showTeamsSection || showCompositionContentEmpty;
-  const populationMeterCurrent = resolveCompositionPopulationGaugeCurrent(
-    compositionTileMode,
-    stage,
-    expectedPopulationOccupancy(data, stage),
-  );
-  const compositionResolvedGaugeStats =
-    resolveCompositionBandResolvedGaugeStats(stage, placesN) ??
-    resolveCompositionResolvedGaugeStats(
-      compositionTileMode,
-      compositionTeamRows,
-      placesN != null && placesN > 0
-        ? { resolved: populationMeterCurrent, capacity: placesN }
-        : null,
-    );
   const qualifiersResolvedEyebrow = (
     <CompositionQualifiersResolvedMeta
       resolved={qualifiersResolvedCount}
       configured={qualifiersConfiguredVolume}
       ready={qualifiersInboundReady}
     />
-  );
-  const gaugeSectionVisible =
-    showQualifiersSection || showTeamsSection || showCompositionContentEmpty;
-  const showCompositionInboundResolvedGauge =
-    compositionResolvedGaugeStats != null &&
-    compositionResolvedGaugeStats.total > 0 &&
-    gaugeSectionVisible &&
-    !(isCompletedStage && showPlacementBlock && compositionPrepActions);
-  const showCompositionPopulationGauge =
-    compositionTileMode === 'prep' &&
-    placesN != null &&
-    placesN > 0 &&
-    gaugeSectionVisible &&
-    !(isCompletedStage && showPlacementBlock && compositionPrepActions);
-  const sharedCompositionPopulationGauge =
-    showCompositionPopulationGauge && showQualifiersSection && showTeamsSection;
-  const stageDiagnosticContext = structureDiagnosticContextFromStage(
-    data,
-    stage,
-  );
-  const compositionTeamsGaugeVariant = resolveCompositionTeamsGaugeVariant(
-    compositionTileMode,
-    compositionResolvedGaugeStats,
   );
   const compositionInboundResolvedGaugeFooter =
     showCompositionInboundResolvedGauge &&
@@ -1046,16 +610,6 @@ export function StructurePhaseFiche({
     compositionTeamsGaugeVariant === 'entries'
       ? compositionPopulationGaugeFooter
       : compositionInboundResolvedGaugeFooter;
-  const teamsComposeActionLabel =
-    composedManualEntries.length > 0 ||
-    (stage.manualEntryPreviewNames?.length ?? 0) > 0 ||
-    (stage.manualEntryIneligibleCount ?? 0) > 0
-      ? t('entries.editComposition')
-      : t('entries.addAffectation');
-  const showStaleDrawResolution =
-    !isCompletedStage &&
-    hasStaleDrawResolutionOccupant(stage.resolutionOccupants) &&
-    stageHasAppliedDraw;
   const staleDrawResolutionPanel = showStaleDrawResolution ? (
     <StructureStaleDrawResolutionActions
       activeDraw={activeDraw}
@@ -1065,13 +619,13 @@ export function StructurePhaseFiche({
       releasePending={releaseMutation.isPending}
       redoError={staleRedoMutation.error}
       releaseError={releaseMutation.error}
-      confirmRedoOpen={staleRedoConfirmOpen}
-      confirmReleaseOpen={staleReleaseConfirmOpen}
+      confirmRedoOpen={dialog?.kind === 'stale-redo'}
+      confirmReleaseOpen={dialog?.kind === 'stale-release'}
       structureStages={data.stages}
-      onOpenConfirmRedo={() => setStaleRedoConfirmOpen(true)}
-      onOpenConfirmRelease={() => setStaleReleaseConfirmOpen(true)}
-      onCancelConfirmRedo={() => setStaleRedoConfirmOpen(false)}
-      onCancelConfirmRelease={() => setStaleReleaseConfirmOpen(false)}
+      onOpenConfirmRedo={() => setDialog({ kind: 'stale-redo' })}
+      onOpenConfirmRelease={() => setDialog({ kind: 'stale-release' })}
+      onCancelConfirmRedo={() => closeDialogOfKind('stale-redo')}
+      onCancelConfirmRelease={() => closeDialogOfKind('stale-release')}
       detailGroups={drawOverviewQuery.data?.groups}
       detailRoster={data.participants.entries}
       onConfirmRedo={() => {
@@ -1133,7 +687,7 @@ export function StructurePhaseFiche({
           : null,
         releasePending: releaseMutation.isPending,
         deactivateDrawPending: deactivateDrawMutation.isPending,
-        onOpenDrawWorkflow: () => setDrawWorkflowOpen(true),
+        onOpenDrawWorkflow: () => setDialog({ kind: 'draw' }),
         onActivateDraw: () => {
           if (canAuthorDrawRulesP1) {
             setEdit('tirage-activate');
@@ -1147,8 +701,8 @@ export function StructurePhaseFiche({
         onManualPlace: () => {
           setManualPlacementMenuOpen(true);
         },
-        onReleasePlacements: () => setReleaseConfirmOpen(true),
-        onDeactivateDraw: () => setDeactivateDrawOpen(true),
+        onReleasePlacements: () => setDialog({ kind: 'release' }),
+        onDeactivateDraw: () => setDialog({ kind: 'deactivate-draw' }),
         slotFeedMissingActive,
         drawLaunchable: showDrawCta && launchAllowed,
         drawExecutionBadge: stage.drawExecutionBadge ?? null,
@@ -1157,7 +711,7 @@ export function StructurePhaseFiche({
           formatKind: stageDiagnosticContext.formatKind,
           stageStatus: stageDiagnosticContext.stageStatus,
         },
-        drawOperationalReady: drawGateReady,
+        drawOperationalReady: drawOverviewFailed ? undefined : drawGateReady,
         drawReadinessChecklist,
         placesDiagnostics:
           placesBannersForStrip.length > 0 ? (
@@ -1169,62 +723,32 @@ export function StructurePhaseFiche({
         staleDrawResolutionPanel,
       }
     : null;
-  const compositionVisibleSectionCount = [
-    showQualifiersSection,
-    showTeamsSection,
-    showCompositionContentEmpty && !showTeamsSection,
-    showPlaceAssignmentSection,
-    showCompositionDrawSection,
-  ].filter(Boolean).length;
-  const compositionGridClass = [
-    'structure-phase-composition__grid',
-    compositionVisibleSectionCount === 1
-      ? 'structure-phase-composition__grid--single-section'
-      : null,
-    !showQualifiersSection
-      ? 'structure-phase-composition__grid--two-cols'
-      : null,
-    showQualifiersSection
-      ? 'structure-phase-composition__grid--with-qualifiers'
-      : null,
-    showAffectationSection
-      ? 'structure-phase-composition__grid--with-manual-entries'
-      : null,
-    showQualifiersSection && !showTeamsSection
-      ? 'structure-phase-composition__grid--without-teams'
-      : null,
-    sharedCompositionPopulationGauge
-      ? 'structure-phase-composition__grid--shared-population-gauge'
-      : null,
-  ]
-    .filter(Boolean)
-    .join(' ');
-
   const compositionEmptyAction = canComposeTeams ? (
-    <button
-      type="button"
-      className="ds-btn ds-btn--primary"
+    <Button
+      variant="primary"
       onClick={() => openCompose(false)}
+      icon={<PlusIcon size="sm" aria-hidden="true" />}
     >
-      <PlusIcon size="sm" aria-hidden="true" />
       {t('entries.addAffectation')}
-    </button>
+    </Button>
   ) : null;
 
   const compositionComposeToolbar = canComposeTeams ? (
     <Tooltip content={teamsComposeActionLabel}>
-      <button
-        type="button"
-        className={compactIcon}
+      <Button
+        variant="ghost"
+        iconOnly
+        iconDensity="compact"
         aria-label={teamsComposeActionLabel}
         onClick={() => openCompose(false)}
-      >
-        {teamsHasListContent ? (
-          <PencilIcon size="sm" />
-        ) : (
-          <PlusIcon size="sm" />
-        )}
-      </button>
+        icon={
+          teamsHasListContent ? (
+            <PencilIcon size="sm" />
+          ) : (
+            <PlusIcon size="sm" />
+          )
+        }
+      />
     </Tooltip>
   ) : null;
   // Overflow removed — Edit/Delete live in the header toolbar.
@@ -1240,14 +764,14 @@ export function StructurePhaseFiche({
     const kind: ExitKind = canEditQualif ? 'qualification' : 'progression';
     return (
       <Tooltip content={t('fiche.addExit')}>
-        <button
-          type="button"
-          className={compactIcon}
+        <Button
+          variant="ghost"
+          iconOnly
+          iconDensity="compact"
           aria-label={t('fiche.addExit')}
           onClick={() => openExitEdit(kind)}
-        >
-          <PlusIcon size="sm" />
-        </button>
+          icon={<PlusIcon size="sm" />}
+        />
       </Tooltip>
     );
   })();
@@ -1257,28 +781,28 @@ export function StructurePhaseFiche({
       if (!canEditPlacement) return undefined;
       return (
         <Tooltip content={t('fiche.edit')}>
-          <button
-            type="button"
-            className={compactIcon}
+          <Button
+            variant="ghost"
+            iconOnly
+            iconDensity="compact"
             aria-label={t('fiche.edit')}
             onClick={() => setEdit('placement')}
-          >
-            <PencilIcon size="sm" />
-          </button>
+            icon={<PencilIcon size="sm" />}
+          />
         </Tooltip>
       );
     }
     if (!canCreateAttribution) return undefined;
     return (
       <Tooltip content={t('fiche.addAttribution')}>
-        <button
-          type="button"
-          className={compactIcon}
+        <Button
+          variant="ghost"
+          iconOnly
+          iconDensity="compact"
           aria-label={t('fiche.addAttribution')}
           onClick={() => setEdit('placement')}
-        >
-          <PlusIcon size="sm" />
-        </button>
+          icon={<PlusIcon size="sm" />}
+        />
       </Tooltip>
     );
   })();
@@ -1302,12 +826,24 @@ export function StructurePhaseFiche({
           nameDraft={nameDraft}
           renameMutation={renameMutation}
           canRename={canRename && !isCompletedStage}
-          compactIcon={compactIcon}
           onNameDraftChange={setNameDraft}
           onBeginRename={beginRename}
           onCancelRename={cancelRename}
           onCommitRename={commitRename}
         />
+
+        {drawOverviewFailed ? (
+          <>
+            <ErrorState error={drawOverviewQuery.error} />
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => void drawOverviewQuery.refetch()}
+            >
+              {tCommon('unexpectedError.retry')}
+            </Button>
+          </>
+        ) : null}
 
         <StructureCascadeReplaceAction
           stage={stage}
@@ -1341,55 +877,60 @@ export function StructurePhaseFiche({
                 competitionId={data.competitionId}
               />
               <StructurePhaseCompositionBand
-                showCompositionBandEmpty={showCompositionBandEmpty}
-                compositionGridClass={compositionGridClass}
-                compositionEmptyAction={compositionEmptyAction}
-                showQualifiersSection={showQualifiersSection}
-                structureHubBackgroundRefresh={structureHubBackgroundRefresh}
-                qualifiersResolvedEyebrow={qualifiersResolvedEyebrow}
-                compositionComposeToolbar={compositionComposeToolbar}
-                feedGroups={qualifiersPanelGroups}
-                inboundComposition={stage.inboundComposition}
+                stage={stage}
+                competitionId={data.competitionId}
+                structureStages={data.stages}
                 entries={data.participants.entries}
-                formatKind={stage.formatKind}
-                schematicReady={schematicQuery.isSuccess}
                 schematic={
                   schematicQuery.isSuccess ? schematicQuery.data : undefined
                 }
-                entryPlaceProjections={entryPlaceProjections}
-                onViewPhase={onSelectStage}
-                renderAvalSourceAction={renderAvalSourceAction}
-                compositionPopulationGaugeFooter={compositionTeamsGaugeFooter}
-                sharedCompositionPopulationGauge={
-                  sharedCompositionPopulationGauge
-                }
-                showTeamsSection={showTeamsSection}
-                showCompositionContentEmpty={showCompositionContentEmpty}
-                showPopulationColumn={showPopulationColumn}
-                showPlaceAssignmentSection={showPlaceAssignmentSection}
-                showCompositionDrawSection={showCompositionDrawSection}
-                entryProvenanceByEntryId={entryProvenanceByEntryId}
-                compositionTeamRows={compositionTeamRows}
-                canCompose={canComposeTeams}
-                teamsComposeActionLabel={teamsComposeActionLabel}
-                compactIcon={compactIcon}
-                openCompose={openCompose}
-                teamsHasListContent={teamsHasListContent}
-                teamsRuntimePresentation={teamsRuntimePresentation}
-                capacityIssueBanner={railIssueBanner(capacityBanners)}
-                stage={stage}
-                placedEntryIds={placedEntryIds}
-                populationFeedVolume={populationFeedVolume}
-                placementOperationalProps={placementOperationalProps}
-                showPlacementBlock={showPlacementBlock}
-                showDrawCta={showDrawCta}
-                showActivateDrawCta={showActivateDrawCta}
-                competitionId={data.competitionId}
-                structureStages={data.stages}
-                materializePresentation={materializePresentation}
-                stageHasAppliedDraw={stageHasAppliedDraw}
-                compositionTileMode={compositionTileMode}
-                placesStripLayout={placesStripLayout}
+                schematicReady={schematicQuery.isSuccess}
+                backgroundRefresh={structureHubBackgroundRefresh}
+                layout={{
+                  bandEmpty: showCompositionBandEmpty,
+                  gridClass: compositionGridClass,
+                  tileMode: compositionTileMode,
+                  placesStripLayout,
+                  showQualifiers: showQualifiersSection,
+                  showTeams: showTeamsSection,
+                  showContentEmpty: showCompositionContentEmpty,
+                  showPopulationColumn,
+                  showPlaceAssignment: showPlaceAssignmentSection,
+                  showDrawColumn: showCompositionDrawSection,
+                  sharedPopulationGauge: sharedCompositionPopulationGauge,
+                }}
+                slots={{
+                  emptyAction: compositionEmptyAction,
+                  qualifiersEyebrow: qualifiersResolvedEyebrow,
+                  composeToolbar: compositionComposeToolbar,
+                  populationGauge: compositionTeamsGaugeFooter,
+                  capacityBanner: railIssueBanner(capacityBanners),
+                }}
+                qualifiers={{ feedGroups: qualifiersPanelGroups }}
+                teams={{
+                  rows: compositionTeamRows,
+                  provenanceByEntryId: entryProvenanceByEntryId,
+                  placedEntryIds,
+                  placeProjections: entryPlaceProjections,
+                  sourcesVolume: populationFeedVolume,
+                  hasListContent: teamsHasListContent,
+                  presentation: teamsRuntimePresentation,
+                  canCompose: canComposeTeams,
+                  composeActionLabel: teamsComposeActionLabel,
+                }}
+                operations={{
+                  placement: placementOperationalProps,
+                  materialize: materializePresentation,
+                  showPlacement: showPlacementBlock,
+                  showDrawCta,
+                  showActivateDrawCta,
+                  drawApplied: stageHasAppliedDraw,
+                }}
+                actions={{
+                  openCompose,
+                  onViewPhase: onSelectStage,
+                  renderSourceAction: renderAvalSourceAction,
+                }}
               />
             </div>
 
@@ -1397,7 +938,7 @@ export function StructurePhaseFiche({
               showHeroStats={showHeroStats}
               heroFacts={heroFacts}
               canRebuild={canRebuild}
-              onOpenSkeleton={() => setSkeletonOpen(true)}
+              onOpenSkeleton={() => setDialog({ kind: 'skeleton' })}
               schematicQuery={schematicQuery}
               stage={stage}
               initialHighlightSlotKey={initialHighlightSlotKey}
@@ -1408,8 +949,7 @@ export function StructurePhaseFiche({
               onManualPlaceActivate={(place) => {
                 const key = place.formPosition.slotKey?.trim();
                 if (!key) return;
-                setManualSlotKey(key);
-                setManualOpen(true);
+                setDialog({ kind: 'manual', slotKey: key });
               }}
               onGroupPlaceActivate={(place) => {
                 const interaction = resolveGroupSeatInteraction(place, {
@@ -1428,15 +968,13 @@ export function StructurePhaseFiche({
                 if (!seatGroupId) {
                   return;
                 }
-                if (canSetGroupMembership(stage.actions ?? [])) {
-                  setGroupPlace(null);
-                  setFixedGroupId(seatGroupId);
-                } else {
-                  setFixedGroupId(null);
-                  setGroupPlace(place);
-                }
+                const membership = canSetGroupMembership(stage.actions ?? []);
                 setGroupSession((value) => value + 1);
-                setGroupOpen(true);
+                setDialog({
+                  kind: 'group',
+                  place: membership ? null : place,
+                  fixedGroupId: membership ? seatGroupId : null,
+                });
               }}
               groupActions={stage.actions}
               schematicIssuesBanner={(() => {
@@ -1520,21 +1058,23 @@ export function StructurePhaseFiche({
             <EditSkeletonDialog
               data={data}
               stage={stage}
-              open={skeletonOpen}
-              onClose={() => setSkeletonOpen(false)}
+              open={dialog?.kind === 'skeleton'}
+              onClose={() => closeDialogOfKind('skeleton')}
             />
             <StructurePhaseRulesDialogs
               data={data}
               stage={stage}
-              rulesEditStage={rulesEditStage}
+              rulesEditStage={
+                dialog?.kind === 'edit' ? dialog.sourceStage : null
+              }
               edit={edit}
               setEdit={setEdit}
-              closeRulesEdit={closeRulesEdit}
+              closeRulesEdit={() => closeDialogOfKind('edit')}
               canAuthorDrawRulesP1={canAuthorDrawRulesP1}
               drawRulesLocked={drawRulesLocked}
             />
             <ConfirmDialog
-              open={deactivateDrawOpen}
+              open={dialog?.kind === 'deactivate-draw'}
               title={t('regulation.deactivateDrawConfirmTitle')}
               message={t('regulation.deactivateDrawConfirmBody')}
               confirmLabel={t('fiche.deactivateDraw')}
@@ -1551,10 +1091,10 @@ export function StructurePhaseFiche({
                 ) : null
               }
               onConfirm={() => deactivateDrawMutation.mutate()}
-              onCancel={() => setDeactivateDrawOpen(false)}
+              onCancel={() => closeDialogOfKind('deactivate-draw')}
             />
             <ConfirmDialog
-              open={releaseConfirmOpen}
+              open={dialog?.kind === 'release'}
               title={tDraw('confirmReleaseTitle')}
               message={tDraw('confirmRelease')}
               confirmLabel={releaseButtonLabel || tDraw('releasePlacements')}
@@ -1576,7 +1116,7 @@ export function StructurePhaseFiche({
                 if (releaseMutation.isPending) {
                   return;
                 }
-                setReleaseConfirmOpen(false);
+                closeDialogOfKind('release');
               }}
               onConfirm={() => {
                 if (!releasableDraw || releaseMutation.isPending) {
@@ -1591,52 +1131,44 @@ export function StructurePhaseFiche({
               stage={stage}
               structureStages={data.stages}
               blockDetailRoster={data.participants.entries}
-              open={drawWorkflowOpen}
-              onClose={() => setDrawWorkflowOpen(false)}
+              open={dialog?.kind === 'draw'}
+              onClose={() => closeDialogOfKind('draw')}
             />
             <StructureCompositionDialog
-              open={composeOpen}
-              onClose={() => {
-                setComposeOpen(false);
-                setComposeFocusSearch(false);
-              }}
+              open={dialog?.kind === 'compose'}
+              onClose={() => closeDialogOfKind('compose')}
               competitionId={data.competitionId}
               stage={stage}
               stages={data.stages}
               entries={data.participants.entries}
               reservedFromFeeds={populationFeedVolume}
-              focusSearch={composeFocusSearch}
+              focusSearch={dialog?.kind === 'compose' && dialog.focusSearch}
             />
-            {manualOpen && manualSlotKey != null ? (
+            {dialog?.kind === 'manual' ? (
               <StructureManualPlacementDialog
                 open
-                onClose={() => {
-                  setManualOpen(false);
-                  setManualSlotKey(null);
-                }}
+                onClose={() => closeDialogOfKind('manual')}
                 competitionId={data.competitionId}
                 stage={stage}
                 structureStages={data.stages}
                 entries={data.participants.entries}
                 cases={schematicQuery.data?.cases ?? []}
-                initialSlotKey={manualSlotKey}
+                initialSlotKey={dialog.slotKey}
               />
             ) : null}
             <StructureGroupPlacementDialog
               key={groupSession}
-              open={groupOpen}
-              onClose={() => {
-                setGroupOpen(false);
-                setGroupPlace(null);
-                setFixedGroupId(null);
-              }}
+              open={dialog?.kind === 'group'}
+              onClose={() => closeDialogOfKind('group')}
               competitionId={data.competitionId}
               stage={stage}
               structureStages={data.stages}
               entries={data.participants.entries}
               cases={schematicQuery.data?.cases ?? []}
-              place={groupPlace}
-              fixedGroupId={fixedGroupId}
+              place={dialog?.kind === 'group' ? dialog.place : null}
+              fixedGroupId={
+                dialog?.kind === 'group' ? dialog.fixedGroupId : null
+              }
             />
             <StructurePhaseRegulationDialogs
               data={data}

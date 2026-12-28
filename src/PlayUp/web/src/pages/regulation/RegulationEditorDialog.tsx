@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { replaceCompetitionRegulation } from '../../api';
+import { Button } from '@myclub/design-system';
 import { ChoiceSwatch, ChoiceTile } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
@@ -50,7 +51,7 @@ import type {
   RankingCriterion,
   ReplaceRegulationRequest,
 } from '../../types';
-import { scheduleStructureRefresh } from '../structure/structureInvalidation';
+import { scheduleStructureRefresh } from '../structure/shared/structureInvalidation';
 import {
   buildRegulationImpactPreview,
   type FamilyImpactLine,
@@ -263,6 +264,12 @@ function buildImpactMessage(
         </section>
       ) : null}
 
+      {preview.readyDeferred ? (
+        <p className="regulation-impact__footnote">
+          {t('editor.impact.readyDeferred')}
+        </p>
+      ) : null}
+
       {preview.runningIgnored ? (
         <p className="regulation-impact__footnote">
           {t('editor.impact.runningIgnored')}
@@ -357,34 +364,14 @@ export function RegulationEditorDialog({
       setForm((current) => ({ ...current, [key]: value }));
     };
 
-  function setMinimumTeams(value: number | null) {
-    if (value == null || !Number.isFinite(value)) {
-      return;
-    }
-    setForm((current) => ({
-      ...current,
-      minimumTeams: value,
-      maximumTeams: Math.max(current.maximumTeams, value),
-    }));
-  }
-
-  function setMaximumTeams(value: number | null) {
-    if (value == null || !Number.isFinite(value)) {
-      return;
-    }
-    setForm((current) => ({
-      ...current,
-      maximumTeams: value,
-      minimumTeams: Math.min(current.minimumTeams, value),
-    }));
-  }
-
   const baremeWarning = pointsBaremeWarning(
     form.winPoints,
     form.drawPoints,
     form.lossPoints,
     t('editor.pointsBaremeWarning'),
   );
+  // Validated instead of adjusted: a bound being typed must not move the other.
+  const teamBoundsInvalid = form.minimumTeams > form.maximumTeams;
   const forfeitWarning = forfeitScoreWarning(
     form.forfeitWinnerGoals,
     form.forfeitLoserGoals,
@@ -411,7 +398,7 @@ export function RegulationEditorDialog({
   }
 
   function requestSave() {
-    if (mutation.isPending || !isDirty) {
+    if (mutation.isPending || !isDirty || teamBoundsInvalid) {
       return;
     }
     const preview = buildRegulationImpactPreview(
@@ -449,30 +436,27 @@ export function RegulationEditorDialog({
         size="lg"
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--ghost"
+            <Button
+              variant="ghost"
               disabled={mutation.isPending || confirmOpen || discardOpen}
+              icon={<CloseIcon size="sm" />}
               onClick={requestClose}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               form={formId}
-              className="ds-btn ds-btn--primary"
-              disabled={mutation.isPending || !isDirty}
+              variant="primary"
+              disabled={mutation.isPending || !isDirty || teamBoundsInvalid}
+              icon={mutation.isPending ? undefined : <CheckIcon size="sm" />}
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('editor.saving')}</PendingLabel>
               ) : (
-                <>
-                  <CheckIcon size="sm" />
-                  {t('editor.save')}
-                </>
+                t('editor.save')
               )}
-            </button>
+            </Button>
           </>
         }
         footerStatus={
@@ -503,18 +487,28 @@ export function RegulationEditorDialog({
                       max={MAX_COMPETITION_TEAMS}
                       controlsLayout="split"
                       aria-label={t('editor.minimumTeams')}
-                      onChange={setMinimumTeams}
+                      onChange={setNumber('minimumTeams')}
                       required
                     />
                   </Field>
-                  <Field label={t('editor.maximumTeams')} required>
+                  <Field
+                    label={t('editor.maximumTeams')}
+                    message={
+                      teamBoundsInvalid
+                        ? t('editor.teamBoundsInvalid')
+                        : undefined
+                    }
+                    messageTone="error"
+                    required
+                  >
                     <InputNumber
                       value={form.maximumTeams}
                       min={1}
                       max={MAX_COMPETITION_TEAMS}
                       controlsLayout="split"
                       aria-label={t('editor.maximumTeams')}
-                      onChange={setMaximumTeams}
+                      invalid={teamBoundsInvalid}
+                      onChange={setNumber('maximumTeams')}
                       required
                     />
                   </Field>

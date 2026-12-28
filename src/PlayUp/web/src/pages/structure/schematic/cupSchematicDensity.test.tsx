@@ -2,7 +2,7 @@ import { render, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import i18n from '../../../i18n';
 import type { SchematicConnection, StageSchematic } from '../../../types';
-import { measureCupSchematicLayoutWidth } from './cupSchematicLayoutWidth';
+import { measureCupSchematicLayoutWidth } from '../../../model/structure/schematic/cupSchematicLayoutWidth';
 import { PhaseSchematic } from './phaseSchematic';
 
 await i18n.changeLanguage('fr');

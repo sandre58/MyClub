@@ -1,6 +1,8 @@
+@layer playup-base, ds, theme, recipes, pages;
+
 /*
- * Structure styles entry — import order = cascade order.
- * @import must precede rules; do not add rules here.
+ * Structure styles entry — import order = cascade order (pages layer).
+ * Leaf sheets use @layer pages; @import must precede rules; do not add rules here.
  */
 @import './structure-core.css';
 @import './structure-hub.css';

@@ -1,7 +1,7 @@
 import { Tooltip } from '@myclub/design-system';
-import { StageFormatGlyph } from '../structureFormatGlyph';
+import { StageFormatGlyph } from '../shared/structureFormatGlyph';
 import type { StructureFormatKind } from '../../../types';
-import type { FeedGroup } from './structurePhaseFeeds';
+import type { FeedGroup } from '../../../model/structure/composition/structurePhaseFeeds';
 
 type QualifierRule = FeedGroup['rules'][number];
 

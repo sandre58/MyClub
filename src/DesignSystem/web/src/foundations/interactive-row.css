@@ -38,7 +38,7 @@
 
 .ds-interactive-row:disabled,
 .ds-interactive-row[aria-disabled='true'] {
-  opacity: 0.48;
+  opacity: var(--opacity-disabled);
   pointer-events: none;
   cursor: not-allowed;
 }

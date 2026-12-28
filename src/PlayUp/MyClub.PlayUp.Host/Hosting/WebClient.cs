@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.StaticFiles;
 using Serilog;
 
@@ -19,6 +20,14 @@ internal static class WebClient
 
     // Vite puts a content hash in the name of every file under this folder.
     private const string HashedAssetsPrefix = "/assets";
+
+    /// <summary>
+    /// Registers the compression used for the built assets of the web client.
+    /// </summary>
+    /// <param name="services">Services being configured.</param>
+    internal static void AddWebClientCompression(this IServiceCollection services) =>
+        // Also over HTTPS: only public build files are compressed, so no secret can be guessed from a size.
+        services.AddResponseCompression(static options => options.EnableForHttps = true);
 
     /// <summary>
     /// Adds the web client to the pipeline. Without <c>index.html</c> the pipeline is left unchanged.
@@ -44,6 +53,9 @@ internal static class WebClient
         // Routing runs first so that the rewrite and the static files only see unmatched requests.
         app.UseRouting();
         app.Use(ServeIndexForClientRoutesAsync);
+        app.UseWhen(
+            static context => context.Request.Path.StartsWithSegments(HashedAssetsPrefix, StringComparison.OrdinalIgnoreCase),
+            static assets => assets.UseResponseCompression());
         app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = SetCacheHeaders });
     }
 

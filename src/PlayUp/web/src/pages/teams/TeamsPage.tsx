@@ -1,42 +1,26 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type QueryClient,
-} from '@tanstack/react-query';
-import { useId, useState, type SubmitEvent, type ReactNode } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useSyncWhen } from '@myclub/design-system';
 import {
-  addCompetitionEntry,
   deleteCompetitionEntries,
   deleteCompetitionEntry,
   fetchStructureView,
-  renameCompetitionEntry,
-  updateEntryPresentation,
   withdrawCompetitionEntries,
   withdrawCompetitionEntry,
 } from '../../api';
-import { Dialog } from '@myclub/design-system';
+import { Button } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { Meter, type MeterTone } from '@myclub/design-system';
 import { PageHead } from '@myclub/design-system';
 import { SelectionBar } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
-import { useDiscardConfirm } from '@myclub/design-system';
-import { Field, type FieldMessageTone } from '@myclub/design-system';
-import { TextInput } from '@myclub/design-system';
-import { ColorPicker } from '@myclub/design-system';
-import { TeamCrest } from '../../playup-ui/TeamCrest';
 import { useDismissLayer } from '@myclub/design-system';
-import { deriveShortName, SHORT_NAME_MAX_LENGTH } from './deriveShortName';
-import { LogoMediaField } from './LogoMediaField';
-import { useLogoUpload, type LogoUpload } from './useLogoUpload';
 import { CloseIcon } from '../../playup-ui/icons/shellIcons';
+import { TeamCrest } from '../../playup-ui/TeamCrest';
 import {
-  CheckIcon,
   EmptySelectionIcon,
   LayersIcon,
   PersonIcon,
@@ -48,37 +32,13 @@ import {
 import { queryKeys } from '../../queryKeys';
 import { Status } from '@myclub/design-system';
 import { statusToneFromBadgeTone } from '@myclub/design-system';
-import {
-  ErrorState,
-  LoadingState,
-  MutationError,
-  EmptyState,
-  PendingLabel,
-} from '../../ui';
-import type { EntryStatus, StructureEntry, StructureView } from '../../types';
+import { ErrorState, LoadingState, MutationError, EmptyState } from '../../ui';
+import type { EntryStatus, StructureView } from '../../types';
 import { TeamRosterDrawer } from './TeamRosterDrawer';
+import { TeamIdentityDialog } from './TeamIdentityDialog';
+import { invalidateAfterTeamsMutation } from './teamsMutationInvalidation';
 import { isTeamsNarrowViewport } from '../../layout/viewportBreakpoints';
 import './teams.css';
-
-async function invalidateAfterTeamsMutation(
-  queryClient: QueryClient,
-  competitionId: string,
-) {
-  await Promise.all([
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.competitions.structure(competitionId),
-    }),
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.competitions.detail(competitionId),
-    }),
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.competitions.overview(competitionId),
-    }),
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.competitions.attention(competitionId),
-    }),
-  ]);
-}
 
 /**
  * Teams — tile grid + roster drawer.
@@ -307,10 +267,10 @@ function TeamsView({
         ? removeLabel
         : removeDisabledHint;
 
-  const compactIcon =
-    'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact';
-  const compactDangerIcon =
-    'ds-btn ds-btn--destructive ds-icon-button ds-icon-button--compact';
+  const removeIconVariant =
+    removing === 'delete'
+      ? { variant: 'ghost' as const, className: 'ds-btn--destructive' }
+      : { variant: 'destructive' as const };
 
   const rosterOpen =
     selectedCount === 1 &&
@@ -349,9 +309,10 @@ function TeamsView({
                     >
                       {barRemoveEnabled ? (
                         <Tooltip content={removeLabel}>
-                          <button
-                            type="button"
-                            className={compactDangerIcon}
+                          <Button
+                            {...removeIconVariant}
+                            iconOnly
+                            iconDensity="compact"
                             disabled={removePending}
                             aria-label={removeLabel}
                             onClick={() => confirmAndRemove(selectedIds)}
@@ -361,13 +322,14 @@ function TeamsView({
                             ) : (
                               <WithdrawIcon size="sm" />
                             )}
-                          </button>
+                          </Button>
                         </Tooltip>
                       ) : (
                         <Tooltip content={barRemoveHint}>
-                          <button
-                            type="button"
-                            className={compactDangerIcon}
+                          <Button
+                            {...removeIconVariant}
+                            iconOnly
+                            iconDensity="compact"
                             disabled
                             aria-label={removeLabel}
                           >
@@ -376,44 +338,45 @@ function TeamsView({
                             ) : (
                               <WithdrawIcon size="sm" />
                             )}
-                          </button>
+                          </Button>
                         </Tooltip>
                       )}
                       <Tooltip content={t('clearSelection')}>
-                        <button
-                          type="button"
-                          className={compactIcon}
+                        <Button
+                          variant="ghost"
+                          iconOnly
+                          iconDensity="compact"
                           aria-label={t('clearSelection')}
                           onClick={() => goToSelection([])}
                         >
                           <CloseIcon size="sm" />
-                        </button>
+                        </Button>
                       </Tooltip>
                     </SelectionBar>
                   )}
                   {canAdd ? (
-                    <button
-                      type="button"
-                      className="ds-btn ds-btn--primary teams__add"
+                    <Button
+                      variant="primary"
+                      className="teams__add"
                       aria-label={t('addAction')}
+                      icon={<PlusIcon size="sm" />}
                       onClick={() => setAddOpen(true)}
                     >
-                      <PlusIcon size="sm" />
                       <span className="teams__add-label">{t('addAction')}</span>
-                    </button>
+                    </Button>
                   ) : (
                     <Tooltip content={t('addDisabledHint')}>
-                      <button
-                        type="button"
-                        className="ds-btn ds-btn--primary teams__add"
+                      <Button
+                        variant="primary"
+                        className="teams__add"
                         disabled
                         aria-label={t('addAction')}
+                        icon={<PlusIcon size="sm" />}
                       >
-                        <PlusIcon size="sm" />
                         <span className="teams__add-label">
                           {t('addAction')}
                         </span>
-                      </button>
+                      </Button>
                     </Tooltip>
                   )}
                 </div>
@@ -472,22 +435,24 @@ function TeamsView({
                       {!multi && (
                         <div className="ds-icon-toolbar">
                           <Tooltip content={t('editIdentityTooltip')}>
-                            <button
-                              type="button"
-                              className={compactIcon}
+                            <Button
+                              variant="ghost"
+                              iconOnly
+                              iconDensity="compact"
                               aria-label={t('editIdentity', {
                                 name: entry.displayName,
                               })}
                               onClick={() => setIdentityEntryId(entry.entryId)}
                             >
                               <PencilIcon size="sm" />
-                            </button>
+                            </Button>
                           </Tooltip>
                           {tileCanRemove ? (
                             <Tooltip content={removeLabel}>
-                              <button
-                                type="button"
-                                className={compactDangerIcon}
+                              <Button
+                                {...removeIconVariant}
+                                iconOnly
+                                iconDensity="compact"
                                 disabled={removePending}
                                 aria-label={tileRemoveLabel}
                                 onClick={() =>
@@ -499,13 +464,14 @@ function TeamsView({
                                 ) : (
                                   <WithdrawIcon size="sm" />
                                 )}
-                              </button>
+                              </Button>
                             </Tooltip>
                           ) : (
                             <Tooltip content={tileRemoveHint}>
-                              <button
-                                type="button"
-                                className={compactDangerIcon}
+                              <Button
+                                {...removeIconVariant}
+                                iconOnly
+                                iconDensity="compact"
                                 disabled
                                 aria-label={tileRemoveLabel}
                               >
@@ -514,7 +480,7 @@ function TeamsView({
                                 ) : (
                                   <WithdrawIcon size="sm" />
                                 )}
-                              </button>
+                              </Button>
                             </Tooltip>
                           )}
                         </div>
@@ -617,18 +583,22 @@ function TeamsView({
         </aside>
       </div>
 
-      <AddEntryDialog
+      <TeamIdentityDialog
+        mode="add"
         data={data}
         open={addOpen}
         onClose={() => setAddOpen(false)}
       />
-      <IdentityDialog
-        competitionId={data.competitionId}
-        entry={identityEntry ?? null}
-        entries={data.participants.entries}
-        open={identityEntry != null}
-        onClose={() => setIdentityEntryId(null)}
-      />
+      {identityEntry ? (
+        <TeamIdentityDialog
+          mode="edit"
+          competitionId={data.competitionId}
+          entry={identityEntry}
+          entries={data.participants.entries}
+          open
+          onClose={() => setIdentityEntryId(null)}
+        />
+      ) : null}
       <ConfirmDialog
         open={pendingRemove != null}
         title={pendingRemove?.title ?? ''}
@@ -668,550 +638,6 @@ function TeamsView({
         }}
       />
     </div>
-  );
-}
-
-function AddEntryDialog({
-  data,
-  open,
-  onClose,
-}: {
-  data: StructureView;
-  open: boolean;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation('teams');
-  const { t: tCommon } = useTranslation('common');
-  const queryClient = useQueryClient();
-  const formId = useId();
-  const [displayName, setDisplayName] = useState('');
-  const [shortName, setShortName] = useState('');
-  const [nameTouched, setNameTouched] = useState(false);
-  const [shortNameTouched, setShortNameTouched] = useState(false);
-  const [logoMediaId, setLogoMediaId] = useState<string | null>(null);
-  const [primaryColor, setPrimaryColor] = useState('');
-  const [secondaryColor, setSecondaryColor] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-  const logoUpload = useLogoUpload(open, setLogoMediaId);
-
-  const isDirty =
-    logoUpload.uploading ||
-    displayName.trim().length > 0 ||
-    shortName.trim().length > 0 ||
-    logoMediaId != null ||
-    primaryColor.trim().length > 0 ||
-    secondaryColor.trim().length > 0;
-
-  const {
-    discardOpen,
-    requestClose: requestDiscardClose,
-    cancelDiscard,
-    confirmDiscard,
-    resetDiscard,
-  } = useDiscardConfirm(isDirty, onClose);
-
-  useSyncWhen(open, 'add-entry', () => {
-    setDisplayName('');
-    setShortName('');
-    setNameTouched(false);
-    setShortNameTouched(false);
-    setLogoMediaId(null);
-    setPrimaryColor('');
-    setSecondaryColor('');
-    setSubmitted(false);
-    resetDiscard();
-  });
-
-  const duplicateName = hasDuplicateEntryName(
-    data.participants.entries,
-    displayName,
-  );
-
-  const nameError =
-    (submitted || nameTouched) && displayName.trim().length === 0
-      ? t('nameRequired')
-      : undefined;
-  const shortNameError =
-    (submitted || shortNameTouched) && shortName.trim().length === 0
-      ? t('shortNameRequired')
-      : undefined;
-
-  const addMutation = useMutation({
-    mutationFn: () =>
-      addCompetitionEntry(data.competitionId, {
-        displayName: displayName.trim(),
-        shortName: shortName.trim(),
-        logoMediaId,
-        primaryColor: primaryColor.trim() || null,
-        secondaryColor: secondaryColor.trim() || null,
-      }),
-    onSuccess: async () => {
-      await invalidateAfterTeamsMutation(queryClient, data.competitionId);
-      onClose();
-    },
-  });
-
-  useClearMutationsOnOpen(open, addMutation);
-
-  const canSubmit =
-    displayName.trim().length > 0 &&
-    shortName.trim().length > 0 &&
-    shortName.trim().length <= SHORT_NAME_MAX_LENGTH &&
-    !logoUpload.uploading &&
-    !addMutation.isPending;
-
-  function requestClose() {
-    requestDiscardClose(addMutation.isPending);
-  }
-
-  return (
-    <>
-      <Dialog
-        open={open}
-        onClose={requestClose}
-        title={t('addDialogTitle')}
-        closeLabel={tCommon('close')}
-        closeDisabled={addMutation.isPending || discardOpen}
-        trapFocus={!discardOpen}
-        size="sm"
-        footer={
-          <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--ghost"
-              disabled={addMutation.isPending || discardOpen}
-              onClick={requestClose}
-            >
-              <CloseIcon size="sm" />
-              {tCommon('cancel')}
-            </button>
-            <button
-              type="submit"
-              form={formId}
-              className="ds-btn ds-btn--primary"
-              disabled={!canSubmit}
-            >
-              {addMutation.isPending ? (
-                <PendingLabel>{t('adding')}</PendingLabel>
-              ) : (
-                <>
-                  <PlusIcon size="sm" />
-                  {t('add')}
-                </>
-              )}
-            </button>
-          </>
-        }
-        footerStatus={
-          addMutation.isError ? (
-            <MutationError error={addMutation.error} />
-          ) : null
-        }
-      >
-        <form
-          id={formId}
-          className="ds-form"
-          data-density="comfortable"
-          onSubmit={(event: SubmitEvent) => {
-            event.preventDefault();
-            setSubmitted(true);
-            if (!canSubmit) {
-              return;
-            }
-            addMutation.mutate();
-          }}
-        >
-          <IdentityFields
-            name={displayName}
-            shortName={shortName}
-            logoMediaId={logoMediaId}
-            primaryColor={primaryColor}
-            secondaryColor={secondaryColor}
-            disabled={addMutation.isPending}
-            nameMessage={
-              nameError ??
-              (duplicateName ? t('duplicateNameWarning') : undefined)
-            }
-            nameMessageTone={nameError ? 'error' : 'warning'}
-            shortNameMessage={shortNameError}
-            shortNameMessageTone="error"
-            onName={(value) => {
-              setNameTouched(true);
-              setDisplayName(value);
-              if (!shortNameTouched) {
-                setShortName(deriveShortName(value));
-              }
-            }}
-            onShortName={(value) => {
-              setShortNameTouched(true);
-              setShortName(value);
-            }}
-            logoUpload={logoUpload}
-            onPrimary={setPrimaryColor}
-            onSecondary={setSecondaryColor}
-          />
-        </form>
-      </Dialog>
-      <ConfirmDialog
-        open={discardOpen}
-        title={t('discardIdentityTitle')}
-        message={t('discardIdentityChanges')}
-        confirmLabel={t('discardIdentityConfirm')}
-        cancelLabel={tCommon('cancel')}
-        closeLabel={tCommon('close')}
-        onCancel={cancelDiscard}
-        onConfirm={confirmDiscard}
-      />
-    </>
-  );
-}
-
-function IdentityDialog({
-  competitionId,
-  entry,
-  entries,
-  open,
-  onClose,
-}: {
-  competitionId: string;
-  entry: StructureEntry | null;
-  entries: StructureEntry[];
-  open: boolean;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation('teams');
-  const { t: tCommon } = useTranslation('common');
-  const queryClient = useQueryClient();
-  const formId = useId();
-  const [name, setName] = useState(entry?.displayName ?? '');
-  const [shortName, setShortName] = useState(entry?.shortName ?? '');
-  const [logoMediaId, setLogoMediaId] = useState<string | null>(
-    entry?.logoMediaId ?? null,
-  );
-  const [primaryColor, setPrimaryColor] = useState(entry?.primaryColor ?? '');
-  const [secondaryColor, setSecondaryColor] = useState(
-    entry?.secondaryColor ?? '',
-  );
-  const [nameTouched, setNameTouched] = useState(false);
-  const [shortNameTouched, setShortNameTouched] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-
-  const baselineName = entry?.displayName ?? '';
-  const baselineShort = entry?.shortName ?? '';
-  const baselineLogo = entry?.logoMediaId ?? null;
-  const baselinePrimary = entry?.primaryColor ?? '';
-  const baselineSecondary = entry?.secondaryColor ?? '';
-  const logoUpload = useLogoUpload(open, setLogoMediaId);
-
-  const isDirty =
-    logoUpload.uploading ||
-    name.trim() !== baselineName.trim() ||
-    shortName.trim() !== baselineShort.trim() ||
-    logoMediaId !== baselineLogo ||
-    primaryColor.trim() !== baselinePrimary.trim() ||
-    secondaryColor.trim() !== baselineSecondary.trim();
-
-  const {
-    discardOpen,
-    requestClose: requestDiscardClose,
-    cancelDiscard,
-    confirmDiscard,
-    resetDiscard,
-  } = useDiscardConfirm(isDirty, onClose);
-
-  useSyncWhen(
-    Boolean(entry),
-    entry
-      ? `${entry.entryId}:${entry.displayName}:${entry.shortName ?? ''}:${entry.logoMediaId ?? ''}:${entry.primaryColor ?? ''}:${entry.secondaryColor ?? ''}`
-      : '',
-    () => {
-      if (!entry) {
-        return;
-      }
-      setName(entry.displayName);
-      setShortName(entry.shortName ?? '');
-      setLogoMediaId(entry.logoMediaId ?? null);
-      setPrimaryColor(entry.primaryColor ?? '');
-      setSecondaryColor(entry.secondaryColor ?? '');
-      setNameTouched(false);
-      setShortNameTouched(false);
-      setSubmitted(false);
-      resetDiscard();
-    },
-  );
-
-  const duplicateName = hasDuplicateEntryName(entries, name, entry?.entryId);
-
-  const nameError =
-    (submitted || nameTouched) && name.trim().length === 0
-      ? t('nameRequired')
-      : undefined;
-  const shortNameError =
-    (submitted || shortNameTouched) && shortName.trim().length === 0
-      ? t('shortNameRequired')
-      : undefined;
-
-  const saveMutation = useMutation({
-    mutationFn: async () => {
-      if (!entry) {
-        return;
-      }
-      if (name.trim() !== entry.displayName) {
-        await renameCompetitionEntry(competitionId, entry.entryId, {
-          displayName: name.trim(),
-        });
-      }
-      await updateEntryPresentation(competitionId, entry.entryId, {
-        shortName: shortName.trim(),
-        logoMediaId,
-        primaryColor: primaryColor.trim() || null,
-        secondaryColor: secondaryColor.trim() || null,
-      });
-    },
-    onSuccess: async () => {
-      await invalidateAfterTeamsMutation(queryClient, competitionId);
-      onClose();
-    },
-  });
-
-  useClearMutationsOnOpen(open, saveMutation);
-
-  const canSubmit =
-    name.trim().length > 0 &&
-    shortName.trim().length > 0 &&
-    shortName.trim().length <= SHORT_NAME_MAX_LENGTH &&
-    !logoUpload.uploading &&
-    !saveMutation.isPending;
-
-  function requestClose() {
-    requestDiscardClose(saveMutation.isPending);
-  }
-
-  return (
-    <>
-      <Dialog
-        open={open}
-        onClose={requestClose}
-        title={t('identityDialogTitle')}
-        closeLabel={tCommon('close')}
-        closeDisabled={saveMutation.isPending || discardOpen}
-        trapFocus={!discardOpen}
-        size="sm"
-        footer={
-          <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--ghost"
-              disabled={saveMutation.isPending || discardOpen}
-              onClick={requestClose}
-            >
-              <CloseIcon size="sm" />
-              {tCommon('cancel')}
-            </button>
-            <button
-              type="submit"
-              form={formId}
-              className="ds-btn ds-btn--primary"
-              disabled={!canSubmit}
-            >
-              {saveMutation.isPending ? (
-                <PendingLabel>{t('saving')}</PendingLabel>
-              ) : (
-                <>
-                  <CheckIcon size="sm" />
-                  {t('saveIdentity')}
-                </>
-              )}
-            </button>
-          </>
-        }
-        footerStatus={
-          saveMutation.isError ? (
-            <MutationError error={saveMutation.error} />
-          ) : null
-        }
-      >
-        <form
-          id={formId}
-          className="ds-form"
-          data-density="comfortable"
-          onSubmit={(event: SubmitEvent) => {
-            event.preventDefault();
-            setSubmitted(true);
-            if (!canSubmit) {
-              return;
-            }
-            saveMutation.mutate();
-          }}
-        >
-          <IdentityFields
-            name={name}
-            shortName={shortName}
-            logoMediaId={logoMediaId}
-            primaryColor={primaryColor}
-            secondaryColor={secondaryColor}
-            disabled={saveMutation.isPending}
-            nameMessage={
-              nameError ??
-              (duplicateName ? t('duplicateNameWarning') : undefined)
-            }
-            nameMessageTone={nameError ? 'error' : 'warning'}
-            shortNameMessage={shortNameError}
-            shortNameMessageTone="error"
-            onName={(value) => {
-              setNameTouched(true);
-              setName(value);
-            }}
-            onShortName={(value) => {
-              setShortNameTouched(true);
-              setShortName(value);
-            }}
-            logoUpload={logoUpload}
-            onPrimary={setPrimaryColor}
-            onSecondary={setSecondaryColor}
-          />
-        </form>
-      </Dialog>
-      <ConfirmDialog
-        open={discardOpen}
-        title={t('discardIdentityTitle')}
-        message={t('discardIdentityChanges')}
-        confirmLabel={t('discardIdentityConfirm')}
-        cancelLabel={tCommon('cancel')}
-        closeLabel={tCommon('close')}
-        onCancel={cancelDiscard}
-        onConfirm={confirmDiscard}
-      />
-    </>
-  );
-}
-
-function hasDuplicateEntryName(
-  entries: StructureEntry[],
-  name: string,
-  excludeEntryId?: string,
-): boolean {
-  const normalized = name.trim().toLocaleLowerCase('fr');
-  if (normalized.length === 0) {
-    return false;
-  }
-  return entries.some(
-    (entry) =>
-      entry.entryId !== excludeEntryId &&
-      entry.displayName.trim().toLocaleLowerCase('fr') === normalized,
-  );
-}
-
-function IdentityFields({
-  name,
-  shortName,
-  logoMediaId,
-  primaryColor,
-  secondaryColor,
-  disabled,
-  nameMessage,
-  nameMessageTone = 'hint',
-  shortNameMessage,
-  shortNameMessageTone = 'hint',
-  onName,
-  onShortName,
-  logoUpload,
-  onPrimary,
-  onSecondary,
-}: {
-  name: string;
-  shortName: string;
-  logoMediaId: string | null;
-  primaryColor: string;
-  secondaryColor: string;
-  disabled: boolean;
-  nameMessage?: string;
-  nameMessageTone?: FieldMessageTone;
-  shortNameMessage?: string;
-  shortNameMessageTone?: FieldMessageTone;
-  onName: (value: string) => void;
-  onShortName: (value: string) => void;
-  logoUpload: LogoUpload;
-  onPrimary: (value: string) => void;
-  onSecondary: (value: string) => void;
-}) {
-  const { t } = useTranslation('teams');
-  const nameId = useId();
-  const shortId = useId();
-  const primaryId = useId();
-  const secondaryId = useId();
-
-  return (
-    <>
-      <Field
-        label={t('newEntryName')}
-        htmlFor={nameId}
-        required
-        counter={`${name.length}/100`}
-        message={nameMessage}
-        messageTone={nameMessageTone}
-      >
-        <TextInput
-          id={nameId}
-          value={name}
-          maxLength={100}
-          required
-          disabled={disabled}
-          allowClear
-          invalid={nameMessageTone === 'error' && Boolean(nameMessage)}
-          placeholder={t('newEntryPlaceholder')}
-          onChange={(event) => onName(event.target.value)}
-        />
-      </Field>
-      <Field
-        label={t('shortName')}
-        htmlFor={shortId}
-        required
-        width="sm"
-        counter={`${shortName.length}/${SHORT_NAME_MAX_LENGTH}`}
-        message={shortNameMessage}
-        messageTone={shortNameMessageTone}
-      >
-        <TextInput
-          id={shortId}
-          value={shortName}
-          maxLength={SHORT_NAME_MAX_LENGTH}
-          required
-          disabled={disabled}
-          allowClear
-          invalid={
-            shortNameMessageTone === 'error' && Boolean(shortNameMessage)
-          }
-          onChange={(event) => onShortName(event.target.value)}
-        />
-      </Field>
-      <LogoMediaField
-        value={logoMediaId}
-        upload={logoUpload}
-        disabled={disabled}
-        label={t('logo')}
-      />
-      <div className="ds-form--inline">
-        <Field label={t('primaryColor')} htmlFor={primaryId}>
-          <ColorPicker
-            id={primaryId}
-            aria-label={t('primaryColor')}
-            value={primaryColor}
-            disabled={disabled}
-            onChange={onPrimary}
-          />
-        </Field>
-        <Field label={t('secondaryColor')} htmlFor={secondaryId}>
-          <ColorPicker
-            id={secondaryId}
-            aria-label={t('secondaryColor')}
-            value={secondaryColor}
-            disabled={disabled}
-            onChange={onSecondary}
-          />
-        </Field>
-      </div>
-    </>
   );
 }
 
@@ -1275,6 +701,7 @@ function TeamsPlateauReading({
           <Meter
             ratio={fillRatio}
             tone={meterTone}
+            aria-label={t('plateauGaugeLabel')}
             aria-valuemin={0}
             aria-valuemax={maximumTeams}
             aria-valuenow={occupyingCount}

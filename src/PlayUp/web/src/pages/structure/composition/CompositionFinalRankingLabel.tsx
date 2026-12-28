@@ -1,5 +1,5 @@
 import { CompositionQualifierRuleLabel } from './CompositionQualifierRuleLabel';
-import type { FeedGroup } from './structurePhaseFeeds';
+import type { FeedGroup } from '../../../model/structure/composition/structurePhaseFeeds';
 
 type QualifierRule = FeedGroup['rules'][number];
 

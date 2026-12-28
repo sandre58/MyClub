@@ -10,8 +10,9 @@ import {
   replaceCupShape,
   setGroupCapacity,
 } from '../../../api';
-import { Alert } from '@myclub/design-system';
+import { Alert, Button } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
+import { ChoiceTileGroup } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
@@ -41,7 +42,7 @@ import type {
 } from '../../../types';
 import { AddPhaseFormatParams } from './AddPhaseFormatParams';
 import { CupTreeFormatParams } from './CupTreeFormatParams';
-import { scheduleStructureRefresh } from '../structureInvalidation';
+import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { StructureProgressionDialog } from '../intents/StructureProgressionDialog';
 import { StructureQualificationDialog } from '../intents/StructureQualificationDialog';
 import {
@@ -52,8 +53,8 @@ import {
   skeletonPayload,
   skeletonStepValid,
 } from './structureSkeletonForm';
-import { insertSplitsLinkedPhases } from './structureInsertLinkedPhases';
-import { countInboundQualProgRules } from '../intents/structureStageQualProgProjection';
+import { insertSplitsLinkedPhases } from '../../../model/structure/schematic/structureInsertLinkedPhases';
+import { countInboundQualProgRules } from '../../../model/structure/intents/structureStageQualProgProjection';
 
 const ADD_PHASE_FORMATS: StructureFormatKind[] = [
   'Championship',
@@ -214,32 +215,29 @@ export function AddPhaseDialog({
         size="md"
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--ghost"
+            <Button
+              variant="ghost"
               disabled={mutation.isPending || discardOpen}
               onClick={requestClose}
+              icon={<CloseIcon size="sm" />}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               form={formId}
-              className="ds-btn ds-btn--primary"
+              variant="primary"
               disabled={!canSubmit || mutation.isPending}
+              icon={mutation.isPending ? undefined : <PlusIcon size="sm" />}
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('working')}</PendingLabel>
+              ) : placement ? (
+                t('graph.insertPhaseSubmit')
               ) : (
-                <>
-                  <PlusIcon size="sm" />
-                  {placement
-                    ? t('graph.insertPhaseSubmit')
-                    : t('graph.addPhaseSubmit')}
-                </>
+                t('graph.addPhaseSubmit')
               )}
-            </button>
+            </Button>
           </>
         }
         footerStatus={
@@ -279,10 +277,9 @@ export function AddPhaseDialog({
             />
           </Field>
 
-          <div
-            className="structure-qualification__scope-tiles"
+          <ChoiceTileGroup
+            className="structure-dialog-scope-tiles"
             data-count="4"
-            role="radiogroup"
             aria-label={t('skeleton.phaseType')}
           >
             {ADD_PHASE_FORMATS.map((format) => (
@@ -301,7 +298,7 @@ export function AddPhaseDialog({
                 }}
               />
             ))}
-          </div>
+          </ChoiceTileGroup>
 
           <div
             className="structure-add-phase__props"
@@ -477,23 +474,29 @@ export function EditSkeletonDialog({
         size="md"
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--ghost"
+            <Button
+              variant="ghost"
               disabled={mutation.isPending || discardOpen}
               onClick={requestClose}
+              icon={<CloseIcon size="sm" />}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               form={formId}
-              className="ds-btn ds-btn--primary"
+              variant="primary"
               disabled={
                 !canSubmit ||
                 (cupLegacyWithoutTreeEdit && !dirty) ||
                 mutation.isPending
+              }
+              icon={
+                mutation.isPending ||
+                cupShapeEdit ||
+                capacityOnlyEdit ? undefined : (
+                  <StructureIcon size="sm" />
+                )
               }
             >
               {mutation.isPending ? (
@@ -505,12 +508,9 @@ export function EditSkeletonDialog({
                     : 'cupShape.saveSubmit',
                 )
               ) : (
-                <>
-                  <StructureIcon size="sm" />
-                  {t('cupShape.rebuildSubmit')}
-                </>
+                t('cupShape.rebuildSubmit')
               )}
-            </button>
+            </Button>
           </>
         }
         footerStatus={
@@ -537,10 +537,9 @@ export function EditSkeletonDialog({
             mutation.mutate();
           }}
         >
-          <div
-            className="structure-qualification__scope-tiles"
+          <ChoiceTileGroup
+            className="structure-dialog-scope-tiles"
             data-count="1"
-            role="group"
             aria-label={t('skeleton.phaseType')}
           >
             <ChoiceTile
@@ -551,7 +550,7 @@ export function EditSkeletonDialog({
               disabled
               onChange={() => undefined}
             />
-          </div>
+          </ChoiceTileGroup>
 
           {cupShapeEdit ? (
             <CupTreeFormatParams
@@ -658,30 +657,26 @@ export function RemovePhaseDialog({
       closeDisabled={mutation.isPending}
       footer={
         <>
-          <button
-            type="button"
-            className="ds-btn ds-btn--ghost"
+          <Button
+            variant="ghost"
             disabled={mutation.isPending}
             onClick={onClose}
+            icon={<CloseIcon size="sm" />}
           >
-            <CloseIcon size="sm" />
             {tCommon('cancel')}
-          </button>
-          <button
-            type="button"
-            className="ds-btn ds-btn--destructive"
+          </Button>
+          <Button
+            variant="destructive"
             disabled={mutation.isPending}
             onClick={() => mutation.mutate()}
+            icon={mutation.isPending ? undefined : <TrashIcon size="sm" />}
           >
             {mutation.isPending ? (
               <PendingLabel>{t('working')}</PendingLabel>
             ) : (
-              <>
-                <TrashIcon size="sm" />
-                {t('graph.removePhaseSubmit')}
-              </>
+              t('graph.removePhaseSubmit')
             )}
-          </button>
+          </Button>
         </>
       }
       footerStatus={

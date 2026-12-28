@@ -16,12 +16,22 @@ export type DsLinkProps = {
   to: string;
   className?: string;
   children: ReactNode;
+  'aria-label'?: string;
 };
 
 export type DsLinkRenderer = (props: DsLinkProps) => ReactNode;
 
-export const renderAnchorLink: DsLinkRenderer = ({ to, className, children }) =>
-  createElement('a', { className, href: to }, children);
+export const renderAnchorLink: DsLinkRenderer = ({
+  to,
+  className,
+  children,
+  'aria-label': ariaLabel,
+}) =>
+  createElement(
+    'a',
+    { className, href: to, 'aria-label': ariaLabel },
+    children,
+  );
 
 let defaultLinkRenderer: DsLinkRenderer = renderAnchorLink;
 

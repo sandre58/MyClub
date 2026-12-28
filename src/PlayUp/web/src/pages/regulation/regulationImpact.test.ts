@@ -199,6 +199,47 @@ describe('regulationImpact', () => {
     expect(preview.hasKeptOverrides).toBe(false);
   });
 
+  it('does not count Ready stages and flags them as deferred', () => {
+    const preview = buildRegulationImpactPreview(
+      form({ durationPerPeriod: 40 }),
+      {
+        regulation: seed,
+        stages: [boundStage('1'), boundStage('2', { status: 'Ready' })],
+        status: 'Draft',
+      },
+    );
+    expect(preview.eligibleStageCount).toBe(1);
+    expect(preview.stagesUpdatedCount).toBe(1);
+    expect(preview.byPart.matchDuration).toEqual({
+      inherit: 1,
+      keepOverride: 0,
+    });
+    expect(preview.families[0]).toMatchObject({ inherit: 1, keepOverride: 0 });
+    expect(preview.readyDeferred).toBe(true);
+  });
+
+  it('does not flag a Ready stage that keeps its own value', () => {
+    const preview = buildRegulationImpactPreview(form({ hasExtraTime: true }), {
+      regulation: seed,
+      stages: [
+        boundStage('1', {
+          status: 'Ready',
+          defaultsBinding: {
+            matchDuration: { isBound: true },
+            extraTime: { isBound: false },
+            penaltyShootout: { isBound: true },
+            administrativeResult: { isBound: true },
+            points: { isBound: true },
+            rankingCriteria: { isBound: true },
+          },
+        }),
+      ],
+      status: 'Draft',
+    });
+    expect(preview.hasKeptOverrides).toBe(false);
+    expect(preview.readyDeferred).toBe(false);
+  });
+
   it('marks hasKeptOverrides only when keepOverride > 0', () => {
     const preview = buildRegulationImpactPreview(form({ hasExtraTime: true }), {
       regulation: seed,

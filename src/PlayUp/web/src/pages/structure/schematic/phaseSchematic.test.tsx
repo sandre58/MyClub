@@ -9,8 +9,8 @@ import type {
   StructureResolutionOccupant,
 } from '../../../types';
 import { CascadeReplaceContext } from '../resolution/structureCascadeReplaceContext';
-import { buildStructureResolutionOccupantIndex } from '../resolution/structureResolutionOccupants';
-import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
+import { buildStructureResolutionOccupantIndex } from '../../../model/structure/resolution/structureResolutionOccupants';
+import { buildCupColumnYsForColumns } from '../../../model/structure/schematic/cupSchematicColumnGeometry';
 import {
   cupPairOrdinalAnchorX,
   cupJunctionX,
@@ -21,15 +21,15 @@ import {
   lastHorizontalWireSegment,
   parseWirePath,
   pathHasHorizontalToX,
-} from './cupSchematicFeedWireGeometry';
+} from '../../../model/structure/schematic/cupSchematicFeedWireGeometry';
 import hostFixture from './fixtures/cup-schematic-8-4-draft.host.json';
 import {
   cupColumnYsWithHeaderOffset,
   cupMetrics,
   measureCupMultiSize,
-} from './cupSchematicCupMetrics';
+} from '../../../model/structure/schematic/cupSchematicCupMetrics';
 import { PhaseSchematic } from './phaseSchematic';
-import { buildSchematicCaseTooltipModel } from './phaseSchematicTooltip';
+import { buildSchematicCaseTooltipModel } from '../../../model/structure/schematic/phaseSchematicTooltip';
 
 await i18n.changeLanguage('fr');
 

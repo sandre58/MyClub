@@ -8,6 +8,10 @@
   ],
   "scripts": {
     "ds": "npm run --workspace @myclub/design-system",
+    "release-notes": "git-cliff",
     "web": "npm run --workspace playup-web"
+  },
+  "devDependencies": {
+    "git-cliff": "2.14.2"
   }
 }

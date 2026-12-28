@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { GroupsSchematicView } from './GroupsSchematicView';
-import type { GroupsSchematicGroup } from './groupsSchematic';
+import type { GroupsSchematicGroup } from '../../../model/structure/schematic/groupsSchematic';
 
 function group(overrides: Partial<GroupsSchematicGroup>): GroupsSchematicGroup {
   return {

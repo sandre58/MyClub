@@ -12,16 +12,16 @@ import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { queryKeys } from '../../../queryKeys';
 import type { StructureStageHubSummary } from '../../../types';
 import { MutationError } from '../../../ui';
-import type { StructurePlacementOperationalSectionProps } from './structurePlacementOperationalProps';
+import type { StructurePlacementOperationalSectionProps } from '../../../model/structure/fiche/structurePlacementOperationalProps';
 import {
   shouldConfirmCupMaterializeWithIncompleteEntryRound,
   type MaterializePresentation,
-} from './structureMaterializeCopy';
+} from '../../../model/structure/fiche/structureMaterializeCopy';
 import {
   scheduleQueryRefresh,
   scheduleStructureRefresh,
-} from '../structureInvalidation';
-import { shouldShowMatchsSection } from '../matchs/structureMatchsSectionUi';
+} from '../shared/structureInvalidation';
+import { shouldShowMatchsSection } from '../../../model/structure/matchs/structureMatchsSectionUi';
 import {
   joinCompositionPlaceAssignmentSections,
   operationalStripGridColumns,
@@ -31,9 +31,9 @@ import {
   matchProductionDematerializeScope,
   matchProductionDematerializeVisible,
   matchProductionMaterializeCommandCode,
-} from '../matchs/structureMatchProductionPresentation';
+} from '../../../model/structure/matchs/structureMatchProductionPresentation';
 import { SwissNextRoundPreviewDialog } from '../matchs/SwissNextRoundPreviewDialog';
-import type { PlacesStripLayout } from '../composition/compositionTilePresentation';
+import type { PlacesStripLayout } from '../../../model/structure/composition/compositionTilePresentation';
 import { StructureStripPlacesColumn } from './StructureStripPlacesColumn';
 import { StructureStripDrawColumn } from './StructureStripDrawColumn';
 import { StructureStripMatchesColumn } from './StructureStripMatchesColumn';
@@ -80,9 +80,11 @@ export function StructurePhaseOperationalStrip({
     useState(false);
   const [materializeConfirmOpen, setMaterializeConfirmOpen] = useState(false);
   const [swissPreviewOpen, setSwissPreviewOpen] = useState(false);
-  const swissPreviewReturnRef = useRef<HTMLElement | null>(null);
+  const swissPreviewReturnRef = useRef<HTMLButtonElement | null>(null);
 
-  const openSwissPreview = (returnFocusRef: RefObject<HTMLElement | null>) => {
+  const openSwissPreview = (
+    returnFocusRef: RefObject<HTMLButtonElement | null>,
+  ) => {
     if ((stage.swissGenerateNextRound?.generatedRoundCount ?? 0) < 1) {
       return;
     }

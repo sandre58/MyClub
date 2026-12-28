@@ -71,7 +71,6 @@ function renderHeader(
             } as unknown as UseMutationResult<void, Error, string, unknown>
           }
           canRename={false}
-          compactIcon=""
           onNameDraftChange={vi.fn()}
           onBeginRename={vi.fn()}
           onCancelRename={vi.fn()}

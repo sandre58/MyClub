@@ -1,5 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
-import { describe, expect, it } from 'vitest';
+import { QueryClient, QueryObserver } from '@tanstack/react-query';
+import { describe, expect, it, vi } from 'vitest';
 
 import { queryKeys } from '../../queryKeys';
 import {
@@ -21,7 +21,6 @@ describe('matchInvalidation', () => {
       queryKeys.matches.byStage(target.stageId),
       queryKeys.competitions.matchHub(target.competitionId),
       queryKeys.competitions.structure(target.competitionId),
-      queryKeys.stages.detail(target.stageId),
       ['stages'],
       queryKeys.competitions.overview(target.competitionId),
       queryKeys.competitions.consultation(target.competitionId),
@@ -40,5 +39,22 @@ describe('matchInvalidation', () => {
     for (const queryKey of matchMutationQueryKeys(target)) {
       expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true);
     }
+  });
+
+  it('reads the played stage once', async () => {
+    const queryClient = new QueryClient();
+    const queryKey = queryKeys.stages.detail(target.stageId);
+    const read = vi.fn().mockResolvedValue({});
+    new QueryObserver(queryClient, { queryKey, queryFn: read }).subscribe(
+      () => undefined,
+    );
+    await vi.waitFor(() =>
+      expect(queryClient.getQueryData(queryKey)).toBeDefined(),
+    );
+    read.mockClear();
+
+    await invalidateAfterMatchMutation(queryClient, target);
+
+    expect(read).toHaveBeenCalledTimes(1);
   });
 });

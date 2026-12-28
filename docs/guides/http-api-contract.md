@@ -415,7 +415,7 @@ Structure `lifecycle.transition` for `CompleteStage` mirrors this gate (`matchPr
 
 #### `POST /api/stages/{stageId}/revert-to-draft` → 204 No Content
 
-Application `RevertToDraft`: Domain `Ready → Draft` when no matches are attached to the stage graph.
+Application `RevertToDraft`: Domain `Ready → Draft` when no matches are attached to the stage graph. The stage takes the current competition defaults for its bound parts (`defaultsBinding`); unbound parts are kept.
 
 | HTTP | When |
 | :--- | :--- |
@@ -738,6 +738,8 @@ Renames a declared member. Body: `RenameDeclaredMemberRequest` `{ "displayName":
 ### `PUT /api/competitions/{competitionId}/regulation` → 200 `StructureViewDto`
 
 Replaces competition-level game and standing rules. Body: `ReplaceRegulationRequest` (team limits, periods, points, optional `rankingCriteria`, `headToHeadMode`, forfeit goals, extra-time flags).
+
+The bound parts of **Draft** stages take the new values. A Ready stage keeps its own until `revert-to-draft`; Running, Suspended and Completed stages are not updated.
 
 | HTTP | When |
 | :--- | :--- |

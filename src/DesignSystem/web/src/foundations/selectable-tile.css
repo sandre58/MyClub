@@ -85,8 +85,8 @@
 }
 
 .ds-selectable-tile[data-tone='error'][data-selected='true'] {
-  border-color: var(--color-error) !important;
-  background: var(--color-error-soft) !important;
+  border-color: var(--color-error);
+  background: var(--color-error-soft);
 }
 
 .ds-root .ds-selectable-tile[data-tone='error'][data-selected='true']:has(.ds-selectable-tile__trigger:focus-visible) {
