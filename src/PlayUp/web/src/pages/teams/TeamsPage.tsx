@@ -589,16 +589,14 @@ function TeamsView({
         open={addOpen}
         onClose={() => setAddOpen(false)}
       />
-      {identityEntry ? (
-        <TeamIdentityDialog
-          mode="edit"
-          competitionId={data.competitionId}
-          entry={identityEntry}
-          entries={data.participants.entries}
-          open
-          onClose={() => setIdentityEntryId(null)}
-        />
-      ) : null}
+      <TeamIdentityDialog
+        mode="edit"
+        competitionId={data.competitionId}
+        entry={identityEntry ?? null}
+        entries={data.participants.entries}
+        open={identityEntryId != null}
+        onClose={() => setIdentityEntryId(null)}
+      />
       <ConfirmDialog
         open={pendingRemove != null}
         title={pendingRemove?.title ?? ''}

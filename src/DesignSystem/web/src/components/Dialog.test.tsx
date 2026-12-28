@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef, useState } from 'react';
@@ -7,6 +10,11 @@ import { clearToasts, notify } from '../stores/toastStore';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Dialog } from './Dialog';
 import { Toaster } from './Toaster';
+
+const dialogFoundationCss = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), '../foundations/dialog.css'),
+  'utf8',
+);
 
 function DialogHarness({
   closeDisabled = false,
@@ -511,6 +519,14 @@ describe('Dialog', () => {
 
     const panel = document.querySelector('.ds-dialog__panel');
     expect(panel).toBeTruthy();
+    const body = document.querySelector('.ds-dialog__body');
+    expect(body).toBeTruthy();
+    expect(dialogFoundationCss).toMatch(
+      /\.ds-dialog\[data-height='fixed'\] \.ds-dialog__panel[\s\S]*height:\s*min\(92vh,\s*52rem\)/,
+    );
+    expect(dialogFoundationCss).toMatch(
+      /\.ds-dialog\[data-height='fixed'\] \.ds-dialog__body[\s\S]*overflow:\s*hidden/,
+    );
 
     await user.tab();
     expect(

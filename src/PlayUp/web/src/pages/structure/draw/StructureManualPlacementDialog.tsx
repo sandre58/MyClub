@@ -351,7 +351,6 @@ export function StructureManualPlacementDialog({
         })}
         description={t('manualPlacement.lead')}
         size="md"
-        height="fixed"
         closeLabel={tCommon('close')}
         closeDisabled={pending || discardOpen}
         trapFocus={!discardOpen}

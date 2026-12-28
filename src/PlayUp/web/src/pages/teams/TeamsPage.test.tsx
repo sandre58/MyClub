@@ -734,6 +734,27 @@ describe('TeamsPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('returns focus to the tile edit control after closing the identity dialog', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchStructureView).mockResolvedValue(structureView());
+
+    renderTeamsPage();
+
+    const editTrigger = await screen.findByRole('button', {
+      name: 'Modifier Alpha',
+    });
+    await user.click(editTrigger);
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Identité de l’équipe',
+    });
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(editTrigger).toHaveFocus();
+    expect(dialog).not.toBeInTheDocument();
+  });
+
   it('removes a selectable lot of members and skips those on match sheets', async () => {
     const user = userEvent.setup();
     const blockedId = '33333333-3333-3333-3333-333333333333';

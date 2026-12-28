@@ -797,7 +797,6 @@ export function StructureGroupPlacementDialog({
         title={dialogTitle}
         description={t('groupPlacement.placeLead')}
         size="md"
-        height="fixed"
         closeLabel={tCommon('close')}
         closeDisabled={pending || discardOpen}
         trapFocus={!discardOpen}
