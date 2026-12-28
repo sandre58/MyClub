@@ -115,16 +115,12 @@ Decorative per-row glyphs stay out. `lucide-react` stays inside the icon wrapper
 
 ## CSS tooling and audits
 
-| Goal                                         | Command                                                                                                                                             |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **CI / normative CSS**                       | `npm run lint:css` (Stylelint, `src/**/*.css`)                                                                                                      |
-| **Repo-wide hygiene report**                 | `npm run frontend:audit` (orphan classes, import graph, duplicate decl blocks — heuristic)                                                          |
-| **FE module graph (dead-code audit)**        | `npm run frontend:module-graph` (static reachability from `main.tsx` + test-only support — report-only)                                             |
-| **CSS class buckets (S4)**                   | `npm run frontend:css:qualify` (companion to `frontend:audit` — dynamic `className` false positives)                                                |
-| **Repo-wide i18n keys**                      | `npm run i18n:audit:repo`                                                                                                                           |
-| **i18n suspicious buckets (S3)**             | `npm run i18n:audit:qualify` (report-only; pluriels `_one`/`_other` ≠ défauts)                                                                      |
-| **Structure fiche only**                     | `npm run css:audit`, `npm run i18n:audit`                                                                                                           |
-| **Rider selector / unknown `var(--*)` scan** | `npm run css:audit:rider` (report); `npm run css:audit:rider -- --fix` joins broken selector lines only — **never** merges comment lines with rules |
+| Goal                             | Command                                                                                                                                      |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **CI / normative CSS**           | `npm run lint:css` (Stylelint on `src/**/*.css`, plus spacing audit)                                                                         |
+| **Orphan CSS files / classes**   | `npm run frontend:audit` (import graph from `main.tsx` / `playup.css`; class usage includes `src/DesignSystem/web` — report-only, heuristic) |
+| **Locale key parity (CI-style)** | `npm run i18n:check`                                                                                                                         |
+| **Delivery bundle smoke build**  | `npm run build:delivery`                                                                                                                     |
 
 ### JetBrains Rider
 
@@ -133,7 +129,7 @@ Rider shows **built-in CSS inspections** (duplicate properties, unknown properti
 1. **Settings → Languages & Frameworks → Style Sheets → Stylelint** — enable and use the project `node_modules` (`.stylelintrc.json` at web root).
 2. Treat **`npm run lint:css`** as the merge gate; triage Rider-only highlights separately (often duplicate declarations across selectors or DS modifier classes that Stylelint allows).
 
-Hygiene scripts (`frontend:audit`, …) are **report-only** — verify before deleting CSS or keys.
+`npm run frontend:audit` is **report-only** — verify before deleting CSS (dynamic `className` can hide real usage).
 
 ## HTTP contract modules
 
