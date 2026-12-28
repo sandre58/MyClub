@@ -8,6 +8,8 @@ export type StructureInvalidationScope =
   /** Stage overview only (draw list in workflow dialog). */
   | 'stageOverview'
   | 'competitionReads'
+  /** Every match read, whatever its stage. */
+  | 'matchReads'
   | 'graph'
   /** hub + stage detail + schematic + attention (deduped union). */
   | 'hubStageShell';
@@ -110,6 +112,8 @@ function expandScope(
           queryKey: queryKeys.competitions.matchHub(competitionId),
         },
       ];
+    case 'matchReads':
+      return [{ kind: 'key', queryKey: ['matches'] }];
     case 'graph':
       return [
         ...expandScope('competitionReads', competitionId, stageId),

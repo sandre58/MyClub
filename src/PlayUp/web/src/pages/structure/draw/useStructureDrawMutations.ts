@@ -63,6 +63,19 @@ export function useStructureDrawMutations({
     });
   }
 
+  /** Apply, release and redo change who plays, beyond the stage itself. */
+  function scheduleParticipantRefresh() {
+    scheduleStructureRefresh(queryClient, competitionId, [
+      'competitionReads',
+      'matchReads',
+    ]);
+  }
+
+  function schedulePlacementRefresh() {
+    scheduleDrawHubRefresh();
+    scheduleParticipantRefresh();
+  }
+
   const createMutation = useMutation({
     mutationFn: () => {
       if (!drawKind) {
@@ -125,6 +138,7 @@ export function useStructureDrawMutations({
       return publishAndApplyDraw(stageId, draw.id);
     },
     onSuccess: () => {
+      scheduleParticipantRefresh();
       notify.success(tDraw('toastPublishedAndApplied'));
       onClose();
     },
@@ -165,7 +179,7 @@ export function useStructureDrawMutations({
       releaseDrawAlignedPlacements(stageId, drawId),
     onSuccess: (result) => {
       closeConfirm();
-      scheduleDrawHubRefresh();
+      schedulePlacementRefresh();
       notify.success(tDraw('toastReleased', { count: result.releasedCount }));
     },
     onError: (error) => {
@@ -187,7 +201,7 @@ export function useStructureDrawMutations({
     },
     onSuccess: () => {
       closeConfirm();
-      scheduleDrawHubRefresh();
+      schedulePlacementRefresh();
       notify.success(tDraw('toastApplied'));
       onClose();
     },
@@ -205,7 +219,7 @@ export function useStructureDrawMutations({
     mutationFn: (draw: StageDraw) => redoAppliedDraw(stageId, draw.id),
     onSuccess: (result) => {
       closeConfirm();
-      scheduleDrawHubRefresh();
+      schedulePlacementRefresh();
       if (result.isNoSolution) {
         notify.attention(tDraw('toastCreatedNoSolution'));
       } else {

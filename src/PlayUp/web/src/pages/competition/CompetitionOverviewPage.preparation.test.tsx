@@ -12,6 +12,7 @@ import {
   prepareStage,
   startCompetition,
 } from '../../api';
+import { queryKeys } from '../../queryKeys';
 import { structureReadiness } from '../../test/structureTestFixtures';
 import { CompetitionOverviewPage } from './CompetitionOverviewPage';
 import {
@@ -515,6 +516,35 @@ describe('CompetitionOverviewPage — Construction / Préparation', () => {
     expect(
       screen.queryByRole('heading', { name: 'Où en est-on ?' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('refreshes every competition and match read after StartCompetition', async () => {
+    const user = userEvent.setup();
+    vi.mocked(startCompetition).mockResolvedValue(undefined);
+    vi.mocked(fetchCompetitionOverview).mockResolvedValue(
+      overviewView({
+        naturalProgression: null,
+        availableActions: [{ code: 'StartCompetition', guaranteed: false }],
+      }),
+    );
+    const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
+
+    renderOverviewPage();
+    await user.click(
+      await screen.findByRole('button', { name: /Démarrer la compétition/i }),
+    );
+
+    await waitFor(() => {
+      const keys = invalidate.mock.calls.map(([filters]) => filters?.queryKey);
+      expect(keys).toEqual(
+        expect.arrayContaining([
+          queryKeys.competitions.detail(competitionId),
+          queryKeys.competitions.structure(competitionId),
+          ['matches'],
+        ]),
+      );
+    });
+    invalidate.mockRestore();
   });
 
   it('uses Host readiness copy without inventing draw chrome on overview', async () => {

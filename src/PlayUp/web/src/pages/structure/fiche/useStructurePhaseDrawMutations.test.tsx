@@ -64,4 +64,36 @@ describe('useStructurePhaseDrawMutations', () => {
       ),
     );
   });
+
+  it('refreshes competition and match reads after a release', async () => {
+    vi.mocked(releaseDrawAlignedPlacements).mockResolvedValue({
+      releasedCount: 1,
+      skippedCount: 0,
+    });
+    const client = new QueryClient();
+    const { result } = renderHook(
+      () =>
+        useStructurePhaseDrawMutations({
+          competitionId: 'comp-1',
+          stageId: 'stage-a',
+          onDeactivated: () => {},
+          onReleased: () => {},
+          onRedone: () => {},
+        }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      },
+    );
+
+    act(() => result.current.releaseMutation.mutate('draw-1'));
+
+    await waitFor(() =>
+      expect(scheduleStructureRefresh).toHaveBeenCalledWith(client, 'comp-1', [
+        'competitionReads',
+        'matchReads',
+      ]),
+    );
+  });
 });
