@@ -83,7 +83,8 @@ public sealed partial class Stage
 
     /// <summary>
     /// Copies bound heritable parts from Competition defaults into this stage's effective regulation.
-    /// Never mutates <see cref="DefaultsBinding"/>. No-op when status is not Draft or Ready.
+    /// Never mutates <see cref="DefaultsBinding"/>. No-op when status is not Draft:
+    /// a Ready stage is re-synchronised when it returns to Draft (see <see cref="RevertToDraft"/>).
     /// </summary>
     public void PropagateBoundDefaults(Regulation competitionRegulation, IClock clock)
     {

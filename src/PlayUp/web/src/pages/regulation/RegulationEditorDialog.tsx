@@ -263,6 +263,12 @@ function buildImpactMessage(
         </section>
       ) : null}
 
+      {preview.readyDeferred ? (
+        <p className="regulation-impact__footnote">
+          {t('editor.impact.readyDeferred')}
+        </p>
+      ) : null}
+
       {preview.runningIgnored ? (
         <p className="regulation-impact__footnote">
           {t('editor.impact.runningIgnored')}

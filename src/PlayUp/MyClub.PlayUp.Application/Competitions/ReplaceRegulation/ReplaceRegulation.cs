@@ -21,7 +21,7 @@ namespace MyClub.PlayUp.Application.Competitions;
 public static class ReplaceRegulation
 {
     /// <summary>
-    /// Replaces the competition regulation and propagates bound Match/Standing parts to eligible stages.
+    /// Replaces the competition regulation and propagates bound Match/Standing parts to Draft stages.
     /// </summary>
     /// <param name="competition">Target competition.</param>
     /// <param name="stages">Competition stages loaded for update (may be empty).</param>

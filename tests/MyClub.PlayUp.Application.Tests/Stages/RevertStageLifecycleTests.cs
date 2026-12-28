@@ -27,7 +27,7 @@ public sealed class RevertStageLifecycleTests
         var stage = situation.RequirePrimaryStage();
         stage.Prepare(_clock);
 
-        RevertToDraft.Execute(stage, [], _clock);
+        RevertToDraft.Execute(situation.Competition, stage, [], _clock);
 
         stage.Status.Should().Be(StageStatus.Draft);
     }
@@ -42,7 +42,7 @@ public sealed class RevertStageLifecycleTests
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         var materialized = MaterializeMatches.Execute(situation.Competition, stage, stage.DrawsOf(), [], _clock, situation.Stages);
 
-        var act = () => RevertToDraft.Execute(stage, materialized.CreatedMatches, _clock);
+        var act = () => RevertToDraft.Execute(situation.Competition, stage, materialized.CreatedMatches, _clock);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.RevertToDraftBlocked);
     }
