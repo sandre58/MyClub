@@ -193,21 +193,6 @@ internal static class CupTreeReadSupport
         return stage.Rounds.Count > 0 ? RoundsInFormOrder(stage)[^1].Id.Value : Guid.Empty;
     }
 
-    internal static bool ShouldProjectProgressionPath(Stage stage, ProgressionPath path)
-    {
-        if (stage.CupShape is null)
-        {
-            return true;
-        }
-
-        var pair = stage.BracketPairs.FirstOrDefault(candidate =>
-            string.Equals(candidate.PairKey, path.SourcePairKey, StringComparison.Ordinal));
-        return pair is not { IsThirdPlace: true }
-            && ((path.Outcome != ProgressionOutcome.Winner
-                 || pair is null
-                 || pair.RoundNumber == stage.CupShape.RoundCount) && (pair?.IsThirdPlace != true));
-    }
-
     internal static void CollectCupFormFeedAttentions(
         Stage stage,
         IReadOnlyList<MatchAttentionSlice> matches,

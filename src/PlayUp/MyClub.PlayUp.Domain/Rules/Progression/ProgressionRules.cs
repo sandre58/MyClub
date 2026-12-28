@@ -104,6 +104,37 @@ public sealed record ProgressionRules
             path.Destination.GroupId is { } groupId && removed.Contains(groupId);
     }
 
+    /// <summary>
+    /// Removes the paths matching <paramref name="isRemoved"/>. An intent with at least one removed path
+    /// is removed with all its paths; the others are kept. When the stored intents do not account for
+    /// every remaining path, the paths are kept without intents so that none is lost.
+    /// </summary>
+    /// <param name="isRemoved">Selects the paths to remove.</param>
+    /// <param name="isSource">Tells whether an intent produced a path.</param>
+    /// <returns>Remaining rules, or <see langword="null"/> when nothing remains.</returns>
+    internal ProgressionRules? WithoutPaths(
+        Func<ProgressionPath, bool> isRemoved,
+        Func<ProgressionIntent, ProgressionPath, bool> isSource)
+    {
+        if (!_paths.Any(isRemoved))
+        {
+            return this;
+        }
+
+        ProgressionIntent[] removedIntents =
+            [.. _intents.Where(intent => _paths.Any(path => isRemoved(path) && isSource(intent, path)))];
+        ProgressionIntent[] keptIntents = [.. _intents.Except(removedIntents)];
+        ProgressionPath[] keptPaths =
+            [.. _paths.Where(path => !isRemoved(path) && !removedIntents.Any(intent => isSource(intent, path)))];
+
+        return keptPaths.Length == 0
+            ? null
+            : keptPaths.All(path => keptIntents.Any(intent => isSource(intent, path)))
+              && keptIntents.All(intent => keptPaths.Any(path => isSource(intent, path)))
+                ? FromPersisted(keptIntents, keptPaths)
+                : new ProgressionRules(keptPaths);
+    }
+
     private static bool Produces(ProgressionIntent intent, ProgressionPath path) =>
         path.Destination.StageId.Equals(intent.DestinationStageId)
         && path.Outcome == intent.Outcome

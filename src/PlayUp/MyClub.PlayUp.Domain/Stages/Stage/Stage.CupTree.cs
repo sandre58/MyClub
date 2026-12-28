@@ -127,6 +127,7 @@ public sealed partial class Stage
         ArgumentNullException.ThrowIfNull(shape);
         EnsureStructureMutable();
         EnsureNoAttachedMatchesForCupShapeEdit();
+        EnsureNoProgressionRulesForTreeReplacement();
         _ = CupTreeMaterializer.Plan(shape);
 
         foreach (var slot in _slots.Where(slot => IsSlotReferencedByFixture(slot.SlotKey)))
@@ -134,6 +135,19 @@ public sealed partial class Stage
             throw new DomainException(
                 $"Slot '{slot.SlotKey}' is still referenced.",
                 StageErrorCodes.SlotReferenced);
+        }
+    }
+
+    /// <summary>
+    /// Rejects replacing the rounds and bracket pairs while progression rules are keyed by them.
+    /// </summary>
+    public void EnsureNoProgressionRulesForTreeReplacement()
+    {
+        if (Regulation.ProgressionRules is not null)
+        {
+            throw new DomainException(
+                "The cup tree cannot be replaced while the phase has progression rules.",
+                StageErrorCodes.CupTreeHasProgressions);
         }
     }
 

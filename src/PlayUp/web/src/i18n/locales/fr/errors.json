@@ -370,6 +370,7 @@
     "SwissRoundOnePlayed": "Correction impossible : tour 1 joué.",
     "SwissSettingsInvalid": "Les paramètres de cette phase sont invalides.",
     "CupTreeInvalid": "La configuration de l’arbre de coupe n’est pas valide.",
+    "CupTreeHasProgressions": "L’arbre de coupe ne peut pas changer tant que la phase a des progressions. Supprimez-les d’abord.",
     "FormPathInvalid": "Le parcours de forme n’est pas valide.",
     "GroupConfigurationInvalid": "La configuration du groupe n’est pas valide.",
     "MatchdayInvalid": "Le numéro de journée n’est pas valide.",

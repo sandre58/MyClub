@@ -24,6 +24,9 @@ public static class StageErrorCodes
     /// <summary>A cup tree, bracket or cup shape configuration is invalid.</summary>
     public const string CupTreeInvalid = "Stage.CupTreeInvalid";
 
+    /// <summary>A cup tree cannot be replaced while the phase has progression rules.</summary>
+    public const string CupTreeHasProgressions = "Stage.CupTreeHasProgressions";
+
     /// <summary>A group stage configuration is invalid.</summary>
     public const string GroupConfigurationInvalid = "Stage.GroupConfigurationInvalid";
 
