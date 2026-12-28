@@ -33,6 +33,20 @@ public sealed class TemplateRunner(
         workspaceStore ?? throw new ArgumentNullException(nameof(workspaceStore));
 
     /// <summary>
+    /// Checks every spec without touching the workspace. Call it before any reset.
+    /// </summary>
+    /// <param name="specs">Template seed specs.</param>
+    /// <exception cref="InvalidOperationException">A spec cannot be run.</exception>
+    public void EnsureCanRun(IEnumerable<SeedSpec> specs)
+    {
+        ArgumentNullException.ThrowIfNull(specs);
+        foreach (var spec in specs)
+        {
+            _ = _catalog.Get(spec.Id);
+        }
+    }
+
+    /// <summary>
     /// Runs templates in order (no reset). Fail-fast.
     /// </summary>
     /// <param name="specs">Template seed specs.</param>
@@ -74,8 +88,11 @@ public sealed class TemplateRunner(
         IEnumerable<SeedSpec> specs,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(specs);
+        var items = specs.ToArray();
+        EnsureCanRun(items);
         await _workspaceStore.ResetAsync(cancellationToken).ConfigureAwait(false);
-        await RunAsync(specs, true, cancellationToken).ConfigureAwait(false);
+        await RunAsync(items, true, cancellationToken).ConfigureAwait(false);
     }
 
     private Task ExecuteOneAsync(SeedSpec spec, CancellationToken cancellationToken)

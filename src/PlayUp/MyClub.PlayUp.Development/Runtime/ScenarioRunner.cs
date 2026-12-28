@@ -32,6 +32,20 @@ public sealed class ScenarioRunner(
         workspaceStore ?? throw new ArgumentNullException(nameof(workspaceStore));
 
     /// <summary>
+    /// Checks every spec without touching the workspace. Call it before any reset.
+    /// </summary>
+    /// <param name="specs">Scenario seed specs.</param>
+    /// <exception cref="InvalidOperationException">A spec cannot be run.</exception>
+    public void EnsureCanRun(IEnumerable<SeedSpec> specs)
+    {
+        ArgumentNullException.ThrowIfNull(specs);
+        foreach (var spec in specs)
+        {
+            _ = Resolve(spec);
+        }
+    }
+
+    /// <summary>
     /// Runs scenarios in order (no reset). Fail-fast.
     /// </summary>
     /// <param name="specs">Scenario seed specs.</param>
@@ -73,11 +87,14 @@ public sealed class ScenarioRunner(
         IEnumerable<SeedSpec> specs,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(specs);
+        var items = specs.ToArray();
+        EnsureCanRun(items);
         await _workspaceStore.ResetAsync(cancellationToken).ConfigureAwait(false);
-        await RunAsync(specs, true, cancellationToken).ConfigureAwait(false);
+        await RunAsync(items, true, cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task ExecuteOneAsync(SeedSpec spec, CancellationToken cancellationToken)
+    private IScenario Resolve(SeedSpec spec)
     {
         var scenario = _catalog.Get(spec.Id);
         if (!scenario.AcceptsProgress && spec.Progress is not null)
@@ -86,6 +103,12 @@ public sealed class ScenarioRunner(
                 $"Scenario '{scenario.Id}' does not accept progress (got '{spec.Progress}').");
         }
 
+        return scenario;
+    }
+
+    private async Task ExecuteOneAsync(SeedSpec spec, CancellationToken cancellationToken)
+    {
+        var scenario = Resolve(spec);
         var progress = scenario.AcceptsProgress ? spec.EffectiveProgress : SeedProgress.Prepared;
         await SeedExecution.ExecuteAsync(
             _scopeFactory,
