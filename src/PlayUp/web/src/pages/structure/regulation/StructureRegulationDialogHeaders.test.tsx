@@ -356,7 +356,7 @@ describe.each(['fr', 'en'] as const)(
       ).toBeEnabled();
     });
 
-    it('cup-shape draft edit shows save footer and locked tour 1 tiles', () => {
+    it('cup-shape draft edit shows save footer and editable tour 1 tiles', () => {
       const cupStage = {
         ...stage,
         formatKind: 'Cup' as const,
@@ -380,15 +380,14 @@ describe.each(['fr', 'en'] as const)(
       expect(
         screen.getByRole('button', { name: copy.cupShape.saveSubmit }),
       ).toBeInTheDocument();
-      expect(
-        screen.queryByRole('button', { name: copy.cupShape.rebuildSubmit }),
-      ).toBeNull();
       const confrontationGroup = screen.getByRole('radiogroup', {
         name: copy.cupShape.firstRoundTeamCount,
       });
-      for (const radio of within(confrontationGroup).getAllByRole('radio')) {
-        expect(radio).toBeDisabled();
-      }
+      const selected = within(confrontationGroup)
+        .getAllByRole('radio')
+        .find((radio) => radio.getAttribute('aria-checked') === 'true');
+      expect(selected).toBeDefined();
+      expect(selected).not.toBeDisabled();
     });
 
     it('cup-shape draft edit keeps save enabled without form changes', () => {

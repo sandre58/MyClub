@@ -389,6 +389,10 @@ export function EditSkeletonDialog({
   );
 
   const cupShapeEdit = stage.cupShape != null && stage.matchCount === 0;
+  const cupFirstRoundChanged =
+    cupShapeEdit &&
+    skeleton.firstRoundConfrontations !== baseline.firstRoundConfrontations;
+  const cupShapeMetadataOnlyEdit = cupShapeEdit && !cupFirstRoundChanged;
   const cupLegacyWithoutTreeEdit = format === 'Cup' && stage.cupShape == null;
   const overviewQuery = useQuery({
     queryKey: queryKeys.stages.detail(stage.stageId),
@@ -402,7 +406,7 @@ export function EditSkeletonDialog({
 
   const mutation = useMutation({
     mutationFn: async () => {
-      if (cupShapeEdit) {
+      if (cupShapeMetadataOnlyEdit) {
         await replaceCupShape(stage.stageId, {
           roundCount: skeleton.cupRoundCount,
           thirdPlace: skeleton.thirdPlace,
@@ -489,11 +493,12 @@ export function EditSkeletonDialog({
               disabled={
                 !canSubmit ||
                 (cupLegacyWithoutTreeEdit && !dirty) ||
+                (cupFirstRoundChanged && !dirty) ||
                 mutation.isPending
               }
               icon={
                 mutation.isPending ||
-                cupShapeEdit ||
+                cupShapeMetadataOnlyEdit ||
                 capacityOnlyEdit ? undefined : (
                   <StructureIcon size="sm" />
                 )
@@ -501,7 +506,7 @@ export function EditSkeletonDialog({
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('structure.configuring')}</PendingLabel>
-              ) : cupShapeEdit || capacityOnlyEdit ? (
+              ) : cupShapeMetadataOnlyEdit || capacityOnlyEdit ? (
                 t(
                   capacityOnlyEdit
                     ? 'structure.capacitySaveSubmit'
@@ -530,6 +535,7 @@ export function EditSkeletonDialog({
             if (
               !canSubmit ||
               (cupLegacyWithoutTreeEdit && !dirty) ||
+              (cupFirstRoundChanged && !dirty) ||
               mutation.isPending
             ) {
               return;
@@ -556,7 +562,6 @@ export function EditSkeletonDialog({
             <CupTreeFormatParams
               state={skeleton}
               onChange={setSkeleton}
-              lockFirstRound
               competitionMaximumTeams={data.regulation.maximumTeams}
             />
           ) : (
@@ -568,11 +573,13 @@ export function EditSkeletonDialog({
           )}
 
           <Alert tone="warning" role="status">
-            {cupShapeEdit
-              ? t('cupShape.editImpact')
-              : capacityOnlyEdit
-                ? t('structure.capacityEditImpact')
-                : t('structure.rebuildImpact')}
+            {cupFirstRoundChanged
+              ? t('structure.rebuildImpact')
+              : cupShapeMetadataOnlyEdit
+                ? t('cupShape.editImpact')
+                : capacityOnlyEdit
+                  ? t('structure.capacityEditImpact')
+                  : t('structure.rebuildImpact')}
           </Alert>
         </form>
       </Dialog>
