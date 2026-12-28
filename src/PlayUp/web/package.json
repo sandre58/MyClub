@@ -37,11 +37,11 @@
     "@myclub/design-system": "*",
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@tanstack/react-query": "^5.108.9",
-    "i18next": "^27.2.16",
-    "lucide-react": "^1.95.0",
+    "i18next": "^27.2.17",
+    "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-i18next": "^18.0.4",
+    "react-i18next": "^18.0.5",
     "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
@@ -60,7 +60,7 @@
     "stylelint": "^18.2.0",
     "stylelint-config-standard": "^41.1.0",
     "typescript": "~7.1.2",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vitest": "^5.0.5"
   }
 }
