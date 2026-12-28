@@ -174,12 +174,6 @@ public static partial class OverviewAssembler
     /// <summary>Generate next Swiss round (pairings + Matchday) while Running.</summary>
     public const string ActionGenerateNextRound = "GenerateNextRound";
 
-    /// <summary>Generate schedule proposal.</summary>
-    public const string ActionGenerateSchedule = "GenerateSchedule";
-
-    /// <summary>Apply schedule.</summary>
-    public const string ActionApplySchedule = "ApplySchedule";
-
     /// <summary>Start match.</summary>
     public const string ActionStartMatch = "StartMatch";
 

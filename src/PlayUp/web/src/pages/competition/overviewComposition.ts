@@ -62,8 +62,6 @@ export function actionPresentationSlot(
     case 'MaterializeMatches':
     case 'MaterializeFromOccupiedSlots':
     case 'GenerateNextRound':
-    case 'GenerateSchedule':
-    case 'ApplySchedule':
     case 'ApplyProgression':
     case 'ApplyQualification':
       return 'operational';
@@ -171,8 +169,6 @@ export function stageWideOperationalActions(
       action.code === 'MaterializeMatches' ||
       action.code === 'MaterializeFromOccupiedSlots' ||
       action.code === 'GenerateNextRound' ||
-      action.code === 'GenerateSchedule' ||
-      action.code === 'ApplySchedule' ||
       action.code === 'ApplyProgression' ||
       action.code === 'ApplyQualification',
   );
