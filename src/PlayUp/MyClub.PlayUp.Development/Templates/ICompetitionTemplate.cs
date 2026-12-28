@@ -10,7 +10,7 @@ using MyClub.PlayUp.Development.Runtime;
 namespace MyClub.PlayUp.Development.Templates;
 
 /// <summary>
-/// Inspired competition seed (real-world names / logos when a dataset exists).
+/// Inspired competition seed: real competition names with fictional clubs, players, and shield artwork when a dataset exists.
 /// Approximates structure modulo Domain capacity — not a UX mid-state catalog (see <see cref="IScenario"/>).
 /// </summary>
 public interface ICompetitionTemplate

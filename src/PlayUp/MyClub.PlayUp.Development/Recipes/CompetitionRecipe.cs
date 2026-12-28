@@ -54,6 +54,6 @@ public sealed record CompetitionRecipe
     /// <summary>Gets how team display names are sourced.</summary>
     public TeamNameSource TeamNames { get; init; } = TeamNameSource.Generated;
 
-    /// <summary>Gets optional dataset competition key for real-inspired names.</summary>
+    /// <summary>Gets optional dataset competition key for dataset names.</summary>
     public string? DatasetCompetitionKey { get; init; }
 }

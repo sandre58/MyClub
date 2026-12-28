@@ -74,7 +74,7 @@ Team lists live in embedded JSON under `MyClub.PlayUp.Development/Datasets/` (di
 
 Set `MYCLUB_DEV_SEED_DATA` to a folder on your machine to replace the generated data with your own. Keep the folder out of Git: `.local/` is already ignored, so `.local/seed-data` works. The folder mirrors the embedded layout:
 
-- `datasets/<key>.json`: same shape as the embedded datasets; replaces the dataset with the same `key`.
+- `datasets/<key>.json`: same shape as the embedded datasets. The `key` property inside the JSON selects which embedded dataset is overridden; the filename does not have to match that key.
 - `squads.json`: same shape as `Generators/squads.json`; replaces the squad overlay. Teams missing from it get generated rosters.
 - `logos/<asset path>`: for example `logos/teams/<slug>.png`; replaces the logo with the same relative path.
 

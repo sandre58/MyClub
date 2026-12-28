@@ -26,7 +26,7 @@
     { "displayName": "Ulirville", "shortName": "ULI", "logoAsset": "teams/ulirville.png", "primaryColor": "#CD2E3A", "secondaryColor": "#0047A0" },
     { "displayName": "Braunard", "shortName": "BRU", "logoAsset": "teams/braunard.png", "primaryColor": "#012169", "secondaryColor": "#FFCD00" },
     { "displayName": "Elarville", "shortName": "ELA", "logoAsset": "teams/elarville.png", "primaryColor": "#FF0000", "secondaryColor": "#FFFFFF" },
-    { "displayName": "Zanunberg", "shortName": "ZAU", "logoAsset": "teams/zanunberg.png", "primaryColor": "#FFFFFF", "secondaryColor": "#DC143C" },
+    { "displayName": "Zanunberg", "shortName": "ZAN", "logoAsset": "teams/zanunberg.png", "primaryColor": "#FFFFFF", "secondaryColor": "#DC143C" },
     { "displayName": "Imanberg", "shortName": "IMA", "logoAsset": "teams/imanberg.png", "primaryColor": "#C60C30", "secondaryColor": "#FFFFFF" },
     { "displayName": "Halunard", "shortName": "HAU", "logoAsset": "teams/halunard.png", "primaryColor": "#C6363C", "secondaryColor": "#0C4076" },
     { "displayName": "Valadnieve", "shortName": "VAL", "logoAsset": "teams/valadnieve.png", "primaryColor": "#C8102E", "secondaryColor": "#FFFFFF" },

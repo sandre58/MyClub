@@ -21,7 +21,7 @@
     { "displayName": "Dynamo Queneldor", "shortName": "DYA", "logoAsset": "teams/dynamo-queneldor.png", "primaryColor": "#F7A800", "secondaryColor": "#004B93" },
     { "displayName": "FC Halorville", "shortName": "FCH", "logoAsset": "teams/fc-halorville.png", "primaryColor": "#E30613", "secondaryColor": "#FFFFFF" },
     { "displayName": "Olympique Kasovton", "shortName": "OLM", "logoAsset": "teams/olympique-kasovton.png", "primaryColor": "#000000", "secondaryColor": "#FFFFFF" },
-    { "displayName": "Vaillant Lorethnieve", "shortName": "VAA", "logoAsset": "teams/vaillant-lorethnieve.png", "primaryColor": "#FFFFFF", "secondaryColor": "#0055A4" },
+    { "displayName": "Vaillant Lorethnieve", "shortName": "VAL", "logoAsset": "teams/vaillant-lorethnieve.png", "primaryColor": "#FFFFFF", "secondaryColor": "#0055A4" },
     { "displayName": "Dynamo Calesville", "shortName": "DYM", "logoAsset": "teams/dynamo-calesville.png", "primaryColor": "#00A0E3", "secondaryColor": "#FFFFFF" },
     { "displayName": "Racing Fenanmond", "shortName": "RAC", "logoAsset": "teams/racing-fenanmond.png", "primaryColor": "#009639", "secondaryColor": "#FFFFFF" }
   ]
