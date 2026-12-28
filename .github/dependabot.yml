@@ -2,6 +2,8 @@
 # npm workspaces (root package.json): src/DesignSystem/web, src/PlayUp/web — one lockfile at the root.
 # https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 #
+# commit-message: titles must pass .github/scripts/verify-pr-title.sh (chore(deps): ...).
+#
 # Group order matters: first matching group wins. Put specific groups before catch-alls.
 
 version: 2
@@ -11,6 +13,9 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    commit-message:
+      prefix: chore
+      include: scope
     open-pull-requests-limit: 8
     labels:
       - "⚙️ repo"
@@ -61,6 +66,9 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    commit-message:
+      prefix: chore
+      include: scope
     labels:
       - "⚙️ repo"
 
@@ -69,6 +77,9 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    commit-message:
+      prefix: chore
+      include: scope
     labels:
       - "⚙️ repo"
       - "🔧 ci"
@@ -82,6 +93,9 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    commit-message:
+      prefix: chore
+      include: scope
     open-pull-requests-limit: 4
     labels:
       - "⚙️ repo"
