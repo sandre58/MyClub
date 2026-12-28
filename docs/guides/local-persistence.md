@@ -88,7 +88,7 @@ Safety checks, all run before anything is deleted:
 - The `PlayUpDev` and Media databases must have a name ending in `_dev` and a local host.
 - The media folder may only hold files named by Media (`{32 hex characters}.png|jpg|webp`). Any other file or any subfolder makes DevRunner refuse the reset. `.DS_Store`, `Thumbs.db` and `desktop.ini` are ignored and left in place.
 
-Reset is refused unless the DB name ends with `_dev`, the host is localhost/loopback, and the environment is not Production. Host has **no** reset/seed capability.
+Template and scenario ids, and the progress each scenario accepts, are also checked before the reset. Host has **no** reset/seed capability.
 
 Compose creates `myclub_dev` when it initialises the volume (`POSTGRES_DB` in `.env`). If your volume was initialised with another name, set `POSTGRES_DB=myclub_dev` in `.env` and create the database once:
 

@@ -171,13 +171,17 @@ if (!hasWork)
     throw new InvalidOperationException("Specify --templates, --scenarios, --reset, --list, and/or --list-templates.");
 }
 
+var templateRunner = provider.GetRequiredService<TemplateRunner>();
+var scenarioRunner = provider.GetRequiredService<ScenarioRunner>();
+
+// Check every requested seed before the reset: an unknown id must not cost the existing data.
+templateRunner.EnsureCanRun(options.Templates);
+scenarioRunner.EnsureCanRun(options.Scenarios);
+
 if (options.Reset)
 {
     await provider.GetRequiredService<IWorkspaceStore>().ResetAsync().ConfigureAwait(false);
 }
-
-var templateRunner = provider.GetRequiredService<TemplateRunner>();
-var scenarioRunner = provider.GetRequiredService<ScenarioRunner>();
 
 if (options.Templates.Count > 0)
 {
