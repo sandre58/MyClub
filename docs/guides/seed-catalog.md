@@ -63,12 +63,12 @@ Five templates today. Capacity demos — not full real calendars. They are built
 
 Team lists live in embedded JSON under `MyClub.PlayUp.Development/Datasets/` (display name, short name, colors, `logoAsset`). Inspired templates also seed:
 
-- **Rosters** — real-inspired squads from `Generators/squads.json` (players + staff) on every dataset club, declared with `AddDeclaredMembers` (one write per squad: one `AddDeclaredMember` per player made every seed several times slower on PostgreSQL)
+- **Rosters** — squads from `Generators/squads.json` (real player and staff names, used for local test data only) on every dataset club, declared with `AddDeclaredMembers` (one write per squad: one `AddDeclaredMember` per player made every seed several times slower on PostgreSQL)
 - **Competition dates** — the dataset window (`scheduledStart` / `scheduledEnd`)
 - **Match kickoffs** — a subset of matches get a `MatchPlacement` (date + dummy resource); others stay undated
 - **Match sheets, goals, assists, cards, substitutions** — filled through the match use cases on the first four matches of the last matchday or round each phase plays (`:running` / `:finished` / fixed completed templates); earlier matches keep a bare result. A sheet is about fifty use cases, one transaction each, so a sheet on every played match made template seeds several times slower on PostgreSQL. The template regulation authorizes yellow + red.
 
-**Seed logos (internal only):** crest/flag PNGs under `MyClub.PlayUp.Development/Assets/seed-logos/`. Datasets reference relative paths (e.g. `ligue-1/psg.png`); DevRunner imports them into Media on seed (`logo_media_id`). Not for redistribution or product DS.
+**Seed logos (internal only):** crest/flag PNGs under `MyClub.PlayUp.Development/Assets/seed-logos/`. Datasets reference relative paths (e.g. `ligue-1/psg.png`); DevRunner imports them into Media on seed (`logo_media_id`). Real logos, used only for local test data; not for product DS or any use outside local seeds.
 
 ## Scenarios
 
