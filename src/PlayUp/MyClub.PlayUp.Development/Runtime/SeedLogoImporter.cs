@@ -33,7 +33,7 @@ public sealed class SeedLogoImporter(MediaService media)
     /// <summary>
     /// Returns an existing Media id for the asset path, or creates one from the on-disk PNG.
     /// </summary>
-    /// <param name="logoAsset">Relative asset path (e.g. <c>ligue-1/psg.png</c>), or null.</param>
+    /// <param name="logoAsset">Relative asset path (e.g. <c>teams/as-navadard.png</c>), or null.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Typed logo Media id, or null when <paramref name="logoAsset" /> is null/empty.</returns>
     public async Task<LogoMediaId?> GetOrImportAsync(
@@ -51,14 +51,7 @@ public sealed class SeedLogoImporter(MediaService media)
             return cached;
         }
 
-        var assetsRoot = Path.GetFullPath(AssetsRoot) + Path.DirectorySeparatorChar;
-        var fullPath = Path.GetFullPath(Path.Combine(AssetsRoot, key.Replace('/', Path.DirectorySeparatorChar)));
-        if (!fullPath.StartsWith(assetsRoot, StringComparison.OrdinalIgnoreCase)
-            || !File.Exists(fullPath))
-        {
-            throw new InvalidOperationException(
-                $"Seed logo asset '{key}' was not found under '{AssetsRoot}'.");
-        }
+        var fullPath = ResolveAsset(key);
 
         await using var stream = File.OpenRead(fullPath);
         var metadata = await _media
@@ -72,6 +65,17 @@ public sealed class SeedLogoImporter(MediaService media)
 
         var id = new LogoMediaId(metadata.Id);
         return _cache.GetOrAdd(key, id);
+    }
+
+    private static string ResolveAsset(string key)
+    {
+        var local = SeedDataDirectory.Current is { } directory
+            ? SeedDataDirectory.TryResolveFile(Path.Combine(directory, "logos"), key)
+            : null;
+        return local
+               ?? SeedDataDirectory.TryResolveFile(AssetsRoot, key)
+               ?? throw new InvalidOperationException(
+                   $"Seed logo asset '{key}' was not found under '{AssetsRoot}' or the local seed data folder.");
     }
 
     private static string Normalize(string logoAsset) =>
