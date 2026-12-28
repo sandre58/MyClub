@@ -126,15 +126,19 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Reverts the stage from Ready to Draft (structure authoring).
+    /// Reverts the stage from Ready to Draft (structure authoring) and copies the current competition
+    /// defaults into its bound heritable parts. Unbound parts are kept.
     /// </summary>
+    /// <param name="competitionRegulation">Regulation of the competition that owns the stage.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    public void RevertToDraft(IClock clock)
+    public void RevertToDraft(Regulation competitionRegulation, IClock clock)
     {
+        ArgumentNullException.ThrowIfNull(competitionRegulation);
         ArgumentNullException.ThrowIfNull(clock);
         StageLifecycleTransitions.EnsureAllowed(Status, StageTransition.RevertToDraft);
         Status = StageLifecycleTransitions.TargetStatus(StageTransition.RevertToDraft);
         Raise(new StageRevertedToDraft(Id, clock));
+        PropagateBoundDefaults(competitionRegulation, clock);
     }
 
     /// <summary>

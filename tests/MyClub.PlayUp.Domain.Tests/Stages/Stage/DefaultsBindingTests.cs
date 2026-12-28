@@ -8,6 +8,7 @@ using FluentAssertions;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.Domain.Stages.Events;
 using MyClub.PlayUp.Domain.Tests.Common;
 using Xunit;
 
@@ -291,6 +292,91 @@ public sealed class DefaultsBindingTests
         stage.DefaultsBinding.IsBound(HeritableRegulationPart.Points).Should().BeTrue();
         stage.Regulation.StandingRules!.HeadToHeadMode.Should().Be(HeadToHeadMode.Recursive);
     }
+
+    [Fact]
+    public void PropagateBoundDefaults_is_noop_when_ready()
+    {
+        var (competition, stage) = CreateReadyWithOwnExtraTime();
+        var snapshot = stage.Regulation;
+        ReplaceCompetitionDefaults(competition);
+        stage.ClearDomainEvents();
+
+        stage.PropagateBoundDefaults(competition.Regulation, _clock);
+
+        stage.Regulation.Should().Be(snapshot);
+        stage.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void RevertToDraft_copies_current_defaults_into_bound_parts_only()
+    {
+        var (competition, stage) = CreateReadyWithOwnExtraTime();
+        var bindingBefore = stage.DefaultsBinding;
+        ReplaceCompetitionDefaults(competition);
+        stage.ClearDomainEvents();
+
+        stage.RevertToDraft(competition.Regulation, _clock);
+
+        var match = stage.Regulation.MatchRules;
+        match.Duration.Should().Be(new MatchDuration(40, 2, 10));
+        match.AdministrativeResultPolicy.Should().Be(new AdministrativeResultPolicy(5, 1));
+        match.PenaltyShootoutPolicy.Should().Be(new PenaltyShootoutPolicy(5));
+        match.ExtraTimePolicy.Should().Be(new ExtraTimePolicy(5, 2));
+        stage.Regulation.StandingRules!.Points.Should().Be(new PointsPolicy(2, 1, 0));
+        stage.Regulation.StandingRules.HeadToHeadMode.Should().Be(HeadToHeadMode.Recursive);
+        stage.DefaultsBinding.Should().Be(bindingBefore);
+        stage.DomainEvents.Should().ContainSingle(e => e is StageRevertedToDraft);
+        stage.DomainEvents.Should().ContainSingle(e => e is StageRegulationReplaced);
+    }
+
+    [Fact]
+    public void RevertToDraft_with_unchanged_defaults_does_not_replace_the_regulation()
+    {
+        var (competition, stage) = CreateReadyWithOwnExtraTime();
+        stage.ClearDomainEvents();
+
+        stage.RevertToDraft(competition.Regulation, _clock);
+
+        stage.DomainEvents.Should().NotContain(e => e is StageRegulationReplaced);
+    }
+
+    private (Competition Competition, Stage Stage) CreateReadyWithOwnExtraTime()
+    {
+        var competition = Competition.Create(
+            new CompetitionName("League"),
+            SampleRegulations.Standard(),
+            _clock);
+        var stage = Stage.Create(
+            competition.Id,
+            new StageName("Poules"),
+            competition.Regulation,
+            _clock);
+        stage.ReplaceMatchRules(
+            new MatchRules(
+                stage.Regulation.MatchRules.Duration,
+                stage.Regulation.MatchRules.AdministrativeResultPolicy,
+                new ExtraTimePolicy(5, 2),
+                stage.Regulation.MatchRules.PenaltyShootoutPolicy),
+            _clock);
+        stage.AddMatchday(1, _clock);
+        stage.Prepare(_clock);
+        return (competition, stage);
+    }
+
+    private void ReplaceCompetitionDefaults(Competition competition) =>
+        competition.ReplaceRegulation(
+            new Regulation(
+                competition.Regulation.EntryRules,
+                new MatchRules(
+                    new MatchDuration(40, 2, 10),
+                    new AdministrativeResultPolicy(5, 1),
+                    null,
+                    new PenaltyShootoutPolicy(5)),
+                new StandingRules(
+                    new PointsPolicy(2, 1, 0),
+                    competition.Regulation.StandingRules.RankingCriteria,
+                    HeadToHeadMode.Recursive)),
+            _clock);
 
     private Stage CreateRunning(Competition competition)
     {

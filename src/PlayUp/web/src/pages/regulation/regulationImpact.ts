@@ -223,11 +223,28 @@ export type RegulationImpactPreview = {
   stagesUpdatedCount: number;
   /** Heritable parts changed and at least one stage is Running/Suspended. */
   runningIgnored: boolean;
+  /** A Ready stage inherits a changed part: it takes it when it returns to Draft. */
+  readyDeferred: boolean;
   hasKeptOverrides: boolean;
 };
 
 function isEligibleForPropagation(status: string): boolean {
-  return status === 'Draft' || status === 'Ready';
+  return status === 'Draft';
+}
+
+function inheritsAnyPart(
+  stage: StructureStageHubSummary,
+  parts: HeritablePartKey[],
+): boolean {
+  const binding = stage.defaultsBinding;
+  if (!binding) {
+    return false;
+  }
+  return parts.some(
+    (part) =>
+      (!STANDING_PARTS.includes(part) || stage.hasStandingRules === true) &&
+      partBinding(binding, part)?.isBound === true,
+  );
 }
 
 function isRunningLike(status: string): boolean {
@@ -347,6 +364,10 @@ export function buildRegulationImpactPreview(
     changedParts.length > 0 &&
     data.stages.some((stage) => isRunningLike(stage.status));
 
+  const readyDeferred = data.stages.some(
+    (stage) => stage.status === 'Ready' && inheritsAnyPart(stage, changedParts),
+  );
+
   return {
     hasChanges,
     demotesToDraft: hasChanges && data.status === 'Ready',
@@ -357,6 +378,7 @@ export function buildRegulationImpactPreview(
     eligibleStageCount: eligible.length,
     stagesUpdatedCount,
     runningIgnored,
+    readyDeferred,
     hasKeptOverrides,
   };
 }
