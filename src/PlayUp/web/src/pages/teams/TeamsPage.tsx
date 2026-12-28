@@ -305,8 +305,8 @@ function TeamsView({
 
   const removeIconVariant =
     removing === 'delete'
-      ? ({ variant: 'ghost' as const, className: 'ds-btn--destructive' })
-      : ({ variant: 'destructive' as const });
+      ? { variant: 'ghost' as const, className: 'ds-btn--destructive' }
+      : { variant: 'destructive' as const };
 
   const rosterOpen =
     selectedCount === 1 &&
@@ -791,9 +791,7 @@ function AddEntryDialog({
               form={formId}
               variant="primary"
               disabled={!canSubmit}
-              icon={
-                addMutation.isPending ? undefined : <PlusIcon size="sm" />
-              }
+              icon={addMutation.isPending ? undefined : <PlusIcon size="sm" />}
             >
               {addMutation.isPending ? (
                 <PendingLabel>{t('adding')}</PendingLabel>

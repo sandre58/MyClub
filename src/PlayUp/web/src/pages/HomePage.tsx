@@ -132,18 +132,13 @@ function CreateButton({
   return (
     <span
       ref={(node) => {
-        const button =
-          node?.querySelector<HTMLButtonElement>('button') ?? null;
+        const button = node?.querySelector<HTMLButtonElement>('button') ?? null;
         if (buttonRef) {
           buttonRef.current = button;
         }
       }}
     >
-      <Button
-        variant="primary"
-        icon={<PlusIcon size="sm" />}
-        onClick={onClick}
-      >
+      <Button variant="primary" icon={<PlusIcon size="sm" />} onClick={onClick}>
         {label}
       </Button>
     </span>

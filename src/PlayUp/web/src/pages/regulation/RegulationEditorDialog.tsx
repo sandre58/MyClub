@@ -443,9 +443,7 @@ export function RegulationEditorDialog({
               form={formId}
               variant="primary"
               disabled={mutation.isPending || !isDirty || teamBoundsInvalid}
-              icon={
-                mutation.isPending ? undefined : <CheckIcon size="sm" />
-              }
+              icon={mutation.isPending ? undefined : <CheckIcon size="sm" />}
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('editor.saving')}</PendingLabel>

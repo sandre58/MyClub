@@ -302,9 +302,7 @@ export function MatchRulesDialog({
               form={formId}
               variant="primary"
               disabled={mutation.isPending || !canSave}
-              icon={
-                mutation.isPending ? undefined : <CheckIcon size="sm" />
-              }
+              icon={mutation.isPending ? undefined : <CheckIcon size="sm" />}
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('regulation.saving')}</PendingLabel>
@@ -665,9 +663,7 @@ export function StandingRulesDialog({
               form={formId}
               variant="primary"
               disabled={mutation.isPending || !canSave}
-              icon={
-                mutation.isPending ? undefined : <CheckIcon size="sm" />
-              }
+              icon={mutation.isPending ? undefined : <CheckIcon size="sm" />}
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('regulation.saving')}</PendingLabel>
