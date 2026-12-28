@@ -357,7 +357,7 @@ export function StructureProgressionIntentEditor({
   }
 
   return (
-    <div className="structure-qualification__editor">
+    <div className="structure-intent-editor__editor">
       <SortiesWhoWhereFlow
         sourceLabel={t('progression.who')}
         destinationLabel={t('progression.where')}
@@ -365,7 +365,7 @@ export function StructureProgressionIntentEditor({
         source={
           <>
             <ChoiceTileGroup
-              className="structure-qualification__scope-tiles"
+              className="structure-dialog-scope-tiles"
               data-count="2"
               aria-label={t('progression.outcome')}
             >
@@ -419,14 +419,14 @@ export function StructureProgressionIntentEditor({
                 </Field>
                 {playableRounds.length === 0 ? (
                   <p
-                    className="structure-qualification__field-hint"
+                    className="structure-intent-editor__field-hint"
                     role="status"
                   >
                     {t('progression.roundNeedsFixturesHint')}
                   </p>
                 ) : draft.outcome === 'Winner' ? (
                   <p
-                    className="structure-qualification__field-hint"
+                    className="structure-intent-editor__field-hint"
                     role="status"
                   >
                     {t('progression.roundWinnerLockedHint')}
@@ -439,12 +439,12 @@ export function StructureProgressionIntentEditor({
         destination={
           <>
             {peerStages.length === 0 ? (
-              <p className="structure-qualification__field-hint" role="status">
+              <p className="structure-intent-editor__field-hint" role="status">
                 {t('progression.emptyNoPeerBody')}
               </p>
             ) : (
               <ChoiceTileGroup
-                className="structure-qualification__scope-tiles"
+                className="structure-dialog-scope-tiles"
                 data-count={String(Math.min(peerStages.length, 3))}
                 aria-label={t('progression.destinationPhase')}
               >
@@ -466,7 +466,7 @@ export function StructureProgressionIntentEditor({
 
             {showKindChoice && destStageId ? (
               <ChoiceTileGroup
-                className="structure-qualification__scope-tiles"
+                className="structure-dialog-scope-tiles"
                 data-count="2"
                 aria-label={t('progression.destinationKind')}
               >
@@ -523,7 +523,7 @@ export function StructureProgressionIntentEditor({
             placeGrain !== 'form' ? (
               destSchematicQuery.isLoading ? (
                 <ul
-                  className="structure-qualification__place-map structure-qualification__place-map--skeleton"
+                  className="structure-intent-editor__place-map structure-intent-editor__place-map--skeleton"
                   aria-busy="true"
                   aria-label={tCommon('loading')}
                 >
@@ -531,8 +531,8 @@ export function StructureProgressionIntentEditor({
                     length: Math.max(expandRows.length, 3),
                   }).map((_, index) => (
                     <li key={`skel-${index}`} aria-hidden="true">
-                      <span className="structure-qualification__place-map-skel-label" />
-                      <span className="structure-qualification__place-map-skel-control" />
+                      <span className="structure-intent-editor__place-map-skel-label" />
+                      <span className="structure-intent-editor__place-map-skel-control" />
                     </li>
                   ))}
                 </ul>
@@ -558,14 +558,14 @@ export function StructureProgressionIntentEditor({
                   {t('progression.roundNeedsFixturesHint')}
                 </EmptyState>
               ) : (
-                <div className="structure-qualification__place-map-block">
-                  <div className="structure-qualification__place-map-toolbar">
+                <div className="structure-intent-editor__place-map-block">
+                  <div className="structure-intent-editor__place-map-toolbar">
                     {peerStages.length > 0 ? (
-                      <p className="structure-qualification__place-map-heading">
+                      <p className="structure-intent-editor__place-map-heading">
                         {t('progression.placeMapHeading')}
                       </p>
                     ) : null}
-                    <span className="structure-qualification__place-fill">
+                    <span className="structure-intent-editor__place-fill">
                       <span id={placeFillHintId} className="ds-visually-hidden">
                         {t('progression.placeFillHint')}
                       </span>
@@ -610,7 +610,7 @@ export function StructureProgressionIntentEditor({
                     </span>
                   </div>
                   <ul
-                    className="structure-qualification__place-map ds-scroll-safe"
+                    className="structure-intent-editor__place-map ds-scroll-safe"
                     aria-label={t('progression.placeMapAria')}
                   >
                     {expandRows.map((row, index) => {
@@ -625,25 +625,25 @@ export function StructureProgressionIntentEditor({
                         >
                           <label
                             className={[
-                              'structure-qualification__place-map-label',
+                              'structure-intent-editor__place-map-label',
                               row.secondary
-                                ? 'structure-qualification__place-map-label--stack'
+                                ? 'structure-intent-editor__place-map-label--stack'
                                 : null,
                             ]
                               .filter(Boolean)
                               .join(' ')}
                             htmlFor={rowId}
                           >
-                            <span className="structure-qualification__place-map-primary">
+                            <span className="structure-intent-editor__place-map-primary">
                               {row.primary}
                             </span>
                             {row.secondary ? (
-                              <span className="structure-qualification__place-map-secondary">
+                              <span className="structure-intent-editor__place-map-secondary">
                                 {row.secondary}
                               </span>
                             ) : null}
                           </label>
-                          <div className="structure-qualification__place-map-control">
+                          <div className="structure-intent-editor__place-map-control">
                             <Select
                               id={rowId}
                               options={labeledPlaces.map((place) => ({
@@ -674,7 +674,7 @@ export function StructureProgressionIntentEditor({
                             />
                             {rowInvalid ? (
                               <span
-                                className="structure-qualification__place-map-error"
+                                className="structure-intent-editor__place-map-error"
                                 aria-hidden="true"
                               >
                                 <ToastToneIcon tone="attention" size="sm" />

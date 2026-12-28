@@ -118,6 +118,7 @@ Chosen in the Design Lab among scoped candidates (light and dark, live WCAG rati
 ## Dialog
 
 - Canonical: `components/Dialog.tsx` + `foundations/dialog.css`.
+- **`height`:** default `auto` (panel `max-height` only). `height="fixed"` sets `height` and `max-height` to `min(92vh, 52rem)` and makes the body a column flex region with `overflow: hidden` so only the inner scroll host moves (intent editors, draw, composition, placement). Specimen: Design Lab **Dialog** → « Hauteur fixe (lg) ».
 - **Portal:** `createPortal` to `document.body` so `--z-index-dialog` (40) stacks above shell chrome (workspace `isolation` no longer traps the overlay). Sibling portal hosts (toaster, tooltip, popover, select dropdown) stay outside the dialog `inert` walk. Full stack: `tokens/layer.css`.
 - **Close = icon X**; accessible name via `closeLabel` (default « Fermer »). Do **not** replace with a text « Fermer » button.
 - **Footer actions.** One right-aligned group. Order: destructive (`.ds-btn--destructive`) first, then a `--space-16` gap, then secondary actions, then the primary (`.ds-btn--primary`) last. Close stays the header X.
@@ -127,9 +128,22 @@ Chosen in the Design Lab among scoped candidates (light and dark, live WCAG rati
 
 ## Hero facts
 
-- Shared classes: `.structure-qualification__facts`, `.structure-qualification__fact`, `--primary` / `--secondary`, and `.structure-qualification__fact-rule` between facts.
+- Shared classes: `.structure-dialog-facts__facts`, `.structure-dialog-facts__fact`, `--primary` / `--secondary`, and `.structure-dialog-facts__fact-rule` between facts.
 - Order is secondary, then the rule, then primary. The container sets `aria-live="polite"`.
 - The draw dialog uses the same pattern: groups show the group count then the team count; a cup shows places then the team count. The facts stay the same whichever execution is selected.
+- Shared shell: `StructureIntentFiguresBanner` in `pages/structure/intents/` (presentation only).
+
+## Structure dialog page overrides (retained)
+
+Large authoring dialogs use `height="fixed"` on `Dialog` — **do not** reach into `.ds-dialog__*` from page CSS.
+
+Page-local layout and appearance that stay in `structure-dialogs.css` / related Structure sheets (`@layer pages`):
+
+- **Choice tile overrides** inside dialogs — cup format tiles, scope tiles (`.structure-dialog-scope-tiles` on `ChoiceTile`), final-ranking rank controls (`.structure-attribution__*`), domain tiles in fiche dialogs.
+- **Intent editor rows** — `.structure-intent-editor__*` list, row, flow, place map (qualification / progression).
+- **Draw / placement** — `.structure-draw-dialog`, manual placement field stack (layout only).
+
+Dialog **content** breakpoints (independent of shell chrome and page grid tiers): `28rem`, `30rem`, `36rem`, `40rem` in `structure-dialogs.css` (container width, not viewport). Regulation shared surfaces use `40rem` and `52rem` in `pages/regulation/regulation-shared.css` instead of the page grid `51.999rem` narrow tier.
 
 ## Match row
 

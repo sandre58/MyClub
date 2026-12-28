@@ -15,6 +15,7 @@ export function LabDialog() {
   const [mdOpen, setMdOpen] = useState(false);
   const [lockedOpen, setLockedOpen] = useState(false);
   const [scrollOpen, setScrollOpen] = useState(false);
+  const [fixedOpen, setFixedOpen] = useState(false);
   const [format, setFormat] = useState<string | null>('Championship');
   const smFormId = useId();
   const mdFormId = useId();
@@ -68,6 +69,14 @@ export function LabDialog() {
           >
             <CheckIcon size="sm" />
             Corps scrollable
+          </button>
+          <button
+            type="button"
+            className="ds-btn ds-btn--secondary"
+            onClick={() => setFixedOpen(true)}
+          >
+            <CheckIcon size="sm" />
+            Hauteur fixe (lg)
           </button>
         </div>
         <ul className="dlab-dialog__checklist">
@@ -222,6 +231,32 @@ export function LabDialog() {
           <CheckIcon size="sm" />
           Simuler la fin (corps)
         </button>
+      </Dialog>
+
+      <Dialog
+        open={fixedOpen}
+        onClose={() => setFixedOpen(false)}
+        title="Hauteur fixe"
+        description='height="fixed" — panneau stable ; seul le corps défile.'
+        size="lg"
+        height="fixed"
+        footer={
+          <button
+            type="button"
+            className="ds-btn ds-btn--primary"
+            onClick={() => setFixedOpen(false)}
+          >
+            <CheckIcon size="sm" />
+            Fermer
+          </button>
+        }
+      >
+        {Array.from({ length: 24 }, (_, index) => (
+          <p key={index} className="ds-body">
+            Ligne {index + 1} — bandeau et footer stables dans un dialogue
+            d&apos;édition volumineux.
+          </p>
+        ))}
       </Dialog>
 
       <Dialog

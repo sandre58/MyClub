@@ -410,16 +410,16 @@ describe('StructureProgressionDialog chrome', () => {
       name: 'Associer chaque match à une place',
     });
     expect(within(map).getByText('P1')).toHaveClass(
-      'structure-qualification__place-map-primary',
+      'structure-intent-editor__place-map-primary',
     );
     expect(within(map).getByText('S1 vs S2')).toHaveClass(
-      'structure-qualification__place-map-secondary',
+      'structure-intent-editor__place-map-secondary',
     );
     expect(within(map).getByText('P2')).toHaveClass(
-      'structure-qualification__place-map-primary',
+      'structure-intent-editor__place-map-primary',
     );
     expect(within(map).getByText('S3 vs S4')).toHaveClass(
-      'structure-qualification__place-map-secondary',
+      'structure-intent-editor__place-map-secondary',
     );
     expect(within(map).queryByText('P1 · S1 vs S2')).not.toBeInTheDocument();
     expect(
@@ -499,10 +499,10 @@ describe('StructureProgressionDialog chrome', () => {
       name: 'Associer chaque match à une place',
     });
     expect(within(map).getByText('Match #1')).toHaveClass(
-      'structure-qualification__place-map-primary',
+      'structure-intent-editor__place-map-primary',
     );
     expect(within(map).getByText('SA vs SB')).toHaveClass(
-      'structure-qualification__place-map-secondary',
+      'structure-intent-editor__place-map-secondary',
     );
     expect(
       within(map).queryByText('Match #1 · SA vs SB'),

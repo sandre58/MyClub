@@ -57,6 +57,7 @@ function DrawDialogChunkFallback({
       title={t('fiche.drawWorkflow.title', { phase: stageName })}
       description={t('regulation.drawExecHeaderHint')}
       size="lg"
+      height="fixed"
       closeLabel={tCommon('close')}
     >
       <div className="structure-draw-dialog structure-draw-dialog--chunk-loading ds-scroll-safe">

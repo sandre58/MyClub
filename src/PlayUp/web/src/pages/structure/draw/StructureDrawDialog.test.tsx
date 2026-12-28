@@ -300,14 +300,17 @@ function renderDialog(
   return { onClose, queryClient };
 }
 
+const drawDialogSource = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), 'StructureDrawDialog.tsx'),
+  'utf8',
+);
+
 describe('structure draw dialog height', () => {
   it('keeps the draw dialog in the shared panel rules', () => {
     expect(drawDialogCss).not.toMatch(/dvh/);
-    expect(drawDialogCss).toMatch(
-      /\.ds-dialog:has\(\.structure-qualification\) \.ds-dialog__panel,\s*\.ds-dialog:has\(\.structure-progression\) \.ds-dialog__panel,\s*\.ds-dialog:has\(\.structure-draw-dialog\) \.ds-dialog__panel \{[^}]*max-height:\s*min\(92vh,\s*52rem\)/,
-    );
-    expect(drawDialogCss).toMatch(
-      /\.ds-dialog:has\(\.structure-draw-dialog\) \.ds-dialog__body \{[^}]*overflow:\s*hidden/,
+    expect(drawDialogSource).toMatch(/height="fixed"/);
+    expect(drawDialogCss).not.toMatch(
+      /\.ds-dialog:has\(\.structure-draw-dialog\)/,
     );
     expect(drawDialogCss).toMatch(
       /\.structure-draw-dialog \{[^}]*overflow:\s*auto/,
@@ -352,10 +355,9 @@ describe('structure draw dialog height', () => {
     expect(drawDialogCss).toMatch(
       /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*\.structure-draw-previous__panel[\s\S]*animation:\s*none/,
     );
-    const attribution = drawDialogCss.match(
-      /\.ds-dialog:has\(\.structure-attribution\) \.ds-dialog__panel \{[^}]*\}/,
+    expect(drawDialogCss).not.toMatch(
+      /\.ds-dialog:has\(\.structure-attribution\)/,
     );
-    expect(attribution?.[0]).not.toMatch(/structure-draw-dialog/);
   });
 });
 

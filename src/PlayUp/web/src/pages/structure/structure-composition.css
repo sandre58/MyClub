@@ -7,18 +7,6 @@
  * Facts and the search toolbar stay put. Only the team list scrolls.
  */
 
-  .ds-dialog:has(.structure-composition) .ds-dialog__panel {
-    height: min(92vh, 52rem);
-    max-height: min(92vh, 52rem);
-  }
-
-  .ds-dialog:has(.structure-composition) .ds-dialog__body {
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
   .structure-composition {
     display: flex;
     flex: 1 1 auto;
@@ -41,13 +29,13 @@
 
   /* Sélectionnées stays primary. At zero only the number uses the secondary color. */
 
-  .structure-composition__facts [data-fact='selected'] .structure-qualification__fact-value[data-zero='true'] {
+  .structure-composition__facts [data-fact='selected'] .structure-dialog-facts__fact-value[data-zero='true'] {
     color: var(--color-text-secondary);
   }
 
   /* Restantes number only. Open and over-cap counts use attention; zero stays secondary. */
 
-  .structure-composition__facts[data-tone='attention'] [data-fact='remaining'] .structure-qualification__fact-value {
+  .structure-composition__facts[data-tone='attention'] [data-fact='remaining'] .structure-dialog-facts__fact-value {
     color: var(--color-attention);
   }
 

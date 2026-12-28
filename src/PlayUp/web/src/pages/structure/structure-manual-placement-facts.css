@@ -1,13 +1,11 @@
 @layer playup-base, ds, theme, recipes, pages;
 
 @layer pages {
-  .structure-manual-placement__facts[data-tone='attention']
-    [data-fact='occupied']
-    .structure-qualification__fact-value {
+  .structure-manual-placement__facts[data-tone='attention'] [data-fact='occupied'] .structure-dialog-facts__fact-value {
     color: var(--color-attention);
   }
 
-  .structure-manual-placement__facts[data-tone='success'] [data-fact='occupied'] .structure-qualification__fact-value {
+  .structure-manual-placement__facts[data-tone='success'] [data-fact='occupied'] .structure-dialog-facts__fact-value {
     color: var(--color-success);
   }
 }

@@ -114,9 +114,7 @@ function groupBPlace(partial: Partial<SchematicCase> = {}): SchematicCase {
 function batchFactValue(key: string): string {
   return (
     document
-      .querySelector(
-        `[data-fact="${key}"] .structure-qualification__fact-value`,
-      )
+      .querySelector(`[data-fact="${key}"] .structure-dialog-facts__fact-value`)
       ?.textContent?.trim() ?? ''
   );
 }

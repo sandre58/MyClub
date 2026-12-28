@@ -22,25 +22,25 @@ export function SortiesWhoWhereFlow({
   destination: ReactNode;
 }) {
   return (
-    <div className="structure-qualification__flow">
+    <div className="structure-intent-editor__flow">
       <section
-        className="structure-qualification__flow-block"
+        className="structure-intent-editor__flow-block"
         data-role="source"
         aria-label={sourceLabel}
       >
         {source}
       </section>
       <div
-        className="structure-qualification__flow-connector"
+        className="structure-intent-editor__flow-connector"
         role="presentation"
       >
-        <span className="structure-qualification__flow-connector-label">
+        <span className="structure-intent-editor__flow-connector-label">
           {feedsLabel}
         </span>
         <ChevronDownIcon size="md" aria-hidden="true" />
       </div>
       <section
-        className="structure-qualification__flow-block"
+        className="structure-intent-editor__flow-block"
         data-role="destination"
         aria-label={destinationLabel}
       >

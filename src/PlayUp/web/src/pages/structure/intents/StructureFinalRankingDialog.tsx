@@ -11,19 +11,17 @@ import {
   replaceStageFinalRankingRules,
 } from '../../../api';
 import { Alert, Button } from '@myclub/design-system';
-import { ConfirmDialog } from '@myclub/design-system';
-import { Dialog } from '@myclub/design-system';
 import { DropDownButton } from '@myclub/design-system';
 import { InputNumber } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import {
-  CheckIcon,
   EmptySelectionIcon,
   PlusIcon,
   StructureIcon,
   TrashIcon,
 } from '../../../playup-ui/icons/contentIcons';
-import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
+import { StructureIntentEditorShell } from './StructureIntentEditorShell';
+import { StructureIntentFiguresBanner } from './StructureIntentFiguresBanner';
 import { ToastToneIcon } from '@myclub/design-system';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
@@ -35,12 +33,7 @@ import type {
   StageBracketPair,
   StageRound,
 } from '../../../types';
-import {
-  EmptyState,
-  LoadingState,
-  MutationError,
-  PendingLabel,
-} from '../../../ui';
+import { EmptyState, LoadingState, MutationError } from '../../../ui';
 import { scheduleStructureRefresh } from '../shared/structureInvalidation';
 import { ordinalRankSuffix } from '../../../model/structure/intents/structureQualificationDraft';
 import {
@@ -221,92 +214,71 @@ export function StructureFinalRankingDialog({
     return map;
   }, [sourceOptions]);
 
+  const footerStatus =
+    mutation.isError || saveBlockedReason || nonContiguous ? (
+      <>
+        {mutation.isError ? (
+          <MutationError error={mutation.error} structureStages={data.stages} />
+        ) : null}
+        {saveBlockedReason ? (
+          <Alert tone="warning" role="status">
+            <p className="structure-intent-editor__hint-line">
+              {saveBlockedReason}
+            </p>
+          </Alert>
+        ) : null}
+        {nonContiguous && !saveBlockedReason ? (
+          <Alert tone="warning" role="status">
+            <p className="structure-intent-editor__hint-line">
+              {t('attribution.nonContiguousWarning')}
+            </p>
+          </Alert>
+        ) : null}
+      </>
+    ) : null;
+
   return (
-    <>
-      <Dialog
-        open={open}
-        onClose={requestClose}
-        title={t('attribution.title', { phase: stage.name })}
-        description={t('attribution.hint')}
-        size="lg"
-        closeLabel={tCommon('close')}
-        closeDisabled={mutation.isPending || discardOpen}
-        trapFocus={!discardOpen}
-        footerStatus={
-          mutation.isError || saveBlockedReason || nonContiguous ? (
-            <>
-              {mutation.isError ? (
-                <MutationError
-                  error={mutation.error}
-                  structureStages={data.stages}
-                />
-              ) : null}
-              {saveBlockedReason ? (
-                <Alert tone="warning" role="status">
-                  <p className="structure-qualification__hint-line">
-                    {saveBlockedReason}
-                  </p>
-                </Alert>
-              ) : null}
-              {nonContiguous && !saveBlockedReason ? (
-                <Alert tone="warning" role="status">
-                  <p className="structure-qualification__hint-line">
-                    {t('attribution.nonContiguousWarning')}
-                  </p>
-                </Alert>
-              ) : null}
-            </>
-          ) : null
-        }
-        footer={
-          <>
-            <Button
-              variant="secondary"
-              disabled={mutation.isPending || discardOpen}
-              onClick={requestClose}
-              icon={<CloseIcon size="sm" />}
-            >
-              {tCommon('cancel')}
-            </Button>
-            <Button
-              variant="primary"
-              disabled={!canSave || !dirty}
-              onClick={() => mutation.mutate()}
-              icon={mutation.isPending ? undefined : <CheckIcon size="sm" />}
-            >
-              {mutation.isPending ? (
-                <PendingLabel>{t('attribution.saving')}</PendingLabel>
-              ) : (
-                t('attribution.save')
-              )}
-            </Button>
-          </>
-        }
-      >
-        <div className="structure-qualification structure-attribution">
-          <div className="structure-qualification__summary" aria-live="polite">
-            <div className="structure-qualification__facts">
-              <div className="structure-qualification__fact structure-qualification__fact--secondary">
-                <span className="structure-qualification__fact-value">
-                  {sessionReady ? cards.length : '—'}
-                </span>
-                <span className="structure-qualification__fact-label">
-                  {t('attribution.factCards', { count: cards.length })}
-                </span>
-              </div>
-              <span
-                className="structure-qualification__fact-rule"
-                aria-hidden="true"
-              />
-              <div className="structure-qualification__fact structure-qualification__fact--primary">
-                <span className="structure-qualification__fact-value">
-                  {sessionReady ? rankTotal : '—'}
-                </span>
-                <span className="structure-qualification__fact-label">
-                  {t('attribution.factRanks', { count: rankTotal })}
-                </span>
-              </div>
-            </div>
+    <StructureIntentEditorShell
+      open={open}
+      onRequestClose={requestClose}
+      title={t('attribution.title', { phase: stage.name })}
+      description={t('attribution.hint')}
+      closeLabel={tCommon('close')}
+      closeDisabled={mutation.isPending || discardOpen}
+      discardOpen={discardOpen}
+      onDiscardCancel={cancelDiscard}
+      onDiscardConfirm={confirmDiscard}
+      discardCopy={{
+        title: tReg('editor.discardTitle'),
+        message: tReg('editor.discardMessage'),
+        confirmLabel: tReg('editor.discardConfirm'),
+        cancelLabel: tCommon('cancel'),
+        closeLabel: tCommon('close'),
+      }}
+      footerStatus={footerStatus}
+      cancelLabel={tCommon('cancel')}
+      saveLabel={t('attribution.save')}
+      savingLabel={t('attribution.saving')}
+      savePending={mutation.isPending}
+      saveDisabled={!canSave}
+      saveDirty={dirty}
+      onSave={() => mutation.mutate()}
+      contentClassName="structure-attribution"
+      figuresBanner={
+        <StructureIntentFiguresBanner
+          facts={[
+            {
+              value: sessionReady ? cards.length : '—',
+              label: t('attribution.factCards', { count: cards.length }),
+              tone: 'secondary',
+            },
+            {
+              value: sessionReady ? rankTotal : '—',
+              label: t('attribution.factRanks', { count: rankTotal }),
+              tone: 'primary',
+            },
+          ]}
+          addAction={
             <DropDownButton
               label={t('attribution.add')}
               aria-label={t('attribution.add')}
@@ -317,63 +289,51 @@ export function StructureFinalRankingDialog({
               align="end"
               onSelect={addSource}
             />
-          </div>
-
-          {!sessionReady ? (
-            <LoadingState size="region" />
-          ) : canRemediate ? (
-            <div className="structure-attribution__body ds-scroll-safe">
-              <ul className="structure-attribution__tiles">
-                {cards.map((card) => (
-                  <li key={card.id}>
-                    <AttributionTile
-                      draft={card}
-                      all={cards}
-                      title={
-                        sourceLabelById.get(card.sourcePairKey.trim()) ??
-                        t('attribution.unknownFixture')
-                      }
-                      knownSourceKeys={knownSourceKeys}
-                      disabled={mutation.isPending}
-                      onChange={updateCard}
-                      onRemove={() => removeCard(card.id)}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : canAddNew ? (
-            <EmptyState
-              variant="idle"
-              icon={<EmptySelectionIcon size="lg" />}
-              title={t('attribution.emptyTitle')}
-            >
-              {t('attribution.emptyBody')}
-            </EmptyState>
-          ) : (
-            <EmptyState
-              variant="idle"
-              icon={<StructureIcon size="lg" />}
-              title={t('attribution.emptyNoPairTitle')}
-            >
-              {t('attribution.emptyNoPairBody')}
-            </EmptyState>
-          )}
+          }
+        />
+      }
+    >
+      {!sessionReady ? (
+        <LoadingState size="region" />
+      ) : canRemediate ? (
+        <div className="structure-attribution__body ds-scroll-safe">
+          <ul className="structure-attribution__tiles">
+            {cards.map((card) => (
+              <li key={card.id}>
+                <AttributionTile
+                  draft={card}
+                  all={cards}
+                  title={
+                    sourceLabelById.get(card.sourcePairKey.trim()) ??
+                    t('attribution.unknownFixture')
+                  }
+                  knownSourceKeys={knownSourceKeys}
+                  disabled={mutation.isPending}
+                  onChange={updateCard}
+                  onRemove={() => removeCard(card.id)}
+                />
+              </li>
+            ))}
+          </ul>
         </div>
-      </Dialog>
-
-      <ConfirmDialog
-        open={discardOpen}
-        title={tReg('editor.discardTitle')}
-        message={tReg('editor.discardMessage')}
-        confirmLabel={tReg('editor.discardConfirm')}
-        cancelLabel={tCommon('cancel')}
-        closeLabel={tCommon('close')}
-        danger
-        onCancel={cancelDiscard}
-        onConfirm={confirmDiscard}
-      />
-    </>
+      ) : canAddNew ? (
+        <EmptyState
+          variant="idle"
+          icon={<EmptySelectionIcon size="lg" />}
+          title={t('attribution.emptyTitle')}
+        >
+          {t('attribution.emptyBody')}
+        </EmptyState>
+      ) : (
+        <EmptyState
+          variant="idle"
+          icon={<StructureIcon size="lg" />}
+          title={t('attribution.emptyNoPairTitle')}
+        >
+          {t('attribution.emptyNoPairBody')}
+        </EmptyState>
+      )}
+    </StructureIntentEditorShell>
   );
 }
 
@@ -415,7 +375,7 @@ function AttributionTile({
         {statusMessage ? (
           <Tooltip content={statusMessage}>
             <span
-              className="structure-qualification__blocking-mark"
+              className="structure-intent-editor__blocking-mark"
               aria-label={statusMessage}
             >
               <ToastToneIcon tone="attention" size="sm" />
@@ -476,7 +436,7 @@ function AttributionTile({
 
       <Button
         variant="ghost"
-        className="ds-btn--destructive structure-qualification__trash"
+        className="ds-btn--destructive structure-intent-editor__trash"
         iconOnly
         aria-label={t('attribution.remove')}
         disabled={disabled}

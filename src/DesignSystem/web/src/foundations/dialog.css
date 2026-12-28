@@ -69,6 +69,18 @@
   max-height: min(92vh, 52rem);
 }
 
+.ds-dialog[data-height='fixed'] .ds-dialog__panel {
+  height: min(92vh, 52rem);
+  max-height: min(92vh, 52rem);
+}
+
+.ds-dialog[data-height='fixed'] .ds-dialog__body {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .ds-dialog[data-open='true'] .ds-dialog__panel {
   opacity: 1;
   transform: translateY(0);

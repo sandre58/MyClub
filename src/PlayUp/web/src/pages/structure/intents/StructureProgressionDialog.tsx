@@ -18,24 +18,19 @@ import {
   replaceStageProgressionRules,
 } from '../../../api';
 import { Alert, Button } from '@myclub/design-system';
-import { ConfirmDialog } from '@myclub/design-system';
-import { Dialog } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import { ToastToneIcon } from '@myclub/design-system';
 import {
-  CheckIcon,
   CupFormatIcon,
   EmptySelectionIcon,
   PlusIcon,
   StructureIcon,
   StructureIssueIcon,
-  TrashIcon,
   TrophyIcon,
 } from '../../../playup-ui/icons/contentIcons';
-import {
-  ChevronDownIcon,
-  CloseIcon,
-} from '../../../playup-ui/icons/shellIcons';
+import { StructureIntentEditorShell } from './StructureIntentEditorShell';
+import { StructureIntentExpandableRow } from './StructureIntentExpandableRow';
+import { StructureIntentFiguresBanner } from './StructureIntentFiguresBanner';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
 import { useDiscardConfirm } from '@myclub/design-system';
@@ -46,12 +41,7 @@ import type {
   StructureStageHubSummary,
   StructureView,
 } from '../../../types';
-import {
-  EmptyState,
-  LoadingState,
-  MutationError,
-  PendingLabel,
-} from '../../../ui';
+import { EmptyState, LoadingState, MutationError } from '../../../ui';
 import { persistentStructureMutationSotHref } from '../../../persistentStructureMutationSot';
 import {
   StructureProgressionIntentEditor,
@@ -473,112 +463,91 @@ export function StructureProgressionDialog({
     ? (stageNameById.get(contextDestinationId) ?? contextDestinationId)
     : null;
 
+  const footerStatus =
+    mutation.isError || overCapacityWarnings.length > 0 || saveBlockedReason ? (
+      <>
+        {mutation.isError ? (
+          <MutationError
+            error={mutation.error}
+            structureStages={data.stages}
+            sotHref={persistentStructureMutationSotHref(
+              mutation.error,
+              data.competitionId,
+            )}
+          />
+        ) : null}
+        {saveBlockedReason ? (
+          <Alert tone="danger" role="alert">
+            <p className="structure-intent-editor__hint-line">
+              {saveBlockedReason}
+            </p>
+          </Alert>
+        ) : null}
+        {overCapacityWarnings.length > 0 ? (
+          <Alert tone="warning" role="status">
+            {overCapacityWarnings.map((warning) => (
+              <p
+                key={warning.stageId}
+                className="structure-intent-editor__hint-line"
+              >
+                {t('progression.overCapacityWarning', {
+                  count: warning.count,
+                  capacity: warning.capacity,
+                  phase: warning.phase,
+                  draft: warning.draft,
+                })}
+              </p>
+            ))}
+          </Alert>
+        ) : null}
+      </>
+    ) : null;
+
   return (
-    <>
-      <Dialog
-        open={open}
-        onClose={requestClose}
-        title={t('progression.title', { phase: stage.name })}
-        description={
-          contextDestinationName
-            ? t('progression.hintFromDestination', { source: stage.name })
-            : t('progression.hint')
-        }
-        size="lg"
-        closeLabel={tCommon('close')}
-        closeDisabled={mutation.isPending || discardOpen}
-        trapFocus={!discardOpen}
-        footerStatus={
-          mutation.isError ||
-          overCapacityWarnings.length > 0 ||
-          saveBlockedReason ? (
-            <>
-              {mutation.isError ? (
-                <MutationError
-                  error={mutation.error}
-                  structureStages={data.stages}
-                  sotHref={persistentStructureMutationSotHref(
-                    mutation.error,
-                    data.competitionId,
-                  )}
-                />
-              ) : null}
-              {saveBlockedReason ? (
-                <Alert tone="danger" role="alert">
-                  <p className="structure-qualification__hint-line">
-                    {saveBlockedReason}
-                  </p>
-                </Alert>
-              ) : null}
-              {overCapacityWarnings.length > 0 ? (
-                <Alert tone="warning" role="status">
-                  {overCapacityWarnings.map((warning) => (
-                    <p
-                      key={warning.stageId}
-                      className="structure-qualification__hint-line"
-                    >
-                      {t('progression.overCapacityWarning', {
-                        count: warning.count,
-                        capacity: warning.capacity,
-                        phase: warning.phase,
-                        draft: warning.draft,
-                      })}
-                    </p>
-                  ))}
-                </Alert>
-              ) : null}
-            </>
-          ) : null
-        }
-        footer={
-          <>
-            <Button
-              variant="secondary"
-              disabled={mutation.isPending || discardOpen}
-              onClick={requestClose}
-              icon={<CloseIcon size="sm" />}
-            >
-              {tCommon('cancel')}
-            </Button>
-            <Button
-              variant="primary"
-              disabled={!canSave || !dirty}
-              onClick={() => mutation.mutate()}
-              icon={mutation.isPending ? undefined : <CheckIcon size="sm" />}
-            >
-              {mutation.isPending ? (
-                <PendingLabel>{t('progression.saving')}</PendingLabel>
-              ) : (
-                t('progression.save')
-              )}
-            </Button>
-          </>
-        }
-      >
-        <div className="structure-qualification structure-progression">
-          <div className="structure-qualification__summary" aria-live="polite">
-            <div className="structure-qualification__facts">
-              <div className="structure-qualification__fact structure-qualification__fact--secondary">
-                <span className="structure-qualification__fact-value">
-                  {sessionReady ? intents.length : '—'}
-                </span>
-                <span className="structure-qualification__fact-label">
-                  {t('progression.factRules', { count: intents.length })}
-                </span>
-              </div>
-              <span
-                className="structure-qualification__fact-rule"
-                aria-hidden="true"
-              />
-              <div className="structure-qualification__fact structure-qualification__fact--primary">
-                <span className="structure-qualification__fact-value">
-                  {sessionReady ? pathTotal : '—'}
-                </span>
-                <span className="structure-qualification__fact-label">
-                  {t('progression.factEntries', { count: pathTotal })}
-                </span>
-              </div>
-            </div>
+    <StructureIntentEditorShell
+      open={open}
+      onRequestClose={requestClose}
+      title={t('progression.title', { phase: stage.name })}
+      description={
+        contextDestinationName
+          ? t('progression.hintFromDestination', { source: stage.name })
+          : t('progression.hint')
+      }
+      closeLabel={tCommon('close')}
+      closeDisabled={mutation.isPending || discardOpen}
+      discardOpen={discardOpen}
+      onDiscardCancel={cancelDiscard}
+      onDiscardConfirm={confirmDiscard}
+      discardCopy={{
+        title: tReg('editor.discardTitle'),
+        message: tReg('editor.discardMessage'),
+        confirmLabel: tReg('editor.discardConfirm'),
+        cancelLabel: tCommon('cancel'),
+        closeLabel: tCommon('close'),
+      }}
+      footerStatus={footerStatus}
+      cancelLabel={tCommon('cancel')}
+      saveLabel={t('progression.save')}
+      savingLabel={t('progression.saving')}
+      savePending={mutation.isPending}
+      saveDisabled={!canSave}
+      saveDirty={dirty}
+      onSave={() => mutation.mutate()}
+      figuresBanner={
+        <StructureIntentFiguresBanner
+          facts={[
+            {
+              value: sessionReady ? intents.length : '—',
+              label: t('progression.factRules', { count: intents.length }),
+              tone: 'secondary',
+            },
+            {
+              value: sessionReady ? pathTotal : '—',
+              label: t('progression.factEntries', { count: pathTotal }),
+              tone: 'primary',
+            },
+          ]}
+          addAction={
             <Button
               variant="primary"
               disabled={!sessionReady || !canAuthor || mutation.isPending}
@@ -587,264 +556,189 @@ export function StructureProgressionDialog({
             >
               {t('progression.add')}
             </Button>
-          </div>
-
-          {sessionReady &&
-          (missingDestinationCount > 0 || hostDanglingEcho.length > 0) ? (
-            <Alert tone="danger" role="status">
-              {missingDestinationCount > 0 ? (
-                <p className="structure-qualification__hint-line">
-                  {t('progression.missingDestinationsAlert', {
-                    count: missingDestinationCount,
-                  })}
-                </p>
-              ) : null}
-              {hostDanglingEcho.length > 0 ? (
-                <p
-                  className={
-                    missingDestinationCount > 0
-                      ? 'structure-qualification__hint-line structure-qualification__hint-echo'
-                      : 'structure-qualification__hint-line'
-                  }
-                >
-                  {hostDanglingEcho.join(' · ')}
-                </p>
-              ) : null}
-            </Alert>
-          ) : null}
-
-          {!sessionReady ? (
-            <LoadingState size="region" />
-          ) : !canAuthor ? (
-            <EmptyState
-              variant="idle"
-              icon={<StructureIcon size="lg" />}
-              title={t('progression.emptyNoPeerTitle')}
-            >
-              {t('progression.emptyNoPeerBody')}
-            </EmptyState>
-          ) : intents.length === 0 ? (
-            <EmptyState
-              variant="idle"
-              icon={<EmptySelectionIcon size="lg" />}
-              title={t('progression.emptyTitle')}
-            >
-              {t('progression.emptyBody')}
-            </EmptyState>
-          ) : (
-            <ul className="structure-qualification__list ds-scroll-safe">
-              {intents.map((intent) => {
-                const isExpanded = expandedId === intent.id;
-                const who =
-                  summarizeIntentWho(intent, t) || t('progression.newPath');
-                const destId = intent.destinationStageId.trim();
-                const missingDest = isMissingDestinationStage(
-                  destId,
-                  stageById,
-                );
-                const destName = missingDest
-                  ? t('progression.missingDestinationPhase')
-                  : (stageNameById.get(destId) ?? destId);
-                const filledSlots = (
-                  placeMapKeys(intent)?.keys ?? intent.destinationSlotKeys
-                ).filter((k) => k.trim());
-                const expandN =
-                  expandCount(intent) || expandContribution(intent);
-                // Form-only Champ/Swiss: no slot map — avoid filled/count "0/N places".
-                const where =
-                  intent.targetKind === 'population' && destId
+          }
+        />
+      }
+      bannerAlert={
+        sessionReady &&
+        (missingDestinationCount > 0 || hostDanglingEcho.length > 0) ? (
+          <Alert tone="danger" role="status">
+            {missingDestinationCount > 0 ? (
+              <p className="structure-intent-editor__hint-line">
+                {t('progression.missingDestinationsAlert', {
+                  count: missingDestinationCount,
+                })}
+              </p>
+            ) : null}
+            {hostDanglingEcho.length > 0 ? (
+              <p
+                className={
+                  missingDestinationCount > 0
+                    ? 'structure-intent-editor__hint-line structure-intent-editor__hint-echo'
+                    : 'structure-intent-editor__hint-line'
+                }
+              >
+                {hostDanglingEcho.join(' · ')}
+              </p>
+            ) : null}
+          </Alert>
+        ) : null
+      }
+    >
+      {!sessionReady ? (
+        <LoadingState size="region" />
+      ) : !canAuthor ? (
+        <EmptyState
+          variant="idle"
+          icon={<StructureIcon size="lg" />}
+          title={t('progression.emptyNoPeerTitle')}
+        >
+          {t('progression.emptyNoPeerBody')}
+        </EmptyState>
+      ) : intents.length === 0 ? (
+        <EmptyState
+          variant="idle"
+          icon={<EmptySelectionIcon size="lg" />}
+          title={t('progression.emptyTitle')}
+        >
+          {t('progression.emptyBody')}
+        </EmptyState>
+      ) : (
+        <ul className="structure-intent-editor__list ds-scroll-safe">
+          {intents.map((intent) => {
+            const isExpanded = expandedId === intent.id;
+            const who =
+              summarizeIntentWho(intent, t) || t('progression.newPath');
+            const destId = intent.destinationStageId.trim();
+            const missingDest = isMissingDestinationStage(destId, stageById);
+            const destName = missingDest
+              ? t('progression.missingDestinationPhase')
+              : (stageNameById.get(destId) ?? destId);
+            const filledSlots = (
+              placeMapKeys(intent)?.keys ?? intent.destinationSlotKeys
+            ).filter((k) => k.trim());
+            const expandN = expandCount(intent) || expandContribution(intent);
+            // Form-only Champ/Swiss: no slot map — avoid filled/count "0/N places".
+            const where =
+              intent.targetKind === 'population' && destId
+                ? t('progression.summary.whereCount', {
+                    phase: destName,
+                    count: expandN,
+                  })
+                : intent.targetKind === 'place' &&
+                    intent.destinationForm &&
+                    destId
+                  ? expandN > 0
                     ? t('progression.summary.whereCount', {
                         phase: destName,
                         count: expandN,
                       })
-                    : intent.targetKind === 'place' &&
-                        intent.destinationForm &&
-                        destId
-                      ? expandN > 0
-                        ? t('progression.summary.whereCount', {
-                            phase: destName,
-                            count: expandN,
-                          })
-                        : `→ ${destName}`
-                      : intent.targetKind === 'place' && destId
-                        ? t('progression.summary.wherePlaceMapped', {
-                            phase: destName,
-                            filled: filledSlots.length,
-                            count: expandCount(intent),
-                          })
-                        : intent.targetKind === 'place'
-                          ? t('progression.summary.wherePlaceFallback')
-                          : missingDest
-                            ? `→ ${destName}`
-                            : null;
-                const incompleteReason = incompleteIntentReason(
-                  intent,
-                  intents,
-                  placesLabeledFor(intent),
-                  championshipTerminalRoundId,
-                );
-                const statusMessage =
-                  incompleteReason == null
-                    ? null
-                    : t(`progression.incompleteHint${incompleteReason}`);
+                    : `→ ${destName}`
+                  : intent.targetKind === 'place' && destId
+                    ? t('progression.summary.wherePlaceMapped', {
+                        phase: destName,
+                        filled: filledSlots.length,
+                        count: expandCount(intent),
+                      })
+                    : intent.targetKind === 'place'
+                      ? t('progression.summary.wherePlaceFallback')
+                      : missingDest
+                        ? `→ ${destName}`
+                        : null;
+            const incompleteReason = incompleteIntentReason(
+              intent,
+              intents,
+              placesLabeledFor(intent),
+              championshipTerminalRoundId,
+            );
+            const statusMessage =
+              incompleteReason == null
+                ? null
+                : t(`progression.incompleteHint${incompleteReason}`);
 
-                return (
-                  <li key={intent.id} className="structure-qualification__item">
-                    <div
-                      className={[
-                        'structure-qualification__tile',
-                        'ds-selectable-tile',
-                        missingDest
-                          ? 'structure-qualification__tile--missing-dest'
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                      data-selected={isExpanded ? 'true' : 'false'}
-                    >
-                      <div className="structure-qualification__hit">
-                        <button
-                          type="button"
-                          className="structure-qualification__row"
-                          onClick={() => toggleRow(intent)}
-                          aria-expanded={isExpanded}
+            return (
+              <li key={intent.id} className="structure-intent-editor__item">
+                <StructureIntentExpandableRow
+                  isExpanded={isExpanded}
+                  onToggle={() => toggleRow(intent)}
+                  scopeIcon={
+                    intent.outcome === 'Winner' ? (
+                      <TrophyIcon size="lg" />
+                    ) : (
+                      <CupFormatIcon size="lg" />
+                    )
+                  }
+                  missingDestinationTile={missingDest}
+                  where={where}
+                  whereMissing={missingDest}
+                  whoRow={
+                    <>
+                      {missingDest ? (
+                        <Tooltip
+                          content={t('progression.missingDestinationTooltip', {
+                            id: destId,
+                          })}
                         >
                           <span
-                            className="structure-qualification__scope-icon"
+                            className="structure-intent-editor__blocking-mark"
                             aria-hidden="true"
                           >
-                            {intent.outcome === 'Winner' ? (
-                              <TrophyIcon size="lg" />
-                            ) : (
-                              <CupFormatIcon size="lg" />
-                            )}
+                            <StructureIssueIcon size="sm" />
                           </span>
-                          <span className="structure-qualification__copy">
-                            <span className="structure-qualification__who-row">
-                              {missingDest ? (
-                                <Tooltip
-                                  content={t(
-                                    'progression.missingDestinationTooltip',
-                                    { id: destId },
-                                  )}
-                                >
-                                  <span
-                                    className="structure-qualification__blocking-mark"
-                                    aria-hidden="true"
-                                  >
-                                    <StructureIssueIcon size="sm" />
-                                  </span>
-                                </Tooltip>
-                              ) : incompleteReason != null && statusMessage ? (
-                                <Tooltip content={statusMessage}>
-                                  <span
-                                    className="structure-qualification__blocking-mark"
-                                    aria-hidden="true"
-                                  >
-                                    <ToastToneIcon tone="attention" size="sm" />
-                                  </span>
-                                </Tooltip>
-                              ) : null}
-                              <span className="structure-qualification__who">
-                                {who}
-                              </span>
-                            </span>
-                            {where ? (
-                              <span
-                                className={[
-                                  'structure-qualification__where',
-                                  missingDest
-                                    ? 'structure-qualification__where--missing'
-                                    : null,
-                                ]
-                                  .filter(Boolean)
-                                  .join(' ')}
-                              >
-                                {where}
-                              </span>
-                            ) : null}
-                          </span>
+                        </Tooltip>
+                      ) : incompleteReason != null && statusMessage ? (
+                        <Tooltip content={statusMessage}>
                           <span
-                            className={[
-                              'structure-qualification__chevron',
-                              isExpanded
-                                ? 'structure-qualification__chevron--open'
-                                : null,
-                            ]
-                              .filter(Boolean)
-                              .join(' ')}
+                            className="structure-intent-editor__blocking-mark"
                             aria-hidden="true"
                           >
-                            <ChevronDownIcon size="sm" />
+                            <ToastToneIcon tone="attention" size="sm" />
                           </span>
-                        </button>
-                        <Button
-                          variant="ghost"
-                          className="ds-btn--destructive structure-qualification__trash"
-                          iconOnly
-                          aria-label={t('progression.remove')}
-                          disabled={mutation.isPending}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            removeIntent(intent.id);
-                          }}
-                          icon={<TrashIcon size="sm" />}
-                        />
-                      </div>
-
-                      {isExpanded ? (
-                        <div className="structure-qualification__panel">
-                          <StructureProgressionIntentEditor
-                            draft={intent}
-                            data={data}
-                            sourceStage={stage}
-                            peerStages={peerStages}
-                            rounds={rounds}
-                            playableRounds={playableRounds}
-                            championshipTerminal={championshipTerminal}
-                            bracketPairs={bracketPairs}
-                            roundsLoading={overviewQuery.isLoading}
-                            draftEntriesByDestination={
-                              draftEntriesByDestination
-                            }
-                            openingSwissGrain={
-                              openingSwissGrains.get(intent.id) ?? null
-                            }
-                            onChange={(next) => {
-                              const round = roundById.get(next.roundId);
-                              const count =
-                                expandSourceCount ??
-                                round?.fixtures.length ??
-                                next.expandedPathCount;
-                              updateIntent({
-                                ...next,
-                                roundName: round?.name ?? next.roundName,
-                                expandedPathCount: count,
-                              });
-                            }}
-                          />
-                        </div>
+                        </Tooltip>
                       ) : null}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      </Dialog>
-
-      <ConfirmDialog
-        open={discardOpen}
-        title={tReg('editor.discardTitle')}
-        message={tReg('editor.discardMessage')}
-        confirmLabel={tReg('editor.discardConfirm')}
-        cancelLabel={tCommon('cancel')}
-        closeLabel={tCommon('close')}
-        danger
-        onCancel={cancelDiscard}
-        onConfirm={confirmDiscard}
-      />
-    </>
+                      <span className="structure-intent-editor__who">
+                        {who}
+                      </span>
+                    </>
+                  }
+                  trashLabel={t('progression.remove')}
+                  trashDisabled={mutation.isPending}
+                  onRemove={() => removeIntent(intent.id)}
+                  expandedPanel={
+                    <StructureProgressionIntentEditor
+                      draft={intent}
+                      data={data}
+                      sourceStage={stage}
+                      peerStages={peerStages}
+                      rounds={rounds}
+                      playableRounds={playableRounds}
+                      championshipTerminal={championshipTerminal}
+                      bracketPairs={bracketPairs}
+                      roundsLoading={overviewQuery.isLoading}
+                      draftEntriesByDestination={draftEntriesByDestination}
+                      openingSwissGrain={
+                        openingSwissGrains.get(intent.id) ?? null
+                      }
+                      onChange={(next) => {
+                        const round = roundById.get(next.roundId);
+                        const count =
+                          expandSourceCount ??
+                          round?.fixtures.length ??
+                          next.expandedPathCount;
+                        updateIntent({
+                          ...next,
+                          roundName: round?.name ?? next.roundName,
+                          expandedPathCount: count,
+                        });
+                      }}
+                    />
+                  }
+                />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </StructureIntentEditorShell>
   );
 }

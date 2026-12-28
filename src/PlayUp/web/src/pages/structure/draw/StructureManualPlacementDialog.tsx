@@ -351,6 +351,7 @@ export function StructureManualPlacementDialog({
         })}
         description={t('manualPlacement.lead')}
         size="md"
+        height="fixed"
         closeLabel={tCommon('close')}
         closeDisabled={pending || discardOpen}
         trapFocus={!discardOpen}
@@ -408,31 +409,31 @@ export function StructureManualPlacementDialog({
           </p>
           {canEdit ? (
             <div
-              className="structure-qualification__facts structure-manual-placement__facts"
+              className="structure-dialog-facts__facts structure-manual-placement__facts"
               data-tone={cupStatsTone}
               aria-live="polite"
             >
               <span
-                className="structure-qualification__fact structure-qualification__fact--secondary"
+                className="structure-dialog-facts__fact structure-dialog-facts__fact--secondary"
                 data-fact="places"
               >
-                <span className="structure-qualification__fact-value">1</span>
-                <span className="structure-qualification__fact-label">
+                <span className="structure-dialog-facts__fact-value">1</span>
+                <span className="structure-dialog-facts__fact-label">
                   {t('groupPlacement.factPlaces', { count: 1 })}
                 </span>
               </span>
               <span
-                className="structure-qualification__fact-rule"
+                className="structure-dialog-facts__fact-rule"
                 aria-hidden="true"
               />
               <span
-                className="structure-qualification__fact structure-qualification__fact--primary"
+                className="structure-dialog-facts__fact structure-dialog-facts__fact--primary"
                 data-fact="occupied"
               >
-                <span className="structure-qualification__fact-value">
+                <span className="structure-dialog-facts__fact-value">
                   {cupCheckedCount}
                 </span>
-                <span className="structure-qualification__fact-label">
+                <span className="structure-dialog-facts__fact-label">
                   {t('groupPlacement.factOccupied', { count: cupCheckedCount })}
                 </span>
               </span>

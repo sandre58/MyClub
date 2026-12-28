@@ -27,8 +27,8 @@ describe("Play'Up styles — focus contract", () => {
     );
 
     for (const selector of [
-      'structure-qualification__list',
-      'structure-qualification__place-map',
+      'structure-intent-editor__list',
+      'structure-intent-editor__place-map',
     ]) {
       expect(structureDialogs).toMatch(
         new RegExp(

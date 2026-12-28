@@ -38,7 +38,7 @@ for (const file of tsxFiles) {
     if (allowlist.some((re) => re.test(line))) continue;
     const window = lines.slice(Math.max(0, i - 6), i + 10).join('\n');
     if (familyBMarker.test(window)) continue;
-    if (/['"]structure-qualification__tile['"]/.test(line)) {
+    if (/['"]structure-intent-editor__tile['"]/.test(line)) {
       if (familyBMarker.test(window)) continue;
     }
     violations.push(`${rel}:${i + 1}: ${line.trim()}`);
