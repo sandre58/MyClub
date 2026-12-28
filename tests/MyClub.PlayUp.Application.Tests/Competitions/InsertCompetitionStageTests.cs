@@ -27,15 +27,16 @@ public sealed class InsertCompetitionStageTests
     public void Execute_inserts_before_the_first_stage()
     {
         var competition = CreateCompetition.Execute("Insert-First", _clock);
-        var middle = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Middle"), _clock);
-        var last = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Last"), _clock);
+        var middle = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Middle"), _clock, []);
+        var last = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Last"), _clock, [middle]);
 
         var first = InsertCompetitionStage.Execute(
             competition,
-            StructureIntent.Championship("First"),
+            StructureIntent.Cup(4, "First"),
             middle.Id,
             StageInsertPosition.Before,
-            _clock);
+            _clock,
+            [middle, last]);
 
         competition.StageIds.Should().Equal(first.Id, middle.Id, last.Id);
     }
@@ -44,15 +45,16 @@ public sealed class InsertCompetitionStageTests
     public void Execute_inserts_between_stages()
     {
         var competition = CreateCompetition.Execute("Insert-Middle", _clock);
-        var first = AddCompetitionStage.Execute(competition, StructureIntent.Championship("First"), _clock);
-        var last = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Last"), _clock);
+        var first = AddCompetitionStage.Execute(competition, StructureIntent.Championship("First"), _clock, []);
+        var last = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Last"), _clock, [first]);
 
         var middle = InsertCompetitionStage.Execute(
             competition,
             StructureIntent.Cup(4, "Middle"),
             last.Id,
             StageInsertPosition.Before,
-            _clock);
+            _clock,
+            [first, last]);
 
         competition.StageIds.Should().Equal(first.Id, middle.Id, last.Id);
         middle.Name.Value.Should().Be("Middle");
@@ -62,15 +64,16 @@ public sealed class InsertCompetitionStageTests
     public void Execute_inserts_after_the_last_stage()
     {
         var competition = CreateCompetition.Execute("Insert-Last", _clock);
-        var first = AddCompetitionStage.Execute(competition, StructureIntent.Championship("First"), _clock);
-        var middle = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Middle"), _clock);
+        var first = AddCompetitionStage.Execute(competition, StructureIntent.Championship("First"), _clock, []);
+        var middle = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Middle"), _clock, [first]);
 
         var last = InsertCompetitionStage.Execute(
             competition,
-            StructureIntent.Championship("Last"),
+            StructureIntent.Cup(2, "Last"),
             middle.Id,
             StageInsertPosition.After,
-            _clock);
+            _clock,
+            [first, middle]);
 
         competition.StageIds.Should().Equal(first.Id, middle.Id, last.Id);
     }
@@ -79,7 +82,7 @@ public sealed class InsertCompetitionStageTests
     public void Execute_rejects_unknown_anchor_without_attaching_a_stage()
     {
         var competition = CreateCompetition.Execute("Insert-Anchor", _clock);
-        var only = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Only"), _clock);
+        var only = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Only"), _clock, []);
         var before = competition.StageIds.ToArray();
 
         var act = () => InsertCompetitionStage.Execute(
@@ -87,7 +90,8 @@ public sealed class InsertCompetitionStageTests
             StructureIntent.Championship("Ghost"),
             StageId.New(),
             StageInsertPosition.Before,
-            _clock);
+            _clock,
+            [only]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StageNotInCompetition);
@@ -99,14 +103,15 @@ public sealed class InsertCompetitionStageTests
     public void Execute_rejects_undefined_position_without_attaching_a_stage()
     {
         var competition = CreateCompetition.Execute("Insert-Position", _clock);
-        var only = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Only"), _clock);
+        var only = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Only"), _clock, []);
 
         var act = () => InsertCompetitionStage.Execute(
             competition,
             StructureIntent.Championship("Ghost"),
             only.Id,
             (StageInsertPosition)9,
-            _clock);
+            _clock,
+            [only]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
@@ -121,7 +126,7 @@ public sealed class InsertCompetitionStageTests
     public void Execute_refuses_when_competition_lifecycle_is_closed(CompetitionStatus status)
     {
         var competition = CreateCompetition.Execute($"Insert-{status}", _clock);
-        var only = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Only"), _clock);
+        var only = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Only"), _clock, []);
         AddEntry.Execute(competition, "Alpha", _clock);
         AddEntry.Execute(competition, "Second", _clock);
         Reach(competition, status);
@@ -132,7 +137,8 @@ public sealed class InsertCompetitionStageTests
             StructureIntent.Cup(2, "TooLate"),
             only.Id,
             StageInsertPosition.After,
-            _clock);
+            _clock,
+            [only]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
@@ -144,17 +150,18 @@ public sealed class InsertCompetitionStageTests
     public void Execute_on_Ready_places_the_stage_and_demotes_to_Draft()
     {
         var competition = CreateCompetition.Execute("Insert-Ready", _clock);
-        var anchor = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Anchor"), _clock);
+        var anchor = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Anchor"), _clock, []);
         AddEntry.Execute(competition, "Alpha", _clock);
         AddEntry.Execute(competition, "Second", _clock);
         competition.Prepare(_clock);
 
         var inserted = InsertCompetitionStage.Execute(
             competition,
-            StructureIntent.Championship("Before"),
+            StructureIntent.Cup(2, "Before"),
             anchor.Id,
             StageInsertPosition.Before,
-            _clock);
+            _clock,
+            [anchor]);
 
         competition.Status.Should().Be(CompetitionStatus.Draft);
         competition.StageIds.Should().Equal(inserted.Id, anchor.Id);
@@ -164,17 +171,18 @@ public sealed class InsertCompetitionStageTests
     public void Execute_allows_insert_when_a_stage_is_Ready_and_the_competition_is_Draft()
     {
         var competition = CreateCompetition.Execute("Insert-StageReady", _clock);
-        var ready = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Ready"), _clock);
+        var ready = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Ready"), _clock, []);
         ready.AddMatchday(1, _clock);
         ready.Prepare(_clock);
-        var draft = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Draft"), _clock);
+        var draft = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Draft"), _clock, [ready]);
 
         var inserted = InsertCompetitionStage.Execute(
             competition,
-            StructureIntent.Championship("Between"),
+            StructureIntent.Cup(2, "Between"),
             draft.Id,
             StageInsertPosition.Before,
-            _clock);
+            _clock,
+            [ready, draft]);
 
         competition.Status.Should().Be(CompetitionStatus.Draft);
         ready.Status.Should().Be(StageStatus.Ready);
@@ -185,10 +193,10 @@ public sealed class InsertCompetitionStageTests
     public void Execute_does_not_rewrite_qualification_or_progression_wires()
     {
         var competition = CreateCompetition.Execute("Insert-Wires", _clock);
-        var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Source"), _clock);
+        var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Source"), _clock, []);
         var pair = source.BracketPairs.Should().ContainSingle().Subject;
         source.AddFixture(source.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
-        var destination = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Destination"), _clock);
+        var destination = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Destination"), _clock, [source]);
         AddStageSlot.Execute(destination, competition, "QF1");
 
         ReplaceStageQualificationRules.Execute(
@@ -218,10 +226,11 @@ public sealed class InsertCompetitionStageTests
 
         InsertCompetitionStage.Execute(
             competition,
-            StructureIntent.Championship("Between"),
+            StructureIntent.Groups(2, 2, "Between"),
             destination.Id,
             StageInsertPosition.Before,
-            _clock);
+            _clock,
+            [source, destination]);
 
         source.Regulation.QualificationRules.Should().BeSameAs(qualification);
         source.Regulation.ProgressionRules.Should().BeSameAs(progression);
@@ -235,16 +244,17 @@ public sealed class InsertCompetitionStageTests
     public void AddCompetitionStage_still_appends_after_a_positioned_insert()
     {
         var competition = CreateCompetition.Execute("Append", _clock);
-        var first = AddCompetitionStage.Execute(competition, StructureIntent.Championship("First"), _clock);
-        var last = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Last"), _clock);
+        var first = AddCompetitionStage.Execute(competition, StructureIntent.Championship("First"), _clock, []);
+        var last = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Last"), _clock, [first]);
         var middle = InsertCompetitionStage.Execute(
             competition,
-            StructureIntent.Championship("Middle"),
+            StructureIntent.Groups(2, 2, "Middle"),
             last.Id,
             StageInsertPosition.Before,
-            _clock);
+            _clock,
+            [first, last]);
 
-        var appended = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Appended"), _clock);
+        var appended = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Appended"), _clock, [first, last, middle]);
 
         competition.StageIds.Should().Equal(first.Id, middle.Id, last.Id, appended.Id);
     }

@@ -33,6 +33,7 @@ export type StructureDiagnosticPresentationResult = {
 
 const DANGER_MATRIX_CODES = new Set([
   'CycleDetected',
+  'ParallelRootChampionship',
   'RoutingNondeterminism',
   'OverExtraction',
   'ConfrontationUndecidable',

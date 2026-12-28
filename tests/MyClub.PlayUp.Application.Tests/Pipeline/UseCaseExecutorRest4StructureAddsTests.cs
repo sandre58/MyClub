@@ -281,14 +281,14 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
     public async Task InsertCompetitionStageAsync_adds_saves_once_under_competition_lockAsync()
     {
         var competition = CreateCompetition.Execute("Insert", _clock);
-        var anchor = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Anchor"), _clock);
+        var anchor = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Anchor"), _clock, []);
         var (stages, matches, competitions, unitOfWork) = CreateRepositories();
         SetupCompetitionEnvelope(competitions, stages, matches, unitOfWork, competition, anchor);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
         var (stage, _) = await executor.InsertCompetitionStageAsync(
             competition.Id,
-            StructureIntent.Championship("New"),
+            StructureIntent.Cup(2, "New"),
             anchor.Id,
             StageInsertPosition.After);
 
@@ -301,8 +301,8 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
     public async Task SetCompetitionStageOrderAsync_saves_once_under_competition_lockAsync()
     {
         var competition = CreateCompetition.Execute("Order", _clock);
-        var first = AddCompetitionStage.Execute(competition, StructureIntent.Championship("A"), _clock);
-        var second = AddCompetitionStage.Execute(competition, StructureIntent.Championship("B"), _clock);
+        var first = AddCompetitionStage.Execute(competition, StructureIntent.Championship("A"), _clock, []);
+        var second = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "B"), _clock, [first]);
         var (stages, matches, competitions, unitOfWork) = CreateRepositories();
         SetupCompetitionEnvelope(competitions, stages, matches, unitOfWork, competition, first, second);
 
@@ -361,6 +361,12 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
             .Setup(repository => repository.Add(It.IsAny<Stage>()))
             .Callback<Stage>(loadedStages.Add)
             .Verifiable();
+        stages
+            .Setup(repository => repository.GetByIdsForUpdateAsync(
+                It.IsAny<IReadOnlyList<StageId>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IReadOnlyList<StageId> ids, CancellationToken _) =>
+                [.. loadedStages.Where(stage => ids.Contains(stage.Id))]);
         stages
             .Setup(repository => repository.GetByIdsReadOnlyAsync(
                 It.IsAny<IReadOnlyList<StageId>>(),

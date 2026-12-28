@@ -27,9 +27,9 @@ public sealed class SetCompetitionStageOrderTests
     public void Execute_permutes_stage_ids()
     {
         var competition = CreateCompetition.Execute("Order", _clock);
-        var first = AddCompetitionStage.Execute(competition, StructureIntent.Championship("First"), _clock);
-        var second = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Second"), _clock);
-        var third = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Third"), _clock);
+        var first = AddCompetitionStage.Execute(competition, StructureIntent.Championship("First"), _clock, []);
+        var second = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Second"), _clock, [first]);
+        var third = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2, "Third"), _clock, [first, second]);
 
         SetCompetitionStageOrder.Execute(competition, [third.Id, first.Id, second.Id], _clock);
 
@@ -40,8 +40,8 @@ public sealed class SetCompetitionStageOrderTests
     public void Execute_on_Ready_demotes_when_the_order_changes()
     {
         var competition = CreateCompetition.Execute("Order-Ready", _clock);
-        var first = AddCompetitionStage.Execute(competition, StructureIntent.Championship("First"), _clock);
-        var second = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Second"), _clock);
+        var first = AddCompetitionStage.Execute(competition, StructureIntent.Championship("First"), _clock, []);
+        var second = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Second"), _clock, [first]);
         AddEntry.Execute(competition, "Alpha", _clock);
         AddEntry.Execute(competition, "Second", _clock);
         competition.Prepare(_clock);
@@ -56,10 +56,10 @@ public sealed class SetCompetitionStageOrderTests
     public void Execute_allows_reorder_when_a_stage_is_Ready_and_the_competition_is_Draft()
     {
         var competition = CreateCompetition.Execute("Order-StageReady", _clock);
-        var ready = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Ready"), _clock);
+        var ready = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Ready"), _clock, []);
         ready.AddMatchday(1, _clock);
         ready.Prepare(_clock);
-        var draft = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Draft"), _clock);
+        var draft = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Draft"), _clock, [ready]);
 
         SetCompetitionStageOrder.Execute(competition, [draft.Id, ready.Id], _clock);
 
@@ -72,7 +72,7 @@ public sealed class SetCompetitionStageOrderTests
     public void Execute_same_order_on_Ready_is_a_noop()
     {
         var competition = CreateCompetition.Execute("Order-Noop", _clock);
-        var only = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Only"), _clock);
+        var only = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Only"), _clock, []);
         AddEntry.Execute(competition, "Alpha", _clock);
         AddEntry.Execute(competition, "Second", _clock);
         competition.Prepare(_clock);
@@ -87,7 +87,7 @@ public sealed class SetCompetitionStageOrderTests
     public void Execute_rejects_a_non_permutation_without_changing_order()
     {
         var competition = CreateCompetition.Execute("Order-Bad", _clock);
-        var only = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Only"), _clock);
+        var only = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Only"), _clock, []);
 
         var act = () => SetCompetitionStageOrder.Execute(
             competition,
@@ -107,8 +107,8 @@ public sealed class SetCompetitionStageOrderTests
     public void Execute_refuses_when_competition_lifecycle_is_closed(CompetitionStatus status)
     {
         var competition = CreateCompetition.Execute($"Order-{status}", _clock);
-        var first = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "First"), _clock);
-        var second = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Second"), _clock);
+        var first = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "First"), _clock, []);
+        var second = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Second"), _clock, [first]);
         AddEntry.Execute(competition, "Alpha", _clock);
         AddEntry.Execute(competition, "Second", _clock);
         competition.Prepare(_clock);
@@ -142,10 +142,10 @@ public sealed class SetCompetitionStageOrderTests
     public void Execute_does_not_rewrite_qualification_or_progression_wires()
     {
         var competition = CreateCompetition.Execute("Order-Wires", _clock);
-        var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Source"), _clock);
+        var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Source"), _clock, []);
         var pair = source.BracketPairs.Should().ContainSingle().Subject;
         source.AddFixture(source.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
-        var destination = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Destination"), _clock);
+        var destination = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Destination"), _clock, [source]);
         AddStageSlot.Execute(destination, competition, "QF1");
 
         ReplaceStageQualificationRules.Execute(

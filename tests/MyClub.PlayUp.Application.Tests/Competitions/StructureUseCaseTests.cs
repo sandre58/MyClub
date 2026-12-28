@@ -257,18 +257,19 @@ public sealed class StructureUseCaseTests
     public void AddCompetitionStage_materializes_a_cup_tree_after_an_existing_stage()
     {
         var competition = CreateCompetition.Execute("Cup-Tree-Birth", _clock);
-        _ = ConfigureStructure.Execute(
+        var groups = ConfigureStructure.Execute(
             competition,
             null,
             StructureIntent.Groups(2, 2, "Groups"),
             _clock,
             [],
-            TestStageDraws.Empty);
+            TestStageDraws.Empty).Stage;
 
         var knockout = AddCompetitionStage.Execute(
             competition,
             StructureIntent.CupTree(4, 3, false, "Knockout"),
-            _clock);
+            _clock,
+            [groups]);
 
         knockout.CupShape.Should().NotBeNull();
         knockout.Slots.Should().NotBeEmpty();

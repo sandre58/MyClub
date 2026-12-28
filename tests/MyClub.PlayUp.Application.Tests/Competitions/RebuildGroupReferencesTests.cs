@@ -260,14 +260,14 @@ public sealed class RebuildGroupReferencesTests
                 [],
                 TestStageDraws.Empty)
             .Stage;
-        var cup = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Cup"), _clock);
+        var cup = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Cup"), _clock, [groups]);
         return (competition, groups, cup);
     }
 
     private (Competition Competition, Stage Groups, Stage League) GroupsThenLeague(int groupCount)
     {
-        var (competition, groups, _) = GroupsThenCup(groupCount);
-        var league = AddCompetitionStage.Execute(competition, StructureIntent.Championship("League"), _clock);
+        var (competition, groups, cup) = GroupsThenCup(groupCount);
+        var league = AddCompetitionStage.Execute(competition, StructureIntent.Championship("League"), _clock, [groups, cup]);
         return (competition, groups, league);
     }
 
@@ -285,7 +285,8 @@ public sealed class RebuildGroupReferencesTests
         var groups = AddCompetitionStage.Execute(
             competition,
             StructureIntent.Groups([.. Enumerable.Repeat(2, groupCount)], "Groups"),
-            _clock);
+            _clock,
+            [league]);
         return (competition, league, groups);
     }
 }

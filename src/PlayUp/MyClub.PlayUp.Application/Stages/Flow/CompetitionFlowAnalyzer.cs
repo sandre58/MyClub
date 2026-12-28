@@ -6,6 +6,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
@@ -39,6 +40,9 @@ public static class CompetitionFlowAnalyzer
 
     /// <summary>Topology: non-entry phase has no inbound Qual/Prog and no affectation (Signal).</summary>
     public const string NonRootUnfed = "NonRootUnfed";
+
+    /// <summary>Topology: two or more root championship phases share competition entry composition (V1 gate).</summary>
+    public const string ParallelRootChampionship = "ParallelRootChampionship";
 
     /// <summary>Topology: routing ambiguity outside WhoFeeds slot taxonomy.</summary>
     public const string RoutingNondeterminism = "RoutingNondeterminism";
@@ -177,6 +181,7 @@ public static class CompetitionFlowAnalyzer
         AppendNonRootUnfed(stages, entryStageId, diagnostics);
         AppendRoutingNondeterminism(stages, drawsByStage, diagnostics);
         AppendMissingQualificationSourceGroups(stages, diagnostics);
+        AppendParallelRootChampionships(stages, diagnostics);
         return diagnostics;
     }
 
@@ -472,8 +477,28 @@ public static class CompetitionFlowAnalyzer
             SameSourcePair => false,
             OverExtraction => true,
             ConfrontationUndecidable => true,
+            ParallelRootChampionship => true,
             _ => false
         };
+
+    private static void AppendParallelRootChampionships(
+        IReadOnlyList<Stage> stages,
+        List<CompetitionFlowDiagnostic> diagnostics)
+    {
+        if (!ParallelRootChampionshipGuard.HasViolation(stages))
+        {
+            return;
+        }
+
+        foreach (var stage in stages)
+        {
+            if (StructureSkeleton.InferFormat(stage) is StructureFormatKind.Championship
+                && StructureStageInboundTopology.IsRootComposition(stage, stages))
+            {
+                diagnostics.Add(new CompetitionFlowDiagnostic(ParallelRootChampionship, stage.Id.Value));
+            }
+        }
+    }
 
     private static void AppendMissingQualificationSourceGroups(
         IReadOnlyList<Stage> stages,

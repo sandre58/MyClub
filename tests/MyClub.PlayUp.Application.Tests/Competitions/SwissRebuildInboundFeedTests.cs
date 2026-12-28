@@ -30,7 +30,7 @@ public sealed class SwissRebuildInboundFeedTests
                 [],
                 TestStageDraws.Empty)
             .Stage;
-        var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Cup"), _clock);
+        var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Cup"), _clock, [swiss]);
         swiss.Slots.Should().NotBeEmpty();
         var pair = source.BracketPairs[0];
         CompetitionInboundFeeds.ReplaceProgressionRules(

@@ -458,16 +458,20 @@ public sealed class StructureHubNextStepResolverContractTests
 
         PrepareStage.Execute(ready, new[] { ready }.DrawsByStage(), [ready], _clock);
 
-        var running = Stage.Create(competition.Id, new StageName("Running"), SampleRegulations.Standard(), _clock);
-        running.AddMatchday(1, _clock);
-        competition.AddStage(running.Id, _clock);
-        foreach (var entry in competition.Entries)
-        {
-            running.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
-        }
+        var running = AddCompetitionStage.Execute(
+            competition,
+            StructureIntent.Groups(2, 2, "Running"),
+            _clock,
+            [ready]);
+        ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(
+            competition,
+            running,
+            [ready, running],
+            _clock);
 
         PrepareStage.Execute(running, new[] { ready, running }.DrawsByStage(), [ready, running], _clock);
         running.Start(_clock, []);
+        running.Complete(_clock);
 
         return (competition, [ready, running]);
     }

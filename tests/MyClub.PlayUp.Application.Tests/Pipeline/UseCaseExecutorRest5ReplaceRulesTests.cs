@@ -491,8 +491,8 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     private QualificationScenario CreateQualificationPair()
     {
         var competition = CreateCompetition.Execute("Qualif replace", _clock);
-        var league = AddCompetitionStage.Execute(competition, StructureIntent.Championship("League"), _clock);
-        var terminal = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Terminal"), _clock);
+        var league = AddCompetitionStage.Execute(competition, StructureIntent.Championship("League"), _clock, []);
+        var terminal = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Terminal"), _clock, [league]);
         terminal.AddSlot("Champ");
         return new QualificationScenario(competition, league, terminal);
     }

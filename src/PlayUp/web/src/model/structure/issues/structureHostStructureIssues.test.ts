@@ -18,6 +18,7 @@ const HOST_STRUCTURE_ISSUE_CODES = [
   'SlotFeedMissing',
   'ConfrontationUndecidable',
   'CycleDetected',
+  'ParallelRootChampionship',
   'NonRootUnfed',
   'RoutingNondeterminism',
   'OverCapacityEdge',

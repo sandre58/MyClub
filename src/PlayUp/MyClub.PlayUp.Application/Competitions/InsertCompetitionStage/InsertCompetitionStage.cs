@@ -29,17 +29,20 @@ public static class InsertCompetitionStage
     /// <param name="anchorStageId">Existing stage the new stage is positioned against.</param>
     /// <param name="position">Before or after the anchor.</param>
     /// <param name="clock">Clock for domain events.</param>
+    /// <param name="competitionStages">Existing stages when validating parallel root championships; omit or pass an incomplete list to skip that guard.</param>
     /// <returns>The new structured stage (caller must persist in one SaveChanges).</returns>
     public static Stage Execute(
         Competition competition,
         StructureIntent intent,
         StageId anchorStageId,
         StageInsertPosition position,
-        IClock clock)
+        IClock clock,
+        IReadOnlyList<Stage>? competitionStages = null)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(clock);
+        competitionStages ??= [];
         EnsureStructureMutable(competition);
 
         if (!Enum.IsDefined(position))
@@ -57,7 +60,7 @@ public static class InsertCompetitionStage
         }
 
         var existing = competition.StageIds.ToArray();
-        var stage = AddCompetitionStage.Execute(competition, intent, clock);
+        var stage = AddCompetitionStage.Execute(competition, intent, clock, competitionStages);
         competition.SetStageOrder(Place(existing, stage.Id, anchorStageId, position), clock);
         return stage;
     }

@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
@@ -26,12 +27,20 @@ public static class AddCompetitionStage
     /// <param name="competition">Owning competition.</param>
     /// <param name="intent">Validated format intent (name + kind + skeleton params).</param>
     /// <param name="clock">Clock for domain events.</param>
+    /// <param name="competitionStages">Existing stages when validating parallel root championships; omit or pass an incomplete list to skip that guard.</param>
     /// <returns>The new structured stage (caller must persist in one SaveChanges).</returns>
-    public static Stage Execute(Competition competition, StructureIntent intent, IClock clock)
+    public static Stage Execute(
+        Competition competition,
+        StructureIntent intent,
+        IClock clock,
+        IReadOnlyList<Stage>? competitionStages = null)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(clock);
+        competitionStages ??= [];
+        var canValidateParallelRootChampionship =
+            competition.StageIds.Count == 0 || competitionStages.Count == competition.StageIds.Count;
 
         if (!competition.Capabilities.CanChangeStructure)
         {
@@ -47,7 +56,15 @@ public static class AddCompetitionStage
             StageRegulation.MaterializeFrom(competition.Regulation, isClassifying),
             DefaultsBinding.AllBound(isClassifying),
             clock);
+        if (intent.Format is StructureFormatKind.Championship && canValidateParallelRootChampionship)
+        {
+            ParallelRootChampionshipGuard.EnsureChampionshipBirthAllowed(competitionStages);
+        }
+
         competition.AddStage(stage.Id, clock);
+        var allStages = new List<Stage>(competitionStages.Count + 1);
+        allStages.AddRange(competitionStages);
+        allStages.Add(stage);
         StructureSkeleton.Apply(
             competition,
             stage,
@@ -56,7 +73,8 @@ public static class AddCompetitionStage
             competition.Regulation.EntryRules,
             competition.Regulation.StandingRules,
             clock,
-            [stage]);
+            allStages);
+
         return stage;
     }
 }
