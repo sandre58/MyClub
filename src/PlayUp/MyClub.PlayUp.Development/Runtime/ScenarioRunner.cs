@@ -46,6 +46,15 @@ public sealed class ScenarioRunner(
     }
 
     /// <summary>
+    /// Ensures none of the requested scenarios are already present. Call before seeding without <c>--reset</c>.
+    /// </summary>
+    /// <param name="specs">Scenario seed specs.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task that completes when the workspace can accept the specs.</returns>
+    public Task EnsureAbsentAsync(IEnumerable<SeedSpec> specs, CancellationToken cancellationToken = default) =>
+        SeedPresence.EnsureAbsentAsync(_scopeFactory, workspaceSeed, specs, cancellationToken);
+
+    /// <summary>
     /// Runs scenarios in order (no reset). Fail-fast.
     /// </summary>
     /// <param name="specs">Scenario seed specs.</param>
