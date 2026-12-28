@@ -127,9 +127,7 @@ function fact(key: string): HTMLElement {
 }
 
 function factPart(key: string, part: 'value' | 'label'): HTMLElement {
-  const node = fact(key).querySelector(
-    `.structure-qualification__fact-${part}`,
-  );
+  const node = fact(key).querySelector(`.structure-dialog-facts__fact-${part}`);
   if (!(node instanceof HTMLElement)) {
     throw new Error(`missing fact ${part} ${key}`);
   }
@@ -222,33 +220,33 @@ describe('StructureCompositionDialog', () => {
     expect(fact('places')).toHaveTextContent('8');
     expect(fact('places')).toHaveTextContent('places');
     expect(fact('places')).toHaveClass(
-      'structure-qualification__fact--secondary',
+      'structure-dialog-facts__fact--secondary',
     );
     expect(fact('places')).not.toHaveClass(
-      'structure-qualification__fact--primary',
+      'structure-dialog-facts__fact--primary',
     );
     expect(fact('selected')).toHaveTextContent('1');
     expect(fact('selected')).toHaveTextContent('sélectionnée');
     expect(fact('selected')).toHaveClass(
-      'structure-qualification__fact--primary',
+      'structure-dialog-facts__fact--primary',
     );
     expect(fact('selected')).not.toHaveClass(
-      'structure-qualification__fact--secondary',
+      'structure-dialog-facts__fact--secondary',
     );
     expect(factPart('selected', 'value')).not.toHaveAttribute('data-zero');
     expect(fact('remaining')).toHaveTextContent('4');
     expect(fact('remaining')).toHaveTextContent('restantes');
     expect(fact('remaining')).toHaveClass(
-      'structure-qualification__fact--secondary',
+      'structure-dialog-facts__fact--secondary',
     );
     expect(fact('reserved')).toHaveTextContent('3');
     expect(fact('reserved')).toHaveTextContent('réservées');
     expect(fact('reserved')).not.toHaveTextContent('sources');
     expect(fact('reserved')).toHaveClass(
-      'structure-qualification__fact--secondary',
+      'structure-dialog-facts__fact--secondary',
     );
     expect(fact('reserved')).not.toHaveClass(
-      'structure-qualification__fact--primary',
+      'structure-dialog-facts__fact--primary',
     );
     expect(screen.queryByText('Complet')).not.toBeInTheDocument();
     expect(
@@ -266,21 +264,21 @@ describe('StructureCompositionDialog', () => {
     ).toHaveAttribute('data-tone', 'attention');
     expect(fact('remaining')).toHaveTextContent('4');
     expect(fact('selected')).toHaveClass(
-      'structure-qualification__fact--primary',
+      'structure-dialog-facts__fact--primary',
     );
     expect(fact('selected')).not.toHaveClass(
-      'structure-qualification__fact--secondary',
+      'structure-dialog-facts__fact--secondary',
     );
     expect(factPart('selected', 'value')).toHaveAttribute('data-zero', 'true');
     expect(factPart('selected', 'value')).toHaveTextContent('0');
     expect(factPart('selected', 'label')).not.toHaveAttribute('data-zero');
     const zeroRule = compositionCss.match(
-      /\.structure-composition__facts \[data-fact='selected'\] \.structure-qualification__fact-value\[data-zero='true'\]\s*\{([^}]*)\}/,
+      /\.structure-composition__facts \[data-fact='selected'\] \.structure-dialog-facts__fact-value\[data-zero='true'\]\s*\{([^}]*)\}/,
     );
     expect(zeroRule?.[1]).toMatch(/color:\s*var\(--color-text-secondary\)/);
     expect(zeroRule?.[1]).not.toMatch(/font-size|font-weight|letter-spacing/);
     expect(compositionCss).not.toMatch(
-      /\[data-fact='selected'\].*structure-qualification__fact-label/,
+      /\[data-fact='selected'\].*structure-dialog-facts__fact-label/,
     );
     cleanup();
 
@@ -299,7 +297,7 @@ describe('StructureCompositionDialog', () => {
     expect(fact('remaining')).toHaveTextContent('1');
     expect(fact('remaining')).toHaveTextContent('restante');
     expect(fact('selected')).toHaveClass(
-      'structure-qualification__fact--primary',
+      'structure-dialog-facts__fact--primary',
     );
     expect(screen.queryByText('Complet')).not.toBeInTheDocument();
   });
@@ -315,10 +313,10 @@ describe('StructureCompositionDialog', () => {
     ).toHaveAttribute('data-tone', 'secondary');
     expect(fact('remaining')).toHaveTextContent('0');
     expect(fact('remaining')).toHaveClass(
-      'structure-qualification__fact--secondary',
+      'structure-dialog-facts__fact--secondary',
     );
     expect(fact('selected')).toHaveClass(
-      'structure-qualification__fact--primary',
+      'structure-dialog-facts__fact--primary',
     );
     expect(factPart('selected', 'value')).not.toHaveAttribute('data-zero');
     expect(factPart('remaining', 'value')).not.toHaveAttribute('data-zero');
@@ -347,11 +345,11 @@ describe('StructureCompositionDialog', () => {
     expect(compositionCss).not.toMatch(/data-tone='over'/);
     expect(compositionCss).toMatch(/data-tone='attention'/);
     const attentionRule = compositionCss.match(
-      /\.structure-composition__facts\[data-tone='attention'\] \[data-fact='remaining'\] \.structure-qualification__fact-value\s*\{([^}]*)\}/,
+      /\.structure-composition__facts\[data-tone='attention'\] \[data-fact='remaining'\] \.structure-dialog-facts__fact-value\s*\{([^}]*)\}/,
     );
     expect(attentionRule?.[1]).toMatch(/color:\s*var\(--color-attention\)/);
     expect(compositionCss).not.toMatch(
-      /\[data-fact='remaining'\].*structure-qualification__fact-label/,
+      /\[data-fact='remaining'\].*structure-dialog-facts__fact-label/,
     );
   });
 
@@ -503,7 +501,7 @@ describe('StructureCompositionDialog', () => {
     expect(tile).toHaveAttribute('aria-checked', 'false');
     expect(tile.querySelector('.ds-choice-tile__check')).toBeNull();
     expect(fact('selected')).toHaveClass(
-      'structure-qualification__fact--primary',
+      'structure-dialog-facts__fact--primary',
     );
     expect(factPart('selected', 'value')).toHaveAttribute('data-zero', 'true');
 
@@ -511,7 +509,7 @@ describe('StructureCompositionDialog', () => {
     expect(tile).toHaveAttribute('aria-checked', 'true');
     expect(tile.querySelector('.ds-choice-tile__check')).not.toBeNull();
     expect(fact('selected')).toHaveClass(
-      'structure-qualification__fact--primary',
+      'structure-dialog-facts__fact--primary',
     );
     expect(factPart('selected', 'value')).not.toHaveAttribute('data-zero');
 
@@ -520,7 +518,7 @@ describe('StructureCompositionDialog', () => {
     expect(tile).toHaveAttribute('aria-checked', 'false');
     expect(tile.querySelector('.ds-choice-tile__check')).toBeNull();
     expect(fact('selected')).toHaveClass(
-      'structure-qualification__fact--primary',
+      'structure-dialog-facts__fact--primary',
     );
     expect(factPart('selected', 'value')).toHaveAttribute('data-zero', 'true');
 

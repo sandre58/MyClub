@@ -336,6 +336,7 @@ export function StructureCompositionDialog({
         open={open}
         onClose={requestClose}
         size="lg"
+        height="fixed"
         title={t('composition.title', { phase: stage.name })}
         description={t('composition.lede')}
         closeLabel={tCommon('close')}
@@ -379,7 +380,7 @@ export function StructureCompositionDialog({
         <div className="structure-composition">
           <div className="structure-composition__chrome">
             <div
-              className="structure-qualification__facts structure-composition__facts"
+              className="structure-dialog-facts__facts structure-composition__facts"
               data-tone={tone ?? undefined}
               aria-live="polite"
             >
@@ -387,28 +388,28 @@ export function StructureCompositionDialog({
                 <Fragment key={fact.key}>
                   {index > 0 ? (
                     <span
-                      className="structure-qualification__fact-rule"
+                      className="structure-dialog-facts__fact-rule"
                       aria-hidden="true"
                     />
                   ) : null}
                   <span
                     className={[
-                      'structure-qualification__fact',
+                      'structure-dialog-facts__fact',
                       fact.key === 'selected'
-                        ? 'structure-qualification__fact--primary'
-                        : 'structure-qualification__fact--secondary',
+                        ? 'structure-dialog-facts__fact--primary'
+                        : 'structure-dialog-facts__fact--secondary',
                     ].join(' ')}
                     data-fact={fact.key}
                   >
                     <span
-                      className="structure-qualification__fact-value"
+                      className="structure-dialog-facts__fact-value"
                       data-zero={
                         fact.key === 'selected' && k === 0 ? 'true' : undefined
                       }
                     >
                       {fact.value}
                     </span>
-                    <span className="structure-qualification__fact-label">
+                    <span className="structure-dialog-facts__fact-label">
                       {fact.label}
                     </span>
                   </span>

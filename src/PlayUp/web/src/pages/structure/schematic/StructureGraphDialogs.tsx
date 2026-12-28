@@ -278,7 +278,7 @@ export function AddPhaseDialog({
           </Field>
 
           <ChoiceTileGroup
-            className="structure-qualification__scope-tiles"
+            className="structure-dialog-scope-tiles"
             data-count="4"
             aria-label={t('skeleton.phaseType')}
           >
@@ -538,7 +538,7 @@ export function EditSkeletonDialog({
           }}
         >
           <ChoiceTileGroup
-            className="structure-qualification__scope-tiles"
+            className="structure-dialog-scope-tiles"
             data-count="1"
             aria-label={t('skeleton.phaseType')}
           >

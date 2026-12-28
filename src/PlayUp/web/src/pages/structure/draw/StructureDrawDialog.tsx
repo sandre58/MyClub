@@ -464,6 +464,7 @@ export function StructureDrawDialog({
         title={t('fiche.drawWorkflow.title', { phase: stage.name })}
         description={t('regulation.drawExecHeaderHint')}
         size="lg"
+        height="fixed"
         closeLabel={tCommon('close')}
         closeDisabled={busy}
         trapFocus={confirm == null}

@@ -229,7 +229,7 @@ export function DrawRulesDialog({
         >
           <Field label={t('regulation.drawModeLabel')}>
             <ChoiceTileGroup
-              className="structure-qualification__scope-tiles"
+              className="structure-dialog-scope-tiles"
               data-count="1"
               aria-label={t('regulation.drawModeLabel')}
             >

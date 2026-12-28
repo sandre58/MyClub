@@ -44,6 +44,8 @@ shared/ → composition/, draw/, issues/, … → fiche/ → StructurePage.tsx
 
 The phase fiche derives everything it shows from `model/structure/phase/buildPhaseView`, and holds its open dialog in one `PhaseDialog` state.
 
+Shared page components (same folder as their screens, not `playup-ui/`): `pages/structure/intents/StructureIntentEditorShell`, `StructureIntentFiguresBanner`, `StructureIntentExpandableRow` (qualification / progression / final ranking dialog chrome); `pages/teams/TeamIdentityDialog` (add + edit entry identity).
+
 [`src/architecture.contract.test.ts`](../src/architecture.contract.test.ts) enforces these rules.
 
 Do **not** invent other app-level folders (`hooks/`, `services/`, `features/`, `components/`) without an explicit architecture decision.

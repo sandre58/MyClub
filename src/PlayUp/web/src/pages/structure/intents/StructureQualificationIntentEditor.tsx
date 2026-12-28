@@ -125,8 +125,8 @@ function PositionFields({
   const canExpandRange = max == null || fromValue < max;
 
   return (
-    <div className="structure-qualification__positions">
-      <div className="structure-qualification__range">
+    <div className="structure-intent-editor__positions">
+      <div className="structure-intent-editor__range">
         <Field
           label={
             isRange
@@ -154,7 +154,7 @@ function PositionFields({
         </Field>
         {isRange ? (
           <>
-            <span className="structure-qualification__range-sep" aria-hidden>
+            <span className="structure-intent-editor__range-sep" aria-hidden>
               {t('qualification.rangeTo')}
             </span>
             <Field label={'\u00a0'} htmlFor={toId} width="sm">
@@ -176,7 +176,7 @@ function PositionFields({
               <Button
                 variant="ghost"
                 iconOnly
-                className="structure-qualification__range-toggle"
+                className="structure-intent-editor__range-toggle"
                 aria-label={t('qualification.removePositionRange')}
                 aria-pressed="true"
                 onClick={() =>
@@ -191,7 +191,7 @@ function PositionFields({
             <Button
               variant="ghost"
               iconOnly
-              className="structure-qualification__range-toggle"
+              className="structure-intent-editor__range-toggle"
               aria-label={t('qualification.addPositionRange')}
               aria-pressed="false"
               disabled={!canExpandRange}
@@ -209,7 +209,7 @@ function PositionFields({
         )}
       </div>
       {message ? (
-        <p className="structure-qualification__field-hint" role="status">
+        <p className="structure-intent-editor__field-hint" role="status">
           {message}
         </p>
       ) : null}
@@ -414,7 +414,7 @@ export function StructureQualificationIntentEditor({
     draft.sourceKind === 'EachGroup' || draft.sourceKind === 'SingleGroup';
 
   return (
-    <div className="structure-qualification__editor">
+    <div className="structure-intent-editor__editor">
       <SortiesWhoWhereFlow
         sourceLabel={t('qualification.who')}
         destinationLabel={t('qualification.where')}
@@ -422,7 +422,7 @@ export function StructureQualificationIntentEditor({
         source={
           <>
             <ChoiceTileGroup
-              className="structure-qualification__scope-tiles"
+              className="structure-dialog-scope-tiles"
               data-count={String(scopeOptions.length)}
               aria-label={t('qualification.scope')}
             >
@@ -468,7 +468,7 @@ export function StructureQualificationIntentEditor({
             ) : null}
 
             {draft.sourceKind === 'AcrossGroups' ? (
-              <div className="structure-qualification__fields">
+              <div className="structure-intent-editor__fields">
                 <Field
                   label={t('qualification.acrossPlace')}
                   message={t('qualification.acrossPlaceHint', {
@@ -481,7 +481,7 @@ export function StructureQualificationIntentEditor({
                     ),
                   })}
                   htmlFor={acrossId}
-                  className="structure-qualification__control-sm"
+                  className="structure-intent-editor__control-sm"
                 >
                   <InputNumber
                     id={acrossId}
@@ -537,7 +537,7 @@ export function StructureQualificationIntentEditor({
                 />
               </div>
             ) : groupTileSelected && hasGroups ? (
-              <div className="structure-qualification__fields">
+              <div className="structure-intent-editor__fields">
                 <Field label={t('qualification.group')}>
                   <Select
                     options={[
@@ -590,7 +590,7 @@ export function StructureQualificationIntentEditor({
               />
             )}
 
-            <div className="structure-qualification__fields">
+            <div className="structure-intent-editor__fields">
               <Field label={t('qualification.condition')}>
                 <Select
                   options={[
@@ -641,12 +641,12 @@ export function StructureQualificationIntentEditor({
         destination={
           <>
             {peerStages.length === 0 ? (
-              <p className="structure-qualification__field-hint" role="status">
+              <p className="structure-intent-editor__field-hint" role="status">
                 {t('qualification.emptyNoPeerBody')}
               </p>
             ) : (
               <ChoiceTileGroup
-                className="structure-qualification__scope-tiles"
+                className="structure-dialog-scope-tiles"
                 data-count={String(Math.min(peerStages.length, 3))}
                 aria-label={t('qualification.destinationPhase')}
               >
@@ -711,7 +711,7 @@ export function StructureQualificationIntentEditor({
 
             {showKindChoice && destStageId ? (
               <ChoiceTileGroup
-                className="structure-qualification__scope-tiles"
+                className="structure-dialog-scope-tiles"
                 data-count="2"
                 aria-label={t('qualification.destinationKind')}
               >
@@ -765,7 +765,7 @@ export function StructureQualificationIntentEditor({
             placeGrain !== 'form' ? (
               destSchematicQuery.isLoading ? (
                 <ul
-                  className="structure-qualification__place-map structure-qualification__place-map--skeleton"
+                  className="structure-intent-editor__place-map structure-intent-editor__place-map--skeleton"
                   aria-busy="true"
                   aria-label={tCommon('loading')}
                 >
@@ -773,41 +773,41 @@ export function StructureQualificationIntentEditor({
                     length: Math.max(placeOccurrences.length, 3),
                   }).map((_, index) => (
                     <li key={`skel-${index}`} aria-hidden="true">
-                      <span className="structure-qualification__place-map-skel-label" />
-                      <span className="structure-qualification__place-map-skel-control" />
+                      <span className="structure-intent-editor__place-map-skel-label" />
+                      <span className="structure-intent-editor__place-map-skel-control" />
                     </li>
                   ))}
                 </ul>
               ) : placeUnavailable || !placesLabeled ? (
                 <p
-                  className="structure-qualification__field-hint"
+                  className="structure-intent-editor__field-hint"
                   role="status"
                 >
                   {t('qualification.emptyNoPlacePeerBody')}
                 </p>
               ) : labeledPlaces.length === 0 ? (
                 <p
-                  className="structure-qualification__field-hint"
+                  className="structure-intent-editor__field-hint"
                   role="status"
                 >
                   {t('qualification.placeEmpty')}
                 </p>
               ) : placeOccurrences.length === 0 ? (
                 <p
-                  className="structure-qualification__field-hint"
+                  className="structure-intent-editor__field-hint"
                   role="status"
                 >
                   {t('qualification.placeMapEmptySelection')}
                 </p>
               ) : (
-                <div className="structure-qualification__place-map-block">
-                  <div className="structure-qualification__place-map-toolbar">
+                <div className="structure-intent-editor__place-map-block">
+                  <div className="structure-intent-editor__place-map-toolbar">
                     {peerStages.length > 0 ? (
-                      <p className="structure-qualification__place-map-heading">
+                      <p className="structure-intent-editor__place-map-heading">
                         {t('qualification.placeMapHeading')}
                       </p>
                     ) : null}
-                    <span className="structure-qualification__place-fill">
+                    <span className="structure-intent-editor__place-fill">
                       <span id={placeFillHintId} className="ds-visually-hidden">
                         {t('qualification.placeFillHint')}
                       </span>
@@ -852,7 +852,7 @@ export function StructureQualificationIntentEditor({
                     </span>
                   </div>
                   <ul
-                    className="structure-qualification__place-map ds-scroll-safe"
+                    className="structure-intent-editor__place-map ds-scroll-safe"
                     aria-label={t('qualification.placeMapAria')}
                   >
                     {placeOccurrences.map((occ, index) => {
@@ -865,7 +865,7 @@ export function StructureQualificationIntentEditor({
                           data-invalid={rowInvalid ? 'true' : 'false'}
                         >
                           <label
-                            className="structure-qualification__place-map-label"
+                            className="structure-intent-editor__place-map-label"
                             htmlFor={rowId}
                           >
                             {occurrenceLabel(
@@ -874,7 +874,7 @@ export function StructureQualificationIntentEditor({
                               t,
                             )}
                           </label>
-                          <div className="structure-qualification__place-map-control">
+                          <div className="structure-intent-editor__place-map-control">
                             <Select
                               id={rowId}
                               options={labeledPlaces.map((place) => ({
@@ -909,7 +909,7 @@ export function StructureQualificationIntentEditor({
                             />
                             {rowInvalid ? (
                               <span
-                                className="structure-qualification__place-map-error"
+                                className="structure-intent-editor__place-map-error"
                                 aria-hidden="true"
                               >
                                 <ToastToneIcon tone="attention" size="sm" />

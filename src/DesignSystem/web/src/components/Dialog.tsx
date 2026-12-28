@@ -18,6 +18,8 @@ import { Tooltip } from './Tooltip';
 
 export type DialogSize = 'sm' | 'md' | 'lg';
 
+export type DialogHeight = 'auto' | 'fixed';
+
 export type DialogProps = {
   open: boolean;
   onClose: () => void;
@@ -42,6 +44,11 @@ export type DialogProps = {
   /** Element to restore focus on close. Defaults to the opener at mount. */
   returnFocusRef?: RefObject<HTMLElement | null>;
   size?: DialogSize;
+  /**
+   * `fixed` sets a stable panel height so only the body scroll region moves;
+   * use for large authoring dialogs with a figures banner and list.
+   */
+  height?: DialogHeight;
   /** Accessible name for the icon close control. */
   closeLabel?: string;
   /**
@@ -110,6 +117,7 @@ export function Dialog({
   trapFocus = true,
   returnFocusRef,
   size = 'sm',
+  height = 'auto',
   closeLabel,
   initialFocus = 'body',
   focusKey,
@@ -257,6 +265,7 @@ export function Dialog({
       className="ds-dialog"
       data-open={visible ? 'true' : 'false'}
       data-size={size}
+      data-height={height}
     >
       <button
         type="button"

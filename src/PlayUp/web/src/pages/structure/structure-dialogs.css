@@ -28,12 +28,12 @@
     min-height: 12rem;
   }
 
-  .structure-draw-dialog__facts.structure-qualification__summary {
+  .structure-draw-dialog__facts.structure-dialog-facts {
     padding: 0;
     justify-content: flex-start;
   }
 
-  .structure-draw-dialog__facts .structure-qualification__facts {
+  .structure-draw-dialog__facts .structure-dialog-facts__facts {
     width: 100%;
   }
 
@@ -134,7 +134,7 @@
 
   .structure-draw-previous__panel {
     padding: 0 var(--space-12) var(--space-12);
-    animation: structure-qualification-panel-in var(--motion-duration) var(--motion-easing);
+    animation: structure-intent-editor-panel-in var(--motion-duration) var(--motion-easing);
   }
 
   .structure-draw-previous__body {
@@ -272,18 +272,18 @@
     }
   }
 
-  .structure-qualification__hint-line {
+  .structure-intent-editor__hint-line {
     margin: 0;
     color: var(--color-text-primary);
     font-size: var(--text-label);
     line-height: var(--leading-normal);
   }
 
-  .structure-qualification__hint-line + .structure-qualification__hint-line {
+  .structure-intent-editor__hint-line + .structure-intent-editor__hint-line {
     margin-top: var(--space-4);
   }
 
-  .structure-qualification {
+  .structure-intent-editor {
     display: flex;
     flex-direction: column;
     gap: var(--space-12);
@@ -291,51 +291,14 @@
     min-height: 0;
   }
 
-  /* Fixed chrome while editing — only viewport resize changes dialog size. */
-  .ds-dialog:has(.structure-qualification) .ds-dialog__panel,
-  .ds-dialog:has(.structure-progression) .ds-dialog__panel,
-  .ds-dialog:has(.structure-draw-dialog) .ds-dialog__panel {
-    height: min(92vh, 52rem);
-    max-height: min(92vh, 52rem);
-  }
-
-  .ds-dialog:has(.structure-qualification) .ds-dialog__body,
-  .ds-dialog:has(.structure-progression) .ds-dialog__body {
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .ds-dialog:has(.structure-draw-dialog) .ds-dialog__body {
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    flex: 1 1 auto;
-  }
-
-  /* Attribution: fixed size — height independent of row count. */
-  .ds-dialog:has(.structure-attribution) .ds-dialog__panel {
-    height: min(92vh, 52rem);
-    max-height: min(92vh, 52rem);
-  }
-
-  .ds-dialog:has(.structure-attribution) .ds-dialog__body {
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .ds-dialog:has(.structure-attribution) .structure-attribution {
+  .structure-intent-editor.structure-attribution {
     flex: 1 1 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
   }
 
-  .structure-qualification__summary {
+  .structure-dialog-facts {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -344,7 +307,7 @@
     padding: 0;
   }
 
-  .structure-qualification__facts {
+  .structure-dialog-facts__facts {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -352,14 +315,14 @@
     min-width: 0;
   }
 
-  .structure-qualification__fact {
+  .structure-dialog-facts__fact {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
     min-width: 0;
   }
 
-  .structure-qualification__fact--primary .structure-qualification__fact-value {
+  .structure-dialog-facts__fact--primary .structure-dialog-facts__fact-value {
     color: var(--color-brand);
     font-size: var(--text-display);
     font-weight: var(--font-weight-bold);
@@ -368,7 +331,7 @@
     letter-spacing: -0.02em;
   }
 
-  .structure-qualification__fact--primary .structure-qualification__fact-label {
+  .structure-dialog-facts__fact--primary .structure-dialog-facts__fact-label {
     color: var(--color-text-primary);
     font-size: var(--text-label);
     font-weight: var(--font-weight-bold);
@@ -377,12 +340,12 @@
     letter-spacing: 0.06em;
   }
 
-  .structure-qualification__fact--secondary {
+  .structure-dialog-facts__fact--secondary {
     align-self: flex-end;
     padding-block-end: 0.2em;
   }
 
-  .structure-qualification__fact--secondary .structure-qualification__fact-value {
+  .structure-dialog-facts__fact--secondary .structure-dialog-facts__fact-value {
     color: var(--color-text-secondary);
     font-size: var(--text-heading);
     font-weight: var(--font-weight-semibold);
@@ -390,7 +353,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .structure-qualification__fact--secondary .structure-qualification__fact-label {
+  .structure-dialog-facts__fact--secondary .structure-dialog-facts__fact-label {
     color: var(--color-text-secondary);
     font-size: var(--text-meta);
     font-weight: var(--font-weight-semibold);
@@ -399,14 +362,14 @@
     letter-spacing: 0.04em;
   }
 
-  .structure-qualification__fact-rule {
+  .structure-dialog-facts__fact-rule {
     flex: none;
     width: var(--border-width);
     align-self: stretch;
     background: var(--color-border);
   }
 
-  .structure-qualification__list {
+  .structure-intent-editor__list {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -418,23 +381,23 @@
     overflow: auto;
   }
 
-  .structure-qualification__list.ds-scroll-safe {
+  .structure-intent-editor__list.ds-scroll-safe {
     margin: calc(-1 * var(--focus-ring-extent));
     padding: var(--focus-ring-extent);
     scroll-padding-block: var(--focus-ring-extent);
   }
 
-  .structure-qualification .ds-empty--idle {
+  .structure-intent-editor .ds-empty--idle {
     flex: 1 1 auto;
     min-height: 8rem;
   }
 
-  .structure-qualification__item {
+  .structure-intent-editor__item {
     margin: 0;
     padding: 0;
   }
 
-  .structure-qualification__tile {
+  .structure-intent-editor__tile {
     display: flex;
     flex-direction: column;
     gap: 0;
@@ -443,13 +406,13 @@
     overflow: hidden;
   }
 
-  .structure-qualification__hit {
+  .structure-intent-editor__hit {
     display: flex;
     align-items: stretch;
     gap: 0;
   }
 
-  .structure-qualification__row {
+  .structure-intent-editor__row {
     flex: 1;
     min-width: 0;
     display: flex;
@@ -465,7 +428,7 @@
     cursor: pointer;
   }
 
-  .structure-qualification__scope-icon {
+  .structure-intent-editor__scope-icon {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -473,11 +436,11 @@
     opacity: 0.85;
   }
 
-  .structure-qualification__scope-icon .ds-icon {
+  .structure-intent-editor__scope-icon .ds-icon {
     color: inherit;
   }
 
-  .structure-qualification__copy {
+  .structure-intent-editor__copy {
     flex: 1;
     min-width: 0;
     display: flex;
@@ -485,14 +448,14 @@
     gap: var(--space-4);
   }
 
-  .structure-qualification__who-row {
+  .structure-intent-editor__who-row {
     display: inline-flex;
     align-items: center;
     gap: var(--space-8);
     min-width: 0;
   }
 
-  .structure-qualification__dup-mark {
+  .structure-intent-editor__dup-mark {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -500,7 +463,7 @@
     color: var(--color-attention);
   }
 
-  .structure-qualification__blocking-mark {
+  .structure-intent-editor__blocking-mark {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -508,33 +471,33 @@
     color: var(--color-error);
   }
 
-  .structure-qualification__who {
+  .structure-intent-editor__who {
     font-weight: var(--font-weight-bold);
     color: var(--color-text-primary);
     line-height: var(--leading-tight);
   }
 
-  .structure-qualification__where {
+  .structure-intent-editor__where {
     font-size: var(--text-meta);
     color: var(--color-text-secondary);
   }
 
-  .structure-qualification__where--missing {
+  .structure-intent-editor__where--missing {
     color: var(--color-error-strong);
     font-weight: var(--font-weight-semibold);
   }
 
-  .structure-qualification__tile--missing-dest {
+  .structure-intent-editor__tile--missing-dest {
     border-color: var(--color-error-border);
   }
 
-  .structure-qualification__hint-echo {
+  .structure-intent-editor__hint-echo {
     margin: var(--space-4) 0 0;
     color: var(--color-text-secondary);
     font-size: var(--text-meta);
   }
 
-  .structure-qualification__chevron {
+  .structure-intent-editor__chevron {
     display: flex;
     align-items: center;
     flex: none;
@@ -544,26 +507,26 @@
       transform var(--motion-duration) var(--motion-easing);
   }
 
-  .structure-qualification__row:hover .structure-qualification__chevron {
+  .structure-intent-editor__row:hover .structure-intent-editor__chevron {
     color: var(--color-ink);
   }
 
-  .structure-qualification__chevron--open {
+  .structure-intent-editor__chevron--open {
     transform: rotate(180deg);
   }
 
-  .structure-qualification__trash {
+  .structure-intent-editor__trash {
     flex: none;
     align-self: center;
     margin-inline-end: var(--space-8);
     border: 0;
   }
 
-  .structure-qualification__panel {
-    animation: structure-qualification-panel-in var(--motion-duration) var(--motion-easing);
+  .structure-intent-editor__panel {
+    animation: structure-intent-editor-panel-in var(--motion-duration) var(--motion-easing);
   }
 
-  @keyframes structure-qualification-panel-in {
+  @keyframes structure-intent-editor-panel-in {
     from {
       opacity: 0;
       transform: translateY(calc(var(--space-4) * -1));
@@ -576,12 +539,12 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .structure-qualification__panel {
+    .structure-intent-editor__panel {
       animation: none;
     }
   }
 
-  .structure-qualification__editor {
+  .structure-intent-editor__editor {
     display: flex;
     flex-direction: column;
     gap: var(--space-12);
@@ -676,7 +639,7 @@
     width: 2ch;
   }
 
-  .structure-attribution__tile .structure-qualification__trash {
+  .structure-attribution__tile .structure-intent-editor__trash {
     flex: none;
     margin-inline-start: auto;
     margin-inline-end: 0;
@@ -705,19 +668,19 @@
       min-width: 0;
     }
 
-    .structure-attribution__tile .structure-qualification__trash {
+    .structure-attribution__tile .structure-intent-editor__trash {
       align-self: flex-end;
       margin-inline-start: 0;
     }
   }
 
-  .structure-qualification__flow {
+  .structure-intent-editor__flow {
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
   }
 
-  .structure-qualification__flow-block {
+  .structure-intent-editor__flow-block {
     display: flex;
     flex-direction: column;
     gap: var(--space-12);
@@ -727,7 +690,7 @@
     border: var(--border-width) dashed var(--color-border-strong);
   }
 
-  .structure-qualification__flow-connector {
+  .structure-intent-editor__flow-connector {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -736,25 +699,25 @@
     color: var(--color-text-secondary);
   }
 
-  .structure-qualification__flow-connector-label {
+  .structure-intent-editor__flow-connector-label {
     font-size: var(--text-meta);
     font-weight: 700;
     letter-spacing: 0.02em;
     color: var(--color-text-secondary);
   }
 
-  .structure-qualification__scope-tiles {
+  .structure-dialog-scope-tiles {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-8);
   }
 
-  .structure-qualification__scope-tiles[data-count='2'],
-  .structure-qualification__scope-tiles[data-count='4'] {
+  .structure-dialog-scope-tiles[data-count='2'],
+  .structure-dialog-scope-tiles[data-count='4'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .structure-qualification__scope-tiles[data-count='1'] {
+  .structure-dialog-scope-tiles[data-count='1'] {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1250,7 +1213,7 @@
     transform: translateY(-50%);
   }
 
-  .structure-qualification__scope-tiles .ds-choice-tile {
+  .structure-dialog-scope-tiles .ds-choice-tile {
     width: 100%;
     height: 100%;
     align-items: flex-start;
@@ -1258,78 +1221,78 @@
     text-align: start;
   }
 
-  .structure-qualification__scope-tiles .ds-choice-tile__check {
+  .structure-dialog-scope-tiles .ds-choice-tile__check {
     position: absolute;
     top: var(--space-8);
     right: var(--space-8);
   }
 
-  .structure-qualification__scope-tiles .ds-choice-tile__leading {
+  .structure-dialog-scope-tiles .ds-choice-tile__leading {
     color: var(--color-brand);
     opacity: 0.85;
   }
 
-  .structure-qualification__scope-tiles .ds-choice-tile__title {
+  .structure-dialog-scope-tiles .ds-choice-tile__title {
     white-space: pre-line;
     line-height: var(--leading-tight);
     padding-inline-end: 1.25rem;
   }
 
-  .structure-qualification__scope-tiles .ds-choice-tile__description {
+  .structure-dialog-scope-tiles .ds-choice-tile__description {
     white-space: normal;
     display: block;
     width: 100%;
     min-width: 0;
   }
 
-  .structure-qualification__positions {
+  .structure-intent-editor__positions {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
     min-width: 0;
   }
 
-  .structure-qualification__field-hint {
+  .structure-intent-editor__field-hint {
     margin: 0;
     color: var(--color-text-secondary);
     font-size: var(--text-meta);
     line-height: var(--leading-tight);
   }
 
-  .structure-qualification__range {
+  .structure-intent-editor__range {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
     gap: var(--space-8);
   }
 
-  .structure-qualification__range-sep {
+  .structure-intent-editor__range-sep {
     padding-block-end: calc(var(--control-height) / 4);
     color: var(--color-text-secondary);
   }
 
-  .structure-qualification__range-toggle {
+  .structure-intent-editor__range-toggle {
     flex: none;
     margin-block-end: 0.1rem;
   }
 
-  .structure-qualification__fields {
+  .structure-intent-editor__fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-12);
     align-items: start;
   }
 
-  .structure-qualification__fields > .ds-field .ds-field__label {
+  .structure-intent-editor__fields > .ds-field .ds-field__label {
     white-space: nowrap;
   }
 
-  .structure-qualification__control-sm > .ds-input,
-  .structure-qualification__control-sm > .ds-select {
+  .structure-intent-editor__control-sm > .ds-input,
+  .structure-intent-editor__control-sm > .ds-select {
     max-width: 7.5rem;
   }
 
-  .structure-qualification__place-map {
+  .structure-intent-editor__place-map {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -1340,20 +1303,20 @@
     overflow: auto;
   }
 
-  .structure-qualification__place-map.ds-scroll-safe {
+  .structure-intent-editor__place-map.ds-scroll-safe {
     margin: calc(-1 * var(--focus-ring-extent));
     padding: var(--focus-ring-extent);
     scroll-padding-block: var(--focus-ring-extent);
   }
 
-  .structure-qualification__place-map-block {
+  .structure-intent-editor__place-map-block {
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
     min-width: 0;
   }
 
-  .structure-qualification__place-map-toolbar {
+  .structure-intent-editor__place-map-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1363,7 +1326,7 @@
     border-bottom: var(--border-width) solid var(--color-border);
   }
 
-  .structure-qualification__place-map-heading {
+  .structure-intent-editor__place-map-heading {
     margin: 0;
     font-size: var(--text-label);
     font-weight: var(--font-weight-semibold);
@@ -1371,11 +1334,11 @@
     color: var(--color-text-secondary);
   }
 
-  .structure-qualification__place-fill {
+  .structure-intent-editor__place-fill {
     margin-inline-start: auto;
   }
 
-  .structure-qualification__place-map > li {
+  .structure-intent-editor__place-map > li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(9rem, 14rem);
     gap: var(--space-8) var(--space-12);
@@ -1384,46 +1347,46 @@
     border-bottom: var(--border-width) solid var(--color-border);
   }
 
-  .structure-qualification__place-map > li:last-child {
+  .structure-intent-editor__place-map > li:last-child {
     border-bottom: 0;
   }
 
-  .structure-qualification__place-map-label {
+  .structure-intent-editor__place-map-label {
     margin: 0;
     font-size: var(--text-body);
     color: var(--color-ink);
     min-width: 0;
   }
 
-  .structure-qualification__place-map-label--stack {
+  .structure-intent-editor__place-map-label--stack {
     display: flex;
     flex-direction: column;
     line-height: var(--leading-tight);
   }
 
-  .structure-qualification__place-map-primary,
-  .structure-qualification__place-map-secondary {
+  .structure-intent-editor__place-map-primary,
+  .structure-intent-editor__place-map-secondary {
     min-width: 0;
   }
 
-  .structure-qualification__place-map-secondary {
+  .structure-intent-editor__place-map-secondary {
     font-size: var(--text-label);
     color: var(--color-text-secondary);
   }
 
-  .structure-qualification__place-map-control {
+  .structure-intent-editor__place-map-control {
     display: flex;
     align-items: center;
     gap: var(--space-8);
     min-width: 0;
   }
 
-  .structure-qualification__place-map-control .ds-select {
+  .structure-intent-editor__place-map-control .ds-select {
     flex: 1 1 auto;
     min-width: 0;
   }
 
-  .structure-qualification__place-map-error {
+  .structure-intent-editor__place-map-error {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -1431,12 +1394,12 @@
     color: var(--color-error);
   }
 
-  .structure-qualification__place-map--skeleton > li {
+  .structure-intent-editor__place-map--skeleton > li {
     pointer-events: none;
   }
 
-  .structure-qualification__place-map-skel-label,
-  .structure-qualification__place-map-skel-control {
+  .structure-intent-editor__place-map-skel-label,
+  .structure-intent-editor__place-map-skel-control {
     display: block;
     height: var(--control-height);
     border-radius: var(--radius-control);
@@ -1444,7 +1407,7 @@
     animation: structure-qual-skel-pulse 1.2s ease-in-out infinite;
   }
 
-  .structure-qualification__place-map-skel-label {
+  .structure-intent-editor__place-map-skel-label {
     width: 70%;
     height: 0.875rem;
   }
@@ -1470,12 +1433,6 @@
     flex-direction: column;
     gap: var(--space-16);
     flex: 1 1 auto;
-    min-height: 0;
-  }
-
-  .ds-dialog:has(.structure-manual-placement) .ds-dialog__body {
-    display: flex;
-    flex-direction: column;
     min-height: 0;
   }
 
@@ -1589,9 +1546,9 @@
   }
 
   @media (max-width: 36rem) {
-    .structure-qualification__fields,
-    .structure-qualification__scope-tiles,
-    .structure-qualification__place-map > li,
+    .structure-intent-editor__fields,
+    .structure-dialog-scope-tiles,
+    .structure-intent-editor__place-map > li,
     .structure-manual-placement__teams {
       grid-template-columns: 1fr;
     }

@@ -797,6 +797,7 @@ export function StructureGroupPlacementDialog({
         title={dialogTitle}
         description={t('groupPlacement.placeLead')}
         size="md"
+        height="fixed"
         closeLabel={tCommon('close')}
         closeDisabled={pending || discardOpen}
         trapFocus={!discardOpen}
@@ -883,33 +884,33 @@ export function StructureGroupPlacementDialog({
           {effectiveBatch ? (
             <>
               <div
-                className="structure-qualification__facts structure-manual-placement__facts"
+                className="structure-dialog-facts__facts structure-manual-placement__facts"
                 data-tone={batchStatsTone}
                 aria-live="polite"
               >
                 <span
-                  className="structure-qualification__fact structure-qualification__fact--secondary"
+                  className="structure-dialog-facts__fact structure-dialog-facts__fact--secondary"
                   data-fact="places"
                 >
-                  <span className="structure-qualification__fact-value">
+                  <span className="structure-dialog-facts__fact-value">
                     {groupCapacity}
                   </span>
-                  <span className="structure-qualification__fact-label">
+                  <span className="structure-dialog-facts__fact-label">
                     {t('groupPlacement.factPlaces', { count: groupCapacity })}
                   </span>
                 </span>
                 <span
-                  className="structure-qualification__fact-rule"
+                  className="structure-dialog-facts__fact-rule"
                   aria-hidden="true"
                 />
                 <span
-                  className="structure-qualification__fact structure-qualification__fact--primary"
+                  className="structure-dialog-facts__fact structure-dialog-facts__fact--primary"
                   data-fact="occupied"
                 >
-                  <span className="structure-qualification__fact-value">
+                  <span className="structure-dialog-facts__fact-value">
                     {checkedTeamCount}
                   </span>
-                  <span className="structure-qualification__fact-label">
+                  <span className="structure-dialog-facts__fact-label">
                     {t('groupPlacement.factOccupied', {
                       count: checkedTeamCount,
                     })}
