@@ -17,5 +17,5 @@
   "presentedIssueCodes": [],
   "presentedOnlyIssueCodes": [],
   "materializeDisabledReason": "StructureNotMutable",
-  "lifecycleTransitionDisabledReasonCode": null
+  "lifecycleTransitionDisabledReasonCode": "MissingPlannedMatches"
 }

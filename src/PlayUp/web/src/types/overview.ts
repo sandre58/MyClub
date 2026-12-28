@@ -302,4 +302,5 @@ export interface OverviewNaturalProgression {
 export interface OverviewClosureHint {
   canCompleteNormally: boolean;
   blockerCodes: string[];
+  placesLockedByCompletion?: number;
 }

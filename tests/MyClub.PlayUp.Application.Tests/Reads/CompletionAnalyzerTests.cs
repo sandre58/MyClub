@@ -165,9 +165,12 @@ public sealed class CompletionAnalyzerTests
     public void Analyze_when_no_matches_is_sportively_complete()
     {
         var competition = Competition.Create(new CompetitionName("Empty"), SampleRegulations.Standard(), _clock);
-        competition.AddEntry(TeamId.New(), "A", _clock);
-        competition.AddEntry(TeamId.New(), "Second", _clock);
+        var home = competition.AddEntry(TeamId.New(), "A", _clock);
+        var away = competition.AddEntry(TeamId.New(), "Second", _clock);
         var stage = Stage.Create(competition.Id, new StageName("S"), SampleRegulations.Standard(), _clock);
+        stage.AddMatchday(1, _clock);
+        stage.AddResolvedPopulationEntry(home.Id, _clock, ResolutionProvenance.Unverified());
+        stage.AddResolvedPopulationEntry(away.Id, _clock, ResolutionProvenance.Unverified());
         competition.AddStage(stage.Id, _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -179,8 +182,9 @@ public sealed class CompletionAnalyzerTests
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageStandingPenalties>());
 
-        analysis.IsSportivelyComplete.Should().BeTrue();
-        analysis.CanCompleteNormally.Should().BeTrue();
+        analysis.IsSportivelyComplete.Should().BeFalse();
+        analysis.CanCompleteNormally.Should().BeFalse();
+        analysis.Reasons.Should().Contain(reason => reason.Code == CompletionAnalyzer.ReasonMissingPlannedMatches);
     }
 
     private (Competition Competition, Stage Stage, Match Match)

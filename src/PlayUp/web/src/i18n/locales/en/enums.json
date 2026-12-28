@@ -125,7 +125,9 @@
   "completionBlocker": {
     "ScheduledMatches": "Matches are still scheduled",
     "LiveMatches": "Matches are still in progress",
-    "PostponedMatches": "Matches are still postponed"
+    "PostponedMatches": "Matches are still postponed",
+    "MissingPlannedMatches": "Planned matches are still missing",
+    "TieUndecided": "The final that decides the winner is still level"
   },
   "attentionTargetType": {
     "Stage": "Stage",

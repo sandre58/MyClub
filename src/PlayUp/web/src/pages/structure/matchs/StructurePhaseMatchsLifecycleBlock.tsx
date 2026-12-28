@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -14,7 +14,7 @@ import type {
   StructureStageHubSummary,
   StructureStageLifecycleRevertCode,
 } from '../../../types';
-import { Alert, Button, Tooltip } from '@myclub/design-system';
+import { Alert, Button, ConfirmDialog, Tooltip } from '@myclub/design-system';
 import { EmptyState, PendingLabel } from '../../../ui';
 import {
   mutationPendingLabel,
@@ -369,7 +369,9 @@ function StructurePhaseMatchsLifecycleBlockBody({
   part: LifecycleChromePart;
 }) {
   const { t } = useTranslation('structure');
+  const { t: tCommon } = useTranslation('common');
   const rosterCopyContext = structureDiagnosticIssueCopyFromStage(stage);
+  const [pendingComplete, setPendingComplete] = useState(false);
   const transitionMutation = useStructureStageLifecycleMutation(
     competitionId,
     stage.stageId,
@@ -460,18 +462,25 @@ function StructurePhaseMatchsLifecycleBlockBody({
     (showRevertParagraph && revertDisabledReason) ||
     transitionMutation.isError;
 
+  const missingPlannedMatchCount =
+    lifecycle?.matchProgress?.missingPlannedMatchCount ?? 0;
   const primaryDisabledTooltip =
     showPrimaryButton &&
     projectedAction &&
     !actionEnabled &&
     disabledReason &&
     !cupEntryStartBannerActive
-      ? resolveLifecycleAnticipatedMessage(
-          t,
-          disabledReason,
-          lifecycleProblem,
-          rosterCopyContext,
-        )
+      ? disabledReason === 'MissingPlannedMatches' &&
+        missingPlannedMatchCount > 0
+        ? t('problems.lifecycle.MissingPlannedMatchesCount', {
+            count: missingPlannedMatchCount,
+          })
+        : resolveLifecycleAnticipatedMessage(
+            t,
+            disabledReason,
+            lifecycleProblem,
+            rosterCopyContext,
+          )
       : null;
 
   const hasLifecycleActionsEnd =
@@ -486,12 +495,17 @@ function StructurePhaseMatchsLifecycleBlockBody({
     <div className="structure-operational-strip__message-stack">
       {showBlockMessage && disabledReason && !cupEntryStartBannerActive ? (
         <p className="structure-operational-strip__lifecycle-meta">
-          {resolveLifecycleAnticipatedMessage(
-            t,
-            disabledReason,
-            lifecycleProblem,
-            rosterCopyContext,
-          )}
+          {disabledReason === 'MissingPlannedMatches' &&
+          missingPlannedMatchCount > 0
+            ? t('problems.lifecycle.MissingPlannedMatchesCount', {
+                count: missingPlannedMatchCount,
+              })
+            : resolveLifecycleAnticipatedMessage(
+                t,
+                disabledReason,
+                lifecycleProblem,
+                rosterCopyContext,
+              )}
           {showRemediationLink && remediationTarget
             ? (() => {
                 const label = resolveLifecycleRemediationLabel(
@@ -536,7 +550,13 @@ function StructurePhaseMatchsLifecycleBlockBody({
                 size="sm"
                 disabled={busy || !actionEnabled}
                 aria-label={transitionActionLabel(t, projectedAction)}
-                onClick={() => transitionMutation.mutate(projectedAction)}
+                onClick={() => {
+                  if (projectedAction === 'CompleteStage') {
+                    setPendingComplete(true);
+                    return;
+                  }
+                  transitionMutation.mutate(projectedAction);
+                }}
                 icon={
                   transitionMutation.isPending &&
                   pendingCode === projectedAction
@@ -637,6 +657,22 @@ function StructurePhaseMatchsLifecycleBlockBody({
             <LifecycleMutationAlert error={transitionMutation.error} t={t} />
           ) : null}
         </div>
+        {pendingComplete ? (
+          <ConfirmDialog
+            open
+            title={t('lifecycle.toast.completeTitle')}
+            message={t('lifecycle.toast.completeMessage')}
+            confirmLabel={t('lifecycle.toast.completeConfirm')}
+            cancelLabel={tCommon('cancel')}
+            closeLabel={tCommon('close')}
+            confirmPending={transitionMutation.isPending}
+            onConfirm={() => {
+              setPendingComplete(false);
+              transitionMutation.mutate('CompleteStage');
+            }}
+            onCancel={() => setPendingComplete(false)}
+          />
+        ) : null}
       </>
     );
   }
@@ -670,7 +706,22 @@ function StructurePhaseMatchsLifecycleBlockBody({
   }
 
   if (!hasCopy && !hasActions) {
-    return null;
+    return pendingComplete ? (
+      <ConfirmDialog
+        open
+        title={t('lifecycle.toast.completeTitle')}
+        message={t('lifecycle.toast.completeMessage')}
+        confirmLabel={t('lifecycle.toast.completeConfirm')}
+        cancelLabel={tCommon('cancel')}
+        closeLabel={tCommon('close')}
+        confirmPending={transitionMutation.isPending}
+        onConfirm={() => {
+          setPendingComplete(false);
+          transitionMutation.mutate('CompleteStage');
+        }}
+        onCancel={() => setPendingComplete(false)}
+      />
+    ) : null;
   }
 
   return (
@@ -680,6 +731,22 @@ function StructurePhaseMatchsLifecycleBlockBody({
     >
       {actionsRow}
       {messageStack}
+      {pendingComplete ? (
+        <ConfirmDialog
+          open
+          title={t('lifecycle.toast.completeTitle')}
+          message={t('lifecycle.toast.completeMessage')}
+          confirmLabel={t('lifecycle.toast.completeConfirm')}
+          cancelLabel={tCommon('cancel')}
+          closeLabel={tCommon('close')}
+          confirmPending={transitionMutation.isPending}
+          onConfirm={() => {
+            setPendingComplete(false);
+            transitionMutation.mutate('CompleteStage');
+          }}
+          onCancel={() => setPendingComplete(false)}
+        />
+      ) : null}
     </div>
   );
 }

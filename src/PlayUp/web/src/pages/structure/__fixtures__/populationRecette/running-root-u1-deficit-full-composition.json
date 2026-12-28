@@ -17,5 +17,5 @@
   "presentedIssueCodes": ["PopulationShortfall"],
   "presentedOnlyIssueCodes": [],
   "materializeDisabledReason": "StructureNotMutable",
-  "lifecycleTransitionDisabledReasonCode": null
+  "lifecycleTransitionDisabledReasonCode": "MissingPlannedMatches"
 }

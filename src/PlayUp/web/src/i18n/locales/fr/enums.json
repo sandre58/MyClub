@@ -125,7 +125,9 @@
   "completionBlocker": {
     "ScheduledMatches": "Des matchs sont encore planifiés",
     "LiveMatches": "Des matchs sont encore en cours",
-    "PostponedMatches": "Des matchs sont encore reportés"
+    "PostponedMatches": "Des matchs sont encore reportés",
+    "MissingPlannedMatches": "Des matchs prévus manquent encore",
+    "TieUndecided": "La finale qui désigne le vainqueur est encore à égalité"
   },
   "attentionTargetType": {
     "Stage": "Phase",

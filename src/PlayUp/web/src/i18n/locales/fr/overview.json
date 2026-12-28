@@ -139,7 +139,15 @@
     "suspendConfirm": "Suspendre la compétition",
     "resumeTitle": "Reprendre la compétition",
     "resumeMessage": "La compétition reprend. Les phases déjà suspendues restent suspendues : reprenez une phase avec « Reprendre la phase » dans Structure.",
-    "resumeConfirm": "Reprendre la compétition"
+    "resumeConfirm": "Reprendre la compétition",
+    "completeTitle": "Terminer la compétition",
+    "completeMessage": "La clôture est définitive. Les phases encore en cours ou suspendues seront terminées avec elle. Il ne reste rien à jouer.",
+    "completeLockedPlaces_one": "{{count}} place libérable ne pourra plus l’être après la clôture.",
+    "completeLockedPlaces_other": "{{count}} places libérables ne pourront plus l’être après la clôture.",
+    "completeConfirm": "Terminer la compétition",
+    "archiveTitle": "Archiver la compétition",
+    "archiveMessage": "L’archivage est définitif.",
+    "archiveConfirm": "Archiver la compétition"
   },
   "closure": {
     "heading": "Clôture",

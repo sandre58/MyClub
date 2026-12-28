@@ -472,6 +472,7 @@ export interface StructureStageLifecycleMatchProgress {
   cancelled: number;
   open: number;
   canComplete: boolean;
+  missingPlannedMatchCount?: number;
 }
 
 /** One qualification authoring intent. */

@@ -213,15 +213,21 @@ public sealed class StructureStageLifecycleAssemblerTests
     public void Assemble_Running_without_matches_allows_Complete()
     {
         var situation = TestCompetition.Create("Lifecycle Empty Running", _clock)
-            .WithStructure(StructureIntent.Championship("League"))
-            .PreparePrimaryStage()
-            .StartPrimaryStage();
+            .WithTeams(2)
+            .WithStructure(StructureIntent.Championship("League"));
+        var stage = situation.RequirePrimaryStage();
+        stage.ReplaceManualEntries(
+            [.. situation.Competition.Entries.Select(entry => entry.Id)],
+            _clock);
+        situation.PreparePrimaryStage().StartPrimaryStage();
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
-        hub.Lifecycle!.Transition.Enabled.Should().BeTrue();
+        hub.Lifecycle!.Transition.Enabled.Should().BeFalse();
+        hub.Lifecycle.Transition.DisabledReasonCode.Should().Be(CompleteStage.ReasonMissingPlannedMatches);
         hub.Lifecycle.MatchProgress!.Total.Should().Be(0);
-        hub.Lifecycle.MatchProgress.CanComplete.Should().BeTrue();
+        hub.Lifecycle.MatchProgress.CanComplete.Should().BeFalse();
+        hub.Lifecycle.MatchProgress.MissingPlannedMatchCount.Should().BeGreaterThan(0);
     }
 
     [Fact]

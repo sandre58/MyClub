@@ -139,7 +139,15 @@
     "suspendConfirm": "Suspend the competition",
     "resumeTitle": "Resume the competition",
     "resumeMessage": "The competition resumes. Phases that are already suspended stay suspended: resume a phase with “Resume phase” in Structure.",
-    "resumeConfirm": "Resume the competition"
+    "resumeConfirm": "Resume the competition",
+    "completeTitle": "Complete the competition",
+    "completeMessage": "Completion is definitive. Phases that are still running or suspended will be completed with it. Nothing is left to play.",
+    "completeLockedPlaces_one": "{{count}} releasable place can no longer be released after completion.",
+    "completeLockedPlaces_other": "{{count}} releasable places can no longer be released after completion.",
+    "completeConfirm": "Complete the competition",
+    "archiveTitle": "Archive the competition",
+    "archiveMessage": "Archiving is definitive.",
+    "archiveConfirm": "Archive the competition"
   },
   "closure": {
     "heading": "Closure",

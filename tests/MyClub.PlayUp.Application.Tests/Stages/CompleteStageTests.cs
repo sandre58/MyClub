@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
+using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -44,11 +45,14 @@ public sealed class CompleteStageTests
     [Fact]
     public void Execute_when_no_matches_completes_running_stage()
     {
-        var stage = CreateRunningWithoutMatches();
+        var (competition, stage) = CreateRunningWithoutMatches();
 
-        CompleteStage.Execute(stage, [], _clock);
+        var act = () => CompleteStage.Execute(stage, [], _clock, [stage], [], competition);
 
-        stage.Status.Should().Be(StageStatus.Completed);
+        var ex = act.Should().Throw<ApplicationFailureException>().Which;
+        ex.Code.Should().Be(ApplicationErrorCodes.StageCompletionBlocked);
+        ex.Reasons.Should().Contain(CompleteStage.ReasonMissingPlannedMatches);
+        stage.Status.Should().Be(StageStatus.Running);
     }
 
     [Fact]
@@ -90,13 +94,17 @@ public sealed class CompleteStageTests
         return (stage, match);
     }
 
-    private Stage CreateRunningWithoutMatches()
+    private (Competition Competition, Stage Stage) CreateRunningWithoutMatches()
     {
         var competition = Competition.Create(new CompetitionName("Empty"), SampleRegulations.Standard(), _clock);
+        var home = competition.AddEntry(TeamId.New(), "A", _clock);
+        var away = competition.AddEntry(TeamId.New(), "B", _clock);
         var stage = Stage.Create(competition.Id, new StageName("MD"), SampleRegulations.Standard(), _clock);
         stage.AddMatchday(1, _clock);
+        stage.AddResolvedPopulationEntry(home.Id, _clock, ResolutionProvenance.Unverified());
+        stage.AddResolvedPopulationEntry(away.Id, _clock, ResolutionProvenance.Unverified());
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         StartStage.Execute(stage, _clock, []);
-        return stage;
+        return (competition, stage);
     }
 }

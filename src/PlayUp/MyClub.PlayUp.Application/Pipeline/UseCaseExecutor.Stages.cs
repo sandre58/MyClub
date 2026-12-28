@@ -108,29 +108,26 @@ public sealed partial class UseCaseExecutor
                 var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
 
-                var stageMatches =
-                    await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
-                IReadOnlyList<Stage>? competitionStages = null;
-                IReadOnlyList<Match> otherStageMatches = [];
-                IReadOnlyDictionary<StageId, StageStandingPenalties>? penaltiesByStage = null;
-                if (UnfillableCupMatches.HasCandidate(StageStartReadinessGuard.ToSummaryRows(stageMatches)))
+                var competitionStages =
+                    await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
+                var loadedMatches = new Dictionary<StageId, IReadOnlyList<Match>>();
+                foreach (var competitionStage in competitionStages)
                 {
-                    competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
+                    loadedMatches[competitionStage.Id] = await matches
+                        .ListByStageForUpdateAsync(competitionStage.Id, innerToken)
                         .ConfigureAwait(false);
-                    var otherStageIds = competitionStages
-                        .Select(candidate => candidate.Id)
-                        .Where(id => !id.Equals(stageId))
-                        .ToArray();
-                    if (otherStageIds.Length > 0)
-                    {
-                        var otherMatchesByStage = await matches
-                            .ListByStageIdsForUpdateAsync(otherStageIds, innerToken)
-                            .ConfigureAwait(false);
-                        otherStageMatches = [.. otherMatchesByStage.SelectMany(pair => pair.Value)];
-                    }
-
-                    penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 }
+
+                var stageMatches = loadedMatches.TryGetValue(stageId, out var currentMatches)
+                    ? currentMatches
+                    : [];
+                IReadOnlyList<Match> otherStageMatches =
+                [
+                    .. loadedMatches
+                        .Where(pair => !pair.Key.Equals(stageId))
+                        .SelectMany(pair => pair.Value)
+                ];
+                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
 
                 CompleteStage.Execute(
                     stage,

@@ -311,7 +311,7 @@ public static partial class OverviewAssembler
         var structureView = attentionStructureView
                             ?? StructureViewAssembler.Assemble(competition, stages, drawsByStage, penaltiesByStage);
         var completion = competition.Status is CompetitionStatus.Running or CompetitionStatus.Suspended
-            ? CompletionAnalyzer.Analyze(competition, slicesByStage, attention)
+            ? CompletionAnalyzer.Analyze(competition, stages, slicesByStage, attention, penaltiesByStage)
             : null;
 
         var fixtureToMatch = BuildFixtureToMatchMap(stages);
@@ -363,7 +363,8 @@ public static partial class OverviewAssembler
         var progression = ResolveNaturalProgression(competition, actions);
         var closure = new OverviewClosureHintDto(
             completion?.CanCompleteNormally ?? false,
-            completion?.Reasons.Select(reason => reason.Code).ToArray() ?? []);
+            completion?.Reasons.Select(reason => reason.Code).ToArray() ?? [],
+            CountPlacesLockedByCompletion(stages, structureView));
 
         return new OverviewViewDto(
             competition.Id.Value,
@@ -621,4 +622,18 @@ public static partial class OverviewAssembler
         (from code in InProgressStructuralProgressionPriority
          where actions.Any(action => action.Code == code)
          select new OverviewNaturalProgressionDto(code)).FirstOrDefault();
+
+    private static int CountPlacesLockedByCompletion(
+        IReadOnlyList<Stage> stages,
+        StructureViewDto structureView)
+    {
+        var openStageIds = stages
+            .Where(stage => stage.Status is StageStatus.Running or StageStatus.Suspended)
+            .Select(stage => stage.Id.Value)
+            .ToHashSet();
+        return structureView.Stages
+            .Where(hub => openStageIds.Contains(hub.StageId))
+            .SelectMany(hub => hub.ResolutionOccupants ?? [])
+            .Count(occupant => occupant.Releasable);
+    }
 }

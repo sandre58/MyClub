@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { fetchCompetitionOverview, fetchStructureView } from '../../api';
@@ -419,28 +420,25 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
         <ConfirmDialog
           open
           title={t(
-            actionRunner.pendingCycleAction.code === 'ResumeCompetition'
-              ? 'competitionCycle.resumeTitle'
-              : 'competitionCycle.suspendTitle',
+            cycleConfirmCopy(actionRunner.pendingCycleAction.code).title,
           )}
-          message={t(
-            actionRunner.pendingCycleAction.code === 'ResumeCompetition'
-              ? 'competitionCycle.resumeMessage'
-              : 'competitionCycle.suspendMessage',
+          message={cycleConfirmMessage(
+            t,
+            actionRunner.pendingCycleAction.code,
+            data.closureHint.placesLockedByCompletion ?? 0,
           )}
           confirmLabel={t(
-            actionRunner.pendingCycleAction.code === 'ResumeCompetition'
-              ? 'competitionCycle.resumeConfirm'
-              : 'competitionCycle.suspendConfirm',
+            cycleConfirmCopy(actionRunner.pendingCycleAction.code).confirm,
           )}
           cancelLabel={tCommon('cancel')}
           closeLabel={tCommon('close')}
           confirmIcon={
             actionRunner.pendingCycleAction.code === 'ResumeCompetition' ? (
               <PlayIcon size="sm" />
-            ) : (
+            ) : actionRunner.pendingCycleAction.code ===
+              'SuspendCompetition' ? (
               <PauseIcon size="sm" />
-            )
+            ) : undefined
           }
           confirmPending={actionRunner.mutation.isPending}
           onConfirm={actionRunner.confirmPendingCycle}
@@ -502,4 +500,55 @@ function AttentionSignalSection({
       )}
     </section>
   );
+}
+
+function cycleConfirmCopy(code: string): {
+  title: string;
+  confirm: string;
+} {
+  switch (code) {
+    case 'ResumeCompetition':
+      return {
+        title: 'competitionCycle.resumeTitle',
+        confirm: 'competitionCycle.resumeConfirm',
+      };
+    case 'CompleteCompetition':
+      return {
+        title: 'competitionCycle.completeTitle',
+        confirm: 'competitionCycle.completeConfirm',
+      };
+    case 'ArchiveCompetition':
+      return {
+        title: 'competitionCycle.archiveTitle',
+        confirm: 'competitionCycle.archiveConfirm',
+      };
+    default:
+      return {
+        title: 'competitionCycle.suspendTitle',
+        confirm: 'competitionCycle.suspendConfirm',
+      };
+  }
+}
+
+function cycleConfirmMessage(
+  t: TFunction<'overview'>,
+  code: string,
+  placesLockedByCompletion: number,
+): string {
+  if (code === 'ResumeCompetition') {
+    return t('competitionCycle.resumeMessage');
+  }
+  if (code === 'CompleteCompetition') {
+    const locked =
+      placesLockedByCompletion > 0
+        ? ` ${t('competitionCycle.completeLockedPlaces', {
+            count: placesLockedByCompletion,
+          })}`
+        : '';
+    return `${t('competitionCycle.completeMessage')}${locked}`;
+  }
+  if (code === 'ArchiveCompetition') {
+    return t('competitionCycle.archiveMessage');
+  }
+  return t('competitionCycle.suspendMessage');
 }

@@ -110,7 +110,9 @@ export function useOverviewActionRunner(data: OverviewView) {
     }
     if (
       action.code === 'SuspendCompetition' ||
-      action.code === 'ResumeCompetition'
+      action.code === 'ResumeCompetition' ||
+      action.code === 'CompleteCompetition' ||
+      action.code === 'ArchiveCompetition'
     ) {
       setPendingCycleAction(action);
       return;
