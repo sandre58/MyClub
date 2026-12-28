@@ -80,10 +80,11 @@ public static partial class OverviewAssembler
 
         if (stage.Rounds.Count == 0) return [];
 
+        var rounds = CupTreeReadSupport.RoundsInFormOrder(stage);
         List<SportUnitSlice> slices =
         [
-            with(stage.Rounds.Count),
-            .. stage.Rounds.Select((round, index) => new SportUnitSlice(
+            with(rounds.Count),
+            .. rounds.Select((round, index) => new SportUnitSlice(
                 index + 1,
                 UnitKindRound,
                 round.Id.Value.ToString(),
