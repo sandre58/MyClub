@@ -175,6 +175,36 @@ public sealed partial class CompetitionSeed
         return this;
     }
 
+    /// <summary>
+    /// Finishes every unplayed match of the current stage with the smaller entry id winning 2–0
+    /// (<c>FinishMatch</c>). Ranking follows entry id order even when home and away are balanced.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> PlaySmallerEntryIdWinsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        foreach (var (match, _) in await OrderedStageMatchesAsync(cancellationToken).ConfigureAwait(false))
+        {
+            if (match.Status == MatchStatus.Finished
+                || match.HomeEntryId is not { } home
+                || match.AwayEntryId is not { } away)
+            {
+                continue;
+            }
+
+            var homeWins = home.Value.CompareTo(away.Value) < 0;
+            Tick(TimeSpan.FromHours(2));
+            await _useCases.FinishMatchAsync(
+                    match.Id,
+                    ResultGenerator.Played(homeWins ? 2 : 0, homeWins ? 0 : 2),
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return this;
+    }
+
     /// <summary>Finishes the next unplayed match of the current stage with an explicit score (<c>FinishMatch</c>).</summary>
     /// <param name="homeGoals">Home goals.</param>
     /// <param name="awayGoals">Away goals.</param>

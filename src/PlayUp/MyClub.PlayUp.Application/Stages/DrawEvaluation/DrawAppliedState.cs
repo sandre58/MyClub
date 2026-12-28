@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Stages;
@@ -58,16 +59,45 @@ public static class DrawAppliedState
         }
 
         var byKey = stage.Slots.ToDictionary(slot => slot.SlotKey, StringComparer.Ordinal);
+        var effectivePool = EffectiveEntryPool(stage);
         foreach (var placement in placements)
         {
-            if (!byKey.TryGetValue(placement.SlotKey, out var slot)
-                || slot.EntryId is null
-                || !slot.EntryId.Equals(placement.EntryId))
+            if (!byKey.TryGetValue(placement.SlotKey, out var slot))
             {
                 return false;
             }
+
+            if (slot.EntryId is { } occupant && occupant.Equals(placement.EntryId))
+            {
+                continue;
+            }
+
+            // A deleted team leaves its drawn slot empty. The applied draw stays valid
+            // when that team is gone from the phase pool and occupies no other slot.
+            if (slot.EntryId is null
+                && !effectivePool.Contains(placement.EntryId)
+                && stage.Slots.All(candidate =>
+                    candidate.EntryId is not { } held || !held.Equals(placement.EntryId)))
+            {
+                continue;
+            }
+
+            return false;
         }
 
         return true;
+    }
+
+    private static HashSet<EntryId> EffectiveEntryPool(Stage stage)
+    {
+        var affectation = stage.ManualEntries.Select(entry => entry.EntryId).ToHashSet();
+        var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToHashSet();
+        if (affectation.Count == 0)
+        {
+            return composition;
+        }
+
+        affectation.IntersectWith(composition);
+        return affectation;
     }
 }

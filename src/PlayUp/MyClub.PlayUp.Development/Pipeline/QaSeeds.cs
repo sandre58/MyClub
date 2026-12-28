@@ -214,7 +214,8 @@ internal static class QaSeeds
         // A championship gets its matches only before the competition starts: play it first.
         await seed.FocusStage(poules).PrepareStageAsync(cancellationToken).ConfigureAwait(false);
         await seed.StartStageAsync(cancellationToken).ConfigureAwait(false);
-        await PlayHomeWinsAndApplyAsync(seed, 10, cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(poules).PlaySmallerEntryIdWinsAsync(cancellationToken).ConfigureAwait(false);
+        await seed.ApplyQualificationAsync(cancellationToken).ConfigureAwait(false);
         foreach (var cup in new[] { "Tableau", "Nul" })
         {
             await seed.FocusStage(stages[cup]).FillEmptyPlacesAsync(cancellationToken).ConfigureAwait(false);

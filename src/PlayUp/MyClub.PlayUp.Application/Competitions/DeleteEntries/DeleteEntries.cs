@@ -57,6 +57,7 @@ public static class DeleteEntries
             foreach (var stage in competitionStages)
             {
                 stage.RemoveCompositionEntryIfPresent(entryId, clock);
+                stage.ReleasePlacesHeldByDeletedEntry(entryId, clock);
             }
 
             competition.DeleteEntry(entryId, clock);
