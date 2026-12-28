@@ -107,16 +107,18 @@ describe('Button', () => {
   });
 
   it('renders navigation through the configured link renderer', () => {
-    configureLinkRenderer(({ to, className, children, 'aria-label': ariaLabel }) => (
-      <a
-        data-testid="router-link"
-        href={to}
-        className={className}
-        aria-label={ariaLabel}
-      >
-        {children}
-      </a>
-    ));
+    configureLinkRenderer(
+      ({ to, className, children, 'aria-label': ariaLabel }) => (
+        <a
+          data-testid="router-link"
+          href={to}
+          className={className}
+          aria-label={ariaLabel}
+        >
+          {children}
+        </a>
+      ),
+    );
 
     render(
       <Button variant="secondary" to="/teams">
@@ -131,16 +133,18 @@ describe('Button', () => {
   });
 
   it('forwards aria-label on icon-only navigation buttons', () => {
-    configureLinkRenderer(({ to, className, children, 'aria-label': ariaLabel }) => (
-      <a
-        data-testid="router-link"
-        href={to}
-        className={className}
-        aria-label={ariaLabel}
-      >
-        {children}
-      </a>
-    ));
+    configureLinkRenderer(
+      ({ to, className, children, 'aria-label': ariaLabel }) => (
+        <a
+          data-testid="router-link"
+          href={to}
+          className={className}
+          aria-label={ariaLabel}
+        >
+          {children}
+        </a>
+      ),
+    );
 
     render(
       <Button

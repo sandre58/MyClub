@@ -27,7 +27,11 @@ export const renderAnchorLink: DsLinkRenderer = ({
   children,
   'aria-label': ariaLabel,
 }) =>
-  createElement('a', { className, href: to, 'aria-label': ariaLabel }, children);
+  createElement(
+    'a',
+    { className, href: to, 'aria-label': ariaLabel },
+    children,
+  );
 
 let defaultLinkRenderer: DsLinkRenderer = renderAnchorLink;
 
