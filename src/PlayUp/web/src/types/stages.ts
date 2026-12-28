@@ -185,6 +185,9 @@ export interface StageBracketPair {
   pairKey: string;
   slotAKey: string;
   slotBKey: string;
+  /** Cup-tree round that owns the pair (third place is flagged apart). */
+  roundNumber?: number;
+  isThirdPlace?: boolean;
 }
 
 /** GET /api/stages/{id}/schematic — form units + placed entries. */

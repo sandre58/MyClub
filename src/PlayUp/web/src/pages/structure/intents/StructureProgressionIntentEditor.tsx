@@ -300,10 +300,6 @@ export function StructureProgressionIntentEditor({
         outcome,
         roundId: championshipTerminal.id,
         roundName: championshipTerminal.name,
-        expandedPathCount:
-          orderedPairs.length > 0
-            ? orderedPairs.length
-            : championshipTerminal.fixtures.length,
       });
       return;
     }
@@ -409,10 +405,6 @@ export function StructureProgressionIntentEditor({
                         ...draft,
                         roundId: id,
                         roundName: round?.name ?? '',
-                        expandedPathCount:
-                          orderedPairs.length > 0
-                            ? orderedPairs.length
-                            : (round?.fixtures.length ?? 0),
                       });
                     }}
                   />
