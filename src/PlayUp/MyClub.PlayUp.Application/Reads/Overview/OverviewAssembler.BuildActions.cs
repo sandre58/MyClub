@@ -63,7 +63,6 @@ public static partial class OverviewAssembler
             stages,
             drawsByStage,
             matchesByStage,
-            structureView,
             attention,
             completion,
             fixtureToMatch);
@@ -300,24 +299,10 @@ public static partial class OverviewAssembler
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
-        StructureViewDto structureView,
         NeedsAttentionDto attention,
         CompletionAnalysis? completion,
         Dictionary<Guid, Guid> fixtureToMatch)
     {
-        if (structureView.Readiness.ReadyForSchedule
-            && structureView.Format.PrimaryStageId is { } scheduleStageId)
-        {
-            actions.Add(new OverviewActionDto(
-                ActionGenerateSchedule,
-                false,
-                scheduleStageId));
-            actions.Add(new OverviewActionDto(
-                ActionApplySchedule,
-                false,
-                scheduleStageId));
-        }
-
         var liveMatches = matchesByStage
             .SelectMany(pair => pair.Value
                 .Where(match => match.Status == MatchStatus.Live)

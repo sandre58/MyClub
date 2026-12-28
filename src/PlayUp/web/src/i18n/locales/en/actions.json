@@ -21,8 +21,6 @@
   "DematerializePhase": "Remove matches",
   "DematerializeLastSwissRound": "Remove last round",
   "GenerateNextRound": "Generate round {{roundIndex}} / {{plannedRounds}}",
-  "GenerateSchedule": "Generate a schedule",
-  "ApplySchedule": "Apply a schedule",
   "StartMatch": "Start a match",
   "FinishMatch": "Finish a match",
   "ApplyProgression": "Apply progression",
