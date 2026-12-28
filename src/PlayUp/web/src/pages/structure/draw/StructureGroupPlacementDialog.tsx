@@ -16,7 +16,7 @@ import { ChoiceTile } from '@myclub/design-system';
 import { ChoiceTileGroup } from '@myclub/design-system';
 import { Tooltip } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
-import { Dialog } from '@myclub/design-system';
+import { Button, Dialog } from '@myclub/design-system';
 import {
   CheckIcon,
   EmptySelectionIcon,
@@ -825,36 +825,32 @@ export function StructureGroupPlacementDialog({
         }
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--secondary"
+            <Button
+              variant="secondary"
               disabled={pending || discardOpen}
               onClick={requestClose}
+              icon={<CloseIcon size="sm" />}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
+            </Button>
             {!showPlacementBlocked &&
             !compositionEmpty &&
             (mode === 'edit' || teamChoices.length > 0 || canSave) ? (
-              <button
-                type="button"
-                className="ds-btn ds-btn--primary"
+              <Button
+                variant="primary"
                 disabled={pending || !canSave}
                 onClick={() => {
                   dismissMembershipStaleFooter();
                   saveMutation.mutate();
                 }}
+                icon={pending ? undefined : <CheckIcon size="sm" />}
               >
                 {pending ? (
                   <PendingLabel>{t('manualPlacement.saving')}</PendingLabel>
                 ) : (
-                  <>
-                    <CheckIcon size="sm" />
-                    {primaryLabel}
-                  </>
+                  primaryLabel
                 )}
-              </button>
+              </Button>
             ) : null}
           </>
         }
@@ -983,20 +979,22 @@ export function StructureGroupPlacementDialog({
                   toolbar={
                     <>
                       {effectiveBatch ? (
-                        <button
-                          type="button"
-                          className="ds-btn ds-btn--ghost ds-btn--sm structure-composition__select-all"
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="structure-composition__select-all"
                           disabled={!canFillGroup || pending}
                           onClick={fillGroup}
+                          icon={<ListChecksIcon size="sm" />}
                         >
-                          <ListChecksIcon size="sm" />
                           {t('groupPlacement.fillGroup')}
-                        </button>
+                        </Button>
                       ) : null}
                       {effectiveBatch || mode === 'edit' ? (
-                        <button
-                          type="button"
-                          className="ds-btn ds-btn--destructive ds-btn--sm structure-composition__select-all"
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          className="structure-composition__select-all"
                           disabled={
                             pending ||
                             (effectiveBatch
@@ -1008,10 +1006,10 @@ export function StructureGroupPlacementDialog({
                               ? clearDecheckableSelection
                               : onClearSeatSelection
                           }
+                          icon={<CloseIcon size="sm" />}
                         >
-                          <CloseIcon size="sm" />
                           {t('groupPlacement.removeAll')}
-                        </button>
+                        </Button>
                       ) : null}
                     </>
                   }

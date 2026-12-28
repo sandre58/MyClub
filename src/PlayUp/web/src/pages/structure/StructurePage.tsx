@@ -16,8 +16,7 @@ import {
 import { partitionPresentableAttention } from '../../shell/attentionPartition';
 import { FormSection } from '@myclub/design-system';
 import { SelectableTile } from '@myclub/design-system';
-import { PageHead } from '@myclub/design-system';
-import { Tooltip } from '@myclub/design-system';
+import { Button, PageHead, Tooltip } from '@myclub/design-system';
 import {
   CheckIcon,
   PlusIcon,
@@ -239,14 +238,13 @@ function StructureHub({ data }: { data: StructureView }) {
   };
 
   const addPhaseAction = (
-    <button
-      type="button"
-      className="ds-btn ds-btn--primary"
+    <Button
+      variant="primary"
       onClick={openAppend}
+      icon={<PlusIcon size="sm" />}
     >
-      <PlusIcon size="sm" />
-      <span>{t('graph.addPhase')}</span>
-    </button>
+      {t('graph.addPhase')}
+    </Button>
   );
 
   const bootstrapEmpty =

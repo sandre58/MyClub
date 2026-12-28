@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@myclub/design-system';
 
 /** Longer lists start folded, so that the schematic below stays reachable. */
 const TEAM_LIST_FOLD_ABOVE = 8;
@@ -25,15 +26,16 @@ export function FoldableTeamList({
   return (
     <>
       {foldable ? (
-        <button
-          type="button"
-          className="ds-btn ds-btn--ghost ds-btn--sm structure-entries__fold"
+        <Button
+          variant="ghost"
+          size="sm"
+          className="structure-entries__fold"
           aria-expanded={open}
           aria-controls={listId}
           onClick={() => setChoice(!open)}
         >
           {open ? t('entries.hideTeams') : t('entries.showTeams', { count })}
-        </button>
+        </Button>
       ) : null}
       <ul id={listId} className={className} hidden={!open}>
         {children}

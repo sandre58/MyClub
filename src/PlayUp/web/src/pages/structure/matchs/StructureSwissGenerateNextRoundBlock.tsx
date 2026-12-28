@@ -1,6 +1,7 @@
 import { useRef, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Button } from '@myclub/design-system';
 import type { StructureStageHubSummary } from '../../../types';
 import { CreateMatchesIcon } from '../../../playup-ui/icons/contentIcons';
 
@@ -18,7 +19,7 @@ export function StructureSwissGenerateNextRoundBlock({
   disabledButtonDescribedBy?: string | null;
 }) {
   const { t: tActions } = useTranslation('actions');
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const buttonRef = useRef<HTMLSpanElement>(null);
   const readiness = stage.swissGenerateNextRound;
   if (readiness == null) {
     return null;
@@ -32,16 +33,18 @@ export function StructureSwissGenerateNextRoundBlock({
   });
 
   const readyButton = (
-    <span className="structure-operational-tile__action-wrap structure-operational-strip__materialize-action-wrap">
-      <button
-        ref={buttonRef}
-        type="button"
-        className="ds-btn ds-btn--primary ds-btn--sm"
+    <span
+      ref={buttonRef}
+      className="structure-operational-tile__action-wrap structure-operational-strip__materialize-action-wrap"
+    >
+      <Button
+        variant="primary"
+        size="sm"
         onClick={() => onOpenPreview(buttonRef)}
+        icon={<CreateMatchesIcon size="sm" aria-hidden="true" />}
       >
-        <CreateMatchesIcon size="sm" aria-hidden="true" />
         {generateLabel}
-      </button>
+      </Button>
     </span>
   );
 
@@ -65,9 +68,9 @@ export function StructureSwissGenerateNextRoundBlock({
 
   const disabledButton = (
     <span className="structure-operational-tile__action-wrap structure-operational-strip__materialize-action-wrap">
-      <button
-        type="button"
-        className="ds-btn ds-btn--primary ds-btn--sm"
+      <Button
+        variant="primary"
+        size="sm"
         disabled
         aria-describedby={
           disabledButtonDescribedBy != null &&
@@ -75,10 +78,10 @@ export function StructureSwissGenerateNextRoundBlock({
             ? disabledButtonDescribedBy
             : undefined
         }
+        icon={<CreateMatchesIcon size="sm" aria-hidden="true" />}
       >
-        <CreateMatchesIcon size="sm" aria-hidden="true" />
         {generateLabel}
-      </button>
+      </Button>
     </span>
   );
 

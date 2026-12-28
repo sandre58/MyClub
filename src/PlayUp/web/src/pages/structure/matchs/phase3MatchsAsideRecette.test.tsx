@@ -182,7 +182,6 @@ describe('Phase 3 recette — Matchs aside (O-MAT-VIS-1)', () => {
               } as unknown as UseMutationResult<void, Error, string, unknown>
             }
             canRename={true}
-            compactIcon=""
             onNameDraftChange={() => {}}
             onBeginRename={() => {}}
             onCancelRename={() => {}}

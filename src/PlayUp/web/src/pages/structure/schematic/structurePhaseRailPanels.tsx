@@ -1,8 +1,7 @@
 // Phase rail panels — exit editor menu + confrontation readout.
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Popover } from '@myclub/design-system';
-import { Tooltip } from '@myclub/design-system';
+import { Button, Popover, Tooltip } from '@myclub/design-system';
 import {
   AggregateIcon,
   ArrowRightIcon,
@@ -18,9 +17,6 @@ import type {
 } from '../../../types';
 import { type ExitKind } from '../../../model/structure/composition/structurePhaseFeeds';
 
-const compactIcon =
-  'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact';
-
 /** Compact pencil → single action, or Qualif | Prog menu when both apply. */
 export function ExitKindMenu({
   label,
@@ -30,21 +26,21 @@ export function ExitKindMenu({
   options: { kind: ExitKind; label: string; onSelect: () => void }[];
 }) {
   const [open, setOpen] = useState(false);
-  const anchorRef = useRef<HTMLButtonElement>(null);
+  const anchorRef = useRef<HTMLSpanElement>(null);
   if (options.length === 0) return null;
 
   if (options.length === 1) {
     const only = options[0]!;
     return (
       <Tooltip content={label}>
-        <button
-          type="button"
-          className={compactIcon}
+        <Button
+          variant="ghost"
+          iconOnly
+          iconDensity="compact"
           aria-label={label}
           onClick={only.onSelect}
-        >
-          <PencilIcon size="sm" />
-        </button>
+          icon={<PencilIcon size="sm" />}
+        />
       </Tooltip>
     );
   }
@@ -52,17 +48,18 @@ export function ExitKindMenu({
   return (
     <>
       <Tooltip content={label}>
-        <button
-          ref={anchorRef}
-          type="button"
-          className={compactIcon}
-          aria-label={label}
-          aria-haspopup="menu"
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-        >
-          <PencilIcon size="sm" />
-        </button>
+        <span ref={anchorRef}>
+          <Button
+            variant="ghost"
+            iconOnly
+            iconDensity="compact"
+            aria-label={label}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+            icon={<PencilIcon size="sm" />}
+          />
+        </span>
       </Tooltip>
       <Popover
         open={open}

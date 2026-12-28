@@ -10,7 +10,7 @@ import {
   fetchStageOverview,
   replaceStageFinalRankingRules,
 } from '../../../api';
-import { Alert } from '@myclub/design-system';
+import { Alert, Button } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { Dialog } from '@myclub/design-system';
 import { DropDownButton } from '@myclub/design-system';
@@ -260,30 +260,26 @@ export function StructureFinalRankingDialog({
         }
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--secondary"
+            <Button
+              variant="secondary"
               disabled={mutation.isPending || discardOpen}
               onClick={requestClose}
+              icon={<CloseIcon size="sm" />}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
-              type="button"
-              className="ds-btn ds-btn--primary"
+            </Button>
+            <Button
+              variant="primary"
               disabled={!canSave || !dirty}
               onClick={() => mutation.mutate()}
+              icon={mutation.isPending ? undefined : <CheckIcon size="sm" />}
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('attribution.saving')}</PendingLabel>
               ) : (
-                <>
-                  <CheckIcon size="sm" />
-                  {t('attribution.save')}
-                </>
+                t('attribution.save')
               )}
-            </button>
+            </Button>
           </>
         }
       >
@@ -478,15 +474,15 @@ function AttributionTile({
         </div>
       </div>
 
-      <button
-        type="button"
-        className="ds-btn ds-btn--ghost ds-btn--destructive ds-icon-button structure-qualification__trash"
+      <Button
+        variant="ghost"
+        className="ds-btn--destructive structure-qualification__trash"
+        iconOnly
         aria-label={t('attribution.remove')}
         disabled={disabled}
         onClick={onRemove}
-      >
-        <TrashIcon size="sm" />
-      </button>
+        icon={<TrashIcon size="sm" />}
+      />
     </div>
   );
 }

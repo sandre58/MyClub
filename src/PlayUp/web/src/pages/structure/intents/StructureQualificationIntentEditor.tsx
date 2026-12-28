@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchStageSchematic } from '../../../api';
-import { Alert } from '@myclub/design-system';
+import { Alert, Button } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
 import { ChoiceTileGroup } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
@@ -173,24 +173,25 @@ function PositionFields({
               />
             </Field>
             <Tooltip content={t('qualification.removePositionRange')}>
-              <button
-                type="button"
-                className="ds-btn ds-btn--ghost ds-icon-button structure-qualification__range-toggle"
+              <Button
+                variant="ghost"
+                iconOnly
+                className="structure-qualification__range-toggle"
                 aria-label={t('qualification.removePositionRange')}
                 aria-pressed="true"
                 onClick={() =>
                   onChange({ ...draft, positionTo: draft.positionFrom })
                 }
-              >
-                <ListMinusIcon size="sm" />
-              </button>
+                icon={<ListMinusIcon size="sm" />}
+              />
             </Tooltip>
           </>
         ) : (
           <Tooltip content={t('qualification.addPositionRange')}>
-            <button
-              type="button"
-              className="ds-btn ds-btn--ghost ds-icon-button structure-qualification__range-toggle"
+            <Button
+              variant="ghost"
+              iconOnly
+              className="structure-qualification__range-toggle"
               aria-label={t('qualification.addPositionRange')}
               aria-pressed="false"
               disabled={!canExpandRange}
@@ -202,9 +203,8 @@ function PositionFields({
                   positionTo: String(nextTo),
                 });
               }}
-            >
-              <ListPlusIcon size="sm" />
-            </button>
+              icon={<ListPlusIcon size="sm" />}
+            />
           </Tooltip>
         )}
       </div>
@@ -812,9 +812,8 @@ export function StructureQualificationIntentEditor({
                         {t('qualification.placeFillHint')}
                       </span>
                       <Tooltip content={t('qualification.placeFillHint')}>
-                        <button
-                          type="button"
-                          className="ds-btn ds-btn--ghost"
+                        <Button
+                          variant="ghost"
                           aria-describedby={placeFillHintId}
                           disabled={(() => {
                             const emptyCount = placeSlotKeys.filter(
@@ -845,10 +844,10 @@ export function StructureQualificationIntentEditor({
                                 : fillEmptyPlaceSlotKeys(placeSlotKeys, ids);
                             applyPlaceKeys(next);
                           }}
+                          icon={<ListPlusIcon size="sm" />}
                         >
-                          <ListPlusIcon size="sm" />
                           {t('qualification.placeFillEmpties')}
-                        </button>
+                        </Button>
                       </Tooltip>
                     </span>
                   </div>

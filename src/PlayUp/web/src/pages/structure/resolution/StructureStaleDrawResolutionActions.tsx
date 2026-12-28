@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { ConfirmDialog } from '@myclub/design-system';
-import { Tooltip } from '@myclub/design-system';
+import { Button, ConfirmDialog, Tooltip } from '@myclub/design-system';
 import { UndoIcon, UnlockIcon } from '../../../playup-ui/icons/contentIcons';
 import type { StructureStageHubSummary, StageDraw } from '../../../types';
 import { ApiError } from '../../../api/http';
@@ -125,63 +124,55 @@ export function StructureStaleDrawResolutionActions({
       {redo.kind !== 'hidden' ? (
         redoReason != null && !canRedo ? (
           <Tooltip content={redoReason}>
-            <button
-              type="button"
-              className="ds-btn ds-btn--secondary"
+            <Button
+              variant="secondary"
               disabled
               aria-label={t('structure:resolution.staleDraw.redo')}
+              icon={<UndoIcon size="sm" />}
             >
-              <UndoIcon size="sm" />
               {t('structure:resolution.staleDraw.redo')}
-            </button>
+            </Button>
           </Tooltip>
         ) : (
-          <button
-            type="button"
-            className="ds-btn ds-btn--secondary"
+          <Button
+            variant="secondary"
             disabled={!canRedo || redoPending || releasePending}
             onClick={onOpenConfirmRedo}
+            icon={redoPending ? undefined : <UndoIcon size="sm" />}
           >
             {redoPending ? (
               <PendingLabel>{t('draw:redoing')}</PendingLabel>
             ) : (
-              <>
-                <UndoIcon size="sm" />
-                {t('structure:resolution.staleDraw.redo')}
-              </>
+              t('structure:resolution.staleDraw.redo')
             )}
-          </button>
+          </Button>
         )
       ) : null}
       {showRelease ? (
         releaseDisabled && releaseDisabledReason ? (
           <Tooltip content={releaseDisabledReason}>
-            <button
-              type="button"
-              className="ds-btn ds-btn--secondary"
+            <Button
+              variant="secondary"
               disabled
               aria-label={releaseLabel}
+              icon={<UnlockIcon size="sm" />}
             >
-              <UnlockIcon size="sm" />
               {releaseLabel}
-            </button>
+            </Button>
           </Tooltip>
         ) : (
-          <button
-            type="button"
-            className="ds-btn ds-btn--secondary"
+          <Button
+            variant="secondary"
             disabled={releaseDisabled || releasePending || redoPending}
             onClick={onOpenConfirmRelease}
+            icon={releasePending ? undefined : <UnlockIcon size="sm" />}
           >
             {releasePending ? (
               <PendingLabel>{t('draw:releasingPlacements')}</PendingLabel>
             ) : (
-              <>
-                <UnlockIcon size="sm" />
-                {releaseLabel}
-              </>
+              releaseLabel
             )}
-          </button>
+          </Button>
         )
       ) : null}
     </div>

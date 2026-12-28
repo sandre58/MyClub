@@ -10,7 +10,7 @@ import {
   replaceCupShape,
   setGroupCapacity,
 } from '../../../api';
-import { Alert } from '@myclub/design-system';
+import { Alert, Button } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
 import { ChoiceTileGroup } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
@@ -215,32 +215,29 @@ export function AddPhaseDialog({
         size="md"
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--ghost"
+            <Button
+              variant="ghost"
               disabled={mutation.isPending || discardOpen}
               onClick={requestClose}
+              icon={<CloseIcon size="sm" />}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               form={formId}
-              className="ds-btn ds-btn--primary"
+              variant="primary"
               disabled={!canSubmit || mutation.isPending}
+              icon={mutation.isPending ? undefined : <PlusIcon size="sm" />}
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('working')}</PendingLabel>
+              ) : placement ? (
+                t('graph.insertPhaseSubmit')
               ) : (
-                <>
-                  <PlusIcon size="sm" />
-                  {placement
-                    ? t('graph.insertPhaseSubmit')
-                    : t('graph.addPhaseSubmit')}
-                </>
+                t('graph.addPhaseSubmit')
               )}
-            </button>
+            </Button>
           </>
         }
         footerStatus={
@@ -477,23 +474,29 @@ export function EditSkeletonDialog({
         size="md"
         footer={
           <>
-            <button
-              type="button"
-              className="ds-btn ds-btn--ghost"
+            <Button
+              variant="ghost"
               disabled={mutation.isPending || discardOpen}
               onClick={requestClose}
+              icon={<CloseIcon size="sm" />}
             >
-              <CloseIcon size="sm" />
               {tCommon('cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               form={formId}
-              className="ds-btn ds-btn--primary"
+              variant="primary"
               disabled={
                 !canSubmit ||
                 (cupLegacyWithoutTreeEdit && !dirty) ||
                 mutation.isPending
+              }
+              icon={
+                mutation.isPending ||
+                cupShapeEdit ||
+                capacityOnlyEdit ? undefined : (
+                  <StructureIcon size="sm" />
+                )
               }
             >
               {mutation.isPending ? (
@@ -505,12 +508,9 @@ export function EditSkeletonDialog({
                     : 'cupShape.saveSubmit',
                 )
               ) : (
-                <>
-                  <StructureIcon size="sm" />
-                  {t('cupShape.rebuildSubmit')}
-                </>
+                t('cupShape.rebuildSubmit')
               )}
-            </button>
+            </Button>
           </>
         }
         footerStatus={
@@ -657,30 +657,26 @@ export function RemovePhaseDialog({
       closeDisabled={mutation.isPending}
       footer={
         <>
-          <button
-            type="button"
-            className="ds-btn ds-btn--ghost"
+          <Button
+            variant="ghost"
             disabled={mutation.isPending}
             onClick={onClose}
+            icon={<CloseIcon size="sm" />}
           >
-            <CloseIcon size="sm" />
             {tCommon('cancel')}
-          </button>
-          <button
-            type="button"
-            className="ds-btn ds-btn--destructive"
+          </Button>
+          <Button
+            variant="destructive"
             disabled={mutation.isPending}
             onClick={() => mutation.mutate()}
+            icon={mutation.isPending ? undefined : <TrashIcon size="sm" />}
           >
             {mutation.isPending ? (
               <PendingLabel>{t('working')}</PendingLabel>
             ) : (
-              <>
-                <TrashIcon size="sm" />
-                {t('graph.removePhaseSubmit')}
-              </>
+              t('graph.removePhaseSubmit')
             )}
-          </button>
+          </Button>
         </>
       }
       footerStatus={

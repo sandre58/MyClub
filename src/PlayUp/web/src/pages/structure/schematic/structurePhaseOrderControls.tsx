@@ -1,18 +1,12 @@
 import type { MouseEvent, PointerEvent } from 'react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Popover } from '@myclub/design-system';
-import { Tooltip } from '@myclub/design-system';
+import { Button, Popover, Tooltip } from '@myclub/design-system';
 import { PlusIcon, TrashIcon } from '../../../playup-ui/icons/contentIcons';
 import {
   ChevronDownIcon,
   ChevronUpIcon,
 } from '../../../playup-ui/icons/shellIcons';
-
-const compactIcon =
-  'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact';
-const compactToolbarDanger =
-  'ds-btn ds-btn--destructive ds-icon-button ds-icon-button--compact';
 
 function stopControlEvent(event: MouseEvent | PointerEvent) {
   event.stopPropagation();
@@ -32,33 +26,34 @@ export function StructureSinglePhaseBirth({
 }) {
   const { t } = useTranslation('structure');
   const [open, setOpen] = useState(false);
-  const anchorRef = useRef<HTMLButtonElement>(null);
+  const anchorRef = useRef<HTMLSpanElement>(null);
   const insertBeforeLabel = t('graph.insertPhaseBefore', { name: stageName });
   const menuButtonLabel = t('graph.insertPhaseMenu');
 
   return (
     <div className="structure-phase-birth">
-      <button
-        type="button"
-        className="ds-btn ds-btn--primary structure-phase-birth__main"
+      <Button
+        variant="primary"
+        className="structure-phase-birth__main"
         disabled={disabled}
         onClick={onAppend}
+        icon={<PlusIcon size="sm" />}
       >
-        <PlusIcon size="sm" />
-        <span>{t('graph.addPhase')}</span>
-      </button>
-      <button
-        ref={anchorRef}
-        type="button"
-        className="ds-btn ds-btn--primary structure-phase-birth__more"
-        aria-label={menuButtonLabel}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        disabled={disabled}
-        onClick={() => setOpen((current) => !current)}
-      >
-        <ChevronDownIcon size="sm" />
-      </button>
+        {t('graph.addPhase')}
+      </Button>
+      <span ref={anchorRef}>
+        <Button
+          variant="primary"
+          className="structure-phase-birth__more"
+          iconOnly
+          aria-label={menuButtonLabel}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          disabled={disabled}
+          onClick={() => setOpen((current) => !current)}
+          icon={<ChevronDownIcon size="sm" />}
+        />
+      </span>
       <Popover
         open={open}
         onOpenChange={setOpen}
@@ -114,15 +109,16 @@ export function StructurePhaseInsertSlot({
   return (
     <div className="structure-topology__insert">
       <Tooltip content={accessibleName}>
-        <button
-          type="button"
-          className={`${compactIcon} structure-topology__insert-button`}
+        <Button
+          variant="ghost"
+          iconOnly
+          iconDensity="compact"
+          className="structure-topology__insert-button"
           aria-label={accessibleName}
           disabled={disabled}
           onClick={onInsert}
-        >
-          <PlusIcon size="sm" />
-        </button>
+          icon={<PlusIcon size="sm" />}
+        />
       </Tooltip>
     </div>
   );
@@ -168,34 +164,38 @@ export function StructurePhaseTileActions({
       {showMove ? (
         <>
           <Tooltip content={t('graph.moveUp', { name: stageName })}>
-            <button
-              type="button"
-              className={compactIcon}
+            <Button
+              variant="ghost"
+              iconOnly
+              iconDensity="compact"
               aria-label={t('graph.moveUp', { name: stageName })}
               disabled={disabled || moveUpDisabled}
               onClick={onMoveUp}
-            >
-              {pending === 'up' ? (
-                <span className="ds-spinner" aria-hidden="true" />
-              ) : (
-                <ChevronUpIcon size="sm" />
-              )}
-            </button>
+              icon={
+                pending === 'up' ? (
+                  <span className="ds-spinner" aria-hidden="true" />
+                ) : (
+                  <ChevronUpIcon size="sm" />
+                )
+              }
+            />
           </Tooltip>
           <Tooltip content={t('graph.moveDown', { name: stageName })}>
-            <button
-              type="button"
-              className={compactIcon}
+            <Button
+              variant="ghost"
+              iconOnly
+              iconDensity="compact"
               aria-label={t('graph.moveDown', { name: stageName })}
               disabled={disabled || moveDownDisabled}
               onClick={onMoveDown}
-            >
-              {pending === 'down' ? (
-                <span className="ds-spinner" aria-hidden="true" />
-              ) : (
-                <ChevronDownIcon size="sm" />
-              )}
-            </button>
+              icon={
+                pending === 'down' ? (
+                  <span className="ds-spinner" aria-hidden="true" />
+                ) : (
+                  <ChevronDownIcon size="sm" />
+                )
+              }
+            />
           </Tooltip>
         </>
       ) : null}
@@ -207,15 +207,15 @@ export function StructurePhaseTileActions({
       ) : null}
       {onRemove ? (
         <Tooltip content={removeLabel}>
-          <button
-            type="button"
-            className={compactToolbarDanger}
+          <Button
+            variant="destructive"
+            iconOnly
+            iconDensity="compact"
             aria-label={removeLabel}
             disabled={disabled}
             onClick={onRemove}
-          >
-            <TrashIcon size="sm" />
-          </button>
+            icon={<TrashIcon size="sm" />}
+          />
         </Tooltip>
       ) : null}
     </div>

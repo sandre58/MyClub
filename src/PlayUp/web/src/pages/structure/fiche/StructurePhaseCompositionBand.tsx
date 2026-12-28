@@ -1,9 +1,12 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { GradientSeparator } from '@myclub/design-system';
-import { PanelHead } from '@myclub/design-system';
-import { Tooltip } from '@myclub/design-system';
+import {
+  Button,
+  GradientSeparator,
+  PanelHead,
+  Tooltip,
+} from '@myclub/design-system';
 import {
   ArrowRightIcon,
   DrawPendingIcon,
@@ -20,7 +23,6 @@ import type {
 } from '../../../types';
 import { EmptyState } from '../../../ui';
 import { CompositionQualifiersPanel } from '../composition/CompositionQualifiersPanel';
-import { compactIcon } from '../shared/compactIconClassName';
 import { RootEntriesRail } from '../schematic/StructurePhaseRails';
 import { StructurePhaseOperationalStrip } from './StructurePhaseOperationalStrip';
 import type { CompositionQualifierFeedGroup } from '../../../model/structure/composition/structureCompositionQualifierFeeds';
@@ -198,18 +200,20 @@ export function StructurePhaseCompositionBand({
             actions={
               compositionPrep && teams.canCompose ? (
                 <Tooltip content={teams.composeActionLabel}>
-                  <button
-                    type="button"
-                    className={compactIcon}
+                  <Button
+                    variant="ghost"
+                    iconOnly
+                    iconDensity="compact"
                     aria-label={teams.composeActionLabel}
                     onClick={() => actions.openCompose(false)}
-                  >
-                    {teams.hasListContent ? (
-                      <PencilIcon size="sm" />
-                    ) : (
-                      <PlusIcon size="sm" />
-                    )}
-                  </button>
+                    icon={
+                      teams.hasListContent ? (
+                        <PencilIcon size="sm" />
+                      ) : (
+                        <PlusIcon size="sm" />
+                      )
+                    }
+                  />
                 </Tooltip>
               ) : undefined
             }

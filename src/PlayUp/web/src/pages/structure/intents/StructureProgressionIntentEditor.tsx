@@ -9,7 +9,7 @@ import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchStageSchematic } from '../../../api';
 import { orderBracketPairsForProgressionExpand } from '../../../model/structure/structureOrdinalCompare';
-import { ChoiceTile } from '@myclub/design-system';
+import { Button, ChoiceTile } from '@myclub/design-system';
 import { ChoiceTileGroup } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
 import { Select } from '@myclub/design-system';
@@ -570,9 +570,8 @@ export function StructureProgressionIntentEditor({
                         {t('progression.placeFillHint')}
                       </span>
                       <Tooltip content={t('progression.placeFillHint')}>
-                        <button
-                          type="button"
-                          className="ds-btn ds-btn--ghost"
+                        <Button
+                          variant="ghost"
                           aria-describedby={placeFillHintId}
                           disabled={(() => {
                             const emptyCount = placeSlotKeys.filter(
@@ -603,10 +602,10 @@ export function StructureProgressionIntentEditor({
                                 : fillEmptyPlaceSlotKeys(placeSlotKeys, ids);
                             applyPlaceKeys(next);
                           }}
+                          icon={<ListPlusIcon size="sm" />}
                         >
-                          <ListPlusIcon size="sm" />
                           {t('progression.placeFillEmpties')}
-                        </button>
+                        </Button>
                       </Tooltip>
                     </span>
                   </div>

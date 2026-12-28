@@ -6,9 +6,6 @@ import {
   type StripOperationalMessageKind,
 } from '../shared/structureOperationalStripUi';
 
-export const primaryBtn = 'ds-btn ds-btn--primary ds-btn--sm';
-export const secondaryBtn = 'ds-btn ds-btn--secondary ds-btn--sm';
-
 export function RatioAside({
   current,
   capacity,
