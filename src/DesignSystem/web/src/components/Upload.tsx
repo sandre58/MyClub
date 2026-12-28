@@ -42,8 +42,30 @@ export function Upload({
   const resolvedEmptyLabel = emptyLabel ?? dsLabels.uploadImport;
   const resolvedRemoveLabel = removeLabel ?? dsLabels.remove;
 
+  function sanitizeImageSrc(input: string | null): string | null {
+    if (!input) {
+      return null;
+    }
+    if (input.startsWith('blob:')) {
+      return input;
+    }
+    if (input.startsWith('data:image/')) {
+      return input;
+    }
+    try {
+      const parsed = new URL(input, window.location.origin);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return parsed.toString();
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
   const inputRef = useRef<HTMLInputElement>(null);
-  const filled = Boolean(value) || fallback != null;
+  const safeValue = sanitizeImageSrc(value);
+  const filled = Boolean(safeValue) || fallback != null;
   const busy = disabled || uploading;
 
   function onFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -107,9 +129,9 @@ export function Upload({
         onClick={(event) => event.stopPropagation()}
       />
 
-      {value ? (
+      {safeValue ? (
         <span className="ds-upload__preview">
-          <img className="ds-upload__img" src={value} alt="" />
+          <img className="ds-upload__img" src={safeValue} alt="" />
         </span>
       ) : fallback != null ? (
         <span className="ds-upload__preview">{fallback}</span>
