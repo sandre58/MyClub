@@ -178,7 +178,9 @@ export function StructureStripMatchesColumn({
   setDematerializeConfirmOpen: (open: boolean) => void;
   materializeConfirmOpen: boolean;
   setMaterializeConfirmOpen: (open: boolean) => void;
-  onOpenSwissPreview: (returnFocusRef: RefObject<HTMLButtonElement | null>) => void;
+  onOpenSwissPreview: (
+    returnFocusRef: RefObject<HTMLButtonElement | null>,
+  ) => void;
   placement?: StructurePlacementOperationalSectionProps | null;
 }) {
   const { t } = useTranslation('structure');
