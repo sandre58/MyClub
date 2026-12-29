@@ -431,7 +431,53 @@ public sealed class ProgressionFromDestinationTests
             .ToArray();
         actions.Should().ContainSingle();
         actions[0].FixtureId.Should().NotBeNull();
-        actions[0].Params.Should().BeNull();
+        actions[0].Params.Should().ContainKey("stageName").WhoseValue.Should().Be(stage.Name.Value);
+        actions[0].Params!["alsoAdvancesInSourceCup"].Should().Be("true");
+        actions[0].FixtureIds.Should().ContainSingle().Which.Should().Be(actions[0].FixtureId!.Value);
+    }
+
+    [Fact]
+    public void Internal_only_cup_advances_group_per_source_on_the_overview()
+    {
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, false);
+        CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
+
+        var matches = new List<Match>();
+        CupTreeLot3TestScaffold.Track(
+            matches,
+            MaterializeCupFromOccupiedSlots.Execute(
+                competition,
+                stage,
+                stage.DrawsOf(),
+                null,
+                [],
+                _clock,
+                [stage],
+                NoPenalties,
+                planEntireRound: true));
+
+        foreach (var match in matches)
+        {
+            match.Start(_clock);
+            match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
+        }
+
+        var overview = OverviewAssembler.Assemble(
+            competition,
+            [stage],
+            new[] { stage }.DrawsByStage(),
+            Summaries(stage, matches),
+            new Dictionary<StageId, StageSchedule>(),
+            NoPenalties);
+        var actions = overview.AvailableActions
+            .Where(action => action.Code == OverviewAssembler.ActionApplyProgression)
+            .ToArray();
+        actions.Should().ContainSingle();
+        actions[0].StageId.Should().Be(stage.Id.Value);
+        actions[0].Params!["stageName"].Should().Be(stage.Name.Value);
+        actions[0].FixtureIds.Should().NotBeNull().And.HaveCountGreaterThan(1);
+        actions[0].FixtureId.Should().Be(actions[0].FixtureIds![0]);
     }
 
     private Scenario CupInto(string kind, bool start = true)

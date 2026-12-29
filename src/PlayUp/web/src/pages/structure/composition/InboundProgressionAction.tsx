@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { applyProgressionOutcome } from '../../../api';
 import { Button } from '@myclub/design-system';
 import { MutationError } from '../../../ui';
 import type { StructureApplicableProgressionSource } from '../../../types';
+import { applyProgressionFixturesSequential } from '../../competition/applyProgressionSequential';
 import { invalidateStructureQueries } from '../shared/structureInvalidation';
 
 export function InboundProgressionAction({
@@ -17,23 +17,8 @@ export function InboundProgressionAction({
   const { t: tActions } = useTranslation('actions');
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: async () => {
-      let applied = 0;
-      for (const fixtureId of source.fixtureIds) {
-        try {
-          await applyProgressionOutcome(source.stageId, fixtureId);
-          applied += 1;
-        } catch (error) {
-          if (applied === 0) {
-            throw error;
-          }
-          const reason = error instanceof Error ? error.message : String(error);
-          throw new Error(
-            tActions('progressionPartialFailure', { applied, reason }),
-          );
-        }
-      }
-    },
+    mutationFn: () =>
+      applyProgressionFixturesSequential(source.stageId, source.fixtureIds),
     onSettled: async () => {
       await invalidateStructureQueries(queryClient, competitionId, [
         'graph',

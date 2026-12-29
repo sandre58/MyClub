@@ -1,7 +1,6 @@
 import {
   publishAndApplyDraw,
   applyDraw,
-  applyProgressionOutcome,
   applyQualification,
   archiveCompetition,
   completeCompetition,
@@ -15,12 +14,10 @@ import {
   startMatch,
   startStage,
   suspendCompetition,
-  ApiError,
 } from '../../api';
 import type { OverviewAction, OverviewView } from '../../types';
 import { structureDeepLink } from '../../model/structure/structureNavigation';
-import i18n from '../../i18n';
-import { apiErrorLabel } from '../../i18n/apiErrorLabel';
+import { applyProgressionFixturesSequential } from './applyProgressionSequential';
 
 /**
  * Outcome of a Overview action click.
@@ -142,7 +139,7 @@ export function resolveOverviewActionIntent(
       return stageId && fixtureIds.length > 0
         ? {
             kind: 'execute',
-            run: () => applyProgressionFixtures(stageId, fixtureIds),
+            run: () => applyProgressionFixturesSequential(stageId, fixtureIds),
           }
         : matchId
           ? { kind: 'navigate', to: `/matches/${matchId}` }
@@ -223,36 +220,6 @@ export function resolveOverviewActionIntent(
 
     default:
       return { kind: 'unsupported' };
-  }
-}
-
-async function applyProgressionFixtures(
-  stageId: string,
-  fixtureIds: readonly string[],
-): Promise<void> {
-  let applied = 0;
-  for (const nextFixtureId of fixtureIds) {
-    try {
-      await applyProgressionOutcome(stageId, nextFixtureId);
-      applied += 1;
-    } catch (error) {
-      if (applied === 0) {
-        throw error;
-      }
-      const reason =
-        error instanceof ApiError
-          ? (apiErrorLabel(error) ?? error.message)
-          : error instanceof Error
-            ? error.message
-            : String(error);
-      throw new Error(
-        i18n.t('progressionPartialFailure', {
-          ns: 'actions',
-          applied,
-          reason,
-        }),
-      );
-    }
   }
 }
 

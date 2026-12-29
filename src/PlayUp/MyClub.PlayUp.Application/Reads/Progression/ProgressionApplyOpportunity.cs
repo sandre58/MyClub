@@ -158,23 +158,45 @@ internal static class ProgressionApplyOpportunity
                 FixtureIds: fixtureIds));
         }
 
-        foreach (var evaluation in evaluations)
+        foreach (var source in stages)
         {
-            if (!evaluation.Applicable
-                || evaluation.DestinationStageIdsToApply.Count > 0
-                || !evaluation.AlsoAdvancesInSourceCup
-                || groupedFixtures.Contains(evaluation.Fixture.Id.Value))
+            var internalOnly = evaluations
+                .Where(evaluation =>
+                    evaluation.Source.Id.Equals(source.Id)
+                    && evaluation.Applicable
+                    && evaluation.DestinationStageIdsToApply.Count == 0
+                    && evaluation.AlsoAdvancesInSourceCup
+                    && !groupedFixtures.Contains(evaluation.Fixture.Id.Value))
+                .ToArray();
+            if (internalOnly.Length == 0)
             {
                 continue;
             }
 
-            Guid? matchId = fixtureToMatch.TryGetValue(evaluation.Fixture.Id.Value, out var mid) ? mid : null;
+            foreach (var evaluation in internalOnly)
+            {
+                groupedFixtures.Add(evaluation.Fixture.Id.Value);
+            }
+
+            var first = internalOnly[0];
+            var fixtureIds = internalOnly.Select(evaluation => evaluation.Fixture.Id.Value).ToArray();
+            Guid? matchId = fixtureToMatch.TryGetValue(first.Fixture.Id.Value, out var internalMid)
+                ? internalMid
+                : null;
+            var parameters = new Dictionary<string, string>
+            {
+                ["stageName"] = source.Name.Value,
+                ["alsoAdvancesInSourceCup"] = "true"
+            };
+
             actions.Add(new OverviewActionDto(
                 OverviewAssembler.ActionApplyProgression,
                 false,
-                evaluation.Source.Id.Value,
+                source.Id.Value,
                 MatchId: matchId,
-                FixtureId: evaluation.Fixture.Id.Value));
+                FixtureId: first.Fixture.Id.Value,
+                Params: parameters,
+                FixtureIds: fixtureIds));
         }
 
         return actions;

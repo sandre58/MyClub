@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ApiError } from '../../../api';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -92,5 +93,39 @@ describe('InboundProgressionAction', () => {
       'comp-1',
       ['graph', 'matchReads'],
     );
+  });
+
+  it('shows translated reason on partial ApiError failure', async () => {
+    applyProgression
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(
+        new ApiError(
+          409,
+          'Progression already applied',
+          undefined,
+          'Application.ProgressionAlreadyApplied',
+        ),
+      );
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const user = userEvent.setup();
+    renderWithI18n(
+      <QueryClientProvider client={queryClient}>
+        <InboundProgressionAction
+          competitionId="comp-1"
+          source={{
+            stageId: 'src',
+            stageName: 'Demi',
+            fixtureIds: ['fx-1', 'fx-2'],
+          }}
+        />
+      </QueryClientProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: applyLabel }));
+    expect(
+      await screen.findByText(/La progression a déjà été appliquée/),
+    ).toBeInTheDocument();
   });
 });
