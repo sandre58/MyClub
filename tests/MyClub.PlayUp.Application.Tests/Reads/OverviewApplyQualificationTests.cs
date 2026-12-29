@@ -532,7 +532,7 @@ public sealed class OverviewApplyQualificationTests
         swiss.ReplaceQualificationRules(
             new QualificationRules([SlotPath(1, 1, cup.Id, "S1")]),
             _clock);
-        var matches = PlayLeague(swiss, entries);
+        var matches = PlayAttachedSwiss(swiss, entries);
         StartIfNeeded(competition, true);
         return new Scenario(competition, swiss, cup, [swiss, cup], entries, matches, this);
     }
@@ -635,6 +635,17 @@ public sealed class OverviewApplyQualificationTests
         }
 
         return ids;
+    }
+
+    private List<Match> PlayAttachedSwiss(Stage swiss, EntryId[] entries)
+    {
+        var matchday = swiss.Matchdays[0];
+        var fixture = swiss.AddFixture(matchday.Id, _clock);
+        var match = Match.Create(swiss.CompetitionId, swiss.Id, entries[0], entries[1], _clock);
+        swiss.AttachMatch(fixture.Id, match.Id, 1, _clock);
+        match.Start(_clock);
+        match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
+        return [match];
     }
 
     private List<Match> PlayLeague(Stage stage, EntryId[] entries)
