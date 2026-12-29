@@ -1,21 +1,21 @@
 import { expect, test } from '@playwright/test';
 import {
-  findChampionshipReadyCompetition,
+  createReadyChampionshipCompetition,
   findFirstScheduledMatch,
   openSportiveExploitation,
   playUpApiBase,
 } from './hostSeed';
 
 /**
- * Host + PostgreSQL E2E — real Read/Command path (championship-ready seed).
- * CI: e2e-integration job seeds DB and starts Host before Playwright.
+ * Host + PostgreSQL E2E — real Read/Command path (competition built by the test).
+ * CI: e2e-integration job starts Host before Playwright.
  */
 test.describe('Play’Up business (Host + PostgreSQL)', () => {
   test('Match — démarrer puis terminer (Championnat Ready)', async ({
     page,
     request,
   }) => {
-    const competition = await findChampionshipReadyCompetition(request);
+    const competition = await createReadyChampionshipCompetition(request);
     const { matchId, stageId } = await findFirstScheduledMatch(
       request,
       competition.id,
