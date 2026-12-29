@@ -170,7 +170,16 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
     public async Task Get_overview_returns_200_projectionAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
-        var seed = await SeedCompetitionWithStageAsync(factory);
+
+        // Four teams required for two entries: a blocking InsufficientParticipants attention.
+        var standard = SampleRegulations.Standard();
+        var seed = await SeedCompetitionWithStageAsync(
+            factory,
+            new Regulation(
+                new EntryRules(4, standard.EntryRules.MaximumTeams),
+                standard.MatchRules,
+                standard.StandingRules,
+                standard.DisciplinaryRules));
         using var client = factory.CreateClient();
 
         using var response = await client.GetAsync($"/api/competitions/{seed.CompetitionId.Value}/overview");
@@ -195,6 +204,8 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
             || item.Nature == OverviewAssembler.NatureWarning
             || item.Nature == OverviewAssembler.NatureInformational);
         body.AttentionSummary.Count.Should().Be(body.AttentionSummary.Items.Count);
+        body.AttentionSummary.Items.Should().Contain(item =>
+            item.Source == NeedsAttentionAssembler.SourceInsufficientParticipants);
         body.AttentionSummary.Items.Should().OnlyContain(item => item.Nature == OverviewAssembler.NatureBlocking);
         body.AttentionSummary.Items.Should().OnlyContain(item =>
             body.Situations.Any(situation =>
@@ -300,7 +311,9 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         GetCode(problem!).Should().Be(ApplicationErrorCodes.CompetitionNotFound);
     }
 
-    private async Task<ReadSeed> SeedCompetitionWithStageAsync(PlayUpWebApplicationFactory factory)
+    private async Task<ReadSeed> SeedCompetitionWithStageAsync(
+        PlayUpWebApplicationFactory factory,
+        Regulation? competitionRegulation = null)
     {
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -309,7 +322,10 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         var stageDrawsRepository = scope.ServiceProvider.GetRequiredService<IStageDrawsRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
-        var competition = Competition.Create(new CompetitionName("Read Cup"), SampleRegulations.Standard(), _clock);
+        var competition = Competition.Create(
+            new CompetitionName("Read Cup"),
+            competitionRegulation ?? SampleRegulations.Standard(),
+            _clock);
         var home = competition.AddEntry(TeamId.New(), "Alpha", _clock);
         var away = competition.AddEntry(TeamId.New(), "Beta", _clock);
 

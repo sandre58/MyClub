@@ -47,6 +47,7 @@ public sealed class RecordGoalSqlCeilingTests(LockMeasurePostgresFixture fixture
             $"RecordGoal SQL={counter.CommandCount}, ceiling={CompetitionLockRetentionMeasureSupport.RecordGoalSqlWithLock} " +
             $"(baseline lot1={CompetitionLockRetentionMeasureSupport.RecordGoalSqlBaselineWithoutLock}, +3 lock)");
 
+        counter.CommandCount.Should().BeGreaterThan(0, "the interceptor must observe the RecordGoal commands");
         counter.CommandCount.Should().BeLessThanOrEqualTo(
             CompetitionLockRetentionMeasureSupport.RecordGoalSqlWithLock);
     }
