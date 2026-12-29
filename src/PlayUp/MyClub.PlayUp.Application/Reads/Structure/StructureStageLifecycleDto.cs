@@ -57,9 +57,11 @@ public sealed record StructureStageLifecycleRemediationDto(string Href, string L
 /// <param name="Cancelled">Cancelled matches.</param>
 /// <param name="Open">Matches neither finished nor cancelled.</param>
 /// <param name="CanComplete">True when stage completion would succeed (Gate A + C).</param>
+/// <param name="MissingPlannedMatchCount">Playable planned matches that do not exist yet.</param>
 public sealed record StructureStageLifecycleMatchProgressDto(
     int Total,
     int Finished,
     int Cancelled,
     int Open,
-    bool CanComplete);
+    bool CanComplete,
+    int MissingPlannedMatchCount = 0);

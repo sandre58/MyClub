@@ -247,6 +247,11 @@ public sealed class UseCaseExecutorTests
         stages
             .Setup(repository => repository.GetByIdForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(stage);
+        stages
+            .Setup(repository => repository.GetByIdsForUpdateAsync(
+                It.IsAny<IReadOnlyList<StageId>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync([stage]);
         SetupCompetitionLookup(competitions, competition);
         matches
             .Setup(repository => repository.ListByStageForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
@@ -285,6 +290,11 @@ public sealed class UseCaseExecutorTests
         stages
             .Setup(repository => repository.GetByIdForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(stage);
+        stages
+            .Setup(repository => repository.GetByIdsForUpdateAsync(
+                It.IsAny<IReadOnlyList<StageId>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync([stage]);
         SetupCompetitionLookup(competitions, competition);
         matches
             .Setup(repository => repository.ListByStageForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))

@@ -1046,6 +1046,24 @@ describe('CompetitionOverviewPage — En cours / Terminée', () => {
     await user.click(
       within(closure).getByRole('button', { name: 'Clôturer la compétition' }),
     );
+    expect(completeCompetition).not.toHaveBeenCalled();
+    const confirm = await screen.findByRole('dialog', {
+      name: 'Terminer la compétition',
+    });
+    await user.click(within(confirm).getByRole('button', { name: 'Annuler' }));
+    expect(completeCompetition).not.toHaveBeenCalled();
+
+    await user.click(
+      within(closure).getByRole('button', { name: 'Clôturer la compétition' }),
+    );
+    const confirmAgain = await screen.findByRole('dialog', {
+      name: 'Terminer la compétition',
+    });
+    await user.click(
+      within(confirmAgain).getByRole('button', {
+        name: 'Terminer la compétition',
+      }),
+    );
     expect(completeCompetition).toHaveBeenCalledWith(competitionId, 'Normal');
     expect(archiveCompetition).not.toHaveBeenCalled();
   });
@@ -1107,6 +1125,8 @@ describe('CompetitionOverviewPage — En cours / Terminée', () => {
   });
 
   it('renders Archive on a completed competition when that is the only closure action', async () => {
+    const user = userEvent.setup();
+    vi.mocked(archiveCompetition).mockResolvedValue(undefined);
     vi.mocked(fetchCompetitionOverview).mockResolvedValue(
       inProgressLayoutBase({
         status: 'Completed',
@@ -1122,6 +1142,29 @@ describe('CompetitionOverviewPage — En cours / Terminée', () => {
     expect(
       within(closure).getByRole('button', { name: 'Archiver la compétition' }),
     ).toBeInTheDocument();
+    await user.click(
+      within(closure).getByRole('button', { name: 'Archiver la compétition' }),
+    );
+    expect(archiveCompetition).not.toHaveBeenCalled();
+    const archiveConfirm = await screen.findByRole('dialog', {
+      name: 'Archiver la compétition',
+    });
+    await user.click(
+      within(archiveConfirm).getByRole('button', { name: 'Annuler' }),
+    );
+    expect(archiveCompetition).not.toHaveBeenCalled();
+    await user.click(
+      within(closure).getByRole('button', { name: 'Archiver la compétition' }),
+    );
+    const archiveConfirmAgain = await screen.findByRole('dialog', {
+      name: 'Archiver la compétition',
+    });
+    await user.click(
+      within(archiveConfirmAgain).getByRole('button', {
+        name: 'Archiver la compétition',
+      }),
+    );
+    expect(archiveCompetition).toHaveBeenCalledWith(competitionId);
     expect(
       within(closure).queryByRole('button', {
         name: 'Clôturer la compétition',

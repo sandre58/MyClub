@@ -144,6 +144,15 @@ describe('StructurePhaseMatchsLifecycleBlock', () => {
     await user.click(
       screen.getByRole('button', { name: /clôturer la phase/i }),
     );
+    const completeConfirm = await screen.findByRole('dialog', {
+      name: 'Terminer la phase',
+    });
+    expect(completeConfirm).toHaveTextContent('Il ne reste rien à jouer.');
+    await user.click(
+      within(completeConfirm).getByRole('button', {
+        name: 'Terminer la phase',
+      }),
+    );
     expect(
       await screen.findByRole('dialog', { name: 'Libérer ces places ?' }),
     ).toBeVisible();
@@ -165,6 +174,64 @@ describe('StructurePhaseMatchsLifecycleBlock', () => {
     const stillOpen = screen.getByRole('dialog', { name: 'Places libérées' });
     expect(stillOpen).toBeVisible();
     expect(within(stillOpen).getByText(/Nord — A/)).toBeVisible();
+  });
+
+  it('asks for confirmation before completing the phase and cancel skips the command', async () => {
+    const user = userEvent.setup();
+    vi.mocked(completeStage).mockResolvedValue(undefined);
+
+    renderBlock({
+      ...baseStage,
+      status: 'Running',
+      lifecycle: {
+        transition: { code: 'CompleteStage', enabled: true },
+        matchProgress: {
+          total: 1,
+          finished: 1,
+          open: 0,
+          cancelled: 0,
+          canComplete: true,
+          missingPlannedMatchCount: 0,
+        },
+      },
+    });
+
+    await user.click(
+      screen.getByRole('button', { name: /clôturer la phase/i }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Terminer la phase',
+    });
+    expect(dialog).toHaveTextContent('Il ne reste rien à jouer.');
+    await user.click(within(dialog).getByRole('button', { name: 'Annuler' }));
+    expect(completeStage).not.toHaveBeenCalled();
+  });
+
+  it('shows the missing planned match count when complete is disabled', () => {
+    renderBlock({
+      ...baseStage,
+      status: 'Running',
+      lifecycle: {
+        transition: {
+          code: 'CompleteStage',
+          enabled: false,
+          disabledReasonCode: 'MissingPlannedMatches',
+        },
+        matchProgress: {
+          total: 2,
+          finished: 2,
+          open: 0,
+          cancelled: 0,
+          canComplete: false,
+          missingPlannedMatchCount: 1,
+        },
+      },
+    });
+
+    expect(
+      screen.getByRole('button', { name: /clôturer la phase/i }),
+    ).toBeDisabled();
+    expect(screen.getByText(/1 match prévu manque encore/i)).toBeVisible();
   });
 
   it('shows running complete action without open-matches banner', () => {

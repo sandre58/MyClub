@@ -13,8 +13,8 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
-/// Application use case: complete a Running (or Suspended) stage when every stage match is closed.
-/// Cup matches that can never be played are cancelled first.
+/// Application use case: complete a Running (or Suspended) stage when every planned match exists
+/// and is played or cancelled. Cup matches that can never be played are cancelled first.
 /// </summary>
 /// <remarks>
 /// Domain owns the lifecycle transition (<see cref="Stage.Complete"/>). Caller loads the stage and
@@ -29,7 +29,12 @@ public static class CompleteStage
     public const string ReasonOpenMatches = "OpenMatches";
 
     /// <summary>
-    /// Completes <paramref name="stage" /> when every match of <paramref name="stageMatches" /> is finished,
+    /// Machine reason when a planned confrontation is missing or can still be played.
+    /// </summary>
+    public const string ReasonMissingPlannedMatches = PlannedMatchCompletion.ReasonMissingPlannedMatches;
+
+    /// <summary>
+    /// Completes <paramref name="stage" /> when every planned match exists and is finished,
     /// cancelled, or unfillable. Unfillable matches are cancelled.
     /// </summary>
     /// <param name="stage">Stage aggregate.</param>
@@ -44,7 +49,7 @@ public static class CompleteStage
     /// </param>
     /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <exception cref="ApplicationFailureException">
-    /// Thrown when at least one match is still open and can be played.
+    /// Thrown when at least one match is still open and can be played, or a planned match is missing.
     /// </exception>
     public static void Execute(
         Stage stage,
@@ -59,23 +64,51 @@ public static class CompleteStage
         ArgumentNullException.ThrowIfNull(stageMatches);
         ArgumentNullException.ThrowIfNull(clock);
 
+        var stages = competitionStages ?? [stage];
+        var penalties = penaltiesByStage ?? new Dictionary<StageId, StageStandingPenalties>();
+        var matchesByStage = StageStartReadinessGuard.ToSummaryRows([.. stageMatches, .. otherStageMatches ?? []])
+            .GroupBy(row => row.StageId)
+            .ToDictionary(group => group.Key, group => (IReadOnlyList<MatchSummaryRow>)[.. group]);
+        if (!matchesByStage.ContainsKey(stage.Id))
+        {
+            matchesByStage[stage.Id] = StageStartReadinessGuard.ToSummaryRows(stageMatches);
+        }
+
+        var reasons = new List<string>();
+        if (competition is not null)
+        {
+            var planned = PlannedMatchCompletion.Evaluate(
+                competition,
+                stage,
+                stages,
+                matchesByStage,
+                penalties);
+            if (planned.MissingPlannedMatchCount > 0)
+            {
+                reasons.Add(ReasonMissingPlannedMatches);
+            }
+        }
+
         var openMatches = stageMatches
             .Where(match => match.Status is not (MatchStatus.Finished or MatchStatus.Cancelled))
             .ToArray();
         var unfillable = UnfillableCupMatches.Find(
             stage,
-            competitionStages ?? [stage],
-            StageStartReadinessGuard.ToSummaryRows([.. stageMatches, .. otherStageMatches ?? []])
-                .GroupBy(row => row.StageId)
-                .ToDictionary(group => group.Key, group => (IReadOnlyList<MatchSummaryRow>)[.. group]),
+            stages,
+            matchesByStage,
             competition,
-            penaltiesByStage ?? new Dictionary<StageId, StageStandingPenalties>());
+            penalties);
         if (openMatches.Any(match => !unfillable.Contains(match.Id)))
         {
+            reasons.Add(ReasonOpenMatches);
+        }
+
+        if (reasons.Count > 0)
+        {
             throw new ApplicationFailureException(
-                "Stage cannot be completed while matches are still open.",
+                "Stage cannot be completed while matches are still open or planned matches are missing.",
                 ApplicationErrorCodes.StageCompletionBlocked,
-                [ReasonOpenMatches]);
+                reasons);
         }
 
         stage.Complete(clock);

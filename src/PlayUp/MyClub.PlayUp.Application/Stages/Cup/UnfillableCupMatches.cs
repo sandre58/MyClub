@@ -56,6 +56,21 @@ internal static class UnfillableCupMatches
             .ToHashSet();
     }
 
+    /// <summary>
+    /// True when a planned cup confrontation can never receive its teams, whether or not a match exists.
+    /// </summary>
+    public static bool PairCanNeverBePlayed(
+        Stage stage,
+        BracketPair pair,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        Competition? competition,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+    {
+        var search = new Search(stage, competitionStages, matchesByStage, competition, penaltiesByStage);
+        return search.IsPairNeverPlayable(pair);
+    }
+
     private static bool IsOpen(MatchSummaryRow match) =>
         match.Status is MatchStatus.Scheduled or MatchStatus.Postponed;
 
@@ -67,6 +82,7 @@ internal static class UnfillableCupMatches
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         private readonly HashSet<FixtureId> _visiting = [];
+        private readonly HashSet<string> _visitingPairs = new(StringComparer.Ordinal);
 
         // Leg 1 keeps SlotA as home. Leg 2 mirrors home and away.
         private static List<string?> MissingPlaces(Fixture fixture, IReadOnlyList<MatchSummaryRow> legs)
@@ -135,6 +151,45 @@ internal static class UnfillableCupMatches
             var unfillable = missingPlaces.Count > 0 && missingPlaces.All(IsLost);
             _visiting.Remove(fixture.Id);
             return unfillable;
+        }
+
+        public bool IsPairNeverPlayable(BracketPair pair)
+        {
+            if (!_visitingPairs.Add(pair.PairKey))
+            {
+                return false;
+            }
+
+            var fixture = target.FindFixtureByBracketPairKey(pair.PairKey);
+            bool neverPlayable;
+            if (fixture is not null && fixture.Attachments.Count > 0)
+            {
+                neverPlayable = IsUnfillable(fixture)
+                                || (LegsOf(target, fixture) is { Count: > 0 } legs
+                                    && legs.All(leg => leg.Status == MatchStatus.Cancelled));
+            }
+            else
+            {
+                neverPlayable = (SlotCannotReceiveTeam(pair.SlotAKey) && SlotCannotReceiveTeam(pair.SlotBKey))
+                                || OccupiedAndOtherLost(pair.SlotAKey, pair.SlotBKey)
+                                || OccupiedAndOtherLost(pair.SlotBKey, pair.SlotAKey);
+            }
+
+            _visitingPairs.Remove(pair.PairKey);
+            return neverPlayable;
+        }
+
+        private bool OccupiedAndOtherLost(string occupiedKey, string otherKey) =>
+            target.FindSlot(occupiedKey) is { EntryId: not null } && SlotCannotReceiveTeam(otherKey);
+
+        private bool SlotCannotReceiveTeam(string slotKey)
+        {
+            if (target.FindSlot(slotKey) is { EntryId: not null })
+            {
+                return false;
+            }
+
+            return IsLost(slotKey);
         }
 
         private bool IsLost(string? slotKey)
@@ -214,13 +269,27 @@ internal static class UnfillableCupMatches
         {
             if (source.FindFixtureByBracketPairKey(PairKey.Create(pairKey)) is not { } fixture)
             {
-                return false;
+                var pair = source.FindBracketPair(PairKey.Create(pairKey));
+                if (pair is null)
+                {
+                    return false;
+                }
+
+                var sourceSearch = source.Id.Equals(target.Id)
+                    ? this
+                    : new Search(source, competitionStages, matchesByStage, competition, penaltiesByStage);
+                return sourceSearch.IsPairNeverPlayable(pair);
             }
 
             var legs = LegsOf(source, fixture);
             if (legs.Count == 0)
             {
-                return false;
+                var pair = source.FindBracketPair(PairKey.Create(pairKey));
+                return pair is not null
+                       && (source.Id.Equals(target.Id)
+                           ? IsPairNeverPlayable(pair)
+                           : new Search(source, competitionStages, matchesByStage, competition, penaltiesByStage)
+                               .IsPairNeverPlayable(pair));
             }
 
             // Only the matches of the examined stage are cancelled with this one.

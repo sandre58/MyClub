@@ -119,7 +119,8 @@ public sealed class TieSettlementReadTests
             },
             new Dictionary<StageId, StageStandingPenalties>());
 
-        completion.CanCompleteNormally.Should().BeTrue();
+        completion.CanCompleteNormally.Should().BeFalse();
+        completion.Reasons.Should().Contain(reason => reason.Code == CompletionAnalyzer.ReasonTieUndecided);
     }
 
     private static IReadOnlyList<NeedsAttentionItemDto> Attention(CupSetup cup) =>

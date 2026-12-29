@@ -198,7 +198,7 @@ Aggregated Overview Read projection (Application interpretation). Does **not** r
     "params": null
   }],
   "naturalProgression": null,
-  "closureHint": { "canCompleteNormally": false, "blockerCodes": [] }
+  "closureHint": { "canCompleteNormally": false, "blockerCodes": [], "placesLockedByCompletion": 0 }
 }
 ```
 
@@ -416,15 +416,15 @@ Application `StartStage`: Domain `Ready → Running`.
 
 #### `POST /api/stages/{stageId}/complete` → 204 No Content
 
-Application `CompleteStage`: Domain `Running` \| `Suspended` → `Completed`. Requires every match on **that stage** to be `Finished` or `Cancelled` (empty match set allowed). Independent of other phases’ status.
+Application `CompleteStage`: Domain `Running` \| `Suspended` → `Completed`. Requires every planned confrontation of that stage to exist and to be `Finished` or `Cancelled`, unless the confrontation can never receive its teams. Planned confrontations that have not been created yet count as still to play (`MissingPlannedMatches`). A stage with fewer than two teams that can play has no planned match. Independent of other phases’ status.
 
 | HTTP | When |
 | :--- | :--- |
 | **204** | Completed successfully |
 | **404** | Stage or competition not found |
-| **409** | Open matches (`Application.StageCompletionBlocked`, `reasons`: `["OpenMatches"]`), invalid transition, or `Application.CompetitionClosed` |
+| **409** | Open matches (`Application.StageCompletionBlocked`, `reasons` may include `OpenMatches` and/or `MissingPlannedMatches`), invalid transition, or `Application.CompetitionClosed` |
 
-Structure `lifecycle.transition` for `CompleteStage` mirrors this gate (`matchProgress.canComplete`).
+Structure `lifecycle.transition` for `CompleteStage` mirrors this gate (`matchProgress.canComplete`, `matchProgress.missingPlannedMatchCount`). When planned matches are missing, `lifecycle.transition.disabledReasonCode` is `MissingPlannedMatches`.
 
 #### `POST /api/stages/{stageId}/revert-to-draft` → 204 No Content
 
@@ -589,12 +589,16 @@ Competition lifecycle: Domain `Suspended → Running`. No request body. Does not
 
 Competition lifecycle: closes the competition with the requested completion mode. Body: `CompleteCompetitionRequest` `{ "mode": "Normal" | "Administrative" | "Abandoned" }` (enum string).
 
+`Normal` requires every stage to be sportively finished (every planned confrontation exists and is closed, or can never be played) and refuses an undecided cup final that decides the competition winner (`TieUndecided`). On success, stages that are `Running` or `Suspended` become `Completed` in the same save; unfillable open matches on those stages are cancelled as on `CompleteStage`. `Draft` and `Ready` stages stay unchanged.
+
+`Administrative` and `Abandoned` may close an incomplete competition. They also complete `Running` or `Suspended` stages, without cancelling their open matches. Those matches stay open and cannot be played while the competition is closed.
+
 | HTTP | When |
 | :--- | :--- |
 | **204** | Completed |
 | **400** | Invalid mode (`Application.InvalidCompletionMode`) or unreadable body |
 | **404** | Competition not found (`Application.CompetitionNotFound`) |
-| **409** | Blockers remain (`Application.CompetitionCompletionBlocked`, `reasons`), invalid transition, or closed competition |
+| **409** | Blockers remain (`Application.CompletionNotAllowed`, `reasons` may include `MissingPlannedMatches` and `TieUndecided`), invalid transition, or closed competition |
 
 ### `POST /api/competitions/{competitionId}/archive` → 204 No Content
 
@@ -1525,7 +1529,7 @@ Match sheet read. No request body.
 - `resultEntry` is `null` unless the match is the deciding leg of a round confrontation. Otherwise `{ extraTimeAllowed, penaltyShootoutAllowed, shootoutWhen }`. `shootoutWhen` is the score of this leg that leaves the tie level: `{ goalDifference, exactScore }`, where `goalDifference` is home minus away goals and `exactScore` is set only when away goals apply. It is `null` when no shootout is allowed, or when the first leg is not a played result between the same two entries.
 - `canCorrectResult` is `true` when the match is finished, its stage is `Running` or `Suspended`, and the competition is neither `Completed` nor `Archived`.
 
-`GET /attention` reports `TieUndecided` (blocking, target `Match`, the deciding leg; `params.stageId`) when every leg of a round confrontation is over and no side wins it. It is not reported after a forfeit or walkover, once the stage is `Completed`, or once the competition is closed. It is not a completion reason.
+`GET /attention` reports `TieUndecided` (blocking, target `Match`, the deciding leg; `params.stageId`) when every leg of a round confrontation is over and no side wins it. It is not reported after a forfeit or walkover, once the stage is `Completed`, or once the competition is closed. Attention `TieUndecided` is not itself a completion reason. Normal competition completion still refuses an undecided cup final that decides the winner of the last stage, including after that stage is `Completed`.
 
 | HTTP | When |
 | :--- | :--- |

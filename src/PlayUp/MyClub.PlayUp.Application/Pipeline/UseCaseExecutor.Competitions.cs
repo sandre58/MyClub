@@ -8,7 +8,9 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Pipeline;
 
@@ -130,12 +132,26 @@ public sealed partial class UseCaseExecutor
                 var competition = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
                 var competitionStages =
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
-                var matchesByStage = await LoadMatchesByStageReadOnlyAsync(competitionStages, innerToken)
-                    .ConfigureAwait(false);
+                var loadedMatches = competition.StageIds.Count == 0
+                    ? new Dictionary<StageId, IReadOnlyList<Match>>()
+                    : await matches.ListByStageIdsForUpdateAsync(competition.StageIds, innerToken)
+                        .ConfigureAwait(false);
+                var matchesByStage = competitionStages.ToDictionary(
+                    stage => stage.Id,
+                    stage => loadedMatches.TryGetValue(stage.Id, out var stageMatches)
+                        ? stageMatches
+                        : (IReadOnlyList<Match>)[]);
                 var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
-                var drawsByStage = await stageDraws.GetDrawsReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
+                var drawsByStage = await stageDraws.GetDrawsForUpdateAsync(competition.StageIds, innerToken).ConfigureAwait(false);
                 var analysis = CompletionAnalyzer.Analyze(competition, competitionStages, drawsByStage, matchesByStage, penaltiesByStage);
-                CompleteCompetition.Execute(competition, mode, analysis, clock);
+                CompleteCompetition.Execute(
+                    competition,
+                    mode,
+                    analysis,
+                    clock,
+                    competitionStages,
+                    matchesByStage,
+                    penaltiesByStage);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

@@ -55,12 +55,15 @@ public sealed class CompleteStageEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(CompleteUri(stageId), content: null);
 
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem).Should().Be(ApplicationErrorCodes.StageCompletionBlocked);
+        GetReasons(problem!).Should().Contain(CompleteStage.ReasonMissingPlannedMatches);
 
         using var scope = factory.Services.CreateScope();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
         var loaded = await stages.GetByIdForUpdateAsync(stageId);
-        loaded!.Status.Should().Be(StageStatus.Completed);
+        loaded!.Status.Should().Be(StageStatus.Running);
     }
 
     [IntegrationFact]
@@ -150,9 +153,12 @@ public sealed class CompleteStageEndpointTests(HostPostgresFixture fixture)
     {
         using var scope = factory.Services.CreateScope();
         var situation = TestCompetition.Create("Championnat Complete Empty", _clock)
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
-            .PreparePrimaryStage()
-            .StartPrimaryStage();
+            .WithTeams(2)
+            .WithStructure(StructureIntent.Championship(stageName: "League"));
+        situation.RequirePrimaryStage().ReplaceManualEntries(
+            [.. situation.Competition.Entries.Select(entry => entry.Id)],
+            _clock);
+        situation.PreparePrimaryStage().StartPrimaryStage();
         await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
         return situation.RequirePrimaryStage().Id;
     }

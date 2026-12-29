@@ -421,6 +421,12 @@ public sealed record OverviewActionDto(
 public sealed record OverviewNaturalProgressionDto(string Code);
 
 /// <summary>Closure synthesis — distinct from Attention (Completion blockers ≠ Needs attention).</summary>
+/// <param name="CanCompleteNormally">True when Normal completion would succeed.</param>
+/// <param name="BlockerCodes">Machine codes that currently block Normal completion.</param>
+/// <param name="PlacesLockedByCompletion">
+/// Releasable places on Running or Suspended stages that can no longer be released after completion.
+/// </param>
 public sealed record OverviewClosureHintDto(
     bool CanCompleteNormally,
-    IReadOnlyList<string> BlockerCodes);
+    IReadOnlyList<string> BlockerCodes,
+    int PlacesLockedByCompletion = 0);

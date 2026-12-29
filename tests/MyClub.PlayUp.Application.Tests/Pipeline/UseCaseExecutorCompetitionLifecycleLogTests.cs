@@ -140,6 +140,11 @@ public sealed class UseCaseExecutorCompetitionLifecycleLogTests
                 It.Is<IReadOnlyList<StageId>>(ids => ids.Contains(stage.Id)),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<DomainMatch>> { [stage.Id] = stageMatches });
+        matchRepo
+            .Setup(repository => repository.ListByStageIdsForUpdateAsync(
+                It.Is<IReadOnlyList<StageId>>(ids => ids.Contains(stage.Id)),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<DomainMatch>> { [stage.Id] = stageMatches });
 
         unitOfWork
             .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))

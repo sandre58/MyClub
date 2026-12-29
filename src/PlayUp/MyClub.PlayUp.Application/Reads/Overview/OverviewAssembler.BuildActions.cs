@@ -338,6 +338,11 @@ public static partial class OverviewAssembler
                 case NeedsAttentionAssembler.SourceProgressionPending
                     or NeedsAttentionAssembler.SourceProgressionConflict:
                     {
+                        if (ProgressionDestinationIsCompleted(item, stages))
+                        {
+                            break;
+                        }
+
                         var fixtureId = ResolveMaterializedFixtureIdForAttentionItem(item, stages);
                         Guid? matchId =
                             fixtureId is not null && fixtureToMatch.TryGetValue(fixtureId.Value, out var mid)
@@ -456,6 +461,24 @@ public static partial class OverviewAssembler
         map[ActionParamAttachedMatchCount] = attached.ToString(CultureInfo.InvariantCulture);
         map[ActionParamLabelVariant] = attached > 0 ? LabelVariantComplete : LabelVariantCreate;
         return map;
+    }
+
+    private static bool ProgressionDestinationIsCompleted(
+        NeedsAttentionItemDto item,
+        IReadOnlyList<Stage> stages)
+    {
+        if (item.TargetId is null)
+        {
+            return false;
+        }
+
+        var prefix = item.TargetId.Split(':', 2)[0];
+        if (!Guid.TryParse(prefix, out var destinationId))
+        {
+            return false;
+        }
+
+        return stages.Any(stage => stage.Id.Value == destinationId && stage.Status == StageStatus.Completed);
     }
 
     private static Guid? FindStageIdForFixture(IReadOnlyList<Stage> stages, Guid fixtureId)

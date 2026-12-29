@@ -144,6 +144,10 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
     await page.goto(
       `/competitions/${shell.competitionId}/structure?stage=${shell.finalStageId}`,
     );
-    await expect(page.getByText(teamAName)).toBeVisible();
+    await expect(
+      page
+        .getByLabel(/Tableau éliminatoire/)
+        .getByText(teamAName, { exact: true }),
+    ).toBeVisible();
   });
 });
