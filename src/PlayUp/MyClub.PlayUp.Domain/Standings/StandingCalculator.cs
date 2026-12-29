@@ -133,13 +133,21 @@ public static class StandingCalculator
             case false when !awayIn:
                 return;
             case true when CountsHome(filter):
-                stats[match.HomeEntryId].RecordMatch(match.HomeGoals, match.AwayGoals, points);
+                stats[match.HomeEntryId].RecordMatch(
+                    match.HomeGoals,
+                    match.AwayGoals,
+                    points,
+                    match.IsDoubleForfeit);
                 break;
         }
 
         if (awayIn && CountsAway(filter))
         {
-            stats[match.AwayEntryId].RecordMatch(match.AwayGoals, match.HomeGoals, points);
+            stats[match.AwayEntryId].RecordMatch(
+                match.AwayGoals,
+                match.HomeGoals,
+                points,
+                match.IsDoubleForfeit);
         }
     }
 
@@ -381,11 +389,17 @@ public static class StandingCalculator
 
         public int Points { get; private set; }
 
-        public void RecordMatch(int goalsFor, int goalsAgainst, PointsPolicy points)
+        public void RecordMatch(int goalsFor, int goalsAgainst, PointsPolicy points, bool isDoubleForfeit)
         {
             Played++;
             GoalsFor += goalsFor;
             GoalsAgainst += goalsAgainst;
+
+            if (isDoubleForfeit)
+            {
+                Losses++;
+                return;
+            }
 
             if (goalsFor > goalsAgainst)
             {

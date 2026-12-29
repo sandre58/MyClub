@@ -20,8 +20,8 @@ public sealed record MatchResultEntry(
     int? PenaltyShootoutAwayGoals = null)
 {
     /// <summary>
-    /// Refuses, as an invalid request, an entry that no match could accept: unknown type, negative goals or a
-    /// penalty shootout with one side only.
+    /// Refuses, as an invalid request, an entry that no match could accept: unknown type, negative goals, a
+    /// penalty shootout with one side only, or a forfeit or walk-over with an equal score.
     /// </summary>
     /// <returns>This entry.</returns>
     public MatchResultEntry EnsureWellFormed()

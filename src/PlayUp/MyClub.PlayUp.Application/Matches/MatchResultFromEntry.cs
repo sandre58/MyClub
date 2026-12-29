@@ -57,9 +57,18 @@ internal static class MatchResultFromEntry
                 MatchErrorCodes.InvalidResult);
         }
 
+        var score = new Score(entry.HomeGoals, entry.AwayGoals);
+        if (entry.Type is ResultType.Forfeit or ResultType.WalkOver
+            && score.HomeGoals == score.AwayGoals)
+        {
+            throw new DomainException(
+                "A forfeit or walk-over result must have an unequal score.",
+                MatchErrorCodes.InvalidResult);
+        }
+
         return new MatchResultEntryShape(
             entry.Type,
-            new Score(entry.HomeGoals, entry.AwayGoals),
+            score,
             entry.ExtraTimePlayed,
             shootout);
     }

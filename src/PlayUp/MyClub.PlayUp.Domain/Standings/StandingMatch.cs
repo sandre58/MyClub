@@ -20,7 +20,15 @@ public sealed record StandingMatch
     /// <param name="awayEntryId">Away entry.</param>
     /// <param name="homeGoals">Home goals (≥ 0).</param>
     /// <param name="awayGoals">Away goals (≥ 0).</param>
-    public StandingMatch(EntryId homeEntryId, EntryId awayEntryId, int homeGoals, int awayGoals)
+    /// <param name="isDoubleForfeit">
+    /// True when a forfeit or walk-over recorded an equal score: each side is a loss worth 0 points.
+    /// </param>
+    public StandingMatch(
+        EntryId homeEntryId,
+        EntryId awayEntryId,
+        int homeGoals,
+        int awayGoals,
+        bool isDoubleForfeit = false)
     {
         if (homeEntryId.Equals(awayEntryId))
         {
@@ -40,6 +48,7 @@ public sealed record StandingMatch
         AwayEntryId = awayEntryId;
         HomeGoals = homeGoals;
         AwayGoals = awayGoals;
+        IsDoubleForfeit = isDoubleForfeit;
     }
 
     /// <summary>
@@ -61,4 +70,9 @@ public sealed record StandingMatch
     /// Gets the away goals.
     /// </summary>
     public int AwayGoals { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether this snapshot is a double forfeit.
+    /// </summary>
+    public bool IsDoubleForfeit { get; }
 }
