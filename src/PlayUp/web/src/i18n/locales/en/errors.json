@@ -140,6 +140,7 @@
     "StartBlockedNoDeterminedConfrontations": "Determine at least one bracket confrontation before starting the phase.",
     "StartBlockedNoExploitableInitialConfrontations": "Add enough participants to establish initial confrontations before starting the phase.",
     "StartBlockedPhaseRosterIncomplete": "Complete the phase composition with enough active, eligible teams before starting.",
+    "StartBlockedCompetitionBelowMinimumTeams": "The competition has fewer active teams than its minimum.",
     "StartBlockedUnmaterialized": "Materialize every eligible confrontation before starting the phase.",
     "StructureCycleDetected": "Phase connections form a cycle.",
     "StructureFormatImmutable": "The structure format can no longer be changed.",

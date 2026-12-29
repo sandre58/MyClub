@@ -457,6 +457,75 @@ public sealed class CompetitionPersistenceTests
         }
     }
 
+    [Fact]
+    public async Task DeleteEntry_on_Ready_reloads_as_DraftAsync()
+    {
+        var databaseName = Guid.NewGuid().ToString();
+        var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
+        competition.AddEntry(TeamId.New(), "Team A", _clock);
+        var removed = competition.AddEntry(TeamId.New(), "Team B", _clock);
+        competition.AddStage(StageId.New(), _clock);
+        competition.Prepare(_clock);
+        var id = competition.Id;
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            new CompetitionRepository(context).Add(competition);
+            await ((IUnitOfWork)context).SaveChangesAsync();
+        }
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            var loaded = await new CompetitionRepository(context).GetByIdForUpdateAsync(id);
+            loaded.Should().NotBeNull();
+            loaded.DeleteEntry(removed.Id, _clock);
+            await ((IUnitOfWork)context).SaveChangesAsync();
+        }
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            var loaded = await new CompetitionRepository(context).GetByIdForUpdateAsync(id);
+            loaded.Should().NotBeNull();
+            loaded.Status.Should().Be(CompetitionStatus.Draft);
+            loaded.Entries.Should().ContainSingle(entry => entry.DisplayName == "Team A");
+        }
+    }
+
+    [Fact]
+    public async Task DeleteEntries_on_Ready_reloads_as_DraftAsync()
+    {
+        var databaseName = Guid.NewGuid().ToString();
+        var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
+        var first = competition.AddEntry(TeamId.New(), "Team A", _clock);
+        var second = competition.AddEntry(TeamId.New(), "Team B", _clock);
+        competition.AddStage(StageId.New(), _clock);
+        competition.Prepare(_clock);
+        var id = competition.Id;
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            new CompetitionRepository(context).Add(competition);
+            await ((IUnitOfWork)context).SaveChangesAsync();
+        }
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            var loaded = await new CompetitionRepository(context).GetByIdForUpdateAsync(id);
+            loaded.Should().NotBeNull();
+            loaded.DeleteEntry(first.Id, _clock);
+            loaded.DeleteEntry(second.Id, _clock);
+            await ((IUnitOfWork)context).SaveChangesAsync();
+        }
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            var loaded = await new CompetitionRepository(context).GetByIdForUpdateAsync(id);
+            loaded.Should().NotBeNull();
+            loaded.Status.Should().Be(CompetitionStatus.Draft);
+            loaded.Entries.Should().BeEmpty();
+        }
+    }
+
     private async Task<CompetitionId> SeedLifecycleAsync(string databaseName)
     {
         var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
@@ -466,6 +535,7 @@ public sealed class CompetitionPersistenceTests
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         competition.DeleteEntry(removed.Id, _clock);
+        competition.Prepare(_clock);
         competition.Start(_clock);
         competition.WithdrawEntry(competition.Entries[1].Id, _clock);
         competition.Complete(CompletionMode.Administrative, _clock);

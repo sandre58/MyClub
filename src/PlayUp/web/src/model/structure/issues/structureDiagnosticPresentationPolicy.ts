@@ -103,6 +103,7 @@ function resolveMatrixCell(
     code === 'NoDeterminedConfrontations' ||
     code === 'UnmaterializedConfrontations' ||
     code === 'NoExploitableInitialConfrontations' ||
+    code === 'CompetitionBelowMinimumTeams' ||
     code === 'GroupsNotReady'
   ) {
     return 'danger';

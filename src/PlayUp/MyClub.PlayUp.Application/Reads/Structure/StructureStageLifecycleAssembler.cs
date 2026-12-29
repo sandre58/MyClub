@@ -69,6 +69,10 @@ public static class StructureStageLifecycleAssembler
     public const string DisabledNoExploitableInitialConfrontations =
         StageStartReadinessGuard.DisabledNoExploitableInitialConfrontations;
 
+    /// <summary>Start disabled — competition active teams are below the regulation minimum.</summary>
+    public const string DisabledCompetitionBelowMinimumTeams =
+        StageStartReadinessGuard.DisabledCompetitionBelowMinimumTeams;
+
     /// <summary>Start disabled — obsolete draw blocks consumption.</summary>
     public const string DisabledDrawObsoleteForConsumption = "DrawObsoleteForConsumption";
 
@@ -408,7 +412,8 @@ public static class StructureStageLifecycleAssembler
                 return ("matchs", null, false, false);
             case DisabledPhaseRosterIncomplete
                 or DisabledGroupsNotReady
-                or DisabledNoExploitableInitialConfrontations:
+                or DisabledNoExploitableInitialConfrontations
+                or DisabledCompetitionBelowMinimumTeams:
                 return (null, "rail-entries", false, false);
             case ChecklistExits:
                 return ("qualification", null, false, false);

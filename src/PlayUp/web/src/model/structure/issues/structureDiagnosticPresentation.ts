@@ -235,6 +235,13 @@ const BY_CODE: Record<string, StructureDiagnosticMeta> = {
     tone: 'attention',
     titleKey: 'graph.issues.GroupsNotReady',
   },
+  CompetitionBelowMinimumTeams: {
+    family: 'capacity',
+    tile: 'capacity',
+    cta: 'manualEntries',
+    tone: 'attention',
+    titleKey: 'graph.issues.CompetitionBelowMinimumTeams',
+  },
   SourcePopulationShortfall: {
     family: 'capacity',
     tile: 'capacity',

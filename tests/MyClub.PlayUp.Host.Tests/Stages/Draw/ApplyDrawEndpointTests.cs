@@ -261,6 +261,8 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         stage.SeedEntryRoundBracketPairs();
         var entryA = EntryId.New();
         var entryB = EntryId.New();
+        competition.AddEntry(TeamId.New(), "Team A", entryA, _clock);
+        competition.AddEntry(TeamId.New(), "Team B", entryB, _clock);
         stage.ReplaceManualEntries([entryA, entryB], _clock);
         var draws = new StageDraws(stage.Id);
         var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);

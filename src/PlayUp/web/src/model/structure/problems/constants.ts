@@ -28,6 +28,7 @@ export const MATCHS_LIFECYCLE_WIRE_CODES = [
   'PhaseRosterIncomplete',
   'GroupsNotReady',
   'NoExploitableInitialConfrontations',
+  'CompetitionBelowMinimumTeams',
   'ProductionPresent',
   'MatchLifecycleStarted',
   'MatchLiveInProgress',

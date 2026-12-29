@@ -76,7 +76,8 @@ public static class OrganizerProblemSemanticsResolver
                 or StructureStageLifecycleAssembler.DisabledUnmaterializedConfrontations
                 or StructureStageLifecycleAssembler.DisabledNoExploitableInitialConfrontations
                 or StructureStageLifecycleAssembler.DisabledPhaseRosterIncomplete
-                or StructureStageLifecycleAssembler.DisabledGroupsNotReady =>
+                or StructureStageLifecycleAssembler.DisabledGroupsNotReady
+                or StructureStageLifecycleAssembler.DisabledCompetitionBelowMinimumTeams =>
                 TryFromStartTransitionBlocker(source),
             _ => null
         };
@@ -94,7 +95,8 @@ public static class OrganizerProblemSemanticsResolver
             StructureStageLifecycleAssembler.DisabledUnmaterializedConfrontations
                 or StructureStageLifecycleAssembler.DisabledNoExploitableInitialConfrontations
                 or StructureStageLifecycleAssembler.DisabledPhaseRosterIncomplete
-                or StructureStageLifecycleAssembler.DisabledGroupsNotReady =>
+                or StructureStageLifecycleAssembler.DisabledGroupsNotReady
+                or StructureStageLifecycleAssembler.DisabledCompetitionBelowMinimumTeams =>
                 new OrganizerProblemReadDto(
                     disabledReasonCode,
                     OrganizerProblemSemanticLevels.Gate,

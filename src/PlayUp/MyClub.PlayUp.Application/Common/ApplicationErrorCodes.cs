@@ -799,6 +799,14 @@ public static class ApplicationErrorCodes
     public const string StartBlockedInitialRoundNotPlayable = "Application.StartBlockedInitialRoundNotPlayable";
 
     /// <summary>
+    /// Gets the code when Start is refused because the competition is still Draft or Ready
+    /// and its active entries are below <c>EntryRules.MinimumTeams</c>.
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
+    public const string StartBlockedCompetitionBelowMinimumTeams =
+        "Application.StartBlockedCompetitionBelowMinimumTeams";
+
+    /// <summary>
     /// Gets the code when Prepare is refused because a structure connection is invalid.
     /// </summary>
     [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]

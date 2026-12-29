@@ -58,7 +58,7 @@ public sealed class StartStageReadinessTests
     [Fact]
     public void Start_blocked_when_championship_roster_complete_but_no_confrontation_can_be_established()
     {
-        var situation = TestCompetition.Create("Solo", _clock)
+        var situation = TestCompetition.Create("Solo", _clock, MinimumTeamsRegulation(1))
             .WithTeams("A")
             .WithStructure(StructureIntent.Championship())
             .PreparePrimaryStage();
@@ -83,7 +83,7 @@ public sealed class StartStageReadinessTests
     [Fact]
     public void Read_Start_disabled_when_no_exploitable_initial_confrontations()
     {
-        var situation = TestCompetition.Create("Solo", _clock)
+        var situation = TestCompetition.Create("Solo", _clock, MinimumTeamsRegulation(1))
             .WithTeams("A")
             .WithStructure(StructureIntent.Championship())
             .PreparePrimaryStage();
@@ -530,5 +530,15 @@ public sealed class StartStageReadinessTests
 
         Stage.ResolveEffectiveTieFormat(futureRound, stage.Regulation).Should().Be(twoLegDefault);
         CupConfrontationMaterializer.ExpectedLegsForRound(stage, futureRound).Should().Be(TieFormat.TwoLegs);
+    }
+
+    private static Regulation MinimumTeamsRegulation(int minimumTeams)
+    {
+        var standard = RegulationPacks.Standard();
+        return new Regulation(
+            new EntryRules(minimumTeams, standard.EntryRules.MaximumTeams),
+            standard.MatchRules,
+            standard.StandingRules,
+            standard.DisciplinaryRules);
     }
 }

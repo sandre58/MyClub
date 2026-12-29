@@ -42,6 +42,45 @@ public sealed class DeleteEntryTests
     }
 
     [Fact]
+    public void DeleteEntry_on_Ready_returns_competition_to_Draft()
+    {
+        var competition = CreateReadyCompetition();
+        var entry = competition.Entries[0];
+
+        DeleteEntry.Execute(
+            competition,
+            entry.Id,
+            [],
+            [],
+            new Dictionary<StageId, StageSchedule>(),
+            _matches,
+            _clock);
+
+        competition.Status.Should().Be(CompetitionStatus.Draft);
+        competition.Entries.Should().NotContain(candidate => candidate.Id.Equals(entry.Id));
+    }
+
+    [Fact]
+    public void DeleteEntries_on_Ready_returns_competition_to_Draft()
+    {
+        var competition = CreateReadyCompetition();
+        var first = competition.Entries[0];
+        var second = competition.Entries[1];
+
+        DeleteEntries.Execute(
+            competition,
+            [first.Id, second.Id],
+            [],
+            [],
+            new Dictionary<StageId, StageSchedule>(),
+            _matches,
+            _clock);
+
+        competition.Status.Should().Be(CompetitionStatus.Draft);
+        competition.Entries.Should().BeEmpty();
+    }
+
+    [Fact]
     public void DeleteEntry_with_match_removes_match_then_entry()
     {
         var competition = CreateCompetition.Execute("Cup", _clock);
@@ -252,6 +291,17 @@ public sealed class DeleteEntryTests
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.EmptyEntryLot);
+    }
+
+    private Competition CreateReadyCompetition()
+    {
+        var competition = CreateCompetition.Execute("Ready delete", _clock);
+        AddEntry.Execute(competition, "Alpha", _clock);
+        AddEntry.Execute(competition, "Beta", _clock);
+        competition.AddStage(StageId.New(), _clock);
+        competition.Prepare(_clock);
+        competition.Status.Should().Be(CompetitionStatus.Ready);
+        return competition;
     }
 
     private (Competition Competition, Stage Stage, IReadOnlyList<Match> Matches) CreateReadySwiss(int teamCount)

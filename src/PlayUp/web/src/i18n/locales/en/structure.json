@@ -366,7 +366,8 @@
       "PhaseRosterIncompleteEligibilityGap": "Not enough eligible teams to start the phase",
       "PhaseRosterIncompleteEligibilityGapPaused": "Not enough eligible teams to start the phase (noted while paused)",
       "GroupsNotReady": "Groups incomplete — start blocked",
-      "NoExploitableInitialConfrontations": "No initial confrontation can be established — start blocked"
+      "NoExploitableInitialConfrontations": "No initial confrontation can be established — start blocked",
+      "CompetitionBelowMinimumTeams": "The competition has fewer active teams than its minimum"
     },
     "issuesShort": {
       "DanglingQualificationTarget": "Qual destination missing",
@@ -402,7 +403,8 @@
       "PhaseRosterIncomplete": "Composition incomplete",
       "PhaseRosterIncompleteEligibilityGap": "Insufficient start eligibility",
       "GroupsNotReady": "Groups incomplete",
-      "NoExploitableInitialConfrontations": "No initial confrontation"
+      "NoExploitableInitialConfrontations": "No initial confrontation",
+      "CompetitionBelowMinimumTeams": "Below the team minimum"
     },
     "issueDescriptions": {
       "PopulationShortfallFullComposition": "The composition is full, but the population promised by the structure is still below the configured number of places.",
@@ -525,6 +527,7 @@
       "PhaseRosterIncompleteEligibilityGap": "All composition seats are filled, but there are not enough active, eligible teams to start the phase.",
       "GroupsNotReady": "Complete group assignments before starting the phase.",
       "NoExploitableInitialConfrontations": "Add enough participants to establish initial confrontations before starting the phase.",
+      "CompetitionBelowMinimumTeams": "The competition has fewer active teams than its minimum.",
       "ProductionPresent": "Remove attached matches before reverting to draft.",
       "MatchLifecycleStarted": "A match has already started — canceling the start and returning to Ready is no longer possible.",
       "MatchLiveInProgress": "A match is live — finish or cancel it before suspending the phase.",
@@ -599,6 +602,7 @@
       "PhaseRosterIncompleteEligibilityGap": "All composition seats are filled, but there are not enough active, eligible teams to start the phase.",
       "GroupsNotReady": "Complete group assignments before starting the phase.",
       "NoExploitableInitialConfrontations": "Add enough participants to establish initial confrontations before starting the phase.",
+      "CompetitionBelowMinimumTeams": "The competition has fewer active teams than its minimum.",
       "ProductionPresent": "Remove attached matches before reverting to draft.",
       "MatchLifecycleStarted": "A match has already started — canceling the start and returning to Ready is no longer possible.",
       "MatchLiveInProgress": "A match is live — finish or cancel it before suspending the phase."

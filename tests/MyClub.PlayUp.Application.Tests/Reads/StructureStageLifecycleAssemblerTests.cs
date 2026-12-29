@@ -79,7 +79,8 @@ public sealed class StructureStageLifecycleAssemblerTests
     {
         var situation = TestCompetition.Create("Lifecycle Ready", _clock)
             .WithStructure(StructureIntent.Championship("League"))
-            .PreparePrimaryStage();
+            .PreparePrimaryStage()
+            .WithTeams("A", "B");
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
