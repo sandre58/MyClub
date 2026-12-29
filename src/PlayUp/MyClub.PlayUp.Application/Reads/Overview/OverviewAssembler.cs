@@ -223,6 +223,7 @@ public static partial class OverviewAssembler
     internal static readonly string[] ConstructionStructuralProgressionPriority =
     [
         ActionApplyProgression,
+        ActionApplyQualification,
         ActionMaterializeFromOccupiedSlots,
         ActionGenerateNextRound,
         ActionPrepareStage,

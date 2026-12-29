@@ -24,7 +24,7 @@
   "StartMatch": "Démarrer un match",
   "FinishMatch": "Terminer un match",
   "ApplyProgression": "Appliquer la progression",
-  "ApplyQualification": "Appliquer la qualification",
+  "ApplyQualification": "Appliquer la qualification — {{stageName}}",
   "PrepareCompetition": "Préparer la compétition",
   "StartCompetition": "Démarrer la compétition",
   "SuspendCompetition": "Suspendre la compétition",
