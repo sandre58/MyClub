@@ -21,8 +21,5 @@ public enum ScenarioCategory
     Operational = 2,
 
     /// <summary>Completed / archived.</summary>
-    Terminal = 3,
-
-    /// <summary>Seed with non-deterministic-looking but seed-driven variety.</summary>
-    Random = 4
+    Terminal = 3
 }

@@ -19,8 +19,6 @@ public sealed class ScenarioContext
     /// Initializes a new instance of the <see cref="ScenarioContext"/> class.
     /// </summary>
     public ScenarioContext(
-        string scenarioId,
-        int seed,
         SeedProgress progress,
         ICompetitionRepository competitions,
         IStageRepository stages,
@@ -32,9 +30,6 @@ public sealed class ScenarioContext
         DatasetCatalog datasets,
         SeedLogoImporter logos)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(scenarioId);
-        ScenarioId = scenarioId;
-        Seed = seed;
         Progress = progress;
         Competitions = competitions ?? throw new ArgumentNullException(nameof(competitions));
         Stages = stages ?? throw new ArgumentNullException(nameof(stages));
@@ -46,12 +41,6 @@ public sealed class ScenarioContext
         Datasets = datasets ?? throw new ArgumentNullException(nameof(datasets));
         Logos = logos ?? throw new ArgumentNullException(nameof(logos));
     }
-
-    /// <summary>Gets the scenario or template identity.</summary>
-    public string ScenarioId { get; }
-
-    /// <summary>Gets the workspace seed.</summary>
-    public int Seed { get; }
 
     /// <summary>Gets the requested seed progress.</summary>
     public SeedProgress Progress { get; }

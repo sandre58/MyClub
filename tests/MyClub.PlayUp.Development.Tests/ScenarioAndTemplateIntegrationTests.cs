@@ -46,7 +46,6 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             "groups-suspended",
             "groups-draw-pending",
             "groups-manual-placement",
-            "groups-heterogeneous",
             "groups-heterogeneous-draft",
             "groups-heterogeneous-to-ko",
             "groups-to-ko-mid",
@@ -86,16 +85,14 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             "swiss-ready-partial-matches",
             "swiss-ready-r1-complete",
             "swiss-running-r1-complete",
-            "swiss-running-r1-unplayed",
-            "swiss-suspended",
-            "random"
+            "swiss-suspended"
         ];
         string[] progressiveIds =
-            ["championship", "groups", "cup", "swiss-8x3", "random"];
+            ["championship", "groups", "cup", "swiss-8x3"];
 
         catalog.All.Select(s => s.Id).OrderBy(id => id, StringComparer.Ordinal)
             .Should().Equal(expectedIds.OrderBy(id => id, StringComparer.Ordinal));
-        catalog.All.Should().HaveCount(59);
+        catalog.All.Should().HaveCount(56);
 
         foreach (var id in progressiveIds)
         {
@@ -106,9 +103,6 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         {
             scenario.AcceptsProgress.Should().BeFalse(scenario.Id);
         }
-
-        catalog.Get("random").Category.Should().Be(ScenarioCategory.Random);
-        catalog.Get("random").Description.Should().Contain("Meta-picker");
     }
 
     [Fact]

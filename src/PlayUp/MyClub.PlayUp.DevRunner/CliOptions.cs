@@ -156,7 +156,7 @@ public sealed class CliOptions
               --reset                              Wipe + migrate (DB name must end with _dev)
               --templates <id[:progress][,…]>      Inspired competitions (datasets / capacity demos)
               --scenarios <id[:progress][,…]>      UX / métier / QA situations
-              --seed <int>                         Determinism seed (default 42; clock seed if omitted with random)
+              --seed <int>                         Determinism seed (default 42)
               --list                               List scenarios
               --list-templates                     List templates
               --help                               This help

@@ -13,7 +13,7 @@ A modular monolith: one product (Play'Up), one transverse module (Media), one Ho
 | `PlayUp/web` | React SPA; talks to the Host over `/api` only. |
 | `Media.*` | Images (Domain / Application / Infrastructure), composed by the Play'Up Host. |
 | `DesignSystem/web` | `@myclub/design-system`, application-agnostic. |
-| `PlayUp.TestKit` | Domain situations shared by tests and seeds. |
+| `PlayUp.TestKit` | Domain situations shared by tests. |
 | `PlayUp.Development` | Seed templates and scenarios, built through use cases. |
 | `PlayUp.DevRunner` | Local CLI: setup, reset, seed. |
 

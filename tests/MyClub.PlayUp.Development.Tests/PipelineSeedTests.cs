@@ -148,7 +148,6 @@ public sealed class PipelineSeedTests
     [InlineData("swiss-ready-cases-full", CompetitionStatus.Ready, StageStatus.Ready, 8, 8, 0)]
     [InlineData("swiss-ready-partial-matches", CompetitionStatus.Ready, StageStatus.Ready, 8, 2, 1)]
     [InlineData("swiss-ready-r1-complete", CompetitionStatus.Ready, StageStatus.Ready, 8, 8, 4)]
-    [InlineData("swiss-running-r1-unplayed", CompetitionStatus.Running, StageStatus.Running, 8, 8, 4)]
     [InlineData("swiss-running-r1-complete", CompetitionStatus.Running, StageStatus.Running, 8, 8, 4)]
     [InlineData("swiss-suspended", CompetitionStatus.Suspended, StageStatus.Suspended, 8, 8, 8)]
     public async Task Swiss_dev_scenario_reaches_expected_state_through_use_casesAsync(
@@ -167,7 +166,6 @@ public sealed class PipelineSeedTests
             new SwissReadyCasesFullNoMatchesScenario(),
             new SwissReadyPartialMatchesScenario(),
             new SwissReadyRoundOneCompleteScenario(),
-            new SwissRunningRoundOneUnplayedScenario(),
             new SwissRunningRoundOneCompleteScenario(),
             new SwissSuspendedScenario()
         ];
@@ -1142,8 +1140,6 @@ public sealed class PipelineSeedTests
             new SeededRandomSource(ids.Seed("draws")),
             NullLogger<UseCaseExecutor>.Instance);
         var context = new ScenarioContext(
-            id,
-            seed: 42,
             progress,
             store,
             store,
