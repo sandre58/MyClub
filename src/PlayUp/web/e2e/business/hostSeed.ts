@@ -53,26 +53,6 @@ type DrawGeneration = {
   isResolved: boolean;
 };
 
-export async function findChampionshipReadyCompetition(
-  request: APIRequestContext,
-): Promise<CompetitionListItem> {
-  const response = await request.get(`${playUpApiBase()}/competitions`);
-  if (!response.ok()) {
-    throw new Error(
-      `GET /api/competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
-    );
-  }
-
-  const list = (await response.json()) as CompetitionListItem[];
-  const hit = list.find((c) => c.name === 'Championnat Ready');
-  if (!hit) {
-    throw new Error(
-      'Competition "Championnat Ready" not found. Seed with DevRunner: --reset --scenarios championship-ready',
-    );
-  }
-  return hit;
-}
-
 export async function findRecetteG1GroupsCompetition(
   request: APIRequestContext,
 ): Promise<CompetitionListItem> {
@@ -758,8 +738,6 @@ export async function expectCupDrawAppliedOnStructure(
 
 const RECETTE_FRESHNESS_ACTIONS_NAME = 'RECETTE — Actions de fraîcheur';
 
-const RECETTE_T3_QUAL_SLOT_NAME = 'RECETTE T3 — Qual slot fraîcheur';
-
 const RECETTE_T3_SCORE_UPSTREAM_NAME = 'RECETTE T3 — Score upstream fraîcheur';
 
 export async function findFreshnessActionsRecetteCompetition(
@@ -797,26 +775,6 @@ export async function findResolutionFreshnessScoreUpstreamCompetition(
   if (!hit) {
     throw new Error(
       `Competition "${RECETTE_T3_SCORE_UPSTREAM_NAME}" not found. Seed with DevRunner: --reset --scenarios resolution-freshness-qual-slot`,
-    );
-  }
-  return hit;
-}
-
-export async function findResolutionFreshnessQualSlotCompetition(
-  request: APIRequestContext,
-): Promise<CompetitionListItem> {
-  const response = await request.get(`${playUpApiBase()}/competitions`);
-  if (!response.ok()) {
-    throw new Error(
-      `GET /api/competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
-    );
-  }
-
-  const list = (await response.json()) as CompetitionListItem[];
-  const hit = list.find((c) => c.name === RECETTE_T3_QUAL_SLOT_NAME);
-  if (!hit) {
-    throw new Error(
-      `Competition "${RECETTE_T3_QUAL_SLOT_NAME}" not found. Seed with DevRunner: --reset --scenarios resolution-freshness-qual-slot`,
     );
   }
   return hit;
@@ -999,6 +957,82 @@ export async function createIsolatedReleaseCompetition(
     team: 'Nord',
     matchLabel: withMatch ? 'Nord – Est' : null,
   };
+}
+
+/**
+ * A championship created for one match walkthrough: matches planned, competition
+ * and stage Ready. A retry builds another competition.
+ */
+export async function createReadyChampionshipCompetition(
+  request: APIRequestContext,
+): Promise<{ id: string }> {
+  const competitionId = await postId(request, '/competitions', {
+    name: `Championnat Ready ${crypto.randomUUID()}`,
+  });
+  const nord = await addNamedEntry(request, competitionId, 'Nord');
+  const est = await addNamedEntry(request, competitionId, 'Est');
+  const stageId = await addStage(request, competitionId, {
+    format: 'Championship',
+    name: 'Championnat',
+    matchGenerationFormat: 'SingleRoundRobin',
+  });
+
+  await sendOk(request, 'PUT', `/stages/${stageId}/manual-entries`, {
+    entryIds: [nord, est],
+  });
+  await sendOk(request, 'POST', `/stages/${stageId}/prepare`);
+  await sendOk(request, 'POST', `/competitions/${competitionId}/prepare`);
+  await sendOk(request, 'POST', `/stages/${stageId}/matches/materialize`);
+
+  return { id: competitionId };
+}
+
+/**
+ * A running league whose winner is applied to the first place of a final, so
+ * the occupant starts current. A retry builds another competition, so a previous
+ * rule replacement cannot leave the place already stale.
+ */
+export async function createQualSlotFreshnessCompetition(
+  request: APIRequestContext,
+): Promise<{ competitionId: string; leagueId: string; terminalId: string }> {
+  const competitionId = await postId(request, '/competitions', {
+    name: `Fraîcheur ${crypto.randomUUID()}`,
+  });
+  const nord = await addNamedEntry(request, competitionId, 'Nord');
+  const est = await addNamedEntry(request, competitionId, 'Est');
+  const leagueId = await addStage(request, competitionId, {
+    format: 'Championship',
+    name: 'League',
+    matchGenerationFormat: 'SingleRoundRobin',
+  });
+  const terminalId = await addStage(request, competitionId, {
+    format: 'Cup',
+    name: 'Terminal',
+    bracketSize: 2,
+  });
+
+  await sendOk(request, 'PUT', `/stages/${leagueId}/manual-entries`, {
+    entryIds: [nord, est],
+  });
+  await sendOk(request, 'PUT', `/stages/${leagueId}/qualification-rules`, {
+    intents: [intent(1, 1, terminalId, 'S1')],
+  });
+  await sendOk(request, 'POST', `/stages/${leagueId}/prepare`);
+  await sendOk(request, 'POST', `/competitions/${competitionId}/prepare`);
+  await sendOk(request, 'POST', `/stages/${leagueId}/matches/materialize`);
+  await sendOk(request, 'POST', `/stages/${leagueId}/start`);
+  await sendOk(request, 'POST', `/competitions/${competitionId}/start`);
+
+  const match = await readStageMatch(request, leagueId);
+  await sendOk(request, 'POST', `/matches/${match.matchId}/start`);
+  await sendOk(request, 'POST', `/matches/${match.matchId}/finish`, {
+    type: 'Played',
+    homeGoals: 2,
+    awayGoals: 0,
+  });
+  await sendOk(request, 'POST', `/stages/${leagueId}/qualification/apply`);
+
+  return { competitionId, leagueId, terminalId };
 }
 
 export type DefinitiveSelectionCompetition = {
@@ -1304,7 +1338,7 @@ export async function findFirstScheduledMatch(
 }
 
 /**
- * championship-ready leaves competition/stage Ready; match Start requires Running (StageExploitationGuard).
+ * A prepared championship is Ready; match Start requires Running (StageExploitationGuard).
  */
 export async function openSportiveExploitation(
   request: APIRequestContext,

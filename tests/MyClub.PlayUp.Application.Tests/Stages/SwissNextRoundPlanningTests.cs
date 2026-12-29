@@ -372,6 +372,49 @@ public sealed class SwissNextRoundPlanningTests
         preview.PreviewFingerprint.Should().BeNull();
     }
 
+    [Fact]
+    public void Round_one_bye_scores_before_any_result_in_consultation()
+    {
+        var (competition, stage, round1) = CreateRunningWithRoundOne(3, 2);
+        var byeEntry = stage.SwissByeHistory.Single().EntryId;
+
+        var section = ConsultationAssembler.ProjectStandingsForStage(
+            competition,
+            stage,
+            round1,
+            new Dictionary<StageId, StageStandingPenalties>());
+
+        var rows = section.Tables.Single().Rows;
+        var byeRow = rows.Single(row => row.EntryId == byeEntry.Value);
+        byeRow.Points.Should().Be(3);
+        byeRow.Played.Should().Be(0);
+        byeRow.Position.Should().Be(1);
+    }
+
+    [Fact]
+    public void Next_round_pairing_and_preview_count_the_bye_until_the_round_is_removed()
+    {
+        var (competition, stage, round1) = CreateRunningWithRoundOne(5, 3);
+        FinishAll(round1);
+        var firstBye = stage.SwissByeHistory.Single().EntryId;
+        var penalties = new Dictionary<StageId, StageStandingPenalties>();
+
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, round1, [stage], penalties);
+        preview.Standings!.Single(row => row.EntryId == firstBye.Value).Points.Should().Be(3);
+
+        var round2 = GenerateNextRound.Execute(competition, stage, round1, _clock, [stage], penalties);
+        var secondBye = round2.ByeEntryId!.Value;
+        Match[] allMatches = [.. round1, .. round2.CreatedMatches];
+        var participants = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
+        var withSecondBye = SwissNextRoundPlanning.BuildPlan(competition, stage, allMatches, participants, penalties);
+
+        stage.RemoveSwissRoundMaterialization(2, _clock);
+        var withoutSecondBye = SwissNextRoundPlanning.BuildPlan(competition, stage, round1, participants, penalties);
+
+        withSecondBye.Standings.Single(row => row.EntryId == secondBye).Points
+            .Should().Be(withoutSecondBye.Standings.Single(row => row.EntryId == secondBye).Points + 3);
+    }
+
     private static void AssertPreviewStandingsMatchPlan(
         SwissNextRoundPreviewDto preview,
         SwissNextRoundPlan plan)
