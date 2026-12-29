@@ -325,6 +325,9 @@ public sealed record StructureReadinessDto(
 /// <param name="ApplicableQualificationSources">
 /// Source phases whose qualification can be applied from this destination.
 /// </param>
+/// <param name="ApplicableProgressionSources">
+/// Source phases whose progression can be applied from this destination.
+/// </param>
 /// <param name="BlockedInboundSources">
 /// Inbound sources that cannot be applied on this destination, with the blocking reasons.
 /// </param>
@@ -422,6 +425,7 @@ public sealed record StructureStageHubSummaryDto(
     int ExpectedPopulationCount = 0,
     bool ReceivesCompetitionDefaults = false,
     IReadOnlyList<StructureApplicableQualificationSourceDto>? ApplicableQualificationSources = null,
+    IReadOnlyList<StructureApplicableProgressionSourceDto>? ApplicableProgressionSources = null,
     IReadOnlyList<StructureBlockedInboundSourceDto>? BlockedInboundSources = null);
 
 /// <summary>One source whose qualification can be applied from this destination.</summary>
@@ -432,6 +436,19 @@ public sealed record StructureApplicableQualificationSourceDto(
     Guid StageId,
     string StageName,
     IReadOnlyList<string>? AlsoAppliesToStageNames = null);
+
+/// <summary>One source whose progression can be applied from this destination.</summary>
+/// <param name="StageId">Source phase identity.</param>
+/// <param name="StageName">Source phase name.</param>
+/// <param name="FixtureIds">Ready confrontations of this source that still write this destination.</param>
+/// <param name="AlsoAppliesToStageNames">Other destinations the same apply also writes, when any.</param>
+/// <param name="AlsoAdvancesInSourceCup">True when applying also advances a team in the source cup.</param>
+public sealed record StructureApplicableProgressionSourceDto(
+    Guid StageId,
+    string StageName,
+    IReadOnlyList<Guid> FixtureIds,
+    IReadOnlyList<string>? AlsoAppliesToStageNames = null,
+    bool? AlsoAdvancesInSourceCup = null);
 
 /// <summary>One inbound source that cannot be applied on this destination.</summary>
 /// <param name="StageId">Source phase identity.</param>

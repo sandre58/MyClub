@@ -24,6 +24,8 @@ import type {
 import { EmptyState } from '../../../ui';
 import { CompositionQualifiersPanel } from '../composition/CompositionQualifiersPanel';
 import { InboundQualificationActions } from '../composition/InboundQualificationActions';
+import { InboundProgressionAction } from '../composition/InboundProgressionAction';
+import { blockedInboundReasonText } from '../composition/blockedInboundCopy';
 import { RootEntriesRail } from '../schematic/StructurePhaseRails';
 import { StructurePhaseOperationalStrip } from './StructurePhaseOperationalStrip';
 import type { CompositionQualifierFeedGroup } from '../../../model/structure/composition/structureCompositionQualifierFeeds';
@@ -119,13 +121,14 @@ export function StructurePhaseCompositionBand({
   const { t } = useTranslation('structure');
   const compositionPrep = shouldShowCompositionPrepActions(layout.tileMode);
   const applicable = stage.applicableQualificationSources ?? [];
-  const blocked = (stage.blockedInboundSources ?? []).filter(
-    (source) => source.kind === 'Qualification',
-  );
+  const applicableProgression = stage.applicableProgressionSources ?? [];
+  const blocked = stage.blockedInboundSources ?? [];
   const showInboundBanner =
     !layout.showQualifiers &&
     stage.status !== 'Completed' &&
-    (applicable.length > 0 || blocked.length > 0);
+    (applicable.length > 0 ||
+      applicableProgression.length > 0 ||
+      blocked.length > 0);
   const inboundBanner = showInboundBanner ? (
     <section
       id="composition-qualifiers"
@@ -139,7 +142,7 @@ export function StructurePhaseCompositionBand({
         titleStyle="section"
         icon={<ArrowRightIcon size="sm" />}
         title={
-          applicable.length > 0
+          applicable.length > 0 || applicableProgression.length > 0
             ? t('composition.qualifiers.arrivalsToApply')
             : t('composition.qualifiers.arrivalsBlocked')
         }
@@ -148,8 +151,27 @@ export function StructurePhaseCompositionBand({
         competitionId={competitionId}
         destinationStageId={stage.stageId}
         applicable={applicable}
-        blocked={blocked}
+        blocked={blocked.filter((source) => source.kind === 'Qualification')}
       />
+      {applicableProgression.map((source) => (
+        <InboundProgressionAction
+          key={source.stageId}
+          competitionId={competitionId}
+          source={source}
+        />
+      ))}
+      {blocked
+        .filter((source) => source.kind === 'Progression')
+        .flatMap((source) =>
+          source.reasons.map((reason, index) => (
+            <p
+              key={`${source.stageId}-${reason.code}-${reason.blockedStageId}-${index}`}
+              className="structure-composition-qualifiers__hint"
+            >
+              {blockedInboundReasonText(t, reason, stage.stageId)}
+            </p>
+          )),
+        )}
     </section>
   ) : null;
   if (layout.bandEmpty) {

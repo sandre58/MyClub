@@ -13,12 +13,12 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Reads;
 
 /// <summary>
-/// Builds the Structure explanations for inbound qualification sources that cannot be applied.
+/// Builds the Structure explanations for inbound qualification and progression sources that cannot be applied.
 /// </summary>
 internal static class BlockedInboundAssembler
 {
     /// <summary>
-    /// Qualification explanations for destination <paramref name="destination"/>.
+    /// Qualification and progression explanations for destination <paramref name="destination"/>.
     /// </summary>
     internal static IReadOnlyList<StructureBlockedInboundSourceDto> ForDestination(
         Competition competition,
@@ -26,7 +26,8 @@ internal static class BlockedInboundAssembler
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> resolutionByStage,
-        IReadOnlyList<QualificationSourceEvaluation> evaluations)
+        IReadOnlyList<QualificationSourceEvaluation> evaluations,
+        IReadOnlyList<ProgressionConfrontationEvaluation> progressionEvaluations)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(destination);
@@ -34,6 +35,7 @@ internal static class BlockedInboundAssembler
         ArgumentNullException.ThrowIfNull(drawsByStage);
         ArgumentNullException.ThrowIfNull(resolutionByStage);
         ArgumentNullException.ThrowIfNull(evaluations);
+        ArgumentNullException.ThrowIfNull(progressionEvaluations);
 
         if (!competition.Capabilities.CanProgress || destination.Status == StageStatus.Completed)
         {
@@ -102,6 +104,68 @@ internal static class BlockedInboundAssembler
                 distinct));
         }
 
+        foreach (var source in stages)
+        {
+            var blocked = progressionEvaluations
+                .Where(evaluation => evaluation.Source.Id.Equals(source.Id) && !evaluation.Applicable)
+                .Where(evaluation => evaluation.Paths.Any(path =>
+                    path.Read.Destination is { } dest
+                    && dest.Id.Equals(destination.Id)
+                    && path.Classification.State != PathApplyState.AlreadyDone))
+                .ToArray();
+            if (blocked.Length == 0)
+            {
+                continue;
+            }
+
+            var reasons = new List<StructureBlockedInboundReasonDto>();
+            foreach (var evaluation in blocked)
+            {
+                if (evaluation.IntraPhase.Classification.State == PathApplyState.Blocked)
+                {
+                    reasons.Add(ExplainIntraPhase(
+                        competition,
+                        stages,
+                        evaluation,
+                        drawsByStage,
+                        resolutionByStage));
+                }
+
+                foreach (var path in evaluation.Paths.Where(item =>
+                             item.Classification.State == PathApplyState.Blocked))
+                {
+                    var blockedStage = path.Read.Destination ?? evaluation.Source;
+                    if (path.Classification.ReasonCode == BlockedInboundCodes.DestinationCompleted
+                        && blockedStage.Id.Equals(destination.Id))
+                    {
+                        continue;
+                    }
+
+                    reasons.Add(ExplainProgression(
+                        competition,
+                        stages,
+                        evaluation.Source,
+                        blockedStage,
+                        path,
+                        evaluation.Fixture.Id.Value,
+                        drawsByStage,
+                        resolutionByStage));
+                }
+            }
+
+            var distinct = Deduplicate(reasons);
+            if (distinct.Count == 0)
+            {
+                continue;
+            }
+
+            result.Add(new StructureBlockedInboundSourceDto(
+                source.Id.Value,
+                source.Name.Value,
+                "Progression",
+                distinct));
+        }
+
         return result;
     }
 
@@ -115,6 +179,114 @@ internal static class BlockedInboundAssembler
         IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> resolutionByStage)
     {
         var classification = path.Classification;
+        var occupantId = classification.OccupantEntryId;
+        var occupant = occupantId is { } id
+            ? competition.Entries.FirstOrDefault(entry => entry.Id.Equals(id))
+            : null;
+        var occupants = resolutionByStage.GetValueOrDefault(blockedStage.Id.Value) ?? [];
+        var listed = occupantId is { } occupantEntry
+            ? occupants.FirstOrDefault(row =>
+                row.EntryId == occupantEntry.Value
+                && (classification.SlotKey is null
+                    || string.Equals(row.SlotKey, classification.SlotKey, StringComparison.Ordinal)))
+            : null;
+        var origin = listed?.ProvenanceKind.ToString()
+                     ?? OriginFromStage(blockedStage, classification);
+        var occupantSourceName = listed?.UpstreamStageId is { } upstreamId
+            ? stages.FirstOrDefault(stage => stage.Id.Value == upstreamId)?.Name.Value
+            : source.Name.Value;
+        var code = classification.ReasonCode ?? BlockedInboundCodes.UnknownOccupant;
+        if (code is BlockedInboundCodes.OtherPathOccupant or BlockedInboundCodes.UnknownOccupant
+            && listed is { State: StructureResolutionFreshness.Perime, ProvenanceKind: ResolutionProvenanceKind.Qualification or ResolutionProvenanceKind.Progression })
+        {
+            code = BlockedInboundCodes.StaleOtherPathOccupant;
+        }
+
+        var (correction, drawCancelRequired) = CorrectionFor(
+            competition,
+            blockedStage,
+            classification,
+            listed,
+            drawsByStage.For(blockedStage.Id),
+            code);
+
+        string? groupName = null;
+        if (classification.GroupId is { } groupIdValue)
+        {
+            groupName = blockedStage.FindGroup(new GroupId(groupIdValue))?.Name;
+        }
+
+        return new StructureBlockedInboundReasonDto(
+            code,
+            blockedStage.Id.Value,
+            blockedStage.Name.Value,
+            [],
+            classification.SlotKey,
+            classification.GroupId,
+            groupName,
+            occupantId?.Value,
+            occupant?.DisplayName,
+            origin,
+            occupantSourceName,
+            correction,
+            drawCancelRequired);
+    }
+
+    private static StructureBlockedInboundReasonDto ExplainProgression(
+        Competition competition,
+        IReadOnlyList<Stage> stages,
+        Stage source,
+        Stage blockedStage,
+        ClassifiedProgressionPath path,
+        Guid fixtureId,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
+        IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> resolutionByStage)
+    {
+        var explained = ExplainClassification(
+            competition,
+            stages,
+            source,
+            blockedStage,
+            path.Classification,
+            drawsByStage,
+            resolutionByStage);
+        return explained with { FixtureIds = [fixtureId.ToString()] };
+    }
+
+    private static StructureBlockedInboundReasonDto ExplainIntraPhase(
+        Competition competition,
+        IReadOnlyList<Stage> stages,
+        ProgressionConfrontationEvaluation evaluation,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
+        IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> resolutionByStage)
+    {
+        var classification = evaluation.IntraPhase.OccupantClassification
+                             ?? evaluation.IntraPhase.Classification;
+        var explained = ExplainClassification(
+            competition,
+            stages,
+            evaluation.Source,
+            evaluation.Source,
+            classification,
+            drawsByStage,
+            resolutionByStage);
+        var code = evaluation.IntraPhase.Classification.ReasonCode ?? BlockedInboundCodes.SourceCupConflict;
+        return explained with
+        {
+            Code = code,
+            FixtureIds = [evaluation.Fixture.Id.Value.ToString()]
+        };
+    }
+
+    private static StructureBlockedInboundReasonDto ExplainClassification(
+        Competition competition,
+        IReadOnlyList<Stage> stages,
+        Stage source,
+        Stage blockedStage,
+        PathApplyClassification classification,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
+        IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> resolutionByStage)
+    {
         var occupantId = classification.OccupantEntryId;
         var occupant = occupantId is { } id
             ? competition.Entries.FirstOrDefault(entry => entry.Id.Equals(id))
@@ -333,13 +505,24 @@ internal static class BlockedInboundAssembler
         var result = new List<StructureBlockedInboundReasonDto>();
         foreach (var reason in reasons)
         {
-            if (result.Any(existing =>
-                    existing.Code == reason.Code
-                    && existing.BlockedStageId == reason.BlockedStageId
-                    && existing.SlotKey == reason.SlotKey
-                    && existing.GroupId == reason.GroupId
-                    && existing.OccupantEntryId == reason.OccupantEntryId))
+            var existingIndex = result.FindIndex(existing =>
+                existing.Code == reason.Code
+                && existing.BlockedStageId == reason.BlockedStageId
+                && existing.SlotKey == reason.SlotKey
+                && existing.GroupId == reason.GroupId
+                && existing.OccupantEntryId == reason.OccupantEntryId);
+            if (existingIndex >= 0)
             {
+                var existing = result[existingIndex];
+                result[existingIndex] = existing with
+                {
+                    FixtureIds =
+                    [
+                        .. existing.FixtureIds
+                            .Concat(reason.FixtureIds)
+                            .Distinct(StringComparer.Ordinal)
+                    ]
+                };
                 continue;
             }
 

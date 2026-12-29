@@ -265,6 +265,11 @@ public sealed partial class UseCaseExecutor
                         .DistinctBy(match => match.Id.Value)
                 ];
 
+                ProgressionReapplyGuard.EnsureAllowed(
+                    trackedSource,
+                    fixtureId,
+                    competitionStages,
+                    coherenceMatches);
                 ApplyProgressionOutcome.Execute(
                     trackedSource,
                     fixtureId,

@@ -1275,6 +1275,7 @@
       "unresolved": "Unresolved",
       "pathPending": "Qualification path",
       "alsoAppliesTo": "Also applies to {{destinations}}",
+      "alsoAdvancesInSourceCup": "Also advances a team in {{source}}",
       "arrivalsToApply": "Arrivals to apply",
       "arrivalsBlocked": "Blocked arrivals",
       "blockedOn": "Blocked on {{stage}}:",

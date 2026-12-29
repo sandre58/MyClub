@@ -361,6 +361,8 @@ export interface StructureStageHubSummary {
   /** Sources whose qualification can be applied from this destination. */
   applicableQualificationSources?:
     StructureApplicableQualificationSource[] | null;
+  /** Sources whose progression can be applied from this destination. */
+  applicableProgressionSources?: StructureApplicableProgressionSource[] | null;
   /** Inbound sources that cannot be applied, with blocking reasons. */
   blockedInboundSources?: StructureBlockedInboundSource[] | null;
 }
@@ -369,6 +371,14 @@ export type StructureApplicableQualificationSource = {
   stageId: string;
   stageName: string;
   alsoAppliesToStageNames?: string[] | null;
+};
+
+export type StructureApplicableProgressionSource = {
+  stageId: string;
+  stageName: string;
+  fixtureIds: string[];
+  alsoAppliesToStageNames?: string[] | null;
+  alsoAdvancesInSourceCup?: boolean | null;
 };
 
 export type StructureBlockedInboundReasonCode =

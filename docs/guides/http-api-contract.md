@@ -195,6 +195,7 @@ Aggregated Overview Read projection (Application interpretation). Does **not** r
     "drawId": null,
     "matchId": null,
     "fixtureId": null,
+    "fixtureIds": null,
     "params": null
   }],
   "naturalProgression": null,
@@ -323,7 +324,7 @@ The codes `PopulationShortfall` and `OverCapacityEdge` in `structureIssues` are 
 
 Hub rows may include optional `structureIssueSemantics[]` (same object shape) for pilot issue codes alongside `structureIssues[]`.
 
-Each hub row may also include optional `applicableQualificationSources` and `blockedInboundSources`. `applicableQualificationSources` lists source phases whose qualification can be applied from this destination: `{ "stageId", "stageName", "alsoAppliesToStageNames"? }`. A source appears only when the competition can progress, the source batch is applicable, and this destination still has a path to apply. `blockedInboundSources` lists sources that cannot be applied, with `{ "stageId", "stageName", "kind", "reasons" }`. This release fills `kind = Qualification` only. Each reason carries a stable `code` and `correction`; the client translates them. When a reason targets a group (`groupId`), the server also sends `groupName` (display name) for copy. Both lists are empty when the competition cannot progress or the destination is completed.
+Each hub row may also include optional `applicableQualificationSources`, `applicableProgressionSources`, and `blockedInboundSources`. `applicableQualificationSources` lists source phases whose qualification can be applied from this destination: `{ "stageId", "stageName", "alsoAppliesToStageNames"? }`. `applicableProgressionSources` lists source phases whose decided confrontations can be applied from this destination: `{ "stageId", "stageName", "fixtureIds", "alsoAppliesToStageNames"?, "alsoAdvancesInSourceCup"? }`. A source appears only when the competition can progress, the source batch or confrontation is applicable, and this destination still has a path to apply. `blockedInboundSources` lists sources that cannot be applied, with `{ "stageId", "stageName", "kind", "reasons" }`. `kind` is `Qualification` or `Progression`. Each reason carries a stable `code` and `correction`; the client translates them. When a reason targets a group (`groupId`), the server also sends `groupName` (display name) for copy. Progression reasons also carry the blocked `fixtureIds`. Both lists are empty when the competition cannot progress or the destination is completed. Overview `availableActions` for `ApplyProgression` may include `fixtureIds` when several ready confrontations of the same source are applied in sequence; `fixtureId` and `matchId` stay filled for the first confrontation.
 
 **`matchProgress`**: `total`, `finished`, `cancelled`, `open`, `canComplete`. `canComplete` is true when every stage match is `Finished` or `Cancelled` (including **0 matches** on a Running stage).
 
@@ -1842,7 +1843,7 @@ Applies progression for one fixture (Cup / bracket). No request body.
 | :--- | :--- |
 | **204** | Applied |
 | **404** | Stage or fixture not found |
-| **409** | Progression pending/conflict, fixture without round (`Application.ProgressionRequiresRound`), or closed competition |
+| **409** | Progression pending/conflict, fixture without round (`Application.ProgressionRequiresRound`), reapplication after the expected team changed (`Application.ProgressionAlreadyApplied`), or closed competition |
 
 ### Slot draw inputs — `Partial`
 

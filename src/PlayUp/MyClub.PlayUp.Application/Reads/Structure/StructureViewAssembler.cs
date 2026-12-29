@@ -347,6 +347,10 @@ public static partial class StructureViewAssembler
             stages,
             qualificationMatches,
             penaltiesByStage);
+        var progressionEvaluations = ProgressionApplyOpportunity.EvaluateAll(
+            competition,
+            stages,
+            qualificationMatches);
         var ordered = new List<StructureStageHubSummaryDto>(competition.StageIds.Count);
         foreach (var stageId in competition.StageIds)
         {
@@ -369,6 +373,7 @@ public static partial class StructureViewAssembler
                     penaltiesByStage,
                     analysis,
                     qualificationEvaluations,
+                    progressionEvaluations,
                     resolutionByStage));
         }
 

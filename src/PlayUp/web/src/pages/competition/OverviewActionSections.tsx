@@ -276,12 +276,20 @@ export function NaturalProgressionSection({
             (action) => action.code === 'ApplyQualification',
           )
         : [];
+    const progressionActions =
+      code === 'ApplyProgression'
+        ? data.availableActions.filter(
+            (action) => action.code === 'ApplyProgression',
+          )
+        : [];
     const actions = [
       ...(code === 'ApplyQualification'
         ? qualificationActions
-        : matched
-          ? [matched]
-          : []),
+        : code === 'ApplyProgression'
+          ? progressionActions
+          : matched
+            ? [matched]
+            : []),
       ...(materializeSecondary ? [materializeSecondary] : []),
       ...(cycle ? [cycle] : []),
     ];

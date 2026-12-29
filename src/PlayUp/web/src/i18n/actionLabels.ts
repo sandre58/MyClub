@@ -13,7 +13,11 @@ export function actionLabel(
   const key =
     MATERIALIZE_ACTION_CODES.has(code) && params?.labelVariant === 'complete'
       ? `${code}Complete`
-      : code;
+      : code === 'ApplyProgression' && params?.stageName
+        ? params.destinationStageNames
+          ? 'ApplyProgressionFromSourceTo'
+          : 'ApplyProgressionFromSource'
+        : code;
   return i18n.t(key, {
     ns: 'actions',
     defaultValue: i18n.t('fallback', { ns: 'actions', code }),
