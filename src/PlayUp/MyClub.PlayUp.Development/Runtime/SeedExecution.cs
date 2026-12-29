@@ -46,8 +46,6 @@ internal static class SeedExecution
         var ids = new DeterministicIdFactory(catalogId, workspaceSeed);
         var entropy = new DeterministicEntropy(catalogId, workspaceSeed);
         var context = new ScenarioContext(
-            catalogId,
-            workspaceSeed,
             progress,
             competitions,
             stages,

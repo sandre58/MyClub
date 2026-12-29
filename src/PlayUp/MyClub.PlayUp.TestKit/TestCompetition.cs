@@ -15,13 +15,12 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.TestKit;
 
 /// <summary>
-/// In-memory competition situation for automated tests and DevSeed.
+/// In-memory competition situation for automated tests.
 /// </summary>
 /// <remarks>
 /// Prefers Application use cases for authoring and gated transitions. Explicit Domain shortcuts
 /// exist where tests need a known start state without replaying the full Host publish path —
 /// see <see cref="CreateResolvedSlotDraw"/> and <see cref="AddKnockoutStage"/>.
-/// Optional deterministic ids support DevSeed persist.
 /// </remarks>
 public sealed class TestCompetition
 {
@@ -84,7 +83,7 @@ public sealed class TestCompetition
     }
 
     /// <summary>
-    /// Wraps an existing competition aggregate (DevSeed enrichment after TestKit birth).
+    /// Wraps an existing competition aggregate (enrichment after TestKit birth).
     /// </summary>
     /// <param name="competition">Competition already created.</param>
     /// <param name="clock">Clock for further mutations.</param>
@@ -133,30 +132,12 @@ public sealed class TestCompetition
     }
 
     /// <summary>
-    /// Registers one team with optional deterministic ids and presentation (DevSeed).
-    /// </summary>
-    /// <param name="displayName">Entry display name.</param>
-    /// <param name="teamId">Optional team identity.</param>
-    /// <param name="entryId">Optional entry identity.</param>
-    /// <param name="presentation">Optional presentation metadata.</param>
-    /// <returns>This situation.</returns>
-    public TestCompetition WithTeam(
-        string displayName,
-        TeamId? teamId = null,
-        EntryId? entryId = null,
-        EntryPresentation? presentation = null)
-    {
-        AddEntry.Execute(Competition, displayName, Clock, teamId, presentation, entryId);
-        return this;
-    }
-
-    /// <summary>
     /// Applies <see cref="ConfigureStructure"/> and remembers the primary stage.
     /// </summary>
     /// <param name="intent">Structure intent.</param>
     /// <param name="stageId">
     /// Optional explicit stage identity. When set, pre-creates the primary stage before ConfigureStructure
-    /// (DevSeed deterministic ids).
+    /// (deterministic ids).
     /// </param>
     /// <returns>This situation.</returns>
     public TestCompetition WithStructure(StructureIntent intent, StageId? stageId = null)
@@ -166,7 +147,7 @@ public sealed class TestCompetition
         var seed = PrimaryStage;
         if (seed is null && stageId is { } explicitStageId)
         {
-            // Match DevSeed ConfigurePrimaryStage: Regulation overload (classifying), then ConfigureStructure.
+            // Regulation overload (classifying), then ConfigureStructure.
             seed = Stage.Create(
                 Competition.Id,
                 new StageName(intent.StageName),
@@ -211,7 +192,7 @@ public sealed class TestCompetition
     /// Explicit start-state shortcut for multi-stage / cup fixtures. Prefer
     /// <see cref="WithStructure"/> with <see cref="StructureIntent.Cup"/> when seeding a primary
     /// stage through the Application structure path.
-    /// Defaults to a non-classifying stage regulation (no standing seed) — same as DevSeed KO phases.
+    /// Defaults to a non-classifying stage regulation (no standing seed).
     /// </remarks>
     /// <param name="name">Stage display name.</param>
     /// <param name="roundName">Entry round name.</param>
@@ -317,7 +298,7 @@ public sealed class TestCompetition
     /// Seeds a Slot Draw already in Draft with a deterministic Resolved resolution.
     /// </summary>
     /// <remarks>
-    /// Domain shortcut for Publish-first Host / DevSeed fixtures that need a known placement
+    /// Domain shortcut for Publish-first Host fixtures that need a known placement
     /// without replaying Publish → Apply. Does not call Draw publish or apply use cases.
     /// </remarks>
     /// <param name="stage">Stage receiving the draw.</param>
@@ -366,7 +347,7 @@ public sealed class TestCompetition
     }
 
     /// <summary>
-    /// Tracks a match for consumer persistence (Host.Tests / DevSeed).
+    /// Tracks a match for consumer persistence (Host.Tests).
     /// </summary>
     /// <param name="match">Match to track.</param>
     /// <returns>This situation.</returns>
