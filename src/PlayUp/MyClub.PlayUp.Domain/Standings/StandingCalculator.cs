@@ -10,9 +10,9 @@ using MyClub.PlayUp.Domain.Rules;
 namespace MyClub.PlayUp.Domain.Standings;
 
 /// <summary>
-/// Pure standing calculation from participants, finished match snapshots, rules, match filter, and optional penalties.
+/// Pure standing calculation from participants, finished match snapshots, rules, match filter, and optional penalties and byes.
 /// Head-to-head ranking uses the same <see cref="StandingVenueFilter"/> as global statistics.
-/// Penalties adjust global points only (not the head-to-head mini-table).
+/// Penalties and byes adjust global points only (not the head-to-head mini-table).
 /// </summary>
 public static class StandingCalculator
 {
@@ -27,13 +27,18 @@ public static class StandingCalculator
     /// Optional global point deductions. Applied after match points and before ranking.
     /// Host/Application must supply stage penalties here; they must not subtract points themselves.
     /// </param>
+    /// <param name="byes">
+    /// Optional Swiss byes, one item per bye. Each adds the points of a win and nothing else: no match played,
+    /// win, or goal. A bye has no venue, so it counts only with <see cref="StandingVenueFilter.All"/>.
+    /// </param>
     /// <returns>A calculated standing view.</returns>
     public static Standing Calculate(
         IReadOnlyList<EntryId> participants,
         IReadOnlyList<StandingMatch> matches,
         StandingRules rules,
         StandingVenueFilter filter = StandingVenueFilter.All,
-        IReadOnlyList<StandingPenalty>? penalties = null)
+        IReadOnlyList<StandingPenalty>? penalties = null,
+        IReadOnlyList<EntryId>? byes = null)
     {
         ArgumentNullException.ThrowIfNull(participants);
         ArgumentNullException.ThrowIfNull(matches);
@@ -68,6 +73,7 @@ public static class StandingCalculator
             ApplyMatch(stats, participantSet, match, filter, rules.Points);
         }
 
+        ApplyByes(stats, participantSet, byes, filter, rules.Points);
         ApplyPenalties(stats, participantSet, penalties);
 
         var rows = participants
@@ -96,6 +102,27 @@ public static class StandingCalculator
         }
 
         return new Standing(result);
+    }
+
+    private static void ApplyByes(
+        Dictionary<EntryId, MutableStats> stats,
+        HashSet<EntryId> participants,
+        IReadOnlyList<EntryId>? byes,
+        StandingVenueFilter filter,
+        PointsPolicy points)
+    {
+        if (byes is null || filter != StandingVenueFilter.All)
+        {
+            return;
+        }
+
+        foreach (var entryId in byes)
+        {
+            if (participants.Contains(entryId))
+            {
+                stats[entryId].AwardPoints(points.WinPoints);
+            }
+        }
     }
 
     private static void ApplyPenalties(
@@ -403,6 +430,8 @@ public static class StandingCalculator
                 Points += points.LossPoints;
             }
         }
+
+        public void AwardPoints(int pointsAwarded) => Points += pointsAwarded;
 
         public void DeductPoints(int pointsDeducted) => Points -= pointsDeducted;
     }
