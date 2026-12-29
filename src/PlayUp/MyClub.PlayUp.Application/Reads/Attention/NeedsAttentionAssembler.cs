@@ -12,7 +12,6 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
-using MyClub.PlayUp.Domain.Standings;
 
 namespace MyClub.PlayUp.Application.Reads;
 
@@ -230,102 +229,41 @@ public static class NeedsAttentionAssembler
         List<NeedsAttentionItemDto> coalescedQualificationSlots,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
-        var paths = source.Regulation.QualificationRules?.Paths;
-        if (paths is null || paths.Count == 0)
+        foreach (var pathRead in QualificationPathReads.Collect(
+                     competition,
+                     source,
+                     stages,
+                     matches,
+                     penaltiesByStage))
         {
-            return;
-        }
-
-        PhaseStandings standings;
-        try
-        {
-            standings = PhaseStandings.From(competition, source, matches, penaltiesByStage);
-        }
-        catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
-        {
-            return;
-        }
-
-        // Nothing is expected from a phase before one of its matches counts.
-        if (!standings.HasPlayedMatches)
-        {
-            return;
-        }
-
-        foreach (var path in paths)
-        {
-            Standing standing;
-            try
-            {
-                standing = standings.Resolve(path);
-            }
-            catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
-            {
-                continue;
-            }
-
-            QualificationInstruction? instruction;
-            try
-            {
-                instruction = QualificationApplier.Apply(path, standing);
-            }
-            catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
-            {
-                continue;
-            }
-
-            if (instruction is null)
-            {
-                continue;
-            }
-
-            var destination = stages.FirstOrDefault(stage => stage.Id.Equals(path.Destination.StageId));
-            if (destination is null)
+            if (pathRead.Destination is null)
             {
                 items.Add(QualificationPendingItem(
                     "Stage",
-                    path.Destination.StageId.Value.ToString()));
+                    pathRead.Path.Destination.StageId.Value.ToString()));
                 continue;
             }
 
-            // After a withdrawal the selection can move. An applied qualification is not replayed:
-            // the freshness warning reports it instead of a blocking item.
-            // Older data holds no provenance: the destination then matches the ranking without withdrawals.
-            var appliedBeforeWithdrawal = standings.HasWithdrawnParticipant
-                                          && (DestinationSatisfaction.HoldsQualificationResolution(
-                                                  destination,
-                                                  source.Id,
-                                                  path)
-                                              || (standings.SelectIgnoringWithdrawals(path) is { } earlier
-                                                  && DestinationSatisfaction.EvaluateQualification(
-                                                      destination,
-                                                      source.Id,
-                                                      path,
-                                                      earlier) == DestinationSatisfaction.Kind.Satisfied));
-
-            switch (DestinationSatisfaction.EvaluateQualification(
-                        destination,
-                        source.Id,
-                        path,
-                        instruction.EntryId))
+            var destination = pathRead.Destination;
+            switch (pathRead.Satisfaction)
             {
-                case DestinationSatisfaction.Kind.Pending when !appliedBeforeWithdrawal:
+                case DestinationSatisfaction.Kind.Pending when !pathRead.AppliedBeforeWithdrawal:
                     items.Add(QualificationPendingItem(
-                        ResolveAttentionTargetType(path.Destination),
-                        ResolveAttentionTargetId(destination, path.Destination)));
+                        ResolveAttentionTargetType(pathRead.Path.Destination),
+                        ResolveAttentionTargetId(destination, pathRead.Path.Destination)));
                     break;
                 case DestinationSatisfaction.Kind.Conflict:
                     {
-                        var targetId = ResolveAttentionTargetId(destination, path.Destination);
-                        if (path.Destination.TargetsSlot
+                        var targetId = ResolveAttentionTargetId(destination, pathRead.Path.Destination);
+                        if (pathRead.Path.Destination.TargetsSlot
                             && destination.Status != StageStatus.Completed
                             && ResolutionPerimeSlotAttention.TryMatchQualificationConflict(
                                 perimeSlotKeys,
                                 destination,
-                                path,
+                                pathRead.Path,
                                 source.Id))
                         {
-                            var slotKey = path.Destination.SlotKey!;
+                            var slotKey = pathRead.Path.Destination.SlotKey!;
                             var actualEntryId = destination.FindSlot(slotKey)?.EntryId;
                             coalescedQualificationSlots.Add(
                                 new NeedsAttentionItemDto(
@@ -342,7 +280,7 @@ public static class NeedsAttentionAssembler
                                         ["expectedEntryName"] =
                                             ResolutionPerimeSlotAttention.EntryDisplayName(
                                                 competition,
-                                                instruction.EntryId),
+                                                pathRead.ExpectedEntryId),
                                         ["actualEntryName"] = actualEntryId is { } actualId
                                             ? ResolutionPerimeSlotAttention.EntryDisplayName(
                                                 competition,
@@ -352,7 +290,7 @@ public static class NeedsAttentionAssembler
                             break;
                         }
 
-                        if (appliedBeforeWithdrawal)
+                        if (pathRead.AppliedBeforeWithdrawal)
                         {
                             break;
                         }
@@ -360,7 +298,7 @@ public static class NeedsAttentionAssembler
                         items.Add(new NeedsAttentionItemDto(
                             SourceQualificationConflict,
                             SeverityBlocking,
-                            ResolveAttentionTargetType(path.Destination),
+                            ResolveAttentionTargetType(pathRead.Path.Destination),
                             targetId));
                         break;
                     }

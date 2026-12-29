@@ -105,6 +105,64 @@ describe('situationRoutes', () => {
     );
   });
 
+  it.each([
+    {
+      source: 'QualificationPending',
+      targetType: 'Slot',
+      targetId: 'dest-stage:place-1',
+    },
+    {
+      source: 'QualificationConflict',
+      targetType: 'Slot',
+      targetId: 'dest-stage:place-1',
+    },
+    {
+      source: 'QualificationPending',
+      targetType: 'Group',
+      targetId: 'dest-stage:group-1',
+    },
+    {
+      source: 'QualificationConflict',
+      targetType: 'Group',
+      targetId: 'dest-stage:group-1',
+    },
+    {
+      source: 'QualificationPending',
+      targetType: 'Form',
+      targetId: 'dest-stage',
+    },
+    {
+      source: 'QualificationConflict',
+      targetType: 'Form',
+      targetId: 'dest-stage',
+    },
+    {
+      source: 'QualificationPending',
+      targetType: 'Stage',
+      targetId: 'dest-stage',
+    },
+    {
+      source: 'QualificationConflict',
+      targetType: 'Stage',
+      targetId: 'dest-stage',
+    },
+  ] as const)(
+    'keeps $source on $targetType pointing at the destination Structure',
+    ({ source, targetType, targetId }) => {
+      const href = situationHref(
+        {
+          ...baseSituation(),
+          source,
+          targetType,
+          targetId,
+        },
+        'comp-1',
+      );
+      expect(href).toContain('stage=dest-stage');
+      expect(href).toContain('/competitions/comp-1/structure');
+    },
+  );
+
   it('runtimeQualificationProgressionHref ignores non-runtime sources', () => {
     expect(
       runtimeQualificationProgressionHref(

@@ -60,12 +60,14 @@ public static partial class OverviewAssembler
             penaltiesByStage);
         AppendScheduleMatchAttentionAndCompletionActions(
             actions,
+            competition,
             stages,
             drawsByStage,
             matchesByStage,
             attention,
             completion,
-            fixtureToMatch);
+            fixtureToMatch,
+            penaltiesByStage);
 
         return DeduplicateActions(actions);
     }
@@ -296,12 +298,14 @@ public static partial class OverviewAssembler
 
     private static void AppendScheduleMatchAttentionAndCompletionActions(
         List<OverviewActionDto> actions,
+        Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
         NeedsAttentionDto attention,
         CompletionAnalysis? completion,
-        Dictionary<Guid, Guid> fixtureToMatch)
+        Dictionary<Guid, Guid> fixtureToMatch,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var liveMatches = matchesByStage
             .SelectMany(pair => pair.Value
@@ -359,18 +363,20 @@ public static partial class OverviewAssembler
                             FixtureId: fixtureId));
                         break;
                     }
-
-                case NeedsAttentionAssembler.SourceQualificationPending
-                    or NeedsAttentionAssembler.SourceQualificationConflict:
-                    {
-                        var stageId = ResolveStageIdFromAttention(item, stages, drawsByStage);
-                        actions.Add(new OverviewActionDto(
-                            ActionApplyQualification,
-                            false,
-                            stageId));
-                        break;
-                    }
             }
+        }
+
+        foreach (var source in QualificationApplyOpportunity.ApplicableSources(
+                     competition,
+                     stages,
+                     MatchAttentionSlice.FromSummaryRows(matchesByStage),
+                     penaltiesByStage))
+        {
+            actions.Add(new OverviewActionDto(
+                ActionApplyQualification,
+                false,
+                source.Id.Value,
+                Params: new Dictionary<string, string> { ["stageName"] = source.Name.Value }));
         }
 
         if (completion?.CanCompleteNormally == true)

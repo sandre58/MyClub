@@ -270,8 +270,18 @@ export function NaturalProgressionSection({
             'MaterializeFromOccupiedSlots',
           )
         : undefined;
+    const qualificationActions =
+      code === 'ApplyQualification'
+        ? data.availableActions.filter(
+            (action) => action.code === 'ApplyQualification',
+          )
+        : [];
     const actions = [
-      ...(matched ? [matched] : []),
+      ...(code === 'ApplyQualification'
+        ? qualificationActions
+        : matched
+          ? [matched]
+          : []),
       ...(materializeSecondary ? [materializeSecondary] : []),
       ...(cycle ? [cycle] : []),
     ];
