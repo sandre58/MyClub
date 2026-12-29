@@ -447,9 +447,11 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             key => key,
             key => seed.Stage.FindSlot(key)!.EntryId);
 
-        var roundTwoMatchSnapshot = RoundTwoAndLaterMatchParticipants(seed.Stage, seed.AllMatches);
+        IReadOnlyList<Match> matches = [.. seed.AllMatches, .. AttachRoundTwoMatches(seed.Stage)];
+        var roundTwoMatchSnapshot = RoundTwoAndLaterMatchParticipants(seed.Stage, matches);
+        roundTwoMatchSnapshot.Should().NotBeEmpty();
 
-        FillDeferredPairSlots(seed, seed.AllMatches);
+        FillDeferredPairSlots(seed, matches);
 
         foreach (var key in roundTwoSlots)
         {
@@ -458,7 +460,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
 
         foreach (var (matchId, participants) in roundTwoMatchSnapshot)
         {
-            var match = seed.AllMatches.Single(m => m.Id.Equals(matchId));
+            var match = matches.Single(m => m.Id.Equals(matchId));
             match.HomeEntryId.Should().Be(participants.Home);
             match.AwayEntryId.Should().Be(participants.Away);
         }
@@ -493,6 +495,27 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         IReadOnlyList<Match> AllMatches,
         IReadOnlyList<string> DeferredPairSlotKeys,
         IReadOnlyList<EntryId> DeferredPairEntries);
+
+    // Entry-round planning stops at round one, so later-round matches are attached here with both sides unknown.
+    private IReadOnlyList<Match> AttachRoundTwoMatches(Stage stage) =>
+    [
+        .. stage.BracketPairs
+            .Where(pair => pair.RoundNumber > 1)
+            .ToArray()
+            .SelectMany(pair =>
+            {
+                var round = CupTreeRoundPairs.ResolveRound(stage, pair)!;
+                var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey)
+                              ?? stage.AddFixture(round.Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
+                return CupConfrontationMaterializer.AttachLegs(
+                    stage,
+                    fixture.Id,
+                    home: null,
+                    away: null,
+                    CupConfrontationMaterializer.ExpectedLegsForRound(stage, round),
+                    _clock);
+            })
+    ];
 
     private PartialMaterializeSeed SeedPartiallyMaterializedEntryRound(CupShapeKind shape) =>
         shape switch
