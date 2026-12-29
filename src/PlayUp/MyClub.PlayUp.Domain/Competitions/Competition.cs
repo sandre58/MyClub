@@ -336,6 +336,7 @@ public sealed class Competition : AggregateRoot<CompetitionId>
 
     /// <summary>
     /// Hard-deletes an entry from the competition. Construction only (Draft or Ready).
+    /// A Ready competition returns to Draft after the entry is found.
     /// Removes only the competition entry; place release is performed by the DeleteEntry use case.
     /// </summary>
     /// <param name="entryId">The entry identity.</param>
@@ -346,6 +347,7 @@ public sealed class Competition : AggregateRoot<CompetitionId>
         EnsureDraftOrReady();
 
         var entry = GetEntry(entryId);
+        DemoteToDraftIfReady(clock);
         _entries.Remove(entry);
         Raise(new CompetitionEntryDeleted(Id, entry.Id, entry.TeamId, clock));
     }

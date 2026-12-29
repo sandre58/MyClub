@@ -355,7 +355,15 @@ public sealed class StructurePresentedAttentionCollectorTests
     [Fact]
     public void Collect_emits_no_exploitable_initial_confrontations_for_solo_championship()
     {
-        var situation = TestCompetition.Create("Solo CH", _clock)
+        var standard = RegulationPacks.Standard();
+        var situation = TestCompetition.Create(
+                "Solo CH",
+                _clock,
+                new Regulation(
+                    new EntryRules(1, standard.EntryRules.MaximumTeams),
+                    standard.MatchRules,
+                    standard.StandingRules,
+                    standard.DisciplinaryRules))
             .WithTeams("A")
             .WithStructure(StructureIntent.Championship())
             .PreparePrimaryStage();

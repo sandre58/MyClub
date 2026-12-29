@@ -16,6 +16,7 @@ const EXTRA_STRUCTURE_ATTENTION_SOURCES = new Set([
   'NoExploitableInitialConfrontations',
   'PhaseRosterIncomplete',
   'GroupsNotReady',
+  'CompetitionBelowMinimumTeams',
 ]);
 
 /** Informative flux on destination — shown on Structure fiche, not global À traiter. */

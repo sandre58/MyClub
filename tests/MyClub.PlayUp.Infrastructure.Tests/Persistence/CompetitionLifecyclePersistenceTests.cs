@@ -40,6 +40,7 @@ public sealed class CompetitionLifecyclePersistenceTests(PostgresFixture fixture
             competition.AddStage(stage.Id, _clock);
             competition.Prepare(_clock);
             competition.DeleteEntry(removed.Id, _clock);
+            competition.Prepare(_clock);
             competition.Start(_clock);
             competition.WithdrawEntry(competition.Entries[1].Id, _clock);
             competition.Complete(CompletionMode.Administrative, _clock);

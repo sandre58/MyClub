@@ -175,7 +175,7 @@ public sealed class CompetitionEntriesTests
     }
 
     [Fact]
-    public void DeleteEntry_on_Ready_keeps_Ready()
+    public void DeleteEntry_on_Ready_returns_to_Draft()
     {
         // Arrange
         var competition = CreateReady();
@@ -187,9 +187,24 @@ public sealed class CompetitionEntriesTests
         competition.DeleteEntry(entryId, _clock);
 
         // Assert
-        competition.Status.Should().Be(CompetitionStatus.Ready);
+        competition.Status.Should().Be(CompetitionStatus.Draft);
         competition.Entries.Should().NotContain(e => e.Id == entryId);
-        competition.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<CompetitionEntryDeleted>();
+        competition.DomainEvents.Should().HaveCount(2);
+        competition.DomainEvents[0].Should().BeOfType<CompetitionRevertedToDraft>();
+        competition.DomainEvents[1].Should().BeOfType<CompetitionEntryDeleted>();
+    }
+
+    [Fact]
+    public void DeleteEntry_unknown_on_Ready_keeps_Ready()
+    {
+        var competition = CreateReady();
+        competition.ClearDomainEvents();
+
+        var act = () => competition.DeleteEntry(EntryId.New(), _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(CompetitionErrorCodes.EntryNotFound);
+        competition.Status.Should().Be(CompetitionStatus.Ready);
+        competition.DomainEvents.Should().BeEmpty();
     }
 
     [Fact]

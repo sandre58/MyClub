@@ -215,7 +215,8 @@ public static class StructurePresentedStageDiagnostics
                 or StructureStageLifecycleAssembler.DisabledUnmaterializedConfrontations
                 or StructureStageLifecycleAssembler.DisabledNoExploitableInitialConfrontations
                 or StructureStageLifecycleAssembler.DisabledPhaseRosterIncomplete
-                or StructureStageLifecycleAssembler.DisabledGroupsNotReady)
+                or StructureStageLifecycleAssembler.DisabledGroupsNotReady
+                or StructureStageLifecycleAssembler.DisabledCompetitionBelowMinimumTeams)
         {
             var suppressForDraw = IsSlotFeedAwaitingDraw(stage)
                                   && SuppressCupProductionBlockerForAwaitingDraw(

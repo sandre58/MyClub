@@ -366,7 +366,8 @@
       "PhaseRosterIncompleteEligibilityGap": "Équipes éligibles insuffisantes pour le démarrage",
       "PhaseRosterIncompleteEligibilityGapPaused": "Équipes éligibles insuffisantes pour le démarrage (constat en pause)",
       "GroupsNotReady": "Groupes incomplets — démarrage bloqué",
-      "NoExploitableInitialConfrontations": "Aucune confrontation initiale ne peut être établie — démarrage bloqué"
+      "NoExploitableInitialConfrontations": "Aucune confrontation initiale ne peut être établie — démarrage bloqué",
+      "CompetitionBelowMinimumTeams": "La compétition compte moins d’équipes actives que son minimum"
     },
     "issuesShort": {
       "DanglingQualificationTarget": "Destination qual. introuvable",
@@ -402,7 +403,8 @@
       "PhaseRosterIncomplete": "Composition incomplète",
       "PhaseRosterIncompleteEligibilityGap": "Éligibilité au démarrage insuffisante",
       "GroupsNotReady": "Groupes incomplets",
-      "NoExploitableInitialConfrontations": "Aucune confrontation initiale"
+      "NoExploitableInitialConfrontations": "Aucune confrontation initiale",
+      "CompetitionBelowMinimumTeams": "Sous le minimum d’équipes"
     },
     "issueDescriptions": {
       "PopulationShortfallFullComposition": "La composition est complète, mais la population promise par la structure reste inférieure au nombre de places configurées.",
@@ -525,6 +527,7 @@
       "PhaseRosterIncompleteEligibilityGap": "Toutes les places de composition sont occupées, mais le nombre d’équipes actives éligibles reste insuffisant pour démarrer la phase.",
       "GroupsNotReady": "Complétez l’affectation des groupes avant de démarrer la phase.",
       "NoExploitableInitialConfrontations": "Ajoutez suffisamment de participants pour établir des confrontations initiales avant de démarrer la phase.",
+      "CompetitionBelowMinimumTeams": "La compétition compte moins d’équipes actives que son minimum.",
       "ProductionPresent": "Retirez les matchs rattachés avant de revenir en brouillon.",
       "MatchLifecycleStarted": "Un match a déjà commencé — l’annulation du démarrage et le retour en préparation ne sont plus possibles.",
       "MatchLiveInProgress": "Un match est en cours — terminez-le ou annulez-le avant de suspendre la phase.",
@@ -599,6 +602,7 @@
       "PhaseRosterIncompleteEligibilityGap": "Toutes les places de composition sont occupées, mais le nombre d’équipes actives éligibles reste insuffisant pour démarrer la phase.",
       "GroupsNotReady": "Complétez l’affectation des groupes avant de démarrer la phase.",
       "NoExploitableInitialConfrontations": "Ajoutez suffisamment de participants pour établir des confrontations initiales avant de démarrer la phase.",
+      "CompetitionBelowMinimumTeams": "La compétition compte moins d’équipes actives que son minimum.",
       "ProductionPresent": "Retirez les matchs rattachés avant de revenir en brouillon.",
       "MatchLifecycleStarted": "Un match a déjà commencé — l’annulation du démarrage et le retour en préparation ne sont plus possibles.",
       "MatchLiveInProgress": "Un match est en cours — terminez-le ou annulez-le avant de suspendre la phase."

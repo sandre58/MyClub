@@ -35,6 +35,8 @@ internal static class StageStartReadinessGuard
     internal const string DisabledNoDeterminedConfrontations =
         StructureMaterializeDisabledReasons.NoDeterminedConfrontations;
 
+    internal const string DisabledCompetitionBelowMinimumTeams = "CompetitionBelowMinimumTeams";
+
     private const string DisabledInitialRoundNotPlayable = "InitialRoundNotPlayable";
 
     internal static void EnsureReadyToStart(
@@ -48,6 +50,7 @@ internal static class StageStartReadinessGuard
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(matchSummaries);
+        EnsureCompetitionMeetsMinimumTeams(stage, competition);
         EnsureStartPreconditions(stage, draws, competition, matchSummaries, competitionStages, penaltiesByStage);
 
         if (TryGetProjectedGap(stage, draws, competition, matchSummaries, competitionStages, penaltiesByStage) is { } reason)
@@ -139,6 +142,11 @@ internal static class StageStartReadinessGuard
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(matchSummaries);
+        if (IsCompetitionBelowMinimumTeams(stage, competition))
+        {
+            return DisabledCompetitionBelowMinimumTeams;
+        }
+
         if (TryGetProjectedGap(stage, draws, competition, matchSummaries, competitionStages, penaltiesByStage) is { } reason)
         {
             return reason;
@@ -316,6 +324,7 @@ internal static class StageStartReadinessGuard
             ApplicationErrorCodes.StartBlockedIncompleteEntryRound => DisabledIncompleteEntryRound,
             ApplicationErrorCodes.DrawObsoleteForConsumption => DisabledDrawObsoleteForConsumption,
             ApplicationErrorCodes.SwissCompositionSlotMismatch => errorCode,
+            ApplicationErrorCodes.StartBlockedCompetitionBelowMinimumTeams => DisabledCompetitionBelowMinimumTeams,
             _ => StructureMaterializeDisabledReasons.StageNotReady
         };
 
@@ -349,10 +358,41 @@ internal static class StageStartReadinessGuard
             ApplicationErrorCodes.SwissCompositionSlotMismatch => new ApplicationFailureException(
                 "Start is blocked because the Swiss composition does not match the cases.",
                 ApplicationErrorCodes.SwissCompositionSlotMismatch),
+            DisabledCompetitionBelowMinimumTeams => new ApplicationFailureException(
+                "Start is blocked because the competition has fewer active teams than its minimum.",
+                ApplicationErrorCodes.StartBlockedCompetitionBelowMinimumTeams),
             _ => new ApplicationFailureException(
                 "Start is blocked because production prerequisites are not met.",
                 ApplicationErrorCodes.StartBlockedUnmaterialized)
         };
+
+    private static void EnsureCompetitionMeetsMinimumTeams(Stage stage, Competition competition)
+    {
+        if (!IsCompetitionBelowMinimumTeams(stage, competition))
+        {
+            return;
+        }
+
+        throw new ApplicationFailureException(
+            "Start is blocked because the competition has fewer active teams than its minimum.",
+            ApplicationErrorCodes.StartBlockedCompetitionBelowMinimumTeams);
+    }
+
+    private static bool IsCompetitionBelowMinimumTeams(Stage stage, Competition competition)
+    {
+        if (stage.Status is not StageStatus.Ready)
+        {
+            return false;
+        }
+
+        if (competition.Status is not (CompetitionStatus.Draft or CompetitionStatus.Ready))
+        {
+            return false;
+        }
+
+        var activeCount = competition.Entries.Count(entry => entry.Status == EntryStatus.Active);
+        return activeCount < competition.Regulation.EntryRules.MinimumTeams;
+    }
 
     internal static IReadOnlyList<MatchSummaryRow> ToSummaryRows(IReadOnlyList<Match> stageMatches) =>
     [
