@@ -534,6 +534,47 @@ public sealed class StandingCalculatorTests
         standing.Rows.Select(r => r.Position).Should().Equal(1, 2, 3);
     }
 
+    [Fact]
+    public void Calculate_bye_adds_win_points_and_nothing_else()
+    {
+        var rules = new StandingRules(new PointsPolicy(2, 1, 0), [RankingCriterion.Points]);
+
+        var standing = StandingCalculator.Calculate([_a, _b], [], rules, byes: [_b, _b]);
+
+        var row = standing.Find(_b)!;
+        row.Points.Should().Be(4);
+        row.Played.Should().Be(0);
+        row.Wins.Should().Be(0);
+        row.GoalsFor.Should().Be(0);
+        row.GoalsAgainst.Should().Be(0);
+        standing.Rows.Select(r => r.EntryId).Should().Equal(_b, _a);
+    }
+
+    [Fact]
+    public void Calculate_bye_combines_with_penalty_and_ignores_non_participant()
+    {
+        var standing = StandingCalculator.Calculate(
+            [_a, _b],
+            [],
+            Rules(RankingCriterion.Points),
+            penalties: [new StandingPenalty(_a, 1)],
+            byes: [_a, _c]);
+
+        standing.Rows.Should().HaveCount(2);
+        standing.Find(_a)!.Points.Should().Be(2);
+        standing.Find(_b)!.Points.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData(StandingVenueFilter.Home)]
+    [InlineData(StandingVenueFilter.Away)]
+    public void Calculate_bye_has_no_venue(StandingVenueFilter filter)
+    {
+        var standing = StandingCalculator.Calculate([_a], [], Rules(RankingCriterion.Points), filter, byes: [_a]);
+
+        standing.Find(_a)!.Points.Should().Be(0);
+    }
+
     private static StandingRules Rules(params RankingCriterion[] criteria) =>
         new(new PointsPolicy(3, 1, 0), criteria);
 

@@ -391,6 +391,30 @@ public sealed class StagePersistenceTests
     }
 
     [Fact]
+    public async Task Structure_profile_loads_the_swiss_bye_history_used_by_standingsAsync()
+    {
+        var databaseName = Guid.NewGuid().ToString();
+        var byeEntry = EntryId.New();
+        StageId stageId;
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            var stage = Stage.Create(CompetitionId.New(), new StageName("Swiss"), SampleRegulations.Standard(), _clock);
+            stage.SetSwissSettings(new SwissSettings(3));
+            stage.RecordSwissBye(1, byeEntry);
+            stageId = stage.Id;
+            new StageRepository(context).Add(stage);
+            await ((IUnitOfWork)context).SaveChangesAsync();
+        }
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            var loaded = await new StageRepository(context).GetByIdReadOnlyAsync(stageId, StageLoadProfile.Structure);
+            loaded!.SwissByeHistory.Should().ContainSingle().Which.EntryId.Should().Be(byeEntry);
+        }
+    }
+
+    [Fact]
     [SuppressMessage("ReSharper", "AccessToDisposedClosure", Justification = "Test")]
     public async Task Remove_stage_entity_clears_competition_stage_refs_without_severing_associationAsync()
     {
