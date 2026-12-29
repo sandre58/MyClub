@@ -16,7 +16,8 @@ export type StructureFocusId =
   | 'operational-placement'
   | 'rail-exits'
   | 'rail-attribution'
-  | 'rail-entries';
+  | 'rail-entries'
+  | 'composition-qualifiers';
 
 const STRUCTURE_FOCUS_IDS: StructureFocusId[] = [
   'tile-places',
@@ -24,6 +25,7 @@ const STRUCTURE_FOCUS_IDS: StructureFocusId[] = [
   'rail-exits',
   'rail-attribution',
   'rail-entries',
+  'composition-qualifiers',
 ];
 
 export function isStructureFocusId(value: string): value is StructureFocusId {

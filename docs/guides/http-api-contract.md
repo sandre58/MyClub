@@ -323,6 +323,8 @@ The codes `PopulationShortfall` and `OverCapacityEdge` in `structureIssues` are 
 
 Hub rows may include optional `structureIssueSemantics[]` (same object shape) for pilot issue codes alongside `structureIssues[]`.
 
+Each hub row may also include optional `applicableQualificationSources` and `blockedInboundSources`. `applicableQualificationSources` lists source phases whose qualification can be applied from this destination: `{ "stageId", "stageName", "alsoAppliesToStageNames"? }`. A source appears only when the competition can progress, the source batch is applicable, and this destination still has a path to apply. `blockedInboundSources` lists sources that cannot be applied, with `{ "stageId", "stageName", "kind", "reasons" }`. This release fills `kind = Qualification` only. Each reason carries a stable `code` and `correction`; the client translates them. Both lists are empty when the competition cannot progress or the destination is completed.
+
 **`matchProgress`**: `total`, `finished`, `cancelled`, `open`, `canComplete`. `canComplete` is true when every stage match is `Finished` or `Cancelled` (including **0 matches** on a Running stage).
 
 **`revertTransition`**: same shape as `transition`. Typical disabled codes: `ProductionPresent`, `MatchLifecycleStarted`.
@@ -1378,6 +1380,8 @@ Confirms that preview. One save, under the same exclusive lock. The body is `ver
 ### `POST /api/stages/{stageId}/qualification/apply` → `QualificationApplyResponse`
 
 Refusals include **409** `Stage.CupBeyondEntryRoundSlot` when a resolved path targets a cup slot outside the entry round on a multi-round tree.
+
+The command also refuses **409** `Application.QualificationMatchesRequired` when a source match is still open or a planned match is missing, and **409** `Application.QualificationAlreadyApplied` when a Population, Group, or non-Swiss Form path was already applied and the expected team has changed. Swiss Form and Swiss Population qualification stay allowed when the previous team can leave.
 
 ```json
 {

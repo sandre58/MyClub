@@ -883,6 +883,15 @@
     align-self: center;
   }
 
+  .structure-composition-qualifiers__banner,
+  .structure-composition-qualifiers__inbound-actions,
+  .structure-feed-group__phase-actions-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+  }
+
   .structure-composition-qualifiers__hint {
     display: flex;
     flex: 1 1 auto;

@@ -6,7 +6,10 @@ import type {
   StructureFormatKind,
   StructureInboundComposition,
   StructureResolutionOccupant,
+  StructureBlockedInboundSource,
 } from '../../../types';
+import { useTranslation } from 'react-i18next';
+import { blockedInboundReasonText } from './blockedInboundCopy';
 import type { CompositionQualifierFeedGroup } from '../../../model/structure/composition/structureCompositionQualifierFeeds';
 import { CompositionQualifierRuleRow } from './CompositionQualifierRuleRow';
 import { FeedGroupPhaseHead } from './FeedGroupPhaseHead';
@@ -30,6 +33,8 @@ export function CompositionQualifiersPanel({
   resolutionOccupants,
   onViewPhase,
   renderGroupAction,
+  destinationStageId,
+  blockedInboundSources,
 }: {
   groups: CompositionQualifierFeedGroup[];
   inboundComposition: StructureInboundComposition | null | undefined;
@@ -40,7 +45,10 @@ export function CompositionQualifiersPanel({
   resolutionOccupants?: StructureResolutionOccupant[] | null;
   onViewPhase?: (peerId: string) => void;
   renderGroupAction?: (group: CompositionQualifierFeedGroup) => ReactNode;
+  destinationStageId?: string;
+  blockedInboundSources?: StructureBlockedInboundSource[] | null;
 }) {
+  const { t } = useTranslation('structure');
   const cascade = useStructureCascadeReplace();
   const release = useStructureResolutionRelease();
   const resolutionIndex = useMemo(
@@ -58,6 +66,26 @@ export function CompositionQualifiersPanel({
               onViewPhase={onViewPhase}
               renderGroupAction={renderGroupAction}
             />
+            {(blockedInboundSources ?? [])
+              .filter(
+                (source) =>
+                  source.kind === 'Qualification' &&
+                  source.stageId === group.peerId,
+              )
+              .flatMap((source) =>
+                source.reasons.map((reason, index) => (
+                  <p
+                    key={`${reason.code}-${reason.blockedStageId}-${index}`}
+                    className="structure-composition-qualifiers__hint"
+                  >
+                    {blockedInboundReasonText(
+                      t,
+                      reason,
+                      destinationStageId ?? '',
+                    )}
+                  </p>
+                )),
+              )}
             <ul className="structure-feed-group__rules">
               {group.rules.flatMap((rule) => {
                 const inboundRule = inboundComposition?.rules.find(

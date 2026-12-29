@@ -232,7 +232,7 @@ describe('situationHref', () => {
         competitionId,
       ),
     ).toBe(
-      `/competitions/${competitionId}/structure?stage=${encodeURIComponent(stageId)}`,
+      `/competitions/${competitionId}/structure?stage=${encodeURIComponent(stageId)}&focus=composition-qualifiers`,
     );
   });
 });

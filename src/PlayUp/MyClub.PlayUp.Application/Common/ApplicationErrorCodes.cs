@@ -104,6 +104,13 @@ public static class ApplicationErrorCodes
     public const string QualificationMatchesRequired = "Application.QualificationMatchesRequired";
 
     /// <summary>
+    /// Gets the code when qualification was already applied and the expected team has changed
+    /// on a destination that cannot remove the previous team.
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
+    public const string QualificationAlreadyApplied = "Application.QualificationAlreadyApplied";
+
+    /// <summary>
     /// Gets the code when a published Draw resolution cannot be applied to the current Stage state.
     /// Distinct from Domain <c>NoSolution</c> (solver found no resolution).
     /// </summary>

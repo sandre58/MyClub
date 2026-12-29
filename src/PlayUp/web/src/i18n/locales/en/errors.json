@@ -97,6 +97,7 @@
     "QualificationCandidateDuplicate": "Qualification names the same team twice.",
     "QualificationCandidatesEmpty": "No team can be qualified on this path.",
     "QualificationGroupNotFound": "The source group for this qualification was not found.",
+    "QualificationAlreadyApplied": "Qualification was already applied and the expected team has changed.",
     "QualificationMatchesRequired": "Finish the source stage’s matches before applying qualification.",
     "QualificationStandingMissing": "The source standings are missing for this qualification.",
     "ReadyConsumerWouldBreak": "This change would break a ready downstream phase that already has teams placed from qualification — adjust the downstream phase first or revert it to draft.",

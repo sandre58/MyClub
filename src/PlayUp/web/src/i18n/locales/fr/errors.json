@@ -97,6 +97,7 @@
     "QualificationCandidateDuplicate": "La qualification désigne deux fois la même équipe.",
     "QualificationCandidatesEmpty": "Aucune équipe n’est qualifiable pour ce chemin.",
     "QualificationGroupNotFound": "Le groupe source de cette qualification est introuvable.",
+    "QualificationAlreadyApplied": "La qualification a déjà été appliquée et l’équipe attendue a changé.",
     "QualificationMatchesRequired": "Terminez les matchs de la phase source avant d’appliquer la qualification.",
     "QualificationStandingMissing": "Le classement source est introuvable pour cette qualification.",
     "ReadyConsumerWouldBreak": "Cette modification casserait une phase aval déjà prête avec des équipes placées via la qualification — ajustez la phase aval ou repassez-la en brouillon.",

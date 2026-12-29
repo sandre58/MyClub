@@ -48,7 +48,10 @@ import {
   inboundFeeds,
   outboundFeeds,
 } from '../composition/structurePhaseFeeds';
-import { compositionQualifierFeedGroups } from '../composition/structureCompositionQualifierFeeds';
+import {
+  compositionQualifierFeedGroups,
+  withInboundQualifierGroups,
+} from '../composition/structureCompositionQualifierFeeds';
 import {
   hasCompositionTeamsInboundMerge,
   inboundEntryProvenanceByEntryId,
@@ -174,10 +177,13 @@ export function buildPhaseView({
     t,
     intentFallbackGroups: feedGroups,
   });
-  const qualifiersPanelGroups =
+  const qualifiersPanelGroups = withInboundQualifierGroups(
     compositionQualifierGroups.length > 0
       ? compositionQualifierGroups
-      : feedGroups;
+      : feedGroups,
+    stage,
+    data.stages,
+  );
   // Places N meter / Affectation reserve: Qual + Prog (Population and Place).
   // Place fills occupy capacity even though they skip the Population set.
   const populationFeedVolume = stage.inboundPopulationCount ?? 0;

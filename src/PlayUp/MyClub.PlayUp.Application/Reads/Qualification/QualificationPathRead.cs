@@ -75,9 +75,15 @@ internal static class QualificationPathReads
             return [];
         }
 
+        var vacated = standings.VacatedPathOrders();
         var reads = new List<QualificationPathRead>();
         foreach (var path in paths)
         {
+            if (vacated.Contains(path.Order))
+            {
+                continue;
+            }
+
             Standing standing;
             try
             {

@@ -342,7 +342,8 @@ public static partial class OverviewAssembler
                 case NeedsAttentionAssembler.SourceProgressionPending
                     or NeedsAttentionAssembler.SourceProgressionConflict:
                     {
-                        if (ProgressionDestinationIsCompleted(item, stages))
+                        if (!competition.Capabilities.CanProgress
+                            || ProgressionDestinationIsCompleted(item, stages))
                         {
                             break;
                         }

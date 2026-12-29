@@ -32,13 +32,33 @@ internal static class SwissFormPathReapply
         ArgumentNullException.ThrowIfNull(writes);
         ArgumentNullException.ThrowIfNull(matches);
 
+        var planned = PlanDepartureCandidates(writes);
         var departures = new List<(Stage Destination, EntryId EntryId)>();
+        foreach (var departure in planned)
+        {
+            var snapshots = MaterializedParticipantSnapshots.FromMatches(
+                matches.Where(match => match.StageId.Equals(departure.Destination.Id)));
+            EnsureUnplaced(departure.Destination, departure.EntryId, departure.NextEntryId, snapshots);
+            departures.Add((departure.Destination, departure.EntryId));
+        }
+
+        return [.. departures.Distinct()];
+    }
+
+    /// <summary>
+    /// Teams that would leave each Swiss destination, without checking whether they still occupy a case.
+    /// A previous team stays when another write of the same batch still supplies it.
+    /// </summary>
+    public static IReadOnlyList<(Stage Destination, EntryId EntryId, EntryId NextEntryId)> PlanDepartureCandidates(
+        IReadOnlyList<(Stage Destination, string? Fingerprint, EntryId EntryId)> writes)
+    {
+        ArgumentNullException.ThrowIfNull(writes);
+
+        var departures = new List<(Stage Destination, EntryId EntryId, EntryId NextEntryId)>();
         foreach (var batch in writes.Where(write => write.Destination.IsSwiss).GroupBy(write => write.Destination))
         {
             var destination = batch.Key;
             var incoming = batch.Select(write => write.EntryId).ToHashSet();
-            var snapshots = MaterializedParticipantSnapshots.FromMatches(
-                matches.Where(match => match.StageId.Equals(destination.Id)));
             foreach (var (_, fingerprint, next) in batch)
             {
                 var witness = destination.FormPathResolutions.FirstOrDefault(row => row.PathFingerprint == fingerprint);
@@ -47,12 +67,21 @@ internal static class SwissFormPathReapply
                     continue;
                 }
 
-                EnsureUnplaced(destination, witness.EntryId, next, snapshots);
-                departures.Add((destination, witness.EntryId));
+                departures.Add((destination, witness.EntryId, next));
             }
         }
 
         return [.. departures.Distinct()];
+    }
+
+    /// <summary>
+    /// Whether <paramref name="previous"/> still occupies a case of <paramref name="destination"/>.
+    /// </summary>
+    public static bool OccupiesSlot(Stage destination, EntryId previous)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        return destination.Slots.Any(candidate =>
+            candidate.EntryId is { } occupant && occupant.Equals(previous));
     }
 
     private static void EnsureUnplaced(

@@ -23,6 +23,7 @@ import type {
 } from '../../../types';
 import { EmptyState } from '../../../ui';
 import { CompositionQualifiersPanel } from '../composition/CompositionQualifiersPanel';
+import { InboundQualificationActions } from '../composition/InboundQualificationActions';
 import { RootEntriesRail } from '../schematic/StructurePhaseRails';
 import { StructurePhaseOperationalStrip } from './StructurePhaseOperationalStrip';
 import type { CompositionQualifierFeedGroup } from '../../../model/structure/composition/structureCompositionQualifierFeeds';
@@ -117,23 +118,63 @@ export function StructurePhaseCompositionBand({
 }: StructurePhaseCompositionBandProps) {
   const { t } = useTranslation('structure');
   const compositionPrep = shouldShowCompositionPrepActions(layout.tileMode);
+  const applicable = stage.applicableQualificationSources ?? [];
+  const blocked = (stage.blockedInboundSources ?? []).filter(
+    (source) => source.kind === 'Qualification',
+  );
+  const showInboundBanner =
+    !layout.showQualifiers &&
+    stage.status !== 'Completed' &&
+    (applicable.length > 0 || blocked.length > 0);
+  const inboundBanner = showInboundBanner ? (
+    <section
+      id="composition-qualifiers"
+      tabIndex={-1}
+      className="structure-phase-composition__section structure-composition-qualifiers__banner"
+      aria-labelledby="composition-qualifiers-heading"
+    >
+      <PanelHead
+        id="composition-qualifiers-heading"
+        density="inset"
+        titleStyle="section"
+        icon={<ArrowRightIcon size="sm" />}
+        title={
+          applicable.length > 0
+            ? t('composition.qualifiers.arrivalsToApply')
+            : t('composition.qualifiers.arrivalsBlocked')
+        }
+      />
+      <InboundQualificationActions
+        competitionId={competitionId}
+        destinationStageId={stage.stageId}
+        applicable={applicable}
+        blocked={blocked}
+      />
+    </section>
+  ) : null;
   if (layout.bandEmpty) {
     return (
-      <EmptyState
-        variant="idle"
-        iconSize="lg"
-        icon={<EmptySelectionIcon />}
-        action={slots.emptyAction}
-      >
-        {t('entries.emptyCompositionBandHint')}
-      </EmptyState>
+      <>
+        {inboundBanner}
+        <EmptyState
+          variant="idle"
+          iconSize="lg"
+          icon={<EmptySelectionIcon />}
+          action={slots.emptyAction}
+        >
+          {t('entries.emptyCompositionBandHint')}
+        </EmptyState>
+      </>
     );
   }
 
   return (
     <div className={layout.gridClass}>
+      {inboundBanner}
       {layout.showQualifiers ? (
         <section
+          id="composition-qualifiers"
+          tabIndex={-1}
           className="structure-phase-composition__section"
           aria-labelledby="composition-qualifiers-heading"
         >
@@ -162,6 +203,8 @@ export function StructurePhaseCompositionBand({
             resolutionOccupants={stage.resolutionOccupants}
             onViewPhase={actions.onViewPhase}
             renderGroupAction={actions.renderSourceAction}
+            destinationStageId={stage.stageId}
+            blockedInboundSources={stage.blockedInboundSources}
           />
           {slots.populationGauge &&
           !layout.sharedPopulationGauge &&

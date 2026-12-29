@@ -210,6 +210,13 @@ public static partial class OverviewAssembler
             return fixtureId;
         }
 
+        if (item.Params is not null
+            && item.Params.TryGetValue("fixtureId", out var fromParams)
+            && Guid.TryParse(fromParams, out var paramFixtureId))
+        {
+            return paramFixtureId;
+        }
+
         if (item is not
             {
                 TargetType: "Slot", TargetId: not null, Source: NeedsAttentionAssembler.SourceProgressionPending

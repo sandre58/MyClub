@@ -73,6 +73,7 @@ type BandProps = ComponentProps<typeof StructurePhaseCompositionBand>;
 /** The values a test case varies, flat; `renderBand` groups them into props. */
 type BandCase = {
   showCompositionBandEmpty?: boolean;
+  showQualifiers?: boolean;
   compositionTileMode?: BandProps['layout']['tileMode'];
   showTeamsSection?: boolean;
   showPopulationColumn?: boolean;
@@ -106,7 +107,7 @@ function renderBand(values: BandCase = {}) {
       gridClass: 'structure-phase-composition__grid',
       tileMode: values.compositionTileMode ?? 'prep',
       placesStripLayout: 'full',
-      showQualifiers: false,
+      showQualifiers: values.showQualifiers ?? false,
       showTeams: values.showTeamsSection ?? false,
       showContentEmpty: false,
       showPopulationColumn: values.showPopulationColumn ?? false,
@@ -249,5 +250,101 @@ describe('StructurePhaseCompositionBand', () => {
     expect(
       screen.getByTestId('composition-operational-strip'),
     ).toBeInTheDocument();
+  });
+
+  it('shows the arrivals banner outside preparation even when the composition band is empty', () => {
+    renderBand({
+      showCompositionBandEmpty: true,
+      compositionTileMode: 'exploitation',
+      stage: {
+        ...baseStage,
+        status: 'Running',
+        applicableQualificationSources: [
+          { stageId: 'src', stageName: 'Poules' },
+        ],
+      },
+    });
+
+    expect(document.getElementById('composition-qualifiers')).toHaveTextContent(
+      'Arrivées à appliquer',
+    );
+    expect(
+      screen.getByRole('button', {
+        name: 'Appliquer la qualification — Poules',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Ajouter des équipes à la phase ou alimenter les entrées/i,
+      ),
+    ).toBeInTheDocument();
+    expect(document.querySelectorAll('#composition-qualifiers')).toHaveLength(
+      1,
+    );
+  });
+
+  it('shows blocked arrivals without a button when nothing can be applied', () => {
+    renderBand({
+      compositionTileMode: 'exploitation',
+      stage: {
+        ...baseStage,
+        status: 'Ready',
+        blockedInboundSources: [
+          {
+            stageId: 'src',
+            stageName: 'Poules',
+            kind: 'Qualification',
+            reasons: [
+              {
+                code: 'ManualAssignment',
+                blockedStageId: baseStage.stageId,
+                blockedStageName: 'Cup',
+                fixtureIds: [],
+                slotKey: 'S1',
+                groupId: null,
+                occupantEntryId: 'e1',
+                occupantName: 'Nord',
+                occupantOrigin: 'Direct',
+                occupantSourceName: 'Poules',
+                correction: 'None',
+                drawCancelRequired: false,
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    expect(screen.getByText('Arrivées bloquées')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Appliquer la qualification/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('hides the banner when nothing is left to apply', () => {
+    renderBand({
+      compositionTileMode: 'exploitation',
+      stage: {
+        ...baseStage,
+        status: 'Running',
+      },
+    });
+
+    expect(document.getElementById('composition-qualifiers')).toBeNull();
+  });
+
+  it('hides the banner when the destination is completed', () => {
+    renderBand({
+      compositionTileMode: 'historical',
+      stage: {
+        ...baseStage,
+        status: 'Completed',
+        applicableQualificationSources: [
+          { stageId: 'src', stageName: 'Poules' },
+        ],
+      },
+    });
+
+    expect(document.getElementById('composition-qualifiers')).toBeNull();
   });
 });

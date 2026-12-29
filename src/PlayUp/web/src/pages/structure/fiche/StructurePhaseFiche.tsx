@@ -71,6 +71,7 @@ import {
 import { CompositionPopulationGauge } from '../composition/CompositionPopulationGauge';
 import { CompositionInboundResolvedGauge } from '../shared/CompositionInboundResolvedGauge';
 import { StructurePhaseCompositionBand } from './StructurePhaseCompositionBand';
+import { InboundQualificationActions } from '../composition/InboundQualificationActions';
 import { CompositionQualifiersResolvedMeta } from '../composition/CompositionQualifiersResolvedMeta';
 import { ExitKindMenu } from '../schematic/StructurePhaseRails';
 import { StructurePhaseRegulationStrip } from '../regulation/StructurePhaseRegulationStrip';
@@ -506,9 +507,26 @@ export function StructurePhaseFiche({
       });
     }
 
-    if (options.length === 0) return null;
+    const applicable = (stage.applicableQualificationSources ?? []).find(
+      (source) => source.stageId === group.peerId,
+    );
+    if (!applicable && options.length === 0) return null;
 
-    return <ExitKindMenu label={t('fiche.editExits')} options={options} />;
+    return (
+      <div className="structure-feed-group__phase-actions-row">
+        {applicable ? (
+          <InboundQualificationActions
+            competitionId={data.competitionId}
+            destinationStageId={stage.stageId}
+            applicable={[applicable]}
+            blocked={[]}
+          />
+        ) : null}
+        {options.length > 0 ? (
+          <ExitKindMenu label={t('fiche.editExits')} options={options} />
+        ) : null}
+      </div>
+    );
   };
 
   const heroFacts = resolveStructurePhaseHeroFacts(stage, showPlacementBlock)

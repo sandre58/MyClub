@@ -358,7 +358,71 @@ export interface StructureStageHubSummary {
    * Null or omitted when the phase has no provenance.
    */
   resolutionOccupants?: StructureResolutionOccupant[] | null;
+  /** Sources whose qualification can be applied from this destination. */
+  applicableQualificationSources?:
+    StructureApplicableQualificationSource[] | null;
+  /** Inbound sources that cannot be applied, with blocking reasons. */
+  blockedInboundSources?: StructureBlockedInboundSource[] | null;
 }
+
+export type StructureApplicableQualificationSource = {
+  stageId: string;
+  stageName: string;
+  alsoAppliesToStageNames?: string[] | null;
+};
+
+export type StructureBlockedInboundReasonCode =
+  | 'ManualAssignment'
+  | 'DrawOccupant'
+  | 'StaleOtherPathOccupant'
+  | 'OtherPathOccupant'
+  | 'UnknownOccupant'
+  | 'TeamInAnotherSlot'
+  | 'SlotResultChanged'
+  | 'ResultChangedAfterApply'
+  | 'SwissPreviousTeamOccupiesSlot'
+  | 'GroupFull'
+  | 'TeamInAnotherGroup'
+  | 'SourceMatchesIncomplete'
+  | 'SourceCupConflict'
+  | 'DestinationCompleted'
+  | 'SourceCupCompleted'
+  | 'TargetMissing';
+
+export type StructureBlockedInboundCorrection =
+  | 'ReplaceOnSchematic'
+  | 'ReplaceInPlace'
+  | 'ClearManualSlot'
+  | 'RemoveManualGroupMember'
+  | 'ReleaseDrawPlacements'
+  | 'ReleaseIndeterminate'
+  | 'IncreaseGroupCapacity'
+  | 'FinishSourceMatches'
+  | 'CheckSourceRules'
+  | 'None';
+
+export type StructureBlockedInboundReason = {
+  code: StructureBlockedInboundReasonCode | string;
+  blockedStageId: string;
+  blockedStageName: string;
+  fixtureIds: string[];
+  slotKey: string | null;
+  groupId: string | null;
+  occupantEntryId: string | null;
+  occupantName: string | null;
+  occupantOrigin:
+    'Direct' | 'Draw' | 'Qualification' | 'Progression' | 'Unverified' | null;
+  occupantSourceName: string | null;
+  correction: StructureBlockedInboundCorrection | string;
+  drawCancelRequired: boolean;
+};
+
+export type StructureBlockedInboundSource = {
+  stageId: string;
+  stageName: string;
+  kind: 'Qualification' | 'Progression';
+  reasons: StructureBlockedInboundReason[];
+};
 
 /** Structure GET — one stored resolution occupant. */
 export interface StructureResolutionOccupant {
