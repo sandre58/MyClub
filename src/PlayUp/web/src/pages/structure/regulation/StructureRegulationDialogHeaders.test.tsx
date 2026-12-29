@@ -425,7 +425,6 @@ describe('DrawRulesDialog heterogeneous pots', () => {
   });
 
   it('initializes the pot count from the largest group capacity', async () => {
-    const user = userEvent.setup();
     const heterogeneous = {
       ...stage,
       groupCount: 2,
@@ -444,10 +443,37 @@ describe('DrawRulesDialog heterogeneous pots', () => {
       />,
     );
 
-    const pots = screen.getByRole('switch', { name: 'Utiliser des pots' });
-    if (pots.getAttribute('aria-checked') !== 'true') {
-      await user.click(pots);
-    }
+    expect(
+      screen.queryByRole('switch', { name: 'Utiliser des pots' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByDisplayValue('5')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['no pots', null, true],
+    ['an outdated pot count', 3, true],
+    ['the expected pot count', 4, false],
+  ])('offers saving a phase with %s', (_, numberOfPots, expected) => {
+    const groups = { ...stage, numberOfPots } as StructureStageHubSummary;
+
+    renderDialog(
+      <DrawRulesDialog
+        competitionId={competitionId}
+        stage={groups}
+        structureStages={[groups]}
+        intent="params"
+        open
+        onClose={vi.fn()}
+      />,
+    );
+
+    const save = screen.getByRole('button', {
+      name: frStructure.regulation.save,
+    });
+    if (expected) {
+      expect(save).toBeEnabled();
+    } else {
+      expect(save).toBeDisabled();
+    }
   });
 });
