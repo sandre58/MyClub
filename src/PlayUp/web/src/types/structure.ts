@@ -408,6 +408,7 @@ export type StructureBlockedInboundReason = {
   fixtureIds: string[];
   slotKey: string | null;
   groupId: string | null;
+  groupName?: string | null;
   occupantEntryId: string | null;
   occupantName: string | null;
   occupantOrigin:

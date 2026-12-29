@@ -146,6 +146,12 @@ internal static class BlockedInboundAssembler
             drawsByStage.For(blockedStage.Id),
             code);
 
+        string? groupName = null;
+        if (classification.GroupId is { } groupIdValue)
+        {
+            groupName = blockedStage.FindGroup(new GroupId(groupIdValue))?.Name;
+        }
+
         return new StructureBlockedInboundReasonDto(
             code,
             blockedStage.Id.Value,
@@ -153,6 +159,7 @@ internal static class BlockedInboundAssembler
             [],
             classification.SlotKey,
             classification.GroupId,
+            groupName,
             occupantId?.Value,
             occupant?.DisplayName,
             origin,
@@ -310,6 +317,7 @@ internal static class BlockedInboundAssembler
             blockedStage.Id.Value,
             blockedStage.Name.Value,
             [],
+            null,
             null,
             null,
             null,

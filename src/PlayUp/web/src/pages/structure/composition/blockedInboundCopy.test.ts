@@ -86,4 +86,73 @@ describe('blocked inbound copy', () => {
       expect(remote).toContain('Finale');
     },
   );
+
+  it.each([
+    {
+      locale: 'fr' as const,
+      expected: "Terminez tous les matchs prévus de Poules avant d'appliquer.",
+    },
+    {
+      locale: 'en' as const,
+      expected: 'Finish every planned match of Poules before applying.',
+    },
+  ])(
+    'renders SourceMatchesIncomplete once without a blocked-on prefix ($locale)',
+    async ({ locale, expected }) => {
+      await i18n.changeLanguage(locale);
+      const t = i18n.getFixedT(locale, 'structure');
+      const text = blockedInboundReasonText(
+        t,
+        {
+          code: 'SourceMatchesIncomplete',
+          blockedStageId: 'source-stage',
+          blockedStageName: 'Poules',
+          fixtureIds: [],
+          slotKey: null,
+          groupId: null,
+          occupantEntryId: null,
+          occupantName: null,
+          occupantOrigin: null,
+          occupantSourceName: 'Poules',
+          correction: 'FinishSourceMatches',
+          drawCancelRequired: false,
+        },
+        'destination-stage',
+      );
+      expect(text).toBe(expected);
+    },
+  );
+
+  it.each(['fr', 'en'] as const)(
+    'uses groupName instead of the groupId GUID for group blocks (%s)',
+    async (locale) => {
+      await i18n.changeLanguage(locale);
+      const t = i18n.getFixedT(locale, 'structure');
+      const guid = 'b256f3ec-c165-5044-8b84-13730632cb22';
+      const full = blockedInboundReasonText(
+        t,
+        {
+          ...reason('GroupFull', 'None'),
+          groupId: guid,
+          groupName: 'Groupe A',
+        },
+        'dest',
+      );
+      expect(full).toContain('Groupe A');
+      expect(full).not.toContain(guid);
+
+      const other = blockedInboundReasonText(
+        t,
+        {
+          ...reason('TeamInAnotherGroup', 'None'),
+          groupId: guid,
+          groupName: 'Groupe B',
+          occupantName: 'Nord',
+        },
+        'dest',
+      );
+      expect(other).toContain('Groupe B');
+      expect(other).not.toContain(guid);
+    },
+  );
 });

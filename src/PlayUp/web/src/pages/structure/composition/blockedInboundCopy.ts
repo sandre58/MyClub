@@ -9,7 +9,7 @@ export function blockedInboundReasonText(
   const team = reason.occupantName ?? '';
   const source = reason.occupantSourceName ?? '';
   const stage = reason.blockedStageName;
-  const group = reason.slotKey ?? reason.groupId ?? '';
+  const group = reason.groupName ?? reason.slotKey ?? reason.groupId ?? '';
   const body = t(`composition.qualifiers.reason.${reason.code}`, {
     team,
     source,
@@ -19,9 +19,16 @@ export function blockedInboundReasonText(
   });
   const correction = correctionText(t, reason, team, source);
   const prefix =
-    reason.blockedStageId !== destinationStageId
-      ? `${t('composition.qualifiers.blockedOn', { stage })} `
-      : '';
+    reason.code === 'SourceMatchesIncomplete' ||
+    reason.blockedStageId === destinationStageId
+      ? ''
+      : `${t('composition.qualifiers.blockedOn', { stage })} `;
+  if (
+    reason.code === 'SourceMatchesIncomplete' &&
+    reason.correction === 'FinishSourceMatches'
+  ) {
+    return body;
+  }
   return `${prefix}${body}${correction ? ` ${correction}` : ''}`;
 }
 

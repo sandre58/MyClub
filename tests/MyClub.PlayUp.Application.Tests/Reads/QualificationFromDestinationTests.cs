@@ -531,14 +531,17 @@ public sealed class QualificationFromDestinationTests
         var fullReason = Hub(full, full.Destination).BlockedInboundSources.Should().ContainSingle()
             .Which.Reasons.Should().ContainSingle().Subject;
         fullReason.Code.Should().Be(BlockedInboundCodes.GroupFull);
+        fullReason.GroupName.Should().NotBeNullOrEmpty();
+        fullReason.GroupId.Should().NotBeNull();
 
         var other = LeagueIntoGroup();
         other.Destination.AddResolvedPopulationEntry(other.Entries[0], _clock, ResolutionProvenance.Unverified());
         other.Destination.AssignEntryToGroup(other.OtherGroup!.Id, other.Entries[0]);
         var otherReason = Hub(other, other.Destination).BlockedInboundSources.Should().ContainSingle()
-            .Which.Reasons.Should().Contain(reason =>
-                reason.Code == BlockedInboundCodes.TeamInAnotherGroup);
-        otherReason.Should().NotBeNull();
+            .Which.Reasons.Should().ContainSingle(reason =>
+                reason.Code == BlockedInboundCodes.TeamInAnotherGroup).Subject;
+        otherReason.GroupName.Should().NotBeNullOrEmpty();
+        otherReason.GroupId.Should().NotBeNull();
     }
 
     [Fact]

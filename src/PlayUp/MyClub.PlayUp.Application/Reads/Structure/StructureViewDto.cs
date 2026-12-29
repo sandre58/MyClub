@@ -452,6 +452,7 @@ public sealed record StructureBlockedInboundReasonDto(
     IReadOnlyList<string> FixtureIds,
     string? SlotKey,
     Guid? GroupId,
+    string? GroupName,
     Guid? OccupantEntryId,
     string? OccupantName,
     string? OccupantOrigin,
