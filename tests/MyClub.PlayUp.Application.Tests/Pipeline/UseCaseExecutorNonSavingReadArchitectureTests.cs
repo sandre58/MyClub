@@ -54,31 +54,18 @@ public sealed class UseCaseExecutorNonSavingReadArchitectureTests
 
     private static List<string> FindNonSavingViolations(Func<string, bool> bodyViolates)
     {
-        var pipelineDir = UseCaseExecutorPipelineMethodScanner.ResolvePipelineDirectory();
-        var sources = Directory.GetFiles(pipelineDir, "UseCaseExecutor*.cs")
-            .OrderBy(path => path, StringComparer.Ordinal)
-            .ToArray();
-
         var violations = new List<string>();
-        foreach (var path in sources)
+        foreach (var (methodName, fileName, body) in UseCaseExecutorPipelineMethodScanner.LoadPublicMethods())
         {
-            if (path.EndsWith("UseCaseExecutor.Reads.cs", StringComparison.Ordinal))
+            if (fileName == "UseCaseExecutor.Reads.cs" ||
+                body.Contains("SaveChangesAsync", StringComparison.Ordinal))
             {
                 continue;
             }
 
-            var text = File.ReadAllText(path);
-            foreach (var (methodName, body) in UseCaseExecutorPipelineMethodScanner.ExtractPublicMethods(text))
+            if (bodyViolates(body))
             {
-                if (body.Contains("SaveChangesAsync", StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                if (bodyViolates(body))
-                {
-                    violations.Add($"{methodName} ({Path.GetFileName(path)})");
-                }
+                violations.Add($"{methodName} ({fileName})");
             }
         }
 
