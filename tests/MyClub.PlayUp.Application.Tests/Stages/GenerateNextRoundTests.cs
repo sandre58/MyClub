@@ -10,6 +10,7 @@ using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
@@ -153,6 +154,44 @@ public sealed class GenerateNextRoundTests
         stage.IsSwiss.Should().BeTrue();
         stage.Capabilities.CanProduceMatches.Should().BeTrue();
         stage.Capabilities.CanEditStructure.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Execute_round2_refuses_a_fed_swiss_whose_composition_exceeds_the_cases()
+    {
+        var competition = CreateCompetition.Execute("Fed", _clock);
+        var entries = Enumerable.Range(0, 5).Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id).ToArray();
+        var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
+        stage.SetSwissSettings(new SwissSettings(3, 4), competition.Regulation.EntryRules);
+        competition.AddStage(stage.Id, _clock);
+        stage.ReplaceManualEntries([.. entries.Take(4)], _clock);
+        stage.Prepare(_clock);
+        competition.Prepare(_clock);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
+        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, stage.DrawsOf(), _clock, [stage]);
+        stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(roundOne));
+        competition.Start(_clock);
+        FinishAll(roundOne);
+        stage.AddResolvedPopulationEntry(entries[4], _clock, ResolutionProvenance.Unverified());
+
+        var source = Stage.Create(competition.Id, new StageName("Groups"), SampleRegulations.Standard(), _clock);
+        var group = source.AddGroup("A", _clock);
+        source.ReplaceQualificationRules(
+            new QualificationRules(
+            [
+                new QualificationPath(
+                    1,
+                    QualificationSource.FromGroup(group.Id),
+                    new QualificationSelection(SelectionMode.Top, 1),
+                    PathDestination.ForForm(stage.Id))
+            ]),
+            _clock);
+
+        var act = () => GenerateNextRound.Execute(competition, stage, roundOne, _clock, [source, stage], new Dictionary<StageId, StageStandingPenalties>());
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.SwissCompositionSlotMismatch);
+        stage.Matchdays.Should().ContainSingle();
     }
 
     private (Competition Competition, Stage Stage) CreateReadySwiss(int participantCount, int roundCount)
