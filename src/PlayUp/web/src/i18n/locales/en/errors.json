@@ -97,6 +97,7 @@
     "QualificationCandidateDuplicate": "Qualification names the same team twice.",
     "QualificationCandidatesEmpty": "No team can be qualified on this path.",
     "QualificationGroupNotFound": "The source group for this qualification was not found.",
+    "ProgressionAlreadyApplied": "Progression was already applied and the expected team has changed.",
     "QualificationAlreadyApplied": "Qualification was already applied and the expected team has changed.",
     "QualificationMatchesRequired": "Finish the source stage’s matches before applying qualification.",
     "QualificationStandingMissing": "The source standings are missing for this qualification.",

@@ -357,7 +357,6 @@ public static partial class OverviewAssembler
             drawsByStage,
             matchesByStage,
             structureView,
-            attention,
             completion,
             fixtureToMatch,
             penaltiesByStage);

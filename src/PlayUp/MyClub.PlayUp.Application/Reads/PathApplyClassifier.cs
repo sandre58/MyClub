@@ -78,6 +78,181 @@ internal static class PathApplyClassifier
             qualification: true);
     }
 
+    /// <summary>
+    /// Classifies one progression path after the confrontation outcome is known.
+    /// </summary>
+    internal static PathApplyClassification ClassifyProgression(ProgressionPathRead path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+
+        if (path.Destination is null)
+        {
+            return PathApplyClassification.Blocked(BlockedInboundCodes.TargetMissing);
+        }
+
+        var destination = path.Destination;
+        if (destination.Status == StageStatus.Completed)
+        {
+            return PathApplyClassification.Blocked(BlockedInboundCodes.DestinationCompleted);
+        }
+
+        if (path.Satisfaction == DestinationSatisfaction.Kind.Satisfied)
+        {
+            return PathApplyClassification.AlreadyDone;
+        }
+
+        if (path.Path.Destination.TargetsSlot)
+        {
+            return ClassifyProgressionSlot(path, destination);
+        }
+
+        if (path.Path.Destination.TargetsGroup)
+        {
+            return ClassifyProgressionGroup(destination, path);
+        }
+
+        if (path.Path.Destination.TargetsPopulation)
+        {
+            return ClassifyProgressionPopulation(destination, path);
+        }
+
+        return ClassifyProgressionForm(destination, path);
+    }
+
+    private static PathApplyClassification ClassifyProgressionSlot(ProgressionPathRead path, Stage destination)
+    {
+        var slotKey = path.Path.Destination.SlotKey;
+        var expectedEntryId = path.ExpectedEntryId;
+        if (string.IsNullOrEmpty(slotKey) || destination.FindSlot(slotKey) is null)
+        {
+            return PathApplyClassification.Blocked(BlockedInboundCodes.TargetMissing, slotKey);
+        }
+
+        if (destination.DirectAssignments.Any(assignment =>
+                string.Equals(assignment.SlotKey, slotKey, StringComparison.Ordinal)))
+        {
+            return PathApplyClassification.Blocked(
+                OccupiedSlotCode(destination, slotKey, expectedEntryId),
+                slotKey,
+                OccupantOf(destination, slotKey));
+        }
+
+        if (path.Satisfaction == DestinationSatisfaction.Kind.Conflict)
+        {
+            var occupant = OccupantOf(destination, slotKey);
+            var code = HoldsThisProgressionPath(destination, slotKey, path)
+                ? BlockedInboundCodes.SlotResultChanged
+                : OccupiedSlotCode(destination, slotKey, expectedEntryId);
+            return PathApplyClassification.Blocked(code, slotKey, occupant);
+        }
+
+        if (destination.Slots.Any(slot =>
+                slot.EntryId is { } occupant
+                && occupant.Equals(expectedEntryId)
+                && !string.Equals(slot.SlotKey, slotKey, StringComparison.Ordinal)))
+        {
+            var other = destination.Slots.First(slot =>
+                slot.EntryId is { } occupant
+                && occupant.Equals(expectedEntryId)
+                && !string.Equals(slot.SlotKey, slotKey, StringComparison.Ordinal));
+            return PathApplyClassification.Blocked(
+                BlockedInboundCodes.TeamInAnotherSlot,
+                other.SlotKey,
+                expectedEntryId);
+        }
+
+        return PathApplyClassification.ToApply;
+    }
+
+    private static PathApplyClassification ClassifyProgressionGroup(Stage destination, ProgressionPathRead path)
+    {
+        var expectedEntryId = path.ExpectedEntryId;
+        if (DestinationSatisfaction.HoldsProgressionResolution(destination, path.Source.Id, path.Path)
+            && destination.GroupResolutionProvenances.Any(row =>
+                row.SourcePathId == ResolutionPathIdentifier.ForProgression(path.Source.Id, path.Path)
+                && !row.EntryId.Equals(expectedEntryId)))
+        {
+            var previous = destination.GroupResolutionProvenances.First(row =>
+                row.SourcePathId == ResolutionPathIdentifier.ForProgression(path.Source.Id, path.Path));
+            return PathApplyClassification.Blocked(
+                BlockedInboundCodes.ResultChangedAfterApply,
+                groupId: previous.GroupId.Value,
+                occupantEntryId: previous.EntryId);
+        }
+
+        var groupId = path.Path.Destination.GroupId;
+        if (groupId is null || destination.FindGroup(groupId.Value) is not { } group)
+        {
+            return PathApplyClassification.Blocked(BlockedInboundCodes.TargetMissing, groupId: groupId?.Value);
+        }
+
+        var owningGroup = destination.Groups.FirstOrDefault(candidate =>
+            candidate.EntryIds.Contains(expectedEntryId));
+        if (owningGroup is not null && !owningGroup.Id.Equals(group.Id))
+        {
+            return PathApplyClassification.Blocked(
+                BlockedInboundCodes.TeamInAnotherGroup,
+                groupId: owningGroup.Id.Value,
+                occupantEntryId: expectedEntryId);
+        }
+
+        if (!group.EntryIds.Contains(expectedEntryId) && group.EntryIds.Count >= group.Capacity)
+        {
+            return PathApplyClassification.Blocked(
+                BlockedInboundCodes.GroupFull,
+                groupId: group.Id.Value);
+        }
+
+        return PathApplyClassification.ToApply;
+    }
+
+    private static PathApplyClassification ClassifyProgressionPopulation(Stage destination, ProgressionPathRead path)
+    {
+        if (!DestinationSatisfaction.HoldsProgressionResolution(destination, path.Source.Id, path.Path))
+        {
+            return PathApplyClassification.ToApply;
+        }
+
+        var pathId = ResolutionPathIdentifier.ForProgression(path.Source.Id, path.Path);
+        var witness = destination.CompositionEntries.FirstOrDefault(entry =>
+            entry.ResolutionProvenance?.SourcePathId == pathId);
+        if (witness is null || witness.EntryId.Equals(path.ExpectedEntryId))
+        {
+            return PathApplyClassification.ToApply;
+        }
+
+        return PathApplyClassification.Blocked(
+            BlockedInboundCodes.ResultChangedAfterApply,
+            occupantEntryId: witness.EntryId);
+    }
+
+    private static PathApplyClassification ClassifyProgressionForm(Stage destination, ProgressionPathRead path)
+    {
+        var fingerprint = FormPathResolutionKey.FromProgression(path.Source.Id, path.Path);
+        var witness = destination.FormPathResolutions.FirstOrDefault(row => row.PathFingerprint == fingerprint);
+        if (witness is null || witness.EntryId.Equals(path.ExpectedEntryId))
+        {
+            return PathApplyClassification.ToApply;
+        }
+
+        if (destination.IsSwiss)
+        {
+            return PathApplyClassification.ToApply;
+        }
+
+        return PathApplyClassification.Blocked(
+            BlockedInboundCodes.ResultChangedAfterApply,
+            occupantEntryId: witness.EntryId);
+    }
+
+    private static bool HoldsThisProgressionPath(Stage destination, string slotKey, ProgressionPathRead path)
+    {
+        var slot = destination.FindSlot(slotKey);
+        var pathId = ResolutionPathIdentifier.ForProgression(path.Source.Id, path.Path);
+        return slot?.ResolutionProvenance is { Kind: ResolutionProvenanceKind.Progression } provenance
+               && string.Equals(provenance.SourcePathId, pathId, StringComparison.Ordinal);
+    }
+
     private static PathApplyClassification ClassifySlot(QualificationPathRead path, Stage destination)
     {
         var slotKey = path.Path.Destination.SlotKey;

@@ -624,6 +624,51 @@ describe('CompositionQualifiersPanel freshness badge', () => {
     expect(screen.queryByText('Modifier les sorties')).toBeNull();
   });
 
+  it('shows a blocked progression reason under the source group', () => {
+    renderWithI18n(
+      <MemoryRouter>
+        <CompositionQualifiersPanel
+          groups={[qualifierGroup(false)]}
+          inboundComposition={undefined}
+          entries={[{ entryId: 'e1', displayName: 'Nord', status: 'Active' }]}
+          formatKind="Cup"
+          entryPlaceProjections={new Map()}
+          schematic={undefined}
+          destinationStageId="dest"
+          blockedInboundSources={[
+            {
+              stageId: 'src',
+              stageName: 'Poules',
+              kind: 'Progression',
+              reasons: [
+                {
+                  code: 'SourceCupCompleted',
+                  blockedStageId: 'src',
+                  blockedStageName: 'Poules',
+                  fixtureIds: ['fx-1'],
+                  slotKey: null,
+                  groupId: null,
+                  occupantEntryId: null,
+                  occupantName: null,
+                  occupantOrigin: null,
+                  occupantSourceName: 'Poules',
+                  correction: 'None',
+                  drawCancelRequired: false,
+                },
+              ],
+            },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByText(
+        /Poules est terminée : cette progression ne peut plus être appliquée/,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('shows a blocked qualification reason under the source group', () => {
     renderWithI18n(
       <MemoryRouter>

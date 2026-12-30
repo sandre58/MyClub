@@ -67,11 +67,7 @@ export function CompositionQualifiersPanel({
               renderGroupAction={renderGroupAction}
             />
             {(blockedInboundSources ?? [])
-              .filter(
-                (source) =>
-                  source.kind === 'Qualification' &&
-                  source.stageId === group.peerId,
-              )
+              .filter((source) => source.stageId === group.peerId)
               .flatMap((source) =>
                 source.reasons.map((reason, index) => (
                   <p

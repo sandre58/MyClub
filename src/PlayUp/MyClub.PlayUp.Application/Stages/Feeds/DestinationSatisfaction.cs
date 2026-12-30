@@ -102,6 +102,33 @@ internal static class DestinationSatisfaction
                    row.EntryId.Equals(entryId) && row.SourcePathId != pathId);
     }
 
+    /// <summary>
+    /// Whether <paramref name="destination" /> already holds a team that this progression path put there.
+    /// Population progression does not record a form-path witness, so composition provenance is the witness.
+    /// </summary>
+    internal static bool HoldsProgressionResolution(
+        Stage destination,
+        StageId sourceStageId,
+        ProgressionPath path)
+    {
+        if (path.Destination.TargetsForm)
+        {
+            var fingerprint = FormPathResolutionKey.FromProgression(sourceStageId, path);
+            return destination.FormPathResolutions.Any(resolution => resolution.PathFingerprint == fingerprint);
+        }
+
+        var pathId = ResolutionPathIdentifier.ForProgression(sourceStageId, path);
+        if (path.Destination.TargetsPopulation)
+        {
+            return destination.CompositionEntries.Any(entry =>
+                entry.ResolutionProvenance?.SourcePathId == pathId);
+        }
+
+        return path.Destination.TargetsGroup
+            ? destination.GroupResolutionProvenances.Any(row => row.SourcePathId == pathId)
+            : destination.Slots.Any(slot => slot.ResolutionProvenance?.SourcePathId == pathId);
+    }
+
     internal static Kind EvaluateProgression(
         Stage destination,
         StageId sourceStageId,

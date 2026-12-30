@@ -410,6 +410,7 @@ public sealed record OverviewAttentionSummaryDto(int Count, IReadOnlyList<Overvi
 /// <param name="MatchId">Optional match context.</param>
 /// <param name="FixtureId">Optional fixture context.</param>
 /// <param name="Params">Optional structured params for SPA templates (e.g. stageName).</param>
+/// <param name="FixtureIds">Confrontations applied in sequence when a source groups several ready fixtures.</param>
 public sealed record OverviewActionDto(
     string Code,
     bool Guaranteed,
@@ -417,7 +418,8 @@ public sealed record OverviewActionDto(
     Guid? DrawId = null,
     Guid? MatchId = null,
     Guid? FixtureId = null,
-    IReadOnlyDictionary<string, string>? Params = null);
+    IReadOnlyDictionary<string, string>? Params = null,
+    IReadOnlyList<Guid>? FixtureIds = null);
 
 /// <summary>Natural progression hint — guide without prescribing; label via SPA i18n.</summary>
 public sealed record OverviewNaturalProgressionDto(string Code);

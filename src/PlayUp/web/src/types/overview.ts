@@ -294,6 +294,7 @@ export interface OverviewAction {
   drawId?: string | null;
   matchId?: string | null;
   fixtureId?: string | null;
+  fixtureIds?: string[] | null;
   params?: Record<string, string> | null;
 }
 

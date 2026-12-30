@@ -1273,6 +1273,7 @@
       "unresolved": "Non résolue",
       "pathPending": "Chemin de qualification",
       "alsoAppliesTo": "Applique aussi vers {{destinations}}",
+      "alsoAdvancesInSourceCup": "Avance aussi une équipe dans {{source}}",
       "arrivalsToApply": "Arrivées à appliquer",
       "arrivalsBlocked": "Arrivées bloquées",
       "blockedOn": "Bloqué sur {{stage}} :",

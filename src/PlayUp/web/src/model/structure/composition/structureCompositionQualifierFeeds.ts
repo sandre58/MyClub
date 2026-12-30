@@ -33,6 +33,8 @@ export function withInboundQualifierGroups(
   stage: {
     applicableQualificationSources?:
       { stageId: string; stageName: string }[] | null;
+    applicableProgressionSources?:
+      { stageId: string; stageName: string }[] | null;
     blockedInboundSources?:
       { stageId: string; stageName: string; kind: string }[] | null;
   },
@@ -46,9 +48,8 @@ export function withInboundQualifierGroups(
   const extras: CompositionQualifierFeedGroup[] = [];
   const sources = [
     ...(stage.applicableQualificationSources ?? []),
-    ...(stage.blockedInboundSources ?? []).filter(
-      (source) => source.kind === 'Qualification',
-    ),
+    ...(stage.applicableProgressionSources ?? []),
+    ...(stage.blockedInboundSources ?? []),
   ];
   for (const source of sources) {
     if (present.has(source.stageId)) {

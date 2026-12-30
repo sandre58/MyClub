@@ -89,7 +89,13 @@ export function useOverviewActionRunner(data: OverviewView) {
       setActiveKey(null);
       setPendingCycleAction(null);
     },
-    onError: () => {
+    onError: async (_error, action) => {
+      if (action.code === 'ApplyProgression') {
+        await invalidateStructureQueries(queryClient, data.competitionId, [
+          'graph',
+          'matchReads',
+        ]);
+      }
       setActiveKey(null);
     },
   });

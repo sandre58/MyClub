@@ -66,6 +66,7 @@ public static partial class StructureViewAssembler
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         CompetitionFlowAnalysis flowAnalysis,
         IReadOnlyList<QualificationSourceEvaluation> qualificationEvaluations,
+        IReadOnlyList<ProgressionConfrontationEvaluation> progressionEvaluations,
         IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> resolutionByStage)
     {
         var regulationSlice = BuildStageHubRegulationAndConfrontationSlice(
@@ -97,6 +98,7 @@ public static partial class StructureViewAssembler
             rankingsSlice,
             workspaceSlice,
             qualificationEvaluations,
+            progressionEvaluations,
             resolutionByStage);
     }
 
@@ -378,6 +380,7 @@ public static partial class StructureViewAssembler
         StageHubRankingsAndConstraintsSlice rankingsSlice,
         StageHubWorkspaceAssembliesSlice workspaceSlice,
         IReadOnlyList<QualificationSourceEvaluation> qualificationEvaluations,
+        IReadOnlyList<ProgressionConfrontationEvaluation> progressionEvaluations,
         IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> resolutionByStage)
     {
         var regulation = regulationSlice.Regulation;
@@ -477,13 +480,18 @@ public static partial class StructureViewAssembler
                 stage,
                 competitionStages,
                 qualificationEvaluations),
+            ApplicableProgressionSources: ProgressionApplyOpportunity.ApplicableSourcesForDestination(
+                stage,
+                competitionStages,
+                progressionEvaluations),
             BlockedInboundSources: BlockedInboundAssembler.ForDestination(
                 competition,
                 stage,
                 competitionStages,
                 drawsByStage,
                 resolutionByStage,
-                qualificationEvaluations));
+                qualificationEvaluations,
+                progressionEvaluations));
 
         var swissGenerate = workspaceSlice.FormatKind == StructureFormatKind.Swiss
             ? SwissNextRoundPreviewAssembler.ToReadinessDto(

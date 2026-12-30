@@ -79,6 +79,18 @@ export function MaterializeFollowUpBanner({
   );
 }
 
+function overviewActionLabelParams(
+  action: OverviewAction,
+): Record<string, string | number | undefined> | undefined {
+  if (!action.params) {
+    return undefined;
+  }
+  return {
+    name: action.params.stageName,
+    ...action.params,
+  };
+}
+
 export function ActionButtons({
   actions,
   actionRunner,
@@ -90,6 +102,7 @@ export function ActionButtons({
   emphasizeFirst?: boolean;
 }) {
   const { t } = useTranslation('overview');
+  const { t: tStructure } = useTranslation('structure');
   if (actions.length === 0) {
     return null;
   }
@@ -100,64 +113,81 @@ export function ActionButtons({
         const key = overviewActionKey(action);
         const busy =
           actionRunner.mutation.isPending && actionRunner.activeKey === key;
-        const label = actionLabel(action.code, {
-          name: action.params?.stageName,
-          ...action.params,
-        });
+        const label = actionLabel(
+          action.code,
+          overviewActionLabelParams(action),
+        );
+        const showAlsoAdvancesInSourceCup =
+          action.code === 'ApplyProgression' &&
+          action.params?.alsoAdvancesInSourceCup === 'true' &&
+          action.params.stageName;
         const intent = actionRunner.resolveIntent(action);
         const variant =
           emphasizeFirst && index === 0
             ? 'ds-btn--primary'
             : 'ds-btn--secondary';
+        const hint = showAlsoAdvancesInSourceCup ? (
+          <p className="caption">
+            {tStructure('composition.qualifiers.alsoAdvancesInSourceCup', {
+              source: action.params!.stageName!,
+            })}
+          </p>
+        ) : null;
         if (intent.kind === 'navigate') {
           return (
-            <Link
-              key={key}
-              className={`ds-btn ${variant}`}
-              to={intent.to}
-              aria-label={`${label} — ${t('actions.openSpace')}`}
-            >
-              {label}
-            </Link>
+            <div key={key} className="plain-row__item">
+              <Link
+                className={`ds-btn ${variant}`}
+                to={intent.to}
+                aria-label={`${label} — ${t('actions.openSpace')}`}
+              >
+                {label}
+              </Link>
+              {hint}
+            </div>
           );
         }
         if (intent.kind === 'openSwissNextRoundPreview') {
           return (
-            <button
-              key={key}
-              type="button"
-              className={`ds-btn ${variant}`}
-              onClick={() => actionRunner.onActionClick(action)}
-            >
-              {label}
-            </button>
+            <div key={key} className="plain-row__item">
+              <button
+                type="button"
+                className={`ds-btn ${variant}`}
+                onClick={() => actionRunner.onActionClick(action)}
+              >
+                {label}
+              </button>
+              {hint}
+            </div>
           );
         }
         return (
-          <button
-            key={key}
-            type="button"
-            className={`ds-btn ${variant}`}
-            disabled={actionRunner.mutation.isPending}
-            onClick={() => actionRunner.onActionClick(action)}
-          >
-            {busy ? (
-              <PendingLabel>{t('actions.busy')}</PendingLabel>
-            ) : (
-              <>
-                {action.code === 'SuspendCompetition' ? (
-                  <PauseIcon size="sm" />
-                ) : action.code === 'ResumeCompetition' ? (
-                  <PlayIcon size="sm" />
-                ) : action.code.includes('Archive') ? (
-                  <TrashIcon size="sm" />
-                ) : (
-                  <CheckIcon size="sm" />
-                )}
-                {label}
-              </>
-            )}
-          </button>
+          <div key={key} className="plain-row__item">
+            <button
+              type="button"
+              className={`ds-btn ${variant}`}
+              disabled={actionRunner.mutation.isPending}
+              onClick={() => actionRunner.onActionClick(action)}
+            >
+              {busy ? (
+                <PendingLabel>{t('actions.busy')}</PendingLabel>
+              ) : (
+                <>
+                  {action.code === 'SuspendCompetition' ? (
+                    <PauseIcon size="sm" />
+                  ) : action.code === 'ResumeCompetition' ? (
+                    <PlayIcon size="sm" />
+                  ) : action.code.includes('Archive') ? (
+                    <TrashIcon size="sm" />
+                  ) : (
+                    <CheckIcon size="sm" />
+                  )}
+                  {label}
+                </>
+              )}
+            </button>
+            {hint}
+          </div>
         );
       })}
     </div>
@@ -276,21 +306,35 @@ export function NaturalProgressionSection({
             (action) => action.code === 'ApplyQualification',
           )
         : [];
+    const progressionActions =
+      code === 'ApplyProgression'
+        ? data.availableActions.filter(
+            (action) => action.code === 'ApplyProgression',
+          )
+        : [];
     const actions = [
       ...(code === 'ApplyQualification'
         ? qualificationActions
-        : matched
-          ? [matched]
-          : []),
+        : code === 'ApplyProgression'
+          ? progressionActions
+          : matched
+            ? [matched]
+            : []),
       ...(materializeSecondary ? [materializeSecondary] : []),
       ...(cycle ? [cycle] : []),
     ];
     return (
       <NextActionPanel
-        title={actionLabel(code!, matched?.params ?? undefined)}
+        title={actionLabel(
+          code!,
+          matched ? overviewActionLabelParams(matched) : undefined,
+        )}
         why={t(whyKey, {
-          defaultValue: actionLabel(code!, matched?.params ?? undefined),
-          ...matched?.params,
+          defaultValue: actionLabel(
+            code!,
+            matched ? overviewActionLabelParams(matched) : undefined,
+          ),
+          ...(matched ? overviewActionLabelParams(matched) : {}),
         })}
         actions={actions}
         actionRunner={actionRunner}
@@ -305,9 +349,10 @@ export function NaturalProgressionSection({
 
   return (
     <NextActionPanel
-      title={actionLabel(calm.code)}
+      title={actionLabel(calm.code, overviewActionLabelParams(calm))}
       why={t(`progression.codes.${calm.code}`, {
-        defaultValue: actionLabel(calm.code),
+        defaultValue: actionLabel(calm.code, overviewActionLabelParams(calm)),
+        ...overviewActionLabelParams(calm),
       })}
       actions={[calm]}
       actionRunner={actionRunner}

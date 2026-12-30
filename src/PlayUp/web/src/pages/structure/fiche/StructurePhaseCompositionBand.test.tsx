@@ -321,6 +321,32 @@ describe('StructurePhaseCompositionBand', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('shows the progression apply button on the arrivals banner', () => {
+    renderBand({
+      compositionTileMode: 'exploitation',
+      stage: {
+        ...baseStage,
+        status: 'Running',
+        applicableProgressionSources: [
+          {
+            stageId: 'src',
+            stageName: 'Demi',
+            fixtureIds: ['fx-1'],
+          },
+        ],
+      },
+    });
+
+    expect(document.getElementById('composition-qualifiers')).toHaveTextContent(
+      'Arrivées à appliquer',
+    );
+    expect(
+      screen.getByRole('button', {
+        name: ['Appliquer', 'la', 'progression', '—', 'Demi'].join(' '),
+      }),
+    ).toBeInTheDocument();
+  });
+
   it('hides the banner when nothing is left to apply', () => {
     renderBand({
       compositionTileMode: 'exploitation',
