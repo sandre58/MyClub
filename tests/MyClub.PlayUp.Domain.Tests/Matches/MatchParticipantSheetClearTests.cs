@@ -15,6 +15,25 @@ namespace MyClub.PlayUp.Domain.Tests.Matches;
 
 public sealed class MatchParticipantSheetClearTests
 {
+    [Fact]
+    public void ReplaceParticipant_on_a_cancelled_match_removes_substitutions_of_the_replaced_side_only()
+    {
+        var homeBench = MemberId.New();
+        var awayBench = MemberId.New();
+        var match = ScheduledWithSheets();
+        match.AddDeclaredParticipation(homeBench, Side.Home, CompositionStatus.Bench, _clock);
+        match.AddDeclaredParticipation(awayBench, Side.Away, CompositionStatus.Bench, _clock);
+        match.Start(_clock);
+        match.RecordSubstitution(_homeStarter, homeBench, Side.Home, _clock);
+        match.RecordSubstitution(_awayStarter, awayBench, Side.Away, _clock);
+        match.Cancel(_clock);
+
+        match.ReplaceParticipant(Side.Home, EntryId.New(), _clock);
+
+        match.RecordedSubstitutions.Should().ContainSingle()
+            .Which.Side.Should().Be(Side.Away);
+    }
+
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 1, 12, 0, 0, TimeSpan.Zero));
     private readonly MemberId _homeStarter = MemberId.New();
     private readonly MemberId _awayStarter = MemberId.New();

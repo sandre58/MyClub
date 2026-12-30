@@ -76,6 +76,18 @@ public sealed class TwoLegAggregatePlayTotalsParityTests
         TwoLegAggregateEvaluator.AfterPlayScores(TwoLeg(), _entryA, _entryB, legs).Should().BeFalse();
     }
 
+    [Fact]
+    public void Compute_credits_away_goals_to_each_side_from_its_away_leg_only()
+    {
+        var legs = Legs(
+            Leg(1, _entryA, _entryB, new Score(1, 2)),
+            Leg(2, _entryB, _entryA, new Score(4, 3)));
+
+        var totals = TwoLegAggregatePlayTotals.Compute(_entryA, _entryB, legs);
+
+        totals.Should().Be(new TwoLegAggregatePlayTotalsResult(4, 6, 3, 2, 2));
+    }
+
     private static FixtureLegSnapshot Leg(
         int index,
         EntryId home,

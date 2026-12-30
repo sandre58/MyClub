@@ -14,6 +14,20 @@ namespace MyClub.PlayUp.Domain.Tests.Stages;
 public sealed class SwissPairingEngineTests
 {
     // Fixed Guids keep EntryId order deterministic across runs.
+    [Fact]
+    public void Pairs_from_the_top_of_the_standings_and_prefers_the_better_opponent_at_an_equal_points_gap()
+    {
+        var standings = new[]
+        {
+            new SwissParticipantStanding(E4, 0, 4), new SwissParticipantStanding(E2, 3, 2),
+            new SwissParticipantStanding(E1, 6, 1), new SwissParticipantStanding(E3, 3, 3)
+        };
+
+        var result = SwissPairingEngine.BuildPairings(new SwissPairingRequest(standings, []));
+
+        result.Pairings.Should().Equal(new SwissPairing(E1, E2), new SwissPairing(E3, E4));
+    }
+
     private static readonly EntryId E1 = Id(1);
     private static readonly EntryId E2 = Id(2);
     private static readonly EntryId E3 = Id(3);
