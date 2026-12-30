@@ -198,7 +198,8 @@ Aggregated Overview Read projection (Application interpretation). Does **not** r
     "params": null
   }],
   "naturalProgression": null,
-  "closureHint": { "canCompleteNormally": false, "blockerCodes": [], "placesLockedByCompletion": 0 }
+  "closureHint": { "canCompleteNormally": false, "blockerCodes": [], "placesLockedByCompletion": 0 },
+  "canDelete": true
 }
 ```
 
@@ -239,7 +240,7 @@ Contract notes:
 - Structure readiness / construction blockers (`MissingStage`, `MissingStructure`, `MissingPotRules`, `CupBracketInvalid`, `StructureGraphInvalid`, capacity/execution readiness blockers, …) stay on Structure readiness / Config / Teams surfaces — **not** Overview situations / `attentionSummary`. `InsufficientParticipants` reaches Attention only via Needs Attention (not a second org-blocker merge).
 - `constructionDimensions.regulation` (Phase 16.4): factual Competition summary (`competition`) + optional Stage regulation flags (`stage`) + `competitionRegulationMutable` + `transitionReadiness[]`. **No** global `isValid` / `isSatisfactory`.
 - `transitionReadiness[].transition`: `Draw` | `MaterializeMatches` | `MaterializeFromOccupiedSlots` | `GenerateNextRound`. `Draw` / `MaterializeMatches` reuse Structure readiness (construction). `MaterializeFromOccupiedSlots` is a **distinct** Cup opportunity (occupied slots not yet covered by complete SlotA/B fixtures) and may appear while competition is Draft/Ready/**Running** when a target Cup stage is still Draft/Ready. **Championship** omits `Draw`. **Swiss** uses the same slot `Draw` as Cup. **Cup** and **Swiss** omit `MaterializeMatches` (`ReadyForMaterialization` is always false — fixtures come from `materialize-from-slots`). **Swiss** projects `GenerateNextRound` (ready from round 2, when the stage is Running, the previous round is Finished, and rounds remain).
-- `transitionReadiness` for Draw / MaterializeMatches reuses Structure readiness (`ReadyForDraw` / `ReadyForMaterialization`) and the same blocker codes as Structure / Situations — not a parallel validation system. **Cup** never uses the MaterializeMatches skeleton path; use `MaterializeFromOccupiedSlots` after Slot draw/apply. From-slots uses its own opportunity check; the Overview projects that transition **only when ready** (no standing `InsufficientOccupiedSlots` regulation gap during early Cup construction). Swiss `GenerateNextRound` does **not** create round 1. `POST …/swiss/generate-next-round` when the next round is 1 returns **409** `Application.SwissRoundOneRequiresCaseMaterialization` (place teams in the phase cases, then `POST …/matches/materialize-from-slots`). `GET …/swiss/next-round-preview` at round 1 returns **200** with `ready: false`, `blockerCodes` containing `Application.SwissRoundOneRequiresCaseMaterialization`, and no pairs or fingerprint. Rounds 2 and later stay on these two calls while the stage is **Running**. Blockers include `Application.SwissRoundOneRequiresCaseMaterialization` | `SwissStageNotRunning` (Draft) | `SwissStageSuspended` | `SwissCompetitionLifecycleBlocked` | `SwissStartPhaseForNextRound` (Ready with round 1 already created) | `SwissAwaitingRoundResults` | `SwissRoundsComplete` | `SwissInsufficientParticipants` | `SwissPhaseRosterIncomplete` | `SwissNoLegalPairing`. Duplicate POST without a matching preview fingerprint → `Application.SwissRoundAlreadyGenerated` (**409**). **Swiss Start (Ready)**: every case must be filled (the message names the empty case, `Application.StartBlockedIncompleteEntryRound`) and every entry-round pair must have its matches (`Application.StartBlockedUnmaterialized`). A Ready phase may hold placed cases without matches. Removing round 1 while the phase is Running → **409** `Application.SwissRoundOneRemovalBlockedRunning` (cancel the start, then remove the round). Forfeit of a team on a Ready round 1 follows the Cup: matches end by forfeit and the team keeps its case.
+- `transitionReadiness` for Draw / MaterializeMatches reuses Structure readiness (`ReadyForDraw` / `ReadyForMaterialization`) and the same blocker codes as Structure / Situations — not a parallel validation system. **Cup** never uses the MaterializeMatches skeleton path; use `MaterializeFromOccupiedSlots` after Slot draw/apply. From-slots uses its own opportunity check; the Overview projects that transition **only when ready** (no standing `InsufficientOccupiedSlots` regulation gap during early Cup construction). Swiss `GenerateNextRound` does **not** create round 1. `POST …/swiss/generate-next-round` when the next round is 1 returns **409** `Application.SwissRoundOneRequiresCaseMaterialization` (place teams in the phase cases, then `POST …/matches/materialize-from-slots`). `GET …/swiss/next-round-preview` at round 1 returns **200** with `ready: false`, `blockerCodes` containing `Application.SwissRoundOneRequiresCaseMaterialization`, and no pairs or fingerprint. Rounds 2 and later stay on these two calls while the stage is **Running**. Blockers include `Application.SwissRoundOneRequiresCaseMaterialization` | `SwissStageNotRunning` (Draft) | `SwissStageSuspended` | `SwissCompetitionLifecycleBlocked` | `SwissStartPhaseForNextRound` (Ready with round 1 already created) | `SwissAwaitingRoundResults` | `SwissRoundsComplete` | `SwissInsufficientParticipants` | `SwissPhaseRosterIncomplete` | `SwissNoLegalPairing`. A repeated `generate-next-round` is refused and creates nothing (see that endpoint). **Swiss Start (Ready)**: every case must be filled (the message names the empty case, `Application.StartBlockedIncompleteEntryRound`) and every entry-round pair must have its matches (`Application.StartBlockedUnmaterialized`). A Ready phase may hold placed cases without matches. Removing round 1 while the phase is Running → **409** `Application.SwissRoundOneRemovalBlockedRunning` (cancel the start, then remove the round). Forfeit of a team on a Ready round 1 follows the Cup: matches end by forfeit and the team keeps its case.
 - Structure facts may include `swissRoundCount` / `swissByeCount` when Kind is Swiss. `operationalFocus.swissByes[]` lists recorded bye pairing events (`roundIndex`, `entryId`, `entryDisplayName`) — **not** fixtures/matches.
 - `operationalFocus.recentUnit` / `nextUnit`: temporal sport units on **ReferenceStage** only (Championship/Groups/Swiss → Matchday; Cup → Round). Full unit, **no** silent truncation.
   - `recentUnit` = highest-order unit with ≥1 `Live` or `Finished` match (includes that unit’s `Scheduled` matches). Null → SPA empty state « Dernières » (card still shown in En cours).
@@ -265,6 +266,7 @@ Contract notes:
 - `naturalProgression` (Completed / Archived): **`null`** — no Overview tip (consultation is not a “next action”; `OpenConsultation` may still appear on other surfaces such as workspace).
 - Absence of optional Stage families (`hasDrawRules: false`, …) is a **fact**, not an automatic invalidity claim.
 - Competition Prepare/Start/Suspend/Resume are Host-exposed (`POST …/prepare`, `POST …/start`, `POST …/suspend`, `POST …/resume`) and projected as Overview `availableActions` (`PrepareCompetition` / `StartCompetition` / `SuspendCompetition` / `ResumeCompetition`) when Domain preconditions appear satisfied. They are **not** elevated to `naturalProgression`. SPA shows Prepare/Start on Prochaine action **only when** `naturalProgression` is null — never stacked with a structural tip. Suspend/Resume render on Overview whenever projected, including beside a structural tip. `CompetitionSuspended` stays Informational (not Needs Attention) and carries `actionCode` `ResumeCompetition`. Stage `PrepareStage` / `StartStage` **are** eligible as Préparation tips when projected. Competition suspend/resume does not cascade to stages (`SuspendStage` / `ResumeStage` stay on Structure).
+- `canDelete`: true when `DELETE /api/competitions/{competitionId}` is allowed (Draft / Ready, no stage started). It is not part of `availableActions`.
 - `closureHint` (CompletionAnalyzer) is **distinct** from attention / situations — completion blockers ≠ À traiter.
 - `availableActions` are opportunities from known state — not execution guarantees (R19). Running projects `SuspendCompetition`; Suspended projects `ResumeCompetition`.
 - **`MaterializeFromOccupiedSlots` (Overview):** projected with `stageId` + params (`stageName`, `occupiedSlotCount`) when a Cup stage has an from-slots opportunity. The Overview action plans the whole round by posting `planEntireRound: true`. It does not invent pair keys. Selecting specific pairs is a separate request that sends `pairKeys` and leaves the flag false.
@@ -612,6 +614,16 @@ Competition lifecycle: Domain `Completed → Archived`. No request body.
 | **204** | Archived |
 | **404** | Competition not found (`Application.CompetitionNotFound`) |
 | **409** | Invalid transition or closed competition (`Competition.InvalidTransition` or `Application.CompetitionClosed`) |
+
+### `DELETE /api/competitions/{competitionId}` → 204 No Content
+
+Deletes a competition with its entries, stages, matches, draws, schedules, and standing penalties. No request body. Allowed only for a `Draft` or `Ready` competition whose stages are all `Draft` or `Ready`; the Overview exposes that rule as `canDelete`. Logos that nothing else uses are removed later by the [media purge](media.md#purge-of-unreferenced-media). Past outbox events stay until their retention purge.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Deleted |
+| **404** | Competition not found (`Application.CompetitionNotFound`), including a second delete |
+| **409** | The competition or one of its stages has started (`Competition.DeletionNotAllowed`), or another write holds the competition (`Application.CompetitionLockTimeout`) |
 
 ### Competition entries, presentation, and regulation
 
@@ -1031,34 +1043,40 @@ Replaces draw rules or clears them. Body: `ReplaceStageDrawRulesRequest` (`clear
 
 Sets the stage manual-entry subset. Body: `EntryIdsRequest` `{ "entryIds": ["<guid>", …] }`.
 
+While an applied slot draw has a freed drawn slot, the write accepts adding teams and removing a team that occupies no slot and is not cited by that draw. Any other pool change while a draw is applied stays **409** `Application.AppliedDrawPoolChangeBlocked`. A group draw is unchanged.
+
 | HTTP | When |
 | :--- | :--- |
 | **204** | Updated |
 | **400** | Invalid id list |
 | **404** | Stage or competition not found |
-| **409** | Closed competition, unknown entry, or structure locked |
+| **409** | Closed competition, unknown entry, structure locked, or applied-draw pool change refused |
 
 #### `PUT /api/stages/{stageId}/slots/{slotKey}/assignment` → 204 No Content
 
 Assigns an entry to a Cup/Swiss slot. Body: `AssignEntryToSlotRequest` `{ "entryId", "expectedEntryId"? }` (JSON). Omitted `entryId` or `expectedEntryId` when empty → **400** `Application.InvalidStructureIntent`.
+
+A drawn slot still occupied by its drawn team stays protected (**409** `Application.AppliedDrawSlotPlacementProtected`). A freed drawn slot — empty, or occupied by a direct-assignment replacement — accepts another phase team.
 
 | HTTP | When |
 | :--- | :--- |
 | **204** | Assigned |
 | **400** | Invalid ids or intent |
 | **404** | Stage or competition not found |
-| **409** | Closed competition, slot conflict, or structure locked |
+| **409** | Closed competition, slot conflict, structure locked, or applied-draw placement refused |
 
 #### `DELETE /api/stages/{stageId}/slots/{slotKey}/assignment` → 204 No Content
 
 Clears a slot assignment. Optional query `expectedEntryId` for optimistic concurrency; `Guid.Empty` → **400** `Application.InvalidStructureIntent`. No request body.
+
+Clearing a replacement on a freed drawn slot is accepted. Clearing a drawn slot still occupied by its drawn team stays **409** `Application.AppliedDrawSlotPlacementProtected`.
 
 | HTTP | When |
 | :--- | :--- |
 | **204** | Cleared |
 | **400** | Invalid `expectedEntryId` |
 | **404** | Stage or competition not found |
-| **409** | Closed competition or structure locked |
+| **409** | Closed competition, structure locked, or applied-draw placement refused |
 
 #### `PUT /api/stages/{stageId}/structure` → 200 `RebuildStageStructureResponse`
 
@@ -1437,7 +1455,7 @@ Read-only pairing plan for the **next** Swiss round (round 2 and later). Uses th
 
 `previewFingerprint` is omitted when `ready` is false. It is deterministic from `nextRoundIndex`, home/away pair order, and optional bye (no timestamp).
 
-`standings` is optional. Omitted when `ready` is false or when no match of the phase is finished yet (first round preview). When present, one row per team in the phase composition (pairings and optional bye), sorted by ascending `rank`, with engine rank and points (phase penalties included). Distinct ranks even when points tie.
+`standings` is optional. Omitted when `ready` is false or when no match of the phase is finished yet (first round preview). When present, one row per team in the phase composition (pairings and optional bye), sorted by ascending `rank`, with engine rank and points (phase penalties and bye points included). Distinct ranks even when points tie.
 
 ### `POST /api/stages/{stageId}/swiss/generate-next-round` → `GenerateNextRoundResponse`
 
@@ -1458,10 +1476,18 @@ When omitted, behaviour is unchanged from earlier API versions. When provided an
   "roundIndex": 2,
   "createdCount": 4,
   "attachedMatchIds": ["<guid>", "..."],
-  "byeEntryId": null,
-  "alreadyComplete": false
+  "byeEntryId": null
 }
 ```
+
+A repeated confirmation never returns the round it already created. It is refused with HTTP 409 and writes nothing:
+
+| State when the request is repeated with the same fingerprint | Code |
+| :--- | :--- |
+| Created round not finished, or it was the last planned round | `Application.SwissRoundGenerationFailure` |
+| Created round finished and the following round can be generated | `Application.SwissRoundPreviewStale` |
+
+Without a fingerprint, the request always targets the following round.
 
 | Gate | Allowed |
 | :--- | :--- |
@@ -1881,6 +1907,8 @@ Cup draw display is derived at read time. It is not a stored provenance (“this
 
 `slotDrawDisplayMetrics` on the stage (null when the stage has no slots) is the current partial-draw count. It is **not** a historical snapshot.
 
+When an applied slot draw has a freed drawn slot and the phase still accepts manual-entry edits, the overview also carries `manualEntriesAddAllowed: true` and `manualEntriesRemovableIds` (manual entries that occupy no slot and are not cited by that draw). Both fields are omitted otherwise.
+
 `displayMetrics` / `slotDrawDisplayMetrics`:
 
 | Field | Meaning |
@@ -2095,7 +2123,7 @@ Every code in `ApplicationErrorCodes` declares one category (`ApplicationErrorCa
 
 `PUT /api/competitions/{id}/regulation` with a minimum below 1, a maximum below the minimum or a maximum above 256 → **400** `Application.EntryRulesOutOfRange`; a maximum the current competition cannot accept stays **409**. `PUT /api/stages/{stageId}/swiss-settings` with a `teamCount` outside 2–256 → **400** `Application.InvalidStructureIntent` (**409** first when the stage is not editable). `PUT /api/stages/{stageId}/cup-shape` on a stage that is not a cup tree → **409** `Application.CupShapeNotApplicable`. `apply-progression` on a fixture that no round hosts → **409** `Application.ProgressionRequiresRound`.
 
-A rule value the request carries that no state could accept is **400**. On the competition regulation and on stage `match-rules`, `standing-rules`, `tie-format`, `rounds/{roundId}/tie-format`, `tie-format-edits`, `draw-rules` and `rounds`, it keeps its Domain code: `Rules.MatchDurationInvalid`, `Rules.ExtraTimePolicyInvalid`, `Rules.PenaltyShootoutPolicyInvalid`, `Rules.AdministrativeResultPolicyInvalid`, `Rules.RankingCriteriaInvalid`, `Rules.HeadToHeadModeInvalid`, `Rules.DisciplinaryRulesInvalid`, `Rules.TieFormatInvalid`, `Rules.DrawRulesInvalid`.
+A rule value the request carries that no state could accept is **400**. On the competition regulation and on stage `match-rules`, `standing-rules`, `tie-format`, `rounds/{roundId}/tie-format`, `tie-format-edits`, `draw-rules` and `rounds`, it keeps its Domain code: `Rules.MatchDurationInvalid`, `Rules.ExtraTimePolicyInvalid`, `Rules.PenaltyShootoutPolicyInvalid`, `Rules.AdministrativeResultPolicyInvalid`, `Rules.RankingCriteriaInvalid`, `Rules.HeadToHeadModeInvalid`, `Rules.DisciplinaryRulesInvalid`, `Rules.TieFormatInvalid`, `Rules.DrawRulesInvalid`. A saved forfeit scale must award the winner strictly more goals than the loser (`forfeitWinnerGoals` > `forfeitLoserGoals`); a scale already stored that does not meet that rule stays readable.
 
 A group capacity below 2 (add group, set capacity) → **400** `Application.GroupCapacityOutOfRange`. On `cup-shape`, a round count outside 1–8 or a third place with fewer than 2 rounds → **400** `Application.CupShapeOutOfRange`; shapes the stored first round cannot hold stay **409** `Stage.CupTreeInvalid`. Both are checked after the phase status, so a phase whose status locks the edit answers **409** first; they are checked before the match and applied-draw locks, which then answer **400** for these values.
 
@@ -2111,7 +2139,7 @@ The same holds for these values, which keep their Domain code:
 | Blank or too long round name, too long group name | `Stage.InvalidDisplayName` |
 | Blank or too long slot key; matchday number below 1 | `Stage.SlotKeyInvalid`, `Stage.MatchdayInvalid` |
 | Empty identifier, where the route does not document `Application.InvalidStructureIntent` for it | `Common.IdEmpty` |
-| Negative goals, unknown result type, shootout with one side only | `Match.InvalidResult` |
+| Negative goals, unknown result type, shootout with one side only, forfeit or walk-over with an equal score | `Match.InvalidResult` |
 | Negative running score; negative jersey number | `Match.InvalidRunningScore`, `Match.InvalidJerseyNumber` |
 | Qualification intents: order or positions out of range, fields that do not fit `sourceKind`, negative `minimumPoints`, two destination kinds, blank or repeated slot key, duplicate order or id, destination count other than the number of positions (not `EachGroup`), a slot targeted twice | `Rules.QualificationIntentInvalid`, `Rules.QualificationConditionInvalid`, `Rules.QualificationPathInvalid`, `Rules.QualificationDestinationInvalid` |
 | Progression intents: order below 1, two destination kinds, duplicate order, blank or repeated slot key, a slot targeted twice | `Rules.ProgressionRulesInvalid` |

@@ -149,7 +149,6 @@
     "StructureNotMutable": "La structure ne peut plus être modifiée tant que la compétition est en cours / close.",
     "SwissRoundGenerationFailure": "Impossible de générer le tour.",
     "SwissRoundPreviewStale": "L'aperçu du tour a changé entre-temps. Rechargez l'aperçu puis réessayez.",
-    "SwissRoundAlreadyGenerated": "Ce tour existe déjà. Rechargez l'aperçu si vous souhaitez le rejouer.",
     "SwissRoundOneRequiresCaseMaterialization": "Placez les équipes dans les cases de la phase, puis créez les matchs du tour 1 (création des matchs depuis les cases).",
     "SwissPairIncomplete": "Complétez les deux cases de la paire avant de créer son match.",
     "SwissCompositionSlotMismatch": "La composition ne correspond pas aux occupants des cases.",
@@ -158,6 +157,7 @@
     "TieFormatRequired": "Un format de confrontation (TieFormat) est requis."
   },
   "Competition": {
+    "DeletionNotAllowed": "Cette compétition ne peut plus être supprimée : elle ou l’une de ses phases a démarré.",
     "DuplicateMember": "Ce joueur figure déjà dans l’effectif.",
     "DuplicateStage": "Cette phase est déjà rattachée.",
     "DuplicateTeam": "Cette équipe est déjà inscrite.",

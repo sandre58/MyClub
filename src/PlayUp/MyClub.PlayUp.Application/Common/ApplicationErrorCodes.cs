@@ -543,12 +543,6 @@ public static class ApplicationErrorCodes
     public const string SwissRoundPreviewStale = "Application.SwissRoundPreviewStale";
 
     /// <summary>
-    /// Swiss round generation refused without preview fingerprint when the target round already exists.
-    /// </summary>
-    [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
-    public const string SwissRoundAlreadyGenerated = "Application.SwissRoundAlreadyGenerated";
-
-    /// <summary>
     /// Round 1 is created from the phase cases, not by GenerateNextRound.
     /// </summary>
     [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]

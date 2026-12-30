@@ -56,6 +56,9 @@ export function SwissNextRoundPreviewDialog({
     onClose();
   };
 
+  const refreshRoundReads = () =>
+    refreshAfterSwissNextRoundCreated(queryClient, competitionId, stageId);
+
   const createMutation = useMutation({
     mutationFn: async () => {
       const fingerprint = previewQuery.data?.previewFingerprint;
@@ -65,11 +68,7 @@ export function SwissNextRoundPreviewDialog({
       return generateNextSwissRound(stageId, fingerprint);
     },
     onSuccess: async () => {
-      await refreshAfterSwissNextRoundCreated(
-        queryClient,
-        competitionId,
-        stageId,
-      );
+      await refreshRoundReads();
       handleClose();
     },
     onError: async (error) => {
@@ -84,8 +83,13 @@ export function SwissNextRoundPreviewDialog({
           setSubmitError(resolveLifecycleMutationMessage(t, refetch.error));
           return;
         }
-        setStalePairingsNotice(true);
+        // Not ready: there is nothing to review before creating.
+        setStalePairingsNotice(refetch.data?.ready === true);
         setSubmitError(null);
+        // The round may exist already (repeated confirmation).
+        if (refetch.data?.ready !== true) {
+          await refreshRoundReads();
+        }
         return;
       }
       setStalePairingsNotice(false);

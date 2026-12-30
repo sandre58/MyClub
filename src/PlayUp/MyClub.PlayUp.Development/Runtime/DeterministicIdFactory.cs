@@ -71,11 +71,6 @@ public sealed class DeterministicIdFactory
     /// <returns>Typed identity.</returns>
     public EntryId Entry(string localKey) => new(Create("entry", localKey));
 
-    /// <summary>Creates a deterministic <see cref="DrawId"/>.</summary>
-    /// <param name="localKey">Local key.</param>
-    /// <returns>Typed identity.</returns>
-    public DrawId Draw(string localKey = "draw") => new(Create("draw", localKey));
-
     /// <summary>Creates a deterministic <see cref="IntentId"/> (Qual authoring).</summary>
     /// <param name="localKey">Local key.</param>
     /// <returns>Typed identity.</returns>

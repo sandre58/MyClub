@@ -60,6 +60,7 @@ public static class DrawAppliedState
 
         var byKey = stage.Slots.ToDictionary(slot => slot.SlotKey, StringComparer.Ordinal);
         var effectivePool = EffectiveEntryPool(stage);
+        var sawReplacement = false;
         foreach (var placement in placements)
         {
             if (!byKey.TryGetValue(placement.SlotKey, out var slot))
@@ -82,22 +83,18 @@ public static class DrawAppliedState
                 continue;
             }
 
+            if (FreedDrawnSlot.IsReplacementOccupancy(stage, placement))
+            {
+                sawReplacement = true;
+                continue;
+            }
+
             return false;
         }
 
-        return true;
+        return !sawReplacement || FreedDrawnSlot.GuardsHold(draw, stage);
     }
 
-    private static HashSet<EntryId> EffectiveEntryPool(Stage stage)
-    {
-        var affectation = stage.ManualEntries.Select(entry => entry.EntryId).ToHashSet();
-        var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToHashSet();
-        if (affectation.Count == 0)
-        {
-            return composition;
-        }
-
-        affectation.IntersectWith(composition);
-        return affectation;
-    }
+    private static HashSet<EntryId> EffectiveEntryPool(Stage stage) =>
+        FreedDrawnSlot.EffectiveEntryPool(stage);
 }

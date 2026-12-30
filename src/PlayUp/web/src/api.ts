@@ -24,6 +24,7 @@ export {
   resumeCompetition,
   completeCompetition,
   archiveCompetition,
+  deleteCompetition,
 } from './api/competitions';
 export {
   addCompetitionEntry,

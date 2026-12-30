@@ -217,7 +217,7 @@ public sealed class PartialSlotDrawTests
         var act = () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
-            .Which.Code.Should().Be(ApplicationErrorCodes.DrawApplyFailure);
+            .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
         stage.FindSlot(occupiedKey)!.EntryId.Should().Be(entries[0]);
         stage.FindSlot(freeKey)!.EntryId.Should().BeNull();
     }

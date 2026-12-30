@@ -16,6 +16,11 @@
   height: 3.5rem;
 }
 
+/* WaitMark sizes the mark per variant (--wait-mark); overrides default lockup height. */
+.ds-wait .pu-lockup-mark.ds-wait__mark {
+  height: var(--wait-mark);
+}
+
 .pu-lockup-wordmark {
   height: 2.625rem;
 }

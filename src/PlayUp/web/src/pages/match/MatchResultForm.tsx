@@ -75,6 +75,8 @@ export function MatchResultForm({
 
   // A forfeit or walkover keeps what it recorded: only its goals are editable.
   const played = initial.type === 'Played';
+  const withdrawalResult =
+    initial.type === 'Forfeit' || initial.type === 'WalkOver';
   const home = parseNonNegativeInt(homeGoals);
   const away = parseNonNegativeInt(awayGoals);
 
@@ -92,6 +94,11 @@ export function MatchResultForm({
     event.preventDefault();
     if (home == null || away == null) {
       setLocalError(t('detail.errorGoals'));
+      return;
+    }
+
+    if (withdrawalResult && home === away) {
+      setLocalError(t('detail.errorForfeitEqualScore'));
       return;
     }
 

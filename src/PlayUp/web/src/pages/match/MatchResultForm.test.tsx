@@ -177,4 +177,23 @@ describe('MatchResultForm', () => {
       extraTimePlayed: false,
     });
   });
+
+  it('blocks an equal score on a forfeit correction', async () => {
+    const user = userEvent.setup();
+    const onSubmit = renderForm(
+      { ...notPlayedYet, type: 'Forfeit', homeGoals: 3 },
+      drawDecides,
+    );
+
+    await user.clear(goals('Alpha'));
+    await user.type(goals('Alpha'), '0');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(
+        'Un forfait ou un walk-over doit avoir un score inégal.',
+      ),
+    ).toBeInTheDocument();
+  });
 });

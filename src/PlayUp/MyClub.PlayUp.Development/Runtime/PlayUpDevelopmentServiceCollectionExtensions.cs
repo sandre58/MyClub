@@ -49,7 +49,6 @@ public static class PlayUpDevelopmentServiceCollectionExtensions
         services.AddSingleton<IScenario, StructureGraphInvalidScenario>();
         services.AddSingleton<IScenario, InvariantsExecUndecidableScenario>();
         services.AddSingleton<IScenario, GroupsScenario>();
-        services.AddSingleton<IScenario, GroupsHeterogeneousScenario>();
         services.AddSingleton<IScenario, GroupsHeterogeneousDraftScenario>();
         services.AddSingleton<IScenario, GroupsHeterogeneousToKoScenario>();
         services.AddSingleton<IScenario, GroupsSuspendedScenario>();
@@ -88,10 +87,8 @@ public static class PlayUpDevelopmentServiceCollectionExtensions
         services.AddSingleton<IScenario, SwissReadyCasesFullNoMatchesScenario>();
         services.AddSingleton<IScenario, SwissReadyPartialMatchesScenario>();
         services.AddSingleton<IScenario, SwissReadyRoundOneCompleteScenario>();
-        services.AddSingleton<IScenario, SwissRunningRoundOneUnplayedScenario>();
         services.AddSingleton<IScenario, SwissRunningRoundOneCompleteScenario>();
         services.AddSingleton<IScenario, SwissSuspendedScenario>();
-        services.AddSingleton<IScenario, RandomScenario>();
         services.AddSingleton<IScenario, ResolutionFreshnessQualSlotScenario>();
         services.AddSingleton<IScenario, ResolutionVisualRecetteScenario>();
         services.AddSingleton<IScenario, DeferredParticipantsRecetteScenario>();

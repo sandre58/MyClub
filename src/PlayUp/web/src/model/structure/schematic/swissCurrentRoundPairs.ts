@@ -90,8 +90,11 @@ export function swissCurrentRoundPairs(
     pairs.push([homeCase, awayCase]);
   }
 
+  // A withdrawn team is no longer paired: missing from the round is not a bye.
   const withoutMatch = [...phaseEntryIds].filter(
-    (entryId) => !entriesInPairings.has(entryId),
+    (entryId) =>
+      !entriesInPairings.has(entryId) &&
+      entryToCase.get(entryId)?.entry?.status !== 'Withdrawn',
   );
   if (withoutMatch.length > 1) {
     return null;

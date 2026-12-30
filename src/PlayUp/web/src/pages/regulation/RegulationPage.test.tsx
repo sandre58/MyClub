@@ -988,8 +988,21 @@ describe('RegulationPage', () => {
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/Barème inhabituel/)).toBeInTheDocument();
     expect(
-      within(dialog).getByText(/Score de forfait inhabituel/),
+      within(dialog).getByText(
+        /Les buts du vainqueur doivent être strictement supérieurs à ceux du perdant/,
+      ),
     ).toBeInTheDocument();
+    const maxField = within(dialog).getByLabelText(/Maximum d’équipes/);
+    const maxShell = maxField.closest('.ds-input-number');
+    expect(maxShell).not.toBeNull();
+    await user.click(
+      within(maxShell as HTMLElement).getByRole('button', {
+        name: 'Augmenter',
+      }),
+    );
+    expect(
+      within(dialog).getByRole('button', { name: 'Enregistrer' }),
+    ).toBeDisabled();
   });
 
   it('can save with no allowed cards', async () => {

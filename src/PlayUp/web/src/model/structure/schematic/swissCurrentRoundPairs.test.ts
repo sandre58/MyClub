@@ -15,6 +15,10 @@ function place(
   };
 }
 
+function withdrawn(seat: SchematicCase): SchematicCase {
+  return { ...seat, entry: { ...seat.entry!, status: 'Withdrawn' } };
+}
+
 function match(
   homeId: string,
   awayId: string,
@@ -75,6 +79,37 @@ describe('swissCurrentRoundPairs', () => {
       match('e3', 'e4', 1),
     ]);
     expect(result!.bye?.entry?.entryId).toBe('e5');
+  });
+
+  it('does not give the bye to a withdrawn team', () => {
+    const result = swissCurrentRoundPairs(
+      [...cases.slice(0, 2), withdrawn(cases[2]!)],
+      [match('e1', 'e2', 2)],
+    );
+    expect(result!.pairs).toHaveLength(1);
+    expect(result!.bye).toBeNull();
+  });
+
+  it('keeps the current round and its bye after a withdrawal', () => {
+    const result = swissCurrentRoundPairs(
+      [...cases.slice(0, 3), withdrawn(cases[3]!)],
+      [
+        match('e1', 'e2', 1),
+        match('e3', 'e4', 1),
+        match('e1', 'e3', 2, 'm-r2'),
+      ],
+    );
+    expect(result!.currentRoundNumber).toBe(2);
+    expect(result!.pairs).toHaveLength(1);
+    expect(result!.bye?.entry?.entryId).toBe('e2');
+  });
+
+  it('keeps a withdrawn team in the match it has in the round', () => {
+    const result = swissCurrentRoundPairs(
+      [...cases.slice(0, 3), withdrawn(cases[3]!)],
+      [match('e1', 'e2', 1), match('e3', 'e4', 1)],
+    );
+    expect(result!.pairs).toHaveLength(2);
   });
 
   it('keeps pairings when some matches in the round are already played', () => {

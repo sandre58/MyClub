@@ -171,8 +171,8 @@ public sealed class WithdrawEntryTests
 
         WithdrawEntry.Execute(competition, away.Id, [stage], [match], _clock);
 
-        match.Result!.Type.Should().Be(ResultType.Forfeit);
-        match.Result.Score.Should().Be(new Score(0, 0));
+        match.Result!.Type.Should().Be(ResultType.WalkOver);
+        match.Result.Score.Should().Be(new Score(0, 3));
     }
 
     [Fact]

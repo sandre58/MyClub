@@ -3,7 +3,7 @@
   <PropertyGroup>
     <Description>
       Play'Up TestKit — shared deterministic situation construction for automated tests.
-      Orchestrates Domain/Application only; no DevSeed, Media, or Infrastructure references.
+      Orchestrates Domain/Application only; no Development, Media, or Infrastructure references.
     </Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>

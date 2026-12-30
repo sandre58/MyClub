@@ -123,7 +123,7 @@ public static class SlotFeedSnapshotAssembler
             }
         }
 
-        feeds.AddRange(BuildDrawFeeds(targetDraws, excludePublishedDrawId));
+        feeds.AddRange(BuildDrawFeeds(target, targetDraws, excludePublishedDrawId));
 
         return new SlotFeedSnapshot(target.Id, slotKeys, feeds);
     }
@@ -132,8 +132,17 @@ public static class SlotFeedSnapshotAssembler
     /// Draw → SlotResolution (Published) → DrawFeedSource → WhoFeeds.
     /// Draft / Cancelled / NoSolution draws do not contribute feeds (Prepare before Publish → Missing).
     /// </summary>
-    private static IEnumerable<SlotFeed> BuildDrawFeeds(StageDraws draws, DrawId? excludePublishedDrawId) =>
-        from draw in draws.Draws where excludePublishedDrawId is null || !draw.Id.Equals(excludePublishedDrawId) where draw is { Status: DrawStatus.Published, Kind: DrawResolutionKind.Slot, Resolution.State: DrawResolutionState.Resolved } from placement in draw.Resolution.SlotResults select new SlotFeed(SlotKey.Create(placement.SlotKey), new DrawFeedSource(draw.Id));
+    private static IEnumerable<SlotFeed> BuildDrawFeeds(
+        Stage target,
+        StageDraws draws,
+        DrawId? excludePublishedDrawId) =>
+        from draw in draws.Draws
+        where excludePublishedDrawId is null || !draw.Id.Equals(excludePublishedDrawId)
+        where draw is { Status: DrawStatus.Published, Kind: DrawResolutionKind.Slot, Resolution.State: DrawResolutionState.Resolved }
+        from placement in draw.Resolution.SlotResults
+        where excludePublishedDrawId is not null
+              || !FreedDrawnSlot.IsFreed(target, draws, placement.SlotKey)
+        select new SlotFeed(SlotKey.Create(placement.SlotKey), new DrawFeedSource(draw.Id));
 
     private static void EnsureSlotExists(
         Stage target,

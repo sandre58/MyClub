@@ -383,7 +383,8 @@ public static partial class OverviewAssembler
             attentionSummary,
             actions,
             progression,
-            closure);
+            closure,
+            competition.CanBeDeleted(stages.Select(stage => stage.Status)));
     }
 
     /// <summary>

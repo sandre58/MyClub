@@ -175,8 +175,11 @@ describe('listAvailableGroupEntries', () => {
         { compositionEntryIds: ['e1', 'e3'] },
         [],
         entries,
-      ).every((row) => row.pot == null),
-    ).toBe(true);
+      ).map((row) => [row.entryId, row.pot]),
+    ).toEqual([
+      ['e1', null],
+      ['e3', null],
+    ]);
   });
 
   it('builds a group placement hint for team tiles', () => {

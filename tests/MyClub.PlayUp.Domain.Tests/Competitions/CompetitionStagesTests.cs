@@ -15,6 +15,49 @@ namespace MyClub.PlayUp.Domain.Tests.Competitions;
 
 public sealed class CompetitionStagesTests
 {
+    [Fact]
+    public void SetStageOrder_after_Start_is_rejected()
+    {
+        var competition = CreateReady();
+        var first = competition.StageIds[0];
+        var second = StageId.New();
+        competition.AddStage(second, _clock);
+        competition.Prepare(_clock);
+        competition.Start(_clock);
+
+        var act = () => competition.SetStageOrder([second, first], _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(CompetitionErrorCodes.InvalidTransition);
+        competition.StageIds.Should().Equal(first, second);
+    }
+
+    [Fact]
+    public void SetStageOrder_rejects_an_unknown_stage_id()
+    {
+        var competition = CreateReady();
+        var first = competition.StageIds[0];
+        var second = StageId.New();
+        competition.AddStage(second, _clock);
+
+        var act = () => competition.SetStageOrder([first, StageId.New()], _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(CompetitionErrorCodes.InvalidStageOrder);
+        competition.StageIds.Should().Equal(first, second);
+    }
+
+    [Fact]
+    public void SetSchedule_after_Start_is_rejected()
+    {
+        var competition = CreateReady();
+        competition.Start(_clock);
+
+        var act = () => competition.SetSchedule(_clock.UtcNow, _clock.UtcNow.AddDays(1), _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(CompetitionErrorCodes.InvalidTransition);
+        competition.ScheduledStart.Should().BeNull();
+        competition.ScheduledEnd.Should().BeNull();
+    }
+
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 6, 10, 0, 0, TimeSpan.Zero));
 
     [Fact]

@@ -534,6 +534,111 @@ public sealed class StandingCalculatorTests
         standing.Rows.Select(r => r.Position).Should().Equal(1, 2, 3);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Double_forfeit_awards_zero_points_and_a_loss_to_each_side(int lossPoints)
+    {
+        var rules = new StandingRules(new PointsPolicy(3, 1, lossPoints), [RankingCriterion.Points]);
+        var matches = new[] { new StandingMatch(_a, _b, 0, 0, isDoubleForfeit: true) };
+
+        var standing = StandingCalculator.Calculate([_a, _b], matches, rules);
+
+        standing.Rows.Should().OnlyContain(row =>
+            row.Played == 1 && row.Wins == 0 && row.Draws == 0 && row.Losses == 1 && row.Points == 0);
+    }
+
+    [Fact]
+    public void Played_nil_nil_remains_a_draw()
+    {
+        var rules = Rules(RankingCriterion.Points);
+        var matches = new[] { new StandingMatch(_a, _b, 0, 0) };
+
+        var standing = StandingCalculator.Calculate([_a, _b], matches, rules);
+
+        standing.Rows.Should().OnlyContain(row =>
+            row.Played == 1 && row.Draws == 1 && row.Losses == 0 && row.Points == 1);
+    }
+
+    [Fact]
+    public void Calculate_bye_adds_win_points_and_nothing_else()
+    {
+        var rules = new StandingRules(new PointsPolicy(2, 1, 0), [RankingCriterion.Points]);
+
+        var standing = StandingCalculator.Calculate([_a, _b], [], rules, byes: [_b, _b]);
+
+        var row = standing.Find(_b)!;
+        row.Points.Should().Be(4);
+        row.Played.Should().Be(0);
+        row.Wins.Should().Be(0);
+        row.GoalsFor.Should().Be(0);
+        row.GoalsAgainst.Should().Be(0);
+        standing.Rows.Select(r => r.EntryId).Should().Equal(_b, _a);
+    }
+
+    [Fact]
+    public void Calculate_bye_combines_with_penalty_and_ignores_non_participant()
+    {
+        var standing = StandingCalculator.Calculate(
+            [_a, _b],
+            [],
+            Rules(RankingCriterion.Points),
+            penalties: [new StandingPenalty(_a, 1)],
+            byes: [_a, _c]);
+
+        standing.Rows.Should().HaveCount(2);
+        standing.Find(_a)!.Points.Should().Be(2);
+        standing.Find(_b)!.Points.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData(StandingVenueFilter.Home)]
+    [InlineData(StandingVenueFilter.Away)]
+    public void Calculate_bye_has_no_venue(StandingVenueFilter filter)
+    {
+        var standing = StandingCalculator.Calculate([_a], [], Rules(RankingCriterion.Points), filter, byes: [_a]);
+
+        standing.Find(_a)!.Points.Should().Be(0);
+    }
+
+    [Fact]
+    public void Calculate_goal_difference_ranks_above_a_higher_goal_total()
+    {
+        var rules = Rules(RankingCriterion.Points, RankingCriterion.GoalDifference);
+        var matches = new[] { new StandingMatch(_a, _c, 5, 4), new StandingMatch(_b, _d, 2, 0) };
+
+        var standing = StandingCalculator.Calculate([_a, _b, _c, _d], matches, rules);
+
+        standing.Rows.Take(2).Select(r => r.EntryId).Should().Equal(_b, _a);
+    }
+
+    [Fact]
+    public void Calculate_head_to_head_goal_difference_ranks_above_a_higher_goal_total()
+    {
+        // Each side wins once. Differences: B +2, A 0, C -2. Goal totals would give C, A, B.
+        var rules = Rules(RankingCriterion.Points, RankingCriterion.HeadToHead);
+        var matches = new[]
+        {
+            new StandingMatch(_a, _b, 1, 0), new StandingMatch(_b, _c, 3, 0), new StandingMatch(_c, _a, 5, 4)
+        };
+
+        var standing = StandingCalculator.Calculate([_a, _b, _c], matches, rules);
+
+        standing.Rows.Select(r => r.EntryId).Should().Equal(_b, _a, _c);
+    }
+
+    [Fact]
+    public void Calculate_adds_loss_points_for_each_defeat()
+    {
+        var rules = new StandingRules(new PointsPolicy(4, 2, 1), [RankingCriterion.Points]);
+        var matches = new[] { new StandingMatch(_a, _b, 1, 0), new StandingMatch(_b, _a, 0, 2) };
+
+        var standing = StandingCalculator.Calculate([_a, _b], matches, rules);
+
+        standing.Find(_a)!.Points.Should().Be(8);
+        standing.Find(_b)!.Points.Should().Be(2);
+    }
+
     private static StandingRules Rules(params RankingCriterion[] criteria) =>
         new(new PointsPolicy(3, 1, 0), criteria);
 

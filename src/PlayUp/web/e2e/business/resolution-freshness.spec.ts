@@ -5,8 +5,8 @@ import {
   readFinishedMatchScore,
   findFirstFinishedMatchOnStage,
   createIsolatedReleaseCompetition,
+  createQualSlotFreshnessCompetition,
   findFreshnessActionsRecetteCompetition,
-  findResolutionFreshnessQualSlotCompetition,
   findResolutionFreshnessScoreUpstreamCompetition,
   getStageIdByName,
   replaceQualificationRulesForStaleBadge,
@@ -91,17 +91,11 @@ test.describe('Play’Up business (resolution freshness)', () => {
     page,
     request,
   }) => {
-    const competition =
-      await findResolutionFreshnessQualSlotCompetition(request);
-    const leagueId = await getStageIdByName(request, competition.id, 'League');
-    const terminalId = await getStageIdByName(
-      request,
-      competition.id,
-      'Terminal',
-    );
+    const { competitionId, leagueId, terminalId } =
+      await createQualSlotFreshnessCompetition(request);
 
     await page.goto(
-      `/competitions/${competition.id}/structure?stage=${terminalId}`,
+      `/competitions/${competitionId}/structure?stage=${terminalId}`,
     );
     await expect(
       page.getByRole('heading', { name: 'Structure' }),
@@ -246,16 +240,11 @@ test.describe('Play’Up business (resolution freshness)', () => {
     page,
     request,
   }) => {
-    const competition = await findFreshnessActionsRecetteCompetition(request);
-    const stageId = await getStageIdByName(
-      request,
-      competition.id,
-      'Condition',
-    );
-    const team = 'ES Aubagne';
+    const { competitionId, stageId, team } =
+      await createIsolatedReleaseCompetition(request, false);
 
     await page.goto(
-      `/competitions/${competition.id}/structure?stage=${stageId}`,
+      `/competitions/${competitionId}/structure?stage=${stageId}`,
     );
     await expect(
       page.getByRole('heading', { name: 'Structure' }),

@@ -54,6 +54,7 @@ namespace MyClub.PlayUp.Application.Reads;
 /// only).
 /// </param>
 /// <param name="ClosureHint">Completion synthesis (distinct from Attention).</param>
+/// <param name="CanDelete">Whether the competition may be deleted: Draft or Ready, with no stage started.</param>
 public sealed record OverviewViewDto(
     Guid CompetitionId,
     string Name,
@@ -70,7 +71,8 @@ public sealed record OverviewViewDto(
     OverviewAttentionSummaryDto AttentionSummary,
     IReadOnlyList<OverviewActionDto> AvailableActions,
     OverviewNaturalProgressionDto? NaturalProgression,
-    OverviewClosureHintDto ClosureHint);
+    OverviewClosureHintDto ClosureHint,
+    bool CanDelete);
 
 /// <summary>
 /// Read projection of competition final placements — not Domain.

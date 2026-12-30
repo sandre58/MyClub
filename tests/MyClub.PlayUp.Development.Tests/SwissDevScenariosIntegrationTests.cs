@@ -27,7 +27,6 @@ public sealed class SwissDevScenariosIntegrationTests(DevelopmentPostgresFixture
     [InlineData("swiss-ready-cases-full", CompetitionStatus.Ready, StageStatus.Ready, 8, 8, 0, 4)]
     [InlineData("swiss-ready-partial-matches", CompetitionStatus.Ready, StageStatus.Ready, 8, 2, 1, 4)]
     [InlineData("swiss-ready-r1-complete", CompetitionStatus.Ready, StageStatus.Ready, 8, 8, 4, 4)]
-    [InlineData("swiss-running-r1-unplayed", CompetitionStatus.Running, StageStatus.Running, 8, 8, 4, 4)]
     [InlineData("swiss-running-r1-complete", CompetitionStatus.Running, StageStatus.Running, 8, 8, 4, 4)]
     [InlineData("swiss-suspended", CompetitionStatus.Suspended, StageStatus.Suspended, 8, 8, 8, 4)]
     public async Task Swiss_dev_scenario_reaches_expected_stateAsync(
@@ -56,9 +55,6 @@ public sealed class SwissDevScenariosIntegrationTests(DevelopmentPostgresFixture
 
         switch (scenarioId)
         {
-            case "swiss-running-r1-unplayed":
-                matches.Should().OnlyContain(match => match.Status == MatchStatus.Scheduled);
-                break;
             case "swiss-running-r1-complete":
                 matches.Should().HaveCount(4);
                 matches.Should().OnlyContain(match => match.Status == MatchStatus.Finished);
