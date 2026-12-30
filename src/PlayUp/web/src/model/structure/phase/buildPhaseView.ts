@@ -420,7 +420,9 @@ export function buildPhaseView({
   const compositionPrepActions =
     shouldShowCompositionPrepActions(compositionTileMode);
   const canComposeTeams =
-    canCompose && compositionPrepActions && !stageHasAppliedDraw;
+    canCompose &&
+    compositionPrepActions &&
+    (!stageHasAppliedDraw || overview?.manualEntriesAddAllowed === true);
   const hasCompositionOperationalSignals =
     showPlacementBlock || showDrawCta || showActivateDrawCta;
   const showPlaceAssignmentSection =

@@ -107,6 +107,11 @@ internal static class StructureAppliedDrawSlotPlacementGate
             return false;
         }
 
+        if (FreedDrawnSlot.IsFreed(stage, draws, canonicalKey))
+        {
+            return false;
+        }
+
         protectedEntry = sole;
         return true;
     }

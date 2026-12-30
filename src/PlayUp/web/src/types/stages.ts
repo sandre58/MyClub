@@ -178,6 +178,10 @@ export interface StageOverview {
   releaseCandidateDrawId?: string | null;
   /** Current cup partial-draw counts. Null when the stage has no slots. */
   slotDrawDisplayMetrics?: StageDrawDisplayMetrics | null;
+  /** True when an applied slot draw has a freed drawn slot and composition may still be edited. */
+  manualEntriesAddAllowed?: boolean;
+  /** Manual entries that may be removed while `manualEntriesAddAllowed` is true. */
+  manualEntriesRemovableIds?: string[];
 }
 
 /** Structural Cup pair from StageOverview — drives Slot draw A vs B (not Fixture #). */

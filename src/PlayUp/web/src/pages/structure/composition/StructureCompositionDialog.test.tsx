@@ -97,12 +97,16 @@ function renderDialog({
   manualEntryIds = [] as string[],
   reservedFromFeeds = 0,
   compositionCapacity = 8,
+  manualEntriesAddAllowed = false,
+  manualEntriesRemovableIds = [] as string[],
 }: {
   onClose?: () => void;
   entryList?: StructureEntry[];
   manualEntryIds?: string[];
   reservedFromFeeds?: number;
   compositionCapacity?: number;
+  manualEntriesAddAllowed?: boolean;
+  manualEntriesRemovableIds?: string[];
 } = {}) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -119,6 +123,8 @@ function renderDialog({
           stages={[current]}
           entries={entryList}
           reservedFromFeeds={reservedFromFeeds}
+          manualEntriesAddAllowed={manualEntriesAddAllowed}
+          manualEntriesRemovableIds={manualEntriesRemovableIds}
         />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -570,5 +576,56 @@ describe('StructureCompositionDialog', () => {
     expect(
       screen.queryByRole('list', { name: 'Équipes' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('locks saved drawn teams and still lets a newly checked team be unchecked', async () => {
+    const user = userEvent.setup();
+    renderDialog({
+      compositionCapacity: 4,
+      manualEntryIds: [amiens, bordeaux, caen],
+      entryList: [
+        entry(amiens, 'Amiens'),
+        entry(bordeaux, 'Bordeaux'),
+        entry(caen, 'Caen'),
+        entry(dijon, 'Dijon'),
+      ],
+      manualEntriesAddAllowed: true,
+      manualEntriesRemovableIds: [],
+    });
+
+    const drawn = teamTile(/Amiens/);
+    expect(drawn).toHaveAttribute('aria-checked', 'true');
+    expect(drawn).toBeDisabled();
+    await user.click(drawn);
+    expect(drawn).toHaveAttribute('aria-checked', 'true');
+
+    const replacement = teamTile(/Dijon/);
+    await user.click(replacement);
+    expect(replacement).toHaveAttribute('aria-checked', 'true');
+    expect(replacement).not.toBeDisabled();
+    await user.click(replacement);
+    expect(replacement).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('lets a saved unplaced replacement be unchecked while a drawn slot is freed', async () => {
+    const user = userEvent.setup();
+    renderDialog({
+      compositionCapacity: 4,
+      manualEntryIds: [amiens, bordeaux, caen, dijon],
+      entryList: [
+        entry(amiens, 'Amiens'),
+        entry(bordeaux, 'Bordeaux'),
+        entry(caen, 'Caen'),
+        entry(dijon, 'Dijon'),
+      ],
+      manualEntriesAddAllowed: true,
+      manualEntriesRemovableIds: [dijon],
+    });
+
+    expect(teamTile(/Amiens/)).toBeDisabled();
+    const replacement = teamTile(/Dijon/);
+    expect(replacement).not.toBeDisabled();
+    await user.click(replacement);
+    expect(replacement).toHaveAttribute('aria-checked', 'false');
   });
 });

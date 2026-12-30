@@ -29,6 +29,14 @@ namespace MyClub.PlayUp.Application.Reads;
 /// Current cup partial-draw counts. Null when the stage has no slots. Not a
 /// historical snapshot.
 /// </param>
+/// <param name="ManualEntriesAddAllowed">
+/// True when an applied slot draw has a freed drawn slot and the phase still accepts
+/// manual-entry edits. Omitted otherwise.
+/// </param>
+/// <param name="ManualEntriesRemovableIds">
+/// Manual entries the write path accepts removing while <paramref name="ManualEntriesAddAllowed"/>
+/// is true. Omitted otherwise.
+/// </param>
 public sealed record StageOverviewDto(
     Guid Id,
     Guid CompetitionId,
@@ -41,7 +49,11 @@ public sealed record StageOverviewDto(
     IReadOnlyList<StageGroupOverviewDto> Groups,
     StageDrawBracketLaunchFactsDto? DrawBracketLaunchFacts = null,
     Guid? ReleaseCandidateDrawId = null,
-    StageDrawDisplayMetricsDto? SlotDrawDisplayMetrics = null);
+    StageDrawDisplayMetricsDto? SlotDrawDisplayMetrics = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    bool? ManualEntriesAddAllowed = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<Guid>? ManualEntriesRemovableIds = null);
 
 /// <summary>
 /// Group membership line for stage overview (draw release / alignment checks).

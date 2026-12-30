@@ -1147,6 +1147,10 @@ export function StructurePhaseFiche({
               entries={data.participants.entries}
               reservedFromFeeds={populationFeedVolume}
               focusSearch={dialog?.kind === 'compose' && dialog.focusSearch}
+              manualEntriesAddAllowed={
+                overview?.manualEntriesAddAllowed === true
+              }
+              manualEntriesRemovableIds={overview?.manualEntriesRemovableIds}
             />
             {dialog?.kind === 'manual' ? (
               <StructureManualPlacementDialog
