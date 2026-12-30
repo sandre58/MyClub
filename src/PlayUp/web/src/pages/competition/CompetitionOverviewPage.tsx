@@ -33,6 +33,7 @@ import {
   sortConstructionSlots,
   stageWideOperationalActions,
 } from './overviewComposition';
+import { DeleteCompetitionSection } from './DeleteCompetitionSection';
 import {
   ClosureSection,
   MaterializeFollowUpBanner,
@@ -407,6 +408,8 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
           />
         </div>
       )}
+
+      <DeleteCompetitionSection data={data} />
 
       {actionRunner.materializeFollowUp && (
         <MaterializeFollowUpBanner

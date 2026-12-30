@@ -50,8 +50,8 @@ public sealed class OutboxEventContractTests
             .OrderBy(static type => type.Name, StringComparer.Ordinal)
             .ToArray();
 
-        domainEvents.Should().HaveCount(78);
-        OutboxEventRegistry.EventTypes.Should().HaveCount(78);
+        domainEvents.Should().HaveCount(79);
+        OutboxEventRegistry.EventTypes.Should().HaveCount(79);
         OutboxEventRegistry.EventTypes.Keys.Should().BeEquivalentTo(domainEvents);
         OutboxEventRegistry.EventTypes.Values.Should().OnlyHaveUniqueItems();
         OutboxEventRegistry.EventTypes.Values.Should().OnlyContain(static name =>

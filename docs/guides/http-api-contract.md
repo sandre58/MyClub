@@ -198,7 +198,8 @@ Aggregated Overview Read projection (Application interpretation). Does **not** r
     "params": null
   }],
   "naturalProgression": null,
-  "closureHint": { "canCompleteNormally": false, "blockerCodes": [], "placesLockedByCompletion": 0 }
+  "closureHint": { "canCompleteNormally": false, "blockerCodes": [], "placesLockedByCompletion": 0 },
+  "canDelete": true
 }
 ```
 
@@ -265,6 +266,7 @@ Contract notes:
 - `naturalProgression` (Completed / Archived): **`null`** — no Overview tip (consultation is not a “next action”; `OpenConsultation` may still appear on other surfaces such as workspace).
 - Absence of optional Stage families (`hasDrawRules: false`, …) is a **fact**, not an automatic invalidity claim.
 - Competition Prepare/Start/Suspend/Resume are Host-exposed (`POST …/prepare`, `POST …/start`, `POST …/suspend`, `POST …/resume`) and projected as Overview `availableActions` (`PrepareCompetition` / `StartCompetition` / `SuspendCompetition` / `ResumeCompetition`) when Domain preconditions appear satisfied. They are **not** elevated to `naturalProgression`. SPA shows Prepare/Start on Prochaine action **only when** `naturalProgression` is null — never stacked with a structural tip. Suspend/Resume render on Overview whenever projected, including beside a structural tip. `CompetitionSuspended` stays Informational (not Needs Attention) and carries `actionCode` `ResumeCompetition`. Stage `PrepareStage` / `StartStage` **are** eligible as Préparation tips when projected. Competition suspend/resume does not cascade to stages (`SuspendStage` / `ResumeStage` stay on Structure).
+- `canDelete`: true when `DELETE /api/competitions/{competitionId}` is allowed (Draft / Ready, no stage started). It is not part of `availableActions`.
 - `closureHint` (CompletionAnalyzer) is **distinct** from attention / situations — completion blockers ≠ À traiter.
 - `availableActions` are opportunities from known state — not execution guarantees (R19). Running projects `SuspendCompetition`; Suspended projects `ResumeCompetition`.
 - **`MaterializeFromOccupiedSlots` (Overview):** projected with `stageId` + params (`stageName`, `occupiedSlotCount`) when a Cup stage has an from-slots opportunity. The Overview action plans the whole round by posting `planEntireRound: true`. It does not invent pair keys. Selecting specific pairs is a separate request that sends `pairKeys` and leaves the flag false.
@@ -610,6 +612,16 @@ Competition lifecycle: Domain `Completed → Archived`. No request body.
 | **204** | Archived |
 | **404** | Competition not found (`Application.CompetitionNotFound`) |
 | **409** | Invalid transition or closed competition (`Competition.InvalidTransition` or `Application.CompetitionClosed`) |
+
+### `DELETE /api/competitions/{competitionId}` → 204 No Content
+
+Deletes a competition with its entries, stages, matches, draws, schedules, and standing penalties. No request body. Allowed only for a `Draft` or `Ready` competition whose stages are all `Draft` or `Ready`; the Overview exposes that rule as `canDelete`. Logos that nothing else uses are removed later by the [media purge](media.md#purge-of-unreferenced-media). Past outbox events stay until their retention purge.
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Deleted |
+| **404** | Competition not found (`Application.CompetitionNotFound`), including a second delete |
+| **409** | The competition or one of its stages has started (`Competition.DeletionNotAllowed`), or another write holds the competition (`Application.CompetitionLockTimeout`) |
 
 ### Competition entries, presentation, and regulation
 

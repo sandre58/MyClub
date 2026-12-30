@@ -14,6 +14,8 @@ internal sealed record CompetitionCompletedV1(string CompetitionId, string Mode)
 
 internal sealed record CompetitionCreatedV1(string CompetitionId);
 
+internal sealed record CompetitionDeletedV1(string CompetitionId);
+
 internal sealed record CompetitionDeclaredMemberAddedV1(string CompetitionId, string EntryId, string MemberId, string Role);
 
 internal sealed record CompetitionDeclaredMemberRemovedV1(string CompetitionId, string EntryId, string MemberId);

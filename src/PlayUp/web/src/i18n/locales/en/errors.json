@@ -157,6 +157,7 @@
     "TieFormatRequired": "A tie format (TieFormat) is required."
   },
   "Competition": {
+    "DeletionNotAllowed": "This competition can no longer be deleted: it or one of its phases has started.",
     "DuplicateMember": "This player is already on the squad.",
     "DuplicateStage": "This phase is already attached.",
     "DuplicateTeam": "This team is already entered.",

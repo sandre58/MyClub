@@ -56,6 +56,25 @@ internal sealed class InMemoryPlayUpStore :
     public IReadOnlyCollection<Match> Matches => _matches.Values;
 
     // ICompetitionRepository
+    public Task DeleteAsync(Competition competition, CancellationToken cancellationToken = default)
+    {
+        foreach (var match in _matches.Values.Where(match => match.CompetitionId == competition.Id).ToList())
+        {
+            _matches.Remove(match.Id);
+        }
+
+        foreach (var stageId in competition.StageIds)
+        {
+            _stages.Remove(stageId);
+            _schedules.Remove(stageId);
+            _draws.Remove(stageId);
+            _standingPenalties.Remove(stageId);
+        }
+
+        _competitions.Remove(competition.Id);
+        return Task.CompletedTask;
+    }
+
     public Task<Competition?> GetByIdForUpdateAsync(CompetitionId id, CancellationToken cancellationToken = default) =>
         Task.FromResult(_competitions.GetValueOrDefault(id));
 

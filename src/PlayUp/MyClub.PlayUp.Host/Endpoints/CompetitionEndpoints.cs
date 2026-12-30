@@ -421,6 +421,15 @@ internal static class CompetitionEndpoints
                 return Results.NoContent();
             });
 
+        app.MapDelete(
+            "/competitions/{competitionId:guid}",
+            async (Guid competitionId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
+            {
+                await executor
+                    .DeleteCompetitionAsync(new CompetitionId(competitionId), cancellationToken);
+                return Results.NoContent();
+            });
+
         return app;
     }
 }
