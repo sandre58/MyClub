@@ -336,7 +336,6 @@ export function generateNextSwissRound(
   createdCount: number;
   attachedMatchIds: string[];
   byeEntryId: string | null;
-  alreadyComplete: boolean;
 }> {
   const body =
     previewFingerprint != null && previewFingerprint.length > 0

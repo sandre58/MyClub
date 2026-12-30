@@ -134,6 +134,28 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
         (await CountMatchdaysAsync(factory, stageId)).Should().Be(1);
     }
 
+    [IntegrationFact]
+    public async Task Generate_repeated_with_same_fingerprint_returns_conflict_without_writeAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var stageId = await SeedReadySwissAsync(factory, participantCount: 4);
+        await MaterializeFinishAndStartRoundOneAsync(factory, stageId);
+
+        using var client = factory.CreateClient();
+        using var previewResponse = await client.GetAsync(PreviewUri(stageId));
+        var preview = await previewResponse.Content.ReadFromJsonAsync<SwissNextRoundPreviewDto>(HostJson.Options);
+        var request = new GenerateNextRoundRequest(preview!.PreviewFingerprint);
+
+        using var first = await client.PostAsJsonAsync(GenerateNextRoundUri(stageId), request, HostJson.Options);
+        first.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var repeated = await client.PostAsJsonAsync(GenerateNextRoundUri(stageId), request, HostJson.Options);
+
+        repeated.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await repeated.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        problem!.Extensions["code"]!.ToString().Should().Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
+        (await CountMatchdaysAsync(factory, stageId)).Should().Be(2);
+    }
+
     private async Task<StageId> SeedReadySwissAsync(PlayUpWebApplicationFactory factory, int participantCount)
     {
         using var scope = factory.Services.CreateScope();

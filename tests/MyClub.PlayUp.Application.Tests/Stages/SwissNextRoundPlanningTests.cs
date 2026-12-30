@@ -220,6 +220,45 @@ public sealed class SwissNextRoundPlanningTests
         failure.Code.Should().NotBe(ApplicationErrorCodes.SwissRoundPreviewStale);
     }
 
+    [Theory]
+    [InlineData(3, false, ApplicationErrorCodes.SwissRoundGenerationFailure)]
+    [InlineData(2, false, ApplicationErrorCodes.SwissRoundGenerationFailure)]
+    [InlineData(3, true, ApplicationErrorCodes.SwissRoundPreviewStale)]
+    public void Repeated_confirmation_is_refused_without_writing(
+        int roundCount,
+        bool finishCreatedRound,
+        string expectedCode)
+    {
+        var (competition, stage, round1) = CreateRunningWithRoundOne(4, roundCount);
+        FinishAll(round1);
+        var penalties = new Dictionary<StageId, StageStandingPenalties>();
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, round1, [stage], penalties);
+        var created = GenerateNextRound.Execute(
+            competition,
+            stage,
+            round1,
+            _clock,
+            [stage],
+            penalties,
+            preview.PreviewFingerprint);
+        if (finishCreatedRound)
+        {
+            FinishAll(created.CreatedMatches);
+        }
+
+        var act = () => GenerateNextRound.Execute(
+            competition,
+            stage,
+            [.. round1, .. created.CreatedMatches],
+            _clock,
+            [stage],
+            penalties,
+            preview.PreviewFingerprint);
+
+        act.Should().Throw<ApplicationFailureException>().Which.Code.Should().Be(expectedCode);
+        stage.Matchdays.Should().HaveCount(2);
+    }
+
     [Fact]
     public void Stale_fingerprint_refuses_generation_without_writing()
     {
