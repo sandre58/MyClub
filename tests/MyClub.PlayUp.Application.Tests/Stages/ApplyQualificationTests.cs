@@ -18,6 +18,46 @@ namespace MyClub.PlayUp.Application.Tests.Stages;
 
 public sealed class ApplyQualificationTests
 {
+    [Fact]
+    public void Execute_refuses_to_overwrite_a_slot_held_by_another_entry()
+    {
+        var competitionId = CompetitionId.New();
+        var league = CreateLeagueStage(competitionId, "League");
+        var terminal = CreateSlotStage(competitionId, "Terminal", ["Champ"]);
+        var entries = CreateEntries(2);
+        var standing = CalculateStanding.Execute(
+            entries,
+            BuildRoundRobin(league, entries),
+            league.Regulation.StandingRules.OrThrow(),
+            []);
+        league.ReplaceQualificationRules(
+            new QualificationRules(
+            [
+                new QualificationPath(
+                    1,
+                    QualificationSource.Overall(),
+                    new QualificationSelection(SelectionMode.Position, 1),
+                    PathDestination.ForSlot(terminal.Id, "Champ"))
+            ]),
+            _clock);
+        var penalties = new Dictionary<StageId, StageStandingPenalties>();
+        ApplyQualification.Execute(league, standing, [league, terminal], penalties, _clock);
+        var occupant = standing.EntryAt(1)!.Value;
+        var other = entries.Single(entry => !entry.Equals(occupant));
+
+        var act = () => ApplyQualification.Execute(
+            league,
+            ManualStanding([(other, 1, 3), (occupant, 2, 0)]),
+            [league, terminal],
+            penalties,
+            _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.SlotOccupancyConflict);
+        terminal.FindSlot("Champ")!.EntryId.Should().Be(occupant);
+        terminal.CompositionEntries.Select(entry => entry.EntryId).Should().Equal(occupant);
+    }
+
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 10, 15, 0, 0, TimeSpan.Zero));
 
     [Fact]
