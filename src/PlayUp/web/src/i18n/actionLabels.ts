@@ -17,6 +17,8 @@ export function actionLabel(
   return i18n.t(key, {
     ns: 'actions',
     defaultValue: i18n.t('fallback', { ns: 'actions', code }),
+    // The wire params carry `stageName`; stage action labels read `name`.
+    name: params?.stageName,
     ...params,
   });
 }

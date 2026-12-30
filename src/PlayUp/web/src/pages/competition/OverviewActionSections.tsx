@@ -100,10 +100,7 @@ export function ActionButtons({
         const key = overviewActionKey(action);
         const busy =
           actionRunner.mutation.isPending && actionRunner.activeKey === key;
-        const label = actionLabel(action.code, {
-          name: action.params?.stageName,
-          ...action.params,
-        });
+        const label = actionLabel(action.code, action.params ?? undefined);
         const intent = actionRunner.resolveIntent(action);
         const variant =
           emphasizeFirst && index === 0
