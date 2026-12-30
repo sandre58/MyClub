@@ -200,6 +200,42 @@ public sealed class PhaseStandingsTests
         QualificationAttention(setup).Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Read_expects_the_best_of_the_runners_up(bool seatTheBest)
+    {
+        var setup = League(entryCount: 4, phaseTeams: 4);
+        var first = setup.Source.AddGroup("A", _clock);
+        var second = setup.Source.AddGroup("B", _clock);
+        setup.Source.AssignEntryToGroup(first.Id, setup.Teams[0]);
+        setup.Source.AssignEntryToGroup(first.Id, setup.Teams[1]);
+        setup.Source.AssignEntryToGroup(second.Id, setup.Teams[2]);
+        setup.Source.AssignEntryToGroup(second.Id, setup.Teams[3]);
+
+        // The best runner-up has the higher identifier, so that the identifier tie-break cannot pick it.
+        var firstIsBest = setup.Teams[1].Value.CompareTo(setup.Teams[3].Value) > 0;
+        var (best, bestLeader, other, otherLeader) = firstIsBest ? (1, 0, 3, 2) : (3, 2, 1, 0);
+        setup.Matches.Clear();
+        AddWin(setup, bestLeader, best);
+        AddWin(setup, otherLeader, other);
+        AddWin(setup, otherLeader, other);
+        AddWin(setup, best, otherLeader);
+        AddWin(setup, bestLeader, other);
+        SetPaths(
+            setup,
+            new QualificationPath(
+                1,
+                QualificationSource.AcrossGroups(2),
+                new QualificationSelection(SelectionMode.Position, 1),
+                PathDestination.ForSlot(setup.Terminal.Id, "A")));
+        var seated = setup.Teams[seatTheBest ? best : other];
+        setup.Terminal.AddResolvedPopulationEntry(seated, _clock, ResolutionProvenance.Unverified());
+        setup.Terminal.ApplyResolvedEntry("A", seated, _clock, ResolutionProvenance.Unverified());
+
+        QualificationAttention(setup).Should().HaveCount(seatTheBest ? 0 : 1);
+    }
+
     [Fact]
     public void Phase_without_a_played_match_expects_no_qualification()
     {
@@ -268,6 +304,19 @@ public sealed class PhaseStandingsTests
         }
 
         WithdrawEntry.Execute(setup.Competition, team, setup.Stages, setup.Matches, _clock);
+    }
+
+    private void AddWin(Setup setup, int winner, int loser)
+    {
+        var match = Match.Create(
+            setup.Competition.Id,
+            setup.Source.Id,
+            setup.Teams[winner],
+            setup.Teams[loser],
+            _clock);
+        match.Start(_clock);
+        match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
+        setup.Matches.Add(match);
     }
 
     // Phase teams finish in their array order: each one beats every team after it.

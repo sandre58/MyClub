@@ -601,6 +601,44 @@ public sealed class StandingCalculatorTests
         standing.Find(_a)!.Points.Should().Be(0);
     }
 
+    [Fact]
+    public void Calculate_goal_difference_ranks_above_a_higher_goal_total()
+    {
+        var rules = Rules(RankingCriterion.Points, RankingCriterion.GoalDifference);
+        var matches = new[] { new StandingMatch(_a, _c, 5, 4), new StandingMatch(_b, _d, 2, 0) };
+
+        var standing = StandingCalculator.Calculate([_a, _b, _c, _d], matches, rules);
+
+        standing.Rows.Take(2).Select(r => r.EntryId).Should().Equal(_b, _a);
+    }
+
+    [Fact]
+    public void Calculate_head_to_head_goal_difference_ranks_above_a_higher_goal_total()
+    {
+        // Each side wins once. Differences: B +2, A 0, C -2. Goal totals would give C, A, B.
+        var rules = Rules(RankingCriterion.Points, RankingCriterion.HeadToHead);
+        var matches = new[]
+        {
+            new StandingMatch(_a, _b, 1, 0), new StandingMatch(_b, _c, 3, 0), new StandingMatch(_c, _a, 5, 4)
+        };
+
+        var standing = StandingCalculator.Calculate([_a, _b, _c], matches, rules);
+
+        standing.Rows.Select(r => r.EntryId).Should().Equal(_b, _a, _c);
+    }
+
+    [Fact]
+    public void Calculate_adds_loss_points_for_each_defeat()
+    {
+        var rules = new StandingRules(new PointsPolicy(4, 2, 1), [RankingCriterion.Points]);
+        var matches = new[] { new StandingMatch(_a, _b, 1, 0), new StandingMatch(_b, _a, 0, 2) };
+
+        var standing = StandingCalculator.Calculate([_a, _b], matches, rules);
+
+        standing.Find(_a)!.Points.Should().Be(8);
+        standing.Find(_b)!.Points.Should().Be(2);
+    }
+
     private static StandingRules Rules(params RankingCriterion[] criteria) =>
         new(new PointsPolicy(3, 1, 0), criteria);
 
