@@ -96,6 +96,23 @@ public sealed class GenerateNextRoundTests
     }
 
     [Fact]
+    public void Execute_odd_participants_never_gives_a_team_a_second_bye()
+    {
+        var (competition, stage, roundOne) = CreateRunningWithRoundOne(5, 3);
+        var matches = roundOne.ToList();
+
+        for (var round = 2; round <= 3; round++)
+        {
+            FinishAll([.. matches.Where(match => match.Status == MatchStatus.Scheduled)]);
+            var created = GenerateNextRound.Execute(competition, stage, matches, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
+            matches.AddRange(created.CreatedMatches);
+        }
+
+        stage.SwissByeHistory.Select(bye => bye.RoundIndex).Should().Equal(1, 2, 3);
+        stage.SwissByeHistory.Select(bye => bye.EntryId).Should().OnlyHaveUniqueItems();
+    }
+
+    [Fact]
     public void Execute_rejects_when_stage_not_running()
     {
         var competition = CreateCompetition.Execute("Swiss", _clock);

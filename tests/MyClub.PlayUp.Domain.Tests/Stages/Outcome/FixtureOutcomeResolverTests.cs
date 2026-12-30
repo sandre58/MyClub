@@ -501,6 +501,17 @@ public sealed class FixtureOutcomeResolverTests
     }
 
     [Fact]
+    public void Resolve_single_leg_forfeit_by_the_away_side_awards_the_home_side()
+    {
+        var outcome = FixtureOutcomeResolver.Resolve(
+            SingleLeg(),
+            Confrontation(Leg(1, _home, _away, new Score(3, 0), resultType: ResultType.Forfeit)));
+
+        outcome.WinnerEntryId.Should().Be(_home);
+        outcome.LoserEntryId.Should().Be(_away);
+    }
+
+    [Fact]
     public void Resolve_cancelled_return_without_withdrawal_stays_unfinished()
     {
         var act = () => FixtureOutcomeResolver.Resolve(
