@@ -1029,34 +1029,40 @@ Replaces draw rules or clears them. Body: `ReplaceStageDrawRulesRequest` (`clear
 
 Sets the stage manual-entry subset. Body: `EntryIdsRequest` `{ "entryIds": ["<guid>", …] }`.
 
+While an applied slot draw has a freed drawn slot, the write accepts adding teams and removing a team that occupies no slot and is not cited by that draw. Any other pool change while a draw is applied stays **409** `Application.AppliedDrawPoolChangeBlocked`. A group draw is unchanged.
+
 | HTTP | When |
 | :--- | :--- |
 | **204** | Updated |
 | **400** | Invalid id list |
 | **404** | Stage or competition not found |
-| **409** | Closed competition, unknown entry, or structure locked |
+| **409** | Closed competition, unknown entry, structure locked, or applied-draw pool change refused |
 
 #### `PUT /api/stages/{stageId}/slots/{slotKey}/assignment` → 204 No Content
 
 Assigns an entry to a Cup/Swiss slot. Body: `AssignEntryToSlotRequest` `{ "entryId", "expectedEntryId"? }` (JSON). Omitted `entryId` or `expectedEntryId` when empty → **400** `Application.InvalidStructureIntent`.
+
+A drawn slot still occupied by its drawn team stays protected (**409** `Application.AppliedDrawSlotPlacementProtected`). A freed drawn slot — empty, or occupied by a direct-assignment replacement — accepts another phase team.
 
 | HTTP | When |
 | :--- | :--- |
 | **204** | Assigned |
 | **400** | Invalid ids or intent |
 | **404** | Stage or competition not found |
-| **409** | Closed competition, slot conflict, or structure locked |
+| **409** | Closed competition, slot conflict, structure locked, or applied-draw placement refused |
 
 #### `DELETE /api/stages/{stageId}/slots/{slotKey}/assignment` → 204 No Content
 
 Clears a slot assignment. Optional query `expectedEntryId` for optimistic concurrency; `Guid.Empty` → **400** `Application.InvalidStructureIntent`. No request body.
+
+Clearing a replacement on a freed drawn slot is accepted. Clearing a drawn slot still occupied by its drawn team stays **409** `Application.AppliedDrawSlotPlacementProtected`.
 
 | HTTP | When |
 | :--- | :--- |
 | **204** | Cleared |
 | **400** | Invalid `expectedEntryId` |
 | **404** | Stage or competition not found |
-| **409** | Closed competition or structure locked |
+| **409** | Closed competition, structure locked, or applied-draw placement refused |
 
 #### `PUT /api/stages/{stageId}/structure` → 200 `RebuildStageStructureResponse`
 
@@ -1876,6 +1882,8 @@ Cup draw display is derived at read time. It is not a stored provenance (“this
 | `slotDisplayCells` | array \| null | Cup slots. Null for Group draws (no `alreadyPlaced` on a group rerun). |
 
 `slotDrawDisplayMetrics` on the stage (null when the stage has no slots) is the current partial-draw count. It is **not** a historical snapshot.
+
+When an applied slot draw has a freed drawn slot and the phase still accepts manual-entry edits, the overview also carries `manualEntriesAddAllowed: true` and `manualEntriesRemovableIds` (manual entries that occupy no slot and are not cited by that draw). Both fields are omitted otherwise.
 
 `displayMetrics` / `slotDrawDisplayMetrics`:
 
