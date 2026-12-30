@@ -113,6 +113,7 @@ public sealed class UseCaseExecutorClosedCompetitionStageWriteTests
         "WithdrawEntriesAsync",
         "DeleteEntryAsync",
         "DeleteEntriesAsync",
+        "DeleteCompetitionAsync",
         "AddDeclaredMemberAsync",
         "AddDeclaredMembersAsync",
         "RenameDeclaredMemberAsync",

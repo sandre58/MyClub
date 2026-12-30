@@ -133,6 +133,16 @@
     "Blocking": "Blocking",
     "Informational": "Info"
   },
+  "deleteCompetition": {
+    "action": "Delete competition",
+    "title": "Delete competition",
+    "message": "The competition “{{name}}” will be permanently deleted with everything in it. This cannot be undone.",
+    "teams_one": "{{count}} team",
+    "teams_other": "{{count}} teams",
+    "matches_one": "{{count}} match",
+    "matches_other": "{{count}} matches",
+    "confirm": "Delete permanently"
+  },
   "competitionCycle": {
     "suspendTitle": "Suspend the competition",
     "suspendMessage": "The competition pauses. Phases are not suspended with it: a phase that is in progress stays in progress.",

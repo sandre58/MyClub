@@ -8,6 +8,7 @@ using System.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions.Events;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Domain.Competitions;
 
@@ -589,6 +590,39 @@ public sealed class Competition : AggregateRoot<CompetitionId>
         EnsureStatus(CompetitionStatus.Completed, "Competition can only be archived from Completed.");
         Status = CompetitionStatus.Archived;
         Raise(new CompetitionArchived(Id, clock));
+    }
+
+    /// <summary>
+    /// Determines whether the competition may be deleted: Draft or Ready, and no stage started.
+    /// The competition status alone is not enough, because a stage may start while the competition is in construction.
+    /// </summary>
+    /// <param name="stageStatuses">The status of every stage of this competition.</param>
+    /// <returns><see langword="true" /> if deletion is allowed; otherwise, <see langword="false" />.</returns>
+    public bool CanBeDeleted(IEnumerable<StageStatus> stageStatuses)
+    {
+        ArgumentNullException.ThrowIfNull(stageStatuses);
+
+        return Status is CompetitionStatus.Draft or CompetitionStatus.Ready
+               && stageStatuses.All(status => status is StageStatus.Draft or StageStatus.Ready);
+    }
+
+    /// <summary>
+    /// Marks the competition as deleted. Removing the stored data is the caller's responsibility.
+    /// </summary>
+    /// <param name="stageStatuses">The status of every stage of this competition.</param>
+    /// <param name="clock">The clock used for domain events.</param>
+    public void Delete(IEnumerable<StageStatus> stageStatuses, IClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+
+        if (!CanBeDeleted(stageStatuses))
+        {
+            throw new DomainException(
+                "A competition can only be deleted in Draft or Ready, with no stage started.",
+                CompetitionErrorCodes.DeletionNotAllowed);
+        }
+
+        Raise(new CompetitionDeleted(Id, clock));
     }
 
     private void DemoteToDraftIfReady(IClock clock)

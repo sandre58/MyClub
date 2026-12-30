@@ -157,6 +157,7 @@
     "TieFormatRequired": "Un format de confrontation (TieFormat) est requis."
   },
   "Competition": {
+    "DeletionNotAllowed": "Cette compétition ne peut plus être supprimée : elle ou l’une de ses phases a démarré.",
     "DuplicateMember": "Ce joueur figure déjà dans l’effectif.",
     "DuplicateStage": "Cette phase est déjà rattachée.",
     "DuplicateTeam": "Cette équipe est déjà inscrite.",

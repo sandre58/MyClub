@@ -133,6 +133,16 @@
     "Blocking": "Bloquant",
     "Informational": "Information"
   },
+  "deleteCompetition": {
+    "action": "Supprimer la compétition",
+    "title": "Supprimer la compétition",
+    "message": "La compétition « {{name}} » sera définitivement supprimée avec tout son contenu. Cette action est irréversible.",
+    "teams_one": "{{count}} équipe",
+    "teams_other": "{{count}} équipes",
+    "matches_one": "{{count}} match",
+    "matches_other": "{{count}} matchs",
+    "confirm": "Supprimer définitivement"
+  },
   "competitionCycle": {
     "suspendTitle": "Suspendre la compétition",
     "suspendMessage": "La compétition passe en pause. Les phases ne sont pas suspendues avec elle : une phase en cours reste en cours.",

@@ -20,7 +20,7 @@ import type {
   StructureView,
   WorkspaceSummary,
 } from '../types';
-import { getJson, postNoContent, sendJson } from './http';
+import { getJson, postNoContent, sendJson, sendNoContent } from './http';
 
 /** Host GET /api/competitions */
 export function fetchCompetitions(): Promise<CompetitionListItem[]> {
@@ -35,6 +35,11 @@ export function createCompetition(
   request: CreateCompetitionRequest,
 ): Promise<WorkspaceSummary> {
   return sendJson('POST', '/competitions', request);
+}
+
+/** Host DELETE /api/competitions/{id} */
+export function deleteCompetition(competitionId: string): Promise<void> {
+  return sendNoContent('DELETE', `/competitions/${competitionId}`);
 }
 
 /** Host GET /api/competitions/{id}/overview */

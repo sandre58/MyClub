@@ -22,6 +22,7 @@ internal static class OutboxEventRegistry
         [typeof(CompetitionArchived)] = "playup.competition.archived.v1",
         [typeof(CompetitionCompleted)] = "playup.competition.completed.v1",
         [typeof(CompetitionCreated)] = "playup.competition.created.v1",
+        [typeof(CompetitionDeleted)] = "playup.competition.deleted.v1",
         [typeof(CompetitionDeclaredMemberAdded)] = "playup.competition.declared-member-added.v1",
         [typeof(CompetitionDeclaredMemberRemoved)] = "playup.competition.declared-member-removed.v1",
         [typeof(CompetitionDeclaredMemberRenamed)] = "playup.competition.declared-member-renamed.v1",
@@ -117,6 +118,7 @@ internal static class OutboxEventRegistry
         ArgumentNullException.ThrowIfNull(domainEvent);
         return domainEvent switch
         {
+            CompetitionDeleted e => Map(e, static ev => new CompetitionDeletedV1(ev.CompetitionId.Value.ToString())),
             CompetitionArchived e => Map(e, static ev => new CompetitionArchivedV1(ev.CompetitionId.Value.ToString())),
             CompetitionCompleted e => Map(e, static ev => new CompetitionCompletedV1(ev.CompetitionId.Value.ToString(), ev.Mode.ToString())),
             CompetitionCreated e => Map(e, static ev => new CompetitionCreatedV1(ev.CompetitionId.Value.ToString())),

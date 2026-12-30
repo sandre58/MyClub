@@ -105,4 +105,9 @@ public static class CompetitionErrorCodes
     /// Gets the code when a MemberId is already present on the entry roster.
     /// </summary>
     public const string DuplicateMember = "Competition.DuplicateMember";
+
+    /// <summary>
+    /// Gets the code when the competition or one of its stages has started, which forbids deletion.
+    /// </summary>
+    public const string DeletionNotAllowed = "Competition.DeletionNotAllowed";
 }
