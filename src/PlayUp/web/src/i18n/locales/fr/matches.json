@@ -87,6 +87,7 @@
     "finishing": "Fin du match…",
     "finishHint": "Enregistre le résultat officiel et termine le match.",
     "errorGoals": "Les buts doivent être des entiers positifs ou nuls.",
+    "errorForfeitEqualScore": "Un forfait ou un walk-over doit avoir un score inégal.",
     "errorShootout": "Saisissez les deux scores des tirs au but.",
     "extraTimePlayed": "Prolongation jouée",
     "shootoutNeedsExtraTime": "Égalité : la prolongation précède les tirs au but.",

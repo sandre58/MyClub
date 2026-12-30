@@ -41,6 +41,12 @@ internal sealed class PhaseStandingTables(
     private Standing Calculate(IReadOnlyList<EntryId> participants)
     {
         scope?.CountStandingComputation();
-        return StandingCalculator.Calculate(participants, matches, rules, StandingVenueFilter.All, penalties);
+        return StandingCalculator.Calculate(
+            participants,
+            matches,
+            rules,
+            StandingVenueFilter.All,
+            penalties,
+            [.. stage.SwissByeHistory.Select(bye => bye.EntryId)]);
     }
 }

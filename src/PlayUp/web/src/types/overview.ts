@@ -30,6 +30,8 @@ export type OverviewSituationNature = 'Blocking' | 'Informational';
  */
 export interface OverviewView {
   competitionId: string;
+  /** Host-owned: Draft or Ready, with no stage started. Absent means not allowed. */
+  canDelete?: boolean;
   name: string;
   status: CompetitionStatus;
   completionMode: CompletionMode | null;

@@ -89,7 +89,7 @@
     "discardConfirm": "Abandonner",
     "minimumTeams": "Minimum d’équipes",
     "maximumTeams": "Maximum d’équipes",
-    "forfeitScoreWarning": "Score de forfait inhabituel : le vainqueur devrait marquer plus que le perdant.",
+    "forfeitScoreError": "Les buts du vainqueur doivent être strictement supérieurs à ceux du perdant.",
     "pointsBaremeWarning": "Barème inhabituel : on attend Victoire ≥ Nul ≥ Défaite.",
     "minutesSuffix": "min",
     "addCriterionPlaceholder": "Ajouter un critère…",

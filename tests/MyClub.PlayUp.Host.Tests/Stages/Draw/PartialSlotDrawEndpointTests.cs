@@ -111,6 +111,37 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
         (await ReloadAsync(factory, extra.StageId)).FindSlot("S2")!.EntryId.Should().BeNull();
     }
 
+    [IntegrationFact]
+    public async Task Apply_returns_409_obsolete_when_a_drawn_team_was_placed_in_another_slotAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var seed = await SeedCupAsync(factory, slots: 4, teams: 4, occupyFirst: 2);
+        using var client = factory.CreateClient();
+        var drawId = await CreatePartialDrawAsync(client, seed.StageId);
+        using var inputs = await client.PostAsJsonAsync(
+            InputsUri(seed.StageId, drawId),
+            new ConfigureDrawInputsRequest(DrawInputsIntent.Partial),
+            HostJson.Options);
+        inputs.EnsureSuccessStatusCode();
+        using var generate = await client.PostAsync(GenerateUri(seed.StageId, drawId), content: null);
+        generate.EnsureSuccessStatusCode();
+        using var publish = await client.PostAsync(PublishUri(seed.StageId, drawId), content: null);
+        publish.EnsureSuccessStatusCode();
+        var drawn = (await factory.LoadDrawsAsync(seed.StageId)).GetDraw(drawId).Resolution.SlotResults[0].EntryId;
+        using var clear = await client.DeleteAsync(AssignmentUri(seed.StageId, "S1", seed.Entries[0]));
+        clear.EnsureSuccessStatusCode();
+        using var assign = await client.PutAsJsonAsync(
+            AssignmentUri(seed.StageId, "S1"),
+            new AssignEntryToSlotRequest(drawn.Value, ExpectedEntryId: null),
+            HostJson.Options);
+        assign.EnsureSuccessStatusCode();
+
+        using var apply = await client.PostAsync(ApplyUri(seed.StageId, drawId), content: null);
+
+        apply.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await HostProblemDetails.ReadCodeAsync(apply)).Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
+    }
+
     private async Task<CupSeed> SeedCupAsync(
         PlayUpWebApplicationFactory factory,
         int slots,
@@ -178,6 +209,23 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
 
     private static Uri PublishAndApplyUri(StageId stageId, DrawId drawId) =>
         new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/publish-and-apply", UriKind.Relative);
+
+    private static Uri PublishUri(StageId stageId, DrawId drawId) =>
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/publish", UriKind.Relative);
+
+    private static Uri ApplyUri(StageId stageId, DrawId drawId) =>
+        new($"/api/stages/{stageId.Value}/draws/{drawId.Value}/apply", UriKind.Relative);
+
+    private static Uri AssignmentUri(StageId stageId, string slotKey, EntryId? expectedEntryId = null)
+    {
+        var path = $"/api/stages/{stageId.Value}/slots/{slotKey}/assignment";
+        if (expectedEntryId is { } expected)
+        {
+            path += $"?expectedEntryId={expected.Value}";
+        }
+
+        return new Uri(path, UriKind.Relative);
+    }
 
     private sealed record CupSeed(StageId StageId, EntryId[] Entries);
 }

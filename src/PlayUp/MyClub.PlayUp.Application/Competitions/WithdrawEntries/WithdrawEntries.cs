@@ -47,6 +47,7 @@ public static class WithdrawEntries
         foreach (var entryId in entryIds)
         {
             WithdrawEntry.FinishRemainingMatchesAsForfeit(
+                competition,
                 entryId,
                 competitionStages,
                 competitionMatches,

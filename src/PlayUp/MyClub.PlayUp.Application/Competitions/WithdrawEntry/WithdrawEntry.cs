@@ -33,11 +33,12 @@ public static class WithdrawEntry
         ArgumentNullException.ThrowIfNull(clock);
 
         _ = competition.GetEntry(entryId);
-        FinishRemainingMatchesAsForfeit(entryId, competitionStages, competitionMatches, clock);
+        FinishRemainingMatchesAsForfeit(competition, entryId, competitionStages, competitionMatches, clock);
         competition.WithdrawEntry(entryId, clock);
     }
 
     internal static void FinishRemainingMatchesAsForfeit(
+        Competition competition,
         EntryId entryId,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match> competitionMatches,
@@ -56,7 +57,7 @@ public static class WithdrawEntry
                 case MatchStatus.Cancelled:
                     continue;
                 case MatchStatus.Finished:
-                    ConvertBeneficiaryWithdrawalToDoubleForfeit(match, entryId, clock);
+                    ConvertWithdrawalToDoubleForfeit(competition, match, entryId, stagesById, clock);
                     continue;
             }
 
@@ -79,9 +80,11 @@ public static class WithdrawEntry
         }
     }
 
-    private static void ConvertBeneficiaryWithdrawalToDoubleForfeit(
+    private static void ConvertWithdrawalToDoubleForfeit(
+        Competition competition,
         Match match,
         EntryId withdrawingEntryId,
+        Dictionary<StageId, Stage> stagesById,
         IClock clock)
     {
         if (match.Result is not { Type: ResultType.Forfeit or ResultType.WalkOver } result
@@ -90,13 +93,40 @@ public static class WithdrawEntry
             return;
         }
 
-        var beneficiaryIsHome = result.Score.HomeGoals > result.Score.AwayGoals;
-        var beneficiary = beneficiaryIsHome ? match.HomeEntryId : match.AwayEntryId;
-        if (beneficiary is not { } beneficiaryId || !beneficiaryId.Equals(withdrawingEntryId))
+        if (!stagesById.TryGetValue(match.StageId, out var stage))
+        {
+            throw new ApplicationFailureException(
+                $"Stage '{match.StageId}' was not loaded for match '{match.Id}'.",
+                ApplicationErrorCodes.StageNotFound);
+        }
+
+        if (stage.Status == StageStatus.Completed)
+        {
+            return;
+        }
+
+        var other = OtherParticipant(match, withdrawingEntryId);
+        if (other is not { } otherId
+            || competition.GetEntry(otherId).Status != EntryStatus.Withdrawn)
         {
             return;
         }
 
         match.CorrectMatchResult(ForfeitMatchResult.ForBothSides(), clock);
+    }
+
+    private static EntryId? OtherParticipant(Match match, EntryId withdrawingEntryId)
+    {
+        if (match.HomeEntryId is { } home && home.Equals(withdrawingEntryId))
+        {
+            return match.AwayEntryId;
+        }
+
+        if (match.AwayEntryId is { } away && away.Equals(withdrawingEntryId))
+        {
+            return match.HomeEntryId;
+        }
+
+        return null;
     }
 }

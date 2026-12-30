@@ -18,6 +18,25 @@ namespace MyClub.PlayUp.Domain.Tests.Stages;
 /// </summary>
 public sealed class ConfrontationTiePenaltyShootoutFactoryTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Create_rejects_when_only_one_side_of_the_return_leg_is_swapped(bool homeIsSwapped)
+    {
+        var outsider = EntryId.New();
+        var act = () => ConfrontationTiePenaltyShootoutFactory.Create(
+            TwoLegFormat(),
+            FirstLeg(new Score(1, 0)),
+            new ReturnLegShootoutCandidate(
+                homeIsSwapped ? _entryB : outsider,
+                homeIsSwapped ? outsider : _entryA,
+                new Score(1, 0),
+                false,
+                new PenaltyShootoutScore(5, 4)));
+
+        act.Should().Throw<DomainException>().WithMessage("*swap on the return leg*");
+    }
+
     private readonly EntryId _entryA = EntryId.New();
     private readonly EntryId _entryB = EntryId.New();
 

@@ -103,6 +103,20 @@ public static class StageOverviewAssembler
         var drawBracketLaunchFacts =
             StageDrawBracketLaunchClassifier.TryClassify(stage, draws, competitionStages);
 
+        var attachedMatches = actionContext.HasAttachedMatches;
+        bool? manualEntriesAddAllowed = null;
+        IReadOnlyList<Guid>? manualEntriesRemovableIds = null;
+        if (StructureOperationalExitEditGuard.DenialCode(stage, attachedMatches) is null
+            && StructureAppliedDrawPoolChangeGate.AllowsFreedSlotPoolChange(stage, draws))
+        {
+            manualEntriesAddAllowed = true;
+            manualEntriesRemovableIds =
+            [
+                .. StructureAppliedDrawPoolChangeGate.RemovableManualEntryIds(stage, draws)
+                    .Select(entryId => entryId.Value)
+            ];
+        }
+
         return new StageOverviewDto(
             stage.Id.Value,
             stage.CompetitionId.Value,
@@ -115,7 +129,9 @@ public static class StageOverviewAssembler
             groups,
             drawBracketLaunchFacts,
             DrawActionEvaluator.ReleaseCandidateDrawId(actionContext),
-            slotDrawDisplayMetrics);
+            slotDrawDisplayMetrics,
+            manualEntriesAddAllowed,
+            manualEntriesRemovableIds);
     }
 
     private static StageFixtureDto MapFixture(Fixture fixture) =>

@@ -82,4 +82,13 @@ public interface ICompetitionRepository
     /// </summary>
     /// <param name="competition">The competition to add.</param>
     void Add(Competition competition);
+
+    /// <summary>
+    /// Deletes a tracked competition with its stages, matches, draws, schedules and penalties.
+    /// Must run inside the competition's exclusive write: rows are removed immediately, in its transaction.
+    /// </summary>
+    /// <param name="competition">The competition to delete, loaded for update.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>A task that completes when the competition is queued for removal and its stored content is gone.</returns>
+    Task DeleteAsync(Competition competition, CancellationToken cancellationToken = default);
 }

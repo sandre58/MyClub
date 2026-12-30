@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.Persistence.Outbox;
 using MyClub.PlayUp.Infrastructure.Persistence.Repositories;
 using MyClub.PlayUp.Infrastructure.Tests.Common;
@@ -79,6 +80,38 @@ public sealed class CompetitionPersistenceTests
             loaded.Regulation.Should().Be(regulation);
             loaded.Regulation.MatchRules.ExtraTimePolicy.Should().NotBeNull();
             loaded.Regulation.MatchRules.PenaltyShootoutPolicy.Should().NotBeNull();
+        }
+    }
+
+    [Fact]
+    public async Task Non_strict_forfeit_scale_round_trips_on_competition_and_stageAsync()
+    {
+        var databaseName = Guid.NewGuid().ToString();
+        var regulation = new Regulation(
+            new EntryRules(2, 16),
+            new MatchRules(new MatchDuration(45, 2, 15), new AdministrativeResultPolicy(0, 3)),
+            SampleRegulations.Standard().StandingRules);
+        var competition = Competition.Create(new CompetitionName("Stored scale"), regulation, _clock);
+        var stage = Stage.Create(competition.Id, new StageName("Main"), regulation, _clock);
+        competition.AddStage(stage.Id, _clock);
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            new CompetitionRepository(context).Add(competition);
+            new StageRepository(context).Add(stage);
+            await ((IUnitOfWork)context).SaveChangesAsync();
+        }
+
+        await using (var context = PlayUpInMemory.CreateContext(databaseName))
+        {
+            var loadedCompetition = await new CompetitionRepository(context).GetByIdForUpdateAsync(competition.Id);
+            var loadedStage = await new StageRepository(context).GetByIdForUpdateAsync(stage.Id);
+            loadedCompetition.Should().NotBeNull();
+            loadedStage.Should().NotBeNull();
+            loadedCompetition.Regulation.MatchRules.AdministrativeResultPolicy.Should()
+                .Be(new AdministrativeResultPolicy(0, 3));
+            loadedStage.Regulation.MatchRules.AdministrativeResultPolicy.Should()
+                .Be(new AdministrativeResultPolicy(0, 3));
         }
     }
 

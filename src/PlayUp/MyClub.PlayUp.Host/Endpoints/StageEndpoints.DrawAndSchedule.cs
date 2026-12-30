@@ -164,8 +164,7 @@ internal static partial class StageEndpoints
                     result.RoundIndex,
                     result.CreatedMatches.Count,
                     [.. result.CreatedMatches.Select(match => match.Id.Value)],
-                    result.ByeEntryId?.Value,
-                    result.AlreadyComplete));
+                    result.ByeEntryId?.Value));
             });
 
         app.MapGet(

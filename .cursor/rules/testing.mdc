@@ -19,7 +19,7 @@ alwaysApply: false
 
 ## TestKit
 
-- Domain / Application situations → **`MyClub.PlayUp.TestKit`** (shared with Development).
+- Domain / Application situations → **`MyClub.PlayUp.TestKit`**.
 - Do not invent a parallel situation kit or pull Infrastructure into TestKit.
 
 ## Integration

@@ -17,7 +17,7 @@ using MyClub.PlayUp.Infrastructure.DependencyInjection;
 // Usage:
 //   --setup [--no-docker] [--no-run]
 //   --reset --templates ligue-1:prepared --scenarios groups:running
-//   --scenarios random:finished --seed 7
+//   --scenarios championship:finished --seed 7
 //   --list / --list-templates
 try
 {
@@ -71,18 +71,7 @@ static async Task RunAsync(string[] args)
 
     var mediaStorageRoot = DevRunnerMediaStorageRoot.Resolve(configuration);
 
-    var wantsRandom = options.Scenarios.Any(static s =>
-        string.Equals(s.Id, "random", StringComparison.OrdinalIgnoreCase));
-    var seed = options.Seed
-               ?? (wantsRandom
-                   ? Environment.TickCount
-                   : configuration.GetValue("PlayUp:Development:Seed", 42));
-    if (options.Seed is null && wantsRandom)
-    {
-#pragma warning disable CA1303
-        Console.WriteLine($"Using clock-derived seed={seed} for random scenario.");
-#pragma warning restore CA1303
-    }
+    var seed = options.Seed ?? configuration.GetValue("PlayUp:Development:Seed", 42);
 
     var workspace = new DevelopmentWorkspaceOptions { Seed = seed };
 

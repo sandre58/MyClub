@@ -89,7 +89,7 @@
     "discardConfirm": "Discard",
     "minimumTeams": "Minimum teams",
     "maximumTeams": "Maximum teams",
-    "forfeitScoreWarning": "Unusual forfeit score: the winner should score more than the loser.",
+    "forfeitScoreError": "The winner's goals must be strictly greater than the loser's.",
     "pointsBaremeWarning": "Unusual scale: expect Win ≥ Draw ≥ Loss.",
     "minutesSuffix": "min",
     "addCriterionPlaceholder": "Add a criterion…",

@@ -21,6 +21,8 @@ namespace MyClub.PlayUp.Application.Stages;
 /// Orchestrates Domain primitives only (AddMatchday / AddFixture / Match.Create / AttachMatch).
 /// Idempotent when expected pairs are already attached. Single round-robin coverage ignores
 /// home and away; double round-robin keeps directed legs distinct.
+/// Generation never books a team twice on a matchday and never moves an existing match
+/// (see <see cref="MatchdayPlacement"/>).
 /// Championship / Groups read <see cref="Stage.MatchGenerationFormat"/> (Single or Double Round-Robin + PairMirror).
 /// </remarks>
 public static class MaterializeMatches
@@ -281,29 +283,25 @@ public static class MaterializeMatches
         }
 
         EnsureMatchdays(stage, maxRounds, clock);
-        var matchdaysByIndex = stage.Matchdays.OrderBy(matchday => matchday.Number).ToList();
+        var placement = new MatchdayPlacement(stage, existing.Matches, clock);
 
         var created = new List<Match>();
         foreach (var rounds in perGroupRounds)
         {
-            for (var roundIndex = 0; roundIndex < rounds.Count; roundIndex++)
+            foreach (var (home, away) in rounds.SelectMany(round => round))
             {
-                var matchday = matchdaysByIndex[roundIndex];
-                foreach (var (home, away) in rounds[roundIndex])
+                var key = CoverageKey(home, away, stage.MatchGenerationFormat);
+                if (existing.Keys.Contains(key))
                 {
-                    var key = CoverageKey(home, away, stage.MatchGenerationFormat);
-                    if (existing.Keys.Contains(key))
-                    {
-                        continue;
-                    }
-
-                    var fixture = stage.AddFixture(matchday.Id, clock);
-                    var match = Match.Create(competition.Id, stage.Id, home, away, clock);
-                    stage.AttachMatch(fixture.Id, match.Id, 1, clock);
-                    created.Add(match);
-                    existing.Keys.Add(key);
-                    existing.Matches.Add(match);
+                    continue;
                 }
+
+                var fixture = stage.AddFixture(placement.Book(home, away).Id, clock);
+                var match = Match.Create(competition.Id, stage.Id, home, away, clock);
+                stage.AttachMatch(fixture.Id, match.Id, 1, clock);
+                created.Add(match);
+                existing.Keys.Add(key);
+                existing.Matches.Add(match);
             }
         }
 
@@ -336,27 +334,23 @@ public static class MaterializeMatches
         }
 
         EnsureMatchdays(stage, rounds.Count, clock);
-        var matchdaysByIndex = stage.Matchdays.OrderBy(matchday => matchday.Number).ToList();
+        var placement = new MatchdayPlacement(stage, existing.Matches, clock);
 
         var created = new List<Match>();
-        for (var roundIndex = 0; roundIndex < rounds.Count; roundIndex++)
+        foreach (var (home, away) in expectedPairs)
         {
-            var matchday = matchdaysByIndex[roundIndex];
-            foreach (var (home, away) in rounds[roundIndex])
+            var key = CoverageKey(home, away, stage.MatchGenerationFormat);
+            if (existing.Keys.Contains(key))
             {
-                var key = CoverageKey(home, away, stage.MatchGenerationFormat);
-                if (existing.Keys.Contains(key))
-                {
-                    continue;
-                }
-
-                var fixture = stage.AddFixture(matchday.Id, clock);
-                var match = Match.Create(competition.Id, stage.Id, home, away, clock);
-                stage.AttachMatch(fixture.Id, match.Id, 1, clock);
-                created.Add(match);
-                existing.Keys.Add(key);
-                existing.Matches.Add(match);
+                continue;
             }
+
+            var fixture = stage.AddFixture(placement.Book(home, away).Id, clock);
+            var match = Match.Create(competition.Id, stage.Id, home, away, clock);
+            stage.AttachMatch(fixture.Id, match.Id, 1, clock);
+            created.Add(match);
+            existing.Keys.Add(key);
+            existing.Matches.Add(match);
         }
 
         var attached = existing.Matches.Select(match => match.Id).ToArray();

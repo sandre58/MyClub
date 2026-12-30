@@ -15,6 +15,74 @@ namespace MyClub.PlayUp.Domain.Tests.Stages;
 
 public sealed class StageSlotLifecycleTests
 {
+    [Fact]
+    public void Prepare_rejects_a_stored_progression_to_a_missing_slot_of_the_same_stage()
+    {
+        var stage = CreateStageProgressingToItself(id => new PathDestination(id, "MISSING"));
+
+        var act = () => stage.Prepare(_clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotNotFound);
+    }
+
+    [Fact]
+    public void Prepare_accepts_a_stored_progression_to_an_existing_slot_of_the_same_stage()
+    {
+        var stage = CreateStageProgressingToItself(id => new PathDestination(id, "QF1-A"));
+
+        var act = () => stage.Prepare(_clock);
+
+        act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void Prepare_rejects_a_stored_progression_to_a_missing_group_of_the_same_stage()
+    {
+        var stage = CreateStageProgressingToItself(id => PathDestination.ForGroup(id, GroupId.New()));
+
+        var act = () => stage.Prepare(_clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.GroupNotFound);
+    }
+
+    [Fact]
+    public void Start_rejects_a_fixture_with_a_single_team()
+    {
+        var stage = Stage.Create(
+            CompetitionId.New(),
+            new StageName("Cup"),
+            SampleRegulations.Standard(),
+            _clock);
+        var round = stage.AddRound("QF", _clock);
+        stage.AddSlot("QF1-A");
+        stage.AddSlot("QF1-B");
+        stage.AddFixture(round.Id, _clock, "QF1-A", "QF1-B");
+        var a = EntryId.New();
+        stage.ReplaceManualEntries([a], _clock);
+        stage.AssignEntryToSlot("QF1-A", a, CompetitionStructureFixture.For(stage, stage), _clock);
+        stage.Prepare(_clock);
+
+        var act = () => stage.Start(_clock, []);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.NotReady);
+    }
+
+    // ReplaceProgressionRules refuses a destination on the source stage; only stored regulation can carry one.
+    private Stage CreateStageProgressingToItself(Func<StageId, PathDestination> destination)
+    {
+        var id = StageId.New();
+        var regulation = StageRegulation.MaterializeFrom(SampleRegulations.Standard())
+            .WithProgressionRules(
+                new ProgressionRules([new ProgressionPath("P1", ProgressionOutcome.Winner, destination(id))]));
+        var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), regulation, id, _clock);
+        var round = stage.AddRound("QF", _clock);
+        stage.AddSlot("QF1-A");
+        stage.AddSlot("QF1-B");
+        stage.ReplaceBracketPairs([new BracketPair("P1", "QF1-A", "QF1-B")]);
+        stage.AddFixture(round.Id, _clock, "QF1-A", "QF1-B", "P1");
+        return stage;
+    }
+
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 9, 18, 0, 0, TimeSpan.Zero));
 
     [Fact]

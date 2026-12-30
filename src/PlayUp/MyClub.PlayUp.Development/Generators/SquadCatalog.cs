@@ -31,9 +31,6 @@ public sealed class SquadCatalog
     /// <summary>Gets the shared catalog loaded from the Development assembly.</summary>
     public static SquadCatalog Instance => Shared.Value;
 
-    /// <summary>Gets the team display names that have a catalog overlay.</summary>
-    public IReadOnlyCollection<string> TeamNames => [.. _byDisplayName.Keys];
-
     /// <summary>
     /// Loads the embedded squad catalog from the given assembly.
     /// </summary>

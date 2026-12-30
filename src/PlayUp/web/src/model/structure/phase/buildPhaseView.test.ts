@@ -135,4 +135,49 @@ describe('buildPhaseView', () => {
     expect(refused.launchAllowed).toBe(false);
     expect(refused.blockPerformDrawCta).toBe(true);
   });
+
+  it('hides composition edit when a draw is applied and the server does not allow adding teams', () => {
+    const editable = phase({
+      actions: ['ReplaceManualEntries'],
+      formatKind: 'Cup',
+    });
+    expect(view(editable, [], appliedDrawOverview()).canComposeTeams).toBe(
+      false,
+    );
+  });
+
+  it('shows composition edit when a draw is applied and manualEntriesAddAllowed is true', () => {
+    const editable = phase({
+      actions: ['ReplaceManualEntries'],
+      formatKind: 'Cup',
+    });
+    expect(
+      view(editable, [], appliedDrawOverview({ manualEntriesAddAllowed: true }))
+        .canComposeTeams,
+    ).toBe(true);
+  });
 });
+
+function appliedDrawOverview(
+  overrides: Partial<StageOverview> = {},
+): StageOverview {
+  return {
+    id: 'stage-1',
+    competitionId: 'competition-1',
+    name: 'Phase',
+    status: 'Draft',
+    rounds: [],
+    slots: [],
+    draws: [
+      {
+        id: 'draw-1',
+        kind: 'Slot',
+        status: 'Published',
+        resolutionState: 'Resolved',
+        slotPlacements: [],
+        isApplied: true,
+      },
+    ],
+    ...overrides,
+  };
+}

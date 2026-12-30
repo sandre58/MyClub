@@ -86,4 +86,22 @@ public sealed class StandingMatchAssemblerTests
         standing.Rows.Single(row => row.EntryId.Equals(home)).GoalsFor.Should().Be(1);
         standing.Rows.Single(row => row.EntryId.Equals(away)).GoalsAgainst.Should().Be(1);
     }
+
+    [Theory]
+    [InlineData(ResultType.Forfeit)]
+    [InlineData(ResultType.WalkOver)]
+    public void Assemble_marks_an_equal_score_forfeit_or_walk_over_as_a_double_forfeit(ResultType type)
+    {
+        var home = EntryId.New();
+        var away = EntryId.New();
+        var match = Match.Create(CompetitionId.New(), StageId.New(), home, away, _clock);
+        match.Finish(new MatchResult(type, new Score(2, 2)), _clock);
+
+        var snapshots = StandingMatchAssembler.Assemble([match]);
+
+        snapshots.Should().ContainSingle();
+        snapshots[0].IsDoubleForfeit.Should().BeTrue();
+        snapshots[0].HomeGoals.Should().Be(2);
+        snapshots[0].AwayGoals.Should().Be(2);
+    }
 }

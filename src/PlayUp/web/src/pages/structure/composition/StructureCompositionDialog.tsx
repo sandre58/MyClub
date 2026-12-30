@@ -42,6 +42,13 @@ type StructureCompositionDialogProps = {
   reservedFromFeeds?: number;
   /** Focus search when opened via deep-link. */
   focusSearch?: boolean;
+  /**
+   * When true, saved teams absent from `manualEntriesRemovableIds` cannot be
+   * unchecked. Teams checked in this session stay uncheckable until save.
+   */
+  manualEntriesAddAllowed?: boolean;
+  /** Saved phase teams the server accepts removing in the freed-slot window. */
+  manualEntriesRemovableIds?: readonly string[];
 };
 
 type Row = {
@@ -138,6 +145,8 @@ export function StructureCompositionDialog({
   entries,
   reservedFromFeeds = 0,
   focusSearch = false,
+  manualEntriesAddAllowed = false,
+  manualEntriesRemovableIds = [],
 }: StructureCompositionDialogProps) {
   const { t } = useTranslation('structure');
   const { t: tCommon } = useTranslation('common');
@@ -286,10 +295,23 @@ export function StructureCompositionDialog({
 
   useClearMutationsOnOpen(open, saveMutation);
 
+  const removableIds = useMemo(
+    () => new Set(manualEntriesRemovableIds),
+    [manualEntriesRemovableIds],
+  );
+
+  const isSavedTeamLocked = (entryId: string) =>
+    manualEntriesAddAllowed &&
+    baseline.has(entryId) &&
+    !removableIds.has(entryId);
+
   const toggle = (entryId: string, currentlySelected: boolean) => {
     setSelected((prev) => {
       const next = new Set(prev);
       if (currentlySelected) {
+        if (isSavedTeamLocked(entryId)) {
+          return prev;
+        }
         next.delete(entryId);
         return next;
       }
@@ -471,7 +493,8 @@ export function StructureCompositionDialog({
             >
               {filtered.map((row) => {
                 const locked =
-                  !row.selected && atCapacity && affectationCap != null;
+                  (!row.selected && atCapacity && affectationCap != null) ||
+                  (row.selected && isSavedTeamLocked(row.entryId));
                 return (
                   <li key={row.entryId}>
                     <CompositionTeamRow

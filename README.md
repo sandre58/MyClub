@@ -87,7 +87,7 @@ src/
     ├── MyClub.PlayUp.Application/        # Use cases + ports + UseCaseExecutor (named methods)
     ├── MyClub.PlayUp.Infrastructure/     # PlayUpDbContext, AR mappings, migrations, PostgreSQL DI
     ├── MyClub.PlayUp.Host/               # Composition root · Minimal APIs
-    ├── MyClub.PlayUp.TestKit/            # Domain situations shared by tests and Development
+    ├── MyClub.PlayUp.TestKit/            # Domain situations shared by tests
     ├── MyClub.PlayUp.Development/        # Seeds and scenarios for local data
     ├── MyClub.PlayUp.DevRunner/          # CLI: local setup, reset and seed (not shipped with Host)
     └── web/                              # React SPA (Vite · TypeScript · TanStack Query)

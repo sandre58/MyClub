@@ -5,37 +5,64 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace MyClub.PlayUp.Application.Tests.Pipeline;
 
 /// <summary>
 /// Shared source scanner for <see cref="MyClub.PlayUp.Application.Pipeline.UseCaseExecutor"/> architecture tests.
 /// </summary>
+/// <remarks>
+/// The body of a public method includes the bodies of the non-public <c>UseCaseExecutor</c> methods it reaches,
+/// across all partial files, so that a save, a lock or a load made by a helper is attributed to its callers.
+/// Comments are not part of a body.
+/// </remarks>
 internal static class UseCaseExecutorPipelineMethodScanner
 {
-    public static IEnumerable<(string Name, string Body)> ExtractPublicMethods(string source)
+    private const string ExecutorTypeName = "UseCaseExecutor";
+
+    public static IReadOnlyList<PipelineMethod> LoadPublicMethods()
     {
-        var searchStart = 0;
-        const string memberPrefix = "\n    public ";
-        while (true)
-        {
-            var publicIndex = source.IndexOf(memberPrefix, searchStart, StringComparison.Ordinal);
-            if (publicIndex < 0)
-            {
-                yield break;
-            }
+        var sources = Directory.GetFiles(ResolvePipelineDirectory(), $"{ExecutorTypeName}*.cs")
+            .OrderBy(path => path, StringComparer.Ordinal)
+            .Select(path => (Path.GetFileName(path), File.ReadAllText(path)));
 
-            var cursor = publicIndex + memberPrefix.Length;
-            if (source.AsSpan(cursor).StartsWith("partial ", StringComparison.Ordinal) ||
-                !TryParseMethod(source, cursor, out var name, out var body, out var methodEnd))
-            {
-                searchStart = publicIndex + 1;
-                continue;
-            }
+        var methods = ExtractPublicMethods(sources);
+        methods.Should().NotBeEmpty("an architecture guard that inspects no method protects nothing");
+        return methods;
+    }
 
-            yield return (name, body);
-            searchStart = methodEnd;
-        }
+    public static IReadOnlyList<PipelineMethod> ExtractPublicMethods(
+        IEnumerable<(string FileName, string Source)> sources)
+    {
+        var declarations = sources
+            .SelectMany(source => CSharpSyntaxTree.ParseText(source.Source)
+                .GetRoot()
+                .DescendantNodes()
+                .OfType<ClassDeclarationSyntax>()
+                .Where(type => type.Identifier.ValueText == ExecutorTypeName)
+                .SelectMany(type => type.Members.OfType<MethodDeclarationSyntax>())
+                .Select(method => (source.FileName, Method: method)))
+            .ToArray();
+
+        var helpers = declarations
+            .Where(declaration => !IsPublic(declaration.Method))
+            .ToLookup(
+                declaration => declaration.Method.Identifier.ValueText,
+                declaration => declaration.Method,
+                StringComparer.Ordinal);
+
+        return
+        [
+            .. declarations
+                .Where(declaration => IsPublic(declaration.Method))
+                .Select(declaration => new PipelineMethod(
+                    declaration.Method.Identifier.ValueText,
+                    declaration.FileName,
+                    ExpandBody(declaration.Method, helpers)))
+        ];
     }
 
     public static string ResolvePipelineDirectory()
@@ -61,296 +88,50 @@ internal static class UseCaseExecutorPipelineMethodScanner
         throw new InvalidOperationException("Could not locate MyClub.slnx from test output directory.");
     }
 
-    private static bool TryParseMethod(
-        string source,
-        int cursor,
-        out string name,
-        out string body,
-        out int methodEnd)
+    private static bool IsPublic(MethodDeclarationSyntax method) => method.Modifiers.Any(SyntaxKind.PublicKeyword);
+
+    private static string ExpandBody(
+        MethodDeclarationSyntax method,
+        ILookup<string, MethodDeclarationSyntax> helpers)
     {
-        name = string.Empty;
-        body = string.Empty;
-        methodEnd = cursor;
-
-        if (source.AsSpan(cursor).StartsWith("async ", StringComparison.Ordinal))
+        var bodies = new List<string>();
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        var pending = new Queue<MethodDeclarationSyntax>([method]);
+        while (pending.TryDequeue(out var current))
         {
-            cursor += "async ".Length;
-        }
-
-        cursor = SkipReturnType(source, cursor);
-        cursor = SkipHorizontalWhitespace(source, cursor);
-        var nameStart = cursor;
-        while (cursor < source.Length && IsIdentifierChar(source[cursor]))
-        {
-            cursor++;
-        }
-
-        if (cursor == nameStart)
-        {
-            return false;
-        }
-
-        name = source[nameStart..cursor];
-        cursor = SkipHorizontalWhitespace(source, cursor);
-        if (cursor >= source.Length || source[cursor] != '(')
-        {
-            return false;
-        }
-
-        if (!TryFindMatchingDelimiter(source, cursor, '(', ')', out var afterParams))
-        {
-            return false;
-        }
-
-        cursor = SkipHorizontalWhitespace(source, afterParams);
-        if (cursor < source.Length && source.AsSpan(cursor).StartsWith("where ", StringComparison.Ordinal))
-        {
-            while (cursor < source.Length && source[cursor] != '{'
-                                          && !source.AsSpan(cursor).StartsWith("=>", StringComparison.Ordinal))
+            SyntaxNode? body = (SyntaxNode?)current.Body ?? current.ExpressionBody;
+            if (body is null)
             {
-                cursor++;
-            }
-        }
-
-        cursor = SkipHorizontalWhitespace(source, cursor);
-        if (cursor >= source.Length)
-        {
-            return false;
-        }
-
-        if (source.AsSpan(cursor).StartsWith("=>", StringComparison.Ordinal))
-        {
-            cursor += 2;
-            if (!TryFindExpressionBodyEnd(source, cursor, out methodEnd))
-            {
-                return false;
-            }
-
-            body = source[cursor..methodEnd];
-            methodEnd++;
-            return true;
-        }
-
-        if (source[cursor] != '{') return false;
-        if (!TryFindMatchingDelimiter(source, cursor, '{', '}', out methodEnd))
-        {
-            return false;
-        }
-
-        body = source[cursor..(methodEnd + 1)];
-        methodEnd++;
-        return true;
-    }
-
-    private static int SkipReturnType(string source, int cursor)
-    {
-        var angleDepth = 0;
-        while (cursor < source.Length)
-        {
-            var c = source[cursor];
-            if (c == '<')
-            {
-                angleDepth++;
-            }
-            else if (c == '>')
-            {
-                angleDepth--;
-            }
-            else if (angleDepth == 0 && char.IsWhiteSpace(c))
-            {
-                break;
-            }
-
-            cursor++;
-        }
-
-        return cursor;
-    }
-
-    private static int SkipHorizontalWhitespace(string source, int cursor)
-    {
-        while (cursor < source.Length && source[cursor] is ' ' or '\t')
-        {
-            cursor++;
-        }
-
-        if (cursor < source.Length && source[cursor] == '\r')
-        {
-            cursor++;
-        }
-
-        if (cursor < source.Length && source[cursor] == '\n')
-        {
-            cursor++;
-        }
-
-        while (cursor < source.Length && source[cursor] is ' ' or '\t')
-        {
-            cursor++;
-        }
-
-        return cursor;
-    }
-
-    private static bool IsIdentifierChar(char c) => char.IsLetterOrDigit(c) || c == '_';
-
-    private static bool TryFindMatchingDelimiter(
-        string source,
-        int openIndex,
-        char open,
-        char close,
-        out int closeIndex)
-    {
-        closeIndex = -1;
-        var depth = 0;
-        var inString = false;
-        var verbatim = false;
-        var escape = false;
-
-        for (var i = openIndex; i < source.Length; i++)
-        {
-            var c = source[i];
-            if (inString)
-            {
-                if (verbatim)
-                {
-                    switch (c)
-                    {
-                        case '"' when i + 1 < source.Length && source[i + 1] == '"':
-                            i++;
-                            continue;
-                        case '"':
-                            inString = false;
-                            verbatim = false;
-                            break;
-                    }
-                }
-                else if (escape)
-                {
-                    escape = false;
-                }
-                else
-                {
-                    switch (c)
-                    {
-                        case '\\':
-                            escape = true;
-                            break;
-                        case '"':
-                            inString = false;
-                            break;
-                    }
-                }
-
                 continue;
             }
 
-            switch (c)
+            bodies.Add(string.Concat(body.DescendantTokens().Select(token => token.Text)));
+            foreach (var name in body.DescendantNodes().OfType<SimpleNameSyntax>().Where(IsOwnMemberReference))
             {
-                case '@' when i + 1 < source.Length && source[i + 1] == '"':
-                    verbatim = true;
-                    inString = true;
-                    i++;
+                var helperName = name.Identifier.ValueText;
+                if (!visited.Add(helperName))
+                {
                     continue;
-                case '"':
-                    inString = true;
-                    continue;
-                case '\'':
-                    {
-                        i++;
-                        while (i < source.Length && source[i] != '\'')
-                        {
-                            if (source[i] == '\\' && i + 1 < source.Length)
-                            {
-                                i++;
-                            }
+                }
 
-                            i++;
-                        }
-
-                        continue;
-                    }
-            }
-
-            if (c == open)
-            {
-                depth++;
-            }
-            else if (c == close)
-            {
-                depth--;
-                if (depth != 0) continue;
-                closeIndex = i;
-                return true;
+                foreach (var helper in helpers[helperName])
+                {
+                    pending.Enqueue(helper);
+                }
             }
         }
 
-        return false;
+        return string.Join('\n', bodies);
     }
 
-    private static bool TryFindExpressionBodyEnd(string source, int cursor, out int endIndex)
-    {
-        endIndex = -1;
-        var depthParen = 0;
-        var depthAngle = 0;
-        var depthBracket = 0;
-        var inString = false;
-        var escape = false;
-
-        for (var i = cursor; i < source.Length; i++)
+    /// <summary>A bare or <c>this.</c> name: an invocation or a method group of the executor itself.</summary>
+    private static bool IsOwnMemberReference(SimpleNameSyntax name) =>
+        name.Parent switch
         {
-            var c = source[i];
-            if (inString)
-            {
-                if (escape)
-                {
-                    escape = false;
-                }
-                else
-                {
-                    switch (c)
-                    {
-                        case '\\':
-                            escape = true;
-                            break;
-                        case '"':
-                            inString = false;
-                            break;
-                    }
-                }
+            MemberAccessExpressionSyntax access when access.Name == name => access.Expression is ThisExpressionSyntax,
+            MemberBindingExpressionSyntax => false,
+            _ => true
+        };
 
-                continue;
-            }
-
-            switch (c)
-            {
-                case '"':
-                    inString = true;
-                    continue;
-                case '(':
-                    depthParen++;
-                    break;
-                case ')':
-                    depthParen--;
-                    break;
-                case '<':
-                    depthAngle++;
-                    break;
-                case '>':
-                    depthAngle--;
-                    break;
-                case '[':
-                    depthBracket++;
-                    break;
-                case ']':
-                    depthBracket--;
-                    break;
-                case ';' when depthParen == 0 && depthAngle == 0 && depthBracket == 0:
-                    endIndex = i;
-                    return true;
-            }
-        }
-
-        return false;
-    }
+    internal sealed record PipelineMethod(string Name, string FileName, string Body);
 }

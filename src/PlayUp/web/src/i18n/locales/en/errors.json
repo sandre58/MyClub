@@ -150,7 +150,6 @@
     "StructureNotMutable": "The structure can no longer be changed while the competition is in progress or closed.",
     "SwissRoundGenerationFailure": "Unable to generate the Swiss round.",
     "SwissRoundPreviewStale": "The round preview has changed in the meantime. Reload the preview, then try again.",
-    "SwissRoundAlreadyGenerated": "This round already exists. Reload the preview if you meant to replay it.",
     "SwissRoundOneRequiresCaseMaterialization": "Place the teams in the phase cases, then create the round 1 matches (create the matches from the cases).",
     "SwissPairIncomplete": "Complete both slots in the pair before creating its match.",
     "SwissCompositionSlotMismatch": "The composition does not match the teams in the cases.",
@@ -159,6 +158,7 @@
     "TieFormatRequired": "A tie format (TieFormat) is required."
   },
   "Competition": {
+    "DeletionNotAllowed": "This competition can no longer be deleted: it or one of its phases has started.",
     "DuplicateMember": "This player is already on the squad.",
     "DuplicateStage": "This phase is already attached.",
     "DuplicateTeam": "This team is already entered.",

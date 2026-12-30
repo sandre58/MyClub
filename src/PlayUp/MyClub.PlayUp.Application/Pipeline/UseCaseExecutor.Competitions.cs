@@ -181,6 +181,33 @@ public sealed partial class UseCaseExecutor
     }
 
     /// <summary>
+    /// Deletes a competition that has not started, with everything it owns. Domain owns preconditions.
+    /// Logos become unreferenced and are left to the media purge.
+    /// </summary>
+    /// <param name="competitionId">Competition identity.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task that completes when the competition is deleted.</returns>
+    public async Task DeleteCompetitionAsync(
+        CompetitionId competitionId,
+        CancellationToken cancellationToken = default)
+    {
+        await ExecuteOnCompetitionAsync(
+            competitionId,
+            async innerToken =>
+            {
+                var competition = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
+                var summaries = competition.StageIds.Count == 0
+                    ? []
+                    : await stages.ListSummariesReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
+                DeleteCompetition.Execute(competition, summaries.Select(summary => summary.Status), clock);
+                await competitions.DeleteAsync(competition, innerToken).ConfigureAwait(false);
+                await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
+            },
+            cancellationToken).ConfigureAwait(false);
+        LogCompetitionDeleted(logger, competitionId.Value);
+    }
+
+    /// <summary>
     /// Creates a Competition (bootstrap regulation), persists it, and returns <see cref="WorkspaceSummaryDto"/>.
     /// </summary>
     /// <param name="name">Display name.</param>

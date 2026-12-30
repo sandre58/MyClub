@@ -62,6 +62,12 @@ public static class DrawConsumptionConformance
             return true;
         }
 
+        if (draw is { Kind: DrawResolutionKind.Slot, Resolution.State: DrawResolutionState.Resolved }
+            && SlotResolutionDiverges(stage, draw.Resolution.SlotResults))
+        {
+            return true;
+        }
+
         var effectivePool = EffectiveEntryPool(stage);
 
         var resolutionEntries = draw.Kind switch
@@ -127,6 +133,16 @@ public static class DrawConsumptionConformance
 
         return false;
     }
+
+    /// <summary>
+    /// A drawn slot held by another team, or a drawn team already sitting in another placeable slot,
+    /// makes the resolution obsolete. A slot already holding its drawn team is not a divergence.
+    /// </summary>
+    private static bool SlotResolutionDiverges(Stage stage, IReadOnlyList<SlotDrawPlacement> resolution) =>
+        resolution.Any(placement => stage.FindSlot(placement.SlotKey) is { } slot
+            && (slot.EntryId is { } occupant
+                ? !occupant.Equals(placement.EntryId)
+                : stage.IsEntryOccupiedOnAnotherPlaceableSlot(placement.EntryId, slot.SlotKey)));
 
     private static HashSet<EntryId> EffectiveEntryPool(Stage stage)
     {

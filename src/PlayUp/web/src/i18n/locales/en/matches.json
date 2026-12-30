@@ -87,6 +87,7 @@
     "finishing": "Finishing…",
     "finishHint": "Records the official result and finishes the match.",
     "errorGoals": "Goals must be non-negative integers.",
+    "errorForfeitEqualScore": "A forfeit or walk-over must have an unequal score.",
     "errorShootout": "Enter both shootout scores.",
     "extraTimePlayed": "Extra time was played",
     "shootoutNeedsExtraTime": "The tie is level: extra time comes before the shootout.",

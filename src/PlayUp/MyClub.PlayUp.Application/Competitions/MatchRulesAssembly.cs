@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Application.Competitions;
@@ -48,7 +49,7 @@ public static class MatchRulesAssembly
         {
             return new MatchRules(
                 new MatchDuration(durationPerPeriod, numberOfPeriods, halfTimeDuration),
-                new AdministrativeResultPolicy(forfeitWinnerGoals, forfeitLoserGoals),
+                BuildAdministrativeResultPolicy(forfeitWinnerGoals, forfeitLoserGoals),
                 extraTime,
                 shootout);
         }
@@ -64,8 +65,27 @@ public static class MatchRulesAssembly
 
         return new MatchRules(
             new MatchDuration(durationPerPeriod, numberOfPeriods, halfTimeDuration),
-            new AdministrativeResultPolicy(forfeitWinnerGoals, forfeitLoserGoals),
+            BuildAdministrativeResultPolicy(forfeitWinnerGoals, forfeitLoserGoals),
             extraTime,
             shootout);
+    }
+
+    /// <summary>
+    /// Builds the forfeit scale. A stored scale is still readable when the winner does not outscore the loser;
+    /// a newly saved scale must award the winner strictly more goals.
+    /// </summary>
+    private static AdministrativeResultPolicy BuildAdministrativeResultPolicy(
+        int forfeitWinnerGoals,
+        int forfeitLoserGoals)
+    {
+        var policy = new AdministrativeResultPolicy(forfeitWinnerGoals, forfeitLoserGoals);
+        if (policy.ForfeitWinnerGoals <= policy.ForfeitLoserGoals)
+        {
+            throw new DomainException(
+                "Forfeit winner goals must be strictly greater than loser goals.",
+                RulesErrorCodes.AdministrativeResultPolicyInvalid);
+        }
+
+        return policy;
     }
 }

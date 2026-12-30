@@ -8,7 +8,10 @@ using Microsoft.EntityFrameworkCore;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Scheduling;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.Persistence.Accessors;
 using MyClub.PlayUp.Infrastructure.Persistence.Rows;
 
@@ -140,6 +143,41 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
         CompetitionStageIdsAccessor.MarkHydrated(competition);
     }
 
+    /// <inheritdoc />
+    public async Task DeleteAsync(Competition competition, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(competition);
+
+        var id = competition.Id;
+        var stages = context.Set<Stage>().Where(stage => stage.CompetitionId == id);
+        var matches = context.Set<Match>().Where(match => match.CompetitionId == id);
+
+        // Restrict foreign keys fix the order: placements and attachments hold matches, matches hold stages.
+        // Every other child row follows its parent through a database cascade.
+        await context.Set<StageSchedule>()
+            .Where(schedule => stages.Any(stage => stage.Id == schedule.Id))
+            .ExecuteDeleteAsync(cancellationToken)
+            .ConfigureAwait(false);
+        await context.Set<FixtureAttachmentRef>()
+            .Where(attachment => matches.Any(match => match.Id == attachment.MatchId))
+            .ExecuteDeleteAsync(cancellationToken)
+            .ConfigureAwait(false);
+        await matches.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await context.Set<CompetitionStageRef>()
+            .Where(row => row.CompetitionId == id)
+            .ExecuteDeleteAsync(cancellationToken)
+            .ConfigureAwait(false);
+        await stages.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+
+        // The stage rows loaded with the competition are gone: left tracked, they would be deleted twice.
+        foreach (var row in context.ChangeTracker.Entries<CompetitionStageRef>().ToList())
+        {
+            row.State = EntityState.Detached;
+        }
+
+        context.Set<Competition>().Remove(competition);
+    }
+
     private async Task<Competition?> LoadByIdAsync(
         CompetitionId id,
         bool trackChanges,
@@ -178,7 +216,12 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
         }
         else
         {
-            await HydrateCompetitionReadOnlySupplementAsync(id, competition, cancellationToken).ConfigureAwait(false);
+            var stillExists = await HydrateCompetitionReadOnlySupplementAsync(id, competition, cancellationToken)
+                .ConfigureAwait(false);
+            if (!stillExists)
+            {
+                return null;
+            }
         }
 
         return competition;
@@ -200,7 +243,7 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
         }
     }
 
-    private async Task HydrateCompetitionReadOnlySupplementAsync(
+    private async Task<bool> HydrateCompetitionReadOnlySupplementAsync(
         CompetitionId id,
         Competition competition,
         CancellationToken cancellationToken)
@@ -226,8 +269,14 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
                     }))
                     .ToList()
             })
-            .SingleAsync(cancellationToken)
+            .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
+
+        // Deleted between the two reads.
+        if (supplemental is null)
+        {
+            return false;
+        }
 
         CompetitionStageIdsAccessor.Hydrate(competition, supplemental.StageRefs.Select(row => row.StageId));
 
@@ -245,5 +294,7 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
                 .ToList();
             CompetitionDeclaredMembersAccessor.Hydrate(entry, orderedMembers);
         }
+
+        return true;
     }
 }
