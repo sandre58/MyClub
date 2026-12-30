@@ -131,7 +131,6 @@ describe('SwissNextRoundPreviewDialog', () => {
       createdCount: 4,
       attachedMatchIds: ['m1'],
       byeEntryId: 'e-bye',
-      alreadyComplete: false,
     });
     const user = userEvent.setup();
     const { onClose } = renderDialog();
@@ -275,7 +274,6 @@ describe('SwissNextRoundPreviewDialog', () => {
         createdCount: 4,
         attachedMatchIds: ['m1'],
         byeEntryId: 'e-bye',
-        alreadyComplete: false,
       });
     const user = userEvent.setup();
     renderDialog();
@@ -360,22 +358,41 @@ describe('SwissNextRoundPreviewDialog', () => {
     expect(screen.getByText('Team A')).toBeInTheDocument();
   });
 
-  it('closes on alreadyComplete success', async () => {
-    vi.mocked(getSwissNextRoundPreview).mockResolvedValue(readyPreview);
-    vi.mocked(generateNextSwissRound).mockResolvedValue({
-      roundIndex: 2,
-      createdCount: 0,
-      attachedMatchIds: [],
-      byeEntryId: null,
-      alreadyComplete: true,
-    });
+  it('shows blockers, not the stale notice, when the reload is not ready', async () => {
+    vi.mocked(getSwissNextRoundPreview)
+      .mockResolvedValueOnce(readyPreview)
+      .mockResolvedValueOnce({
+        ...readyPreview,
+        ready: false,
+        blockerCodes: ['SwissAwaitingRoundResults'],
+        pairs: [],
+        bye: null,
+        previewFingerprint: null,
+      });
+    vi.mocked(generateNextSwissRound).mockRejectedValue(
+      new ApiError(
+        409,
+        'failed',
+        'failed',
+        'Application.SwissRoundGenerationFailure',
+      ),
+    );
+    const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
     const user = userEvent.setup();
     const { onClose } = renderDialog();
 
     await screen.findByText('Team A');
+    invalidate.mockClear();
     await user.click(
       screen.getByRole('button', { name: /Créer le tour|Create round/i }),
     );
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
+
+    await screen.findByText(/résultats du tour en cours|current Swiss round/i);
+    expect(
+      screen.queryByText(/appariements ont changé|Pairings changed/i),
+    ).not.toBeInTheDocument();
+    await waitFor(() => expect(invalidate).toHaveBeenCalled());
+    expect(onClose).not.toHaveBeenCalled();
+    invalidate.mockRestore();
   });
 });
