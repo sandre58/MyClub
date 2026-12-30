@@ -33,6 +33,9 @@ internal static class ApplyFromDestination850Seeds
                 cancellationToken)
             .ConfigureAwait(false);
         await BuildCupInternalAdvanceAsync(context, cancellationToken).ConfigureAwait(false);
+        await BuildQualBlockedPrepAsync(context, cancellationToken).ConfigureAwait(false);
+        await BuildQualBlockedBannerAsync(context, cancellationToken).ConfigureAwait(false);
+        await BuildProgressionMixedBlockedAsync(context, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Groups 2×3 almost finished → Cup 4 · one group match left · qualification button hidden.</summary>
@@ -97,7 +100,7 @@ internal static class ApplyFromDestination850Seeds
         await seed.FocusStage(quarter).PlayPercentAsync(100, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>8-team cup · QF round fully played · intra-phase SF slots still empty.</summary>
+    /// <summary>8-team cup tree · entry round fully played · SF slots still empty · intra-phase advance pending.</summary>
     private static async Task BuildCupInternalAdvanceAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
         var seed = await CompetitionSeed
@@ -105,12 +108,98 @@ internal static class ApplyFromDestination850Seeds
             .ConfigureAwait(false);
         await seed.AddTeamsAsync(8, cancellationToken).ConfigureAwait(false);
         await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
-        await seed.ConfigureAsync(StructureIntent.Cup(8, "Coupe"), cancellationToken).ConfigureAwait(false);
+        await seed.ConfigureAsync(StructureIntent.CupTree(4, 3, false, "Coupe"), cancellationToken)
+            .ConfigureAwait(false);
         await seed.UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
         await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
         await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
+        await seed.MaterializeEntryRoundAsync(cancellationToken).ConfigureAwait(false);
         await seed.StartAsync(cancellationToken).ConfigureAwait(false);
-        await seed.PlayAsync(4, cancellationToken).ConfigureAwait(false);
+        await seed.PlayBracketPairsAsync(["P1", "P2", "P3", "P4"], cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Poule winner applied on a draft final slot · source result reversed · qualification blocked in prep.</summary>
+    private static async Task BuildQualBlockedPrepAsync(ScenarioContext context, CancellationToken cancellationToken)
+    {
+        var seed = await CompetitionSeed
+            .CreateAsync(context, ApplyFromDestination850RecetteNames.QualBlockedPrep, cancellationToken)
+            .ConfigureAwait(false);
+        await seed.AddTeamsAsync(2, cancellationToken).ConfigureAwait(false);
+        await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
+        await seed.ConfigureAsync(StructureIntent.Championship("Poule"), cancellationToken).ConfigureAwait(false);
+        var poule = seed.PrimaryStageId!.Value;
+        await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
+        var final = await seed.AddStageAsync(StructureIntent.Cup(2, "Finale"), cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(final).UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(poule).QualifyOverallToPlacesAsync(final, 1, 1, cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(poule).PrepareAsync(cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(poule).StartAsync(cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(poule).PlayScoreAsync(2, 0, cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(poule).ApplyQualificationAsync(cancellationToken).ConfigureAwait(false);
+        var winner = await seed.FocusStage(poule).FirstFinishedMatchWinnerAsync(cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(poule).ReverseResultOfAsync(winner, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Qualification applied on a running semi · poule result reversed · blocked inbound banner only.</summary>
+    private static async Task BuildQualBlockedBannerAsync(ScenarioContext context, CancellationToken cancellationToken)
+    {
+        var seed = await CompetitionSeed
+            .CreateAsync(context, ApplyFromDestination850RecetteNames.QualBlockedBanner, cancellationToken)
+            .ConfigureAwait(false);
+        await seed.AddTeamsAsync(4, cancellationToken).ConfigureAwait(false);
+        await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
+        await seed.ConfigureAsync(StructureIntent.Championship("Poule"), cancellationToken).ConfigureAwait(false);
+        var poule = seed.PrimaryStageId!.Value;
+        await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
+        var semi = await seed.AddStageAsync(StructureIntent.Cup(2, "Demi-finale"), cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(semi).UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(poule).QualifyOverallToPlacesAsync(semi, 1, 2, cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(poule).PrepareAsync(cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(poule).StartAsync(cancellationToken).ConfigureAwait(false);
+        for (var match = 0; match < 6; match++)
+        {
+            await seed.FocusStage(poule).PlayScoreAsync(2, 0, cancellationToken).ConfigureAwait(false);
+        }
+        await seed.FocusStage(poule).ApplyQualificationAsync(cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(semi).PrepareStageWithoutMatchesAsync(cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(semi).MaterializePairsAsync(1, cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(semi).StartStageAsync(cancellationToken).ConfigureAwait(false);
+        var winner = await seed.FocusStage(poule).FirstFinishedMatchWinnerAsync(cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(poule).ReverseResultOfAsync(winner, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>One QF progression applied then reversed · three other winners still applicable on the semi.</summary>
+    private static async Task BuildProgressionMixedBlockedAsync(
+        ScenarioContext context,
+        CancellationToken cancellationToken)
+    {
+        var seed = await CompetitionSeed
+            .CreateAsync(context, ApplyFromDestination850RecetteNames.ProgressionMixedBlocked, cancellationToken)
+            .ConfigureAwait(false);
+        await seed.AddTeamsAsync(8, cancellationToken).ConfigureAwait(false);
+        await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
+        await seed.ConfigureAsync(StructureIntent.Cup(8, "Quarts de finale"), cancellationToken).ConfigureAwait(false);
+        var quarter = seed.PrimaryStageId!.Value;
+        await seed.UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
+        await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
+        var semi = await seed.AddStageAsync(StructureIntent.Cup(4, "Demi-finales"), cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(semi).UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(quarter)
+            .RouteAsync([(ProgressionOutcome.Winner, semi)], cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(quarter).PrepareAsync(cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(quarter).StartAsync(cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(quarter).PlayPercentAsync(100, cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(quarter).ApplyDecidedProgressionsAsync(2, cancellationToken).ConfigureAwait(false);
+        var winner = await seed.FirstFinishedMatchWinnerAsync(cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(quarter).ReverseResultOfAsync(winner, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Poule finished once · semi Ready/Running with a planned match · qualification not applied.</summary>

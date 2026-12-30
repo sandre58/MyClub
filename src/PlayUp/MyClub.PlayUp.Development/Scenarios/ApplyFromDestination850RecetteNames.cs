@@ -19,4 +19,7 @@ public static class ApplyFromDestination850RecetteNames
     public const string ProgressionOverviewEntry = "RECETTE 850 — Progression (aperçu)";
     public const string ProgressionDestinationEntry = "RECETTE 850 — Progression (destination)";
     public const string CupInternalAdvance = "RECETTE 850 — Avancement interne coupe";
+    public const string QualBlockedPrep = "RECETTE 850 — Qualif bloquée (préparation)";
+    public const string QualBlockedBanner = "RECETTE 850 — Bandeau arrivées bloquées";
+    public const string ProgressionMixedBlocked = "RECETTE 850 — Progression mixte (applicable + bloquée)";
 }

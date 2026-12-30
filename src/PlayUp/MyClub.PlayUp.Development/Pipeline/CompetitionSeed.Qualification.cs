@@ -165,6 +165,41 @@ public sealed partial class CompetitionSeed
         return this;
     }
 
+    /// <summary>
+    /// Applies progression for the first <paramref name="count" /> decided fixtures of the current stage (bracket order).
+    /// </summary>
+    /// <param name="count">How many decided fixtures to apply.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> ApplyDecidedProgressionsAsync(
+        int count,
+        CancellationToken cancellationToken = default)
+    {
+        if (count <= 0)
+        {
+            return this;
+        }
+
+        var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+        var finished = (await StageMatchesAsync(cancellationToken).ConfigureAwait(false))
+            .Where(match => match.Status == MatchStatus.Finished)
+            .Select(match => match.Id)
+            .ToHashSet();
+        var decided = stage.Rounds
+            .OrderBy(round => round.CupTreeRoundNumber ?? int.MaxValue)
+            .SelectMany(round => round.Fixtures)
+            .Where(fixture => fixture.MatchIds.Count > 0 && fixture.MatchIds.All(finished.Contains))
+            .Select(fixture => fixture.Id)
+            .Take(count)
+            .ToArray();
+        foreach (var fixtureId in decided)
+        {
+            await _useCases.ApplyProgressionOutcomeAsync(stage.Id, fixtureId, cancellationToken).ConfigureAwait(false);
+        }
+
+        return this;
+    }
+
     /// <summary>Top <paramref name="positionFrom" />–<paramref name="positionTo" /> of each group → destination population.</summary>
     /// <param name="destinationStageId">Destination stage.</param>
     /// <param name="positionFrom">First qualifying rank.</param>

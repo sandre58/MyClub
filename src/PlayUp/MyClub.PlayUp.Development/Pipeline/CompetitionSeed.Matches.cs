@@ -176,6 +176,47 @@ public sealed partial class CompetitionSeed
     }
 
     /// <summary>
+    /// Materializes every eligible entry-round pair of the current knockout stage
+    /// (<c>MaterializeCupFromOccupiedSlots</c>, plan entire round).
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> MaterializeEntryRoundAsync(CancellationToken cancellationToken = default)
+    {
+        var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+        await _useCases.MaterializeCupFromOccupiedSlotsAsync(stage.Id, null, true, cancellationToken)
+            .ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>
+    /// Starts and finishes 2–0 the first leg of each bracket pair on the current knockout stage.
+    /// </summary>
+    /// <param name="pairKeys">Bracket pair keys in play order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> PlayBracketPairsAsync(
+        IReadOnlyList<string> pairKeys,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(pairKeys);
+        foreach (var pairKey in pairKeys)
+        {
+            var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+            var fixture = stage.FindFixtureByBracketPairKey(pairKey)
+                          ?? throw new InvalidOperationException($"Fixture '{pairKey}' not found.");
+            var matches = await StageMatchesAsync(cancellationToken).ConfigureAwait(false);
+            var match = matches.First(candidate => fixture.MatchIds.Contains(candidate.Id));
+            Tick(TimeSpan.FromHours(2));
+            await _useCases.StartMatchAsync(match.Id, cancellationToken).ConfigureAwait(false);
+            await _useCases.FinishMatchAsync(match.Id, ResultGenerator.Played(2, 0), cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return this;
+    }
+
+    /// <summary>
     /// Finishes every unplayed match of the current stage with the smaller entry id winning 2–0
     /// (<c>FinishMatch</c>). Ranking follows entry id order even when home and away are balanced.
     /// </summary>
@@ -250,6 +291,36 @@ public sealed partial class CompetitionSeed
         await _useCases.FinishMatchAsync(matchId, ResultGenerator.Played(1, 0), cancellationToken)
             .ConfigureAwait(false);
         return this;
+    }
+
+    /// <summary>
+    /// Reverses the score of the finished match of the current stage that <paramref name="entryId" /> won (the first one
+    /// in run-stable
+    /// order) (<c>CorrectMatchResult</c>): downstream qualification occupants become stale.
+    /// </summary>
+    /// <param name="entryId">Entry whose match is corrected.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    /// <summary>Entry id of the winner of the first finished match of the current stage.</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The winner.</returns>
+    public async Task<EntryId> FirstFinishedMatchWinnerAsync(CancellationToken cancellationToken = default)
+    {
+        var match = (await OrderedStageMatchesAsync(cancellationToken).ConfigureAwait(false))
+            .Select(row => row.Match)
+            .First(candidate => candidate.Status == MatchStatus.Finished);
+        var score = match.Result!.Score;
+        if (score.HomeGoals > score.AwayGoals)
+        {
+            return match.HomeEntryId!.Value;
+        }
+
+        if (score.AwayGoals > score.HomeGoals)
+        {
+            return match.AwayEntryId!.Value;
+        }
+
+        throw new InvalidOperationException("The first finished match has no winner.");
     }
 
     /// <summary>

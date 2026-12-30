@@ -23,7 +23,7 @@ public sealed class ApplyFromDestination850RecetteScenario : IScenario
 
     /// <inheritdoc />
     public string Description =>
-        "Qualification waiting, blocked, and inbound banners; progression to two destinations; internal cup advancement.";
+        "Qualification waiting, applicable/blocked inbound banners, and prep blocked qual; progression to two destinations, mixed applicable+blocked, and internal cup-tree advancement.";
 
     /// <inheritdoc />
     public ScenarioCategory Category => ScenarioCategory.Operational;
