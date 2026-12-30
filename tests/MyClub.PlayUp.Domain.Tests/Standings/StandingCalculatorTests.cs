@@ -534,6 +534,32 @@ public sealed class StandingCalculatorTests
         standing.Rows.Select(r => r.Position).Should().Equal(1, 2, 3);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Double_forfeit_awards_zero_points_and_a_loss_to_each_side(int lossPoints)
+    {
+        var rules = new StandingRules(new PointsPolicy(3, 1, lossPoints), [RankingCriterion.Points]);
+        var matches = new[] { new StandingMatch(_a, _b, 0, 0, isDoubleForfeit: true) };
+
+        var standing = StandingCalculator.Calculate([_a, _b], matches, rules);
+
+        standing.Rows.Should().OnlyContain(row =>
+            row.Played == 1 && row.Wins == 0 && row.Draws == 0 && row.Losses == 1 && row.Points == 0);
+    }
+
+    [Fact]
+    public void Played_nil_nil_remains_a_draw()
+    {
+        var rules = Rules(RankingCriterion.Points);
+        var matches = new[] { new StandingMatch(_a, _b, 0, 0) };
+
+        var standing = StandingCalculator.Calculate([_a, _b], matches, rules);
+
+        standing.Rows.Should().OnlyContain(row =>
+            row.Played == 1 && row.Draws == 1 && row.Losses == 0 && row.Points == 1);
+    }
+
     [Fact]
     public void Calculate_bye_adds_win_points_and_nothing_else()
     {

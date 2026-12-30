@@ -61,7 +61,7 @@ import {
 } from '../classements/standingCriteria';
 import '../regulation/regulation-shared.css';
 
-function forfeitScoreWarning(
+function forfeitScoreError(
   winner: number | null | undefined,
   loser: number | null | undefined,
   t: (key: string) => string,
@@ -70,7 +70,7 @@ function forfeitScoreWarning(
     return undefined;
   }
   if (winner <= loser) {
-    return t('editor.forfeitScoreWarning');
+    return t('editor.forfeitScoreError');
   }
   return undefined;
 }
@@ -203,11 +203,20 @@ export function MatchRulesDialog({
     stableMatchForm(baselineForm),
   );
   const isDirty = followFrame !== wasBound || (!followFrame && formDirty);
+  const forfeitError = forfeitScoreError(
+    form.forfeitWinnerGoals,
+    form.forfeitLoserGoals,
+    tReg,
+  );
+  const forfeitScoreInvalid = !followFrame && forfeitError != null;
+  const fieldsLocked = followFrame;
   /**
    * Bind when following and currently unbound.
    * Replace only when values changed — Domain unbinds Match parts solely on value delta.
    */
-  const canSave = followFrame ? canBind && !wasBound : canReplace && formDirty;
+  const canSave = followFrame
+    ? canBind && !wasBound
+    : canReplace && formDirty && !forfeitScoreInvalid;
 
   const {
     discardOpen,
@@ -257,13 +266,6 @@ export function MatchRulesDialog({
       }
       setForm((current) => ({ ...current, [key]: value }));
     };
-
-  const forfeitWarning = forfeitScoreWarning(
-    form.forfeitWinnerGoals,
-    form.forfeitLoserGoals,
-    tReg,
-  );
-  const fieldsLocked = followFrame;
 
   function requestSave() {
     if (mutation.isPending || !canSave) {
@@ -477,8 +479,8 @@ export function MatchRulesDialog({
                   <Field
                     label={tReg('editor.forfeitWinner')}
                     required
-                    message={forfeitWarning}
-                    messageTone={forfeitWarning ? 'warning' : 'hint'}
+                    message={forfeitError}
+                    messageTone={forfeitError ? 'error' : 'hint'}
                   >
                     <InputNumber
                       value={form.forfeitWinnerGoals ?? 3}
@@ -486,6 +488,7 @@ export function MatchRulesDialog({
                       max={20}
                       controlsLayout="split"
                       disabled={fieldsLocked}
+                      aria-label={tReg('editor.forfeitWinner')}
                       onChange={setNumber('forfeitWinnerGoals')}
                     />
                   </Field>
@@ -496,6 +499,7 @@ export function MatchRulesDialog({
                       max={20}
                       controlsLayout="split"
                       disabled={fieldsLocked}
+                      aria-label={tReg('editor.forfeitLoser')}
                       onChange={setNumber('forfeitLoserGoals')}
                     />
                   </Field>

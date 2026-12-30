@@ -61,11 +61,13 @@ public static class StandingMatchAssembler
                 continue;
             }
 
+            var finished = match.Result!;
             result.Add(new StandingMatch(
                 home,
                 away,
-                match.Result!.Score.HomeGoals,
-                match.Result.Score.AwayGoals));
+                finished.Score.HomeGoals,
+                finished.Score.AwayGoals,
+                IsDoubleForfeit(finished)));
         }
 
         return result;
@@ -94,6 +96,13 @@ public static class StandingMatchAssembler
         away = knownAway;
         return true;
     }
+
+    /// <summary>
+    /// An equal-score forfeit or walk-over is a double forfeit: each side loses and receives 0 points.
+    /// </summary>
+    private static bool IsDoubleForfeit(MatchResult result) =>
+        result.Type is ResultType.Forfeit or ResultType.WalkOver
+        && result.Score.HomeGoals == result.Score.AwayGoals;
 
     /// <summary>
     /// Entry identities that may feed a standing. An unknown side excludes the whole match.

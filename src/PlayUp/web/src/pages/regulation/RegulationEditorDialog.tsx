@@ -108,7 +108,7 @@ function stableForm(form: ReplaceRegulationRequest): ReplaceRegulationRequest {
   };
 }
 
-function forfeitScoreWarning(
+function forfeitScoreError(
   winner: number | null | undefined,
   loser: number | null | undefined,
   t: (key: string) => string,
@@ -117,7 +117,7 @@ function forfeitScoreWarning(
     return undefined;
   }
   if (winner <= loser) {
-    return t('editor.forfeitScoreWarning');
+    return t('editor.forfeitScoreError');
   }
   return undefined;
 }
@@ -372,11 +372,12 @@ export function RegulationEditorDialog({
   );
   // Validated instead of adjusted: a bound being typed must not move the other.
   const teamBoundsInvalid = form.minimumTeams > form.maximumTeams;
-  const forfeitWarning = forfeitScoreWarning(
+  const forfeitError = forfeitScoreError(
     form.forfeitWinnerGoals,
     form.forfeitLoserGoals,
     t,
   );
+  const forfeitScoreInvalid = forfeitError != null;
 
   const criteria = form.rankingCriteria ?? DEFAULT_RANKING_CRITERIA;
   const availableCriteria = useMemo(
@@ -398,7 +399,12 @@ export function RegulationEditorDialog({
   }
 
   function requestSave() {
-    if (mutation.isPending || !isDirty || teamBoundsInvalid) {
+    if (
+      mutation.isPending ||
+      !isDirty ||
+      teamBoundsInvalid ||
+      forfeitScoreInvalid
+    ) {
       return;
     }
     const preview = buildRegulationImpactPreview(
@@ -448,7 +454,12 @@ export function RegulationEditorDialog({
               type="submit"
               form={formId}
               variant="primary"
-              disabled={mutation.isPending || !isDirty || teamBoundsInvalid}
+              disabled={
+                mutation.isPending ||
+                !isDirty ||
+                teamBoundsInvalid ||
+                forfeitScoreInvalid
+              }
               icon={mutation.isPending ? undefined : <CheckIcon size="sm" />}
             >
               {mutation.isPending ? (
@@ -682,8 +693,8 @@ export function RegulationEditorDialog({
                     <Field
                       label={t('editor.forfeitWinner')}
                       required
-                      message={forfeitWarning}
-                      messageTone={forfeitWarning ? 'warning' : 'hint'}
+                      message={forfeitError}
+                      messageTone={forfeitError ? 'error' : 'hint'}
                     >
                       <InputNumber
                         value={form.forfeitWinnerGoals ?? 3}
