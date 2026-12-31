@@ -26,6 +26,7 @@ import { LabScrollbars } from './LabScrollbars';
 import { LabForm } from './LabForm';
 import { LabRegulation } from './LabRegulation';
 import { LabStructurePageHead } from './LabStructurePageHead';
+import { LabInboundArrivals } from './LabInboundArrivals';
 import { LabButton } from './LabButton';
 import { LabWait, type LabWaitKind } from './LabWait';
 import {
@@ -53,7 +54,8 @@ type LabView =
   | 'scrollbars'
   | 'form'
   | 'regulation'
-  | 'structure-pagehead';
+  | 'structure-pagehead'
+  | 'inbound-arrivals';
 
 /**
  * /design-lab — visual prototype for the competition-grid direction.
@@ -64,7 +66,7 @@ type LabView =
  */
 export function DesignLabPage() {
   useThemeRoot();
-  const [view, setView] = useState<LabView>('structure-pagehead');
+  const [view, setView] = useState<LabView>('inbound-arrivals');
   const [lifecycle, setLifecycle] = useState<LabLifecycle>('live');
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [chromeVp, setChromeVp] = useState<LabChromeVp>('desktop');
@@ -226,6 +228,7 @@ export function DesignLabPage() {
             ) : null}
             <main className="dlab-main ds-shell-workspace">
               {view === 'structure-pagehead' && <LabStructurePageHead />}
+              {view === 'inbound-arrivals' && <LabInboundArrivals />}
             </main>
           </div>
         </div>
@@ -251,6 +254,7 @@ const viewOptions: Array<{ key: LabView; label: string }> = [
   { key: 'form', label: 'Form' },
   { key: 'regulation', label: 'Règlement' },
   { key: 'structure-pagehead', label: 'Structure PageHead' },
+  { key: 'inbound-arrivals', label: 'Arrivées #850' },
 ];
 
 const waitKindOptions: Array<{ key: LabWaitKind; label: string }> = [
@@ -443,6 +447,12 @@ const labNavGroups: Array<{
         label: 'Structure',
         icon: StructureNavIcon,
         dest: 'structure-pagehead',
+      },
+      {
+        key: 'inbound-arrivals',
+        label: 'Arrivées #850',
+        icon: StructureNavIcon,
+        dest: 'inbound-arrivals',
       },
       {
         key: 'matches',
