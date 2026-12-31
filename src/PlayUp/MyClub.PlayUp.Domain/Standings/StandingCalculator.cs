@@ -84,7 +84,13 @@ public static class StandingCalculator
             })
             .ToList();
 
-        var ordered = Rank(rows, rules.RankingCriteria, matches, rules.Points, filter, rules.HeadToHeadMode);
+        var (ordered, completeTies) = Rank(
+            rows,
+            rules.RankingCriteria,
+            matches,
+            rules.Points,
+            filter,
+            rules.HeadToHeadMode);
         var result = new StandingRow[ordered.Count];
         for (var i = 0; i < ordered.Count; i++)
         {
@@ -101,7 +107,7 @@ public static class StandingCalculator
                 row.Points);
         }
 
-        return new Standing(result);
+        return new Standing(result, completeTies);
     }
 
     private static void ApplyByes(
@@ -178,7 +184,7 @@ public static class StandingCalculator
         }
     }
 
-    private static List<RankableRow> Rank(
+    private static (List<RankableRow> Ordered, IReadOnlyList<IReadOnlyList<EntryId>> CompleteTies) Rank(
         List<RankableRow> rows,
         IReadOnlyList<RankingCriterion> criteria,
         IReadOnlyList<StandingMatch> matches,
@@ -208,6 +214,7 @@ public static class StandingCalculator
         }
 
         var ordered = new List<RankableRow>(rows.Count);
+        var completeTies = new List<IReadOnlyList<EntryId>>();
         foreach (var group in groups)
         {
             if (group.Count <= 1)
@@ -216,10 +223,11 @@ public static class StandingCalculator
                 continue;
             }
 
+            completeTies.Add([.. group.Select(row => row.EntryId)]);
             ordered.AddRange(group.OrderBy(r => r.EntryId.Value));
         }
 
-        return ordered;
+        return (ordered, completeTies);
     }
 
     private static List<List<RankableRow>> PartitionByGlobalCriterion(

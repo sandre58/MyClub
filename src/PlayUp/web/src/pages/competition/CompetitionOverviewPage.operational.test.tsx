@@ -767,6 +767,184 @@ describe('CompetitionOverviewPage — En cours / Terminée', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('shows Cup Podium ranks 1 and 3 when rank 2 is omitted', async () => {
+    const a = 'cccccccc-cccc-cccc-cccc-ccccccccccc1';
+    const c = 'cccccccc-cccc-cccc-cccc-ccccccccccc3';
+    const d = 'cccccccc-cccc-cccc-cccc-ccccccccccc4';
+    vi.mocked(fetchCompetitionOverview).mockResolvedValue(
+      overviewView({
+        status: 'Completed',
+        cycleReading: { code: 'Completed' },
+        completionMode: 'Normal',
+        competitionOutcome: {
+          presentation: 'Podium',
+          places: [
+            { rank: 1, entryId: a, displayName: 'Champ' },
+            { rank: 3, entryId: c, displayName: 'Bronze' },
+            { rank: 4, entryId: d, displayName: 'Fourth' },
+          ],
+        },
+        constructionDimensions: {
+          ...overviewView().constructionDimensions,
+          structure: {
+            prominence: 'Condensed',
+            facts: { formatKind: 'Cup', roundCount: '2' },
+          },
+        },
+        operationalFocus: {
+          ...overviewView().operationalFocus,
+          standingCompact: null,
+          referenceStageGameRules: referenceStageGameRules({
+            formatKind: 'Cup',
+          }),
+        },
+      }),
+    );
+
+    renderOverviewPage();
+
+    const result = await screen.findByTestId('overview-outcome-podium');
+    expect(result).toHaveAttribute('data-presentation', 'Podium');
+    expect(screen.getByTestId(`overview-outcome-${a}`)).toHaveTextContent(/1/);
+    expect(screen.getByTestId(`overview-outcome-${a}`)).toHaveTextContent(
+      /Champ/,
+    );
+    expect(screen.getByTestId(`overview-outcome-${c}`)).toHaveTextContent(/3/);
+    expect(screen.getByTestId(`overview-outcome-${c}`)).toHaveTextContent(
+      /Bronze/,
+    );
+    expect(screen.queryByText('Runner')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId(`overview-outcome-${d}`),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows Cup Podium ranks 1 and 2 when rank 3 is omitted', async () => {
+    const a = 'dddddddd-dddd-dddd-dddd-ddddddddddd1';
+    const b = 'dddddddd-dddd-dddd-dddd-ddddddddddd2';
+    const d = 'dddddddd-dddd-dddd-dddd-ddddddddddd4';
+    vi.mocked(fetchCompetitionOverview).mockResolvedValue(
+      overviewView({
+        status: 'Completed',
+        cycleReading: { code: 'Completed' },
+        completionMode: 'Normal',
+        competitionOutcome: {
+          presentation: 'Podium',
+          places: [
+            { rank: 1, entryId: a, displayName: 'Champ' },
+            { rank: 2, entryId: b, displayName: 'Runner' },
+            { rank: 4, entryId: d, displayName: 'Fourth' },
+          ],
+        },
+        constructionDimensions: {
+          ...overviewView().constructionDimensions,
+          structure: {
+            prominence: 'Condensed',
+            facts: { formatKind: 'Cup', roundCount: '2' },
+          },
+        },
+        operationalFocus: {
+          ...overviewView().operationalFocus,
+          standingCompact: null,
+          referenceStageGameRules: referenceStageGameRules({
+            formatKind: 'Cup',
+          }),
+        },
+      }),
+    );
+
+    renderOverviewPage();
+
+    const result = await screen.findByTestId('overview-outcome-podium');
+    expect(result).toHaveAttribute('data-presentation', 'Podium');
+    expect(screen.getByTestId(`overview-outcome-${a}`)).toHaveTextContent(
+      /Champ/,
+    );
+    expect(screen.getByTestId(`overview-outcome-${b}`)).toHaveTextContent(/2/);
+    expect(screen.getByTestId(`overview-outcome-${b}`)).toHaveTextContent(
+      /Runner/,
+    );
+    expect(screen.queryByText('Bronze')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId(`overview-outcome-${d}`),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows Championship Winner when only one team is published', async () => {
+    const winner = 'abababab-abab-abab-abab-abababababa1';
+    vi.mocked(fetchCompetitionOverview).mockResolvedValue(
+      overviewView({
+        status: 'Completed',
+        cycleReading: { code: 'Completed' },
+        completionMode: 'Normal',
+        competitionOutcome: {
+          presentation: 'Winner',
+          places: [{ rank: 1, entryId: winner, displayName: 'Solo' }],
+        },
+        constructionDimensions: {
+          ...overviewView().constructionDimensions,
+          structure: {
+            prominence: 'Condensed',
+            facts: { formatKind: 'Championship' },
+          },
+        },
+        operationalFocus: {
+          ...overviewView().operationalFocus,
+          standingCompact: null,
+          referenceStageGameRules: referenceStageGameRules(),
+        },
+      }),
+    );
+
+    renderOverviewPage();
+
+    const result = await screen.findByTestId('overview-outcome-podium');
+    expect(result).toHaveAttribute('data-presentation', 'Winner');
+    expect(screen.getByTestId(`overview-outcome-${winner}`)).toHaveTextContent(
+      /Solo/,
+    );
+    expect(screen.getByTestId(`overview-outcome-${winner}`)).toHaveTextContent(
+      /Vainqueur/,
+    );
+  });
+
+  it('hides Résultat when a complete tie or withdrawn winner leaves no outcome', async () => {
+    vi.mocked(fetchCompetitionOverview).mockResolvedValue(
+      overviewView({
+        status: 'Completed',
+        cycleReading: { code: 'Completed' },
+        completionMode: 'Normal',
+        competitionOutcome: null,
+        constructionDimensions: {
+          ...overviewView().constructionDimensions,
+          structure: {
+            prominence: 'Condensed',
+            facts: { formatKind: 'Championship' },
+          },
+        },
+        operationalFocus: {
+          ...overviewView().operationalFocus,
+          standingCompact: null,
+          referenceStageGameRules: referenceStageGameRules(),
+        },
+      }),
+    );
+
+    renderOverviewPage();
+
+    expect(
+      await screen.findByTestId('overview-region-config'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Résultat' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('overview-outcome-podium'),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Champion')).not.toBeInTheDocument();
+    expect(screen.queryByText('Vainqueur')).not.toBeInTheDocument();
+  });
+
   it('hides Résultat when Terminée has no CompetitionOutcome (Abandoned / Groups-only)', async () => {
     vi.mocked(fetchCompetitionOverview).mockResolvedValue(
       overviewView({

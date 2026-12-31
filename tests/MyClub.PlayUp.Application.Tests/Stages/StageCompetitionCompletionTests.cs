@@ -373,7 +373,10 @@ public sealed class StageCompetitionCompletionTests
             new Dictionary<StageId, StageStandingPenalties>());
 
         var after = Assemble(scenario);
-        after.CompetitionOutcome!.Places.Select(place => place.DisplayName)
+        after.CompetitionOutcome.Should().BeNull();
+        after.OperationalFocus.StandingCompact!.Tables
+            .SelectMany(table => table.Rows)
+            .Select(row => row.DisplayName)
             .Should().NotEqual(beforeNames);
     }
 
@@ -396,7 +399,11 @@ public sealed class StageCompetitionCompletionTests
             scenario.MatchesByStage,
             new Dictionary<StageId, StageStandingPenalties>());
 
-        Assemble(scenario).CompetitionOutcome!.Places.Select(place => place.DisplayName)
+        var after = Assemble(scenario);
+        after.CompetitionOutcome.Should().BeNull();
+        after.OperationalFocus.StandingCompact!.Tables
+            .SelectMany(table => table.Rows)
+            .Select(row => row.DisplayName)
             .Should().Equal(before);
     }
 

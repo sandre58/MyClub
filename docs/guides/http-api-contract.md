@@ -219,14 +219,22 @@ Contract notes:
 - `competitionOutcome`: derived final placements for Terminée Résultat surface (Read only — not Domain persistence).
   - Shape: `{ places: [{ rank, entryId, displayName }, …], presentation: "Winner" | "Podium" }` — **only determined** placements (gaps allowed; missing ranks are **not** invented).
   - `presentation` is a **Host UX hint** (not Domain): `Winner` = hero vainqueur; `Podium` = Top-3 mise en scène. Independent of `standingCompact`.
+  - A played match is a finished `Played` result with both teams known. Forfeit, walk-over, double forfeit, organizer `Administrative` result, cancelled match, and Swiss bye do not count.
+  - Withdrawn teams stay in the standings and are omitted from `competitionOutcome`.
   - Projection asks *which truth sources determine final placements for this competition?* — not a blind Standing ∪ awards merge:
     1. If any stage has `FinalRankingRules` and decided fixtures → places from `ResolveFinalRankings` (Cup / classification / consolantes).
-       - Ranks 1+2+3 present with unique rank 1 → `Podium` (e.g. World Cup Final+Bronze).
+       - Presentation is computed on the awarded places before withdrawn teams are omitted.
+       - Unique rank 1 with ranks 2 and 3 present → `Podium` (e.g. World Cup Final+Bronze). After a withdrawal, `Podium` stays while rank 2 or rank 3 remains; if both are omitted, presentation becomes `Winner`.
        - Unique rank 1 without full Top-3 → `Winner` (e.g. Cup final only).
-       - No unique rank 1 → `null` (no fake champion).
-    2. Else if format is `Championship` or `Swiss` → Overall Standing of ReferenceStage + `presentation: Podium`.
-    3. Else `null` (e.g. Groups-only without global ranking rule; Cup without FinalRankingRules).
-  - Also `null` when: not Completed/Archived · `completionMode = Abandoned` · no presentable Result.
+       - No unique rank 1, withdrawn winner, or no played match in the competition → `null` (no fake champion). Award places that become unpresentable do not fall back to Standing.
+       - Remaining teams keep their awarded ranks; omitted ranks are not filled.
+    2. Else if format is `Championship` or `Swiss` → Overall Standing of ReferenceStage, withdrawn teams omitted, remaining teams renumbered from 1.
+       - No played match in the reference phase, no eligible team, or a complete tie for first place → `null`.
+       - A complete tie is counted only when at least two eligible teams remain in the same group after every ranking criterion.
+       - Publication stops before the first such tie among the places that would occupy ranks 1–3, including a tie between the third and fourth eligible teams.
+       - One published team → `Winner`. Two or more published teams → `Podium`.
+    3. Else `null` (e.g. Groups-only without global ranking rule; Cup without FinalRankingRules; Groups followed by a final Championship).
+  - Also `null` when: not Completed/Archived · `completionMode = Abandoned` · `completionMode = Administrative` · no presentable Result.
   - SPA Résultat consumes `presentation` + `places`; **Classement** Terminée uses `standingCompact` when projected (independent). Classements nav remains full consultation.
 - No `label` / `reason` / `summary` / cycle `note` fields — SPA i18n owns copy (`source` + `params` → reason templates; `impactCode` → impact copy).
 - Situation identity = `source` + `targetType` + `targetId` (stable; not translated text).
