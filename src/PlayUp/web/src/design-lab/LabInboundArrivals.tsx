@@ -285,6 +285,7 @@ export function LabInboundArrivals() {
       </header>
 
       <section
+        id="dlab-inbound-section-prep-a"
         className="dlab-inbound__section"
         aria-labelledby="dlab-inbound-prep-a"
       >
@@ -305,6 +306,7 @@ export function LabInboundArrivals() {
       </section>
 
       <section
+        id="dlab-inbound-section-prep-b"
         className="dlab-inbound__section"
         aria-labelledby="dlab-inbound-prep-b"
       >
@@ -325,6 +327,7 @@ export function LabInboundArrivals() {
       </section>
 
       <section
+        id="dlab-inbound-section-live"
         className="dlab-inbound__section"
         aria-labelledby="dlab-inbound-live"
       >
@@ -346,6 +349,7 @@ export function LabInboundArrivals() {
       </section>
 
       <section
+        id="dlab-inbound-section-mobile"
         className="dlab-inbound__section"
         aria-labelledby="dlab-inbound-mobile"
       >
@@ -361,14 +365,23 @@ export function LabInboundArrivals() {
       </section>
 
       <section
+        id="dlab-inbound-section-badges"
         className="dlab-inbound__section"
-        aria-labelledby="dlab-inbound-perime"
+        aria-labelledby="dlab-inbound-badges-heading"
       >
-        <h2 id="dlab-inbound-perime" className="ds-heading">
-          Référence — badge équipe Périmé
+        <h2 id="dlab-inbound-badges-heading" className="ds-heading">
+          Badges d&apos;état + référence Périmé
         </h2>
+        <p className="dlab-inbound__caption">
+          Bandeau des cinq états d&apos;arrivée et contraste avec le badge
+          fraîcheur équipe.
+        </p>
         <div className="dlab-inbound__specimen">
-          <PerimeReference />
+          <p className="dlab-inbound-eyebrow">États d&apos;arrivée amont</p>
+          <AllStatesStrip />
+          <div className="dlab-inbound__specimen-gap">
+            <PerimeReference />
+          </div>
         </div>
       </section>
     </div>

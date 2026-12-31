@@ -47,6 +47,10 @@
     min-width: 0;
   }
 
+  .dlab-inbound__specimen-gap {
+    margin-top: var(--space-16);
+  }
+
   .dlab-inbound__phone-frame {
     width: 100%;
     max-width: 390px;
