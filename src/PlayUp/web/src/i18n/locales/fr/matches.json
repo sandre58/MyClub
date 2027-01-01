@@ -172,7 +172,7 @@
     "assisterNone": "Aucun",
     "addAction": "Enregistrer le but",
     "adding": "Enregistrement…",
-    "runningScoreDesync": "La modification du but est enregistrée, mais la mise à jour du score live a échoué. Vérifiez le score et corrigez-le si besoin."
+    "runningScoreDesync": "La modification du but est enregistrée, mais la mise à jour du score live a échoué. Ne la ressaisissez pas : vérifiez le score et corrigez-le si besoin."
   },
   "subs": {
     "heading": "Remplacements",

@@ -31,7 +31,7 @@ import {
 import {
   forgetOtherMatchReads,
   invalidateAfterMatchMutation,
-  isRunningScoreChanged,
+  isMatchConflict,
 } from './matchInvalidation';
 import { MatchResultForm } from './MatchResultForm';
 import { useMatchNotFoundHandler } from './matchNotFoundNavigation';
@@ -100,10 +100,10 @@ function MatchDetailView({
     onError: onMatchNotFound,
   });
 
-  // A refusal for an outdated score reloads the match, so the next try starts from it.
+  // A conflict reloads the match: the score or the status on screen is out of date.
   const onScoreWriteError = (error: unknown) => {
     onMatchNotFound(error);
-    if (isRunningScoreChanged(error)) {
+    if (isMatchConflict(error)) {
       return invalidateAfterMatchMutation(queryClient, data);
     }
   };
@@ -173,11 +173,12 @@ function MatchDetailView({
   const runningPrefill = displayedRunningScore(data);
 
   const kickoffParts = formatKickoffParts(data.scheduledAt, i18n.language);
+  const writeScore = (score: MatchScore) => {
+    finishMutation.reset();
+    runningScoreMutation.mutate({ score, expected: runningPrefill });
+  };
   const stepScore = (side: 'Home' | 'Away', delta: 1 | -1) =>
-    runningScoreMutation.mutate({
-      score: adjustRunningScore(data.runningScore, side, delta),
-      expected: runningPrefill,
-    });
+    writeScore(adjustRunningScore(data.runningScore, side, delta));
 
   return (
     <div className="ds-page">
@@ -311,12 +312,7 @@ function MatchDetailView({
                 awayName={awayName}
                 defaultScore={runningPrefill}
                 pending={runningScoreMutation.isPending}
-                onSubmit={(score) =>
-                  runningScoreMutation.mutate({
-                    score,
-                    expected: runningPrefill,
-                  })
-                }
+                onSubmit={writeScore}
               />
             </section>
           )}
@@ -350,13 +346,14 @@ function MatchDetailView({
                 submitLabel={t('detail.finish')}
                 pendingLabel={t('detail.finishing')}
                 hint={t('detail.finishHint')}
-                onSubmit={(request) =>
+                onSubmit={(request) => {
+                  runningScoreMutation.reset();
                   finishMutation.mutate(
                     data.status === 'Live'
                       ? { ...request, expectedRunningScore: runningPrefill }
                       : request,
-                  )
-                }
+                  );
+                }}
               />
             </section>
           )}

@@ -423,6 +423,57 @@ describe('MatchPage', () => {
     },
   );
 
+  it('Live: a score step is sent with the score on screen', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchMatchDetail).mockResolvedValue(
+      baseMatch({
+        status: 'Live',
+        hasObservedLive: true,
+        runningScore: { homeGoals: 2, awayGoals: 1 },
+      }),
+    );
+
+    renderMatchPage();
+    await user.click(await screen.findByRole('button', { name: 'But Alpha' }));
+
+    await waitFor(() => {
+      expect(setRunningScore).toHaveBeenCalledWith(
+        matchId,
+        { homeGoals: 3, awayGoals: 1 },
+        { homeGoals: 2, awayGoals: 1 },
+      );
+    });
+  });
+
+  it('Live: a match finished elsewhere is reloaded on the refused write', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchMatchDetail)
+      .mockResolvedValueOnce(
+        baseMatch({
+          status: 'Live',
+          hasObservedLive: true,
+          runningScore: { homeGoals: 0, awayGoals: 0 },
+        }),
+      )
+      .mockResolvedValue(
+        baseMatch({ status: 'Finished', hasObservedLive: true }),
+      );
+    vi.mocked(finishMatch).mockRejectedValue(
+      new ApiError(409, 'Conflict', undefined, 'Match.ResultAlreadyRecorded'),
+    );
+
+    renderMatchPage();
+    await user.click(
+      await screen.findByRole('button', { name: 'Terminer le match' }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('button', { name: 'Terminer le match' }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
   it('successful Start refetches and shows Live', async () => {
     const user = userEvent.setup();
     const fetchMatch = vi.mocked(fetchMatchDetail);

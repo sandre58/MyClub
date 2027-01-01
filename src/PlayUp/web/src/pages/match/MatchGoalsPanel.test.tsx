@@ -272,6 +272,44 @@ describe('MatchPage goals', () => {
     ).toBeInTheDocument();
   });
 
+  it('Live: a goal whose score update is refused as outdated warns against entering it again', async () => {
+    const user = userEvent.setup();
+    vi.mocked(setRunningScore).mockRejectedValue(
+      new ApiError(
+        409,
+        'Conflict',
+        undefined,
+        'Application.RunningScoreChanged',
+      ),
+    );
+    vi.mocked(fetchMatchDetail).mockResolvedValue(
+      baseMatch({
+        status: 'Live',
+        hasObservedLive: true,
+        runningScore: { homeGoals: 0, awayGoals: 0 },
+      }),
+    );
+
+    renderMatchPage();
+
+    const goalsHeading = await screen.findByRole('heading', { name: 'Buts' });
+    const goalsPanel = goalsHeading.closest('section') as HTMLElement;
+    await user.selectOptions(
+      within(goalsPanel).getByLabelText(/Buteur/i),
+      dupontId,
+    );
+    await user.click(
+      within(goalsPanel).getByRole('button', { name: 'Enregistrer le but' }),
+    );
+
+    expect(
+      await within(goalsPanel).findByText(/Ne la ressaisissez pas/i),
+    ).toBeInTheDocument();
+    expect(
+      within(goalsPanel).queryByText(/sur un autre écran/i),
+    ).not.toBeInTheDocument();
+  });
+
   it('Live: if RunningScore fails after RecordGoal, shows desync and still lists goal', async () => {
     const user = userEvent.setup();
     vi.mocked(setRunningScore).mockRejectedValue(

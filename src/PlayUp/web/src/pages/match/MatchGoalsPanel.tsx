@@ -29,7 +29,10 @@ import {
   canMutateRecordedGoals,
   displayedRunningScore,
 } from './matchGoalsHelpers';
-import { invalidateAfterMatchMutation } from './matchInvalidation';
+import {
+  invalidateAfterMatchMutation,
+  isRunningScoreChanged,
+} from './matchInvalidation';
 import { useMatchNotFoundHandler } from './matchNotFoundNavigation';
 
 /**
@@ -310,7 +313,9 @@ export function MatchGoalsPanel({ match }: { match: MatchDetail }) {
               <p className="ds-notice ds-notice--warning" role="status">
                 {t('goals.runningScoreDesync')}
               </p>
-              <MutationError error={runningScoreError} />
+              {!isRunningScoreChanged(runningScoreError) && (
+                <MutationError error={runningScoreError} />
+              )}
             </>
           )}
         </div>
