@@ -48,7 +48,10 @@ import {
   inboundFeeds,
   outboundFeeds,
 } from '../composition/structurePhaseFeeds';
-import { compositionQualifierFeedGroups } from '../composition/structureCompositionQualifierFeeds';
+import {
+  compositionQualifierFeedGroups,
+  withInboundQualifierGroups,
+} from '../composition/structureCompositionQualifierFeeds';
 import {
   hasCompositionTeamsInboundMerge,
   inboundEntryProvenanceByEntryId,
@@ -60,6 +63,7 @@ import {
   resolveCompositionResolvedSeatCount,
   resolveCompositionTeamsGaugeVariant,
 } from '../composition/compositionBandGauge';
+import { announcedArrivalCounts } from '../composition/inboundSourceState';
 import { listComposedManualEntries } from '../composition/composedManualEntries';
 import {
   hasEngagedTeamsSectionContent,
@@ -174,10 +178,13 @@ export function buildPhaseView({
     t,
     intentFallbackGroups: feedGroups,
   });
-  const qualifiersPanelGroups =
+  const qualifiersPanelGroups = withInboundQualifierGroups(
     compositionQualifierGroups.length > 0
       ? compositionQualifierGroups
-      : feedGroups;
+      : feedGroups,
+    stage,
+    data.stages,
+  );
   // Places N meter / Affectation reserve: Qual + Prog (Population and Place).
   // Place fills occupy capacity even though they skip the Population set.
   const populationFeedVolume = stage.inboundPopulationCount ?? 0;
@@ -243,6 +250,8 @@ export function buildPhaseView({
     stage.inboundComposition?.configuredVolume ??
     feedGroups.reduce((sum, group) => sum + group.volume, 0);
   const qualifiersResolvedCount = resolveCompositionResolvedSeatCount(stage);
+  const qualifiersKnownCount =
+    qualifiersResolvedCount + announcedArrivalCounts(stage).unresolved;
   const drawReadinessChecklist =
     !isCompletedStage && drawGateReady && (showDrawCta || showActivateDrawCta)
       ? resolveDrawReadinessChecklist({
@@ -576,7 +585,7 @@ export function buildPhaseView({
     launchAllowed,
     createBlockedReason,
     qualifiersConfiguredVolume,
-    qualifiersResolvedCount,
+    qualifiersKnownCount,
     drawReadinessChecklist,
     qualifiersInboundReady,
     createBlockedShort,

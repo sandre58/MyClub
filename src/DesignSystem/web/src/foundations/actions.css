@@ -111,9 +111,18 @@
   gap: var(--space-8);
 }
 
-.ds-btn--sm svg {
+.ds-btn--sm svg,
+.ds-btn--xs svg {
   width: var(--icon-size-sm);
   height: var(--icon-size-sm);
+}
+
+/* Inline action on a caption-sized text line. */
+.ds-btn--xs {
+  min-height: 1.75rem;
+  padding: 0 var(--space-8);
+  font-size: var(--text-caption);
+  gap: var(--space-4);
 }
 
 .ds-btn--destructive {

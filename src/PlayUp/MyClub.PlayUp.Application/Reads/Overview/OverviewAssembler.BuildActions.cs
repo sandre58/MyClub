@@ -22,7 +22,6 @@ public static partial class OverviewAssembler
         IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
         StructureViewDto structureView,
-        NeedsAttentionDto attention,
         CompletionAnalysis? completion,
         Dictionary<Guid, Guid> fixtureToMatch,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
@@ -62,9 +61,7 @@ public static partial class OverviewAssembler
             actions,
             competition,
             stages,
-            drawsByStage,
             matchesByStage,
-            attention,
             completion,
             fixtureToMatch,
             penaltiesByStage);
@@ -300,9 +297,7 @@ public static partial class OverviewAssembler
         List<OverviewActionDto> actions,
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
-        NeedsAttentionDto attention,
         CompletionAnalysis? completion,
         Dictionary<Guid, Guid> fixtureToMatch,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
@@ -335,35 +330,15 @@ public static partial class OverviewAssembler
                 MatchId: match.Id.Value));
         }
 
-        foreach (var item in attention.Items)
+        foreach (var action in ProgressionApplyOpportunity.OverviewActions(
+                     stages,
+                     ProgressionApplyOpportunity.EvaluateAll(
+                         competition,
+                         stages,
+                         MatchAttentionSlice.FromSummaryRows(matchesByStage)),
+                     fixtureToMatch))
         {
-            switch (item.Source)
-            {
-                case NeedsAttentionAssembler.SourceProgressionPending
-                    or NeedsAttentionAssembler.SourceProgressionConflict:
-                    {
-                        if (ProgressionDestinationIsCompleted(item, stages))
-                        {
-                            break;
-                        }
-
-                        var fixtureId = ResolveMaterializedFixtureIdForAttentionItem(item, stages);
-                        Guid? matchId =
-                            fixtureId is not null && fixtureToMatch.TryGetValue(fixtureId.Value, out var mid)
-                                ? mid
-                                : null;
-                        var stageId = fixtureId is not null
-                            ? FindStageIdForFixture(stages, fixtureId.Value)
-                            : ResolveStageIdFromAttention(item, stages, drawsByStage);
-                        actions.Add(new OverviewActionDto(
-                            ActionApplyProgression,
-                            false,
-                            stageId,
-                            MatchId: matchId,
-                            FixtureId: fixtureId));
-                        break;
-                    }
-            }
+            actions.Add(action);
         }
 
         foreach (var source in QualificationApplyOpportunity.ApplicableSources(
@@ -390,57 +365,6 @@ public static partial class OverviewAssembler
         structureView.Stages.Any(hub =>
             hub.StageId == stage.Id.Value && hub.Lifecycle is { Transition.Enabled: true });
 
-    private static Guid? ResolveStageIdFromAttention(NeedsAttentionItemDto item, IReadOnlyList<Stage> stages, IReadOnlyDictionary<StageId, StageDraws> drawsByStage)
-    {
-        if (item.TargetType == "Stage" && Guid.TryParse(item.TargetId, out var stageId))
-        {
-            return stageId;
-        }
-
-        if (item is { TargetType: "Slot", TargetId: not null })
-        {
-            var prefix = item.TargetId.Split(':', 2)[0];
-            if (Guid.TryParse(prefix, out var fromSlot))
-            {
-                return fromSlot;
-            }
-        }
-
-        switch (item.TargetType)
-        {
-            case "Fixture" when Guid.TryParse(item.TargetId, out var fixtureId):
-                {
-                    foreach (var stage in stages)
-                    {
-                        if (stage.Rounds.SelectMany(round => round.Fixtures)
-                                .Any(fixture => fixture.Id.Value == fixtureId)
-                            || stage.Matchdays.SelectMany(matchday => matchday.Fixtures)
-                                .Any(fixture => fixture.Id.Value == fixtureId))
-                        {
-                            return stage.Id.Value;
-                        }
-                    }
-
-                    break;
-                }
-
-            case "Draw" when Guid.TryParse(item.TargetId, out var drawId):
-                {
-                    foreach (var stage in stages)
-                    {
-                        if (drawsByStage.For(stage.Id).Draws.Any(draw => draw.Id.Value == drawId))
-                        {
-                            return stage.Id.Value;
-                        }
-                    }
-
-                    break;
-                }
-        }
-
-        return stages.Count > 0 ? stages[0].Id.Value : null;
-    }
-
     private static IReadOnlyList<OverviewActionDto> DeduplicateActions(List<OverviewActionDto> actions) =>
     [
         .. actions
@@ -449,7 +373,8 @@ public static partial class OverviewAssembler
                 action.StageId,
                 action.DrawId,
                 action.MatchId,
-                action.FixtureId))
+                action.FixtureId,
+                FixtureIds: action.FixtureIds is null ? null : string.Join(',', action.FixtureIds)))
             .Select(group => group.First())
     ];
 
@@ -467,38 +392,5 @@ public static partial class OverviewAssembler
         map[ActionParamAttachedMatchCount] = attached.ToString(CultureInfo.InvariantCulture);
         map[ActionParamLabelVariant] = attached > 0 ? LabelVariantComplete : LabelVariantCreate;
         return map;
-    }
-
-    private static bool ProgressionDestinationIsCompleted(
-        NeedsAttentionItemDto item,
-        IReadOnlyList<Stage> stages)
-    {
-        if (item.TargetId is null)
-        {
-            return false;
-        }
-
-        var prefix = item.TargetId.Split(':', 2)[0];
-        if (!Guid.TryParse(prefix, out var destinationId))
-        {
-            return false;
-        }
-
-        return stages.Any(stage => stage.Id.Value == destinationId && stage.Status == StageStatus.Completed);
-    }
-
-    private static Guid? FindStageIdForFixture(IReadOnlyList<Stage> stages, Guid fixtureId)
-    {
-        foreach (var stage in stages)
-        {
-            if (stage.Rounds.SelectMany(round => round.Fixtures).Any(fixture => fixture.Id.Value == fixtureId)
-                || stage.Matchdays.SelectMany(matchday => matchday.Fixtures)
-                    .Any(fixture => fixture.Id.Value == fixtureId))
-            {
-                return stage.Id.Value;
-            }
-        }
-
-        return null;
     }
 }

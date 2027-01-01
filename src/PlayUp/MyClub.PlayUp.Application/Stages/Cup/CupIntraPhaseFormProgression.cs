@@ -77,6 +77,28 @@ internal static class CupIntraPhaseFormProgression
         return instructions;
     }
 
+    /// <summary>
+    /// Intra-phase cup feeds that this confrontation would write, without mutating the source.
+    /// </summary>
+    internal static IReadOnlyList<(string SlotKey, EntryId EntryId)> ListFeedTargets(
+        Stage sourceStage,
+        string sourcePairKey,
+        FixtureOutcome outcome)
+    {
+        ArgumentNullException.ThrowIfNull(sourceStage);
+        ArgumentNullException.ThrowIfNull(outcome);
+        if (sourceStage.CupShape is null)
+        {
+            return [];
+        }
+
+        return
+        [
+            .. CollectFeedTargets(sourceStage, PairKey.Create(sourcePairKey).Value, outcome)
+                .Select(target => (target.SlotKey, target.EntryId))
+        ];
+    }
+
     private static List<FeedTarget> CollectFeedTargets(
         Stage sourceStage,
         PairKey normalizedSourcePairKey,

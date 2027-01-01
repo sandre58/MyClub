@@ -1,10 +1,6 @@
 import type { OverviewSituation } from '../types';
 import { structureDiagnosticMeta } from '../model/structure/issues/structureDiagnosticPresentation';
-import {
-  structureDeepLink,
-  type StructureFocusId,
-} from '../model/structure/structureNavigation';
-import type { StructureSectionId } from '../model/structure/structureHubSections';
+import { structureDeepLink } from '../model/structure/structureNavigation';
 
 /**
  * Resolve an Overview navigationHint / situation target to an existing SPA route.
@@ -101,21 +97,17 @@ export function runtimeQualificationProgressionHref(
   const formStageId =
     targetType === 'Form' && targetId?.trim() ? targetId.trim() : null;
 
-  const stageId = fromParams ?? colonPrefix ?? formStageId;
+  const populationStageId =
+    targetType === 'Stage' && targetId?.trim() ? targetId.trim() : null;
+  const stageId = fromParams ?? colonPrefix ?? formStageId ?? populationStageId;
   if (!stageId) {
     return null;
   }
 
-  const section: StructureSectionId = source.startsWith('Qualification')
-    ? 'qualification'
-    : 'progression';
-  const focus: StructureFocusId = 'rail-attribution';
-
   return structureDeepLink({
     competitionId,
     stageId,
-    section,
-    focus,
+    focus: 'composition-qualifiers',
   });
 }
 

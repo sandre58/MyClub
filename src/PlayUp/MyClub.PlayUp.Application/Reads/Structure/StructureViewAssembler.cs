@@ -339,6 +339,22 @@ public static partial class StructureViewAssembler
                                     drawsByStage,
                                     matchSummariesByStage,
                                     penaltiesByStage);
+        var qualificationMatches = matchSummariesByStage is null
+            ? new Dictionary<StageId, IReadOnlyList<MatchAttentionSlice>>()
+            : MatchAttentionSlice.FromSummaryRows(matchSummariesByStage);
+        var qualificationEvaluations = QualificationApplyOpportunity.EvaluateAll(
+            competition,
+            stages,
+            qualificationMatches,
+            penaltiesByStage);
+        var progressionEvaluations = ProgressionApplyOpportunity.EvaluateAll(
+            competition,
+            stages,
+            qualificationMatches);
+        var sourceProgress = StructureInboundArrivalAssembler.SourceProgress(
+            competition,
+            stages,
+            qualificationMatches);
         var ordered = new List<StructureStageHubSummaryDto>(competition.StageIds.Count);
         foreach (var stageId in competition.StageIds)
         {
@@ -359,7 +375,11 @@ public static partial class StructureViewAssembler
                     matchSummariesByStage,
                     resolutionOccupants is { Count: > 0 } ? resolutionOccupants : null,
                     penaltiesByStage,
-                    analysis));
+                    analysis,
+                    qualificationEvaluations,
+                    progressionEvaluations,
+                    sourceProgress,
+                    resolutionByStage));
         }
 
         return ordered;

@@ -358,7 +358,84 @@ export interface StructureStageHubSummary {
    * Null or omitted when the phase has no provenance.
    */
   resolutionOccupants?: StructureResolutionOccupant[] | null;
+  /** Sources whose qualification can be applied from this destination. */
+  applicableQualificationSources?:
+    StructureApplicableQualificationSource[] | null;
+  /** Sources whose progression can be applied from this destination. */
+  applicableProgressionSources?: StructureApplicableProgressionSource[] | null;
+  /** Inbound sources that cannot be applied, with blocking reasons. */
+  blockedInboundSources?: StructureBlockedInboundSource[] | null;
 }
+
+export type StructureApplicableQualificationSource = {
+  stageId: string;
+  stageName: string;
+  alsoAppliesToStageNames?: string[] | null;
+};
+
+export type StructureApplicableProgressionSource = {
+  stageId: string;
+  stageName: string;
+  fixtureIds: string[];
+  alsoAppliesToStageNames?: string[] | null;
+  alsoAdvancesInSourceCup?: boolean | null;
+};
+
+export type StructureBlockedInboundReasonCode =
+  | 'ManualAssignment'
+  | 'DrawOccupant'
+  | 'StaleOtherPathOccupant'
+  | 'OtherPathOccupant'
+  | 'UnknownOccupant'
+  | 'TeamInAnotherSlot'
+  | 'SlotResultChanged'
+  | 'ResultChangedAfterApply'
+  | 'SwissPreviousTeamOccupiesSlot'
+  | 'GroupFull'
+  | 'TeamInAnotherGroup'
+  | 'SourceMatchesIncomplete'
+  | 'SourceCupConflict'
+  | 'DestinationCompleted'
+  | 'SourceCupCompleted'
+  | 'TargetMissing';
+
+export type StructureBlockedInboundCorrection =
+  | 'ReplaceOnSchematic'
+  | 'ReplaceInPlace'
+  | 'ClearManualSlot'
+  | 'RemoveManualGroupMember'
+  | 'ReleaseDrawPlacements'
+  | 'ReleaseIndeterminate'
+  | 'IncreaseGroupCapacity'
+  | 'FinishSourceMatches'
+  | 'CheckSourceRules'
+  | 'None';
+
+export type StructureBlockedInboundReason = {
+  code: StructureBlockedInboundReasonCode | string;
+  blockedStageId: string;
+  blockedStageName: string;
+  fixtureIds: string[];
+  slotKey: string | null;
+  groupId: string | null;
+  groupName?: string | null;
+  occupantEntryId: string | null;
+  occupantName: string | null;
+  occupantOrigin:
+    'Direct' | 'Draw' | 'Qualification' | 'Progression' | 'Unverified' | null;
+  occupantSourceName: string | null;
+  correction: StructureBlockedInboundCorrection | string;
+  drawCancelRequired: boolean;
+  /** Inbound rules concerned by this reason, possibly of another destination. */
+  feedKeys?: string[] | null;
+};
+
+export type StructureBlockedInboundSource = {
+  stageId: string;
+  stageName: string;
+  kind: 'Qualification' | 'Progression';
+  reasons: StructureBlockedInboundReason[];
+};
 
 /** Structure GET — one stored resolution occupant. */
 export interface StructureResolutionOccupant {
@@ -401,12 +478,29 @@ export interface StructureInboundComposition {
   configuredVolume: number;
   resolvedCount: number;
   rules: StructureInboundFeedRule[];
+  /** Match progress of the qualification sources, when the planned number is known. */
+  sources?: StructureInboundSourceProgress[] | null;
+}
+
+export interface StructureInboundSourceProgress {
+  stageId: string;
+  finishedMatches: number;
+  plannedMatches: number;
+}
+
+/** Team that the source results designate, not applied yet. */
+export interface StructureInboundArrival {
+  entryId: string;
+  displayName?: string | null;
+  state: 'ToApply' | 'Blocked';
 }
 
 export interface StructureInboundFeedRule {
   feedKey: string;
   sourceStageId: string;
   seats: StructureInboundFeedSeat[];
+  /** Never counted in `seats` or `resolvedCount`. */
+  arrival?: StructureInboundArrival | null;
   /** Regulation path projection (hub SoT for Qualifiés labels). */
   qualificationPath?: StructureQualificationPath | null;
   /** Regulation path projection (hub SoT for Qualifiés labels). */

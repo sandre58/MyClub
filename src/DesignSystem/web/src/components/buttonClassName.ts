@@ -1,7 +1,7 @@
 export type ButtonVariant =
   'primary' | 'secondary' | 'ghost' | 'destructive' | 'attention';
 
-export type ButtonSize = 'default' | 'sm';
+export type ButtonSize = 'default' | 'sm' | 'xs';
 
 /** Visual density for {@link Button} `iconOnly` controls (toolbar hit targets). */
 export type ButtonIconDensity = 'default' | 'compact' | 'xs';
@@ -30,6 +30,7 @@ export function buildButtonClassName({
     'ds-btn',
     variant ? `ds-btn--${variant}` : null,
     size === 'sm' ? 'ds-btn--sm' : null,
+    size === 'xs' ? 'ds-btn--xs' : null,
     iconOnly ? 'ds-icon-button' : null,
     iconOnly && iconDensity === 'compact' ? 'ds-icon-button--compact' : null,
     iconOnly && iconDensity === 'xs' ? 'ds-icon-button--xs' : null,

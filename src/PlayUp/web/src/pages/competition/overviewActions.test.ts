@@ -1,12 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   overviewActionKey,
   resolveOverviewActionIntent,
 } from './overviewActions';
+import { applyProgressionOutcome } from '../../api';
 import { overviewIds, overviewView } from '../../test/overviewFixtures';
 import { situationHref } from '../../shell/situationRoutes';
 
 const { competitionId, stageId, drawId, matchId } = overviewIds;
+
+vi.mock('../../api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api')>();
+  return {
+    ...actual,
+    applyProgressionOutcome: vi.fn(),
+  };
+});
 
 describe('resolveOverviewActionIntent', () => {
   it('executes PrepareStage when stageId is provided by the Read', () => {
@@ -105,6 +114,30 @@ describe('resolveOverviewActionIntent', () => {
       kind: 'openSwissNextRoundPreview',
       stageId,
     });
+  });
+
+  it('applies grouped progression fixtures in sequence and stops on the second failure', async () => {
+    vi.mocked(applyProgressionOutcome)
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('conflict'));
+    const intent = resolveOverviewActionIntent(
+      {
+        code: 'ApplyProgression',
+        guaranteed: false,
+        stageId,
+        fixtureId: 'fx-1',
+        fixtureIds: ['fx-1', 'fx-2', 'fx-3'],
+      },
+      overviewView(),
+    );
+    expect(intent.kind).toBe('execute');
+    if (intent.kind !== 'execute') {
+      return;
+    }
+    await expect(intent.run()).rejects.toThrow(/1 confrontation/);
+    expect(applyProgressionOutcome).toHaveBeenCalledTimes(2);
+    expect(applyProgressionOutcome).toHaveBeenNthCalledWith(1, stageId, 'fx-1');
+    expect(applyProgressionOutcome).toHaveBeenNthCalledWith(2, stageId, 'fx-2');
   });
 
   it('builds a stable action key from Host ids', () => {
@@ -232,7 +265,7 @@ describe('situationHref', () => {
         competitionId,
       ),
     ).toBe(
-      `/competitions/${competitionId}/structure?stage=${encodeURIComponent(stageId)}`,
+      `/competitions/${competitionId}/structure?stage=${encodeURIComponent(stageId)}&focus=composition-qualifiers`,
     );
   });
 });

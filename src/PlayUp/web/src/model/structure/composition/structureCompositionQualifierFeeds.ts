@@ -9,6 +9,7 @@ import type {
   StructureProgressionPath,
   StructureQualificationPath,
   StructureView,
+  StructureFormatKind,
 } from '../../../types';
 import {
   compareFeedRules,
@@ -25,6 +26,48 @@ export type CompositionQualifierRule = FeedGroup['rules'][number] & {
 export type CompositionQualifierFeedGroup = Omit<FeedGroup, 'rules'> & {
   rules: CompositionQualifierRule[];
 };
+
+/** Adds a Qualifiés group when an applicable or blocked source has no feed row yet. */
+export function withInboundQualifierGroups(
+  groups: CompositionQualifierFeedGroup[],
+  stage: {
+    applicableQualificationSources?:
+      { stageId: string; stageName: string }[] | null;
+    applicableProgressionSources?:
+      { stageId: string; stageName: string }[] | null;
+    blockedInboundSources?:
+      { stageId: string; stageName: string; kind: string }[] | null;
+  },
+  stages: readonly {
+    stageId: string;
+    name: string;
+    formatKind?: StructureFormatKind | null;
+  }[],
+): CompositionQualifierFeedGroup[] {
+  const present = new Set(groups.map((group) => group.peerId));
+  const extras: CompositionQualifierFeedGroup[] = [];
+  const sources = [
+    ...(stage.applicableQualificationSources ?? []),
+    ...(stage.applicableProgressionSources ?? []),
+    ...(stage.blockedInboundSources ?? []),
+  ];
+  for (const source of sources) {
+    if (present.has(source.stageId)) {
+      continue;
+    }
+    present.add(source.stageId);
+    const peer = stages.find((row) => row.stageId === source.stageId);
+    extras.push({
+      peerId: source.stageId,
+      peerName: peer?.name ?? source.stageName,
+      peerFormatKind: peer?.formatKind,
+      peerOrder: extras.length,
+      volume: 0,
+      rules: [],
+    });
+  }
+  return extras.length === 0 ? groups : [...groups, ...extras];
+}
 
 export function compositionQualifierFeedGroups(input: {
   data: StructureView;

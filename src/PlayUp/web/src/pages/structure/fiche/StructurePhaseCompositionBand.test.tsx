@@ -73,6 +73,7 @@ type BandProps = ComponentProps<typeof StructurePhaseCompositionBand>;
 /** The values a test case varies, flat; `renderBand` groups them into props. */
 type BandCase = {
   showCompositionBandEmpty?: boolean;
+  showQualifiers?: boolean;
   compositionTileMode?: BandProps['layout']['tileMode'];
   showTeamsSection?: boolean;
   showPopulationColumn?: boolean;
@@ -106,7 +107,7 @@ function renderBand(values: BandCase = {}) {
       gridClass: 'structure-phase-composition__grid',
       tileMode: values.compositionTileMode ?? 'prep',
       placesStripLayout: 'full',
-      showQualifiers: false,
+      showQualifiers: values.showQualifiers ?? false,
       showTeams: values.showTeamsSection ?? false,
       showContentEmpty: false,
       showPopulationColumn: values.showPopulationColumn ?? false,
@@ -250,4 +251,190 @@ describe('StructurePhaseCompositionBand', () => {
       screen.getByTestId('composition-operational-strip'),
     ).toBeInTheDocument();
   });
+
+  it('shows the source line above the empty message when the composition band is empty', () => {
+    renderBand({
+      showCompositionBandEmpty: true,
+      compositionTileMode: 'exploitation',
+      stage: {
+        ...baseStage,
+        status: 'Running',
+        applicableQualificationSources: [
+          { stageId: 'src', stageName: 'Poules' },
+        ],
+      },
+    });
+
+    expect(document.getElementById('composition-qualifiers')).toHaveTextContent(
+      'Poules',
+    );
+    expect(
+      screen.getByRole('button', {
+        name: 'Appliquer la qualification — Poules',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Ajouter des équipes à la phase ou alimenter les entrées/i,
+      ),
+    ).toBeInTheDocument();
+    expect(document.querySelectorAll('#composition-qualifiers')).toHaveLength(
+      1,
+    );
+  });
+
+  it('shows blocked arrivals without a button when nothing can be applied', () => {
+    renderBand({
+      compositionTileMode: 'exploitation',
+      stage: {
+        ...baseStage,
+        status: 'Ready',
+        blockedInboundSources: [
+          {
+            stageId: 'src',
+            stageName: 'Poules',
+            kind: 'Qualification',
+            reasons: [
+              {
+                code: 'ManualAssignment',
+                blockedStageId: baseStage.stageId,
+                blockedStageName: 'Cup',
+                fixtureIds: [],
+                slotKey: 'S1',
+                groupId: null,
+                occupantEntryId: 'e1',
+                occupantName: 'Nord',
+                occupantOrigin: 'Direct',
+                occupantSourceName: 'Poules',
+                correction: 'None',
+                drawCancelRequired: false,
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    expect(screen.getByText('1 équipe bloquée')).toBeInTheDocument();
+    expect(
+      screen.getByText(/S1 est occupée par Nord, placée à la main/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Appliquer la qualification/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the progression apply button on the source line', () => {
+    renderBand({
+      compositionTileMode: 'exploitation',
+      stage: {
+        ...baseStage,
+        status: 'Running',
+        applicableProgressionSources: [
+          {
+            stageId: 'src',
+            stageName: 'Demi',
+            fixtureIds: ['fx-1'],
+          },
+        ],
+      },
+    });
+
+    expect(document.getElementById('composition-qualifiers')).toHaveTextContent(
+      'Demi',
+    );
+    expect(
+      screen.getByRole('button', {
+        name: ['Appliquer', 'la', 'progression', '—', 'Demi'].join(' '),
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('hides the banner when nothing is left to apply', () => {
+    renderBand({
+      compositionTileMode: 'exploitation',
+      stage: {
+        ...baseStage,
+        status: 'Running',
+      },
+    });
+
+    expect(document.getElementById('composition-qualifiers')).toBeNull();
+  });
+
+  it('hides the banner when the destination is completed', () => {
+    renderBand({
+      compositionTileMode: 'historical',
+      stage: {
+        ...baseStage,
+        status: 'Completed',
+        applicableQualificationSources: [
+          { stageId: 'src', stageName: 'Poules' },
+        ],
+      },
+    });
+
+    expect(document.getElementById('composition-qualifiers')).toBeNull();
+  });
+
+  const waitingStage: StructureStageHubSummary = {
+    ...baseStage,
+    status: 'Ready',
+    inboundComposition: {
+      configuredVolume: 1,
+      resolvedCount: 0,
+      rules: [
+        {
+          feedKey: 'q-src-1',
+          sourceStageId: 'src',
+          seats: [{ entryId: null, displayName: null, placed: false }],
+        },
+      ],
+      sources: [{ stageId: 'src', finishedMatches: 10, plannedMatches: 12 }],
+    },
+  };
+
+  it.each(['Ready', 'Running'] as const)(
+    'puts the source line at the top of the teams of a %s phase, outside the foldable list',
+    (status) => {
+      renderBand({
+        showTeamsSection: true,
+        compositionTileMode: 'exploitation',
+        teamsHasListContent: true,
+        stage: {
+          ...waitingStage,
+          status,
+          compositionEntryIds: manyEntries.map((entry) => entry.entryId),
+          compositionEntryCount: manyEntries.length,
+        },
+        entries: manyEntries,
+      });
+
+      const line = document.getElementById('composition-qualifiers')!;
+      expect(line).toBeVisible();
+      expect(line).toHaveTextContent('10/12 matchs');
+      expect(line.closest('#rail-entries')).not.toBeNull();
+      const fold = screen.getByRole('button', { name: /Voir les 9 équipes|9/ });
+      expect(fold).toHaveAttribute('aria-expanded', 'false');
+      expect(
+        line.compareDocumentPosition(fold) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    },
+  );
+
+  it('keeps the qualifiers section as the alert target without making it focusable', () => {
+    renderBand({ showQualifiers: true, stage: waitingStage });
+
+    const target = document.getElementById('composition-qualifiers')!;
+    expect(target).not.toHaveAttribute('tabindex');
+    expect(document.querySelectorAll('#composition-qualifiers')).toHaveLength(
+      1,
+    );
+  });
 });
+
+const manyEntries = Array.from({ length: 9 }, (_, index) => ({
+  entryId: `e${index + 1}`,
+  displayName: `Team ${index + 1}`,
+  status: 'Active' as const,
+}));

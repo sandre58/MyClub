@@ -1,11 +1,20 @@
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { StructureResolutionOccupant } from '../../../types';
+import type {
+  StructureBlockedInboundReason,
+  StructureInboundComposition,
+  StructureInboundFeedRule,
+  StructureResolutionOccupant,
+} from '../../../types';
 import { renderWithI18n } from '../../../test/renderWithI18n';
 import { CompositionQualifiersPanel } from './CompositionQualifiersPanel';
+import { InboundSourceState } from './InboundSourceState';
+import { inboundTeamReasonsByFeedKey } from '../../../model/structure/composition/inboundSourceState';
+import { inboundFeedSeatsFromHub } from '../../../model/structure/composition/structureCompositionInboundHub';
 import { CompositionQualifierRuleRow } from './CompositionQualifierRuleRow';
 import type { CompositionQualifierFeedGroup } from '../../../model/structure/composition/structureCompositionQualifierFeeds';
 import { ResolutionReleaseContext } from '../resolution/structureResolutionReleaseContext';
@@ -597,4 +606,218 @@ describe('CompositionQualifiersPanel freshness badge', () => {
     expect(screen.queryByRole('button', { name: /Libérer/ })).toBeNull();
     expect(screen.getByText('Non déterminé')).toBeInTheDocument();
   });
+
+  it('keeps the apply button when no outgoing rule can be edited', () => {
+    renderWithI18n(
+      <MemoryRouter>
+        <CompositionQualifiersPanel
+          groups={[qualifierGroup(false)]}
+          inboundComposition={undefined}
+          entries={[{ entryId: 'e1', displayName: 'Nord', status: 'Active' }]}
+          formatKind="Cup"
+          entryPlaceProjections={new Map()}
+          schematic={undefined}
+          destinationStageId="dest"
+          renderSourceState={() => (
+            <button type="button">Appliquer la qualification — Poules</button>
+          )}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Appliquer la qualification — Poules',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Modifier les sorties')).toBeNull();
+  });
+
+  it('shows a blocked progression reason on the source line', () => {
+    renderBlockedPanel({
+      ...blockedReason,
+      code: 'SourceCupCompleted',
+      blockedStageId: 'src',
+      blockedStageName: 'Poules',
+      fixtureIds: ['fx-1'],
+    });
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Poules est terminée : plus rien à appliquer',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows a blocked qualification reason once, under the expected team', async () => {
+    const user = userEvent.setup();
+    const onViewPlace = vi.fn();
+    renderBlockedPanel(
+      {
+        ...blockedReason,
+        code: 'ManualAssignment',
+        slotKey: 'S1',
+        occupantEntryId: 'e2',
+        occupantName: 'Sud',
+        correction: 'ClearManualSlot',
+        feedKeys: ['q-src-1'],
+      },
+      onViewPlace,
+      {
+        seats: [{ entryId: 'e2', displayName: 'Sud', placed: true }],
+        arrival: { entryId: 'e1', displayName: 'Nord', state: 'Blocked' },
+      },
+    );
+
+    expect(screen.getByText('1 place à libérer')).toBeInTheDocument();
+    const reason = screen.getByText(/S1 est occupée par Sud, placée à la main/);
+    expect(reason.closest('li')).toHaveTextContent('Nord');
+    expect(screen.getByText('bloquée')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Voir la place S1' }));
+    expect(onViewPlace).toHaveBeenCalledWith('S1');
+  });
+
+  it('offers no link to a place that cannot be corrected', () => {
+    renderBlockedPanel({
+      ...blockedReason,
+      code: 'OtherPathOccupant',
+      slotKey: 'S1',
+      occupantEntryId: 'e2',
+      occupantName: 'Sud',
+      correction: 'None',
+      feedKeys: ['q-src-1'],
+    });
+
+    expect(
+      screen.getByText(
+        'S1 est déjà occupée par Sud. Aucune correction possible pour le moment.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Voir la place/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps only the freshness badge when the stale team can be replaced', () => {
+    renderBlockedPanel(
+      {
+        ...blockedReason,
+        code: 'SlotResultChanged',
+        slotKey: 'S1',
+        occupantEntryId: 'e1',
+        occupantName: 'Nord',
+        correction: 'ReplaceInPlace',
+        feedKeys: ['q-src-1'],
+      },
+      vi.fn(),
+      {
+        seats: [{ entryId: 'e1', displayName: 'Nord', placed: true }],
+        arrival: { entryId: 'e2', displayName: 'Sud', state: 'Blocked' },
+      },
+      [
+        populationOccupant({ state: 'Perime', cascadeReplaceable: true }),
+        releasableSlotOccupant({
+          state: 'Perime',
+          releasable: false,
+          cascadeReplaceable: true,
+        }),
+      ],
+    );
+
+    expect(
+      screen.getByText("1 équipe à remplacer avant d'appliquer"),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Périmé')).toBeInTheDocument();
+    expect(screen.getByText('Nord')).toBeInTheDocument();
+    expect(screen.queryByText('Sud')).not.toBeInTheDocument();
+    expect(screen.queryByText(/dont le résultat a changé/)).toBeNull();
+  });
 });
+
+const blockedReason: StructureBlockedInboundReason = {
+  code: 'ManualAssignment',
+  blockedStageId: 'dest',
+  blockedStageName: 'Coupe',
+  fixtureIds: [],
+  slotKey: null,
+  groupId: null,
+  occupantEntryId: null,
+  occupantName: null,
+  occupantOrigin: null,
+  occupantSourceName: 'Poules',
+  correction: 'None',
+  drawCancelRequired: false,
+};
+
+function renderBlockedPanel(
+  reason: StructureBlockedInboundReason,
+  onViewPlace = vi.fn(),
+  rule: Partial<StructureInboundFeedRule> = {
+    seats: [{ entryId: null, displayName: null, placed: false }],
+    arrival: { entryId: 'e1', displayName: 'Nord', state: 'Blocked' },
+  },
+  resolutionOccupants: StructureResolutionOccupant[] = [],
+) {
+  const inboundComposition: StructureInboundComposition = {
+    configuredVolume: 1,
+    resolvedCount: 0,
+    rules: [{ feedKey: 'q-src-1', sourceStageId: 'src', seats: [], ...rule }],
+  };
+  const stage = {
+    stageId: 'dest',
+    name: 'Coupe',
+    status: 'Ready' as const,
+    inboundComposition,
+    blockedInboundSources: [
+      {
+        stageId: 'src',
+        stageName: 'Poules',
+        kind: 'Qualification' as const,
+        reasons: [reason],
+      },
+    ],
+  };
+  const group = qualifierGroup(false);
+  return renderWithI18n(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <CompositionQualifiersPanel
+          groups={[
+            {
+              ...group,
+              rules: group.rules.map((row) => ({
+                ...row,
+                hubSeats: inboundFeedSeatsFromHub(
+                  inboundComposition.rules[0].seats,
+                ),
+              })),
+            },
+          ]}
+          inboundComposition={inboundComposition}
+          entries={[
+            { entryId: 'e1', displayName: 'Nord', status: 'Active' },
+            { entryId: 'e2', displayName: 'Sud', status: 'Active' },
+          ]}
+          formatKind="Cup"
+          entryPlaceProjections={new Map()}
+          schematic={undefined}
+          resolutionOccupants={resolutionOccupants}
+          destinationStageId="dest"
+          teamReasonsByFeedKey={inboundTeamReasonsByFeedKey(stage)}
+          onViewPlace={onViewPlace}
+          renderSourceState={(sourceStageId) => (
+            <InboundSourceState
+              competitionId="comp"
+              stage={stage}
+              sourceStageId={sourceStageId}
+              shownFeedKeys={new Set(['q-src-1'])}
+              schematic={undefined}
+              onViewPhase={vi.fn()}
+              onViewPlace={onViewPlace}
+            />
+          )}
+        />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}

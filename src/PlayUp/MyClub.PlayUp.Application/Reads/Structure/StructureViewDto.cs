@@ -322,6 +322,15 @@ public sealed record StructureReadinessDto(
 /// <param name="ReceivesCompetitionDefaults">
 /// True when replacing the competition regulation updates the bound parts of this phase.
 /// </param>
+/// <param name="ApplicableQualificationSources">
+/// Source phases whose qualification can be applied from this destination.
+/// </param>
+/// <param name="ApplicableProgressionSources">
+/// Source phases whose progression can be applied from this destination.
+/// </param>
+/// <param name="BlockedInboundSources">
+/// Inbound sources that cannot be applied on this destination, with the blocking reasons.
+/// </param>
 public sealed record StructureStageHubSummaryDto(
     Guid StageId,
     string Name,
@@ -414,7 +423,74 @@ public sealed record StructureStageHubSummaryDto(
     HeadToHeadMode? HeadToHeadMode = null,
     int InboundPopulationCount = 0,
     int ExpectedPopulationCount = 0,
-    bool ReceivesCompetitionDefaults = false);
+    bool ReceivesCompetitionDefaults = false,
+    IReadOnlyList<StructureApplicableQualificationSourceDto>? ApplicableQualificationSources = null,
+    IReadOnlyList<StructureApplicableProgressionSourceDto>? ApplicableProgressionSources = null,
+    IReadOnlyList<StructureBlockedInboundSourceDto>? BlockedInboundSources = null);
+
+/// <summary>One source whose qualification can be applied from this destination.</summary>
+/// <param name="StageId">Source phase identity.</param>
+/// <param name="StageName">Source phase name.</param>
+/// <param name="AlsoAppliesToStageNames">Other destinations the same apply also writes, when any.</param>
+public sealed record StructureApplicableQualificationSourceDto(
+    Guid StageId,
+    string StageName,
+    IReadOnlyList<string>? AlsoAppliesToStageNames = null);
+
+/// <summary>One source whose progression can be applied from this destination.</summary>
+/// <param name="StageId">Source phase identity.</param>
+/// <param name="StageName">Source phase name.</param>
+/// <param name="FixtureIds">Ready confrontations of this source that still write this destination.</param>
+/// <param name="AlsoAppliesToStageNames">Other destinations the same apply also writes, when any.</param>
+/// <param name="AlsoAdvancesInSourceCup">True when applying also advances a team in the source cup.</param>
+public sealed record StructureApplicableProgressionSourceDto(
+    Guid StageId,
+    string StageName,
+    IReadOnlyList<Guid> FixtureIds,
+    IReadOnlyList<string>? AlsoAppliesToStageNames = null,
+    bool? AlsoAdvancesInSourceCup = null);
+
+/// <summary>One inbound source that cannot be applied on this destination.</summary>
+/// <param name="StageId">Source phase identity.</param>
+/// <param name="StageName">Source phase name.</param>
+/// <param name="Kind"><c>Qualification</c> or <c>Progression</c>.</param>
+/// <param name="Reasons">Deduplicated block reasons.</param>
+public sealed record StructureBlockedInboundSourceDto(
+    Guid StageId,
+    string StageName,
+    string Kind,
+    IReadOnlyList<StructureBlockedInboundReasonDto> Reasons);
+
+/// <summary>One reason an inbound source cannot be applied.</summary>
+/// <param name="Code">Stable reason code, translated by the client.</param>
+/// <param name="BlockedStageId">Phase where the organizer has to act.</param>
+/// <param name="BlockedStageName">Name of that phase.</param>
+/// <param name="FixtureIds">Blocked confrontations, for a progression.</param>
+/// <param name="SlotKey">Slot involved in the block, when known.</param>
+/// <param name="GroupId">Group involved in the block, when known.</param>
+/// <param name="GroupName">Name of that group.</param>
+/// <param name="OccupantEntryId">Team involved in the block, when known.</param>
+/// <param name="OccupantName">Name of that team.</param>
+/// <param name="OccupantOrigin">How that team took its place.</param>
+/// <param name="OccupantSourceName">Phase that team comes from.</param>
+/// <param name="Correction">Stable correction code, translated by the client.</param>
+/// <param name="DrawCancelRequired">Whether the draw has to be cancelled first.</param>
+/// <param name="FeedKeys">Feed rules blocked by this reason; null when it concerns the whole source.</param>
+public sealed record StructureBlockedInboundReasonDto(
+    string Code,
+    Guid BlockedStageId,
+    string BlockedStageName,
+    IReadOnlyList<string> FixtureIds,
+    string? SlotKey,
+    Guid? GroupId,
+    string? GroupName,
+    Guid? OccupantEntryId,
+    string? OccupantName,
+    string? OccupantOrigin,
+    string? OccupantSourceName,
+    string Correction,
+    bool DrawCancelRequired,
+    IReadOnlyList<string>? FeedKeys = null);
 
 /// <summary>Persisted cup-tree shape on a phase (read projection).</summary>
 /// <param name="FirstRoundConfrontations">Confrontations at competitive round 1.</param>

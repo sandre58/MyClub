@@ -113,6 +113,7 @@ Chosen in the Design Lab among scoped candidates (light and dark, live WCAG rati
 - **Icon-only** controls require an accessible name (`aria-label`). Pair with `Tooltip` for hint copy when useful.
 - **Pending** on mutations: pass `pending` and usually `pendingLabel`; do not hand-roll spinner/disabled wiring in new code.
 - Interactive specimen: Design Lab surface **Button** only. `/dev/foundations` still demonstrates raw CSS for atoms.
+- Sizes: `default`, `sm` (32px, dense toolbars) and `xs` (28px, inline action on a caption-sized line).
 - Adopt **`Button` in new code**; migrate hand-authored `ds-btn` markup when a product task already touches the page (no big-bang).
 
 ## Dialog

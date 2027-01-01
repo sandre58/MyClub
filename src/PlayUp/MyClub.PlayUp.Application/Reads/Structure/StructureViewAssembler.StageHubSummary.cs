@@ -64,7 +64,11 @@ public static partial class StructureViewAssembler
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         IReadOnlyList<StructureResolutionOccupantDto>? resolutionOccupants,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
-        CompetitionFlowAnalysis flowAnalysis)
+        CompetitionFlowAnalysis flowAnalysis,
+        IReadOnlyList<QualificationSourceEvaluation> qualificationEvaluations,
+        IReadOnlyList<ProgressionConfrontationEvaluation> progressionEvaluations,
+        IReadOnlyDictionary<StageId, StructureInboundSourceProgressDto> sourceProgress,
+        IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> resolutionByStage)
     {
         var regulationSlice = BuildStageHubRegulationAndConfrontationSlice(
             competition,
@@ -93,7 +97,11 @@ public static partial class StructureViewAssembler
             penaltiesByStage,
             regulationSlice,
             rankingsSlice,
-            workspaceSlice);
+            workspaceSlice,
+            qualificationEvaluations,
+            progressionEvaluations,
+            sourceProgress,
+            resolutionByStage);
     }
 
     private static StageHubRegulationConfrontationSlice BuildStageHubRegulationAndConfrontationSlice(
@@ -372,7 +380,11 @@ public static partial class StructureViewAssembler
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         StageHubRegulationConfrontationSlice regulationSlice,
         StageHubRankingsAndConstraintsSlice rankingsSlice,
-        StageHubWorkspaceAssembliesSlice workspaceSlice)
+        StageHubWorkspaceAssembliesSlice workspaceSlice,
+        IReadOnlyList<QualificationSourceEvaluation> qualificationEvaluations,
+        IReadOnlyList<ProgressionConfrontationEvaluation> progressionEvaluations,
+        IReadOnlyDictionary<StageId, StructureInboundSourceProgressDto> sourceProgress,
+        IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> resolutionByStage)
     {
         var regulation = regulationSlice.Regulation;
         var match = regulation.MatchRules;
@@ -453,7 +465,13 @@ public static partial class StructureViewAssembler
             Materialize: workspaceSlice.Materialize,
             Dematerialize: workspaceSlice.Dematerialize,
             Lifecycle: workspaceSlice.Lifecycle,
-            InboundComposition: workspaceSlice.InboundComposition,
+            InboundComposition: StructureInboundArrivalAssembler.Attach(
+                workspaceSlice.InboundComposition,
+                competition,
+                stage,
+                qualificationEvaluations,
+                progressionEvaluations,
+                sourceProgress),
             CompositionBandResolvedCount: workspaceSlice.CompositionBandResolved,
             SchematicOccupiedPlaceCount: workspaceSlice.SchematicOccupiedPlaceCount,
             MatchProductionPresentation: workspaceSlice.MatchProductionPresentation,
@@ -466,7 +484,23 @@ public static partial class StructureViewAssembler
             HeadToHeadMode: standing?.HeadToHeadMode,
             InboundPopulationCount: StructurePopulationVolume.InboundConfiguredVolume(competitionStages, stage.Id),
             ExpectedPopulationCount: StructurePopulationVolume.ExpectedOccupancy(stage, competitionStages),
-            ReceivesCompetitionDefaults: stage.ReceivesCompetitionDefaults);
+            ReceivesCompetitionDefaults: stage.ReceivesCompetitionDefaults,
+            ApplicableQualificationSources: QualificationApplyOpportunity.ApplicableSourcesForDestination(
+                stage,
+                competitionStages,
+                qualificationEvaluations),
+            ApplicableProgressionSources: ProgressionApplyOpportunity.ApplicableSourcesForDestination(
+                stage,
+                competitionStages,
+                progressionEvaluations),
+            BlockedInboundSources: BlockedInboundAssembler.ForDestination(
+                competition,
+                stage,
+                competitionStages,
+                drawsByStage,
+                resolutionByStage,
+                qualificationEvaluations,
+                progressionEvaluations));
 
         var swissGenerate = workspaceSlice.FormatKind == StructureFormatKind.Swiss
             ? SwissNextRoundPreviewAssembler.ToReadinessDto(

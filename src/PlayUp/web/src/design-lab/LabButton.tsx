@@ -144,6 +144,9 @@ export function LabButton() {
           <Button variant="secondary" size="sm">
             Secondary sm
           </Button>
+          <Button variant="secondary" size="xs" icon={<CheckIcon size="sm" />}>
+            Secondary xs
+          </Button>
         </div>
       </section>
 

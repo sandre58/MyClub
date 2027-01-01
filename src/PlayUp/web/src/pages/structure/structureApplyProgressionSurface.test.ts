@@ -30,10 +30,14 @@ describe('Structure surface does not expose Apply progression CTA', () => {
       'Appliquer la progression',
     ];
     const offenders: string[] = [];
+    const webRoot = path.join(ROOT, '../../..');
     for (const file of [...walk(ROOT), ...walk(MODEL_ROOT)]) {
+      const relative = path.relative(webRoot, file).split(path.sep).join('/');
       if (
         file.includes('structureApplyProgressionSurface.test.ts') ||
-        file.endsWith('structureInvalidation.ts')
+        file.endsWith('structureInvalidation.ts') ||
+        relative ===
+          'src/pages/structure/composition/InboundProgressionAction.tsx'
       ) {
         continue;
       }

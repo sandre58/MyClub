@@ -265,6 +265,11 @@ public sealed partial class UseCaseExecutor
                         .DistinctBy(match => match.Id.Value)
                 ];
 
+                ProgressionReapplyGuard.EnsureAllowed(
+                    trackedSource,
+                    fixtureId,
+                    competitionStages,
+                    coherenceMatches);
                 ApplyProgressionOutcome.Execute(
                     trackedSource,
                     fixtureId,
@@ -302,7 +307,20 @@ public sealed partial class UseCaseExecutor
                 var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 var stageMatches =
                     await matches.ListByStageForUpdateAsync(sourceStageId, innerToken).ConfigureAwait(false);
+                if (QualificationApplyReadiness.HasIncompleteMatches(competition, canonicalSource, stageMatches))
+                {
+                    throw new ApplicationFailureException(
+                        "Qualification cannot be applied while a source match is still open or a planned match is missing.",
+                        ApplicationErrorCodes.QualificationMatchesRequired);
+                }
+
                 var standings = PhaseStandings.From(competition, canonicalSource, stageMatches, penaltiesByStage);
+                QualificationReapplyGuard.EnsureAllowed(
+                    competition,
+                    canonicalSource,
+                    competitionStages,
+                    stageMatches,
+                    penaltiesByStage);
                 var (overall, groupStandings) = standings.ForQualification();
 
                 var destinationStageIds = competitionStages

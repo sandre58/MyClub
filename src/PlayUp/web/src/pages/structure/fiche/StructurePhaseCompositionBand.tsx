@@ -23,6 +23,12 @@ import type {
 } from '../../../types';
 import { EmptyState } from '../../../ui';
 import { CompositionQualifiersPanel } from '../composition/CompositionQualifiersPanel';
+import { FeedGroupPhaseHead } from '../composition/FeedGroupPhaseHead';
+import { InboundSourceState } from '../composition/InboundSourceState';
+import {
+  inboundSourceIdsWithState,
+  inboundTeamReasonsByFeedKey,
+} from '../../../model/structure/composition/inboundSourceState';
 import { RootEntriesRail } from '../schematic/StructurePhaseRails';
 import { StructurePhaseOperationalStrip } from './StructurePhaseOperationalStrip';
 import type { CompositionQualifierFeedGroup } from '../../../model/structure/composition/structureCompositionQualifierFeeds';
@@ -96,9 +102,38 @@ export type StructurePhaseCompositionBandProps = {
   actions: {
     openCompose: (focusSearch: boolean) => void;
     onViewPhase?: (peerId: string) => void;
+    /** Highlights a place of this phase on the schematic. */
+    onViewPlace?: (slotKey: string) => void;
     renderSourceAction: (group: CompositionQualifierFeedGroup) => ReactNode;
   };
 };
+
+function sourceGroup(
+  sourceStageId: string,
+  stage: StructureStageHubSummary,
+  structureStages: readonly StructureStageHubSummary[],
+  feedGroups: readonly CompositionQualifierFeedGroup[],
+): CompositionQualifierFeedGroup {
+  const known = feedGroups.find((group) => group.peerId === sourceStageId);
+  if (known) {
+    return known;
+  }
+  const named = [
+    ...(stage.applicableQualificationSources ?? []),
+    ...(stage.applicableProgressionSources ?? []),
+    ...(stage.blockedInboundSources ?? []),
+  ].find((source) => source.stageId === sourceStageId);
+  return {
+    peerId: sourceStageId,
+    peerName:
+      structureStages.find((row) => row.stageId === sourceStageId)?.name ??
+      named?.stageName ??
+      '',
+    peerOrder: 0,
+    volume: 0,
+    rules: [],
+  };
+}
 
 export function StructurePhaseCompositionBand({
   stage,
@@ -117,23 +152,79 @@ export function StructurePhaseCompositionBand({
 }: StructurePhaseCompositionBandProps) {
   const { t } = useTranslation('structure');
   const compositionPrep = shouldShowCompositionPrepActions(layout.tileMode);
+  const teamReasonsByFeedKey = inboundTeamReasonsByFeedKey(stage);
+  const shownFeedKeys: ReadonlySet<string> = new Set(
+    layout.showQualifiers
+      ? qualifiers.feedGroups.flatMap((group) =>
+          group.rules.map((rule) => rule.key),
+        )
+      : layout.showTeams && teams.presentation.kind === 'list'
+        ? (teams.rows ?? []).flatMap((row) =>
+            row.kind === 'inbound' ? [row.rule.key] : [],
+          )
+        : [],
+  );
+  const renderSourceState = (sourceStageId: string) => (
+    <InboundSourceState
+      key={`${stage.stageId}-${sourceStageId}`}
+      competitionId={competitionId}
+      stage={stage}
+      sourceStageId={sourceStageId}
+      shownFeedKeys={shownFeedKeys}
+      schematic={schematic}
+      onViewPhase={actions.onViewPhase}
+      onViewPlace={actions.onViewPlace}
+    />
+  );
+  const sourceIds = layout.showQualifiers
+    ? []
+    : inboundSourceIdsWithState(stage);
+  /** Source lines of a phase that no longer lists its qualifiers. */
+  const sourceLines =
+    sourceIds.length > 0 ? (
+      <ul
+        id="composition-qualifiers"
+        className="structure-inbound-sources"
+        aria-label={t('population.sectionSources')}
+      >
+        {sourceIds.map((sourceStageId) => (
+          <li key={sourceStageId}>
+            <FeedGroupPhaseHead
+              group={sourceGroup(
+                sourceStageId,
+                stage,
+                structureStages,
+                qualifiers.feedGroups,
+              )}
+              onViewPhase={actions.onViewPhase}
+              state={renderSourceState(sourceStageId)}
+            />
+          </li>
+        ))}
+      </ul>
+    ) : null;
   if (layout.bandEmpty) {
     return (
-      <EmptyState
-        variant="idle"
-        iconSize="lg"
-        icon={<EmptySelectionIcon />}
-        action={slots.emptyAction}
-      >
-        {t('entries.emptyCompositionBandHint')}
-      </EmptyState>
+      <>
+        {sourceLines}
+        <EmptyState
+          variant="idle"
+          iconSize="lg"
+          icon={<EmptySelectionIcon />}
+          action={slots.emptyAction}
+        >
+          {t('entries.emptyCompositionBandHint')}
+        </EmptyState>
+      </>
     );
   }
 
   return (
     <div className={layout.gridClass}>
+      {layout.showTeams || layout.showContentEmpty ? null : sourceLines}
       {layout.showQualifiers ? (
         <section
+          id="composition-qualifiers"
           className="structure-phase-composition__section"
           aria-labelledby="composition-qualifiers-heading"
         >
@@ -162,6 +253,10 @@ export function StructurePhaseCompositionBand({
             resolutionOccupants={stage.resolutionOccupants}
             onViewPhase={actions.onViewPhase}
             renderGroupAction={actions.renderSourceAction}
+            renderSourceState={renderSourceState}
+            destinationStageId={stage.stageId}
+            teamReasonsByFeedKey={teamReasonsByFeedKey}
+            onViewPlace={actions.onViewPlace}
           />
           {slots.populationGauge &&
           !layout.sharedPopulationGauge &&
@@ -217,6 +312,7 @@ export function StructurePhaseCompositionBand({
               ) : undefined
             }
           />
+          {sourceLines}
           {teams.presentation.kind === 'empty' ? (
             <EmptyState
               variant="idle"
@@ -246,6 +342,8 @@ export function StructurePhaseCompositionBand({
               compositionTileMode={layout.tileMode}
               entryProvenanceByEntryId={teams.provenanceByEntryId}
               compositionTeamRows={teams.rows}
+              teamReasonsByFeedKey={teamReasonsByFeedKey}
+              onViewPlace={actions.onViewPlace}
               suppressRuntimeEmptyPresentation
             />
           )}
@@ -265,6 +363,7 @@ export function StructurePhaseCompositionBand({
           className="structure-phase-composition__section structure-phase-composition__section--population-empty"
           aria-label={t('entries.emptyCompositionBandHint')}
         >
+          {sourceLines}
           <EmptyState
             variant="idle"
             icon={<EmptySelectionIcon size="lg" />}

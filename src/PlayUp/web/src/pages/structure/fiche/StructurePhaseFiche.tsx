@@ -69,6 +69,7 @@ import {
   type FeedGroup,
 } from '../../../model/structure/composition/structurePhaseFeeds';
 import { CompositionPopulationGauge } from '../composition/CompositionPopulationGauge';
+import { announcedArrivalCounts } from '../../../model/structure/composition/inboundSourceState';
 import { CompositionInboundResolvedGauge } from '../shared/CompositionInboundResolvedGauge';
 import { StructurePhaseCompositionBand } from './StructurePhaseCompositionBand';
 import { CompositionQualifiersResolvedMeta } from '../composition/CompositionQualifiersResolvedMeta';
@@ -117,6 +118,10 @@ export function StructurePhaseFiche({
       queryKey: queryKeys.competitions.structure(data.competitionId),
     }) > 0;
   const [dialog, setDialog] = useState<PhaseDialog | null>(null);
+  const [viewedPlace, setViewedPlace] = useState<{
+    stageId: string;
+    slotKey: string;
+  } | null>(null);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const pendingViewDrawFocusRef = useRef(false);
@@ -302,7 +307,7 @@ export function StructurePhaseFiche({
     launchAllowed,
     createBlockedReason,
     qualifiersConfiguredVolume,
-    qualifiersResolvedCount,
+    qualifiersKnownCount,
     drawReadinessChecklist,
     qualifiersInboundReady,
     createBlockedShort,
@@ -506,11 +511,14 @@ export function StructurePhaseFiche({
       });
     }
 
-    if (options.length === 0) return null;
-
+    if (options.length === 0) {
+      return null;
+    }
     return <ExitKindMenu label={t('fiche.editExits')} options={options} />;
   };
 
+  const viewedSlotKey =
+    viewedPlace?.stageId === stage.stageId ? viewedPlace.slotKey : null;
   const heroFacts = resolveStructurePhaseHeroFacts(stage, showPlacementBlock)
     .map((wire) => {
       const value = wire.value;
@@ -569,11 +577,13 @@ export function StructurePhaseFiche({
     .filter((fact): fact is NonNullable<typeof fact> => fact != null);
 
   const showHeroStats = heroFacts.length > 0;
+  const announced = announcedArrivalCounts(stage);
   const qualifiersResolvedEyebrow = (
     <CompositionQualifiersResolvedMeta
-      resolved={qualifiersResolvedCount}
+      resolved={qualifiersKnownCount}
       configured={qualifiersConfiguredVolume}
       ready={qualifiersInboundReady}
+      pending={announced.toApply + announced.blocked > 0}
     />
   );
   const compositionInboundResolvedGaugeFooter =
@@ -582,6 +592,7 @@ export function StructurePhaseFiche({
       <CompositionInboundResolvedGauge
         resolved={compositionResolvedGaugeStats!.resolved}
         total={compositionResolvedGaugeStats!.total}
+        announced={announced}
         mode={compositionTileMode}
       />
     ) : null;
@@ -933,6 +944,8 @@ export function StructurePhaseFiche({
                 actions={{
                   openCompose,
                   onViewPhase: onSelectStage,
+                  onViewPlace: (slotKey) =>
+                    setViewedPlace({ stageId: stage.stageId, slotKey }),
                   renderSourceAction: renderAvalSourceAction,
                 }}
               />
@@ -945,8 +958,14 @@ export function StructurePhaseFiche({
               onOpenSkeleton={() => setDialog({ kind: 'skeleton' })}
               schematicQuery={schematicQuery}
               stage={stage}
-              initialHighlightSlotKey={initialHighlightSlotKey}
-              onInitialHighlightConsumed={onInitialEditConsumed}
+              initialHighlightSlotKey={viewedSlotKey ?? initialHighlightSlotKey}
+              onInitialHighlightConsumed={() => {
+                if (viewedSlotKey) {
+                  setViewedPlace(null);
+                } else {
+                  onInitialEditConsumed?.();
+                }
+              }}
               hasExits={hasExits}
               cupPairProductionStates={cupPairProductionStates}
               canManualPlace={canManualPlace}

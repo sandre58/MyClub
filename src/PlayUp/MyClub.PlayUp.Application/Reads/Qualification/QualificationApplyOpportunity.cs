@@ -13,7 +13,7 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Reads;
 
 /// <summary>
-/// Source phases whose qualification can be offered as an Overview action.
+/// Source phases whose qualification can be offered as an Overview or Structure action.
 /// A source is applicable when at least one of its paths still needs applying and none of its paths is blocked.
 /// </summary>
 internal static class QualificationApplyOpportunity
@@ -27,20 +27,37 @@ internal static class QualificationApplyOpportunity
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>> matchesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
+        return
+        [
+            .. EvaluateAll(competition, stages, matchesByStage, penaltiesByStage)
+                .Where(source => source.Applicable)
+                .Select(source => source.Source)
+        ];
+    }
+
+    /// <summary>
+    /// Evaluates every qualification source once for Overview and Structure.
+    /// </summary>
+    internal static IReadOnlyList<QualificationSourceEvaluation> EvaluateAll(
+        Competition competition,
+        IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+    {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
         ArgumentNullException.ThrowIfNull(matchesByStage);
         ArgumentNullException.ThrowIfNull(penaltiesByStage);
 
-        var applicable = new List<Stage>();
+        if (!competition.Capabilities.CanProgress)
+        {
+            return [];
+        }
+
+        var evaluations = new List<QualificationSourceEvaluation>();
         foreach (var source in stages)
         {
             var matches = matchesByStage.TryGetValue(source.Id, out var loaded) ? loaded : [];
-            if (QualificationApplyReadiness.HasOpenCountingMatch(source, matches))
-            {
-                continue;
-            }
-
             var paths = QualificationPathReads.Collect(
                 competition,
                 source,
@@ -52,145 +69,143 @@ internal static class QualificationApplyOpportunity
                 continue;
             }
 
-            var hasPathToApply = false;
-            var blocked = false;
+            var matchesIncomplete = QualificationApplyReadiness.HasIncompleteMatches(
+                competition,
+                source,
+                matches);
+            var classified = new List<ClassifiedQualificationPath>(paths.Count);
             foreach (var path in paths)
             {
-                switch (Classify(path))
-                {
-                    case PathApplyState.ToApply:
-                        hasPathToApply = true;
-                        break;
-                    case PathApplyState.Blocked:
-                        blocked = true;
-                        break;
-                }
+                classified.Add(new ClassifiedQualificationPath(path, PathApplyClassifier.ClassifyQualification(path)));
             }
 
-            if (hasPathToApply && !blocked)
+            var overflow = PathApplyClassifier.GroupOverflow(
+            [
+                .. classified.Select(path => new InboundWrite(
+                    path.Read.Destination,
+                    path.Read.Path.Destination,
+                    path.Read.ExpectedEntryId,
+                    path.Classification.State))
+            ]);
+            foreach (var (index, classification) in overflow)
             {
-                applicable.Add(source);
+                classified[index] = classified[index] with { Classification = classification };
             }
+
+            ApplySwissBatchBlock(classified);
+
+            var blocked = matchesIncomplete
+                          || classified.Any(path => path.Classification.State == PathApplyState.Blocked);
+            var destinationsToApply = classified
+                .Where(path => path.Classification.State == PathApplyState.ToApply && path.Read.Destination is not null)
+                .Select(path => path.Read.Destination!.Id)
+                .Distinct()
+                .ToArray();
+            evaluations.Add(new QualificationSourceEvaluation(
+                source,
+                Applicable: !blocked && destinationsToApply.Length > 0,
+                destinationsToApply,
+                classified,
+                matchesIncomplete,
+                HasPlayedMatches: true));
         }
 
-        return applicable;
+        return evaluations;
     }
 
-    private static PathApplyState Classify(QualificationPathRead path)
+    /// <summary>
+    /// Qualification sources that destination <paramref name="destination"/> can apply.
+    /// </summary>
+    internal static IReadOnlyList<StructureApplicableQualificationSourceDto> ApplicableSourcesForDestination(
+        Stage destination,
+        IReadOnlyList<Stage> stages,
+        IReadOnlyList<QualificationSourceEvaluation> evaluations)
     {
-        if (path.AppliedBeforeWithdrawal)
-        {
-            return PathApplyState.AlreadyDone;
-        }
-
-        if (path.Destination is null)
-        {
-            return PathApplyState.Blocked;
-        }
-
-        var destination = path.Destination;
-        if (path.Satisfaction == DestinationSatisfaction.Kind.Satisfied)
-        {
-            return PathApplyState.AlreadyDone;
-        }
+        ArgumentNullException.ThrowIfNull(destination);
+        ArgumentNullException.ThrowIfNull(stages);
+        ArgumentNullException.ThrowIfNull(evaluations);
 
         if (destination.Status == StageStatus.Completed)
         {
-            return PathApplyState.Blocked;
+            return [];
         }
 
-        if (path.Path.Destination.TargetsSlot)
+        var names = stages.ToDictionary(stage => stage.Id, stage => stage.Name.Value);
+        var result = new List<StructureApplicableQualificationSourceDto>();
+        foreach (var evaluation in evaluations)
         {
-            return ClassifySlot(destination, path);
-        }
-
-        if (path.Path.Destination.TargetsGroup)
-        {
-            return ClassifyGroup(destination, path);
-        }
-
-        if (path.Path.Destination.TargetsPopulation)
-        {
-            if (DestinationSatisfaction.HoldsQualificationResolution(
-                    destination,
-                    path.Source.Id,
-                    path.Path))
+            if (!evaluation.Applicable
+                || !evaluation.DestinationStageIdsToApply.Contains(destination.Id))
             {
-                return PathApplyState.Blocked;
+                continue;
             }
 
-            return PathApplyState.ToApply;
+            var also = evaluation.DestinationStageIdsToApply
+                .Where(id => !id.Equals(destination.Id))
+                .Select(id => names.GetValueOrDefault(id) ?? id.Value.ToString())
+                .ToArray();
+            result.Add(new StructureApplicableQualificationSourceDto(
+                evaluation.Source.Id.Value,
+                evaluation.Source.Name.Value,
+                also.Length == 0 ? null : also));
         }
 
-        // Form: a resolved path with another team stays applicable so Swiss reapply can move the previous team.
-        return PathApplyState.ToApply;
+        return result;
     }
 
-    private static PathApplyState ClassifySlot(Stage destination, QualificationPathRead path)
+    private static void ApplySwissBatchBlock(List<ClassifiedQualificationPath> classified)
     {
-        if (path.Satisfaction == DestinationSatisfaction.Kind.Conflict)
+        var writes = classified
+            .Where(path => path.Read.Destination is not null)
+            .Select(path => (
+                Destination: path.Read.Destination!,
+                Fingerprint: path.Read.Path.Destination.TargetsForm || path.Read.Path.Destination.TargetsPopulation
+                    ? FormPathResolutionKey.FromQualification(path.Read.Source.Id, path.Read.Path)
+                    : null,
+                EntryId: path.Read.ExpectedEntryId))
+            .ToArray();
+        foreach (var departure in SwissFormPathReapply.PlanDepartureCandidates(writes))
         {
-            return PathApplyState.Blocked;
+            if (!SwissFormPathReapply.OccupiesSlot(departure.Destination, departure.EntryId))
+            {
+                continue;
+            }
+
+            for (var index = 0; index < classified.Count; index++)
+            {
+                var current = classified[index];
+                if (current.Classification.State == PathApplyState.AlreadyDone)
+                {
+                    continue;
+                }
+
+                classified[index] = current with
+                {
+                    Classification = PathApplyClassification.Blocked(
+                        BlockedInboundCodes.SwissPreviousTeamOccupiesSlot,
+                        occupantEntryId: departure.EntryId)
+                };
+            }
+
+            return;
         }
-
-        var slotKey = path.Path.Destination.SlotKey;
-        if (string.IsNullOrEmpty(slotKey) || destination.FindSlot(slotKey) is null)
-        {
-            return PathApplyState.Blocked;
-        }
-
-        if (destination.DirectAssignments.Any(assignment =>
-                string.Equals(assignment.SlotKey, slotKey, StringComparison.Ordinal)))
-        {
-            return PathApplyState.Blocked;
-        }
-
-        if (destination.Slots.Any(slot =>
-                slot.EntryId is { } occupant
-                && occupant.Equals(path.ExpectedEntryId)
-                && !string.Equals(slot.SlotKey, slotKey, StringComparison.Ordinal)))
-        {
-            return PathApplyState.Blocked;
-        }
-
-        return PathApplyState.ToApply;
-    }
-
-    private static PathApplyState ClassifyGroup(Stage destination, QualificationPathRead path)
-    {
-        if (DestinationSatisfaction.HoldsQualificationResolution(
-                destination,
-                path.Source.Id,
-                path.Path))
-        {
-            return PathApplyState.Blocked;
-        }
-
-        var groupId = path.Path.Destination.GroupId;
-        if (groupId is null || destination.FindGroup(groupId.Value) is not { } group)
-        {
-            return PathApplyState.Blocked;
-        }
-
-        var owningGroup = destination.Groups.FirstOrDefault(candidate =>
-            candidate.EntryIds.Contains(path.ExpectedEntryId));
-        if (owningGroup is not null && !owningGroup.Id.Equals(group.Id))
-        {
-            return PathApplyState.Blocked;
-        }
-
-        if (!group.EntryIds.Contains(path.ExpectedEntryId) && group.EntryIds.Count >= group.Capacity)
-        {
-            return PathApplyState.Blocked;
-        }
-
-        return PathApplyState.ToApply;
-    }
-
-    private enum PathApplyState
-    {
-        ToApply,
-        AlreadyDone,
-        Blocked
     }
 }
+
+/// <summary>
+/// One evaluated qualification source.
+/// </summary>
+internal sealed record QualificationSourceEvaluation(
+    Stage Source,
+    bool Applicable,
+    IReadOnlyList<StageId> DestinationStageIdsToApply,
+    IReadOnlyList<ClassifiedQualificationPath> Paths,
+    bool MatchesIncomplete,
+    bool HasPlayedMatches);
+
+/// <summary>
+/// One qualification path with its apply classification.
+/// </summary>
+internal sealed record ClassifiedQualificationPath(
+    QualificationPathRead Read,
+    PathApplyClassification Classification);

@@ -1,5 +1,9 @@
 import type { StructureStageHubSummary } from '../../../types';
 
+import {
+  announcedArrivalCounts,
+  type InboundSourceStage,
+} from './inboundSourceState';
 import type { CompositionTileMode } from './compositionTilePresentation';
 
 /** Single footer gauge under the Équipes section (prep → Entrées). */
@@ -21,13 +25,14 @@ export function resolveCompositionTeamsGaugeVariant(
 }
 
 export function resolveCompositionBandResolvedGaugeStats(
-  stage: Pick<
-    StructureStageHubSummary,
-    | 'compositionBandResolvedCount'
-    | 'compositionCapacity'
-    | 'inboundComposition'
-    | 'compositionEntryCount'
-  >,
+  stage: Partial<InboundSourceStage> &
+    Pick<
+      StructureStageHubSummary,
+      | 'compositionBandResolvedCount'
+      | 'compositionCapacity'
+      | 'inboundComposition'
+      | 'compositionEntryCount'
+    >,
   placesN: number | null | undefined,
 ): { resolved: number; total: number } | null {
   const capacity = placesN ?? stage.compositionCapacity ?? null;
@@ -35,7 +40,9 @@ export function resolveCompositionBandResolvedGaugeStats(
     return null;
   }
 
-  const resolved = resolveCompositionResolvedSeatCount(stage);
+  const resolved =
+    resolveCompositionResolvedSeatCount(stage) +
+    announcedArrivalCounts(stage).unresolved;
   if (resolved <= 0) {
     return null;
   }

@@ -3,7 +3,8 @@ import { useEffect, useRef } from 'react';
 const SLOT_FOCUS_MS = 2_500;
 
 /**
- * Scrolls to a schematic place, highlights it briefly, and focuses its freshness action.
+ * Scrolls to a schematic place, highlights it briefly, and focuses its freshness action,
+ * or the place itself when it can be activated.
  */
 export function useStructureSlotFocus(
   slotKey: string | null | undefined,
@@ -52,9 +53,10 @@ export function useStructureSlotFocus(
       slot.scrollIntoView({ behavior: 'smooth', block: 'center' });
       slot.classList.add('schematic-slot--focus');
 
-      const action = slot.querySelector<HTMLElement>(
-        '.structure-freshness-badge__action:not(:disabled)',
-      );
+      const action =
+        slot.querySelector<HTMLElement>(
+          '.structure-freshness-badge__action:not(:disabled)',
+        ) ?? slot.querySelector<HTMLElement>('.schematic-slot__hit');
       action?.focus({ preventScroll: true });
 
       if (timer !== undefined) {

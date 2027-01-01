@@ -361,7 +361,7 @@ describe('functionalProblemPresentation', () => {
       'comp-1',
     );
     expect(presentation.sotHref).toBe(
-      '/competitions/comp-1/structure?stage=phase-d&section=qualification&focus=rail-attribution',
+      '/competitions/comp-1/structure?stage=phase-d&focus=composition-qualifiers',
     );
   });
 });

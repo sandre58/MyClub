@@ -109,10 +109,17 @@ export function useStructurePhaseDeepLink({
     }
     const id = initialFocus;
     const frame = requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({
+      const target = document.getElementById(id);
+      target?.scrollIntoView({
         behavior: 'smooth',
         block: 'nearest',
       });
+      if (id === 'composition-qualifiers' && target) {
+        const control =
+          target.querySelector<HTMLElement>('[data-inbound-apply]') ??
+          target.querySelector<HTMLElement>('[data-view-phase]');
+        control?.focus({ preventScroll: true });
+      }
       if (
         !initialEdit &&
         !initialCompose &&

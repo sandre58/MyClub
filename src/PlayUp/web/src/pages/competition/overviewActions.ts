@@ -1,7 +1,6 @@
 import {
   publishAndApplyDraw,
   applyDraw,
-  applyProgressionOutcome,
   applyQualification,
   archiveCompetition,
   completeCompetition,
@@ -18,6 +17,7 @@ import {
 } from '../../api';
 import type { OverviewAction, OverviewView } from '../../types';
 import { structureDeepLink } from '../../model/structure/structureNavigation';
+import { applyProgressionFixturesSequential } from './applyProgressionSequential';
 
 /**
  * Outcome of a Overview action click.
@@ -129,17 +129,24 @@ export function resolveOverviewActionIntent(
         ? { kind: 'navigate', to: `/matches/${matchId}` }
         : { kind: 'unsupported' };
 
-    case 'ApplyProgression':
-      return stageId && fixtureId
+    case 'ApplyProgression': {
+      const fixtureIds =
+        action.fixtureIds && action.fixtureIds.length > 0
+          ? action.fixtureIds
+          : fixtureId
+            ? [fixtureId]
+            : [];
+      return stageId && fixtureIds.length > 0
         ? {
             kind: 'execute',
-            run: () => applyProgressionOutcome(stageId, fixtureId),
+            run: () => applyProgressionFixturesSequential(stageId, fixtureIds),
           }
         : matchId
           ? { kind: 'navigate', to: `/matches/${matchId}` }
           : stageId
             ? navigateToStageStructure(competitionId, stageId)
             : { kind: 'unsupported' };
+    }
 
     case 'ApplyQualification':
       return stageId
@@ -218,11 +225,15 @@ export function resolveOverviewActionIntent(
 
 /** Stable React key for an action row (code + optional ids). */
 export function overviewActionKey(action: OverviewAction): string {
-  return [
+  const parts = [
     action.code,
     action.stageId ?? '',
     action.drawId ?? '',
     action.matchId ?? '',
     action.fixtureId ?? '',
-  ].join(':');
+  ];
+  if (action.fixtureIds && action.fixtureIds.length > 0) {
+    parts.push(action.fixtureIds.join(','));
+  }
+  return parts.join(':');
 }

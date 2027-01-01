@@ -31,7 +31,7 @@ describe('situationRoutes', () => {
       'comp-1',
     );
     expect(href).toBe(
-      '/competitions/comp-1/structure?stage=dest-stage&section=qualification&focus=rail-attribution',
+      '/competitions/comp-1/structure?stage=dest-stage&focus=composition-qualifiers',
     );
   });
 
@@ -101,7 +101,7 @@ describe('situationRoutes', () => {
       'comp-1',
     );
     expect(href).toBe(
-      '/competitions/comp-1/structure?stage=dest-stage&section=progression&focus=rail-attribution',
+      '/competitions/comp-1/structure?stage=dest-stage&focus=composition-qualifiers',
     );
   });
 
@@ -177,7 +177,7 @@ describe('situationRoutes', () => {
     ).toBeNull();
   });
 
-  it('does not force rail deep-link for ProgressionPending with only a Stage target', () => {
+  it('deep-links ProgressionPending with a Stage target to the destination qualifiers', () => {
     expect(
       situationHref(
         {
@@ -190,6 +190,8 @@ describe('situationRoutes', () => {
         },
         'comp-1',
       ),
-    ).toBe('/competitions/comp-1/structure?stage=only-stage');
+    ).toBe(
+      '/competitions/comp-1/structure?stage=only-stage&focus=composition-qualifiers',
+    );
   });
 });

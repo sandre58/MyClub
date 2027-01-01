@@ -388,18 +388,18 @@ public static class NeedsAttentionAssembler
                             instruction.EntryId))
                 {
                     case DestinationSatisfaction.Kind.Pending:
-                        items.Add(new NeedsAttentionItemDto(
+                        items.Add(ProgressionAttentionItem(
                             SourceProgressionPending,
-                            SeverityBlocking,
-                            ResolveAttentionTargetType(path.Destination),
-                            ResolveAttentionTargetId(destination, path.Destination, fixtureId)));
+                            destination,
+                            path.Destination,
+                            fixtureId));
                         break;
                     case DestinationSatisfaction.Kind.Conflict:
-                        items.Add(new NeedsAttentionItemDto(
+                        items.Add(ProgressionAttentionItem(
                             SourceProgressionConflict,
-                            SeverityBlocking,
-                            ResolveAttentionTargetType(path.Destination),
-                            ResolveAttentionTargetId(destination, path.Destination, fixtureId)));
+                            destination,
+                            path.Destination,
+                            fixtureId));
                         break;
                     case DestinationSatisfaction.Kind.Satisfied:
                     default:
@@ -491,9 +491,24 @@ public static class NeedsAttentionAssembler
             ? $"{destination.Id.Value}:{dest.SlotKey}"
             : dest.TargetsGroup
                 ? $"{destination.Id.Value}:{dest.GroupId!.Value.Value}"
-                : dest.TargetsForm
-                    ? destination.Id.Value.ToString()
-                    : fixtureId.Value.ToString();
+                : destination.Id.Value.ToString();
+
+    private static NeedsAttentionItemDto ProgressionAttentionItem(
+        string source,
+        Stage destination,
+        PathDestination dest,
+        FixtureId fixtureId)
+    {
+        Dictionary<string, string>? parameters = dest.TargetsPopulation
+            ? new Dictionary<string, string> { ["fixtureId"] = fixtureId.Value.ToString() }
+            : null;
+        return new NeedsAttentionItemDto(
+            source,
+            SeverityBlocking,
+            ResolveAttentionTargetType(dest),
+            ResolveAttentionTargetId(destination, dest, fixtureId),
+            parameters);
+    }
 
     private static bool AllLegsFinished(Fixture fixture, IReadOnlyList<MatchAttentionSlice> matches) =>
         fixture.Attachments.Count != 0
