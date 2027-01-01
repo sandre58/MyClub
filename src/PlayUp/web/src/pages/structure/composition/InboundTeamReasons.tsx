@@ -6,7 +6,7 @@ import type {
 } from '../../../types';
 import { blockedInboundReasonText } from './blockedInboundCopy';
 
-/** Why an expected team cannot take its place, with a link to that place. */
+/** Why an expected team cannot take its place, with a link to that place when it can be corrected. */
 export function InboundTeamReasons({
   reasons,
   destinationStageId,
@@ -25,7 +25,7 @@ export function InboundTeamReasons({
       ? placeChromeForDestinationSlotKey(schematic, slotKey)
       : null;
     const text = blockedInboundReasonText(t, reason, destinationStageId, place);
-    const linked = slotKey && onViewPlace;
+    const linked = slotKey && onViewPlace && reason.correction !== 'None';
     return (
       <p
         key={`${reason.code}-${slotKey}-${reason.groupId}-${reason.occupantEntryId}`}

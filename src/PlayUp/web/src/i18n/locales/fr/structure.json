@@ -1319,6 +1319,8 @@
         "TargetMissing": "Une destination n'existe plus. Vérifier les sorties"
       },
       "correction": {
+        "None": "Aucune correction possible pour le moment.",
+        "ClearManualSlot": "Retirez-la pour pouvoir appliquer.",
         "RemoveManualGroupMember": "Retirez du groupe une équipe ajoutée à la main.",
         "ReleaseDrawPlacements": "Annulez l'exécution du tirage si besoin, puis utilisez « Libérer les placements du tirage ». Cette action libère tous les placements encore liés à ce tirage.",
         "ReleaseDrawPlacementsReady": "Utilisez « Libérer les placements du tirage ». Cette action libère tous les placements encore liés à ce tirage.",

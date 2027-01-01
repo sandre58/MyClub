@@ -677,6 +677,27 @@ describe('CompositionQualifiersPanel freshness badge', () => {
     expect(onViewPlace).toHaveBeenCalledWith('S1');
   });
 
+  it('offers no link to a place that cannot be corrected', () => {
+    renderBlockedPanel({
+      ...blockedReason,
+      code: 'OtherPathOccupant',
+      slotKey: 'S1',
+      occupantEntryId: 'e2',
+      occupantName: 'Sud',
+      correction: 'None',
+      feedKeys: ['q-src-1'],
+    });
+
+    expect(
+      screen.getByText(
+        'S1 est déjà occupée par Sud. Aucune correction possible pour le moment.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Voir la place/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it('keeps only the freshness badge when the stale team can be replaced', () => {
     renderBlockedPanel(
       {

@@ -11,8 +11,18 @@ const PHASE_NAMING_CODES: ReadonlySet<string> = new Set([
   'TargetMissing',
 ]);
 
-/** Corrections made away from the place itself, which a link to the place cannot show. */
+/** Texts that already say that nothing can be done here, or what to check. */
+const SELF_SUFFICIENT_CODES: ReadonlySet<string> = new Set([
+  'SourceMatchesIncomplete',
+  'SourceCupCompleted',
+  'DestinationCompleted',
+  'ResultChangedAfterApply',
+  'TargetMissing',
+]);
+
+/** Corrections that a link to the place does not make obvious. */
 const SPELLED_OUT_CORRECTIONS: ReadonlySet<string> = new Set([
+  'ClearManualSlot',
   'RemoveManualGroupMember',
   'ReleaseDrawPlacements',
   'IncreaseGroupCapacity',
@@ -61,6 +71,11 @@ function correctionText(
     reason.correction === 'ReplaceOnSchematic'
   ) {
     return t('composition.qualifiers.correction.ReplaceSwissCase');
+  }
+  if (reason.correction === 'None') {
+    return SELF_SUFFICIENT_CODES.has(reason.code)
+      ? null
+      : t('composition.qualifiers.correction.None');
   }
   if (!SPELLED_OUT_CORRECTIONS.has(reason.correction)) {
     return null;

@@ -161,13 +161,15 @@ describe('blocked inbound copy', () => {
       locale: 'fr' as const,
       code: 'ManualAssignment',
       correction: 'ClearManualSlot',
-      expected: 'E3 est occupée par Nord, placée à la main',
+      expected:
+        'E3 est occupée par Nord, placée à la main. Retirez-la pour pouvoir appliquer.',
     },
     {
       locale: 'en' as const,
       code: 'ManualAssignment',
       correction: 'ClearManualSlot',
-      expected: 'E3 is held by Nord, placed by hand',
+      expected:
+        'E3 is held by Nord, placed by hand. Remove it to be able to apply.',
     },
     {
       locale: 'fr' as const,
@@ -175,8 +177,33 @@ describe('blocked inbound copy', () => {
       correction: 'IncreaseGroupCapacity',
       expected: 'Ce groupe est plein. Augmentez la capacité du groupe.',
     },
+    {
+      locale: 'fr' as const,
+      code: 'OtherPathOccupant',
+      correction: 'None',
+      expected:
+        'E3 est déjà occupée par Nord. Aucune correction possible pour le moment.',
+    },
+    {
+      locale: 'en' as const,
+      code: 'OtherPathOccupant',
+      correction: 'None',
+      expected: 'E3 is already held by Nord. No fix is possible for now.',
+    },
+    {
+      locale: 'fr' as const,
+      code: 'StaleOtherPathOccupant',
+      correction: 'ReplaceOnSchematic',
+      expected: 'E3 est occupée par Nord, dont le résultat a changé',
+    },
+    {
+      locale: 'fr' as const,
+      code: 'DestinationCompleted',
+      correction: 'None',
+      expected: 'Coupe est terminée : application impossible',
+    },
   ])(
-    'names the place and spells out only corrections made elsewhere ($locale, $code)',
+    'names the place and spells out the correction a link cannot show ($locale, $code, $correction)',
     async ({ locale, code, correction, expected }) => {
       await i18n.changeLanguage(locale);
       const t = i18n.getFixedT(locale, 'structure');

@@ -1319,6 +1319,8 @@
         "TargetMissing": "A destination no longer exists. Check the exits"
       },
       "correction": {
+        "None": "No fix is possible for now.",
+        "ClearManualSlot": "Remove it to be able to apply.",
         "RemoveManualGroupMember": "Remove a team that was added to the group by hand.",
         "ReleaseDrawPlacements": "Cancel the draw execution if needed, then use “Release draw placements”. This action releases every placement still tied to that draw.",
         "ReleaseDrawPlacementsReady": "Use “Release draw placements”. This action releases every placement still tied to that draw.",
