@@ -392,6 +392,8 @@ function TooltipActive({
     if (fine || event.button !== 0) {
       return;
     }
+    // A long press may end without a click; the next tap must still act.
+    suppressClick.current = false;
     if (mobileMode === 'long-press') {
       openedByLongPress.current = false;
       longPressOrigin.current = { x: event.clientX, y: event.clientY };

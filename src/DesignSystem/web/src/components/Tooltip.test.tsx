@@ -185,6 +185,39 @@ describe('Tooltip', () => {
     });
   });
 
+  it('keeps the next tap active when a long press ends without a click', async () => {
+    mockPointer(false);
+    const onClick = vi.fn();
+    render(
+      <Tooltip content="Hold me">
+        <button type="button" onClick={onClick}>
+          Edit
+        </button>
+      </Tooltip>,
+    );
+    const button = screen.getByRole('button', { name: 'Edit' });
+    const press = () =>
+      button.dispatchEvent(
+        new PointerEvent('pointerdown', { bubbles: true, button: 0 }),
+      );
+    const release = () =>
+      button.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+
+    await act(async () => {
+      press();
+      vi.advanceTimersByTime(TOOLTIP_LONG_PRESS_MS);
+      release();
+    });
+    expect(await screen.findByRole('tooltip')).toBeInTheDocument();
+
+    await act(async () => {
+      press();
+      release();
+      button.click();
+    });
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
   it('toggles on tap when coarse pointer and no primary action', async () => {
     mockPointer(false);
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });

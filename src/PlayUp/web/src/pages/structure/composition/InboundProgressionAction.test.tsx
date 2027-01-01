@@ -73,6 +73,9 @@ describe('InboundProgressionAction', () => {
     );
 
     const button = screen.getByRole('button', { name: applyLabel });
+    expect(button).toHaveAccessibleDescription(
+      'Remplit aussi Finale. Fait aussi avancer une équipe dans Demi',
+    );
     act(() => button.focus());
 
     const tooltip = await screen.findByRole('tooltip');

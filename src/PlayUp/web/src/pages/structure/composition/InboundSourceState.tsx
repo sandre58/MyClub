@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button, Meter, Tooltip, notify } from '@myclub/design-system';
@@ -40,6 +41,7 @@ export function InboundSourceState({
   const { t, i18n } = useTranslation('structure');
   const { t: tActions } = useTranslation('actions');
   const queryClient = useQueryClient();
+  const effectsId = useId();
   const state = resolveInboundSourceState(stage, sourceStageId);
   const qualification = state?.apply?.qualification ?? null;
   const progression = state?.apply?.progression ?? null;
@@ -148,10 +150,15 @@ export function InboundSourceState({
         })
       : null,
   ].filter((line) => line != null);
+  // The tooltip only exists while open, so a hidden text describes the button.
   const effects =
     effectLines.length > 0
       ? effectLines.map((line) => (
-          <span key={line} className="structure-inbound-source__effect">
+          <span
+            key={line}
+            className="structure-inbound-source__effect"
+            aria-hidden="true"
+          >
             {line}
           </span>
         ))
@@ -175,6 +182,7 @@ export function InboundSourceState({
               icon={<CheckIcon size="sm" aria-hidden="true" />}
               data-inbound-apply=""
               aria-label={applyLabel}
+              aria-describedby={effects ? effectsId : undefined}
               pending={mutation.isPending}
               disabled={!qualification && progression?.fixtureIds.length === 0}
               onClick={() => mutation.mutate()}
@@ -182,11 +190,16 @@ export function InboundSourceState({
               {t('composition.qualifiers.apply')}
             </Button>
           </Tooltip>
+          {effects ? (
+            <span id={effectsId} className="ds-visually-hidden">
+              {effectLines.join('. ')}
+            </span>
+          ) : null}
         </div>
       ) : state.waiting ? (
         <div className="structure-inbound-source__state">
           {progress ? (
-            <span className="structure-inbound-source__note structure-inbound-source__progress">
+            <div className="structure-inbound-source__note structure-inbound-source__progress">
               <Meter
                 ratio={progress.finished / progress.planned}
                 className="structure-inbound-source__meter"
@@ -197,7 +210,7 @@ export function InboundSourceState({
                 aria-valuetext={progressText}
               />
               <span aria-hidden="true">{progressText}</span>
-            </span>
+            </div>
           ) : (
             <span className="structure-inbound-source__note">
               <HourglassIcon size="xs" aria-hidden="true" />

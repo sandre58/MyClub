@@ -75,7 +75,7 @@ describe('InboundSourceState', () => {
     vi.mocked(invalidateStructureQueries).mockReset();
   });
 
-  it('renders one apply button per source and describes the other destination on focus', async () => {
+  it('renders one apply button per source and describes the other destination before and during focus', async () => {
     renderState({
       applicableQualificationSources: [
         {
@@ -87,14 +87,52 @@ describe('InboundSourceState', () => {
     });
 
     expect(applyButton()).toHaveTextContent(/^Appliquer$/);
-    expect(screen.queryByText('Remplit aussi Finale')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(applyButton()).toHaveAccessibleDescription('Remplit aussi Finale');
 
     act(() => applyButton()!.focus());
 
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
       'Remplit aussi Finale',
     );
-    expect(applyButton()).toHaveAccessibleDescription('Remplit aussi Finale');
+    // Said once, although the open tooltip is also referenced.
+    expect(applyButton()).toHaveAccessibleDescription(
+      /^Remplit aussi Finale\s*$/,
+    );
+  });
+
+  it('describes the other destination on a touch screen, where focus opens no tooltip', () => {
+    vi.stubGlobal('matchMedia', (media: string) => ({
+      matches: false,
+      media,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    try {
+      renderState({
+        applicableQualificationSources: [
+          {
+            stageId: 'src',
+            stageName: 'Poules',
+            alsoAppliesToStageNames: ['Finale'],
+          },
+        ],
+      });
+      act(() => applyButton()!.focus());
+
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+      expect(applyButton()).toHaveAccessibleDescription('Remplit aussi Finale');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('gives the button no description when applying fills this phase only', () => {
+    renderState({
+      applicableQualificationSources: [{ stageId: 'src', stageName: 'Poules' }],
+    });
+
+    expect(applyButton()).not.toHaveAttribute('aria-describedby');
   });
 
   it('renders the matches left without an apply button', () => {
