@@ -8,6 +8,7 @@ import {
   inboundSeatsForFeedRule,
   type InboundFeedSlotView,
 } from './structureCompositionInboundHub';
+import { announcedArrival } from './inboundSourceState';
 import type {
   CompositionQualifierFeedGroup,
   CompositionQualifierRule,
@@ -38,6 +39,8 @@ export type CompositionTeamRow =
       kind: 'inbound';
       rule: CompositionQualifierRule;
       seat: InboundFeedSlotView;
+      /** Expected team of a seat that is not resolved yet. */
+      arrivalEntryId?: string | null;
       entry?: StructureEntry;
       sourcePhaseName: string;
       sourcePhaseFormatKind?: StructureFormatKind | null;
@@ -99,6 +102,12 @@ export function listCompositionTeamRows(
     return null;
   }
 
+  const arrivalByFeedKey = new Map(
+    (inbound?.rules ?? []).map((rule) => [
+      rule.feedKey,
+      announcedArrival(rule)?.entryId,
+    ]),
+  );
   const rows: CompositionTeamRow[] = [];
   const seenEntryIds = new Set<string>();
 
@@ -119,11 +128,14 @@ export function listCompositionTeamRows(
         );
       seats.forEach((seat, seatIndex) => {
         const key = `${rule.key}-${seatIndex}`;
-        const entry =
-          seat.resolved && seat.entryId
-            ? entries.find((e) => e.entryId === seat.entryId)
-            : undefined;
-        if (entry) {
+        const arrivalEntryId = seat.resolved
+          ? null
+          : (arrivalByFeedKey.get(rule.key) ?? null);
+        const entryId = seat.resolved ? seat.entryId : arrivalEntryId;
+        const entry = entryId
+          ? entries.find((e) => e.entryId === entryId)
+          : undefined;
+        if (entry && seat.resolved) {
           seenEntryIds.add(entry.entryId);
         }
         rows.push({
@@ -131,6 +143,7 @@ export function listCompositionTeamRows(
           kind: 'inbound',
           rule,
           seat,
+          ...(arrivalEntryId ? { arrivalEntryId } : {}),
           entry,
           sourcePhaseName: group.peerName,
           sourcePhaseFormatKind: group.peerFormatKind ?? null,
@@ -172,7 +185,7 @@ export function compositionTeamRowsResolutionStats(
     total += 1;
     if (row.kind === 'direct') {
       resolved += 1;
-    } else if (row.seat.resolved) {
+    } else if (row.seat.resolved || row.arrivalEntryId) {
       resolved += 1;
     }
   }

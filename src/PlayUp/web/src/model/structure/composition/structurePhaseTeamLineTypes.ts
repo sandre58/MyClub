@@ -9,6 +9,8 @@ export type StructurePhaseTeamLineProps = {
   pending?: boolean;
   pendingLabel?: string;
   placed?: boolean;
+  /** Set when the team is expected but not applied yet. */
+  arrivalState?: 'ToApply' | 'Blocked' | null;
   placedPlaceLabel?: string | null;
   /** Overrides accessible hint short place when placement projection differs from visible label. */
   placedHintShortPlace?: string | null;

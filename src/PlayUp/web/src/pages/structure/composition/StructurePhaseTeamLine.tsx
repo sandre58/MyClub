@@ -160,13 +160,25 @@ function qualifierHintTrailingUnits(
   props: StructurePhaseTeamLineProps,
   t: TFunction,
 ): ReactNode[] {
-  const { resolutionOccupant, placed, ineligible, withdrawn } = props;
+  const { resolutionOccupant, placed, ineligible, withdrawn, arrivalState } =
+    props;
 
   const units: ReactNode[] = [];
   if (ineligible && !withdrawn) {
     units.push(
       <span key="ineligible">
         {eligibilityMetaNode(t('composition.noLongerEligible'))}
+      </span>,
+    );
+  }
+  if (arrivalState) {
+    units.push(
+      <span key="arrival">
+        {t(
+          arrivalState === 'ToApply'
+            ? 'composition.qualifiers.arrivalToApply'
+            : 'composition.qualifiers.arrivalBlocked',
+        )}
       </span>,
     );
   }

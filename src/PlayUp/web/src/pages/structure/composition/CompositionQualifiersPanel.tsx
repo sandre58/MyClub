@@ -6,13 +6,12 @@ import type {
   StructureFormatKind,
   StructureInboundComposition,
   StructureResolutionOccupant,
-  StructureBlockedInboundSource,
+  StructureBlockedInboundReason,
 } from '../../../types';
-import { useTranslation } from 'react-i18next';
-import { blockedInboundReasonText } from './blockedInboundCopy';
 import type { CompositionQualifierFeedGroup } from '../../../model/structure/composition/structureCompositionQualifierFeeds';
 import { CompositionQualifierRuleRow } from './CompositionQualifierRuleRow';
 import { FeedGroupPhaseHead } from './FeedGroupPhaseHead';
+import { announcedArrival } from '../../../model/structure/composition/inboundSourceState';
 import { inboundSeatsForFeedRule } from '../../../model/structure/composition/structureCompositionInboundHub';
 import { qualifierSeatShowUnplacedOpacity } from '../../../model/structure/composition/qualifierSeatPresentation';
 import type { EntryPlaceProjection } from '../../../model/structure/draw/structureEntryPlacementProjection';
@@ -33,8 +32,10 @@ export function CompositionQualifiersPanel({
   resolutionOccupants,
   onViewPhase,
   renderGroupAction,
+  renderSourceState,
   destinationStageId,
-  blockedInboundSources,
+  teamReasonsByFeedKey,
+  onViewPlace,
 }: {
   groups: CompositionQualifierFeedGroup[];
   inboundComposition: StructureInboundComposition | null | undefined;
@@ -45,10 +46,11 @@ export function CompositionQualifiersPanel({
   resolutionOccupants?: StructureResolutionOccupant[] | null;
   onViewPhase?: (peerId: string) => void;
   renderGroupAction?: (group: CompositionQualifierFeedGroup) => ReactNode;
+  renderSourceState?: (sourceStageId: string) => ReactNode;
   destinationStageId?: string;
-  blockedInboundSources?: StructureBlockedInboundSource[] | null;
+  teamReasonsByFeedKey?: ReadonlyMap<string, StructureBlockedInboundReason[]>;
+  onViewPlace?: (slotKey: string) => void;
 }) {
-  const { t } = useTranslation('structure');
   const cascade = useStructureCascadeReplace();
   const release = useStructureResolutionRelease();
   const resolutionIndex = useMemo(
@@ -65,23 +67,8 @@ export function CompositionQualifiersPanel({
               group={group}
               onViewPhase={onViewPhase}
               renderGroupAction={renderGroupAction}
+              state={renderSourceState?.(group.peerId)}
             />
-            {(blockedInboundSources ?? [])
-              .filter((source) => source.stageId === group.peerId)
-              .flatMap((source) =>
-                source.reasons.map((reason, index) => (
-                  <p
-                    key={`${reason.code}-${reason.blockedStageId}-${index}`}
-                    className="structure-composition-qualifiers__hint"
-                  >
-                    {blockedInboundReasonText(
-                      t,
-                      reason,
-                      destinationStageId ?? '',
-                    )}
-                  </p>
-                )),
-              )}
             <ul className="structure-feed-group__rules">
               {group.rules.flatMap((rule) => {
                 const inboundRule = inboundComposition?.rules.find(
@@ -101,10 +88,11 @@ export function CompositionQualifiersPanel({
                     rule.volume,
                   );
                 return seats.map((seat, seatIndex) => {
-                  const entry =
-                    seat.entryId != null
-                      ? entryById.get(seat.entryId)
-                      : undefined;
+                  const shownEntryId =
+                    seat.entryId ?? announcedArrival(inboundRule)?.entryId;
+                  const entry = shownEntryId
+                    ? entryById.get(shownEntryId)
+                    : undefined;
                   const showUnplacedOpacity = qualifierSeatShowUnplacedOpacity(
                     formatKind,
                     seat,
@@ -141,6 +129,9 @@ export function CompositionQualifiersPanel({
                         listedResolution={listedResolution}
                         onReplace={cascade?.requestReplace}
                         onRelease={release?.requestRelease}
+                        destinationStageId={destinationStageId}
+                        blockedReasons={teamReasonsByFeedKey?.get(rule.key)}
+                        onViewPlace={onViewPlace}
                       />
                     </li>
                   );

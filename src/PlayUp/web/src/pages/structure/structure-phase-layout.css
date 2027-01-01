@@ -883,13 +883,79 @@
     align-self: center;
   }
 
-  .structure-composition-qualifiers__banner,
-  .structure-composition-qualifiers__inbound-actions,
-  .structure-feed-group__phase-actions-row {
+  .structure-inbound-sources {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
     gap: var(--space-8);
+    margin: 0 0 var(--space-12);
+    padding: 0;
+    list-style: none;
+  }
+
+  .structure-inbound-sources .structure-inbound-source {
+    margin-bottom: 0;
+  }
+
+  .structure-inbound-source {
+    flex-wrap: wrap;
+    row-gap: var(--space-4);
+  }
+
+  .structure-inbound-source__phase {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+
+  .structure-inbound-source__state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-4) var(--space-8);
+    min-width: 0;
+    margin-inline-start: auto;
+  }
+
+  .structure-inbound-source__details {
+    display: flex;
+    flex: 1 1 100%;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .structure-inbound-source__note,
+  .structure-inbound-source__issue {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
+  }
+
+  .structure-inbound-source__issue,
+  .structure-inbound-source__reason {
+    color: var(--color-attention);
+  }
+
+  .structure-inbound-source__reason {
+    margin: 0;
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  /* Aligned with the team name, after the crest. */
+  .structure-composition-qualifiers__rule-stack .structure-inbound-source__reason {
+    padding-inline-start: calc(1.5rem + var(--space-8));
+  }
+
+  .structure-inbound-source__link {
+    font-size: inherit;
+    line-height: inherit;
   }
 
   .structure-composition-qualifiers__hint {

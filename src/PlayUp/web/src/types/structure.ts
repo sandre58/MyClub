@@ -426,6 +426,8 @@ export type StructureBlockedInboundReason = {
   occupantSourceName: string | null;
   correction: StructureBlockedInboundCorrection | string;
   drawCancelRequired: boolean;
+  /** Inbound rules concerned by this reason, possibly of another destination. */
+  feedKeys?: string[] | null;
 };
 
 export type StructureBlockedInboundSource = {
@@ -476,12 +478,29 @@ export interface StructureInboundComposition {
   configuredVolume: number;
   resolvedCount: number;
   rules: StructureInboundFeedRule[];
+  /** Match progress of the qualification sources, when the planned number is known. */
+  sources?: StructureInboundSourceProgress[] | null;
+}
+
+export interface StructureInboundSourceProgress {
+  stageId: string;
+  finishedMatches: number;
+  plannedMatches: number;
+}
+
+/** Team that the source results designate, not applied yet. */
+export interface StructureInboundArrival {
+  entryId: string;
+  displayName?: string | null;
+  state: 'ToApply' | 'Blocked';
 }
 
 export interface StructureInboundFeedRule {
   feedKey: string;
   sourceStageId: string;
   seats: StructureInboundFeedSeat[];
+  /** Never counted in `seats` or `resolvedCount`. */
+  arrival?: StructureInboundArrival | null;
   /** Regulation path projection (hub SoT for Qualifiés labels). */
   qualificationPath?: StructureQualificationPath | null;
   /** Regulation path projection (hub SoT for Qualifiés labels). */

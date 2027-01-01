@@ -252,7 +252,7 @@ describe('StructurePhaseCompositionBand', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows the arrivals banner outside preparation even when the composition band is empty', () => {
+  it('shows the source line above the empty message when the composition band is empty', () => {
     renderBand({
       showCompositionBandEmpty: true,
       compositionTileMode: 'exploitation',
@@ -266,7 +266,7 @@ describe('StructurePhaseCompositionBand', () => {
     });
 
     expect(document.getElementById('composition-qualifiers')).toHaveTextContent(
-      'Arrivées à appliquer',
+      'Poules',
     );
     expect(
       screen.getByRole('button', {
@@ -315,13 +315,16 @@ describe('StructurePhaseCompositionBand', () => {
       },
     });
 
-    expect(screen.getByText('Arrivées bloquées')).toBeInTheDocument();
+    expect(screen.getByText('1 équipe bloquée')).toBeInTheDocument();
+    expect(
+      screen.getByText(/S1 est occupée par Nord, placée à la main/),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /Appliquer la qualification/ }),
     ).not.toBeInTheDocument();
   });
 
-  it('shows the progression apply button on the arrivals banner', () => {
+  it('shows the progression apply button on the source line', () => {
     renderBand({
       compositionTileMode: 'exploitation',
       stage: {
@@ -338,7 +341,7 @@ describe('StructurePhaseCompositionBand', () => {
     });
 
     expect(document.getElementById('composition-qualifiers')).toHaveTextContent(
-      'Arrivées à appliquer',
+      'Demi',
     );
     expect(
       screen.getByRole('button', {
@@ -373,4 +376,65 @@ describe('StructurePhaseCompositionBand', () => {
 
     expect(document.getElementById('composition-qualifiers')).toBeNull();
   });
+
+  const waitingStage: StructureStageHubSummary = {
+    ...baseStage,
+    status: 'Ready',
+    inboundComposition: {
+      configuredVolume: 1,
+      resolvedCount: 0,
+      rules: [
+        {
+          feedKey: 'q-src-1',
+          sourceStageId: 'src',
+          seats: [{ entryId: null, displayName: null, placed: false }],
+        },
+      ],
+      sources: [{ stageId: 'src', finishedMatches: 10, plannedMatches: 12 }],
+    },
+  };
+
+  it.each(['Ready', 'Running'] as const)(
+    'puts the source line at the top of the teams of a %s phase, outside the foldable list',
+    (status) => {
+      renderBand({
+        showTeamsSection: true,
+        compositionTileMode: 'exploitation',
+        teamsHasListContent: true,
+        stage: {
+          ...waitingStage,
+          status,
+          compositionEntryIds: manyEntries.map((entry) => entry.entryId),
+          compositionEntryCount: manyEntries.length,
+        },
+        entries: manyEntries,
+      });
+
+      const line = document.getElementById('composition-qualifiers')!;
+      expect(line).toBeVisible();
+      expect(line).toHaveTextContent('10/12 matchs terminés');
+      expect(line.closest('#rail-entries')).not.toBeNull();
+      const fold = screen.getByRole('button', { name: /Voir les 9 équipes|9/ });
+      expect(fold).toHaveAttribute('aria-expanded', 'false');
+      expect(
+        line.compareDocumentPosition(fold) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    },
+  );
+
+  it('keeps the qualifiers section as the alert target without making it focusable', () => {
+    renderBand({ showQualifiers: true, stage: waitingStage });
+
+    const target = document.getElementById('composition-qualifiers')!;
+    expect(target).not.toHaveAttribute('tabindex');
+    expect(document.querySelectorAll('#composition-qualifiers')).toHaveLength(
+      1,
+    );
+  });
 });
+
+const manyEntries = Array.from({ length: 9 }, (_, index) => ({
+  entryId: `e${index + 1}`,
+  displayName: `Team ${index + 1}`,
+  status: 'Active' as const,
+}));

@@ -63,6 +63,7 @@ import {
   resolveCompositionResolvedSeatCount,
   resolveCompositionTeamsGaugeVariant,
 } from '../composition/compositionBandGauge';
+import { announcedArrivalCounts } from '../composition/inboundSourceState';
 import { listComposedManualEntries } from '../composition/composedManualEntries';
 import {
   hasEngagedTeamsSectionContent,
@@ -249,6 +250,9 @@ export function buildPhaseView({
     stage.inboundComposition?.configuredVolume ??
     feedGroups.reduce((sum, group) => sum + group.volume, 0);
   const qualifiersResolvedCount = resolveCompositionResolvedSeatCount(stage);
+  const qualifiersKnownCount =
+    qualifiersResolvedCount +
+    announcedArrivalCounts(stage.inboundComposition).unresolved;
   const drawReadinessChecklist =
     !isCompletedStage && drawGateReady && (showDrawCta || showActivateDrawCta)
       ? resolveDrawReadinessChecklist({
@@ -582,7 +586,7 @@ export function buildPhaseView({
     launchAllowed,
     createBlockedReason,
     qualifiersConfiguredVolume,
-    qualifiersResolvedCount,
+    qualifiersKnownCount,
     drawReadinessChecklist,
     qualifiersInboundReady,
     createBlockedShort,

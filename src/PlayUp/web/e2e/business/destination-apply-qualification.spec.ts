@@ -116,6 +116,20 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
     await destination;
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
+    const qualifiers = page.locator('#composition-qualifiers');
+    await expect(
+      qualifiers.getByRole('button', {
+        name: 'Appliquer la qualification — Poules',
+      }),
+    ).toBeFocused();
+    for (const team of [`Nord ${suffix}`, `Est ${suffix}`]) {
+      await expect(qualifiers.getByText(team)).toBeVisible();
+    }
+    await expect(qualifiers.getByText('à appliquer')).toHaveCount(2);
+    await expect(page.locator('[data-slot-key="S1"]')).not.toContainText(
+      `Nord ${suffix}`,
+    );
+
     const applyQualification = page.waitForResponse(
       (response) =>
         response.request().method() === 'POST' &&
@@ -132,6 +146,7 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
     await expect(page.locator('[data-slot-key="S2"]')).toContainText(
       `Est ${suffix}`,
     );
+    await expect(qualifiers.getByText('à appliquer')).toHaveCount(0);
   });
 });
 

@@ -115,8 +115,10 @@ export function useStructurePhaseDeepLink({
         block: 'nearest',
       });
       if (id === 'composition-qualifiers' && target) {
-        const apply = target.querySelector<HTMLElement>('[data-inbound-apply]');
-        (apply ?? target).focus({ preventScroll: true });
+        const control =
+          target.querySelector<HTMLElement>('[data-inbound-apply]') ??
+          target.querySelector<HTMLElement>('[data-view-phase]');
+        control?.focus({ preventScroll: true });
       }
       if (
         !initialEdit &&

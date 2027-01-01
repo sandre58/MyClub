@@ -7,21 +7,26 @@ import type { RatioMessageGaugeRatioTone } from '@myclub/design-system';
 export function CompositionInboundResolvedGauge({
   resolved,
   total,
+  toApply = 0,
   mode,
   className,
 }: {
   resolved: number;
   total: number;
+  /** Known teams that are still to be applied. */
+  toApply?: number;
   mode: CompositionTileMode;
   className?: string;
 }) {
   const { t } = useTranslation('structure');
   const unresolved = Math.max(0, total - resolved);
-  const complete = unresolved === 0;
+  const complete = unresolved === 0 && toApply === 0;
 
   const message = complete
     ? t('composition.gauge.inboundAllResolved')
-    : t('composition.gauge.inboundUnresolved', { count: unresolved });
+    : toApply > 0
+      ? t('composition.gauge.inboundToApply', { count: toApply })
+      : t('composition.gauge.inboundUnresolved', { count: unresolved });
 
   const messageKind = complete
     ? 'success'

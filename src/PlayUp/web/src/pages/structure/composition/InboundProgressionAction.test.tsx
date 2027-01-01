@@ -1,10 +1,11 @@
+import type { ComponentProps } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from '../../../api';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithI18n } from '../../../test/renderWithI18n';
-import { InboundProgressionAction } from './InboundProgressionAction';
+import { InboundSourceState } from './InboundSourceState';
 import { invalidateStructureQueries } from '../shared/structureInvalidation';
 
 const applyProgression = vi.fn();
@@ -22,6 +23,29 @@ vi.mock('../shared/structureInvalidation', () => ({
   invalidateStructureQueries: vi.fn(),
 }));
 
+type ProgressionSource = NonNullable<
+  ComponentProps<
+    typeof InboundSourceState
+  >['stage']['applicableProgressionSources']
+>[number];
+
+function ProgressionSourceState({ source }: { source: ProgressionSource }) {
+  return (
+    <InboundSourceState
+      competitionId="comp-1"
+      stage={{
+        stageId: 'dest',
+        name: 'Suite',
+        status: 'Ready',
+        applicableProgressionSources: [source],
+      }}
+      sourceStageId={source.stageId}
+      shownFeedKeys={new Set()}
+      schematic={null}
+    />
+  );
+}
+
 const applyLabel = ['Appliquer', 'la', 'progression', '—', 'Demi'].join(' ');
 
 describe('InboundProgressionAction', () => {
@@ -36,8 +60,7 @@ describe('InboundProgressionAction', () => {
     });
     renderWithI18n(
       <QueryClientProvider client={queryClient}>
-        <InboundProgressionAction
-          competitionId="comp-1"
+        <ProgressionSourceState
           source={{
             stageId: 'src',
             stageName: 'Demi',
@@ -52,9 +75,9 @@ describe('InboundProgressionAction', () => {
     expect(
       screen.getByRole('button', { name: applyLabel }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Applique aussi vers Finale')).toBeInTheDocument();
+    expect(screen.getByText('Remplit aussi Finale')).toBeInTheDocument();
     expect(
-      screen.getByText('Avance aussi une équipe dans Demi'),
+      screen.getByText('Fait aussi avancer une équipe dans Demi'),
     ).toBeInTheDocument();
   });
 
@@ -68,8 +91,7 @@ describe('InboundProgressionAction', () => {
     const user = userEvent.setup();
     renderWithI18n(
       <QueryClientProvider client={queryClient}>
-        <InboundProgressionAction
-          competitionId="comp-1"
+        <ProgressionSourceState
           source={{
             stageId: 'src',
             stageName: 'Demi',
@@ -112,8 +134,7 @@ describe('InboundProgressionAction', () => {
     const user = userEvent.setup();
     renderWithI18n(
       <QueryClientProvider client={queryClient}>
-        <InboundProgressionAction
-          competitionId="comp-1"
+        <ProgressionSourceState
           source={{
             stageId: 'src',
             stageName: 'Demi',

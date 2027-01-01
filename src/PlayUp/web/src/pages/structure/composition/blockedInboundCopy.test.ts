@@ -90,11 +90,11 @@ describe('blocked inbound copy', () => {
   it.each([
     {
       locale: 'fr' as const,
-      expected: "Terminez tous les matchs prévus de Poules avant d'appliquer.",
+      expected: 'Il reste des matchs à terminer',
     },
     {
       locale: 'en' as const,
-      expected: 'Finish every planned match of Poules before applying.',
+      expected: 'Some matches are still to be finished',
     },
   ])(
     'renders SourceMatchesIncomplete once without a blocked-on prefix ($locale)',
@@ -153,6 +153,47 @@ describe('blocked inbound copy', () => {
       );
       expect(other).toContain('Groupe B');
       expect(other).not.toContain(guid);
+    },
+  );
+
+  it.each([
+    {
+      locale: 'fr' as const,
+      code: 'ManualAssignment',
+      correction: 'ClearManualSlot',
+      expected: 'E3 est occupée par Nord, placée à la main',
+    },
+    {
+      locale: 'en' as const,
+      code: 'ManualAssignment',
+      correction: 'ClearManualSlot',
+      expected: 'E3 is held by Nord, placed by hand',
+    },
+    {
+      locale: 'fr' as const,
+      code: 'GroupFull',
+      correction: 'IncreaseGroupCapacity',
+      expected: 'Ce groupe est plein. Augmentez la capacité du groupe.',
+    },
+  ])(
+    'names the place and spells out only corrections made elsewhere ($locale, $code)',
+    async ({ locale, code, correction, expected }) => {
+      await i18n.changeLanguage(locale);
+      const t = i18n.getFixedT(locale, 'structure');
+      expect(
+        blockedInboundReasonText(t, reason(code, correction), 'dest', 'E3'),
+      ).toBe(expected);
+    },
+  );
+
+  it.each(['ManualAssignment', 'SwissPreviousTeamOccupiesSlot'])(
+    'only names the phase when %s happens in another phase',
+    async (code) => {
+      await i18n.changeLanguage('fr');
+      const t = i18n.getFixedT('fr', 'structure');
+      expect(blockedInboundReasonText(t, reason(code, 'None'), 'source')).toBe(
+        'Bloqué par Coupe',
+      );
     },
   );
 });

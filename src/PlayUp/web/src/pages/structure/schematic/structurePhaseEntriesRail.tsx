@@ -19,6 +19,7 @@ import type {
   StructureEntry,
   StructureFormatKind,
   StructureInboundComposition,
+  StructureBlockedInboundReason,
   StructureStageHubSummary,
 } from '../../../types';
 import {
@@ -195,6 +196,8 @@ export function RootEntriesRail({
   inboundComposition = null,
   schematic = null,
   entryProvenanceByEntryId,
+  teamReasonsByFeedKey,
+  onViewPlace,
   suppressRuntimeEmptyPresentation = false,
 }: {
   stage: StructureStageHubSummary;
@@ -213,6 +216,9 @@ export function RootEntriesRail({
   inboundComposition?: StructureInboundComposition | null;
   schematic?: StageSchematic | null;
   entryProvenanceByEntryId?: ReadonlyMap<string, CompositionTeamProvenance>;
+  /** Reasons that keep an expected team out of its place, by rule. */
+  teamReasonsByFeedKey?: ReadonlyMap<string, StructureBlockedInboundReason[]>;
+  onViewPlace?: (slotKey: string) => void;
   /** Runtime empty / undetermined rendered by Composition band header zone. */
   suppressRuntimeEmptyPresentation?: boolean;
 }) {
@@ -407,7 +413,10 @@ export function RootEntriesRail({
             key={stage.stageId}
             count={compositionTeamRows.length}
             openByDefault={compositionTeamRows.some(
-              (row) => row.entry != null && needsAction(row.entry),
+              (row) =>
+                (row.entry != null && needsAction(row.entry)) ||
+                (row.kind === 'inbound' &&
+                  teamReasonsByFeedKey?.has(row.rule.key)),
             )}
             className={teamListClass}
           >
@@ -450,6 +459,9 @@ export function RootEntriesRail({
                       }
                       onReplace={cascade?.requestReplace}
                       onRelease={release?.requestRelease}
+                      destinationStageId={stage.stageId}
+                      blockedReasons={teamReasonsByFeedKey?.get(row.rule.key)}
+                      onViewPlace={onViewPlace}
                       sourcePhaseName={row.sourcePhaseName}
                       sourcePhaseFormatKind={row.sourcePhaseFormatKind}
                     />

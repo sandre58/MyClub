@@ -1,74 +1,65 @@
 import type { TFunction } from 'i18next';
+import { isInboundTeamReason } from '../../../model/structure/composition/inboundSourceState';
 import type { StructureBlockedInboundReason } from '../../../types';
+
+/** Texts that already name the blocked phase. */
+const PHASE_NAMING_CODES: ReadonlySet<string> = new Set([
+  'SourceMatchesIncomplete',
+  'SourceCupConflict',
+  'SourceCupCompleted',
+  'DestinationCompleted',
+  'TargetMissing',
+]);
+
+/** Corrections made away from the place itself, which a link to the place cannot show. */
+const SPELLED_OUT_CORRECTIONS: ReadonlySet<string> = new Set([
+  'RemoveManualGroupMember',
+  'ReleaseDrawPlacements',
+  'IncreaseGroupCapacity',
+]);
 
 export function blockedInboundReasonText(
   t: TFunction<'structure'>,
   reason: StructureBlockedInboundReason,
   destinationStageId: string,
+  placeLabel?: string | null,
 ): string {
-  const team = reason.occupantName ?? '';
-  const source = reason.occupantSourceName ?? '';
   const stage = reason.blockedStageName;
-  const group = reason.groupName ?? reason.slotKey ?? reason.groupId ?? '';
-  const body = t(`composition.qualifiers.reason.${reason.code}`, {
-    team,
-    source,
+  const key = `composition.qualifiers.reason.${reason.code}`;
+  const values = {
+    place:
+      placeLabel ?? reason.slotKey ?? t('composition.qualifiers.thisPlace'),
+    team: reason.occupantName ?? t('manualPlacement.unknownTeam'),
+    source: reason.occupantSourceName ?? '',
     stage,
-    group,
-    defaultValue: reason.code,
-  });
-  const correction = correctionText(t, reason, team, source);
-  const prefix =
-    reason.code === 'SourceMatchesIncomplete' ||
-    reason.blockedStageId === destinationStageId
-      ? ''
-      : `${t('composition.qualifiers.blockedOn', { stage })} `;
+    group: reason.groupName ?? t('composition.qualifiers.thisGroup'),
+    defaultValue: t('composition.qualifiers.otherReason'),
+  };
   if (
-    reason.code === 'SourceMatchesIncomplete' &&
-    reason.correction === 'FinishSourceMatches'
+    reason.blockedStageId !== destinationStageId &&
+    !PHASE_NAMING_CODES.has(reason.code)
   ) {
-    return body;
+    return t('composition.qualifiers.blockedBy', { stage });
   }
-  return `${prefix}${body}${correction ? ` ${correction}` : ''}`;
+  const body = t(key, values);
+  const correction = isInboundTeamReason(reason, destinationStageId)
+    ? correctionText(t, reason)
+    : null;
+  return correction ? `${body}. ${correction}` : body;
 }
 
 function correctionText(
   t: TFunction<'structure'>,
   reason: StructureBlockedInboundReason,
-  team: string,
-  source: string,
-): string {
-  if (reason.correction === 'None') {
-    if (
-      reason.code === 'DestinationCompleted' ||
-      reason.code === 'SourceCupCompleted' ||
-      reason.code === 'UnknownOccupant' ||
-      reason.code === 'OtherPathOccupant'
-    ) {
-      return '';
-    }
-    if (reason.code === 'DrawOccupant') {
-      return t('composition.qualifiers.correction.DrawNotAlone');
-    }
-    return reason.code === 'ResultChangedAfterApply' ||
-      reason.code === 'SwissPreviousTeamOccupiesSlot'
-      ? t('composition.qualifiers.noTeamCorrection')
-      : t('composition.qualifiers.noCorrection');
+): string | null {
+  if (!SPELLED_OUT_CORRECTIONS.has(reason.correction)) {
+    return null;
   }
-  if (
-    reason.code === 'SwissPreviousTeamOccupiesSlot' &&
-    reason.correction === 'ReplaceOnSchematic'
-  ) {
-    return t('composition.qualifiers.correction.ReplaceSwissCase');
-  }
-  if (reason.correction === 'ReleaseDrawPlacements') {
-    return reason.drawCancelRequired
-      ? t('composition.qualifiers.correction.ReleaseDrawPlacements')
-      : t('composition.qualifiers.correction.ReleaseDrawPlacementsReady');
-  }
-  return t(`composition.qualifiers.correction.${reason.correction}`, {
-    team,
-    source,
+  const variant =
+    reason.correction === 'ReleaseDrawPlacements' && !reason.drawCancelRequired
+      ? 'ReleaseDrawPlacementsReady'
+      : reason.correction;
+  return t(`composition.qualifiers.correction.${variant}`, {
     defaultValue: '',
   });
 }

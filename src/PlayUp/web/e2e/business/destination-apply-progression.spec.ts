@@ -91,6 +91,8 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
     await page.goto(
       `/competitions/${competitionId}/structure?stage=${nextId}&focus=composition-qualifiers`,
     );
+    await expect(page.getByText(`Nord ${suffix}`)).toBeVisible();
+    await expect(page.getByText('à appliquer')).toBeVisible();
     const apply = page.waitForResponse(
       (response) =>
         response.request().method() === 'POST' &&
@@ -102,6 +104,8 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
       .click();
     await apply;
     await expect(page.getByText(`Nord ${suffix}`)).toBeVisible();
+    await expect(page.getByText('à appliquer')).toHaveCount(0);
+    await expect(page.locator('#tile-places')).toContainText(`Nord ${suffix}`);
   });
 });
 

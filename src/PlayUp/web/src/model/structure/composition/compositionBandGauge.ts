@@ -1,5 +1,6 @@
 import type { StructureStageHubSummary } from '../../../types';
 
+import { announcedArrivalCounts } from './inboundSourceState';
 import type { CompositionTileMode } from './compositionTilePresentation';
 
 /** Single footer gauge under the Équipes section (prep → Entrées). */
@@ -35,7 +36,9 @@ export function resolveCompositionBandResolvedGaugeStats(
     return null;
   }
 
-  const resolved = resolveCompositionResolvedSeatCount(stage);
+  const resolved =
+    resolveCompositionResolvedSeatCount(stage) +
+    announcedArrivalCounts(stage.inboundComposition).unresolved;
   if (resolved <= 0) {
     return null;
   }
