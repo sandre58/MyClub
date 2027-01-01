@@ -934,6 +934,7 @@ export async function createIsolatedReleaseCompetition(
     type: 'Played',
     homeGoals: nordAtHome ? 2 : 0,
     awayGoals: nordAtHome ? 0 : 2,
+    expectedRunningScore: { homeGoals: 0, awayGoals: 0 },
   });
   await sendOk(request, 'POST', `/stages/${sourceId}/qualification/apply`);
   if (withMatch) {
@@ -1029,6 +1030,7 @@ export async function createQualSlotFreshnessCompetition(
     type: 'Played',
     homeGoals: 2,
     awayGoals: 0,
+    expectedRunningScore: { homeGoals: 0, awayGoals: 0 },
   });
   await sendOk(request, 'POST', `/stages/${leagueId}/qualification/apply`);
 
@@ -1108,6 +1110,7 @@ export async function createDefinitiveSelectionCompetition(
       type: 'Played',
       homeGoals: homeWins ? 1 : 0,
       awayGoals: homeWins ? 0 : 1,
+      expectedRunningScore: { homeGoals: 0, awayGoals: 0 },
     });
   }
 
@@ -1903,6 +1906,7 @@ export async function finishScheduledMatchViaApi(
     type: 'Played',
     homeGoals,
     awayGoals,
+    expectedRunningScore: { homeGoals: 0, awayGoals: 0 },
   });
 }
 
@@ -2135,6 +2139,7 @@ export async function playSourceAndApplyQualification(
     type: 'Played',
     homeGoals: winnerAtHome ? 2 : 0,
     awayGoals: winnerAtHome ? 0 : 2,
+    expectedRunningScore: { homeGoals: 0, awayGoals: 0 },
   });
   await sendOk(request, 'POST', `/stages/${sourceId}/qualification/apply`);
 }

@@ -1,4 +1,5 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
+import { ApiError } from '../../api';
 import { queryKeys } from '../../queryKeys';
 
 /**
@@ -62,4 +63,12 @@ export async function invalidateAfterMatchMutation(
  */
 export function forgetOtherMatchReads(queryClient: QueryClient): void {
   queryClient.removeQueries({ queryKey: ['matches'], type: 'inactive' });
+}
+
+/** The write was refused because the score on screen is out of date. */
+export function isRunningScoreChanged(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.code === 'Application.RunningScoreChanged'
+  );
 }

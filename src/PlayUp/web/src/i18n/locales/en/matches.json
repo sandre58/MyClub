@@ -172,7 +172,7 @@
     "assisterNone": "None",
     "addAction": "Record goal",
     "adding": "Saving…",
-    "runningScoreDesync": "The goal is recorded, but updating the live score failed. Reload the displayed state and fix the counter if needed."
+    "runningScoreDesync": "The goal change is saved, but updating the live score failed. Check the score and fix it if needed."
   },
   "subs": {
     "heading": "Substitutions",

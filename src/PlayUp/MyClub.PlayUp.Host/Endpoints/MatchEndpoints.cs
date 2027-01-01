@@ -42,8 +42,10 @@ internal static class MatchEndpoints
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
+                var entry = ToEntry(request);
+                var expectedRunningScore = ToRunningScore(request.ExpectedRunningScore);
                 await executor
-                    .FinishMatchFromEntryAsync(new MatchId(matchId), ToEntry(request), cancellationToken);
+                    .FinishMatchFromEntryAsync(new MatchId(matchId), entry, expectedRunningScore, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -134,11 +136,15 @@ internal static class MatchEndpoints
             {
                 // Negative goals are refused before the match is read.
                 RequestedRuleValue.Build(() => new RunningScore(request.HomeGoals, request.AwayGoals));
+                var expected = request.ExpectedRunningScore;
+                var expectedRunningScore =
+                    RequestedRuleValue.Build(() => new RunningScore(expected.HomeGoals, expected.AwayGoals));
                 await executor
                     .SetRunningScoreAsync(
                         new MatchId(matchId),
                         request.HomeGoals,
                         request.AwayGoals,
+                        expectedRunningScore,
                         cancellationToken);
                 return Results.NoContent();
             });
@@ -294,6 +300,11 @@ internal static class MatchEndpoints
 
         return app;
     }
+
+    private static RunningScore? ToRunningScore(RunningScoreRequest? request) =>
+        request is null
+            ? null
+            : RequestedRuleValue.Build(() => new RunningScore(request.HomeGoals, request.AwayGoals));
 
     private static MatchResultEntry ToEntry(FinishMatchRequest request) =>
         new MatchResultEntry(

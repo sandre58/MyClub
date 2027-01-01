@@ -1595,18 +1595,20 @@ Starts the match (Domain → `Live`). No request body.
 
 ### `POST /api/matches/{matchId}/finish` → 204 No Content
 
-Finishes the match. Body: `FinishMatchRequest` (scores, `resultType`, optional shootout fields).
+Finishes the match. Body: `FinishMatchRequest` (scores, `resultType`, optional shootout fields, `expectedRunningScore`).
+
+`expectedRunningScore` `{ "homeGoals": 1, "awayGoals": 0 }` is the running score the caller saw; omit it or send `null` when it saw none. The finish is refused when it differs from the stored running score, so a match being played live cannot be finished without it. The submitted result may differ from the running score.
 
 | HTTP | When |
 | :--- | :--- |
 | **204** | Finished |
 | **400** | Invalid result (`Match.InvalidResult`) |
 | **404** | Match not found |
-| **409** | Unresolved participants or invalid transition |
+| **409** | Running score changed in the meantime (`Application.RunningScoreChanged`), unresolved participants, or invalid transition |
 
 ### `PUT /api/matches/{matchId}/result` → 204 No Content
 
-Corrects a finished match result. Body: `FinishMatchRequest` (same as finish).
+Corrects a finished match result. Body: `FinishMatchRequest` (same as finish; `expectedRunningScore` is ignored).
 
 | HTTP | When |
 | :--- | :--- |
@@ -1659,14 +1661,14 @@ Sets jersey number; `jerseyNumber` required member may be `null` to clear. Body:
 
 ### `PUT /api/matches/{matchId}/running-score` → 204 No Content
 
-Sets in-play running score. Body: `SetRunningScoreRequest` (`homeGoals`, `awayGoals`).
+Sets in-play running score. Body: `SetRunningScoreRequest` (`homeGoals`, `awayGoals`, `expectedRunningScore`). `expectedRunningScore` `{ "homeGoals": 0, "awayGoals": 0 }` is required: it is the score the caller based the change on. When the stored score differs, nothing is written, even if the requested score equals the stored one.
 
 | HTTP | When |
 | :--- | :--- |
 | **204** | Updated |
-| **400** | Invalid running score |
+| **400** | Invalid running score, or `expectedRunningScore` missing |
 | **404** | Match not found |
-| **409** | Match not live or domain conflict |
+| **409** | Running score changed in the meantime (`Application.RunningScoreChanged`), match not live, or domain conflict |
 
 ### `POST /api/matches/{matchId}/recorded-goals` → 204 No Content
 

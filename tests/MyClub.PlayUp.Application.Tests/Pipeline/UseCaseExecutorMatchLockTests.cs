@@ -276,7 +276,7 @@ public sealed class UseCaseExecutorMatchLockTests
                     Match.Id,
                     _dupont,
                     11),
-                MatchWriteOp.SetRunningScore => Executor.SetRunningScoreAsync(Match.Id, 2, 1),
+                MatchWriteOp.SetRunningScore => Executor.SetRunningScoreAsync(Match.Id, 2, 1, new RunningScore(0, 0)),
                 MatchWriteOp.RecordGoal => Executor.RecordGoalAsync(Match.Id, _dupont, Side.Home),
                 MatchWriteOp.CorrectRecordedGoal => Executor.CorrectRecordedGoalAsync(
                     Match.Id,

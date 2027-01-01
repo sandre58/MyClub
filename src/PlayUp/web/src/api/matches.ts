@@ -51,14 +51,22 @@ export function correctMatchResult(
   return sendNoContent('PUT', `/matches/${matchId}/result`, request);
 }
 
-/** PUT /api/matches/{id}/running-score → 204 (Live only; absolute). */
+/**
+ * PUT /api/matches/{id}/running-score → 204 (Live only; absolute).
+ * 409 when the stored score is no longer `expected`.
+ */
 export function setRunningScore(
   matchId: string,
   score: MatchScore,
+  expected: MatchScore,
 ): Promise<void> {
   return sendNoContent('PUT', `/matches/${matchId}/running-score`, {
     homeGoals: score.homeGoals,
     awayGoals: score.awayGoals,
+    expectedRunningScore: {
+      homeGoals: expected.homeGoals,
+      awayGoals: expected.awayGoals,
+    },
   });
 }
 

@@ -99,6 +99,7 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
         type: 'Played',
         homeGoals: home > away ? 2 : 0,
         awayGoals: home > away ? 0 : 2,
+        expectedRunningScore: { homeGoals: 0, awayGoals: 0 },
       });
     }
 

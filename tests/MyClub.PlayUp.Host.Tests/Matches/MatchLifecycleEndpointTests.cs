@@ -86,7 +86,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var matchId = await SeedLiveMatchAsync(factory);
-        var body = new FinishMatchRequest(ResultType.Played, HomeGoals: 2, AwayGoals: 1);
+        var body = new FinishMatchRequest(ResultType.Played, HomeGoals: 2, AwayGoals: 1, ExpectedRunningScore: new RunningScoreRequest(0, 0));
 
         using var client = factory.CreateClient();
         using var response = await client.PostAsJsonAsync(FinishUri(matchId), body, HostJson.Options);
@@ -152,7 +152,8 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             AwayGoals: 1,
             ExtraTimePlayed: false,
             PenaltyShootoutHomeGoals: 5,
-            PenaltyShootoutAwayGoals: 4);
+            PenaltyShootoutAwayGoals: 4,
+            ExpectedRunningScore: new RunningScoreRequest(0, 0));
 
         using var client = factory.CreateClient();
         using var response = await client.PostAsJsonAsync(FinishUri(matchId), body, HostJson.Options);
@@ -179,7 +180,8 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             AwayGoals: 1,
             ExtraTimePlayed: true,
             PenaltyShootoutHomeGoals: 4,
-            PenaltyShootoutAwayGoals: 3);
+            PenaltyShootoutAwayGoals: 3,
+            ExpectedRunningScore: new RunningScoreRequest(0, 0));
 
         using var client = factory.CreateClient();
 
@@ -272,7 +274,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var response = await client.PostAsJsonAsync(
             FinishUri(matchId),
-            new FinishMatchRequest(ResultType.Played, 1, 0),
+            new FinishMatchRequest(ResultType.Played, 1, 0, ExpectedRunningScore: new RunningScoreRequest(0, 0)),
             HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -295,7 +297,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var response = await client.PostAsJsonAsync(
             FinishUri(matchId),
-            new FinishMatchRequest(ResultType.Played, 1, 0),
+            new FinishMatchRequest(ResultType.Played, 1, 0, ExpectedRunningScore: new RunningScoreRequest(0, 0)),
             HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -352,7 +354,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
 
         using (var finish = await client.PostAsJsonAsync(
             FinishUri(seed.MatchId),
-            new FinishMatchRequest(ResultType.Played, 2, 0),
+            new FinishMatchRequest(ResultType.Played, 2, 0, ExpectedRunningScore: new RunningScoreRequest(0, 0)),
             HostJson.Options))
         {
             finish.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -378,7 +380,8 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             ResultType.Played,
             HomeGoals: 1,
             AwayGoals: 1,
-            ExtraTimePlayed: true);
+            ExtraTimePlayed: true,
+            ExpectedRunningScore: new RunningScoreRequest(0, 0));
 
         using var client = factory.CreateClient();
         using var response = await client.PostAsJsonAsync(FinishUri(seed.FirstLegId), body, HostJson.Options);
@@ -404,7 +407,8 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             ResultType.Played,
             HomeGoals: 1,
             AwayGoals: 1,
-            ExtraTimePlayed: true);
+            ExtraTimePlayed: true,
+            ExpectedRunningScore: new RunningScoreRequest(0, 0));
 
         using var client = factory.CreateClient();
         using var response = await client.PostAsJsonAsync(FinishUri(matchId), body, HostJson.Options);
@@ -425,7 +429,8 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             HomeGoals: 1,
             AwayGoals: 1,
             PenaltyShootoutHomeGoals: 5,
-            PenaltyShootoutAwayGoals: 4);
+            PenaltyShootoutAwayGoals: 4,
+            ExpectedRunningScore: new RunningScoreRequest(0, 0));
 
         using var client = factory.CreateClient();
         using var response = await client.PutAsJsonAsync(ResultUri(matchId), body, HostJson.Options);
@@ -448,7 +453,8 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             ResultType.Played,
             HomeGoals: 0,
             AwayGoals: 0,
-            ExtraTimePlayed: true);
+            ExtraTimePlayed: true,
+            ExpectedRunningScore: new RunningScoreRequest(0, 0));
 
         using var client = factory.CreateClient();
         using var response = await client.PostAsJsonAsync(FinishUri(seed.SecondLegId), body, HostJson.Options);
@@ -467,7 +473,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var seed = await SeedTwoLegCupWithIllegalFirstLegResultAsync(factory);
-        var body = new FinishMatchRequest(ResultType.Played, HomeGoals: 1, AwayGoals: 1, ExtraTimePlayed: false);
+        var body = new FinishMatchRequest(ResultType.Played, HomeGoals: 1, AwayGoals: 1, ExtraTimePlayed: false, ExpectedRunningScore: new RunningScoreRequest(0, 0));
 
         using var client = factory.CreateClient();
         using var response = await client.PutAsJsonAsync(ResultUri(seed.FirstLegId), body, HostJson.Options);

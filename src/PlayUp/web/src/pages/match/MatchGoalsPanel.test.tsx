@@ -259,10 +259,11 @@ describe('MatchPage goals', () => {
       });
     });
     await waitFor(() => {
-      expect(setRunningScore).toHaveBeenCalledWith(matchId, {
-        homeGoals: 1,
-        awayGoals: 0,
-      });
+      expect(setRunningScore).toHaveBeenCalledWith(
+        matchId,
+        { homeGoals: 1, awayGoals: 0 },
+        { homeGoals: 0, awayGoals: 0 },
+      );
     });
     expect(
       within(goalsPanel as HTMLElement).getByText('Dupont', {
@@ -432,10 +433,11 @@ describe('MatchPage goals', () => {
       expect(removeRecordedGoal).toHaveBeenCalledWith(matchId, goalId);
     });
     await waitFor(() => {
-      expect(setRunningScore).toHaveBeenCalledWith(matchId, {
-        homeGoals: 0,
-        awayGoals: 0,
-      });
+      expect(setRunningScore).toHaveBeenCalledWith(
+        matchId,
+        { homeGoals: 0, awayGoals: 0 },
+        { homeGoals: 1, awayGoals: 0 },
+      );
     });
   });
 

@@ -30,3 +30,8 @@ export function adjustRunningScore(
     awayGoals: Math.max(0, base.awayGoals + delta),
   };
 }
+
+/** The live score the screen shows, which a score change is based on. */
+export function displayedRunningScore(match: MatchDetail): MatchScore {
+  return match.runningScore ?? { homeGoals: 0, awayGoals: 0 };
+}

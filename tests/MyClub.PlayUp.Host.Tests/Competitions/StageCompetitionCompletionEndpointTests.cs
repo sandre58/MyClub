@@ -194,7 +194,7 @@ public sealed class StageCompetitionCompletionEndpointTests(HostPostgresFixture 
             (await client.PostAsync($"/api/matches/{matchId}/start", content: null)).EnsureSuccessStatusCode();
             using var finished = await client.PostAsJsonAsync(
                 $"/api/matches/{matchId}/finish",
-                new { type = "Played", homeGoals = 1, awayGoals = 0 },
+                new { type = "Played", homeGoals = 1, awayGoals = 0, expectedRunningScore = new { homeGoals = 0, awayGoals = 0 } },
                 HostJson.Options);
             finished.EnsureSuccessStatusCode();
             (await client.PostAsync(

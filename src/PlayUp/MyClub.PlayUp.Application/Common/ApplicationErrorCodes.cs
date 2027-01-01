@@ -12,6 +12,12 @@ namespace MyClub.PlayUp.Application;
 public static class ApplicationErrorCodes
 {
     /// <summary>
+    /// Gets the code when a write is based on a running score that has changed in the meantime.
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
+    public const string RunningScoreChanged = "Application.RunningScoreChanged";
+
+    /// <summary>
     /// Gets the code when an inbound feed targets a missing slot on the destination stage.
     /// </summary>
     [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
