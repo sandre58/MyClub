@@ -87,7 +87,19 @@ export function InboundSourceState({
     issue == null
       ? null
       : issue.kind === 'reason'
-        ? blockedInboundReasonText(t, issue.reason, stage.stageId)
+        ? blockedInboundReasonText(
+            t,
+            issue.reason,
+            stage.stageId,
+            null,
+            stage.blockedInboundSources
+              ?.filter((source) => source.stageId === sourceStageId)
+              .flatMap((source) => source.reasons)
+              .filter(
+                (reason) =>
+                  reason.blockedStageId === issue.reason.blockedStageId,
+              ),
+          )
         : t(`composition.qualifiers.issue.${issue.kind}`, {
             count: issue.count,
           });

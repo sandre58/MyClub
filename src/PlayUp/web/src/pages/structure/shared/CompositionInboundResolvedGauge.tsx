@@ -22,7 +22,8 @@ export function CompositionInboundResolvedGauge({
   const unresolved = Math.max(0, total - resolved);
   const toApply = announced?.toApply ?? 0;
   const blocked = announced?.blocked ?? 0;
-  const complete = unresolved === 0 && toApply + blocked === 0;
+  const pending = toApply + blocked > 0;
+  const complete = unresolved === 0 && !pending;
 
   const message = complete
     ? t('composition.gauge.inboundAllResolved')
@@ -49,14 +50,23 @@ export function CompositionInboundResolvedGauge({
         size="compact"
         current={resolved}
         capacity={total}
-        ratioCaption={t('composition.gauge.resolvedQualifiedCaption')}
+        ratioCaption={t(
+          pending
+            ? 'composition.gauge.knownQualifiedCaption'
+            : 'composition.gauge.resolvedQualifiedCaption',
+        )}
         message={message}
         messageKind={messageKind}
         ratioTone={ratioTone}
-        ariaLabel={t('composition.gauge.inboundResolvedAria', {
-          resolved,
-          total,
-        })}
+        ariaLabel={t(
+          pending
+            ? 'composition.gauge.inboundKnownAria'
+            : 'composition.gauge.inboundResolvedAria',
+          {
+            resolved,
+            total,
+          },
+        )}
       />
     </div>
   );

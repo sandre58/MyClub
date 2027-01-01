@@ -192,7 +192,7 @@ describe('blocked inbound copy', () => {
       await i18n.changeLanguage('fr');
       const t = i18n.getFixedT('fr', 'structure');
       expect(blockedInboundReasonText(t, reason(code, 'None'), 'source')).toBe(
-        'Bloqué par Coupe',
+        'Bloqué par Coupe : 1 équipe bloquée',
       );
     },
   );

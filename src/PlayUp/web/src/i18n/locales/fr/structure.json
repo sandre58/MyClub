@@ -1249,6 +1249,7 @@
   "composition": {
     "gauge": {
       "resolvedQualifiedCaption": "Résolues",
+      "knownQualifiedCaption": "Connues",
       "eligibleParticipantsCaption": "Éligibles",
       "entriesPlacesCaption": "Entrées",
       "populationComplete": "Le nombre d'entrées correspond aux places de la phase.",
@@ -1265,6 +1266,7 @@
       "inboundToApply_one": "{{count}} équipe à appliquer",
       "inboundToApply_other": "{{count}} équipes à appliquer",
       "inboundResolvedAria": "{{resolved}} équipes résolues sur {{total}}",
+      "inboundKnownAria": "{{resolved}} équipes connues sur {{total}}",
       "eligibleAllActive": "Tous les participants sont encore éligibles.",
       "eligibleInactive_one": "{{count}} participant n’est plus éligible.",
       "eligibleInactive_other": "{{count}} participants ne sont plus éligibles.",
@@ -1276,7 +1278,7 @@
       "pathPending": "Chemin de qualification",
       "alsoAdvancesInSourceCup": "Avance aussi une équipe dans {{source}}",
       "apply": "Appliquer",
-      "applied": "Qualifiés appliqués dans {{destinations}}",
+      "applied": "Équipes appliquées dans {{destinations}}",
       "alsoFills": "Remplit aussi {{destinations}}",
       "alsoAdvances": "Fait aussi avancer une équipe dans {{source}}",
       "arrivalToApply": "à appliquer",
@@ -1285,7 +1287,7 @@
       "matchProgress_other": "{{finished}}/{{planned}} matchs terminés",
       "viewPlace": "Voir la place",
       "viewPlaceNamed": "Voir la place {{place}}",
-      "blockedBy": "Bloqué par {{stage}}",
+      "blockedBy": "Bloqué par {{stage}} : {{summary}}",
       "thisPlace": "Cette place",
       "thisGroup": "Ce groupe",
       "otherReason": "Application impossible pour le moment",

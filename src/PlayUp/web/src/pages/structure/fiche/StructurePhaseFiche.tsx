@@ -577,11 +577,13 @@ export function StructurePhaseFiche({
     .filter((fact): fact is NonNullable<typeof fact> => fact != null);
 
   const showHeroStats = heroFacts.length > 0;
+  const announced = announcedArrivalCounts(stage);
   const qualifiersResolvedEyebrow = (
     <CompositionQualifiersResolvedMeta
       resolved={qualifiersKnownCount}
       configured={qualifiersConfiguredVolume}
       ready={qualifiersInboundReady}
+      pending={announced.toApply + announced.blocked > 0}
     />
   );
   const compositionInboundResolvedGaugeFooter =
@@ -590,7 +592,7 @@ export function StructurePhaseFiche({
       <CompositionInboundResolvedGauge
         resolved={compositionResolvedGaugeStats!.resolved}
         total={compositionResolvedGaugeStats!.total}
-        announced={announcedArrivalCounts(stage)}
+        announced={announced}
         mode={compositionTileMode}
       />
     ) : null;

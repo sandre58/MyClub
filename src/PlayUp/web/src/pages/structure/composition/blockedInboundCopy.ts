@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { summarizeBlockedTeams } from '../../../model/structure/composition/inboundSourceState';
 import type { StructureBlockedInboundReason } from '../../../types';
 
 /** Texts that already name the blocked phase. */
@@ -17,11 +18,13 @@ const SPELLED_OUT_CORRECTIONS: ReadonlySet<string> = new Set([
   'IncreaseGroupCapacity',
 ]);
 
+/** `phaseReasons` are all the reasons of the blocked phase, summed up when it is another phase. */
 export function blockedInboundReasonText(
   t: TFunction<'structure'>,
   reason: StructureBlockedInboundReason,
   destinationStageId: string,
   placeLabel?: string | null,
+  phaseReasons: readonly StructureBlockedInboundReason[] = [reason],
 ): string {
   const stage = reason.blockedStageName;
   const key = `composition.qualifiers.reason.${reason.code}`;
@@ -38,7 +41,11 @@ export function blockedInboundReasonText(
     reason.blockedStageId !== destinationStageId &&
     !PHASE_NAMING_CODES.has(reason.code)
   ) {
-    return t('composition.qualifiers.blockedBy', { stage });
+    const { kind, count } = summarizeBlockedTeams(phaseReasons);
+    return t('composition.qualifiers.blockedBy', {
+      stage,
+      summary: t(`composition.qualifiers.issue.${kind}`, { count }),
+    });
   }
   const body = t(key, values);
   const correction = correctionText(t, reason);

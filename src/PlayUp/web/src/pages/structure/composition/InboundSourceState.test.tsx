@@ -122,7 +122,7 @@ describe('InboundSourceState', () => {
 
     await waitFor(() =>
       expect(success).toHaveBeenCalledWith(
-        'Qualifiés appliqués dans Demi et Repêchage',
+        'Équipes appliquées dans Demi et Repêchage',
       ),
     );
     expect(applyQualification).toHaveBeenCalledWith('src');
@@ -153,9 +153,33 @@ describe('InboundSourceState', () => {
 
     expect(applyButton()).not.toBeInTheDocument();
     await userEvent.click(
-      screen.getByRole('button', { name: 'Bloqué par Repêchage' }),
+      screen.getByRole('button', {
+        name: 'Bloqué par Repêchage : 1 place à libérer',
+      }),
     );
     expect(onViewPhase).toHaveBeenCalledWith('other');
+  });
+
+  it('sums up every block of the other phase', () => {
+    const elsewhere = {
+      code: 'ManualAssignment',
+      blockedStageId: 'other',
+      blockedStageName: 'Repêchage',
+      correction: 'ClearManualSlot',
+    };
+    renderState({
+      blockedInboundSources: blocked(
+        { ...elsewhere, slotKey: 'S1' },
+        { ...elsewhere, slotKey: 'S2' },
+        { ...elsewhere, blockedStageId: 'third', blockedStageName: 'Coupe' },
+      ),
+    });
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Bloqué par Repêchage : 2 places à libérer',
+      }),
+    ).toBeInTheDocument();
   });
 
   it('shows a Swiss block once for the whole source', () => {

@@ -1249,6 +1249,7 @@
   "composition": {
     "gauge": {
       "resolvedQualifiedCaption": "Resolved",
+      "knownQualifiedCaption": "Known",
       "eligibleParticipantsCaption": "Eligible",
       "entriesPlacesCaption": "Entries",
       "populationComplete": "Entry count matches phase places.",
@@ -1265,6 +1266,7 @@
       "inboundToApply_one": "{{count}} team to apply",
       "inboundToApply_other": "{{count}} teams to apply",
       "inboundResolvedAria": "{{resolved}} of {{total}} teams resolved",
+      "inboundKnownAria": "{{resolved}} of {{total}} teams known",
       "eligibleAllActive": "All participants are still eligible.",
       "eligibleInactive_one": "{{count}} participant is no longer eligible.",
       "eligibleInactive_other": "{{count}} participants are no longer eligible.",
@@ -1276,7 +1278,7 @@
       "pathPending": "Qualification path",
       "alsoAdvancesInSourceCup": "Also advances a team in {{source}}",
       "apply": "Apply",
-      "applied": "Qualifiers applied in {{destinations}}",
+      "applied": "Teams applied in {{destinations}}",
       "alsoFills": "Also fills {{destinations}}",
       "alsoAdvances": "Also advances a team in {{source}}",
       "arrivalToApply": "to apply",
@@ -1285,7 +1287,7 @@
       "matchProgress_other": "{{finished}}/{{planned}} matches finished",
       "viewPlace": "View place",
       "viewPlaceNamed": "View place {{place}}",
-      "blockedBy": "Blocked by {{stage}}",
+      "blockedBy": "Blocked by {{stage}}: {{summary}}",
       "thisPlace": "This place",
       "thisGroup": "This group",
       "otherReason": "Cannot be applied for now",

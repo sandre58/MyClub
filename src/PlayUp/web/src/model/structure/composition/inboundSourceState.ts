@@ -50,9 +50,13 @@ export type InboundSourceStage = Pick<
   | 'inboundComposition'
 >;
 
+export type InboundTeamIssue = {
+  kind: 'places' | 'replacements' | 'teams';
+  count: number;
+};
+
 export type InboundSourceIssue =
-  | { kind: 'places' | 'replacements' | 'teams'; count: number }
-  | { kind: 'reason'; reason: StructureBlockedInboundReason };
+  InboundTeamIssue | { kind: 'reason'; reason: StructureBlockedInboundReason };
 
 export type InboundSourceState = {
   apply: {
@@ -90,12 +94,10 @@ function sourceProgress(
     : null;
 }
 
-function teamIssue(
+/** Sums up the blocked teams of one phase. */
+export function summarizeBlockedTeams(
   reasons: readonly StructureBlockedInboundReason[],
-): InboundSourceIssue | null {
-  if (reasons.length === 0) {
-    return null;
-  }
+): InboundTeamIssue {
   const count = reasons.reduce(
     (sum, reason) => sum + Math.max(1, reason.feedKeys?.length ?? 0),
     0,
@@ -170,7 +172,9 @@ export function resolveInboundSourceState(
       ? null
       : permanentReason
         ? sourceIssue
-        : (teamIssue(teamReasons) ?? sourceIssue);
+        : teamReasons.length > 0
+          ? summarizeBlockedTeams(teamReasons)
+          : sourceIssue;
 
   return apply || waiting || issue || teamReasons.length > 0
     ? { apply, waiting, issue, teamReasons }
