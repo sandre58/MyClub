@@ -61,7 +61,7 @@ public static class StructureInboundCompositionAssembler
             {
                 rules.AddRange(from path in qualification.Paths
                                where path.Destination.StageId.Equals(destination.Id)
-                               let feedKey = $"q-{source.Id.Value}-{path.Order}"
+                               let feedKey = StructureInboundFeedKey.Qualification(source.Id, path)
                                let volume = StructurePopulationVolume.QualificationPathVolume(path)
                                select BuildRule(
                                    feedKey,
@@ -86,7 +86,7 @@ public static class StructureInboundCompositionAssembler
 
             rules.AddRange(from path in progression.Paths
                            where path.Destination.StageId.Equals(destination.Id)
-                           let feedKey = $"p-{source.Id.Value}-{path.SourcePairKey}-{path.Outcome}"
+                           let feedKey = StructureInboundFeedKey.Progression(source.Id, path)
                            select BuildRule(
                                feedKey,
                                source.Id.Value,
@@ -293,10 +293,40 @@ public static class StructureInboundCompositionAssembler
 /// <param name="ConfiguredVolume">Total inbound seats configured toward this phase.</param>
 /// <param name="ResolvedCount">Seats with a resolved entry identity.</param>
 /// <param name="Rules">One row per inbound feed rule (aligned with SPA feed keys).</param>
+/// <param name="Sources">Match progress of the qualification sources, when their planned matches are known.</param>
 public sealed record StructureInboundCompositionDto(
     int ConfiguredVolume,
     int ResolvedCount,
-    IReadOnlyList<StructureInboundFeedRuleDto> Rules);
+    IReadOnlyList<StructureInboundFeedRuleDto> Rules,
+    IReadOnlyList<StructureInboundSourceProgressDto>? Sources = null);
+
+/// <summary>Match progress of one qualification source.</summary>
+/// <param name="StageId">Source phase identity.</param>
+/// <param name="FinishedMatches">Finished or cancelled matches.</param>
+/// <param name="PlannedMatches">Created matches plus the planned matches that are not created yet.</param>
+public sealed record StructureInboundSourceProgressDto(
+    Guid StageId,
+    int FinishedMatches,
+    int PlannedMatches);
+
+/// <summary>Team a feed rule will bring in, before the organizer applies it.</summary>
+/// <param name="EntryId">Expected entry.</param>
+/// <param name="DisplayName">Expected entry name.</param>
+/// <param name="State">Whether the source can be applied now.</param>
+public sealed record StructureInboundArrivalDto(
+    Guid EntryId,
+    string? DisplayName,
+    StructureInboundArrivalState State);
+
+/// <summary>Apply state of an expected team.</summary>
+public enum StructureInboundArrivalState
+{
+    /// <summary>The source can be applied now.</summary>
+    ToApply = 0,
+
+    /// <summary>The source cannot be applied; the blocked sources explain why.</summary>
+    Blocked = 1
+}
 
 /// <summary>Hub read projection of one qualification path (Composition Qualifiés labels).</summary>
 public sealed record StructureInboundQualificationPathDto(
@@ -326,12 +356,19 @@ public sealed record StructureInboundProgressionPathDto(
     int? MatchNumberInContainer = null);
 
 /// <summary>One inbound feed rule and its seat resolutions.</summary>
+/// <param name="FeedKey">Stable key of the rule.</param>
+/// <param name="SourceStageId">Source phase identity.</param>
+/// <param name="Seats">Seat resolutions. An expected team that is not applied yet never counts here.</param>
+/// <param name="QualificationPath">Qualification path, for a qualification rule.</param>
+/// <param name="ProgressionPath">Progression path, for a progression rule.</param>
+/// <param name="Arrival">Expected team when the source result is final and the rule is not applied yet.</param>
 public sealed record StructureInboundFeedRuleDto(
     string FeedKey,
     Guid SourceStageId,
     IReadOnlyList<StructureInboundFeedSeatDto> Seats,
     StructureInboundQualificationPathDto? QualificationPath = null,
-    StructureInboundProgressionPathDto? ProgressionPath = null);
+    StructureInboundProgressionPathDto? ProgressionPath = null,
+    StructureInboundArrivalDto? Arrival = null);
 
 /// <summary>One seat within an inbound feed rule.</summary>
 public sealed record StructureInboundFeedSeatDto(

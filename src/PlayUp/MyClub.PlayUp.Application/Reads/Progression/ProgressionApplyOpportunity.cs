@@ -210,6 +210,19 @@ internal static class ProgressionApplyOpportunity
             classified.Add(new ClassifiedProgressionPath(path, PathApplyClassifier.ClassifyProgression(path)));
         }
 
+        var overflow = PathApplyClassifier.GroupOverflow(
+        [
+            .. classified.Select(path => (
+                path.Read.Destination,
+                path.Read.Path.Destination,
+                path.Read.ExpectedEntryId,
+                path.Classification.State))
+        ]);
+        foreach (var (index, classification) in overflow)
+        {
+            classified[index] = classified[index] with { Classification = classification };
+        }
+
         ApplySwissBatchBlock(classified);
 
         var intra = ClassifyIntraPhase(confrontation);

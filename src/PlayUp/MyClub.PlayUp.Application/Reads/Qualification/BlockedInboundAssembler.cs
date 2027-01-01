@@ -87,7 +87,10 @@ internal static class BlockedInboundAssembler
                         blockedStage,
                         path,
                         drawsByStage,
-                        resolutionByStage));
+                        resolutionByStage) with
+                    {
+                        FeedKeys = [StructureInboundFeedKey.Qualification(evaluation.Source.Id, path.Read.Path)]
+                    });
                 }
             }
 
@@ -250,7 +253,11 @@ internal static class BlockedInboundAssembler
             path.Classification,
             drawsByStage,
             resolutionByStage);
-        return explained with { FixtureIds = [fixtureId.ToString()] };
+        return explained with
+        {
+            FixtureIds = [fixtureId.ToString()],
+            FeedKeys = [StructureInboundFeedKey.Progression(source.Id, path.Read.Path)]
+        };
     }
 
     private static StructureBlockedInboundReasonDto ExplainIntraPhase(
@@ -521,7 +528,8 @@ internal static class BlockedInboundAssembler
                         .. existing.FixtureIds
                             .Concat(reason.FixtureIds)
                             .Distinct(StringComparer.Ordinal)
-                    ]
+                    ],
+                    FeedKeys = MergeFeedKeys(existing.FeedKeys, reason.FeedKeys)
                 };
                 continue;
             }
@@ -530,6 +538,14 @@ internal static class BlockedInboundAssembler
         }
 
         return result;
+    }
+
+    private static string[]? MergeFeedKeys(
+        IReadOnlyList<string>? first,
+        IReadOnlyList<string>? second)
+    {
+        var merged = (first ?? []).Concat(second ?? []).Distinct(StringComparer.Ordinal).ToArray();
+        return merged.Length == 0 ? null : merged;
     }
 }
 

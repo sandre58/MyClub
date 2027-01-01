@@ -351,6 +351,10 @@ public static partial class StructureViewAssembler
             competition,
             stages,
             qualificationMatches);
+        var sourceProgress = StructureInboundArrivalAssembler.SourceProgress(
+            competition,
+            stages,
+            qualificationMatches);
         var ordered = new List<StructureStageHubSummaryDto>(competition.StageIds.Count);
         foreach (var stageId in competition.StageIds)
         {
@@ -374,6 +378,7 @@ public static partial class StructureViewAssembler
                     analysis,
                     qualificationEvaluations,
                     progressionEvaluations,
+                    sourceProgress,
                     resolutionByStage));
         }
 

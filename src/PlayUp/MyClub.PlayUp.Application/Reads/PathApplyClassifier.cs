@@ -119,6 +119,56 @@ internal static class PathApplyClassifier
         return ClassifyProgressionForm(destination, path);
     }
 
+    /// <summary>
+    /// Blocks the writes of one batch that exceed the free places of their target group.
+    /// Each path is classified alone, so two paths can both see the last free place.
+    /// </summary>
+    /// <param name="writes">Writes of one batch, in apply order.</param>
+    /// <returns>Block classification by index in <paramref name="writes"/>.</returns>
+    internal static IReadOnlyDictionary<int, PathApplyClassification> GroupOverflow(
+        IReadOnlyList<(Stage? Destination, PathDestination Target, EntryId EntryId, PathApplyState State)> writes)
+    {
+        ArgumentNullException.ThrowIfNull(writes);
+
+        var entering = new Dictionary<(StageId, GroupId), HashSet<EntryId>>();
+        var blocked = new Dictionary<int, PathApplyClassification>();
+        for (var index = 0; index < writes.Count; index++)
+        {
+            var (destination, target, entryId, state) = writes[index];
+            if (state != PathApplyState.ToApply
+                || target.GroupId is not { } groupId
+                || destination?.FindGroup(groupId) is not { } group
+                || group.EntryIds.Contains(entryId))
+            {
+                continue;
+            }
+
+            var key = (destination.Id, groupId);
+            if (!entering.TryGetValue(key, out var entries))
+            {
+                entries = [];
+                entering[key] = entries;
+            }
+
+            if (entries.Contains(entryId))
+            {
+                continue;
+            }
+
+            if (group.EntryIds.Count + entries.Count >= group.Capacity)
+            {
+                blocked[index] = PathApplyClassification.Blocked(
+                    BlockedInboundCodes.GroupFull,
+                    groupId: groupId.Value);
+                continue;
+            }
+
+            entries.Add(entryId);
+        }
+
+        return blocked;
+    }
+
     private static PathApplyClassification ClassifyProgressionSlot(ProgressionPathRead path, Stage destination)
     {
         var slotKey = path.Path.Destination.SlotKey;

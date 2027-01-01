@@ -37,7 +37,26 @@ internal static class QualificationApplyReadiness
             return true;
         }
 
-        return HasMissingPlannedMatches(competition, source, matches);
+        return CountMissingPlannedMatches(competition, source, matches) > 0;
+    }
+
+    /// <summary>
+    /// Finished and planned match counts of <paramref name="source"/>, with the same rules as
+    /// <see cref="HasIncompleteMatches(Competition, Stage, IReadOnlyList{MatchAttentionSlice})"/>:
+    /// a cancelled match counts as finished, and a planned match that is not created yet counts as planned.
+    /// </summary>
+    internal static (int Finished, int Planned) CountMatches(
+        Competition competition,
+        Stage source,
+        IReadOnlyList<MatchAttentionSlice> matches)
+    {
+        ArgumentNullException.ThrowIfNull(competition);
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(matches);
+
+        return (
+            matches.Count(match => match.Status is MatchStatus.Finished or MatchStatus.Cancelled),
+            matches.Count + CountMissingPlannedMatches(competition, source, matches));
     }
 
     /// <summary>
@@ -68,7 +87,7 @@ internal static class QualificationApplyReadiness
         return matches.Any(match => match.Status is not (MatchStatus.Finished or MatchStatus.Cancelled));
     }
 
-    private static bool HasMissingPlannedMatches(
+    private static int CountMissingPlannedMatches(
         Competition competition,
         Stage source,
         IReadOnlyList<MatchAttentionSlice> matches)
@@ -79,32 +98,29 @@ internal static class QualificationApplyReadiness
             StructureFormatKind.Championship => CountMissingRoundRobinPairs(
                 source,
                 ChampionshipSwissPhasePlaces.ResolveOccupyingRoster(competition, source),
-                matches) > 0,
-            StructureFormatKind.Groups => source.Groups.Any(group =>
-                group.EntryIds.Count >= 2
-                && CountMissingRoundRobinPairs(source, [.. group.EntryIds], matches) > 0),
-            StructureFormatKind.Swiss => HasMissingSwissRounds(competition, source),
-            _ => false
+                matches),
+            StructureFormatKind.Groups => source.Groups.Sum(group =>
+                CountMissingRoundRobinPairs(source, [.. group.EntryIds], matches)),
+            StructureFormatKind.Swiss => CountMissingSwissMatches(competition, source),
+            _ => 0
         };
     }
 
-    private static bool HasMissingSwissRounds(Competition competition, Stage source)
+    private static int CountMissingSwissMatches(Competition competition, Stage source)
     {
         var roster = ChampionshipSwissPhasePlaces.ResolveOccupyingRoster(competition, source);
         var plannedRounds = source.SwissSettings?.RoundCount ?? 0;
         if (roster.Count < 2 || plannedRounds <= 0)
         {
-            return false;
-        }
-
-        if (source.Matchdays.Count < plannedRounds)
-        {
-            return true;
+            return 0;
         }
 
         var pairsPerRound = roster.Count / 2;
-        return source.Matchdays.Any(matchday =>
-            matchday.Fixtures.Sum(fixture => fixture.Attachments.Count) < pairsPerRound);
+        var missingRounds = Math.Max(0, plannedRounds - source.Matchdays.Count);
+        return (missingRounds * pairsPerRound)
+               + source.Matchdays.Sum(matchday => Math.Max(
+                   0,
+                   pairsPerRound - matchday.Fixtures.Sum(fixture => fixture.Attachments.Count)));
     }
 
     private static int CountMissingRoundRobinPairs(

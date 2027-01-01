@@ -6,6 +6,7 @@
 
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application;
@@ -64,6 +65,29 @@ public sealed class QualificationFromDestinationEndpointTests(HostPostgresFixtur
         var view = await structure.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         var cup = view!.Stages.Should().ContainSingle(stage => stage.StageId == seed.CupId.Value).Subject;
         cup.ApplicableQualificationSources.Should().BeNullOrEmpty();
+    }
+
+    [IntegrationFact]
+    public async Task Structure_announces_the_expected_team_only_once_the_source_is_finishedAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var seed = await SeedGroupsIntoCupAsync(factory, finish: false);
+        using var client = factory.CreateClient();
+
+        var waiting = await ReadInboundAsync(client, seed);
+        waiting.GetProperty("rules")[0].GetProperty("arrival").ValueKind.Should().Be(JsonValueKind.Null);
+        var progress = waiting.GetProperty("sources")[0];
+        progress.GetProperty("stageId").GetGuid().Should().Be(seed.GroupsId.Value);
+        progress.GetProperty("finishedMatches").GetInt32().Should().Be(0);
+        progress.GetProperty("plannedMatches").GetInt32().Should().Be(1);
+
+        await FinishMatchAsync(factory, seed.Match);
+
+        var ready = await ReadInboundAsync(client, seed);
+        var arrival = ready.GetProperty("rules")[0].GetProperty("arrival");
+        arrival.GetProperty("displayName").GetString().Should().Be("Winner");
+        arrival.GetProperty("state").GetString().Should().Be("ToApply");
+        ready.GetProperty("resolvedCount").GetInt32().Should().Be(0);
     }
 
     [IntegrationFact]
@@ -331,6 +355,15 @@ public sealed class QualificationFromDestinationEndpointTests(HostPostgresFixtur
         competition.Start(_clock);
         await unitOfWork.SaveChangesAsync();
         return new Seed(competition.Id, open.Id, done.Id, league.Id, match);
+    }
+
+    private static async Task<JsonElement> ReadInboundAsync(HttpClient client, Seed seed)
+    {
+        var view = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/competitions/{seed.CompetitionId.Value}/structure");
+        return view.GetProperty("stages").EnumerateArray()
+            .Single(stage => stage.GetProperty("stageId").GetGuid() == seed.CupId.Value)
+            .GetProperty("inboundComposition");
     }
 
     private static async Task FinishMatchAsync(PlayUpWebApplicationFactory factory, Match match)

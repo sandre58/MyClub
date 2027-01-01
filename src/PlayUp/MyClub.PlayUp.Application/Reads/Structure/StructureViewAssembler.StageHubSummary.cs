@@ -67,6 +67,7 @@ public static partial class StructureViewAssembler
         CompetitionFlowAnalysis flowAnalysis,
         IReadOnlyList<QualificationSourceEvaluation> qualificationEvaluations,
         IReadOnlyList<ProgressionConfrontationEvaluation> progressionEvaluations,
+        IReadOnlyDictionary<StageId, StructureInboundSourceProgressDto> sourceProgress,
         IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> resolutionByStage)
     {
         var regulationSlice = BuildStageHubRegulationAndConfrontationSlice(
@@ -99,6 +100,7 @@ public static partial class StructureViewAssembler
             workspaceSlice,
             qualificationEvaluations,
             progressionEvaluations,
+            sourceProgress,
             resolutionByStage);
     }
 
@@ -381,6 +383,7 @@ public static partial class StructureViewAssembler
         StageHubWorkspaceAssembliesSlice workspaceSlice,
         IReadOnlyList<QualificationSourceEvaluation> qualificationEvaluations,
         IReadOnlyList<ProgressionConfrontationEvaluation> progressionEvaluations,
+        IReadOnlyDictionary<StageId, StructureInboundSourceProgressDto> sourceProgress,
         IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> resolutionByStage)
     {
         var regulation = regulationSlice.Regulation;
@@ -462,7 +465,13 @@ public static partial class StructureViewAssembler
             Materialize: workspaceSlice.Materialize,
             Dematerialize: workspaceSlice.Dematerialize,
             Lifecycle: workspaceSlice.Lifecycle,
-            InboundComposition: workspaceSlice.InboundComposition,
+            InboundComposition: StructureInboundArrivalAssembler.Attach(
+                workspaceSlice.InboundComposition,
+                competition,
+                stage,
+                qualificationEvaluations,
+                progressionEvaluations,
+                sourceProgress),
             CompositionBandResolvedCount: workspaceSlice.CompositionBandResolved,
             SchematicOccupiedPlaceCount: workspaceSlice.SchematicOccupiedPlaceCount,
             MatchProductionPresentation: workspaceSlice.MatchProductionPresentation,

@@ -462,6 +462,20 @@ public sealed record StructureBlockedInboundSourceDto(
     IReadOnlyList<StructureBlockedInboundReasonDto> Reasons);
 
 /// <summary>One reason an inbound source cannot be applied.</summary>
+/// <param name="Code">Stable reason code, translated by the client.</param>
+/// <param name="BlockedStageId">Phase where the organizer has to act.</param>
+/// <param name="BlockedStageName">Name of that phase.</param>
+/// <param name="FixtureIds">Blocked confrontations, for a progression.</param>
+/// <param name="SlotKey">Slot involved in the block, when known.</param>
+/// <param name="GroupId">Group involved in the block, when known.</param>
+/// <param name="GroupName">Name of that group.</param>
+/// <param name="OccupantEntryId">Team involved in the block, when known.</param>
+/// <param name="OccupantName">Name of that team.</param>
+/// <param name="OccupantOrigin">How that team took its place.</param>
+/// <param name="OccupantSourceName">Phase that team comes from.</param>
+/// <param name="Correction">Stable correction code, translated by the client.</param>
+/// <param name="DrawCancelRequired">Whether the draw has to be cancelled first.</param>
+/// <param name="FeedKeys">Feed rules blocked by this reason; null when it concerns the whole source.</param>
 public sealed record StructureBlockedInboundReasonDto(
     string Code,
     Guid BlockedStageId,
@@ -475,7 +489,8 @@ public sealed record StructureBlockedInboundReasonDto(
     string? OccupantOrigin,
     string? OccupantSourceName,
     string Correction,
-    bool DrawCancelRequired);
+    bool DrawCancelRequired,
+    IReadOnlyList<string>? FeedKeys = null);
 
 /// <summary>Persisted cup-tree shape on a phase (read projection).</summary>
 /// <param name="FirstRoundConfrontations">Confrontations at competitive round 1.</param>
