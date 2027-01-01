@@ -937,6 +937,19 @@
     color: var(--color-text-secondary);
   }
 
+  .structure-inbound-source__progress {
+    gap: var(--space-8);
+  }
+
+  .structure-inbound-source__meter {
+    width: clamp(2.5rem, 12vw, 4.5rem);
+    background: var(--color-border);
+  }
+
+  .structure-inbound-source__effect {
+    display: block;
+  }
+
   .structure-inbound-source__issue,
   .structure-inbound-source__reason {
     color: var(--color-attention);

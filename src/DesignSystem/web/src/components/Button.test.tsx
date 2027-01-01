@@ -17,6 +17,9 @@ describe('buildButtonClassName', () => {
     expect(buildButtonClassName({ variant: 'secondary', size: 'sm' })).toBe(
       'ds-btn ds-btn--secondary ds-btn--sm',
     );
+    expect(buildButtonClassName({ variant: 'secondary', size: 'xs' })).toBe(
+      'ds-btn ds-btn--secondary ds-btn--xs',
+    );
     expect(
       buildButtonClassName({
         variant: 'ghost',

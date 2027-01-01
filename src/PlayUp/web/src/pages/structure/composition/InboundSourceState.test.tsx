@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -75,7 +75,7 @@ describe('InboundSourceState', () => {
     vi.mocked(invalidateStructureQueries).mockReset();
   });
 
-  it('renders one apply button per source and the other destination mention', () => {
+  it('renders one apply button per source and describes the other destination on focus', async () => {
     renderState({
       applicableQualificationSources: [
         {
@@ -87,7 +87,14 @@ describe('InboundSourceState', () => {
     });
 
     expect(applyButton()).toHaveTextContent(/^Appliquer$/);
-    expect(screen.getByText('Remplit aussi Finale')).toBeInTheDocument();
+    expect(screen.queryByText('Remplit aussi Finale')).not.toBeInTheDocument();
+
+    act(() => applyButton()!.focus());
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Remplit aussi Finale',
+    );
+    expect(applyButton()).toHaveAccessibleDescription('Remplit aussi Finale');
   });
 
   it('renders the matches left without an apply button', () => {
@@ -102,7 +109,11 @@ describe('InboundSourceState', () => {
     });
 
     expect(applyButton()).not.toBeInTheDocument();
-    expect(screen.getByText('10/12 matchs terminés')).toBeInTheDocument();
+    expect(screen.getByText('10/12 matchs')).toBeVisible();
+    const meter = screen.getByRole('progressbar', { name: 'Matchs terminés' });
+    expect(meter).toHaveAttribute('aria-valuenow', '10');
+    expect(meter).toHaveAttribute('aria-valuemax', '12');
+    expect(meter).toHaveAttribute('aria-valuetext', '10/12 matchs');
   });
 
   it('confirms every filled destination after applying', async () => {

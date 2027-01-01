@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Button, notify } from '@myclub/design-system';
+import { Button, Meter, Tooltip, notify } from '@myclub/design-system';
 import { applyQualification } from '../../../api';
 import { MutationError } from '../../../ui';
 import {
+  CheckIcon,
   HourglassIcon,
   StructureIssueIcon,
 } from '../../../playup-ui/icons/contentIcons';
@@ -135,49 +136,74 @@ export function InboundSourceState({
   ]
     .filter(Boolean)
     .join(', ');
+  const effectLines = [
+    alsoFilled.length > 0
+      ? t('composition.qualifiers.alsoFills', {
+          destinations: listNames(alsoFilled),
+        })
+      : null,
+    progression?.alsoAdvancesInSourceCup
+      ? t('composition.qualifiers.alsoAdvances', {
+          source: progression.stageName,
+        })
+      : null,
+  ].filter((line) => line != null);
+  const effects =
+    effectLines.length > 0
+      ? effectLines.map((line) => (
+          <span key={line} className="structure-inbound-source__effect">
+            {line}
+          </span>
+        ))
+      : null;
   const progress = state.waiting?.progress;
+  const progressText = progress
+    ? t('composition.qualifiers.matchProgress', {
+        ...progress,
+        count: progress.planned,
+      })
+    : undefined;
 
   return (
     <>
       {state.apply ? (
         <div className="structure-inbound-source__state">
-          {alsoFilled.length > 0 ? (
-            <span className="structure-inbound-source__note">
-              {t('composition.qualifiers.alsoFills', {
-                destinations: listNames(alsoFilled),
-              })}
-            </span>
-          ) : null}
-          {progression?.alsoAdvancesInSourceCup ? (
-            <span className="structure-inbound-source__note">
-              {t('composition.qualifiers.alsoAdvances', {
-                source: progression.stageName,
-              })}
-            </span>
-          ) : null}
-          <Button
-            variant="secondary"
-            size="sm"
-            data-inbound-apply=""
-            aria-label={applyLabel}
-            pending={mutation.isPending}
-            disabled={!qualification && progression?.fixtureIds.length === 0}
-            onClick={() => mutation.mutate()}
-          >
-            {t('composition.qualifiers.apply')}
-          </Button>
+          <Tooltip content={effects}>
+            <Button
+              variant="secondary"
+              size="xs"
+              icon={<CheckIcon size="sm" aria-hidden="true" />}
+              data-inbound-apply=""
+              aria-label={applyLabel}
+              pending={mutation.isPending}
+              disabled={!qualification && progression?.fixtureIds.length === 0}
+              onClick={() => mutation.mutate()}
+            >
+              {t('composition.qualifiers.apply')}
+            </Button>
+          </Tooltip>
         </div>
       ) : state.waiting ? (
         <div className="structure-inbound-source__state">
-          <span className="structure-inbound-source__note">
-            <HourglassIcon size="xs" aria-hidden="true" />
-            {progress
-              ? t('composition.qualifiers.matchProgress', {
-                  ...progress,
-                  count: progress.planned,
-                })
-              : t('composition.qualifiers.reason.SourceMatchesIncomplete')}
-          </span>
+          {progress ? (
+            <span className="structure-inbound-source__note structure-inbound-source__progress">
+              <Meter
+                ratio={progress.finished / progress.planned}
+                className="structure-inbound-source__meter"
+                aria-label={t('composition.qualifiers.matchProgressLabel')}
+                aria-valuemin={0}
+                aria-valuemax={progress.planned}
+                aria-valuenow={progress.finished}
+                aria-valuetext={progressText}
+              />
+              <span aria-hidden="true">{progressText}</span>
+            </span>
+          ) : (
+            <span className="structure-inbound-source__note">
+              <HourglassIcon size="xs" aria-hidden="true" />
+              {t('composition.qualifiers.reason.SourceMatchesIncomplete')}
+            </span>
+          )}
         </div>
       ) : issueNode ? (
         <div className="structure-inbound-source__state">{issueNode}</div>

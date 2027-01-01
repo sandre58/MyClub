@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from '../../../api';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithI18n } from '../../../test/renderWithI18n';
@@ -54,7 +54,7 @@ describe('InboundProgressionAction', () => {
     vi.mocked(invalidateStructureQueries).mockReset();
   });
 
-  it('renders the source button and the other destination mention', () => {
+  it('renders the source button and describes its other effects on focus', async () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -72,13 +72,14 @@ describe('InboundProgressionAction', () => {
       </QueryClientProvider>,
     );
 
-    expect(
-      screen.getByRole('button', { name: applyLabel }),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Remplit aussi Finale')).toBeInTheDocument();
-    expect(
-      screen.getByText('Fait aussi avancer une équipe dans Demi'),
-    ).toBeInTheDocument();
+    const button = screen.getByRole('button', { name: applyLabel });
+    act(() => button.focus());
+
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip).toHaveTextContent('Remplit aussi Finale');
+    expect(tooltip).toHaveTextContent(
+      'Fait aussi avancer une équipe dans Demi',
+    );
   });
 
   it('stops after a partial failure and refreshes graph reads', async () => {

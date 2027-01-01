@@ -412,7 +412,7 @@ describe('StructurePhaseCompositionBand', () => {
 
       const line = document.getElementById('composition-qualifiers')!;
       expect(line).toBeVisible();
-      expect(line).toHaveTextContent('10/12 matchs terminés');
+      expect(line).toHaveTextContent('10/12 matchs');
       expect(line.closest('#rail-entries')).not.toBeNull();
       const fold = screen.getByRole('button', { name: /Voir les 9 équipes|9/ });
       expect(fold).toHaveAttribute('aria-expanded', 'false');
