@@ -14,15 +14,23 @@ namespace MyClub.PlayUp.Domain.Standings;
 public sealed class Standing
 {
     private readonly StandingRow[] _rows;
+    private readonly EntryId[][] _completeTies;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Standing"/> class.
     /// </summary>
     /// <param name="rows">Ordered rows (position ascending).</param>
-    public Standing(IReadOnlyList<StandingRow> rows)
+    /// <param name="completeTies">
+    /// Groups of entries that remain tied after every ranking criterion, before the identifier order.
+    /// Defaults to none so callers that only supply rows stay valid.
+    /// </param>
+    public Standing(
+        IReadOnlyList<StandingRow> rows,
+        IReadOnlyList<IReadOnlyList<EntryId>>? completeTies = null)
     {
         ArgumentNullException.ThrowIfNull(rows);
         _rows = [.. rows];
+        _completeTies = CopyCompleteTies(completeTies);
     }
 
     /// <summary>
@@ -31,8 +39,15 @@ public sealed class Standing
     public IReadOnlyList<StandingRow> Rows => _rows;
 
     /// <summary>
+    /// Gets groups of entries that remain tied after every ranking criterion.
+    /// Positions stay unique; identifier order is not a sporting separator.
+    /// </summary>
+    public IReadOnlyList<IReadOnlyList<EntryId>> CompleteTies => _completeTies;
+
+    /// <summary>
     /// Returns the ranking without <paramref name="excluded"/>, positions renumbered from 1 in the same order.
     /// Row statistics are unchanged, so matches against excluded entries still count.
+    /// Complete-tie groups keep the remaining members and are not recalculated.
     /// </summary>
     /// <param name="excluded">Entries to leave out.</param>
     /// <returns>This standing when none of them is ranked; otherwise a new one.</returns>
@@ -58,6 +73,11 @@ public sealed class Standing
                     row.GoalsFor,
                     row.GoalsAgainst,
                     row.Points))
+        ],
+        [
+            .. _completeTies
+                .Select(group => group.Where(entryId => !excluded.Contains(entryId)).ToArray())
+                .Where(group => group.Length >= 2)
         ]);
     }
 
@@ -76,4 +96,19 @@ public sealed class Standing
     /// <returns>The entry identity, or <see langword="null" />.</returns>
     public EntryId? EntryAt(int position) =>
         _rows.FirstOrDefault(r => r.Position == position)?.EntryId;
+
+    private static EntryId[][] CopyCompleteTies(IReadOnlyList<IReadOnlyList<EntryId>>? completeTies)
+    {
+        if (completeTies is null || completeTies.Count == 0)
+        {
+            return [];
+        }
+
+        return
+        [
+            .. completeTies
+                .Where(group => group.Count >= 2)
+                .Select(group => group.ToArray())
+        ];
+    }
 }

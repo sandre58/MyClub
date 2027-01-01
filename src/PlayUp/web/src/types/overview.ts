@@ -47,7 +47,8 @@ export interface OverviewView {
   calendarSummary: OverviewCalendarSummary | null;
   /**
    * Derived final placements (`places[]`) when Completed and presentable.
-   * Null when not Completed/Archived, Abandoned, or no Host presentation (Winner|Podium).
+   * Null when not Completed/Archived, Abandoned, Administrative, no played match,
+   * a full tie for first, a withdrawn Cup winner, or no Host presentation (Winner|Podium).
    * `presentation` is Host UX hint — independent of standingCompact.
    * SPA Result uses presentation; Standings = full consultation truth.
    */

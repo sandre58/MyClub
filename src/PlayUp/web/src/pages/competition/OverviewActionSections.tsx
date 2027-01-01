@@ -79,18 +79,6 @@ export function MaterializeFollowUpBanner({
   );
 }
 
-function overviewActionLabelParams(
-  action: OverviewAction,
-): Record<string, string | number | undefined> | undefined {
-  if (!action.params) {
-    return undefined;
-  }
-  return {
-    name: action.params.stageName,
-    ...action.params,
-  };
-}
-
 export function ActionButtons({
   actions,
   actionRunner,
@@ -113,10 +101,7 @@ export function ActionButtons({
         const key = overviewActionKey(action);
         const busy =
           actionRunner.mutation.isPending && actionRunner.activeKey === key;
-        const label = actionLabel(
-          action.code,
-          overviewActionLabelParams(action),
-        );
+        const label = actionLabel(action.code, action.params ?? undefined);
         const showAlsoAdvancesInSourceCup =
           action.code === 'ApplyProgression' &&
           action.params?.alsoAdvancesInSourceCup === 'true' &&
@@ -325,16 +310,10 @@ export function NaturalProgressionSection({
     ];
     return (
       <NextActionPanel
-        title={actionLabel(
-          code!,
-          matched ? overviewActionLabelParams(matched) : undefined,
-        )}
+        title={actionLabel(code!, matched?.params ?? undefined)}
         why={t(whyKey, {
-          defaultValue: actionLabel(
-            code!,
-            matched ? overviewActionLabelParams(matched) : undefined,
-          ),
-          ...(matched ? overviewActionLabelParams(matched) : {}),
+          defaultValue: actionLabel(code!, matched?.params ?? undefined),
+          ...matched?.params,
         })}
         actions={actions}
         actionRunner={actionRunner}
@@ -349,10 +328,10 @@ export function NaturalProgressionSection({
 
   return (
     <NextActionPanel
-      title={actionLabel(calm.code, overviewActionLabelParams(calm))}
+      title={actionLabel(calm.code, calm.params ?? undefined)}
       why={t(`progression.codes.${calm.code}`, {
-        defaultValue: actionLabel(calm.code, overviewActionLabelParams(calm)),
-        ...overviewActionLabelParams(calm),
+        defaultValue: actionLabel(calm.code, calm.params ?? undefined),
+        ...calm.params,
       })}
       actions={[calm]}
       actionRunner={actionRunner}

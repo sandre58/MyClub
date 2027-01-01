@@ -35,7 +35,8 @@ namespace MyClub.PlayUp.Application.Reads;
 /// Derived final placements when Completed can conclude them for the Result surface.
 /// Sources: FinalRankingRules + FixtureOutcome, else Championship/Swiss Overall Standing.
 /// Includes Host <c>presentation</c> (<c>Winner</c> | <c>Podium</c>) — Read UX hint, not Domain.
-/// Null when Abandoned / no presentable Result (no unique winner and not a podium case).
+/// Null when Abandoned or Administrative, no played match, a full tie for first,
+/// a withdrawn Cup winner, no eligible team, or no presentable Result.
 /// </param>
 /// <param name="ConstructionDimensions">Teams · Structure · Regulation · Matches.</param>
 /// <param name="OperationalFocus">Stages, draws, match counters, temporal sport units, compact standing.</param>
@@ -79,7 +80,8 @@ public sealed record OverviewViewDto(
 /// <paramref name="Presentation" /> is Host UX composition (<c>Winner</c> | <c>Podium</c>), not a Domain concept.
 /// </summary>
 /// <param name="Places">
-/// All determined final placements (full table when Championship Standing is the source).
+/// Determined final placements. Championship and Swiss omit withdrawn teams and stop
+/// before a complete tie. Cup keeps awarded ranks and omits withdrawn teams.
 /// May be partial; missing ranks are omitted.
 /// </param>
 /// <param name="Presentation">
@@ -90,7 +92,10 @@ public sealed record CompetitionOutcomeDto(
     string Presentation);
 
 /// <summary>One final placement in a <see cref="CompetitionOutcomeDto"/>.</summary>
-/// <param name="Rank">1-based final rank (Standing Position for Championship).</param>
+/// <param name="Rank">
+/// 1-based final rank. Championship and Swiss renumber eligible teams from 1.
+/// Cup keeps the awarded rank.
+/// </param>
 /// <param name="EntryId">Entry identity.</param>
 /// <param name="DisplayName">Entry display name for SPA.</param>
 public sealed record FinalRankingDto(int Rank, Guid EntryId, string DisplayName);
