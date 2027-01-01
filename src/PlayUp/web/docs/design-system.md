@@ -282,7 +282,7 @@ There is **no** generic `Card` foundation (see `foundations/surfaces.css`). New 
 
 Put tiles in a `ChoiceTileGroup`. A single choice is a `radiogroup` (one tab stop, arrow keys move the selection) and its tiles become radios; `multiple` keeps a group of checkboxes.
 
-**PanelHead** — leading section icon uses `color-brand` (`.ds-panel-head__icon`). Do not recolor section icons to neutral gray.
+**PanelHead** — leading section icon uses `color-brand` (`.ds-panel-head__icon`). Do not recolor section icons to neutral gray. With `disclosure`, the title, item count and chevron form one button that folds the content below; header `actions` stay outside it.
 
 **Also page-local (not a fourth family):**
 

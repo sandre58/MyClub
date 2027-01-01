@@ -1105,9 +1105,6 @@
     "sectionAffectation": "Teams"
   },
   "entries": {
-    "showTeams_one": "Show {{count}} team",
-    "showTeams_other": "Show all {{count}} teams",
-    "hideTeams": "Hide teams",
     "originAffectation": "Teams",
     "ineligibleOverlay_one": "{{count}} team no longer eligible",
     "ineligibleOverlay_other": "{{count}} teams no longer eligible",

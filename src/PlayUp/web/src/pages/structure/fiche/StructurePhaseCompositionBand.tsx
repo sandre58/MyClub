@@ -5,6 +5,7 @@ import {
   Button,
   GradientSeparator,
   PanelHead,
+  type PanelHeadDisclosure,
   Tooltip,
 } from '@myclub/design-system';
 import {
@@ -203,6 +204,40 @@ export function StructurePhaseCompositionBand({
         ))}
       </ul>
     ) : null;
+  const renderTeamsHead = (disclosure?: PanelHeadDisclosure) => (
+    <>
+      <PanelHead
+        id="composition-teams-heading"
+        density="inset"
+        titleStyle="section"
+        icon={<TeamsIcon size="sm" />}
+        iconRefreshing={backgroundRefresh}
+        title={t('population.sectionAffectation')}
+        disclosure={disclosure}
+        actions={
+          compositionPrep && teams.canCompose ? (
+            <Tooltip content={teams.composeActionLabel}>
+              <Button
+                variant="ghost"
+                iconOnly
+                iconDensity="compact"
+                aria-label={teams.composeActionLabel}
+                onClick={() => actions.openCompose(false)}
+                icon={
+                  teams.hasListContent ? (
+                    <PencilIcon size="sm" />
+                  ) : (
+                    <PlusIcon size="sm" />
+                  )
+                }
+              />
+            </Tooltip>
+          ) : undefined
+        }
+      />
+      {sourceLines}
+    </>
+  );
   if (layout.bandEmpty) {
     return (
       <>
@@ -284,35 +319,7 @@ export function StructurePhaseCompositionBand({
           className="structure-phase-composition__section"
           aria-labelledby="composition-teams-heading"
         >
-          <PanelHead
-            id="composition-teams-heading"
-            density="inset"
-            titleStyle="section"
-            icon={<TeamsIcon size="sm" />}
-            iconRefreshing={backgroundRefresh}
-            title={t('population.sectionAffectation')}
-            actions={
-              compositionPrep && teams.canCompose ? (
-                <Tooltip content={teams.composeActionLabel}>
-                  <Button
-                    variant="ghost"
-                    iconOnly
-                    iconDensity="compact"
-                    aria-label={teams.composeActionLabel}
-                    onClick={() => actions.openCompose(false)}
-                    icon={
-                      teams.hasListContent ? (
-                        <PencilIcon size="sm" />
-                      ) : (
-                        <PlusIcon size="sm" />
-                      )
-                    }
-                  />
-                </Tooltip>
-              ) : undefined
-            }
-          />
-          {sourceLines}
+          {teams.presentation.kind === 'list' ? null : renderTeamsHead()}
           {teams.presentation.kind === 'empty' ? (
             <EmptyState
               variant="idle"
@@ -345,6 +352,7 @@ export function StructurePhaseCompositionBand({
               teamReasonsByFeedKey={teamReasonsByFeedKey}
               onViewPlace={actions.onViewPlace}
               suppressRuntimeEmptyPresentation
+              renderHead={renderTeamsHead}
             />
           )}
           {slots.capacityBanner}
