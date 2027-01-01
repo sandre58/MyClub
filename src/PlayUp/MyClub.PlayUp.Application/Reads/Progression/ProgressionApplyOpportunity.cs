@@ -39,9 +39,15 @@ internal static class ProgressionApplyOpportunity
         foreach (var source in stages)
         {
             var matches = matchesByStage.TryGetValue(source.Id, out var loaded) ? loaded : [];
+            var earlierWrites = new List<InboundWrite>();
             foreach (var confrontation in ProgressionPathReads.Collect(source, stages, matches))
             {
-                evaluations.Add(Evaluate(confrontation));
+                var evaluation = Evaluate(confrontation, earlierWrites);
+                evaluations.Add(evaluation);
+                if (evaluation.Applicable)
+                {
+                    earlierWrites.AddRange(evaluation.Paths.Select(ToWrite));
+                }
             }
         }
 
@@ -202,7 +208,20 @@ internal static class ProgressionApplyOpportunity
         return actions;
     }
 
-    private static ProgressionConfrontationEvaluation Evaluate(ProgressionConfrontationRead confrontation)
+    private static InboundWrite ToWrite(ClassifiedProgressionPath path) => new(
+        path.Read.Destination,
+        path.Read.Path.Destination,
+        path.Read.ExpectedEntryId,
+        path.Classification.State);
+
+    /// <summary>
+    /// Evaluates one confrontation as it will be applied, after the earlier ones of the same source.
+    /// </summary>
+    /// <param name="confrontation">Decided confrontation to evaluate.</param>
+    /// <param name="earlierWrites">Writes of the source's applicable confrontations that are applied first.</param>
+    private static ProgressionConfrontationEvaluation Evaluate(
+        ProgressionConfrontationRead confrontation,
+        List<InboundWrite> earlierWrites)
     {
         var classified = new List<ClassifiedProgressionPath>(confrontation.Paths.Count);
         foreach (var path in confrontation.Paths)
@@ -212,14 +231,12 @@ internal static class ProgressionApplyOpportunity
 
         var overflow = PathApplyClassifier.GroupOverflow(
         [
-            .. classified.Select(path => (
-                path.Read.Destination,
-                path.Read.Path.Destination,
-                path.Read.ExpectedEntryId,
-                path.Classification.State))
+            .. earlierWrites,
+            .. classified.Select(ToWrite)
         ]);
-        foreach (var (index, classification) in overflow)
+        foreach (var (position, classification) in overflow)
         {
+            var index = position - earlierWrites.Count;
             classified[index] = classified[index] with { Classification = classification };
         }
 
@@ -399,6 +416,11 @@ internal static class ProgressionApplyOpportunity
             for (var index = 0; index < classified.Count; index++)
             {
                 var current = classified[index];
+                if (current.Classification.State == PathApplyState.AlreadyDone)
+                {
+                    continue;
+                }
+
                 classified[index] = current with
                 {
                     Classification = PathApplyClassification.Blocked(

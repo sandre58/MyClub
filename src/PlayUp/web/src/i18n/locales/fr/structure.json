@@ -1284,6 +1284,7 @@
       "matchProgress_one": "{{finished}}/{{planned}} match terminé",
       "matchProgress_other": "{{finished}}/{{planned}} matchs terminés",
       "viewPlace": "Voir la place",
+      "viewPlaceNamed": "Voir la place {{place}}",
       "blockedBy": "Bloqué par {{stage}}",
       "thisPlace": "Cette place",
       "thisGroup": "Ce groupe",
@@ -1318,7 +1319,8 @@
         "RemoveManualGroupMember": "Retirez du groupe une équipe ajoutée à la main.",
         "ReleaseDrawPlacements": "Annulez l'exécution du tirage si besoin, puis utilisez « Libérer les placements du tirage ». Cette action libère tous les placements encore liés à ce tirage.",
         "ReleaseDrawPlacementsReady": "Utilisez « Libérer les placements du tirage ». Cette action libère tous les placements encore liés à ce tirage.",
-        "IncreaseGroupCapacity": "Augmentez la capacité du groupe."
+        "IncreaseGroupCapacity": "Augmentez la capacité du groupe.",
+        "ReplaceSwissCase": "Remplacez-la sur la schématique."
       }
     },
     "title": "Équipes — {{phase}}",

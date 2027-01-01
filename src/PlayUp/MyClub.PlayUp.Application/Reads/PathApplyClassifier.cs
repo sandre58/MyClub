@@ -126,7 +126,7 @@ internal static class PathApplyClassifier
     /// <param name="writes">Writes of one batch, in apply order.</param>
     /// <returns>Block classification by index in <paramref name="writes"/>.</returns>
     internal static IReadOnlyDictionary<int, PathApplyClassification> GroupOverflow(
-        IReadOnlyList<(Stage? Destination, PathDestination Target, EntryId EntryId, PathApplyState State)> writes)
+        IReadOnlyList<InboundWrite> writes)
     {
         ArgumentNullException.ThrowIfNull(writes);
 
@@ -557,3 +557,12 @@ internal static class BlockedInboundCodes
     public const string SourceCupCompleted = "SourceCupCompleted";
     public const string TargetMissing = "TargetMissing";
 }
+
+/// <summary>
+/// One planned write of an inbound path, in apply order.
+/// </summary>
+internal sealed record InboundWrite(
+    Stage? Destination,
+    PathDestination Target,
+    EntryId EntryId,
+    PathApplyState State);

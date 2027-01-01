@@ -166,6 +166,7 @@ export function StructurePhaseCompositionBand({
   );
   const renderSourceState = (sourceStageId: string) => (
     <InboundSourceState
+      key={`${stage.stageId}-${sourceStageId}`}
       competitionId={competitionId}
       stage={stage}
       sourceStageId={sourceStageId}

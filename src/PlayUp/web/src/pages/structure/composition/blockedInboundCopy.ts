@@ -1,5 +1,4 @@
 import type { TFunction } from 'i18next';
-import { isInboundTeamReason } from '../../../model/structure/composition/inboundSourceState';
 import type { StructureBlockedInboundReason } from '../../../types';
 
 /** Texts that already name the blocked phase. */
@@ -42,9 +41,7 @@ export function blockedInboundReasonText(
     return t('composition.qualifiers.blockedBy', { stage });
   }
   const body = t(key, values);
-  const correction = isInboundTeamReason(reason, destinationStageId)
-    ? correctionText(t, reason)
-    : null;
+  const correction = correctionText(t, reason);
   return correction ? `${body}. ${correction}` : body;
 }
 
@@ -52,6 +49,12 @@ function correctionText(
   t: TFunction<'structure'>,
   reason: StructureBlockedInboundReason,
 ): string | null {
+  if (
+    reason.code === 'SwissPreviousTeamOccupiesSlot' &&
+    reason.correction === 'ReplaceOnSchematic'
+  ) {
+    return t('composition.qualifiers.correction.ReplaceSwissCase');
+  }
   if (!SPELLED_OUT_CORRECTIONS.has(reason.correction)) {
     return null;
   }

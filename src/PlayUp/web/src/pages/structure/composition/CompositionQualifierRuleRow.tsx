@@ -73,10 +73,9 @@ export function CompositionQualifierRuleRow({
         ? (placeLabel?.trim() ?? null)
         : null;
 
-  const arrival = announcedArrival(inboundRule);
+  const arrival = announcedArrival(inboundRule, blockedReasons);
   const teamName =
-    seat.teamName ??
-    (seat.resolved ? null : arrival?.displayName) ??
+    (arrival ? arrival.displayName : seat.teamName) ??
     entry?.displayName ??
     t('manualPlacement.unknownTeam');
   const staleWithReplacement =

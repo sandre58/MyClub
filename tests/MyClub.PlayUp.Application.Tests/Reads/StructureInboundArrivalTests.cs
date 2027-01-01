@@ -191,6 +191,107 @@ public sealed class StructureInboundArrivalTests
     }
 
     [Fact]
+    public void Two_winners_for_the_last_group_place_are_offered_one_by_one()
+    {
+        var competition = CreateCompetition.Execute("Two winners", _clock);
+        var entries = AddTeams(competition, 5);
+        var source = Stage.Create(competition.Id, new StageName("Semi-finals"), SampleRegulations.Standard(), _clock);
+        source.AddRound("First round", _clock);
+        string[] slots = ["A1", "B1", "A2", "B2"];
+        foreach (var slot in slots)
+        {
+            source.AddSlot(slot);
+        }
+
+        competition.AddStage(source.Id, _clock);
+        source.ReplaceBracketPairs([new BracketPair("P1", "A1", "B1"), new BracketPair("P2", "A2", "B2")]);
+        var groups = Stage.Create(competition.Id, new StageName("Poules"), SampleRegulations.Standard(), _clock);
+        groups.AddGroup("A", 2, _clock);
+        groups.AddMatchday(1, _clock);
+        competition.AddStage(groups.Id, _clock);
+        var groupId = groups.Groups[0].Id;
+        groups.AddResolvedPopulationEntry(entries[4], _clock, ResolutionProvenance.Unverified());
+        groups.AssignEntryToGroup(groupId, entries[4]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
+            new ProgressionRules(
+            [
+                new ProgressionPath("P1", ProgressionOutcome.Winner, PathDestination.ForGroup(groups.Id, groupId)),
+                new ProgressionPath("P2", ProgressionOutcome.Winner, PathDestination.ForGroup(groups.Id, groupId))
+            ]),
+            _clock,
+            [source, groups]);
+        var matches = new List<Match>();
+        for (var pair = 0; pair < 2; pair++)
+        {
+            var (home, away) = (entries[pair * 2], entries[(pair * 2) + 1]);
+            source.ApplyResolvedEntry(slots[pair * 2], home, _clock, ResolutionProvenance.Unverified());
+            source.ApplyResolvedEntry(slots[(pair * 2) + 1], away, _clock, ResolutionProvenance.Unverified());
+            var fixture = source.AddFixture(
+                source.Rounds[0].Id,
+                _clock,
+                slots[pair * 2],
+                slots[(pair * 2) + 1],
+                $"P{pair + 1}");
+            var match = Match.Create(competition.Id, source.Id, home, away, _clock);
+            source.AttachMatch(fixture.Id, match.Id, 1, _clock);
+            matches.Add(Finish(match));
+        }
+
+        Start(competition);
+        var scenario = new Scenario(competition, source, [groups], entries, matches);
+
+        var hub = Hub(scenario, 0);
+
+        var offered = hub.ApplicableProgressionSources.Should().ContainSingle()
+            .Which.FixtureIds.Should().ContainSingle().Subject;
+        hub.InboundComposition!.Rules.Select(rule => rule.Arrival!.State).Should().BeEquivalentTo(
+            [StructureInboundArrivalState.ToApply, StructureInboundArrivalState.Blocked]);
+        hub.BlockedInboundSources.Should().ContainSingle()
+            .Which.Reasons.Should().ContainSingle()
+            .Which.Code.Should().Be(BlockedInboundCodes.GroupFull);
+        ApplyProgressionOutcome.Execute(
+                source,
+                new FixtureId(offered),
+                [matches[0]],
+                scenario.Stages,
+                _clock)
+            .Should().ContainSingle();
+    }
+
+    [Fact]
+    public void Swiss_block_does_not_announce_the_teams_already_applied()
+    {
+        var scenario = League(
+            3,
+            competition =>
+            [
+                Destination(competition, "Cup", "Slot"),
+                Destination(competition, "Swiss", "Swiss")
+            ]);
+        Apply(scenario);
+        var swiss = scenario.Destinations[1];
+        swiss.AssignEntryToSlot(
+            swiss.Slots[0].SlotKey,
+            scenario.Entries[1],
+            CompetitionInboundFeeds.For(swiss, scenario.Stages),
+            _clock);
+        scenario.Matches[2].CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 2)), _clock);
+
+        var hub = Hub(scenario, 1);
+        hub.ApplicableQualificationSources.Should().BeNullOrEmpty();
+        hub.BlockedInboundSources.Should().ContainSingle()
+            .Which.Reasons.Should().ContainSingle()
+            .Which.Code.Should().Be(BlockedInboundCodes.SwissPreviousTeamOccupiesSlot);
+        hub.InboundComposition!.Rules.Should().ContainSingle()
+            .Which.Arrival!.EntryId.Should().Be(scenario.Entries[2].Value);
+
+        var cup = Hub(scenario, 0);
+        cup.InboundComposition!.Rules.Should().ContainSingle().Which.Arrival.Should().BeNull();
+        cup.BlockedInboundSources.Should().BeNullOrEmpty();
+    }
+
+    [Fact]
     public void Withdrawn_winner_is_announced_because_apply_keeps_its_place()
     {
         var (scenario, fixture) = Cup();
@@ -270,9 +371,9 @@ public sealed class StructureInboundArrivalTests
     private static string KindOf(Stage destination) =>
         destination switch
         {
+            { IsSwiss: true } => "Swiss",
             { Slots.Count: > 0 } => "Slot",
             { Groups.Count: > 0 } => "Group",
-            { IsSwiss: true } => "Swiss",
             { Name.Value: "Form" } => "Form",
             _ => "Population"
         };

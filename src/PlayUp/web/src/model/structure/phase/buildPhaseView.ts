@@ -251,8 +251,7 @@ export function buildPhaseView({
     feedGroups.reduce((sum, group) => sum + group.volume, 0);
   const qualifiersResolvedCount = resolveCompositionResolvedSeatCount(stage);
   const qualifiersKnownCount =
-    qualifiersResolvedCount +
-    announcedArrivalCounts(stage.inboundComposition).unresolved;
+    qualifiersResolvedCount + announcedArrivalCounts(stage).unresolved;
   const drawReadinessChecklist =
     !isCompletedStage && drawGateReady && (showDrawCta || showActivateDrawCta)
       ? resolveDrawReadinessChecklist({

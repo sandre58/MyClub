@@ -8,7 +8,10 @@ import {
   inboundSeatsForFeedRule,
   type InboundFeedSlotView,
 } from './structureCompositionInboundHub';
-import { announcedArrival } from './inboundSourceState';
+import {
+  announcedArrival,
+  inboundTeamReasonsByFeedKey,
+} from './inboundSourceState';
 import type {
   CompositionQualifierFeedGroup,
   CompositionQualifierRule,
@@ -39,7 +42,7 @@ export type CompositionTeamRow =
       kind: 'inbound';
       rule: CompositionQualifierRule;
       seat: InboundFeedSlotView;
-      /** Expected team of a seat that is not resolved yet. */
+      /** Expected team that the seat does not hold yet. */
       arrivalEntryId?: string | null;
       entry?: StructureEntry;
       sourcePhaseName: string;
@@ -102,10 +105,11 @@ export function listCompositionTeamRows(
     return null;
   }
 
+  const teamReasons = inboundTeamReasonsByFeedKey(stage);
   const arrivalByFeedKey = new Map(
     (inbound?.rules ?? []).map((rule) => [
       rule.feedKey,
-      announcedArrival(rule)?.entryId,
+      announcedArrival(rule, teamReasons.get(rule.feedKey))?.entryId,
     ]),
   );
   const rows: CompositionTeamRow[] = [];
@@ -128,14 +132,16 @@ export function listCompositionTeamRows(
         );
       seats.forEach((seat, seatIndex) => {
         const key = `${rule.key}-${seatIndex}`;
-        const arrivalEntryId = seat.resolved
-          ? null
-          : (arrivalByFeedKey.get(rule.key) ?? null);
-        const entryId = seat.resolved ? seat.entryId : arrivalEntryId;
+        const expectedEntryId = arrivalByFeedKey.get(rule.key);
+        const arrivalEntryId =
+          expectedEntryId && expectedEntryId !== seat.entryId
+            ? expectedEntryId
+            : null;
+        const entryId = arrivalEntryId ?? seat.entryId;
         const entry = entryId
           ? entries.find((e) => e.entryId === entryId)
           : undefined;
-        if (entry && seat.resolved) {
+        if (entry && !arrivalEntryId) {
           seenEntryIds.add(entry.entryId);
         }
         rows.push({

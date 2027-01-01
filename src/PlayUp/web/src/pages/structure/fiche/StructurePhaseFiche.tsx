@@ -590,7 +590,7 @@ export function StructurePhaseFiche({
       <CompositionInboundResolvedGauge
         resolved={compositionResolvedGaugeStats!.resolved}
         total={compositionResolvedGaugeStats!.total}
-        toApply={announcedArrivalCounts(stage.inboundComposition).toApply}
+        announced={announcedArrivalCounts(stage)}
         mode={compositionTileMode}
       />
     ) : null;

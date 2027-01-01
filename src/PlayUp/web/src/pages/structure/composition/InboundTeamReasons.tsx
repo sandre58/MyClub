@@ -38,6 +38,9 @@ export function InboundTeamReasons({
             <button
               type="button"
               className="ds-text-link structure-inbound-source__link"
+              aria-label={t('composition.qualifiers.viewPlaceNamed', {
+                place: place ?? slotKey,
+              })}
               onClick={() => onViewPlace(slotKey)}
             >
               {t('composition.qualifiers.viewPlace')}

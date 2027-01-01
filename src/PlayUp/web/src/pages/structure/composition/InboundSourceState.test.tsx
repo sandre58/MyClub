@@ -164,12 +164,15 @@ describe('InboundSourceState', () => {
         code: 'SwissPreviousTeamOccupiesSlot',
         blockedStageId: 'dest',
         occupantName: 'FC Grasse',
+        correction: 'ReplaceOnSchematic',
         feedKeys: ['q-src-1', 'q-src-2'],
       }),
     });
 
     expect(
-      screen.getAllByText('FC Grasse occupe encore une case'),
+      screen.getAllByText(
+        'FC Grasse occupe encore une case. Remplacez-la sur la schématique.',
+      ),
     ).toHaveLength(1);
   });
 

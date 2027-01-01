@@ -18,6 +18,13 @@ const SOURCE_LEVEL_CODES: ReadonlySet<string> = new Set([
   'TargetMissing',
 ]);
 
+/** No correction exists, so nothing else is worth asking for first. */
+const PERMANENT_CODES: ReadonlySet<string> = new Set([
+  'SourceCupCompleted',
+  'DestinationCompleted',
+  'TargetMissing',
+]);
+
 const OCCUPIED_PLACE_CODES: ReadonlySet<string> = new Set([
   'ManualAssignment',
   'DrawOccupant',
@@ -140,7 +147,11 @@ export function resolveInboundSourceState(
   const sourceReasons = blocking.filter(
     (reason) => !isInboundTeamReason(reason, stage.stageId),
   );
+  const permanentReason = sourceReasons.find((reason) =>
+    PERMANENT_CODES.has(reason.code),
+  );
   const sourceReason =
+    permanentReason ??
     sourceReasons.find((reason) => SOURCE_LEVEL_CODES.has(reason.code)) ??
     sourceReasons.at(0);
   const sourceIssue: InboundSourceIssue | null = sourceReason
@@ -150,7 +161,9 @@ export function resolveInboundSourceState(
     ? sourceIssue
     : waiting
       ? null
-      : (teamIssue(teamReasons) ?? sourceIssue);
+      : permanentReason
+        ? sourceIssue
+        : (teamIssue(teamReasons) ?? sourceIssue);
 
   return apply || waiting || issue || teamReasons.length > 0
     ? { apply, waiting, issue, teamReasons }
@@ -174,7 +187,7 @@ export function inboundSourceIdsWithState(stage: InboundSourceStage): string[] {
 
 /** Team reasons of every source, by the rule they block. */
 export function inboundTeamReasonsByFeedKey(
-  stage: InboundSourceStage,
+  stage: Partial<InboundSourceStage>,
 ): ReadonlyMap<string, StructureBlockedInboundReason[]> {
   const map = new Map<string, StructureBlockedInboundReason[]>();
   if (stage.status === 'Completed') {
@@ -183,7 +196,7 @@ export function inboundTeamReasonsByFeedKey(
   for (const reason of (stage.blockedInboundSources ?? []).flatMap(
     (source) => source.reasons,
   )) {
-    if (!isInboundTeamReason(reason, stage.stageId)) {
+    if (!isInboundTeamReason(reason, stage.stageId ?? '')) {
       continue;
     }
     for (const feedKey of reason.feedKeys ?? []) {
@@ -194,10 +207,13 @@ export function inboundTeamReasonsByFeedKey(
 }
 
 /**
- * The expected team to show on a rule. A place that still holds another team keeps showing that team:
- * its own freshness indicator already asks for the replacement.
+ * The expected team to show on a rule. The place may still hold the previous team of this same rule:
+ * that team stays on screen, because its own freshness control makes the replacement.
  */
-export function announcedArrival(rule: StructureInboundFeedRule | undefined) {
+export function announcedArrival(
+  rule: StructureInboundFeedRule | undefined,
+  reasons: readonly StructureBlockedInboundReason[] | undefined,
+) {
   const arrival = rule?.arrival;
   if (!arrival) {
     return null;
@@ -205,23 +221,30 @@ export function announcedArrival(rule: StructureInboundFeedRule | undefined) {
   const heldByAnother = rule.seats.some(
     (seat) => seat.entryId && seat.entryId !== arrival.entryId,
   );
-  return heldByAnother ? null : arrival;
+  const heldByPreviousTeam =
+    heldByAnother &&
+    arrival.state === 'Blocked' &&
+    !reasons?.some((reason) => reason.code !== 'SlotResultChanged');
+  return heldByPreviousTeam ? null : arrival;
 }
 
-/** Announced teams still to apply, and those that the resolved count does not include yet. */
-export function announcedArrivalCounts(
-  composition: StructureInboundComposition | null | undefined,
-): { toApply: number; unresolved: number } {
-  let toApply = 0;
-  let unresolved = 0;
-  for (const rule of composition?.rules ?? []) {
-    if (!announcedArrival(rule)) {
+/** Announced teams by state, and those that the resolved count does not include yet. */
+export function announcedArrivalCounts(stage: Partial<InboundSourceStage>): {
+  toApply: number;
+  blocked: number;
+  unresolved: number;
+} {
+  const reasons = inboundTeamReasonsByFeedKey(stage);
+  const counts = { toApply: 0, blocked: 0, unresolved: 0 };
+  for (const rule of stage.inboundComposition?.rules ?? []) {
+    const arrival = announcedArrival(rule, reasons.get(rule.feedKey));
+    if (!arrival) {
       continue;
     }
-    toApply += 1;
+    counts[arrival.state === 'ToApply' ? 'toApply' : 'blocked'] += 1;
     if (!rule.seats.some((seat) => seat.entryId)) {
-      unresolved += 1;
+      counts.unresolved += 1;
     }
   }
-  return { toApply, unresolved };
+  return counts;
 }

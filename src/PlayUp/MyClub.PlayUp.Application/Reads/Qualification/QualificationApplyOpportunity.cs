@@ -81,7 +81,7 @@ internal static class QualificationApplyOpportunity
 
             var overflow = PathApplyClassifier.GroupOverflow(
             [
-                .. classified.Select(path => (
+                .. classified.Select(path => new InboundWrite(
                     path.Read.Destination,
                     path.Read.Path.Destination,
                     path.Read.ExpectedEntryId,
@@ -174,6 +174,11 @@ internal static class QualificationApplyOpportunity
             for (var index = 0; index < classified.Count; index++)
             {
                 var current = classified[index];
+                if (current.Classification.State == PathApplyState.AlreadyDone)
+                {
+                    continue;
+                }
+
                 classified[index] = current with
                 {
                     Classification = PathApplyClassification.Blocked(

@@ -663,13 +663,17 @@ describe('CompositionQualifiersPanel freshness badge', () => {
         feedKeys: ['q-src-1'],
       },
       onViewPlace,
+      {
+        seats: [{ entryId: 'e2', displayName: 'Sud', placed: true }],
+        arrival: { entryId: 'e1', displayName: 'Nord', state: 'Blocked' },
+      },
     );
 
     expect(screen.getByText('1 place à libérer')).toBeInTheDocument();
     const reason = screen.getByText(/S1 est occupée par Sud, placée à la main/);
     expect(reason.closest('li')).toHaveTextContent('Nord');
     expect(screen.getByText('bloquée')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Voir la place' }));
+    await user.click(screen.getByRole('button', { name: 'Voir la place S1' }));
     expect(onViewPlace).toHaveBeenCalledWith('S1');
   });
 

@@ -89,7 +89,10 @@ export function CompositionQualifiersPanel({
                   );
                 return seats.map((seat, seatIndex) => {
                   const shownEntryId =
-                    seat.entryId ?? announcedArrival(inboundRule)?.entryId;
+                    announcedArrival(
+                      inboundRule,
+                      teamReasonsByFeedKey?.get(rule.key),
+                    )?.entryId ?? seat.entryId;
                   const entry = shownEntryId
                     ? entryById.get(shownEntryId)
                     : undefined;
@@ -98,13 +101,12 @@ export function CompositionQualifiersPanel({
                     seat,
                     entry,
                   );
-                  const listedResolution =
-                    seat.entryId != null
-                      ? lookupListedResolutionOccupant(
-                          resolutionIndex,
-                          seat.entryId,
-                        )
-                      : null;
+                  const listedResolution = shownEntryId
+                    ? lookupListedResolutionOccupant(
+                        resolutionIndex,
+                        shownEntryId,
+                      )
+                    : null;
 
                   return (
                     <li

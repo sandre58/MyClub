@@ -1284,6 +1284,7 @@
       "matchProgress_one": "{{finished}}/{{planned}} match finished",
       "matchProgress_other": "{{finished}}/{{planned}} matches finished",
       "viewPlace": "View place",
+      "viewPlaceNamed": "View place {{place}}",
       "blockedBy": "Blocked by {{stage}}",
       "thisPlace": "This place",
       "thisGroup": "This group",
@@ -1318,7 +1319,8 @@
         "RemoveManualGroupMember": "Remove a team that was added to the group by hand.",
         "ReleaseDrawPlacements": "Cancel the draw execution if needed, then use “Release draw placements”. This action releases every placement still tied to that draw.",
         "ReleaseDrawPlacementsReady": "Use “Release draw placements”. This action releases every placement still tied to that draw.",
-        "IncreaseGroupCapacity": "Increase the group capacity."
+        "IncreaseGroupCapacity": "Increase the group capacity.",
+        "ReplaceSwissCase": "Replace it on the schematic."
       }
     },
     "title": "Teams — {{phase}}",

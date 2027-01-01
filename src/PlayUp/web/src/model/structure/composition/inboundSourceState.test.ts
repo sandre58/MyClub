@@ -10,6 +10,7 @@ import {
 } from './compositionBandGauge';
 import { listCompositionTeamRows } from './compositionTeamsInboundRows';
 import {
+  announcedArrival,
   announcedArrivalCounts,
   inboundSourceIdsWithState,
   resolveInboundSourceState,
@@ -107,6 +108,18 @@ describe('resolveInboundSourceState', () => {
     ).toEqual({ kind: 'reason', reason: remote });
   });
 
+  it('puts a permanent block before the teams that could be corrected', () => {
+    const permanent = reason({
+      code: 'DestinationCompleted',
+      blockedStageId: 'other',
+      correction: 'None',
+    });
+    expect(
+      resolveInboundSourceState(blockedStage(reason({}), permanent), 'src')
+        ?.issue,
+    ).toEqual({ kind: 'reason', reason: permanent });
+  });
+
   it('waits for the source before its first match, without any blocked reason', () => {
     const stage = {
       stageId: 'dest',
@@ -137,14 +150,47 @@ describe('resolveInboundSourceState', () => {
 
 describe('announced teams', () => {
   it('counts each announced team once and leaves a replaced team out', () => {
-    expect(announcedArrivalCounts(composition)).toEqual({
+    expect(
+      announcedArrivalCounts({
+        stageId: 'dest',
+        status: 'Ready',
+        inboundComposition: composition,
+      }),
+    ).toEqual({
       toApply: 2,
+      blocked: 0,
       unresolved: 1,
     });
   });
 
+  it.each([
+    { code: 'ManualAssignment', shown: 'c' },
+    { code: 'SlotResultChanged', shown: undefined },
+  ])(
+    'names the expected team of a held place unless it only replaces its previous team ($code)',
+    ({ code, shown }) => {
+      expect(
+        announcedArrival(composition.rules[2], [reason({ code })])?.entryId,
+      ).toBe(shown);
+    },
+  );
+
+  it('names an applicable team even when its place shows the previous one', () => {
+    const rule = composition.rules[2];
+    expect(
+      announcedArrival(
+        { ...rule, arrival: { ...rule.arrival!, state: 'ToApply' } },
+        undefined,
+      )?.entryId,
+    ).toBe('c');
+  });
+
   it('adds announced teams to the displayed gauge only', () => {
-    const stage = { inboundComposition: composition };
+    const stage = {
+      stageId: 'dest',
+      status: 'Ready' as const,
+      inboundComposition: composition,
+    };
     expect(resolveCompositionResolvedSeatCount(stage)).toBe(1);
     expect(resolveCompositionBandResolvedGaugeStats(stage, 4)).toEqual({
       resolved: 2,
