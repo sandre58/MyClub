@@ -956,12 +956,12 @@ Replaces or clears the **stage default** TieFormat (`clear: true` clears).
 }
 ```
 
-**Draft** when the competition is not Running or Suspended; a Draft phase under a Running or Suspended competition → **409** `Application.StructureNotMutable`. **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
+**Draft**, including while the competition is Running or Suspended (a Completed or Archived competition → **409** `Application.CompetitionClosed`). **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
 
 | Phase | Edit | HTTP | Effect |
 |---|---|---|---|
-| Draft, competition not Running/Suspended | any | **204** | persisted; stays Draft |
-| Draft, competition Running or Suspended | any | **409** `Application.StructureNotMutable` | unchanged |
+| Draft, competition not Completed/Archived | any | **204** | persisted; stays Draft |
+| Draft, competition Completed or Archived | any | **409** `Application.CompetitionClosed` | unchanged |
 | Ready, no matches | no effective change | **204** | persisted; stays Ready; no `StageRevertedToDraft` |
 | Ready, no matches | effective change | **409** `Stage.StructureLocked` | unchanged |
 | Ready, with matches | any (including no-effect) | **409** `Application.TieFormatFrozenByMatches` | unchanged |
@@ -969,7 +969,7 @@ Replaces or clears the **stage default** TieFormat (`clear: true` clears).
 
 #### `PUT /api/stages/{stageId}/rounds/{roundId}/tie-format` → 204 No Content
 
-Replaces or clears a **Round** TieFormat (same body shape as stage default). **Draft** when the competition is not Running or Suspended; a Draft phase under a Running or Suspended competition → **409** `Application.StructureNotMutable`. **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
+Replaces or clears a **Round** TieFormat (same body shape as stage default). **Draft**, including while the competition is Running or Suspended (a Completed or Archived competition → **409** `Application.CompetitionClosed`). **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
 
 #### `PUT /api/stages/{stageId}/tie-format-edits` → 204 No Content
 
@@ -992,8 +992,8 @@ When `replaceDefault` is `true`, `default` is required (otherwise **400** `Appli
 
 | Phase | Edit | HTTP | Effect |
 |---|---|---|---|
-| Draft, competition not Running/Suspended | any | **204** | persisted; stays Draft |
-| Draft, competition Running or Suspended | any | **409** `Application.StructureNotMutable` | unchanged |
+| Draft, competition not Completed/Archived | any | **204** | persisted; stays Draft |
+| Draft, competition Completed or Archived | any | **409** `Application.CompetitionClosed` | unchanged |
 | Ready, no matches | no effective change | **204** | persisted; stays Ready; no `StageRevertedToDraft` |
 | Ready, no matches | effective change | **409** `Stage.StructureLocked` | unchanged |
 | Ready, with matches | any (including no-effect) | **409** `Application.TieFormatFrozenByMatches` | unchanged |
@@ -1010,6 +1010,8 @@ A **no-effect** edit leaves the effective stage default and each round's effecti
 ```json
 { "slotKey": "SF1-A" }
 ```
+
+The regulation of a **Draft** phase (standing, match, draw, tie format, and bind to competition) stays editable while the competition is Running or Suspended. Structure changes on that phase are refused there (`Application.StructureNotMutable`).
 
 #### `PUT /api/stages/{stageId}/standing-rules` → 204 No Content
 

@@ -49,7 +49,7 @@ public static class ApplyStageTieFormatEdits
             stage.EnsureTieFormatMutationAllowed(replaceDefault, defaultTieFormat, roundEditMap);
         }
 
-        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stageAccepts: true);
+        CompetitionStageGuard.EnsureStagesWritable(competition);
 
         foreach (var edit in roundEdits)
         {
