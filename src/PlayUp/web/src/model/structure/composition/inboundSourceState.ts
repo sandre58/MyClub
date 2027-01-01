@@ -18,6 +18,13 @@ const SOURCE_LEVEL_CODES: ReadonlySet<string> = new Set([
   'TargetMissing',
 ]);
 
+/** The place keeps a team whose result has changed since it was applied. */
+const STALE_OCCUPANT_CODES: ReadonlySet<string> = new Set([
+  'SlotResultChanged',
+  'ResultChangedAfterApply',
+  'StaleOtherPathOccupant',
+]);
+
 /** No correction exists, so nothing else is worth asking for first. */
 const PERMANENT_CODES: ReadonlySet<string> = new Set([
   'SourceCupCompleted',
@@ -207,7 +214,7 @@ export function inboundTeamReasonsByFeedKey(
 }
 
 /**
- * The expected team to show on a rule. The place may still hold the previous team of this same rule:
+ * The expected team to show on a rule. When the place keeps a team whose result has changed,
  * that team stays on screen, because its own freshness control makes the replacement.
  */
 export function announcedArrival(
@@ -224,7 +231,7 @@ export function announcedArrival(
   const heldByPreviousTeam =
     heldByAnother &&
     arrival.state === 'Blocked' &&
-    !reasons?.some((reason) => reason.code !== 'SlotResultChanged');
+    (reasons ?? []).every((reason) => STALE_OCCUPANT_CODES.has(reason.code));
   return heldByPreviousTeam ? null : arrival;
 }
 

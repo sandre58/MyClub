@@ -165,9 +165,12 @@ describe('announced teams', () => {
 
   it.each([
     { code: 'ManualAssignment', shown: 'c' },
+    { code: 'OtherPathOccupant', shown: 'c' },
     { code: 'SlotResultChanged', shown: undefined },
+    { code: 'ResultChangedAfterApply', shown: undefined },
+    { code: 'StaleOtherPathOccupant', shown: undefined },
   ])(
-    'names the expected team of a held place unless it only replaces its previous team ($code)',
+    'names the expected team of a held place unless its result has changed ($code)',
     ({ code, shown }) => {
       expect(
         announcedArrival(composition.rules[2], [reason({ code })])?.entryId,
