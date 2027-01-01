@@ -67,6 +67,37 @@ public sealed class DraftRegulationUnderLiveCompetitionTests
         league.Status.Should().Be(StageStatus.Draft);
     }
 
+    [Theory]
+    [InlineData(CompetitionStatus.Running)]
+    [InlineData(CompetitionStatus.Suspended)]
+    public void Match_rules_can_be_bound_back_and_draw_and_round_rules_replaced(CompetitionStatus liveStatus)
+    {
+        var (competition, final) = CreateDraftFinal(liveStatus);
+        var roundId = final.Rounds[0].Id;
+        var roundFormat = new TieFormat(TieFormat.SingleLeg, false, penaltyShootoutRule: new PenaltyShootoutRule());
+
+        ReplaceStageMatchRules.Execute(final, competition, WithExtraTimeAndShootout(final.Regulation.MatchRules), _clock);
+        BindStageRegulation.Execute(final, competition, BindStageRegulationScope.Match, _clock);
+        ReplaceStageDrawRules.Execute(final, final.DrawsOf(), competition, new DrawRules(DrawMode.Random), _clock);
+        ReplaceRoundTieFormat.Execute(final, competition, roundId, roundFormat, [], _clock);
+
+        final.Regulation.MatchRules.Should().Be(competition.Regulation.MatchRules);
+        final.Regulation.DrawRules!.Mode.Should().Be(DrawMode.Random);
+        final.Rounds[0].TieFormat.Should().Be(roundFormat);
+
+        ApplyStageTieFormatEdits.Execute(
+            final,
+            competition,
+            null,
+            false,
+            [new StageTieFormatRoundEdit(roundId, null)],
+            [],
+            _clock);
+
+        final.Rounds[0].TieFormat.Should().BeNull();
+        final.Status.Should().Be(StageStatus.Draft);
+    }
+
     [Fact]
     public void Ready_phase_refuses_match_rules_until_it_returns_to_draft()
     {
