@@ -17,6 +17,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests.Competitions;
@@ -55,6 +56,7 @@ public sealed class ForfeitRulesEndpointTests(HostPostgresFixture fixture)
                 3,
                 1,
                 0,
+                await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId),
                 winnerGoals,
                 loserGoals,
                 HasPenaltyShootout: hasPenaltyShootout,
@@ -94,7 +96,7 @@ public sealed class ForfeitRulesEndpointTests(HostPostgresFixture fixture)
 
         using var regulation = await client.PutAsJsonAsync(
             $"/api/competitions/{competitionId}/regulation",
-            new ReplaceRegulationRequest(2, 16, 45, 2, 15, 3, 1, 0, winnerGoals, loserGoals),
+            new ReplaceRegulationRequest(2, 16, 45, 2, 15, 3, 1, 0, await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId), winnerGoals, loserGoals),
             HostJson.Options);
         using var matchRules = await client.PutAsJsonAsync(
             $"/api/stages/{stageId}/match-rules",

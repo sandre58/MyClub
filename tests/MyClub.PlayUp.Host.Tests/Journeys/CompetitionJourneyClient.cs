@@ -123,7 +123,7 @@ internal sealed class CompetitionJourneyClient
     }
 
     public Task SetEveryTeamAsManualEntryAsync(Guid stageId) =>
-        PutAsync($"/api/stages/{stageId}/manual-entries", new EntryIdsRequest([.. _ids.Values]));
+        PutAsync($"/api/stages/{stageId}/manual-entries", new ReplaceStageManualEntriesRequest([.. _ids.Values], []));
 
     public Task<StageOverviewDto> StageAsync(Guid stageId) => GetAsync<StageOverviewDto>($"/api/stages/{stageId}");
 

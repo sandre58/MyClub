@@ -160,7 +160,7 @@ public sealed class StageCompetitionCompletionEndpointTests(HostPostgresFixture 
 
         using var manual = await client.PutAsJsonAsync(
             $"/api/stages/{stageId}/manual-entries",
-            new { entryIds },
+            new { entryIds, expectedEntryIds = Array.Empty<Guid>() },
             HostJson.Options);
         manual.EnsureSuccessStatusCode();
         for (var index = 0; index < entryIds.Count; index++)

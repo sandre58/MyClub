@@ -22,7 +22,7 @@ public sealed partial class CompetitionSeed
         CancellationToken cancellationToken = default)
     {
         Tick(TimeSpan.FromMinutes(5));
-        await _useCases.ReplaceRegulationAsync(Id, build, cancellationToken).ConfigureAwait(false);
+        await _useCases.ReplaceRegulationAsync(Id, build, cancellationToken: cancellationToken).ConfigureAwait(false);
         return this;
     }
 

@@ -245,15 +245,22 @@ internal static partial class StageEndpoints
             "/stages/{stageId:guid}/manual-entries",
             async (
                 Guid stageId,
-                EntryIdsRequest request,
+                ReplaceStageManualEntriesRequest request,
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
                 var entryIds = request.EntryIds
                     .Select(id => new EntryId(id))
                     .ToArray();
+                var expectedEntryIds = request.ExpectedEntryIds
+                    .Select(id => new EntryId(id))
+                    .ToArray();
                 await executor
-                    .ReplaceStageManualEntriesAsync(new StageId(stageId), entryIds, cancellationToken);
+                    .ReplaceStageManualEntriesAsync(
+                        new StageId(stageId),
+                        entryIds,
+                        expectedEntryIds,
+                        cancellationToken);
                 return Results.NoContent();
             });
 

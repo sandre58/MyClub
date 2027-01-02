@@ -596,10 +596,19 @@ public sealed partial class UseCaseExecutor
     /// Builds the replacement regulation from the current persisted regulation
     /// (so omitted disciplinary AllowedTypes can preserve existing rules).
     /// </param>
+    /// <param name="expectedVersion">
+    /// <see cref="ContentVersion" /> of the regulation the caller based the change on, or <see langword="null" />
+    /// for a server-side caller that holds no earlier read.
+    /// </param>
     /// <param name="cancellationToken">Cancellation token.</param>
+    /// <exception cref="ApplicationFailureException">
+    /// <see cref="ApplicationErrorCodes.ContentStale" /> when the regulation changed since that version and the
+    /// replacement would change it again.
+    /// </exception>
     public async Task<StructureViewDto> ReplaceRegulationAsync(
         CompetitionId competitionId,
         Func<Regulation, Regulation> buildReplacement,
+        string? expectedVersion = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(buildReplacement);
@@ -613,6 +622,20 @@ public sealed partial class UseCaseExecutor
                 var competitionStagesForUpdate =
                     await LoadCompetitionStagesForUpdateAsync(loaded, innerToken).ConfigureAwait(false);
                 var regulation = buildReplacement(loaded.Regulation);
+                if (expectedVersion is not null
+                    && !string.Equals(expectedVersion, ContentVersion.Of(loaded.Regulation), StringComparison.Ordinal))
+                {
+                    // A repeated save whose content is already stored succeeds without writing.
+                    if (ContentVersion.Of(regulation) == ContentVersion.Of(loaded.Regulation))
+                    {
+                        return;
+                    }
+
+                    throw new ApplicationFailureException(
+                        "The competition regulation changed since it was read.",
+                        ApplicationErrorCodes.ContentStale);
+                }
+
                 ReplaceRegulation.Execute(loaded, competitionStagesForUpdate, regulation, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },

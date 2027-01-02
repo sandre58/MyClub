@@ -182,7 +182,7 @@ public sealed partial class CompetitionSeed
             .Take(empty.Length)
         ];
         Tick(TimeSpan.FromMinutes(5));
-        await _useCases.ReplaceStageManualEntriesAsync(stage.Id, entries, cancellationToken)
+        await _useCases.ReplaceStageManualEntriesAsync(stage.Id, entries, cancellationToken: cancellationToken)
             .ConfigureAwait(false);
         for (var index = 0; index < entries.Length; index++)
         {
@@ -242,7 +242,7 @@ public sealed partial class CompetitionSeed
     {
         var entryIds = (await ActiveEntryIdsAsync(cancellationToken).ConfigureAwait(false))[registrations];
         Tick(TimeSpan.FromMinutes(5));
-        await _useCases.ReplaceStageManualEntriesAsync(RequireStage(), entryIds, cancellationToken)
+        await _useCases.ReplaceStageManualEntriesAsync(RequireStage(), entryIds, cancellationToken: cancellationToken)
             .ConfigureAwait(false);
         return entryIds;
     }

@@ -109,7 +109,10 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             ("PUT", $"{stage}/final-ranking-rules", """{"paths":[{"rank":1,"sourcePairKey":"P1"}]}"""),
             ("PUT", $"{stage}/progression-rules", $$"""{"intents":[{"order":1,"roundId":"{{id}}","destinationStageId":"{{id}}"}]}"""),
             ("POST", $"{stage}/schedule/apply", $$"""{"assignments":[{"matchId":"{{id}}","resourceId":"{{id}}"}],"targetMatchIds":["{{id}}"]}"""),
-            ("PUT", $"/api/competitions/{id}/regulation", """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1}""")
+            ("PUT", $"/api/competitions/{id}/regulation", """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1,"expectedVersion":"v"}"""),
+            ("PUT", $"/api/competitions/{id}/regulation", """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1,"lossPoints":0}"""),
+            ("PUT", $"{stage}/manual-entries", """{"entryIds":[]}"""),
+            ("PUT", $"{stage}/manual-entries", """{"expectedEntryIds":[]}""")
         };
 
         foreach (var (method, url, body) in cases)

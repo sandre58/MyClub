@@ -478,6 +478,12 @@ public static class ApplicationErrorCodes
     public const string GroupMembershipStale = "Application.GroupMembershipStale";
 
     /// <summary>
+    /// Gets the code when a replacement is based on a content that has changed since it was read.
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
+    public const string ContentStale = "Application.ContentStale";
+
+    /// <summary>
     /// Gets the code when <c>expectedEntryId</c> does not match the resolved occupant of a Cup slot.
     /// </summary>
     [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]

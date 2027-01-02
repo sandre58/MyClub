@@ -946,7 +946,8 @@ public static partial class StructureViewAssembler
             regulation.StandingRules.RankingCriteria,
             match.AdministrativeResultPolicy.ForfeitWinnerGoals,
             match.AdministrativeResultPolicy.ForfeitLoserGoals,
-            regulation.StandingRules.HeadToHeadMode);
+            regulation.StandingRules.HeadToHeadMode,
+            ContentVersion.Of(regulation));
     }
 
     private static StructureFormatSummaryDto BuildFormatSummary(Stage? primary) =>

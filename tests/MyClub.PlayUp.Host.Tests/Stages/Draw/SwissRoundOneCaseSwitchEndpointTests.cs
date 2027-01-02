@@ -165,7 +165,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         outsider.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(outsider)).Should().Be(StageErrorCodes.EntryNotInPopulation);
 
-        await AffectAsync(client, seed.StageId, seed.EntryIds);
+        await AffectAsync(client, seed.StageId, seed.EntryIds, [.. seed.EntryIds.Take(3)]);
         (await AssignAsync(client, seed.StageId, "S2", seed.EntryIds[0], null)).StatusCode
             .Should().Be(HttpStatusCode.Conflict);
         using var duplicate = await AssignAsync(client, seed.StageId, "S2", seed.EntryIds[0], null);
@@ -426,7 +426,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         (await HostStageHttpHelpers.PostPrepareAsync(client, published.StageId)).EnsureSuccessStatusCode();
         (await client.PutAsJsonAsync(
             AffectationUri(published.StageId),
-            new EntryIdsRequest([.. published.EntryIds.Take(3)]),
+            new ReplaceStageManualEntriesRequest([.. published.EntryIds.Take(3)], published.EntryIds),
             HostJson.Options)).EnsureSuccessStatusCode();
         using var materialize = await MaterializeAsync(client, published.StageId, planEntireRound: true);
         materialize.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -445,7 +445,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         (await HostStageHttpHelpers.PostPrepareAsync(client, draft.StageId)).EnsureSuccessStatusCode();
         (await client.PutAsJsonAsync(
             AffectationUri(draft.StageId),
-            new EntryIdsRequest([.. draft.EntryIds.Take(3)]),
+            new ReplaceStageManualEntriesRequest([.. draft.EntryIds.Take(3)], draft.EntryIds),
             HostJson.Options)).EnsureSuccessStatusCode();
         using var draftMaterialize = await MaterializeAsync(client, draft.StageId, planEntireRound: true);
         (await HostProblemDetails.ReadCodeAsync(draftMaterialize)).Should().NotBe(ApplicationErrorCodes.DrawObsoleteForConsumption);
@@ -950,8 +950,8 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
             new MaterializeCupFromOccupiedSlotsRequest(pairKeys, planEntireRound),
             HostJson.Options);
 
-    private static async Task AffectAsync(HttpClient client, Guid stageId, Guid[] entries) =>
-        (await client.PutAsJsonAsync(AffectationUri(stageId), new EntryIdsRequest(entries), HostJson.Options)).EnsureSuccessStatusCode();
+    private static async Task AffectAsync(HttpClient client, Guid stageId, Guid[] entries, Guid[]? current = null) =>
+        (await client.PutAsJsonAsync(AffectationUri(stageId), new ReplaceStageManualEntriesRequest(entries, current ?? []), HostJson.Options)).EnsureSuccessStatusCode();
 
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client, string prefix)
     {
