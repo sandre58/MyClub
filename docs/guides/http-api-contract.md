@@ -1610,14 +1610,16 @@ Finishes the match. Body: `FinishMatchRequest` (scores, `resultType`, optional s
 
 ### `PUT /api/matches/{matchId}/result` → 204 No Content
 
-Corrects a finished match result. Body: `FinishMatchRequest` (same as finish; `expectedRunningScore` is ignored).
+Corrects a finished match result. Body: `CorrectMatchResultRequest` (`type`, `homeGoals`, `awayGoals`, optional `extraTimePlayed` and shootout fields, `expectedResult`).
+
+`expectedResult` is required, with every member: `{ "type": "Played", "homeGoals": 2, "awayGoals": 1, "extraTimePlayed": false, "shootout": null, "homeEntryId": "…", "awayEntryId": "…" }`. It is the result and teams the caller based the correction on, as `GET /api/matches/{matchId}` returns them (`result`, `home.entryId`, `away.entryId`). When the stored result or either team differs, nothing is written, even if the requested result equals the stored one.
 
 | HTTP | When |
 | :--- | :--- |
 | **204** | Corrected |
-| **400** | Invalid result |
+| **400** | Invalid result, or `expectedResult` missing |
 | **404** | Match not found |
-| **409** | Match not finished or domain conflict |
+| **409** | Result or teams changed in the meantime (`Application.MatchResultChanged`), or match not finished or domain conflict |
 
 ### `POST /api/matches/{matchId}/declared-participations` → 204 No Content
 

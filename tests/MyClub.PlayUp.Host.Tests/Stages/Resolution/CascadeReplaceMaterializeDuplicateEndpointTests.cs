@@ -52,7 +52,7 @@ public sealed class CascadeReplaceMaterializeDuplicateEndpointTests(HostPostgres
             var firstIsHome = detail!.Home.EntryId == seeded.FirstTeamId;
             using var correct = await client.PutAsJsonAsync(
                 $"/api/matches/{matchId}/result",
-                new FinishMatchRequest(ResultType.Played, firstIsHome ? 0 : 2, firstIsHome ? 2 : 0),
+                await CorrectionRequests.OfCurrentAsync(client, matchId, new FinishMatchRequest(ResultType.Played, firstIsHome ? 0 : 2, firstIsHome ? 2 : 0)),
                 HostJson.Options);
             correct.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }

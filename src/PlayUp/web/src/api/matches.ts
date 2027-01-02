@@ -4,6 +4,7 @@
 import type {
   AddDeclaredParticipationRequest,
   CompositionStatus,
+  CorrectMatchResultRequest,
   FinishMatchRequest,
   MatchDetail,
   MatchHubView,
@@ -43,10 +44,13 @@ export function finishMatch(
   return postNoContent(`/matches/${matchId}/finish`, request);
 }
 
-/** PUT /api/matches/{id}/result → 204 (finished matches only). */
+/**
+ * PUT /api/matches/{id}/result → 204 (finished matches only).
+ * 409 when the stored result or teams are no longer `expectedResult`.
+ */
 export function correctMatchResult(
   matchId: string,
-  request: FinishMatchRequest,
+  request: CorrectMatchResultRequest,
 ): Promise<void> {
   return sendNoContent('PUT', `/matches/${matchId}/result`, request);
 }

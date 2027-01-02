@@ -40,7 +40,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var correct = await client.PutAsJsonAsync(
             $"/api/matches/{seeded.MatchId}/result",
-            new FinishMatchRequest(ResultType.Played, 0, 2),
+            await CorrectionRequests.OfCurrentAsync(client, seeded.MatchId, new FinishMatchRequest(ResultType.Played, 0, 2)),
             HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
@@ -99,7 +99,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var correct = await client.PutAsJsonAsync(
             $"/api/matches/{seeded.MatchId}/result",
-            new FinishMatchRequest(ResultType.Played, 0, 2),
+            await CorrectionRequests.OfCurrentAsync(client, seeded.MatchId, new FinishMatchRequest(ResultType.Played, 0, 2)),
             HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
@@ -157,7 +157,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var correct = await client.PutAsJsonAsync(
             $"/api/matches/{seeded.MatchId}/result",
-            new FinishMatchRequest(ResultType.Played, 0, 2),
+            await CorrectionRequests.OfCurrentAsync(client, seeded.MatchId, new FinishMatchRequest(ResultType.Played, 0, 2)),
             HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
@@ -195,7 +195,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var correct = await client.PutAsJsonAsync(
             $"/api/matches/{seeded.MatchId}/result",
-            new FinishMatchRequest(ResultType.Played, 0, 2),
+            await CorrectionRequests.OfCurrentAsync(client, seeded.MatchId, new FinishMatchRequest(ResultType.Played, 0, 2)),
             HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.NoContent);
 

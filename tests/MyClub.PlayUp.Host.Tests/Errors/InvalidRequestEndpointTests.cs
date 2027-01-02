@@ -167,7 +167,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             ("PUT", $"/api/matches/{Guid.NewGuid()}/running-score", new SetRunningScoreRequest(-1, 0, new RunningScoreRequest(0, 0)), MatchErrorCodes.InvalidRunningScore),
             ("POST", $"/api/matches/{Guid.NewGuid()}/declared-participations", new AddDeclaredParticipationRequest(Guid.Empty, Side.Home, CompositionStatus.Starter), CommonErrorCodes.IdEmpty),
             ("POST", $"/api/matches/{Guid.NewGuid()}/finish", new FinishMatchRequest(ResultType.Played, -1, 0), MatchErrorCodes.InvalidResult),
-            ("PUT", $"/api/matches/{Guid.NewGuid()}/result", new FinishMatchRequest(ResultType.Played, 1, 1, PenaltyShootoutHomeGoals: 3), MatchErrorCodes.InvalidResult)
+            ("PUT", $"/api/matches/{Guid.NewGuid()}/result", CorrectionRequests.Of(new FinishMatchRequest(ResultType.Played, 1, 1, PenaltyShootoutHomeGoals: 3), CorrectionRequests.Unread), MatchErrorCodes.InvalidResult)
         };
 
         foreach (var (method, url, body, code) in cases)

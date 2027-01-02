@@ -852,12 +852,34 @@ export async function readFinishedMatchScore(
   return { homeGoals, awayGoals };
 }
 
+/** The result and teams a correction of this match is based on. */
+async function readExpectedResult(request: APIRequestContext, matchId: string) {
+  const response = await request.get(`${playUpApiBase()}/matches/${matchId}`);
+  if (!response.ok()) {
+    const body = await response.text();
+    throw new Error(
+      `GET /api/matches/${matchId} failed (${response.status()}): ${body}`,
+    );
+  }
+  const match = (await response.json()) as {
+    result: Record<string, unknown>;
+    home: { entryId: string };
+    away: { entryId: string };
+  };
+  return {
+    ...match.result,
+    homeEntryId: match.home.entryId,
+    awayEntryId: match.away.entryId,
+  };
+}
+
 export async function correctFinishedMatchResult(
   request: APIRequestContext,
   matchId: string,
   homeGoals: number,
   awayGoals: number,
 ): Promise<void> {
+  const expectedResult = await readExpectedResult(request, matchId);
   const response = await request.put(
     `${playUpApiBase()}/matches/${matchId}/result`,
     {
@@ -865,6 +887,7 @@ export async function correctFinishedMatchResult(
         type: 'Played',
         homeGoals,
         awayGoals,
+        expectedResult,
       },
     },
   );
@@ -950,6 +973,7 @@ export async function createIsolatedReleaseCompetition(
     type: 'Played',
     homeGoals: 1,
     awayGoals: 1,
+    expectedResult: await readExpectedResult(request, sourceMatch.matchId),
   });
 
   return {

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -45,6 +45,11 @@ const finished: MatchDetail = {
   canCorrectResult: true,
 };
 
+const changed: MatchDetail = {
+  ...finished,
+  result: { ...finished.result!, homeGoals: 4 },
+};
+
 function renderPage() {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -61,6 +66,7 @@ function renderPage() {
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  return queryClient;
 }
 
 async function correctTo(home: string, away: string) {
@@ -80,7 +86,7 @@ async function correctTo(home: string, away: string) {
 describe('MatchPage result correction', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(fetchMatchDetail).mockResolvedValue(finished);
+    vi.mocked(fetchMatchDetail).mockReset().mockResolvedValue(finished);
     vi.mocked(fetchStageOverview).mockReturnValue(new Promise(() => undefined));
     vi.mocked(fetchStructureView).mockReturnValue(new Promise(() => undefined));
     vi.mocked(correctMatchResult).mockResolvedValue(undefined);
@@ -96,6 +102,15 @@ describe('MatchPage result correction', () => {
       homeGoals: 1,
       awayGoals: 3,
       extraTimePlayed: false,
+      expectedResult: {
+        type: 'Played',
+        homeGoals: 3,
+        awayGoals: 1,
+        extraTimePlayed: false,
+        shootout: null,
+        homeEntryId: 'home',
+        awayEntryId: 'away',
+      },
     });
     await waitFor(() =>
       expect(
@@ -132,5 +147,59 @@ describe('MatchPage result correction', () => {
     expect(
       screen.queryByRole('button', { name: 'Corriger le résultat' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('keeps the opening result as the basis when the match is read again', async () => {
+    const queryClient = renderPage();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', { name: 'Corriger le résultat' }),
+    );
+    vi.mocked(fetchMatchDetail).mockResolvedValue(changed);
+    await act(() => queryClient.invalidateQueries({ queryKey: ['matches'] }));
+    expect(fetchMatchDetail).toHaveBeenCalledTimes(2);
+
+    await user.click(
+      screen.getByRole('button', { name: 'Enregistrer la correction' }),
+    );
+
+    expect(correctMatchResult).toHaveBeenCalledWith(
+      matchId,
+      expect.objectContaining({
+        homeGoals: 3,
+        expectedResult: expect.objectContaining({ homeGoals: 3 }),
+      }),
+    );
+  });
+
+  it('closes the form and reads the match again when the result changed', async () => {
+    vi.mocked(correctMatchResult).mockRejectedValue(
+      new ApiError(
+        409,
+        'Conflict',
+        'changed',
+        'Application.MatchResultChanged',
+      ),
+    );
+    renderPage();
+    await screen.findByRole('button', { name: 'Corriger le résultat' });
+    vi.mocked(fetchMatchDetail).mockResolvedValue(changed);
+
+    await correctTo('1', '3');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Le résultat a changé sur un autre écran.',
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Enregistrer la correction' }),
+    ).not.toBeInTheDocument();
+    expect(correctMatchResult).toHaveBeenCalledTimes(1);
+
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole('button', { name: 'Corriger le résultat' }),
+    );
+    expect(screen.getByLabelText('Alpha — résultat')).toHaveValue(4);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

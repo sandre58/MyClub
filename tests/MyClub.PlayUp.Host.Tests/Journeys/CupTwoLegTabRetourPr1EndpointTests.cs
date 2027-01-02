@@ -372,14 +372,15 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         await StartAndFinishAsync(client, legs.Leg1MatchId, 1, 0);
         await StartAndFinishReturnLegTabAsync(client, legs.Leg2MatchId, shootoutHome: 5, shootoutAway: 4);
 
-        using var correct = await client.PutAsJsonAsync(
-            $"/api/matches/{legs.Leg2MatchId}/result",
-            new FinishMatchRequest(
+        var correctBody = await CorrectionRequests.OfCurrentAsync(client, legs.Leg2MatchId, new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 1,
                 AwayGoals: 0,
                 PenaltyShootoutHomeGoals: 4,
-                PenaltyShootoutAwayGoals: 3),
+                PenaltyShootoutAwayGoals: 3));
+        using var correct = await client.PutAsJsonAsync(
+            $"/api/matches/{legs.Leg2MatchId}/result",
+            correctBody,
             HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
@@ -395,14 +396,15 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         await StartAndFinishAsync(client, legs.Leg1MatchId, 2, 1);
         await StartAndFinishAsync(client, legs.Leg2MatchId, 1, 0);
 
-        using var correct = await client.PutAsJsonAsync(
-            $"/api/matches/{legs.Leg2MatchId}/result",
-            new FinishMatchRequest(
+        var correctBody = await CorrectionRequests.OfCurrentAsync(client, legs.Leg2MatchId, new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 1,
                 AwayGoals: 0,
                 PenaltyShootoutHomeGoals: 5,
-                PenaltyShootoutAwayGoals: 4),
+                PenaltyShootoutAwayGoals: 4));
+        using var correct = await client.PutAsJsonAsync(
+            $"/api/matches/{legs.Leg2MatchId}/result",
+            correctBody,
             HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await correct.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
@@ -456,13 +458,13 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
 
         using (var correctFirst = await client.PutAsJsonAsync(
                    $"/api/matches/{legs.Leg1MatchId}/result",
-                   new FinishMatchRequest(ResultType.Played, HomeGoals: 2, AwayGoals: 0),
+                   await CorrectionRequests.OfCurrentAsync(client, legs.Leg1MatchId, new FinishMatchRequest(ResultType.Played, HomeGoals: 2, AwayGoals: 0)),
                    HostJson.Options))
         {
             correctFirst.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
-        using var replayReturn = await client.PutAsJsonAsync($"/api/matches/{legs.Leg2MatchId}/result", returnBody, HostJson.Options);
+        using var replayReturn = await client.PutAsJsonAsync($"/api/matches/{legs.Leg2MatchId}/result", await CorrectionRequests.OfCurrentAsync(client, legs.Leg2MatchId, returnBody), HostJson.Options);
         replayReturn.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await replayReturn.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(MatchErrorCodes.InvalidResult);
@@ -484,13 +486,14 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             null);
         progression.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        using var correct = await client.PutAsJsonAsync(
-            $"/api/matches/{legs.Leg1MatchId}/result",
-            new FinishMatchRequest(
+        var correctBody = await CorrectionRequests.OfCurrentAsync(client, legs.Leg1MatchId, new FinishMatchRequest(
                 ResultType.Played,
                 HomeGoals: 1,
                 AwayGoals: 1,
-                ExtraTimePlayed: true),
+                ExtraTimePlayed: true));
+        using var correct = await client.PutAsJsonAsync(
+            $"/api/matches/{legs.Leg1MatchId}/result",
+            correctBody,
             HostJson.Options);
         correct.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await correct.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))

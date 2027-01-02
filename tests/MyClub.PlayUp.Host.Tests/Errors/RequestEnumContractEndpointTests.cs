@@ -191,7 +191,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             environment,
             "PUT",
             $"/api/matches/{matchId}/result",
-            """{"type":VALUE,"homeGoals":1,"awayGoals":0}""",
+            """{"type":VALUE,"homeGoals":1,"awayGoals":0,"expectedResult":{"type":"Played","homeGoals":0,"awayGoals":0,"extraTimePlayed":false,"shootout":null,"homeEntryId":"11111111-1111-1111-1111-111111111111","awayEntryId":"22222222-2222-2222-2222-222222222222"}}""",
             "Played",
             MatchErrorCodes.InvalidResult,
             ApplicationErrorCodes.MatchNotFound);
@@ -207,7 +207,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             environment,
             "PUT",
             $"/api/matches/{matchId}/result",
-            """{"type":"Forfeit, WalkOver","homeGoals":1,"awayGoals":0}""",
+            """{"type":"Forfeit, WalkOver","homeGoals":1,"awayGoals":0,"expectedResult":{"type":"Played","homeGoals":0,"awayGoals":0,"extraTimePlayed":false,"shootout":null,"homeEntryId":"11111111-1111-1111-1111-111111111111","awayEntryId":"22222222-2222-2222-2222-222222222222"}}""",
             MatchErrorCodes.InvalidResult);
 
         await AssertTypedEnumFieldAsync(

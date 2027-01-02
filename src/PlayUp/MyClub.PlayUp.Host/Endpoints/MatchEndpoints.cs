@@ -53,12 +53,14 @@ internal static class MatchEndpoints
             "/matches/{matchId:guid}/result",
             async (
                 Guid matchId,
-                FinishMatchRequest request,
+                CorrectMatchResultRequest request,
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {
+                var entry = ToEntry(request);
+                var expectedResult = ToExpectation(request.ExpectedResult);
                 await executor
-                    .CorrectMatchResultFromEntryAsync(new MatchId(matchId), ToEntry(request), cancellationToken);
+                    .CorrectMatchResultFromEntryAsync(new MatchId(matchId), entry, expectedResult, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -314,4 +316,24 @@ internal static class MatchEndpoints
             request.ExtraTimePlayed,
             request.PenaltyShootoutHomeGoals,
             request.PenaltyShootoutAwayGoals).EnsureWellFormed();
+
+    private static MatchResultEntry ToEntry(CorrectMatchResultRequest request) =>
+        new MatchResultEntry(
+            request.Type,
+            request.HomeGoals,
+            request.AwayGoals,
+            request.ExtraTimePlayed,
+            request.PenaltyShootoutHomeGoals,
+            request.PenaltyShootoutAwayGoals).EnsureWellFormed();
+
+    private static MatchResultExpectation ToExpectation(ExpectedMatchResultRequest request) =>
+        new(
+            request.Type,
+            request.HomeGoals,
+            request.AwayGoals,
+            request.ExtraTimePlayed,
+            request.Shootout?.HomeGoals,
+            request.Shootout?.AwayGoals,
+            request.HomeEntryId,
+            request.AwayEntryId);
 }

@@ -197,6 +197,14 @@ export interface MatchResultEntryOptions {
  * Shootout fields: send both or neither (Host rejects a partial pair).
  * `type` is a ResultType string enum member name (e.g. "Played").
  */
+export interface CorrectMatchResultRequest extends Omit<
+  FinishMatchRequest,
+  'expectedRunningScore'
+> {
+  /** The result and teams on screen when the correction started. */
+  expectedResult: MatchResult & { homeEntryId: string; awayEntryId: string };
+}
+
 export interface FinishMatchRequest {
   type: ResultType;
   homeGoals: number;

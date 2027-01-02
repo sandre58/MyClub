@@ -107,6 +107,7 @@ internal static partial class RequestEnumErrorMapping
         (HttpMethods.Post, BindToCompetitionRegex(), "$.scope", ApplicationErrorCodes.InvalidStructureIntent),
         (HttpMethods.Post, MatchFinishRegex(), "$.type", MatchErrorCodes.InvalidResult),
         (HttpMethods.Put, MatchResultRegex(), "$.type", MatchErrorCodes.InvalidResult),
+        (HttpMethods.Put, MatchResultRegex(), "$.expectedResult.type", MatchErrorCodes.InvalidResult),
         (HttpMethods.Post, RecordedGoalsRegex(), "$.creditedSide", ApplicationErrorCodes.InvalidSide),
         (HttpMethods.Put, RecordedGoalRegex(), "$.creditedSide", ApplicationErrorCodes.InvalidSide),
         (HttpMethods.Post, RecordedSubstitutionsRegex(), "$.side", ApplicationErrorCodes.InvalidSide),

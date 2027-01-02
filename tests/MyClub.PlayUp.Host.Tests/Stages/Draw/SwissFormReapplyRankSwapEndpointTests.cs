@@ -37,7 +37,7 @@ public sealed class SwissFormReapplyRankSwapEndpointTests(HostPostgresFixture fi
 
         using var correction = await client.PutAsJsonAsync(
             new Uri($"/api/matches/{matchId.Value}/result", UriKind.Relative),
-            new FinishMatchRequest(ResultType.Played, HomeGoals: 0, AwayGoals: 1),
+            await CorrectionRequests.OfCurrentAsync(client, matchId.Value, new FinishMatchRequest(ResultType.Played, HomeGoals: 0, AwayGoals: 1)),
             HostJson.Options);
         correction.StatusCode.Should().Be(HttpStatusCode.NoContent);
 

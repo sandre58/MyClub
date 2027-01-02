@@ -23,6 +23,7 @@ import {
 } from '../../ui';
 import {
   sideLabel,
+  type CorrectMatchResultRequest,
   type FinishMatchRequest,
   type MatchDetail,
   type MatchScore,
@@ -32,6 +33,7 @@ import {
   forgetOtherMatchReads,
   invalidateAfterMatchMutation,
   isMatchConflict,
+  isMatchResultChanged,
 } from './matchInvalidation';
 import { MatchResultForm } from './MatchResultForm';
 import { useMatchNotFoundHandler } from './matchNotFoundNavigation';
@@ -132,15 +134,28 @@ function MatchDetailView({
     onError: onScoreWriteError,
   });
 
-  const [correcting, setCorrecting] = useState(false);
+  // The match as it was when the correction started: a later reload must not
+  // become the basis of values typed against the earlier one.
+  const [correctionBasis, setCorrectionBasis] = useState<MatchDetail | null>(
+    null,
+  );
   const correctMutation = useMutation({
-    mutationFn: (request: FinishMatchRequest) =>
+    mutationFn: (request: CorrectMatchResultRequest) =>
       correctMatchResult(data.matchId, request),
     onSuccess: async () => {
       await refreshAfterResult();
-      setCorrecting(false);
+      setCorrectionBasis(null);
     },
-    onError: onMatchNotFound,
+    onError: (error: unknown) => {
+      onMatchNotFound(error);
+      if (isMatchResultChanged(error)) {
+        setCorrectionBasis(null);
+      }
+      if (isMatchConflict(error)) {
+        // Not awaited: the refusal shows while the screen reloads.
+        void refreshAfterResult();
+      }
+    },
   });
 
   const mutationError =
@@ -361,7 +376,7 @@ function MatchDetailView({
       )}
 
       {data.status === 'Finished' && data.result && data.canCorrectResult ? (
-        correcting ? (
+        correctionBasis?.result ? (
           <section className="ds-panel" aria-labelledby="correct-job-heading">
             <PanelHead
               id="correct-job-heading"
@@ -371,16 +386,21 @@ function MatchDetailView({
             <MatchResultForm
               homeName={homeName}
               awayName={awayName}
-              initial={data.result}
-              options={data.resultEntry ?? null}
+              initial={correctionBasis.result}
+              options={correctionBasis.resultEntry ?? null}
               pending={correctMutation.isPending}
               submitLabel={t('detail.saveCorrection')}
               pendingLabel={t('detail.savingCorrection')}
               hint={t('detail.correctGoalsNotUpdated')}
-              onSubmit={(request) => correctMutation.mutate(request)}
+              onSubmit={(request) =>
+                correctMutation.mutate({
+                  ...request,
+                  expectedResult: expectedResultOf(correctionBasis),
+                })
+              }
               onCancel={() => {
                 correctMutation.reset();
-                setCorrecting(false);
+                setCorrectionBasis(null);
               }}
             />
           </section>
@@ -390,7 +410,10 @@ function MatchDetailView({
               type="button"
               className="ds-btn ds-btn--secondary"
               disabled={busy}
-              onClick={() => setCorrecting(true)}
+              onClick={() => {
+                correctMutation.reset();
+                setCorrectionBasis(data);
+              }}
             >
               {t('detail.correctResult')}
             </button>
@@ -413,6 +436,17 @@ function MatchDetailView({
       {mutationError != null ? <MutationError error={mutationError} /> : null}
     </div>
   );
+}
+
+/** A finished match always has its result and both teams. */
+function expectedResultOf(
+  match: MatchDetail,
+): CorrectMatchResultRequest['expectedResult'] {
+  return {
+    ...match.result!,
+    homeEntryId: match.home.entryId!,
+    awayEntryId: match.away.entryId!,
+  };
 }
 
 function MatchStatusLine({
