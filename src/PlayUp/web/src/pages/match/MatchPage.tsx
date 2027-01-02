@@ -387,7 +387,7 @@ function MatchDetailView({
               homeName={homeName}
               awayName={awayName}
               initial={correctionBasis.result}
-              options={correctionBasis.resultEntry ?? null}
+              options={data.resultEntry ?? null}
               pending={correctMutation.isPending}
               submitLabel={t('detail.saveCorrection')}
               pendingLabel={t('detail.savingCorrection')}
