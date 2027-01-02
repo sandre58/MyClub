@@ -278,7 +278,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             environment,
             "PUT",
             $"/api/competitions/{competitionId}/regulation",
-            """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1,"lossPoints":0,"allowedTypes":[VALUE]}""",
+            """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1,"lossPoints":0,"expectedVersion":"v","allowedTypes":[VALUE]}""",
             "Yellow",
             RulesErrorCodes.DisciplinaryRulesInvalid,
             ApplicationErrorCodes.CompetitionNotFound);
@@ -323,7 +323,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             environment,
             "PUT",
             $"/api/stages/{stageId}/standing-rules",
-            """{"winPoints":3,"drawPoints":1,"lossPoints":0,"rankingCriteria":[VALUE]}""",
+            """{"winPoints":3,"drawPoints":1,"lossPoints":0,"expectedVersion":"v","rankingCriteria":[VALUE]}""",
             "Points",
             RulesErrorCodes.RankingCriteriaInvalid,
             ApplicationErrorCodes.StageNotFound);
@@ -332,7 +332,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             environment,
             "PUT",
             $"/api/stages/{stageId}/standing-rules",
-            """{"winPoints":3,"drawPoints":1,"lossPoints":0,"rankingCriteria":["Points"],"headToHeadMode":VALUE}""",
+            """{"winPoints":3,"drawPoints":1,"lossPoints":0,"expectedVersion":"v","rankingCriteria":["Points"],"headToHeadMode":VALUE}""",
             "SinglePass",
             RulesErrorCodes.HeadToHeadModeInvalid,
             ApplicationErrorCodes.StageNotFound);
@@ -341,7 +341,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             environment,
             "PUT",
             $"/api/competitions/{competitionId}/regulation",
-            """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1,"lossPoints":0,"rankingCriteria":[VALUE]}""",
+            """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1,"lossPoints":0,"expectedVersion":"v","rankingCriteria":[VALUE]}""",
             "GoalDifference",
             RulesErrorCodes.RankingCriteriaInvalid,
             ApplicationErrorCodes.CompetitionNotFound);
@@ -350,7 +350,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             environment,
             "PUT",
             $"/api/competitions/{competitionId}/regulation",
-            """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1,"lossPoints":0,"headToHeadMode":VALUE}""",
+            """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1,"lossPoints":0,"expectedVersion":"v","headToHeadMode":VALUE}""",
             "Recursive",
             RulesErrorCodes.HeadToHeadModeInvalid,
             ApplicationErrorCodes.CompetitionNotFound);

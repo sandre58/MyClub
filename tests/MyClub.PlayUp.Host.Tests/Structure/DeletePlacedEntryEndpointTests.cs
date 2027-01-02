@@ -132,7 +132,7 @@ public sealed class DeletePlacedEntryEndpointTests(HostPostgresFixture fixture)
         var remaining = seed.EntryIds.Skip(1).ToArray();
         (await client.PutAsJsonAsync(
             $"/api/stages/{seed.StageId}/manual-entries",
-            new EntryIdsRequest(remaining),
+            new ReplaceStageManualEntriesRequest(remaining, seed.EntryIds),
             HostJson.Options)).EnsureSuccessStatusCode();
         var before = await ReloadStageAsync(factory, seed.StageId);
         before.FindSlot("S1")!.EntryId!.Value.Value.Should().Be(seed.EntryIds[0]);
@@ -260,7 +260,7 @@ public sealed class DeletePlacedEntryEndpointTests(HostPostgresFixture fixture)
     private static async Task AffectAsync(HttpClient client, Guid stageId, Guid[] entries) =>
         (await client.PutAsJsonAsync(
             $"/api/stages/{stageId}/manual-entries",
-            new EntryIdsRequest(entries),
+            new ReplaceStageManualEntriesRequest(entries, []),
             HostJson.Options)).EnsureSuccessStatusCode();
 
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client, string prefix)

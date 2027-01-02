@@ -28,6 +28,7 @@ const view: StructureView = {
     primaryStageStatus: null,
   },
   regulation: {
+    version: 'regulation-v1',
     minimumTeams: 8,
     maximumTeams: 32,
     durationPerPeriod: 45,

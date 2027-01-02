@@ -55,7 +55,7 @@ public sealed class DraftRegulationUnderLiveCompetitionEndpointTests(HostPostgre
 
         using (var affectation = await client.PutAsJsonAsync(
                    $"/api/stages/{finalStageId}/manual-entries",
-                   new EntryIdsRequest(await ReadActiveEntryIdsAsync(client, competitionId)),
+                   new ReplaceStageManualEntriesRequest(await ReadActiveEntryIdsAsync(client, competitionId), []),
                    HostJson.Options))
         {
             affectation.EnsureSuccessStatusCode();

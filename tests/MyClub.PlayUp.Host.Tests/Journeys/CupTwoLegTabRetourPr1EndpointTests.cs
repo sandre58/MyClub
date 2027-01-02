@@ -840,7 +840,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
 
             using var affectation = await client.PutAsJsonAsync(
                 $"/api/stages/{seed.SemiStageId}/manual-entries",
-                new EntryIdsRequest(await ReadActiveEntryIdsAsync(client, seed.CompetitionId)),
+                new ReplaceStageManualEntriesRequest(await ReadActiveEntryIdsAsync(client, seed.CompetitionId), []),
                 HostJson.Options);
             affectation.EnsureSuccessStatusCode();
         }

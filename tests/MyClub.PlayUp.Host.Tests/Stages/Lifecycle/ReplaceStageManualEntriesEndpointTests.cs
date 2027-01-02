@@ -36,12 +36,13 @@ public sealed class ReplaceStageManualEntriesEndpointTests(HostPostgresFixture f
         using var client = factory.CreateClient();
         using var response = await client.PutAsJsonAsync(
             AffectationUri(seed.StageId),
-            new EntryIdsRequest(
+            new ReplaceStageManualEntriesRequest(
             [
                 seed.EntryIds[0].Value,
                 seed.EntryIds[1].Value,
                 seed.EntryIds[2].Value
-            ]),
+            ],
+            [.. seed.EntryIds.Select(id => id.Value)]),
             HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);

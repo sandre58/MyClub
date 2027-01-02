@@ -82,6 +82,7 @@ function structureView(stage: StructureStageHubSummary): StructureView {
       primaryStageStatus: 'Draft',
     },
     regulation: {
+      version: 'regulation-v1',
       minimumTeams: 2,
       maximumTeams: 64,
       durationPerPeriod: 45,

@@ -294,6 +294,7 @@ describe('CompetitionOverviewPage — Construction / Préparation', () => {
         ],
       },
       regulation: {
+        version: 'regulation-v1',
         minimumTeams: 4,
         maximumTeams: 8,
         durationPerPeriod: 45,
@@ -678,6 +679,7 @@ describe('CompetitionOverviewPage — Construction / Préparation', () => {
           regulation: {
             prominence: 'Present',
             competition: {
+              version: 'regulation-v1',
               minimumTeams: 2,
               maximumTeams: 64,
               durationPerPeriod: 45,
@@ -818,6 +820,7 @@ describe('CompetitionOverviewPage — Construction / Préparation', () => {
           regulation: {
             prominence: 'Present',
             competition: {
+              version: 'regulation-v1',
               minimumTeams: 2,
               maximumTeams: 64,
               durationPerPeriod: 45,

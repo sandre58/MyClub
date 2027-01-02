@@ -15,6 +15,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -60,7 +61,8 @@ public sealed class RevertStageEndpointTests(HostPostgresFixture fixture)
                 HalfTimeDuration: 10,
                 WinPoints: 2,
                 DrawPoints: 1,
-                LossPoints: 0),
+                LossPoints: 0,
+                ExpectedVersion: await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId.Value)),
             HostJson.Options);
 
         replaced.StatusCode.Should().Be(HttpStatusCode.OK);

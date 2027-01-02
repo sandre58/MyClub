@@ -27,7 +27,8 @@ public sealed class StructureRequestMapperRegulationTests
             HalfTimeDuration: 15,
             WinPoints: 3,
             DrawPoints: 1,
-            LossPoints: 0);
+            LossPoints: 0,
+            ExpectedVersion: "v");
 
         var regulation = StructureRequestMapper.ToRegulation(request, existing, existingStanding);
 
@@ -49,6 +50,7 @@ public sealed class StructureRequestMapperRegulationTests
             WinPoints: 3,
             DrawPoints: 1,
             LossPoints: 0,
+            ExpectedVersion: "v",
             AllowedTypes: []);
 
         var regulation = StructureRequestMapper.ToRegulation(request, existing, existingStanding);
@@ -70,6 +72,7 @@ public sealed class StructureRequestMapperRegulationTests
             WinPoints: 3,
             DrawPoints: 1,
             LossPoints: 0,
+            ExpectedVersion: "v",
             AllowedTypes: [DisciplinaryType.Yellow, DisciplinaryType.Red]);
 
         var regulation = StructureRequestMapper.ToRegulation(request, existing, existingStanding);
@@ -93,7 +96,8 @@ public sealed class StructureRequestMapperRegulationTests
             HalfTimeDuration: 15,
             WinPoints: 3,
             DrawPoints: 1,
-            LossPoints: 0);
+            LossPoints: 0,
+            ExpectedVersion: "v");
 
         var regulation = StructureRequestMapper.ToRegulation(
             request,

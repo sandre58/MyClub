@@ -3,7 +3,11 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import { fetchStructureView, replaceCompetitionRegulation } from '../../api';
+import {
+  ApiError,
+  fetchStructureView,
+  replaceCompetitionRegulation,
+} from '../../api';
 import { structureReadiness } from '../../test/structureTestFixtures';
 import { RegulationPage } from './RegulationPage';
 import type {
@@ -12,7 +16,8 @@ import type {
   StructureView,
 } from '../../types';
 
-vi.mock('../../api', () => ({
+vi.mock('../../api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../api')>()),
   fetchStructureView: vi.fn(),
   replaceCompetitionRegulation: vi.fn(),
 }));
@@ -147,6 +152,7 @@ function structureView(overrides: Partial<StructureView> = {}): StructureView {
       primaryStageStatus: null,
     },
     regulation: {
+      version: 'regulation-v1',
       minimumTeams: 8,
       maximumTeams: 16,
       durationPerPeriod: 45,
@@ -787,6 +793,93 @@ describe('RegulationPage', () => {
         }),
       );
     });
+  });
+
+  it('keeps the typed values when the reload after a conflict fails', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchStructureView).mockResolvedValue(structureView());
+    vi.mocked(replaceCompetitionRegulation).mockRejectedValue(
+      new ApiError(409, 'Conflict', undefined, 'Application.ContentStale'),
+    );
+
+    renderPage();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Modifier le règlement' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await user.click(
+      within(dialog).getByLabelText(/Activer les prolongations/),
+    );
+    vi.mocked(fetchStructureView).mockRejectedValue(new Error('offline'));
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Enregistrer' }),
+    );
+    const confirmHeading = await screen.findByRole('heading', {
+      name: 'Enregistrer les modifications du règlement ?',
+    });
+    await user.click(
+      within(confirmHeading.closest<HTMLElement>('[role="dialog"]')!).getByRole(
+        'button',
+        { name: 'Enregistrer' },
+      ),
+    );
+
+    expect(
+      await within(dialog).findByText(/Ce contenu a été modifié ailleurs\./),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByLabelText(/Activer les prolongations/),
+    ).toBeChecked();
+  });
+
+  it('reloads the editor when the regulation changed elsewhere', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchStructureView).mockResolvedValue(structureView());
+    vi.mocked(replaceCompetitionRegulation).mockRejectedValue(
+      new ApiError(409, 'Conflict', undefined, 'Application.ContentStale'),
+    );
+
+    renderPage();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Modifier le règlement' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await user.click(
+      within(dialog).getByLabelText(/Activer les prolongations/),
+    );
+    vi.mocked(fetchStructureView).mockResolvedValue(
+      structureView({
+        regulation: {
+          ...structureView().regulation,
+          version: 'regulation-v2',
+        },
+      }),
+    );
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Enregistrer' }),
+    );
+    const confirmHeading = await screen.findByRole('heading', {
+      name: 'Enregistrer les modifications du règlement ?',
+    });
+    await user.click(
+      within(confirmHeading.closest<HTMLElement>('[role="dialog"]')!).getByRole(
+        'button',
+        { name: 'Enregistrer' },
+      ),
+    );
+
+    expect(
+      await within(dialog).findByText(/Ce contenu a été modifié ailleurs\./),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByLabelText(/Activer les prolongations/),
+    ).not.toBeChecked();
+    expect(replaceCompetitionRegulation).toHaveBeenCalledWith(
+      competitionId,
+      expect.objectContaining({ expectedVersion: 'regulation-v1' }),
+    );
   });
 
   it('projects duration inherit vs keep-override in the impact confirm', async () => {

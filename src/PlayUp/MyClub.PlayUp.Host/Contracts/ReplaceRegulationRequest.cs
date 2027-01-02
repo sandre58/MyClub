@@ -15,6 +15,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <see cref="DisciplinaryRules"/>; empty = <see cref="DisciplinaryRules.None"/>;
 /// non-empty = replace catalogue.
 /// Extra time / shootout: omit or null = disabled; send values when enabled.
+/// <see cref="ExpectedVersion"/>: <c>regulation.version</c> of the structure view the change is based on.
 /// Entry bounds: minimum teams ≥ 1; maximum teams 1–256 (≥ minimum).
 /// </summary>
 public sealed record ReplaceRegulationRequest(
@@ -26,6 +27,7 @@ public sealed record ReplaceRegulationRequest(
     [property: JsonRequired] int WinPoints,
     [property: JsonRequired] int DrawPoints,
     [property: JsonRequired] int LossPoints,
+    [property: JsonRequired] string ExpectedVersion,
     int ForfeitWinnerGoals = 3,
     int ForfeitLoserGoals = 0,
     IReadOnlyList<DisciplinaryType>? AllowedTypes = null,

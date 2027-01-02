@@ -186,7 +186,7 @@ export async function ensureSwissTourOneHostFixture(
   const entryIds = view.participants.entries.map((row) => row.entryId);
   const affect = await request.put(
     `${playUpApiBase()}/stages/${stageId}/manual-entries`,
-    { data: { entryIds } },
+    { data: { entryIds, expectedEntryIds: [] } },
   );
   if (!affect.ok()) {
     const body = await affect.text();
@@ -293,6 +293,7 @@ export async function ensureSwissFiveTeamHostFixture(
   const entryIds = view.participants.entries.map((row) => row.entryId);
   await sendOk(request, 'PUT', `/stages/${stageId}/manual-entries`, {
     entryIds,
+    expectedEntryIds: [],
   });
   await sendOk(request, 'PUT', `/stages/${stageId}/draw-rules`, {
     clear: false,
@@ -934,6 +935,7 @@ export async function createIsolatedReleaseCompetition(
 
   await sendOk(request, 'PUT', `/stages/${sourceId}/manual-entries`, {
     entryIds: [nord, est],
+    expectedEntryIds: [],
   });
   await sendOk(request, 'PUT', `/stages/${sourceId}/qualification-rules`, {
     intents: [
@@ -1004,6 +1006,7 @@ export async function createReadyChampionshipCompetition(
 
   await sendOk(request, 'PUT', `/stages/${stageId}/manual-entries`, {
     entryIds: [nord, est],
+    expectedEntryIds: [],
   });
   await sendOk(request, 'POST', `/stages/${stageId}/prepare`);
   await sendOk(request, 'POST', `/competitions/${competitionId}/prepare`);
@@ -1038,6 +1041,7 @@ export async function createQualSlotFreshnessCompetition(
 
   await sendOk(request, 'PUT', `/stages/${leagueId}/manual-entries`, {
     entryIds: [nord, est],
+    expectedEntryIds: [],
   });
   await sendOk(request, 'PUT', `/stages/${leagueId}/qualification-rules`, {
     intents: [intent(1, 1, terminalId, 'S1')],
@@ -1099,6 +1103,7 @@ export async function createDefinitiveSelectionCompetition(
 
   await sendOk(request, 'PUT', `/stages/${sourceId}/manual-entries`, {
     entryIds: [nord, est, sud, ouest],
+    expectedEntryIds: [],
   });
   await sendOk(request, 'PUT', `/stages/${sourceId}/qualification-rules`, {
     intents: [
@@ -1468,6 +1473,7 @@ export async function createCupTwoLegJourneyShell(
   });
   await sendOk(request, 'PUT', `/stages/${semiStageId}/manual-entries`, {
     entryIds,
+    expectedEntryIds: [],
   });
 
   return { competitionId, semiStageId, finalStageId, semiRoundId };
@@ -1655,11 +1661,24 @@ export async function replaceCompetitionRegulation(
   competitionId: string,
   options: { maximumTeams: number; minimumTeams?: number },
 ): Promise<void> {
+  const structure = await request.get(
+    `${playUpApiBase()}/competitions/${competitionId}/structure`,
+  );
+  if (!structure.ok()) {
+    throw new Error(
+      `GET structure failed (${structure.status()}): ${await structure.text()}`,
+    );
+  }
+  const { regulation } = (await structure.json()) as {
+    regulation: { version: string };
+  };
+
   const response = await request.put(
     `${playUpApiBase()}/competitions/${competitionId}/regulation`,
     {
       data: {
         ...DEFAULT_REGULATION_BODY,
+        expectedVersion: regulation.version,
         minimumTeams: options.minimumTeams ?? 2,
         maximumTeams: options.maximumTeams,
       },
@@ -1761,6 +1780,7 @@ export async function fillCupTreeEntryRoundSlots(
   const entries = await seedCupTreeTeams(request, competitionId, slotCount);
   await sendOk(request, 'PUT', `/stages/${stageId}/manual-entries`, {
     entryIds: entries,
+    expectedEntryIds: [],
   });
   for (let index = 0; index < slotCount; index++) {
     await sendOk(
@@ -2140,6 +2160,7 @@ export async function createSwissCaseFeedCompetition(
   );
   await sendOk(request, 'PUT', `/stages/${sourceId}/manual-entries`, {
     entryIds: [alphaId, betaId],
+    expectedEntryIds: [],
   });
   return { competitionId, sourceId, swissId, cupId, alphaId, alphaName };
 }
@@ -2275,6 +2296,7 @@ export async function ensureHeterogeneousGroupsHostFixture(
   const entryIds = view.participants.entries.map((row) => row.entryId);
   await sendOk(request, 'PUT', `/stages/${stageId}/manual-entries`, {
     entryIds,
+    expectedEntryIds: [],
   });
 
   structure = await request.get(
