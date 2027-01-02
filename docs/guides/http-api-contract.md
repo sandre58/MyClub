@@ -1115,8 +1115,11 @@ Rebuilds a single stage skeleton in place. Body: `RebuildStageStructureRequest` 
 
 Authoring body is `intents` (Round × outcome → destination). Send `clear: true` to clear. A body with neither a non-empty list nor `clear: true` (or with both) → **400** `Application.RulesReplaceRequiresListOrClear`.
 
+`expectedVersion` is required: `progressionRulesVersion` of the phase in the structure view (`stages[]`). The value is opaque. When the stored rules have changed since, directly or through another structure change, the save is refused with **409** `Application.ContentStale` and nothing is written, unless the requested rules are already the stored ones: the call then succeeds without writing. Lifecycle and closed-competition refusals come first. A save from an outdated version reports `Application.ContentStale` rather than the refusal its old content would cause.
+
 ```json
 {
+  "expectedVersion": "<progressionRulesVersion>",
   "intents": [
     {
       "intentId": "<guid or null>",
@@ -1133,7 +1136,7 @@ Authoring body is `intents` (Round × outcome → destination). Send `clear: tru
 ```
 
 ```json
-{ "clear": true }
+{ "expectedVersion": "<version>", "clear": true }
 ```
 
 Exactly one destination among slot (`destinationSlotKeys`), group (`destinationGroupIds`), form (`destinationForm: true`), or population (none of those three). More than one → **400** `Rules.ProgressionRulesInvalid`.
@@ -1154,8 +1157,11 @@ Progression replace refusals (stable Domain codes on **409** unless noted):
 
 Authoring body is `intents`. `sourceKind` is `SingleGroup` | `EachGroup` | `Overall` | `AcrossGroups`. Send `clear: true` to clear. A body with neither a non-empty list nor `clear: true` (or with both) → **400** `Application.RulesReplaceRequiresListOrClear`.
 
+`expectedVersion` is required: `qualificationRulesVersion` of the phase in the structure view (`stages[]`). The value is opaque. When the stored rules have changed since, directly or through another structure change, the save is refused with **409** `Application.ContentStale` and nothing is written, unless the requested rules are already the stored ones: the call then succeeds without writing. Lifecycle and closed-competition refusals come first. A save from an outdated version reports `Application.ContentStale` rather than the refusal its old content would cause.
+
 ```json
 {
+  "expectedVersion": "<qualificationRulesVersion>",
   "intents": [
     {
       "intentId": "<guid>",
@@ -1176,7 +1182,7 @@ Authoring body is `intents`. `sourceKind` is `SingleGroup` | `EachGroup` | `Over
 ```
 
 ```json
-{ "clear": true }
+{ "expectedVersion": "<version>", "clear": true }
 ```
 
 Optional: `groupId` (required for `SingleGroup`), `acrossGroupsPosition` (required for `AcrossGroups`), `minimumPoints`, `destinationSlotKeys`, `destinationGroupIds`, `destinationForm`. Exactly one destination among slot, group, form, or population (same exclusivity as progression). More than one → **400** `Rules.QualificationIntentInvalid`. Rejected while the stage is Running / Suspended / Completed (`StructureNotMutable`).
@@ -1208,8 +1214,11 @@ Structure hub `stages[]` also projects `actions` (per-phase: `ReplaceQualificati
 
 Configuration only — does **not** resolve awards, mutate slots, or compute `CompetitionOutcome`. `sourcePairKey` is the structural source key (Cup = `BracketPair.PairKey`; see `docs/guides/local-persistence.md`). An empty `sourcePairKey` → **400** `Application.InvalidStructureIntent`. Send `clear: true` to clear. A body with neither a non-empty `paths` list nor `clear: true` (or with both) → **400** `Application.RulesReplaceRequiresListOrClear`.
 
+`expectedVersion` is required: `finalRankingRulesVersion` of the phase in the structure view (`stages[]`). The value is opaque. When the stored rules have changed since, directly or through another structure change, the save is refused with **409** `Application.ContentStale` and nothing is written, unless the requested rules are already the stored ones: the call then succeeds without writing. Lifecycle and closed-competition refusals come first. A save from an outdated version reports `Application.ContentStale` rather than the refusal its old content would cause.
+
 ```json
 {
+  "expectedVersion": "<finalRankingRulesVersion>",
   "paths": [
     {
       "sourcePairKey": "P1",
@@ -1226,7 +1235,7 @@ Configuration only — does **not** resolve awards, mutate slots, or compute `Co
 ```
 
 ```json
-{ "clear": true }
+{ "expectedVersion": "<version>", "clear": true }
 ```
 
 The source pair must exist on the stage. Unique `(sourcePairKey, outcome)` pairs and unique ranks (`rank ≥ 1`). Rejected while the stage is Running / Suspended / Completed (`StructureNotMutable`).

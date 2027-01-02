@@ -43,6 +43,27 @@ public static class ContentVersion
             });
     }
 
+    /// <summary>
+    /// Gets the version of a stage's qualification rules.
+    /// </summary>
+    /// <param name="rules">Stored rules, or <see langword="null"/> when the stage has none.</param>
+    public static string Of(QualificationRules? rules) =>
+        Hash(new { rules?.Intents, rules?.Paths });
+
+    /// <summary>
+    /// Gets the version of a stage's progression rules.
+    /// </summary>
+    /// <param name="rules">Stored rules, or <see langword="null"/> when the stage has none.</param>
+    public static string Of(ProgressionRules? rules) =>
+        Hash(new { rules?.Intents, rules?.Paths });
+
+    /// <summary>
+    /// Gets the version of a stage's final ranking rules.
+    /// </summary>
+    /// <param name="rules">Stored rules, or <see langword="null"/> when the stage has none.</param>
+    public static string Of(FinalRankingRules? rules) =>
+        Hash(new { rules?.Paths });
+
     private static string Hash<TContent>(TContent content) =>
         Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(content)));
 }

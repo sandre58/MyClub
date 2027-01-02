@@ -14,6 +14,7 @@ using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -181,6 +182,7 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
         using var rules = await client.PutAsJsonAsync(
             $"/api/stages/{groups.StageId}/qualification-rules",
             new ReplaceStageQualificationRulesRequest(
+            await HostStageRulesHttpHelpers.QualificationVersionAsync(factory, groups.StageId),
             [
                 new QualificationIntentRequest(
                     intentId,

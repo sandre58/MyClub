@@ -16,6 +16,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -69,10 +70,10 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             ("POST", $"/api/stages/{cup}/resolution/release", "{}"),
             ("POST", $"/api/stages/{cup}/resolution/release-definitive", """{"versionToken":"v","places":[null]}"""),
             ("POST", $"/api/stages/{cup}/resolution/release-definitive-deleted", """{"versionToken":"v","places":[null]}"""),
-            ("PUT", $"/api/stages/{championship}/qualification-rules", """{"intents":[null]}"""),
-            ("PUT", $"/api/stages/{cup}/progression-rules", """{"intents":[null]}"""),
-            ("PUT", $"/api/stages/{cup}/final-ranking-rules", """{"paths":[null]}"""),
-            ("PUT", $"/api/stages/{cup}/final-ranking-rules", """{"paths":[{"outcome":"Winner","rank":1}]}"""),
+            ("PUT", $"/api/stages/{championship}/qualification-rules", """{"expectedVersion":"v","intents":[null]}"""),
+            ("PUT", $"/api/stages/{cup}/progression-rules", """{"expectedVersion":"v","intents":[null]}"""),
+            ("PUT", $"/api/stages/{cup}/final-ranking-rules", """{"expectedVersion":"v","paths":[null]}"""),
+            ("PUT", $"/api/stages/{cup}/final-ranking-rules", """{"expectedVersion":"v","paths":[{"outcome":"Winner","rank":1}]}"""),
             ("PUT", $"/api/stages/{cup}/tie-format-edits", """{"roundEdits":[null]}""")
         };
 
@@ -106,8 +107,11 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             ("PUT", $"{stage}/cup-shape", """{"roundCount":2}"""),
             ("PUT", $"{stage}/standing-rules", """{"winPoints":3,"drawPoints":1,"rankingCriteria":["Points"]}"""),
             ("PUT", $"{stage}/match-rules", """{"durationPerPeriod":45,"numberOfPeriods":2}"""),
-            ("PUT", $"{stage}/final-ranking-rules", """{"paths":[{"rank":1,"sourcePairKey":"P1"}]}"""),
-            ("PUT", $"{stage}/progression-rules", $$"""{"intents":[{"order":1,"roundId":"{{id}}","destinationStageId":"{{id}}"}]}"""),
+            ("PUT", $"{stage}/final-ranking-rules", """{"expectedVersion":"v","paths":[{"rank":1,"sourcePairKey":"P1"}]}"""),
+            ("PUT", $"{stage}/progression-rules", $$"""{"expectedVersion":"v","intents":[{"order":1,"roundId":"{{id}}","destinationStageId":"{{id}}"}]}"""),
+            ("PUT", $"{stage}/qualification-rules", """{"clear":true}"""),
+            ("PUT", $"{stage}/progression-rules", """{"clear":true}"""),
+            ("PUT", $"{stage}/final-ranking-rules", """{"clear":true}"""),
             ("POST", $"{stage}/schedule/apply", $$"""{"assignments":[{"matchId":"{{id}}","resourceId":"{{id}}"}],"targetMatchIds":["{{id}}"]}"""),
             ("PUT", $"/api/competitions/{id}/regulation", """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1,"expectedVersion":"v"}"""),
             ("PUT", $"/api/competitions/{id}/regulation", """{"minimumTeams":2,"maximumTeams":8,"durationPerPeriod":45,"numberOfPeriods":2,"halfTimeDuration":15,"winPoints":3,"drawPoints":1,"lossPoints":0}"""),
@@ -198,6 +202,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
         var path = new FinalRankingPathRequest(ProgressionOutcome.Winner, 1, "P1");
         var qualificationUrl = $"/api/stages/{championship}/qualification-rules";
 
+        var qualificationVersion = await HostStageRulesHttpHelpers.QualificationVersionAsync(factory, championship);
         var cases = new (string Url, object Body, string Code)[]
         {
             (qualificationUrl, qualification(intent with { Order = 0 }), RulesErrorCodes.QualificationIntentInvalid),
@@ -206,10 +211,10 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             (qualificationUrl, qualification(intent with { DestinationSlotKeys = ["S1"] }), RulesErrorCodes.QualificationPathInvalid),
             (qualificationUrl, qualification(intent, intent), RulesErrorCodes.QualificationPathInvalid),
             (qualificationUrl, qualification(intent with { DestinationSlotKeys = ["S1", "S2"] }, other with { DestinationSlotKeys = ["S2", "S3"] }), RulesErrorCodes.QualificationDestinationInvalid),
-            ($"/api/stages/{cup}/progression-rules", new ReplaceStageProgressionRulesRequest([progression with { Order = 0 }]), RulesErrorCodes.ProgressionRulesInvalid),
-            ($"/api/stages/{cup}/progression-rules", new ReplaceStageProgressionRulesRequest([progression, progression]), RulesErrorCodes.ProgressionRulesInvalid),
-            ($"/api/stages/{cup}/final-ranking-rules", new ReplaceStageFinalRankingRulesRequest([path with { Rank = 0 }]), RulesErrorCodes.FinalRankingRulesInvalid),
-            ($"/api/stages/{cup}/final-ranking-rules", new ReplaceStageFinalRankingRulesRequest([path, path]), RulesErrorCodes.FinalRankingRulesInvalid)
+            ($"/api/stages/{cup}/progression-rules", new ReplaceStageProgressionRulesRequest(await HostStageRulesHttpHelpers.ProgressionVersionAsync(factory, cup), [progression with { Order = 0 }]), RulesErrorCodes.ProgressionRulesInvalid),
+            ($"/api/stages/{cup}/progression-rules", new ReplaceStageProgressionRulesRequest(await HostStageRulesHttpHelpers.ProgressionVersionAsync(factory, cup), [progression, progression]), RulesErrorCodes.ProgressionRulesInvalid),
+            ($"/api/stages/{cup}/final-ranking-rules", new ReplaceStageFinalRankingRulesRequest(await HostStageRulesHttpHelpers.FinalRankingVersionAsync(factory, cup), [path with { Rank = 0 }]), RulesErrorCodes.FinalRankingRulesInvalid),
+            ($"/api/stages/{cup}/final-ranking-rules", new ReplaceStageFinalRankingRulesRequest(await HostStageRulesHttpHelpers.FinalRankingVersionAsync(factory, cup), [path, path]), RulesErrorCodes.FinalRankingRulesInvalid)
         };
 
         foreach (var (url, body, code) in cases)
@@ -222,7 +227,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
 
         return;
 
-        static ReplaceStageQualificationRulesRequest qualification(params QualificationIntentRequest[] intents) => new(intents);
+        ReplaceStageQualificationRulesRequest qualification(params QualificationIntentRequest[] intents) => new(qualificationVersion, intents);
     }
 
     [IntegrationFact]

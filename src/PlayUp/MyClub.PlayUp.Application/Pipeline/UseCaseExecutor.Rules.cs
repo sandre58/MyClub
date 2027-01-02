@@ -15,6 +15,9 @@ namespace MyClub.PlayUp.Application.Pipeline;
 
 public sealed partial class UseCaseExecutor
 {
+    private static ApplicationFailureException ContentStale() =>
+        new("The content changed since it was read.", ApplicationErrorCodes.ContentStale);
+
     /// <summary>
     /// Sets Championship / Groups match generation format (locale).
     /// </summary>
@@ -56,6 +59,7 @@ public sealed partial class UseCaseExecutor
     public async Task ReplaceStageProgressionRulesAsync(
         StageId stageId,
         IReadOnlyList<ProgressionPathSpec>? paths,
+        string? expectedVersion = null,
         CancellationToken cancellationToken = default) =>
         await ExecuteOnStageCompetitionAsync(
             stageId,
@@ -76,16 +80,20 @@ public sealed partial class UseCaseExecutor
                         innerToken)
                     .ConfigureAwait(false);
                 var drawsByStage = await stageDraws.GetDrawsReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
-                ReplaceStageProgressionRules.Execute(
-                    stage,
-                    paths,
-                    clock,
-                    competition,
-                    competitionStages,
-                    drawsByStage,
-                    stageMatches,
-                    destinationMatches);
-                await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
+                await SaveStageReplacementAsync(
+                        () => ContentVersion.Of(stage.Regulation.ProgressionRules),
+                        () => ReplaceStageProgressionRules.Execute(
+                        stage,
+                        paths,
+                        clock,
+                        competition,
+                        competitionStages,
+                        drawsByStage,
+                        stageMatches,
+                        destinationMatches),
+                        expectedVersion,
+                        innerToken)
+                    .ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
 
@@ -95,6 +103,7 @@ public sealed partial class UseCaseExecutor
     public async Task ReplaceStageProgressionIntentsAsync(
         StageId stageId,
         IReadOnlyList<ProgressionIntentSpec>? intents,
+        string? expectedVersion = null,
         CancellationToken cancellationToken = default) =>
         await ExecuteOnStageCompetitionAsync(
             stageId,
@@ -115,16 +124,20 @@ public sealed partial class UseCaseExecutor
                         innerToken)
                     .ConfigureAwait(false);
                 var drawsByStage = await stageDraws.GetDrawsReadOnlyAsync(competition.StageIds, innerToken).ConfigureAwait(false);
-                ReplaceStageProgressionRules.Execute(
-                    stage,
-                    intents,
-                    clock,
-                    competition,
-                    competitionStages,
-                    drawsByStage,
-                    stageMatches,
-                    destinationMatches);
-                await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
+                await SaveStageReplacementAsync(
+                        () => ContentVersion.Of(stage.Regulation.ProgressionRules),
+                        () => ReplaceStageProgressionRules.Execute(
+                        stage,
+                        intents,
+                        clock,
+                        competition,
+                        competitionStages,
+                        drawsByStage,
+                        stageMatches,
+                        destinationMatches),
+                        expectedVersion,
+                        innerToken)
+                    .ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
 
@@ -137,6 +150,7 @@ public sealed partial class UseCaseExecutor
     public async Task ReplaceStageQualificationIntentsAsync(
         StageId stageId,
         IReadOnlyList<QualificationIntentSpec>? intents,
+        string? expectedVersion = null,
         CancellationToken cancellationToken = default) =>
         await ExecuteOnStageCompetitionAsync(
             stageId,
@@ -146,8 +160,12 @@ public sealed partial class UseCaseExecutor
                 var (competitionStages, stageMatches) =
                     await LoadQualificationReplaceScopeAsync(stage, innerToken).ConfigureAwait(false);
                 var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
-                ReplaceStageQualificationRules.Execute(stage, draws, intents, clock, competitionStages, stageMatches);
-                await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
+                await SaveStageReplacementAsync(
+                        () => ContentVersion.Of(stage.Regulation.QualificationRules),
+                        () => ReplaceStageQualificationRules.Execute(stage, draws, intents, clock, competitionStages, stageMatches),
+                        expectedVersion,
+                        innerToken)
+                    .ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
 
@@ -214,6 +232,7 @@ public sealed partial class UseCaseExecutor
     public async Task ReplaceStageFinalRankingRulesAsync(
         StageId stageId,
         IReadOnlyList<FinalRankingPathSpec>? paths,
+        string? expectedVersion = null,
         CancellationToken cancellationToken = default) =>
         await ExecuteOnStageCompetitionAsync(
             stageId,
@@ -226,8 +245,12 @@ public sealed partial class UseCaseExecutor
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
                 CompetitionStageGuard.EnsureStagesWritable(competition);
-                ReplaceStageFinalRankingRules.Execute(stage, paths, clock, stageMatches);
-                await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
+                await SaveStageReplacementAsync(
+                        () => ContentVersion.Of(stage.Regulation.FinalRankingRules),
+                        () => ReplaceStageFinalRankingRules.Execute(stage, paths, clock, stageMatches),
+                        expectedVersion,
+                        innerToken)
+                    .ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
 
@@ -385,4 +408,37 @@ public sealed partial class UseCaseExecutor
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
+
+    /// <summary>
+    /// Applies a whole-content replacement and saves it, unless <paramref name="expectedVersion"/> is outdated:
+    /// then nothing is written, and the call succeeds only when the replacement equals the stored content.
+    /// </summary>
+    private async Task SaveStageReplacementAsync(
+        Func<string> currentVersion,
+        Action replace,
+        string? expectedVersion,
+        CancellationToken cancellationToken)
+    {
+        var storedVersion = currentVersion();
+        var outdated = expectedVersion is not null
+            && !string.Equals(expectedVersion, storedVersion, StringComparison.Ordinal);
+        try
+        {
+            replace();
+        }
+        catch (Exception exception) when (outdated && exception is DomainException or ApplicationFailureException)
+        {
+            // The request was built on old content: that is the refusal to report.
+            throw ContentStale();
+        }
+
+        if (!outdated)
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        else if (!string.Equals(currentVersion(), storedVersion, StringComparison.Ordinal))
+        {
+            throw ContentStale();
+        }
+    }
 }

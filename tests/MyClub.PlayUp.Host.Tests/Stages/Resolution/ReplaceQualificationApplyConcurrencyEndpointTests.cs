@@ -14,6 +14,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -38,7 +39,9 @@ public sealed class ReplaceQualificationApplyConcurrencyEndpointTests(HostPostgr
         for (var index = 0; index < StressIterationCount; index++)
         {
             var seed = await SeedTwoTeamQualificationAsync(factory);
-            var replaceBody = PositionTwoReplaceRequest(seed.TerminalId);
+            var replaceBody = PositionTwoReplaceRequest(
+                seed.TerminalId,
+                await HostStageRulesHttpHelpers.QualificationVersionAsync(factory, seed.LeagueId.Value));
             var (replaceResponse, applyResponse) =
                 await CompetitionOrderedWriterConcurrencySupport.RunOrderedCompetitionWritersAsync(
                     fixture.ConnectionString,
@@ -81,7 +84,9 @@ public sealed class ReplaceQualificationApplyConcurrencyEndpointTests(HostPostgr
         for (var index = 0; index < StressIterationCount; index++)
         {
             var seed = await SeedTwoTeamQualificationAsync(factory);
-            var replaceBody = PositionTwoReplaceRequest(seed.TerminalId);
+            var replaceBody = PositionTwoReplaceRequest(
+                seed.TerminalId,
+                await HostStageRulesHttpHelpers.QualificationVersionAsync(factory, seed.LeagueId.Value));
             var (applyResponse, replaceResponse) =
                 await CompetitionOrderedWriterConcurrencySupport.RunOrderedCompetitionWritersAsync(
                     fixture.ConnectionString,
@@ -124,18 +129,19 @@ public sealed class ReplaceQualificationApplyConcurrencyEndpointTests(HostPostgr
         ReplaceStageQualificationRulesRequest body) =>
         client.PutAsJsonAsync($"/api/stages/{leagueId.Value}/qualification-rules", body, HostJson.Options);
 
-    private static ReplaceStageQualificationRulesRequest PositionTwoReplaceRequest(StageId terminalId) =>
+    private static ReplaceStageQualificationRulesRequest PositionTwoReplaceRequest(StageId terminalId, string expectedVersion) =>
         new(
-        [
-            new QualificationIntentRequest(
-                Guid.NewGuid(),
-                1,
-                QualificationIntentSourceKind.Overall,
-                2,
-                2,
-                terminalId.Value,
-                DestinationSlotKeys: ["Champ"])
-        ]);
+            expectedVersion,
+            [
+                new QualificationIntentRequest(
+                    Guid.NewGuid(),
+                    1,
+                    QualificationIntentSourceKind.Overall,
+                    2,
+                    2,
+                    terminalId.Value,
+                    DestinationSlotKeys: ["Champ"])
+            ]);
 
     private async Task<Seed> SeedTwoTeamQualificationAsync(PlayUpWebApplicationFactory factory)
     {

@@ -296,7 +296,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             environment,
             "PUT",
             $"/api/stages/{stageId}/progression-rules",
-            $$"""{"intents":[{"order":1,"roundId":"{{drawId}}","outcome":VALUE,"destinationStageId":"{{stageId}}"}]}""",
+            $$"""{"expectedVersion":"v","intents":[{"order":1,"roundId":"{{drawId}}","outcome":VALUE,"destinationStageId":"{{stageId}}"}]}""",
             "Winner",
             structure,
             ApplicationErrorCodes.StageNotFound);
@@ -305,7 +305,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             environment,
             "PUT",
             $"/api/stages/{stageId}/final-ranking-rules",
-            """{"paths":[{"outcome":VALUE,"rank":1,"sourcePairKey":"P1"}]}""",
+            """{"expectedVersion":"v","paths":[{"outcome":VALUE,"rank":1,"sourcePairKey":"P1"}]}""",
             "Loser",
             structure,
             ApplicationErrorCodes.StageNotFound);
@@ -314,7 +314,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             environment,
             "PUT",
             $"/api/stages/{stageId}/qualification-rules",
-            $$"""{"intents":[{"intentId":"{{drawId}}","order":1,"sourceKind":VALUE,"positionFrom":1,"positionTo":1,"destinationStageId":"{{stageId}}"}]}""",
+            $$"""{"expectedVersion":"v","intents":[{"intentId":"{{drawId}}","order":1,"sourceKind":VALUE,"positionFrom":1,"positionTo":1,"destinationStageId":"{{stageId}}"}]}""",
             "Overall",
             structure,
             ApplicationErrorCodes.StageNotFound);

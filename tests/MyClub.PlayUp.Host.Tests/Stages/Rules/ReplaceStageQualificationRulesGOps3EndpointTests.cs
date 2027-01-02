@@ -17,6 +17,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -37,6 +38,7 @@ public sealed class ReplaceStageQualificationRulesGOps3EndpointTests(HostPostgre
         using var response = await client.PutAsJsonAsync(
             QualificationRulesUri(seed.GroupStageId),
             new ReplaceStageQualificationRulesRequest(
+            await HostStageRulesHttpHelpers.QualificationVersionAsync(factory, seed.GroupStageId.Value),
             [
                 new QualificationIntentRequest(
                     Guid.NewGuid(),

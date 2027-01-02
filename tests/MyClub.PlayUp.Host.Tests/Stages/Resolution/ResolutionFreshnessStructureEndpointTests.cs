@@ -17,6 +17,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -79,6 +80,7 @@ public sealed class ResolutionFreshnessStructureEndpointTests(HostPostgresFixtur
         using var response = await client.PutAsJsonAsync(
             $"/api/stages/{seeded.LeagueId}/qualification-rules",
             new ReplaceStageQualificationRulesRequest(
+            await HostStageRulesHttpHelpers.QualificationVersionAsync(factory, seeded.LeagueId),
             [
                 new QualificationIntentRequest(
                     Guid.NewGuid(),

@@ -18,6 +18,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -47,6 +48,7 @@ public sealed class WidenedQualificationMaterializeEndpointTests(HostPostgresFix
         using var rules = await client.PutAsJsonAsync(
             $"/api/stages/{seeded.SourceStageId}/qualification-rules",
             new ReplaceStageQualificationRulesRequest(
+            await HostStageRulesHttpHelpers.QualificationVersionAsync(factory, seeded.SourceStageId),
             [
                 new QualificationIntentRequest(
                     seeded.IntentId,

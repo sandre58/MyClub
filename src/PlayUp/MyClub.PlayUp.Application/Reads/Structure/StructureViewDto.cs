@@ -333,6 +333,15 @@ public sealed record StructureReadinessDto(
 /// <param name="BlockedInboundSources">
 /// Inbound sources that cannot be applied on this destination, with the blocking reasons.
 /// </param>
+/// <param name="QualificationRulesVersion">
+/// Opaque version of the stored qualification rules, required to replace them.
+/// </param>
+/// <param name="ProgressionRulesVersion">
+/// Opaque version of the stored progression rules, required to replace them.
+/// </param>
+/// <param name="FinalRankingRulesVersion">
+/// Opaque version of the stored final ranking rules, required to replace them.
+/// </param>
 public sealed record StructureStageHubSummaryDto(
     Guid StageId,
     string Name,
@@ -428,7 +437,10 @@ public sealed record StructureStageHubSummaryDto(
     bool ReceivesCompetitionDefaults = false,
     IReadOnlyList<StructureApplicableQualificationSourceDto>? ApplicableQualificationSources = null,
     IReadOnlyList<StructureApplicableProgressionSourceDto>? ApplicableProgressionSources = null,
-    IReadOnlyList<StructureBlockedInboundSourceDto>? BlockedInboundSources = null);
+    IReadOnlyList<StructureBlockedInboundSourceDto>? BlockedInboundSources = null,
+    string QualificationRulesVersion = "",
+    string ProgressionRulesVersion = "",
+    string FinalRankingRulesVersion = "");
 
 /// <summary>One source whose qualification can be applied from this destination.</summary>
 /// <param name="StageId">Source phase identity.</param>

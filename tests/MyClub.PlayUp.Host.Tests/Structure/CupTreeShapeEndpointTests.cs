@@ -16,6 +16,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -214,6 +215,7 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
         using (var route = await client.PutAsJsonAsync(
                    $"/api/stages/{sourceId}/progression-rules",
                    new ReplaceStageProgressionRulesRequest(
+                   await HostStageRulesHttpHelpers.ProgressionVersionAsync(factory, sourceId),
                    [
                        new ProgressionIntentRequest(
                            IntentId: null,
@@ -239,7 +241,7 @@ public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
 
         using (var clear = await client.PutAsJsonAsync(
                    $"/api/stages/{sourceId}/progression-rules",
-                   new ReplaceStageProgressionRulesRequest(Clear: true),
+                   new ReplaceStageProgressionRulesRequest(await HostStageRulesHttpHelpers.ProgressionVersionAsync(factory, sourceId), Clear: true),
                    HostJson.Options))
         {
             clear.StatusCode.Should().Be(HttpStatusCode.NoContent);

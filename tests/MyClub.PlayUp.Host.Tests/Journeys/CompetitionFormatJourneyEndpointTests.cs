@@ -14,6 +14,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using Xunit;
 using Score = MyClub.PlayUp.Host.Tests.CompetitionJourneyClient.PlannedScore;
 
@@ -160,6 +161,7 @@ public sealed class CompetitionFormatJourneyEndpointTests(HostPostgresFixture fi
         await journey.PutAsync(
             $"/api/stages/{groupsId}/qualification-rules",
             new ReplaceStageQualificationRulesRequest(
+            await HostStageRulesHttpHelpers.QualificationVersionAsync(factory, groupsId),
             [
                 GroupPlace(1, groups[0].Id, 1, cupId, "S1"),
                 GroupPlace(2, groups[1].Id, 2, cupId, "S2"),
@@ -307,6 +309,7 @@ public sealed class CompetitionFormatJourneyEndpointTests(HostPostgresFixture fi
         await journey.PutAsync(
             $"/api/stages/{stageId}/final-ranking-rules",
             new ReplaceStageFinalRankingRulesRequest(
+            (await HostStageRulesHttpHelpers.ReadStageAsync(journey.Client, journey.CompetitionId, stageId)).FinalRankingRulesVersion,
             [
                 new FinalRankingPathRequest(ProgressionOutcome.Winner, 1, final.PairKey),
                 new FinalRankingPathRequest(ProgressionOutcome.Loser, 2, final.PairKey)

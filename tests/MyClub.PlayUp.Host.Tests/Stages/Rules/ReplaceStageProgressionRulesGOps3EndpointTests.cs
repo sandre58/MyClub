@@ -15,6 +15,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -46,6 +47,7 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
         using var response = await client.PutAsJsonAsync(
             ProgressionRulesUri(seed.QuarterStageId),
             new ReplaceStageProgressionRulesRequest(
+            await HostStageRulesHttpHelpers.ProgressionVersionAsync(factory, seed.QuarterStageId.Value),
             [
                 new ProgressionIntentRequest(
                     IntentId: null,
@@ -68,7 +70,7 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
         using var client = factory.CreateClient();
         using var response = await client.PutAsJsonAsync(
             ProgressionRulesUri(seed.SourceStageId),
-            new ReplaceStageProgressionRulesRequest(Clear: true),
+            new ReplaceStageProgressionRulesRequest(await HostStageRulesHttpHelpers.ProgressionVersionAsync(factory, seed.SourceStageId.Value), Clear: true),
             HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -86,6 +88,7 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
         using var response = await client.PutAsJsonAsync(
             ProgressionRulesUri(seed.StageId),
             new ReplaceStageProgressionRulesRequest(
+            await HostStageRulesHttpHelpers.ProgressionVersionAsync(factory, seed.StageId.Value),
             [
                 new ProgressionIntentRequest(
                     IntentId: null,
@@ -110,7 +113,7 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
         using var client = factory.CreateClient();
         using var response = await client.PutAsJsonAsync(
             ProgressionRulesUri(seed.SourceStageId),
-            new ReplaceStageProgressionRulesRequest(Clear: true),
+            new ReplaceStageProgressionRulesRequest(await HostStageRulesHttpHelpers.ProgressionVersionAsync(factory, seed.SourceStageId.Value), Clear: true),
             HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);

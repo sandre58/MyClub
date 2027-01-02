@@ -61,7 +61,7 @@ public sealed partial class CompetitionSeed
                         route.Outcome,
                         route.Destination))
                 ],
-                cancellationToken)
+                cancellationToken: cancellationToken)
             .ConfigureAwait(false);
         return this;
     }
@@ -107,7 +107,7 @@ public sealed partial class CompetitionSeed
         }
 
         Tick(TimeSpan.FromMinutes(5));
-        await _useCases.ReplaceStageProgressionIntentsAsync(source.Id, intents, cancellationToken)
+        await _useCases.ReplaceStageProgressionIntentsAsync(source.Id, intents, cancellationToken: cancellationToken)
             .ConfigureAwait(false);
         return this;
     }
@@ -134,7 +134,7 @@ public sealed partial class CompetitionSeed
                     new FinalRankingPathSpec(pairKey, ProgressionOutcome.Winner, winnerRank),
                     new FinalRankingPathSpec(pairKey, ProgressionOutcome.Loser, loserRank)
                 ],
-                cancellationToken)
+                cancellationToken: cancellationToken)
             .ConfigureAwait(false);
         return this;
     }
@@ -479,7 +479,7 @@ public sealed partial class CompetitionSeed
         CancellationToken cancellationToken)
     {
         Tick(TimeSpan.FromMinutes(5));
-        await _useCases.ReplaceStageQualificationIntentsAsync(RequireStage(), intents, cancellationToken)
+        await _useCases.ReplaceStageQualificationIntentsAsync(RequireStage(), intents, cancellationToken: cancellationToken)
             .ConfigureAwait(false);
         return this;
     }

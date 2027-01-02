@@ -18,6 +18,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -95,6 +96,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
         using var response = await client.PutAsJsonAsync(
             $"/api/stages/{groupsStageId.Value}/qualification-rules",
             new ReplaceStageQualificationRulesRequest(
+            await HostStageRulesHttpHelpers.QualificationVersionAsync(factory, groupsStageId.Value),
             [
                 new QualificationIntentRequest(
                     Guid.NewGuid(),
@@ -122,6 +124,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
         using var response = await client.PutAsJsonAsync(
             $"/api/stages/{groupsStageId.Value}/qualification-rules",
             new ReplaceStageQualificationRulesRequest(
+            await HostStageRulesHttpHelpers.QualificationVersionAsync(factory, groupsStageId.Value),
             [
                 new QualificationIntentRequest(
                     Guid.NewGuid(),
@@ -149,6 +152,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
         using var response = await client.PutAsJsonAsync(
             $"/api/stages/{sourceStageId.Value}/progression-rules",
             new ReplaceStageProgressionRulesRequest(
+            await HostStageRulesHttpHelpers.ProgressionVersionAsync(factory, sourceStageId.Value),
             [
                 new ProgressionIntentRequest(
                     IntentId: null,
@@ -175,6 +179,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
         using var response = await client.PutAsJsonAsync(
             $"/api/stages/{sourceStageId.Value}/progression-rules",
             new ReplaceStageProgressionRulesRequest(
+            await HostStageRulesHttpHelpers.ProgressionVersionAsync(factory, sourceStageId.Value),
             [
                 new ProgressionIntentRequest(
                     IntentId: null,

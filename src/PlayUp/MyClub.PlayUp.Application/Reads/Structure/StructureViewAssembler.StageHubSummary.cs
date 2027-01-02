@@ -500,7 +500,10 @@ public static partial class StructureViewAssembler
                 drawsByStage,
                 resolutionByStage,
                 qualificationEvaluations,
-                progressionEvaluations));
+                progressionEvaluations),
+            QualificationRulesVersion: ContentVersion.Of(regulation.QualificationRules),
+            ProgressionRulesVersion: ContentVersion.Of(regulation.ProgressionRules),
+            FinalRankingRulesVersion: ContentVersion.Of(regulation.FinalRankingRules));
 
         var swissGenerate = workspaceSlice.FormatKind == StructureFormatKind.Swiss
             ? SwissNextRoundPreviewAssembler.ToReadinessDto(

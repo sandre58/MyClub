@@ -17,6 +17,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -36,16 +37,16 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
         using var client = factory.CreateClient();
         var uri = RulesUri(stageId, "progression-rules");
 
-        await AssertRejectedAsync(client, uri, "{}");
+        await AssertRejectedAsync(client, uri, """{"expectedVersion":"v"}""");
         await AssertProgressionUnchangedAsync(factory, stageId);
 
-        await AssertRejectedAsync(client, uri, """{"intents":[]}""");
+        await AssertRejectedAsync(client, uri, """{"expectedVersion":"v","intents":[]}""");
         await AssertProgressionUnchangedAsync(factory, stageId);
 
         await AssertRejectedAsync(
             client,
             uri,
-            """{"clear":true,"intents":[{"order":1,"roundId":"11111111-1111-1111-1111-111111111111","outcome":"Winner","destinationStageId":"22222222-2222-2222-2222-222222222222"}]}""");
+            """{"expectedVersion":"v","clear":true,"intents":[{"order":1,"roundId":"11111111-1111-1111-1111-111111111111","outcome":"Winner","destinationStageId":"22222222-2222-2222-2222-222222222222"}]}""");
         await AssertProgressionUnchangedAsync(factory, stageId);
     }
 
@@ -56,7 +57,8 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
         var stageId = await SeedStageWithRulesAsync(factory);
         using var client = factory.CreateClient();
 
-        using var response = await PutJsonAsync(client, RulesUri(stageId, "progression-rules"), """{"clear":true}""");
+        var version = await HostStageRulesHttpHelpers.ProgressionVersionAsync(factory, stageId.Value);
+        using var response = await PutJsonAsync(client, RulesUri(stageId, "progression-rules"), $$"""{"clear":true,"expectedVersion":"{{version}}"}""");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var stage = await LoadAsync(factory, stageId);
@@ -73,16 +75,16 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
         using var client = factory.CreateClient();
         var uri = RulesUri(stageId, "qualification-rules");
 
-        await AssertRejectedAsync(client, uri, "{}");
+        await AssertRejectedAsync(client, uri, """{"expectedVersion":"v"}""");
         await AssertQualificationUnchangedAsync(factory, stageId);
 
-        await AssertRejectedAsync(client, uri, """{"intents":[]}""");
+        await AssertRejectedAsync(client, uri, """{"expectedVersion":"v","intents":[]}""");
         await AssertQualificationUnchangedAsync(factory, stageId);
 
         await AssertRejectedAsync(
             client,
             uri,
-            """{"clear":true,"intents":[{"intentId":"33333333-3333-3333-3333-333333333333","order":1,"sourceKind":"Overall","positionFrom":1,"positionTo":1,"destinationStageId":"22222222-2222-2222-2222-222222222222"}]}""");
+            """{"expectedVersion":"v","clear":true,"intents":[{"intentId":"33333333-3333-3333-3333-333333333333","order":1,"sourceKind":"Overall","positionFrom":1,"positionTo":1,"destinationStageId":"22222222-2222-2222-2222-222222222222"}]}""");
         await AssertQualificationUnchangedAsync(factory, stageId);
     }
 
@@ -93,7 +95,8 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
         var stageId = await SeedStageWithRulesAsync(factory);
         using var client = factory.CreateClient();
 
-        using var response = await PutJsonAsync(client, RulesUri(stageId, "qualification-rules"), """{"clear":true}""");
+        var version = await HostStageRulesHttpHelpers.QualificationVersionAsync(factory, stageId.Value);
+        using var response = await PutJsonAsync(client, RulesUri(stageId, "qualification-rules"), $$"""{"clear":true,"expectedVersion":"{{version}}"}""");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var stage = await LoadAsync(factory, stageId);
@@ -110,16 +113,16 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
         using var client = factory.CreateClient();
         var uri = RulesUri(stageId, "final-ranking-rules");
 
-        await AssertRejectedAsync(client, uri, "{}");
+        await AssertRejectedAsync(client, uri, """{"expectedVersion":"v"}""");
         await AssertPlacementUnchangedAsync(factory, stageId);
 
-        await AssertRejectedAsync(client, uri, """{"paths":[]}""");
+        await AssertRejectedAsync(client, uri, """{"expectedVersion":"v","paths":[]}""");
         await AssertPlacementUnchangedAsync(factory, stageId);
 
         await AssertRejectedAsync(
             client,
             uri,
-            """{"clear":true,"paths":[{"outcome":"Winner","rank":1,"sourcePairKey":""}]}""");
+            """{"expectedVersion":"v","clear":true,"paths":[{"outcome":"Winner","rank":1,"sourcePairKey":""}]}""");
         await AssertPlacementUnchangedAsync(factory, stageId);
     }
 
@@ -130,7 +133,8 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
         var stageId = await SeedStageWithRulesAsync(factory);
         using var client = factory.CreateClient();
 
-        using var response = await PutJsonAsync(client, RulesUri(stageId, "final-ranking-rules"), """{"clear":true}""");
+        var version = await HostStageRulesHttpHelpers.FinalRankingVersionAsync(factory, stageId.Value);
+        using var response = await PutJsonAsync(client, RulesUri(stageId, "final-ranking-rules"), $$"""{"clear":true,"expectedVersion":"{{version}}"}""");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var stage = await LoadAsync(factory, stageId);
@@ -217,6 +221,7 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
         using var response = await client.PutAsJsonAsync(
             RulesUri(stageId, "progression-rules"),
             new ReplaceStageProgressionRulesRequest(
+            await HostStageRulesHttpHelpers.ProgressionVersionAsync(factory, stageId.Value),
             [
                 new ProgressionIntentRequest(
                     IntentId: null,
@@ -244,6 +249,7 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
         using var response = await client.PutAsJsonAsync(
             RulesUri(stageId, "progression-rules"),
             new ReplaceStageProgressionRulesRequest(
+            await HostStageRulesHttpHelpers.ProgressionVersionAsync(factory, stageId.Value),
             [
                 new ProgressionIntentRequest(
                     IntentId: null,
@@ -269,6 +275,7 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
         using var response = await client.PutAsJsonAsync(
             RulesUri(stageId, "progression-rules"),
             new ReplaceStageProgressionRulesRequest(
+            await HostStageRulesHttpHelpers.ProgressionVersionAsync(factory, stageId.Value),
             [
                 new ProgressionIntentRequest(
                     IntentId: null,

@@ -15,6 +15,7 @@ using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -40,7 +41,7 @@ public sealed class ReplaceStageQualificationRulesStructureNotMutableEndpointTes
 
         using var response = await client.PutAsJsonAsync(
             $"/api/stages/{stageId.Value}/qualification-rules",
-            new ReplaceStageQualificationRulesRequest(Clear: true),
+            new ReplaceStageQualificationRulesRequest(await HostStageRulesHttpHelpers.QualificationVersionAsync(factory, stageId.Value), Clear: true),
             HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);

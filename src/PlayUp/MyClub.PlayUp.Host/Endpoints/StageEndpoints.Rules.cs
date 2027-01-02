@@ -87,12 +87,12 @@ internal static partial class StageEndpoints
                         })
                     ];
                     await executor
-                        .ReplaceStageProgressionIntentsAsync(new StageId(stageId), intents, cancellationToken);
+                        .ReplaceStageProgressionIntentsAsync(new StageId(stageId), intents, request.ExpectedVersion, cancellationToken);
                     return Results.NoContent();
                 }
 
                 await executor
-                    .ReplaceStageProgressionRulesAsync(new StageId(stageId), null, cancellationToken);
+                    .ReplaceStageProgressionRulesAsync(new StageId(stageId), null, request.ExpectedVersion, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -125,12 +125,12 @@ internal static partial class StageEndpoints
                             intent.DestinationForm))
                     ];
                     await executor
-                        .ReplaceStageQualificationIntentsAsync(new StageId(stageId), intents, cancellationToken);
+                        .ReplaceStageQualificationIntentsAsync(new StageId(stageId), intents, request.ExpectedVersion, cancellationToken);
                     return Results.NoContent();
                 }
 
                 await executor
-                    .ReplaceStageQualificationIntentsAsync(new StageId(stageId), null, cancellationToken);
+                    .ReplaceStageQualificationIntentsAsync(new StageId(stageId), null, request.ExpectedVersion, cancellationToken);
                 return Results.NoContent();
             });
 
@@ -163,7 +163,7 @@ internal static partial class StageEndpoints
                 }
 
                 await executor
-                    .ReplaceStageFinalRankingRulesAsync(new StageId(stageId), paths, cancellationToken);
+                    .ReplaceStageFinalRankingRulesAsync(new StageId(stageId), paths, request.ExpectedVersion, cancellationToken);
                 return Results.NoContent();
             });
 

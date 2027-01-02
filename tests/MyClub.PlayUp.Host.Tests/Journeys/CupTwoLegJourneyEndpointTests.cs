@@ -19,6 +19,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -564,6 +565,7 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
             using var progression = await client.PutAsJsonAsync(
                 $"/api/stages/{seed.SemiStageId}/progression-rules",
                 new ReplaceStageProgressionRulesRequest(
+                (await HostStageRulesHttpHelpers.ReadStageAsync(client, seed.CompetitionId, seed.SemiStageId)).ProgressionRulesVersion,
                 [
                     new ProgressionIntentRequest(
                         IntentId: null,

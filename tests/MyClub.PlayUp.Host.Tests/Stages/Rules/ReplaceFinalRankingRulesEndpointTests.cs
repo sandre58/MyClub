@@ -16,6 +16,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -38,6 +39,7 @@ public sealed class ReplaceFinalRankingRulesEndpointTests(HostPostgresFixture fi
         using var response = await client.PutAsJsonAsync(
             RulesUri(seed.StageId),
             new ReplaceStageFinalRankingRulesRequest(
+            await HostStageRulesHttpHelpers.FinalRankingVersionAsync(factory, seed.StageId.Value),
             [
                 new FinalRankingPathRequest(ProgressionOutcome.Winner, 1, SourcePairKey: PathKey),
                 new FinalRankingPathRequest(ProgressionOutcome.Loser, 2, SourcePairKey: PathKey)
@@ -64,6 +66,7 @@ public sealed class ReplaceFinalRankingRulesEndpointTests(HostPostgresFixture fi
         await client.PutAsJsonAsync(
             RulesUri(seed.StageId),
             new ReplaceStageFinalRankingRulesRequest(
+            await HostStageRulesHttpHelpers.FinalRankingVersionAsync(factory, seed.StageId.Value),
             [
                 new FinalRankingPathRequest(ProgressionOutcome.Winner, 1, SourcePairKey: PathKey)
             ]),
@@ -71,7 +74,7 @@ public sealed class ReplaceFinalRankingRulesEndpointTests(HostPostgresFixture fi
 
         using var clear = await client.PutAsJsonAsync(
             RulesUri(seed.StageId),
-            new ReplaceStageFinalRankingRulesRequest(Clear: true),
+            new ReplaceStageFinalRankingRulesRequest(await HostStageRulesHttpHelpers.FinalRankingVersionAsync(factory, seed.StageId.Value), Clear: true),
             HostJson.Options);
 
         clear.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -90,6 +93,7 @@ public sealed class ReplaceFinalRankingRulesEndpointTests(HostPostgresFixture fi
         using var response = await client.PutAsJsonAsync(
             RulesUri(StageId.New()),
             new ReplaceStageFinalRankingRulesRequest(
+            "v",
             [
                 new FinalRankingPathRequest(ProgressionOutcome.Winner, 1, SourcePairKey: Guid.NewGuid().ToString("N"))
             ]),
