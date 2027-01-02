@@ -432,7 +432,12 @@ export function StructurePhaseFiche({
   const openExitEdit = (
     kind: ExitKind,
     sourceStage: StructureStageHubSummary = stage,
-  ) => setDialog({ kind: 'edit', target: kind, sourceStage });
+  ) =>
+    setDialog({
+      kind: 'edit',
+      target: kind,
+      sourceStageId: sourceStage.stageId,
+    });
 
   const edit: EditTarget = dialog?.kind === 'edit' ? dialog.target : null;
   /** Editors opened from the fiche itself keep the source stage of the current editor. */
@@ -447,7 +452,7 @@ export function StructurePhaseFiche({
       return {
         kind: 'edit',
         target,
-        sourceStage: previous?.sourceStage ?? null,
+        sourceStageId: previous?.sourceStageId ?? null,
       };
     });
 
@@ -1087,8 +1092,8 @@ export function StructurePhaseFiche({
             <StructurePhaseRulesDialogs
               data={data}
               stage={stage}
-              rulesEditStage={
-                dialog?.kind === 'edit' ? dialog.sourceStage : null
+              rulesSourceStageId={
+                dialog?.kind === 'edit' ? dialog.sourceStageId : null
               }
               edit={edit}
               setEdit={setEdit}

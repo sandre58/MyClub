@@ -1,4 +1,4 @@
-import type { SchematicCase, StructureStageHubSummary } from '../../../types';
+import type { SchematicCase } from '../../../types';
 
 export type EditTarget =
   | 'qualification'
@@ -18,8 +18,11 @@ export type PhaseDialog =
   | {
       kind: 'edit';
       target: NonNullable<EditTarget>;
-      /** Stage whose rules are edited, when not the selected one. */
-      sourceStage: StructureStageHubSummary | null;
+      /**
+       * Stage whose rules are edited, when not the selected one. Only the id is
+       * kept, so the editor always reads the latest content of that stage.
+       */
+      sourceStageId: string | null;
     }
   | { kind: 'skeleton' }
   | { kind: 'draw' }

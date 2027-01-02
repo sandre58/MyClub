@@ -81,7 +81,7 @@ export function useStructurePhaseDeepLink({
         openDialog({
           kind: 'edit',
           target: stage.hasDrawRules ? 'tirage-params' : 'tirage-activate',
-          sourceStage: stage,
+          sourceStageId: stage.stageId,
         });
       }
       onInitialEditConsumed?.();
@@ -89,7 +89,7 @@ export function useStructurePhaseDeepLink({
     }
     const target = map[initialEdit];
     if (target) {
-      openDialog({ kind: 'edit', target, sourceStage: stage });
+      openDialog({ kind: 'edit', target, sourceStageId: stage.stageId });
     } else if (initialEdit === 'construction') {
       if ((stage.actions ?? []).includes('RebuildStructure')) {
         openDialog({ kind: 'skeleton' });

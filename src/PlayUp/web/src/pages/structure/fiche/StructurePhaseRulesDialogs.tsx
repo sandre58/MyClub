@@ -17,7 +17,7 @@ import type { EditTarget } from './useStructurePhaseDeepLink';
 export function StructurePhaseRulesDialogs({
   data,
   stage,
-  rulesEditStage,
+  rulesSourceStageId,
   edit,
   setEdit,
   closeRulesEdit,
@@ -26,37 +26,43 @@ export function StructurePhaseRulesDialogs({
 }: {
   data: StructureView;
   stage: StructureStageHubSummary;
-  rulesEditStage: StructureStageHubSummary | null;
+  rulesSourceStageId: string | null;
   edit: EditTarget;
   setEdit: Dispatch<SetStateAction<EditTarget>>;
   closeRulesEdit: () => void;
   canAuthorDrawRulesP1: boolean;
   drawRulesLocked: boolean;
 }) {
+  // A source stage removed meanwhile closes its editor.
+  const rulesStage =
+    rulesSourceStageId == null
+      ? stage
+      : data.stages.find((row) => row.stageId === rulesSourceStageId);
+  const openedFromDestinationStageId =
+    rulesStage != null && rulesStage.stageId !== stage.stageId
+      ? stage.stageId
+      : null;
+
   return (
     <>
-      <QualificationRulesDialog
-        data={data}
-        stage={rulesEditStage ?? stage}
-        open={edit === 'qualification'}
-        onClose={closeRulesEdit}
-        openedFromDestinationStageId={
-          rulesEditStage != null && rulesEditStage.stageId !== stage.stageId
-            ? stage.stageId
-            : null
-        }
-      />
-      <ProgressionRulesDialog
-        data={data}
-        stage={rulesEditStage ?? stage}
-        open={edit === 'progression'}
-        onClose={closeRulesEdit}
-        openedFromDestinationStageId={
-          rulesEditStage != null && rulesEditStage.stageId !== stage.stageId
-            ? stage.stageId
-            : null
-        }
-      />
+      {rulesStage ? (
+        <QualificationRulesDialog
+          data={data}
+          stage={rulesStage}
+          open={edit === 'qualification'}
+          onClose={closeRulesEdit}
+          openedFromDestinationStageId={openedFromDestinationStageId}
+        />
+      ) : null}
+      {rulesStage ? (
+        <ProgressionRulesDialog
+          data={data}
+          stage={rulesStage}
+          open={edit === 'progression'}
+          onClose={closeRulesEdit}
+          openedFromDestinationStageId={openedFromDestinationStageId}
+        />
+      ) : null}
       <StructureFinalRankingDialog
         key={stage.stageId}
         data={data}

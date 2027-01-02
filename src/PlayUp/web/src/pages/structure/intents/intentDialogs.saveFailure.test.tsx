@@ -14,6 +14,7 @@ import {
 } from '../../../api';
 import { structureReadiness } from '../../../test/structureTestFixtures';
 import type { StructureStageHubSummary, StructureView } from '../../../types';
+import { StructurePhaseRulesDialogs } from '../fiche/StructurePhaseRulesDialogs';
 import { StructureFinalRankingDialog } from './StructureFinalRankingDialog';
 import { StructureProgressionDialog } from './StructureProgressionDialog';
 import { StructureQualificationDialog } from './StructureQualificationDialog';
@@ -263,5 +264,56 @@ describe('Structure intent editors keep the draft when a save is refused', () =>
       expectedVersion: 'rules-v1',
       clear: true,
     });
+  });
+
+  it('follows the latest stage content when opened from the phase fiche', async () => {
+    const user = userEvent.setup();
+    const stageAt = (version: string, positionTo: number) =>
+      hubStage({
+        formatKind: 'Championship',
+        actions: ['ReplaceQualificationRules'],
+        qualificationRulesVersion: version,
+        qualificationIntents: [
+          {
+            intentId: 'q1',
+            order: 1,
+            sourceKind: 'Overall',
+            positionFrom: 1,
+            positionTo,
+            destinationStageId: destId,
+            destinationCount: positionTo,
+          },
+        ],
+      });
+    const client = new QueryClient();
+    const fiche = (stage: StructureStageHubSummary) => (
+      <QueryClientProvider client={client}>
+        <StructurePhaseRulesDialogs
+          data={view(stage)}
+          stage={stage}
+          rulesSourceStageId={sourceId}
+          edit="qualification"
+          setEdit={vi.fn()}
+          closeRulesEdit={vi.fn()}
+          canAuthorDrawRulesP1={false}
+          drawRulesLocked={false}
+        />
+      </QueryClientProvider>
+    );
+    const { rerender } = render(fiche(stageAt('rules-v1', 2)));
+    await screen.findByRole('button', { name: /^(Supprimer|Retirer)/ });
+
+    rerender(fiche(stageAt('rules-v2', 3)));
+    await user.click(
+      screen.getByRole('button', { name: /^(Supprimer|Retirer)/ }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    await waitFor(() =>
+      expect(replaceStageQualificationRules).toHaveBeenCalledWith(sourceId, {
+        expectedVersion: 'rules-v2',
+        clear: true,
+      }),
+    );
   });
 });
