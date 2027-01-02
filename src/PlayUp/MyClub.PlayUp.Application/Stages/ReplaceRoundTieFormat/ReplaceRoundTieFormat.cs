@@ -42,7 +42,7 @@ public static class ReplaceRoundTieFormat
                 new Dictionary<RoundId, TieFormat?> { [roundId] = tieFormat });
         }
 
-        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stageAccepts: true);
+        CompetitionStageGuard.EnsureStagesWritable(competition);
         stage.ReplaceRoundTieFormat(roundId, tieFormat, clock);
     }
 }

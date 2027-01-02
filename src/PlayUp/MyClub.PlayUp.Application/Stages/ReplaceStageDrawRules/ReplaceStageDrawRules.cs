@@ -17,7 +17,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class ReplaceStageDrawRules
 {
     /// <summary>
-    /// Replaces stage draw rules and denies the edit when the competition is Running or Suspended.
+    /// Replaces stage draw rules and denies the edit when the competition is closed.
     /// </summary>
     /// <param name="stage">Target stage.</param>
     /// <param name="draws">Draws of the stage.</param>
@@ -33,7 +33,7 @@ public static class ReplaceStageDrawRules
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
-        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stage.Capabilities.CanEditStructure);
+        CompetitionStageGuard.EnsureStagesWritable(competition, stage.Capabilities.CanEditStructure);
         Execute(stage, draws, drawRules, clock);
     }
 
@@ -43,7 +43,7 @@ public static class ReplaceStageDrawRules
     /// <see cref="DrawRules"/> carries none — the write API has no constraints
     /// surface yet, so a pots/seeds-only update must not wipe them.
     /// Not a product entry: callers must already have passed
-    /// <see cref="StageStructureEditGuard.EnsureDraftHeavyStructureAllowed"/>.
+    /// <see cref="CompetitionStageGuard.EnsureStagesWritable(Competition, bool)"/>.
     /// </summary>
     internal static void Execute(Stage stage, StageDraws draws, DrawRules? drawRules, IClock clock)
     {

@@ -13,7 +13,7 @@ namespace MyClub.PlayUp.Application.Stages;
 /// Application guard for heavy structure edits.
 /// The stage must allow structure edits (<see cref="StageCapabilities.CanEditStructure"/>).
 /// While the competition is <see cref="CompetitionStatus.Running"/> or <see cref="CompetitionStatus.Suspended"/>,
-/// a Draft phase keeps operational authoring and denies form rebuild and structural adds.
+/// a Draft phase denies form rebuild and structural adds.
 /// </summary>
 internal static class StageStructureEditGuard
 {
@@ -30,32 +30,6 @@ internal static class StageStructureEditGuard
         }
 
         CompetitionStageGuard.EnsureStagesWritable(competition);
-        EnsureCompetitionAllowsHeavyStructure(competition);
-    }
-
-    /// <summary>
-    /// Denies any write on a closed competition, and heavy structure on a Draft stage while the competition
-    /// is Running or Suspended. No-op when the stage refuses the write itself, so its own error code is kept.
-    /// On an open competition, no-op when the stage is not Draft — later statuses stay with the domain
-    /// (standing rules after Start, for example).
-    /// </summary>
-    internal static void EnsureDraftHeavyStructureAllowed(Stage stage, Competition competition, bool stageAccepts)
-    {
-        ArgumentNullException.ThrowIfNull(stage);
-        ArgumentNullException.ThrowIfNull(competition);
-
-        if (!stageAccepts)
-        {
-            return;
-        }
-
-        CompetitionStageGuard.EnsureStagesWritable(competition);
-
-        if (!stage.Capabilities.CanEditStructure)
-        {
-            return;
-        }
-
         EnsureCompetitionAllowsHeavyStructure(competition);
     }
 

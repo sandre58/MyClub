@@ -34,7 +34,7 @@ public static class ReplaceStageDefaultTieFormat
 
         StageTieFormatMatchGuard.EnsureReadyWithoutAttachedMatches(stage, stageMatches);
         stage.EnsureTieFormatMutationAllowed(true, tieFormat, new Dictionary<RoundId, TieFormat?>());
-        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stageAccepts: true);
+        CompetitionStageGuard.EnsureStagesWritable(competition);
         stage.ReplaceDefaultTieFormat(tieFormat, clock);
     }
 }

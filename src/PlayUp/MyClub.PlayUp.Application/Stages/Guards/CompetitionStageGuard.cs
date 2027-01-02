@@ -23,6 +23,17 @@ internal static class CompetitionStageGuard
         }
     }
 
+    /// <summary>
+    /// Same refusal, skipped when the stage refuses the write itself so that its own error code is kept.
+    /// </summary>
+    internal static void EnsureStagesWritable(Competition competition, bool stageAccepts)
+    {
+        if (stageAccepts)
+        {
+            EnsureStagesWritable(competition);
+        }
+    }
+
     internal static void EnsureStageRenameAllowed(Competition competition)
     {
         ArgumentNullException.ThrowIfNull(competition);
