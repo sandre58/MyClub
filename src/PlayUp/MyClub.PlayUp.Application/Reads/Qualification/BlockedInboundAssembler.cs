@@ -355,7 +355,6 @@ internal static class BlockedInboundAssembler
         StageDraws draws,
         string code)
     {
-        _ = competition;
         if (listed is { CascadeReplaceable: true })
         {
             return code == BlockedInboundCodes.SlotResultChanged
@@ -419,6 +418,7 @@ internal static class BlockedInboundAssembler
 
                 var appliedDraw = draws.Draws.Any(draw => DrawAppliedState.IsApplied(draw, blockedStage));
                 if (!appliedDraw
+                    && competition.Capabilities.CanChangeStructure
                     && blockedStage.Capabilities.CanEditOperationalAuthoring
                     && CountAttachedMatches(blockedStage) == 0)
                 {

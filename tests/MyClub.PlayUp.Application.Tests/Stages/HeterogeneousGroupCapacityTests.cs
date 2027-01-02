@@ -322,6 +322,42 @@ public sealed class HeterogeneousGroupCapacityTests
             .Which.Category.Should().Be(ApplicationErrorCategory.Conflict);
     }
 
+    [Theory]
+    [InlineData(CompetitionStatus.Running, StageStatus.Draft)]
+    [InlineData(CompetitionStatus.Running, StageStatus.Ready)]
+    [InlineData(CompetitionStatus.Suspended, StageStatus.Draft)]
+    [InlineData(CompetitionStatus.Suspended, StageStatus.Ready)]
+    public void SetGroupCapacity_is_frozen_while_the_competition_is_live(
+        CompetitionStatus competitionStatus,
+        StageStatus stageStatus)
+    {
+        var (competition, stage) = CompetitionWithGroups(competitionStatus, stageStatus);
+
+        var act = () => SetGroupCapacity.Execute(
+            stage,
+            stage.DrawsOf(),
+            competition,
+            stage.Groups[0].Id,
+            5,
+            [stage]);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
+        stage.Groups[0].Capacity.Should().Be(4);
+    }
+
+    [Theory]
+    [InlineData(StageStatus.Draft)]
+    [InlineData(StageStatus.Ready)]
+    public void SetGroupCapacity_is_allowed_before_the_competition_starts(StageStatus stageStatus)
+    {
+        var (competition, stage) = CompetitionWithGroups(CompetitionStatus.Ready, stageStatus);
+
+        SetGroupCapacity.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, 5, [stage]);
+
+        stage.Groups[0].Capacity.Should().Be(5);
+    }
+
     [Fact]
     public void SetGroupCapacity_refuses_mismatched_competition()
     {
@@ -421,5 +457,41 @@ public sealed class HeterogeneousGroupCapacityTests
             TestStageDraws.Empty).Stage;
         stage.ReplaceManualEntries(ids, _clock);
         return (competition, stage, ids);
+    }
+
+    private (Competition Competition, Stage Stage) CompetitionWithGroups(
+        CompetitionStatus competitionStatus,
+        StageStatus stageStatus)
+    {
+        var competition = CreateCompetition.Execute("Live capacity", _clock);
+        AddEntry.Execute(competition, "T0", _clock);
+        AddEntry.Execute(competition, "T1", _clock);
+        var stage = ConfigureStructure.Execute(
+                competition,
+                null,
+                StructureIntent.Groups([4, 4]),
+                _clock,
+                [],
+                TestStageDraws.Empty)
+            .Stage;
+        if (stageStatus == StageStatus.Ready)
+        {
+            stage.Prepare(_clock);
+        }
+
+        competition.Prepare(_clock);
+        if (competitionStatus is CompetitionStatus.Running or CompetitionStatus.Suspended)
+        {
+            competition.Start(_clock);
+        }
+
+        if (competitionStatus == CompetitionStatus.Suspended)
+        {
+            competition.Suspend(_clock);
+        }
+
+        competition.Status.Should().Be(competitionStatus);
+        stage.Status.Should().Be(stageStatus);
+        return (competition, stage);
     }
 }

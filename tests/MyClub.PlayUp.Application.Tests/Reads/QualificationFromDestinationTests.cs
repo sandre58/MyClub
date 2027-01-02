@@ -524,6 +524,29 @@ public sealed class QualificationFromDestinationTests
         reason.Correction.Should().Be(BlockedInboundCorrections.None);
     }
 
+    [Theory]
+    [InlineData(false, BlockedInboundCorrections.IncreaseGroupCapacity)]
+    [InlineData(true, BlockedInboundCorrections.None)]
+    public void Full_group_offers_a_capacity_increase_only_before_the_competition_starts(
+        bool started,
+        string expectedCorrection)
+    {
+        var full = LeagueIntoGroup(capacity: 2, held: true, start: started);
+        foreach (var occupant in full.Destination.Groups[0].EntryIds.ToArray())
+        {
+            full.Destination.ApplyResolvedGroupEntry(
+                full.Destination.Groups[0].Id,
+                occupant,
+                new ResolutionProvenance(ResolutionProvenanceKind.Qualification, "other-path", "fingerprint"));
+        }
+
+        var reason = Hub(full, full.Destination).BlockedInboundSources.Should().ContainSingle()
+            .Which.Reasons.Should().ContainSingle().Subject;
+
+        reason.Code.Should().Be(BlockedInboundCodes.GroupFull);
+        reason.Correction.Should().Be(expectedCorrection);
+    }
+
     [Fact]
     public void Full_group_and_team_in_another_group_explain_the_block()
     {
@@ -1086,7 +1109,7 @@ public sealed class QualificationFromDestinationTests
         return new Scenario(competition, league, population, population, [league, population], entries, matches);
     }
 
-    private Scenario LeagueIntoGroup(int capacity = 4, bool held = false)
+    private Scenario LeagueIntoGroup(int capacity = 4, bool held = false, bool start = true)
     {
         var competition = CreateCompetition.Execute("League group dest", _clock);
         var entries = AddTeams(competition, 2);
@@ -1120,7 +1143,11 @@ public sealed class QualificationFromDestinationTests
             ]),
             _clock);
         var matches = PlayLeague(league, entries);
-        Start(competition);
+        if (start)
+        {
+            Start(competition);
+        }
+
         return new Scenario(competition, league, groups, groups, [league, groups], entries, matches)
         {
             OtherGroup = other,
