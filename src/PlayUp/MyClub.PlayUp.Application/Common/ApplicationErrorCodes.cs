@@ -18,6 +18,12 @@ public static class ApplicationErrorCodes
     public const string MatchResultChanged = "Application.MatchResultChanged";
 
     /// <summary>
+    /// Gets the code when a goal is added while the match holds one the caller has not seen.
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
+    public const string RecordedGoalsChanged = "Application.RecordedGoalsChanged";
+
+    /// <summary>
     /// Gets the code when a write is based on a running score that has changed in the meantime.
     /// </summary>
     [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]

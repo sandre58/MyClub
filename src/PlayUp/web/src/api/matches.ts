@@ -11,6 +11,7 @@ import type {
   MatchScore,
   MatchSummary,
   RecordDisciplinaryEventRequest,
+  CorrectRecordedGoalRequest,
   RecordGoalRequest,
   RecordSubstitutionRequest,
 } from '../types';
@@ -131,7 +132,7 @@ export function recordGoal(
 export function correctRecordedGoal(
   matchId: string,
   goalId: string,
-  request: RecordGoalRequest,
+  request: CorrectRecordedGoalRequest,
 ): Promise<void> {
   return sendNoContent(
     'PUT',

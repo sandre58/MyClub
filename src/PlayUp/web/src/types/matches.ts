@@ -56,11 +56,17 @@ export interface RecordedGoal {
   isOwnGoal: boolean;
 }
 
-/** POST/PUT /api/matches/{id}/recorded-goals */
-export interface RecordGoalRequest {
+/** PUT /api/matches/{id}/recorded-goals/{goalId} */
+export interface CorrectRecordedGoalRequest {
   scorerMemberId: string;
   creditedSide: MatchSide;
   assisterMemberId?: string | null;
+}
+
+/** POST /api/matches/{id}/recorded-goals */
+export interface RecordGoalRequest extends CorrectRecordedGoalRequest {
+  /** Goals on screen: the Host refuses the new one if the match holds another. */
+  knownGoalIds: string[];
 }
 
 /** GET match detail recordedSubstitutions[] */

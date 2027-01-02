@@ -77,6 +77,14 @@ export function isMatchResultChanged(error: unknown): boolean {
   );
 }
 
+/** The goal was refused because the match holds one the screen did not show. */
+export function isRecordedGoalsChanged(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.code === 'Application.RecordedGoalsChanged'
+  );
+}
+
 /** The write was refused because the score on screen is out of date. */
 export function isRunningScoreChanged(error: unknown): boolean {
   return (

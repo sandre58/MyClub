@@ -118,6 +118,7 @@
     "ResolutionReleaseOccupantNotFound": "There is nothing to release.",
     "RevertToDraftBlocked": "Remove attached matches before reverting to draft.",
     "MatchResultChanged": "The result changed on another screen. Check it, then correct it again.",
+    "RecordedGoalsChanged": "A goal was added in the meantime. Nothing was recorded. Check the list; if your goal is a different one, record it again.",
     "RunningScoreChanged": "The score changed on another screen. Check it, then try again.",
     "TieFormatFrozenByMatches": "Matches have already been generated: this phase's tie format is frozen.",
     "RevertToReadyBlocked": "Finish or cancel engaged matches before pausing the phase.",

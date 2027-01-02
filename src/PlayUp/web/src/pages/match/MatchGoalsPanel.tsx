@@ -7,6 +7,7 @@ import {
   removeRecordedGoal,
   setRunningScore,
 } from '../../api';
+import { queryKeys } from '../../queryKeys';
 import { Field } from '@myclub/design-system';
 import { PanelHead } from '@myclub/design-system';
 import {
@@ -22,6 +23,7 @@ import type {
   MatchDetail,
   MatchSide,
   RecordedGoal,
+  CorrectRecordedGoalRequest,
   RecordGoalRequest,
 } from '../../types';
 import {
@@ -31,6 +33,8 @@ import {
 } from './matchGoalsHelpers';
 import {
   invalidateAfterMatchMutation,
+  isMatchConflict,
+  isRecordedGoalsChanged,
   isRunningScoreChanged,
 } from './matchInvalidation';
 import { useMatchNotFoundHandler } from './matchNotFoundNavigation';
@@ -55,6 +59,9 @@ export function MatchGoalsPanel({ match }: { match: MatchDetail }) {
   const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
   const [pendingRemoveId, setPendingRemoveId] = useState<string | null>(null);
   const [runningScoreError, setRunningScoreError] = useState<unknown>(null);
+  // Goals on screen when the scorer was picked. A later background reload must
+  // not count a goal from another screen as seen.
+  const [knownGoalIds, setKnownGoalIds] = useState<string[] | null>(null);
 
   const createMutation = useMutation({
     mutationFn: async (request: RecordGoalRequest) => {
@@ -77,7 +84,20 @@ export function MatchGoalsPanel({ match }: { match: MatchDetail }) {
       resetCreateForm();
       await invalidateAfterMatchMutation(queryClient, match);
     },
-    onError: onMatchNotFound,
+    onError: async (error) => {
+      onMatchNotFound(error);
+      if (!isMatchConflict(error)) {
+        return;
+      }
+      await invalidateAfterMatchMutation(queryClient, match);
+      if (isRecordedGoalsChanged(error)) {
+        // The refusal points at the reloaded list: sending again accepts it.
+        const reloaded = queryClient.getQueryData<MatchDetail>(
+          queryKeys.matches.detail(match.matchId),
+        );
+        setKnownGoalIds(goalIds(reloaded?.recordedGoals ?? []));
+      }
+    },
   });
 
   const correctMutation = useMutation({
@@ -86,7 +106,7 @@ export function MatchGoalsPanel({ match }: { match: MatchDetail }) {
       request,
     }: {
       goal: RecordedGoal;
-      request: RecordGoalRequest;
+      request: CorrectRecordedGoalRequest;
     }) => {
       setRunningScoreError(null);
       await correctRecordedGoal(match.matchId, goal.goalId, request);
@@ -145,6 +165,7 @@ export function MatchGoalsPanel({ match }: { match: MatchDetail }) {
     setScorerId('');
     setAssisterId('');
     setCreditedSide('Home');
+    setKnownGoalIds(null);
   }
 
   function onScorerPicked(memberId: string) {
@@ -220,6 +241,7 @@ export function MatchGoalsPanel({ match }: { match: MatchDetail }) {
                       onClick={() => {
                         setPendingRemoveId(null);
                         setEditingGoalId(goal.goalId);
+                        setKnownGoalIds(null);
                         setScorerId(goal.scorerMemberId);
                         setCreditedSide(goal.creditedSide);
                         setAssisterId(goal.assisterMemberId ?? '');
@@ -233,6 +255,10 @@ export function MatchGoalsPanel({ match }: { match: MatchDetail }) {
                       className="ds-btn ds-btn--ghost"
                       disabled={busy}
                       onClick={() => {
+                        // A scorer left over from a correction has no seen goals.
+                        if (editingGoalId !== null) {
+                          resetCreateForm();
+                        }
                         setEditingGoalId(null);
                         setPendingRemoveId(goal.goalId);
                       }}
@@ -331,14 +357,28 @@ export function MatchGoalsPanel({ match }: { match: MatchDetail }) {
           submitLabel={t('goals.addAction')}
           pendingLabel={t('goals.adding')}
           showOwnGoalHint={isOwnGoalDraft}
-          onScorerChange={onScorerPicked}
+          onScorerChange={(memberId) => {
+            onScorerPicked(memberId);
+            setKnownGoalIds((known) =>
+              memberId.length === 0 ? null : (known ?? goalIds(goals)),
+            );
+          }}
           onCreditedSideChange={setCreditedSide}
           onAssisterChange={setAssisterId}
-          onSubmit={(request) => createMutation.mutate(request)}
+          onSubmit={(request) =>
+            createMutation.mutate({
+              ...request,
+              knownGoalIds: knownGoalIds ?? goalIds(goals),
+            })
+          }
         />
       )}
     </section>
   );
+}
+
+function goalIds(goals: RecordedGoal[]): string[] {
+  return goals.map((goal) => goal.goalId);
 }
 
 function GoalForm({
@@ -368,7 +408,7 @@ function GoalForm({
   onCreditedSideChange: (side: MatchSide) => void;
   onAssisterChange: (memberId: string) => void;
   onCancel?: () => void;
-  onSubmit: (request: RecordGoalRequest) => void;
+  onSubmit: (request: CorrectRecordedGoalRequest) => void;
 }) {
   const { t } = useTranslation('matches');
   const { t: tc } = useTranslation('common');

@@ -84,7 +84,7 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
 
         using (var goal = await client.PostAsJsonAsync(
             RecordedGoalsUri(seed.MatchId),
-            new RecordGoalRequest(seed.DupontId.Value, Side.Home, seed.MartinId.Value),
+            new RecordGoalRequest(seed.DupontId.Value, Side.Home, [], seed.MartinId.Value),
             HostJson.Options))
         {
             goal.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -383,6 +383,58 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
 
         current.StatusCode.Should().Be(HttpStatusCode.NoContent);
         (await ReloadAsync(factory, seed.MatchId)).Status.Should().Be(MatchStatus.Finished);
+    }
+
+    [IntegrationFact]
+    public async Task Goal_is_refused_when_the_match_holds_one_the_caller_has_not_seenAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var seed = await SeedLiveMatchWithSheetAsync(factory);
+        using var client = factory.CreateClient();
+        var seeded = (await ReloadAsync(factory, seed.MatchId)).RecordedGoals.Single().Id.Value;
+        var unaware = new RecordGoalRequest(seed.DupontId.Value, Side.Home, [seeded]);
+        using var first = await client.PostAsJsonAsync(RecordedGoalsUri(seed.MatchId), unaware, HostJson.Options);
+        first.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        using var refused = await client.PostAsJsonAsync(RecordedGoalsUri(seed.MatchId), unaware, HostJson.Options);
+
+        refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await refused.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem).Should().Be(ApplicationErrorCodes.RecordedGoalsChanged);
+        var stored = (await ReloadAsync(factory, seed.MatchId)).RecordedGoals;
+        stored.Should().HaveCount(2);
+
+        // A second goal by the same scorer is accepted once the first one has been seen.
+        // The other listed identity stands for a goal removed in the meantime.
+        using var second = await client.PostAsJsonAsync(
+            RecordedGoalsUri(seed.MatchId),
+            new RecordGoalRequest(seed.DupontId.Value, Side.Home, [.. stored.Select(goal => goal.Id.Value), Guid.NewGuid()]),
+            HostJson.Options);
+        second.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await ReloadAsync(factory, seed.MatchId)).RecordedGoals.Should().HaveCount(3);
+    }
+
+    [IntegrationFact]
+    public async Task Concurrent_goals_from_the_same_list_are_recorded_only_onceAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var seed = await SeedLiveMatchWithSheetAsync(factory);
+        using var client = factory.CreateClient();
+        var seeded = (await ReloadAsync(factory, seed.MatchId)).RecordedGoals.Single().Id.Value;
+        var request = new RecordGoalRequest(seed.DupontId.Value, Side.Home, [seeded]);
+
+        var responses = await Task.WhenAll(
+            client.PostAsJsonAsync(RecordedGoalsUri(seed.MatchId), request, HostJson.Options),
+            client.PostAsJsonAsync(RecordedGoalsUri(seed.MatchId), request, HostJson.Options));
+
+        responses.Select(response => response.StatusCode).Should()
+            .BeEquivalentTo([HttpStatusCode.NoContent, HttpStatusCode.Conflict]);
+        foreach (var response in responses)
+        {
+            response.Dispose();
+        }
+
+        (await ReloadAsync(factory, seed.MatchId)).RecordedGoals.Should().HaveCount(2);
     }
 
     private static Uri StartUri(MatchId matchId) =>
