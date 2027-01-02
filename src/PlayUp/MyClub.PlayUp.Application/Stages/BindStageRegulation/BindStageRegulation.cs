@@ -29,7 +29,7 @@ public static class BindStageRegulation
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(clock);
 
-        StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition, stage.Capabilities.CanEditStructure);
+        CompetitionStageGuard.EnsureStagesWritable(competition, stage.Capabilities.CanEditStructure);
 
         var parts = ResolveParts(scope);
         foreach (var part in parts)

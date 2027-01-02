@@ -109,6 +109,7 @@ export {
 export {
   PanelHead,
   type PanelHeadDensity,
+  type PanelHeadDisclosure,
   type PanelHeadMetaVariant,
   type PanelHeadTitleStyle,
 } from './components/PanelHead';

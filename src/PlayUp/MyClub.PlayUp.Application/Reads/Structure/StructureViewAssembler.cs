@@ -541,7 +541,10 @@ public static partial class StructureViewAssembler
         return capabilities.CanRenameDisplayName ? BuildExploitationStageActions(stage) : [];
     }
 
-    /// <summary>Draft — full form while the competition is still in construction; operational mirror once it is live.</summary>
+    /// <summary>
+    /// Draft — full form while the competition is still in construction; once it is live, operational authoring
+    /// and the phase regulation.
+    /// </summary>
     private static List<string> BuildDraftStageActions(
         Competition competition,
         Stage stage,
@@ -551,10 +554,13 @@ public static partial class StructureViewAssembler
     {
         if (competition.Status is CompetitionStatus.Running or CompetitionStatus.Suspended)
         {
-            return BuildOperationalAuthoringActions(stage, draws, competitionStages, attachedMatches);
+            var liveActions = BuildOperationalAuthoringActions(stage, draws, competitionStages, attachedMatches);
+            AppendRegulationActions(liveActions, stage);
+            return liveActions;
         }
 
-        var actions = new List<string> { ActionRenameStage, ActionReplaceMatchRules, ActionBindToCompetition };
+        var actions = new List<string> { ActionRenameStage };
+        AppendRegulationActions(actions, stage);
 
         if (StageClassification.IsClassifyingPhase(stage))
         {
@@ -567,27 +573,7 @@ public static partial class StructureViewAssembler
             actions.Add(ActionReplaceFinalRankingRules);
         }
 
-        if (stage.Regulation.StandingRules is not null
-            && !StageClassification.IsNonClassifyingPhase(stage))
-        {
-            actions.Add(ActionReplaceStandingRules);
-        }
-
-        if (StageNeedsDrawRulesAction(stage))
-        {
-            actions.Add(ActionReplaceDrawRules);
-        }
-
         actions.Add(ActionReplaceManualEntries);
-
-        if (StageNeedsTieFormatAction(stage))
-        {
-            actions.Add(ActionReplaceDefaultTieFormat);
-            if (stage.Rounds.Count > 0)
-            {
-                actions.Add(ActionReplaceRoundTieFormat);
-            }
-        }
 
         var format = StructureSkeleton.InferFormat(stage);
 
@@ -640,6 +626,33 @@ public static partial class StructureViewAssembler
         return actions;
     }
 
+    /// <summary>Match, tie, draw and standing rules of a Draft phase.</summary>
+    private static void AppendRegulationActions(List<string> actions, Stage stage)
+    {
+        actions.Add(ActionReplaceMatchRules);
+        actions.Add(ActionBindToCompetition);
+
+        if (stage.Regulation.StandingRules is not null
+            && !StageClassification.IsNonClassifyingPhase(stage))
+        {
+            actions.Add(ActionReplaceStandingRules);
+        }
+
+        if (StageNeedsDrawRulesAction(stage))
+        {
+            actions.Add(ActionReplaceDrawRules);
+        }
+
+        if (StageNeedsTieFormatAction(stage))
+        {
+            actions.Add(ActionReplaceDefaultTieFormat);
+            if (stage.Rounds.Count > 0)
+            {
+                actions.Add(ActionReplaceRoundTieFormat);
+            }
+        }
+    }
+
     /// <summary>Ready — operational edits only when no production is attached; form is frozen.</summary>
     private static List<string> BuildReadyStageActions(Stage stage,
         StageDraws draws,
@@ -649,7 +662,7 @@ public static partial class StructureViewAssembler
 
     /// <summary>
     /// Rename plus the Ready operational authoring set.
-    /// Draft phases under a live competition use the same set when they are not orphans.
+    /// Draft phases under a live competition add their regulation actions to it.
     /// </summary>
     private static List<string> BuildOperationalAuthoringActions(
         Stage stage,

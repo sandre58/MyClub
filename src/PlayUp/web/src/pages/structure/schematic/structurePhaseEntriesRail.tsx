@@ -4,7 +4,11 @@ import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FoldableTeamList } from './FoldableTeamList';
 import { resolutionOccupantNeedsBadge } from '../../../model/structure/resolution/structureResolutionOccupants';
-import { Button, Tooltip } from '@myclub/design-system';
+import {
+  Button,
+  Tooltip,
+  type PanelHeadDisclosure,
+} from '@myclub/design-system';
 import {
   EmptySelectionIcon,
   PencilIcon,
@@ -199,6 +203,7 @@ export function RootEntriesRail({
   teamReasonsByFeedKey,
   onViewPlace,
   suppressRuntimeEmptyPresentation = false,
+  renderHead,
 }: {
   stage: StructureStageHubSummary;
   entries: readonly StructureEntry[];
@@ -221,6 +226,8 @@ export function RootEntriesRail({
   onViewPlace?: (slotKey: string) => void;
   /** Runtime empty / undetermined rendered by Composition band header zone. */
   suppressRuntimeEmptyPresentation?: boolean;
+  /** Composition band section head, rendered above the teams. */
+  renderHead?: (disclosure?: PanelHeadDisclosure) => ReactNode;
 }) {
   const { t } = useTranslation(['structure', 'teams']);
   const cascade = useStructureCascadeReplace();
@@ -397,116 +404,134 @@ export function RootEntriesRail({
           : soft
             ? 'structure-entries--soft'
             : null;
+    const bandClass = [
+      'structure-entries',
+      'structure-entries--composition-band',
+      runtimeMode ? 'structure-entries--engaged-pool' : null,
+      bandStateClass,
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    if (compositionTeamRows && compositionTeamRows.length > 0) {
+      return (
+        <FoldableTeamList
+          key={stage.stageId}
+          count={compositionTeamRows.length}
+          openByDefault={compositionTeamRows.some(
+            (row) =>
+              (row.entry != null && needsAction(row.entry)) ||
+              (row.kind === 'inbound' &&
+                teamReasonsByFeedKey?.has(row.rule.key)),
+          )}
+          className={teamListClass}
+          wrapperClassName={bandClass}
+          renderHead={renderHead}
+        >
+          {compositionTeamRows.map((row) => {
+            if (row.kind === 'inbound') {
+              const showUnplacedOpacity = qualifierSeatShowUnplacedOpacity(
+                formatKind ?? stage.formatKind,
+                row.seat,
+                row.entry,
+              );
+              return (
+                <li
+                  key={row.key}
+                  className={[
+                    'structure-entries__team',
+                    'structure-entries__team--line',
+                    'structure-entries__team--inbound',
+                    'structure-composition-qualifiers__rule-line--after',
+                    showUnplacedOpacity
+                      ? 'structure-composition-qualifiers__rule-line--unplaced'
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  <CompositionQualifierRuleRow
+                    rule={row.rule}
+                    seat={row.seat}
+                    entry={row.entry}
+                    inboundRule={inboundRulesByFeedKey.get(row.rule.key)}
+                    schematic={schematic}
+                    entryPlaceProjections={placeProjections}
+                    listedResolution={
+                      row.entry
+                        ? lookupListedResolutionOccupant(
+                            resolutionIndex,
+                            row.entry.entryId,
+                          )
+                        : null
+                    }
+                    onReplace={cascade?.requestReplace}
+                    onRelease={release?.requestRelease}
+                    destinationStageId={stage.stageId}
+                    blockedReasons={teamReasonsByFeedKey?.get(row.rule.key)}
+                    onViewPlace={onViewPlace}
+                    sourcePhaseName={row.sourcePhaseName}
+                    sourcePhaseFormatKind={row.sourcePhaseFormatKind}
+                  />
+                </li>
+              );
+            }
+            return renderTeamCell(row.entry, row.provenance);
+          })}
+        </FoldableTeamList>
+      );
+    }
+
+    if (!engagedPoolUndetermined && composed.length > 0) {
+      return (
+        <FoldableTeamList
+          key={stage.stageId}
+          count={composed.length}
+          openByDefault={composed.some(needsAction)}
+          className={teamListClass}
+          wrapperClassName={bandClass}
+          renderHead={renderHead}
+        >
+          {composed.map((entry) => renderTeamCell(entry))}
+        </FoldableTeamList>
+      );
+    }
+
     return (
-      <div
-        className={[
-          'structure-entries',
-          'structure-entries--composition-band',
-          runtimeMode ? 'structure-entries--engaged-pool' : null,
-          bandStateClass,
-        ]
-          .filter(Boolean)
-          .join(' ')}
-      >
-        {compositionTeamRows && compositionTeamRows.length > 0 ? (
-          <FoldableTeamList
-            key={stage.stageId}
-            count={compositionTeamRows.length}
-            openByDefault={compositionTeamRows.some(
-              (row) =>
-                (row.entry != null && needsAction(row.entry)) ||
-                (row.kind === 'inbound' &&
-                  teamReasonsByFeedKey?.has(row.rule.key)),
-            )}
-            className={teamListClass}
-          >
-            {compositionTeamRows.map((row) => {
-              if (row.kind === 'inbound') {
-                const showUnplacedOpacity = qualifierSeatShowUnplacedOpacity(
-                  formatKind ?? stage.formatKind,
-                  row.seat,
-                  row.entry,
-                );
-                return (
-                  <li
-                    key={row.key}
-                    className={[
-                      'structure-entries__team',
-                      'structure-entries__team--line',
-                      'structure-entries__team--inbound',
-                      'structure-composition-qualifiers__rule-line--after',
-                      showUnplacedOpacity
-                        ? 'structure-composition-qualifiers__rule-line--unplaced'
-                        : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                  >
-                    <CompositionQualifierRuleRow
-                      rule={row.rule}
-                      seat={row.seat}
-                      entry={row.entry}
-                      inboundRule={inboundRulesByFeedKey.get(row.rule.key)}
-                      schematic={schematic}
-                      entryPlaceProjections={placeProjections}
-                      listedResolution={
-                        row.entry
-                          ? lookupListedResolutionOccupant(
-                              resolutionIndex,
-                              row.entry.entryId,
-                            )
-                          : null
-                      }
-                      onReplace={cascade?.requestReplace}
-                      onRelease={release?.requestRelease}
-                      destinationStageId={stage.stageId}
-                      blockedReasons={teamReasonsByFeedKey?.get(row.rule.key)}
-                      onViewPlace={onViewPlace}
-                      sourcePhaseName={row.sourcePhaseName}
-                      sourcePhaseFormatKind={row.sourcePhaseFormatKind}
-                    />
-                  </li>
-                );
-              }
-              return renderTeamCell(row.entry, row.provenance);
-            })}
-          </FoldableTeamList>
-        ) : engagedPoolUndetermined ? (
-          suppressRuntimeEmptyPresentation ? null : (
+      <>
+        {renderHead?.()}
+        <div className={bandClass}>
+          {engagedPoolUndetermined ? (
+            suppressRuntimeEmptyPresentation ? null : (
+              <EmptyState
+                variant="idle"
+                icon={<EmptySelectionIcon size="lg" />}
+              >
+                <p className="structure-entries__engaged-undetermined-title">
+                  {t('composition.tile.engagedPoolUndeterminedTitle')}
+                </p>
+                <p className="structure-entries__engaged-undetermined-body">
+                  {t('composition.tile.engagedPoolUndeterminedBody')}
+                </p>
+              </EmptyState>
+            )
+          ) : previewNames.length > 0 ? (
+            <p className="structure-entries__preview" role="status">
+              {previewNames.join(' · ')}
+            </p>
+          ) : ineligible > 0 ? (
+            <p className="structure-entries__anomaly" role="status">
+              {t('entries.ineligibleOverlay', { count: ineligible })}
+            </p>
+          ) : suppressRuntimeEmptyPresentation && runtimeMode ? null : (
             <EmptyState variant="idle" icon={<EmptySelectionIcon size="lg" />}>
-              <p className="structure-entries__engaged-undetermined-title">
-                {t('composition.tile.engagedPoolUndeterminedTitle')}
-              </p>
-              <p className="structure-entries__engaged-undetermined-body">
-                {t('composition.tile.engagedPoolUndeterminedBody')}
-              </p>
+              {runtimeMode
+                ? t('composition.tile.engagedPoolEmpty')
+                : t('entries.emptyCompositionExtra')}
             </EmptyState>
-          )
-        ) : composed.length > 0 ? (
-          <FoldableTeamList
-            key={stage.stageId}
-            count={composed.length}
-            openByDefault={composed.some(needsAction)}
-            className={teamListClass}
-          >
-            {composed.map((entry) => renderTeamCell(entry))}
-          </FoldableTeamList>
-        ) : previewNames.length > 0 ? (
-          <p className="structure-entries__preview" role="status">
-            {previewNames.join(' · ')}
-          </p>
-        ) : ineligible > 0 ? (
-          <p className="structure-entries__anomaly" role="status">
-            {t('entries.ineligibleOverlay', { count: ineligible })}
-          </p>
-        ) : suppressRuntimeEmptyPresentation && runtimeMode ? null : (
-          <EmptyState variant="idle" icon={<EmptySelectionIcon size="lg" />}>
-            {runtimeMode
-              ? t('composition.tile.engagedPoolEmpty')
-              : t('entries.emptyCompositionExtra')}
-          </EmptyState>
-        )}
-      </div>
+          )}
+        </div>
+      </>
     );
   }
 

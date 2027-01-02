@@ -18,6 +18,7 @@ import {
   BackLink,
   EmptyState,
   GradientSeparator,
+  PanelHead,
   PendingLabel,
 } from '@myclub/design-system';
 import { EntryCell } from '../playup-ui/components/EntryCell';
@@ -284,6 +285,7 @@ export function FoundationsPlayground() {
   useThemeRoot();
   const [grayscale, setGrayscale] = useState(false);
   const [density, setDensity] = useState<Density>('standard');
+  const [panelOpen, setPanelOpen] = useState(true);
 
   return (
     <div
@@ -541,6 +543,27 @@ export function FoundationsPlayground() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section className="ds-section" aria-labelledby="section-panel-head">
+          <p className="ds-section__kicker">C — Surfaces</p>
+          <h2 id="section-panel-head" className="ds-heading">
+            En-tête qui replie son contenu
+          </h2>
+          <PanelHead
+            density="inset"
+            titleStyle="section"
+            title="Équipes"
+            disclosure={{
+              open: panelOpen,
+              controlsId: 'ds-panel-head-sample',
+              count: 12,
+              onToggle: () => setPanelOpen(!panelOpen),
+            }}
+          />
+          <p id="ds-panel-head-sample" className="ds-meta" hidden={!panelOpen}>
+            Douze équipes inscrites.
+          </p>
         </section>
 
         <section

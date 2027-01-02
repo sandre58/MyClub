@@ -81,6 +81,7 @@ type BandCase = {
   showCompositionDrawSection?: boolean;
   teamsRuntimePresentation?: BandProps['teams']['presentation'];
   teamsHasListContent?: boolean;
+  teamsCanCompose?: boolean;
   placementOperationalProps?: StructurePlacementOperationalSectionProps;
   showPlacementBlock?: boolean;
   showDrawCta?: boolean;
@@ -130,8 +131,8 @@ function renderBand(values: BandCase = {}) {
       placeProjections: new Map(),
       hasListContent: values.teamsHasListContent ?? false,
       presentation: values.teamsRuntimePresentation ?? { kind: 'list' },
-      canCompose: false,
-      composeActionLabel: '',
+      canCompose: values.teamsCanCompose ?? false,
+      composeActionLabel: values.teamsCanCompose ? 'Modifier les équipes' : '',
     },
     operations: {
       placement: values.placementOperationalProps ?? null,
@@ -414,13 +415,38 @@ describe('StructurePhaseCompositionBand', () => {
       expect(line).toBeVisible();
       expect(line).toHaveTextContent('10/12 matchs');
       expect(line.closest('#rail-entries')).not.toBeNull();
-      const fold = screen.getByRole('button', { name: /Voir les 9 équipes|9/ });
+      const fold = screen.getByRole('button', { name: 'Équipes 9' });
       expect(fold).toHaveAttribute('aria-expanded', 'false');
+      const list = document.getElementById(
+        fold.getAttribute('aria-controls')!,
+      )!;
+      expect(list).not.toBeVisible();
       expect(
-        line.compareDocumentPosition(fold) & Node.DOCUMENT_POSITION_FOLLOWING,
+        line.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     },
   );
+
+  it('keeps the header action available while the teams are folded', () => {
+    renderBand({
+      showTeamsSection: true,
+      teamsHasListContent: true,
+      teamsCanCompose: true,
+      stage: {
+        ...baseStage,
+        manualEntryIds: manyEntries.map((entry) => entry.entryId),
+      },
+      entries: manyEntries,
+    });
+
+    expect(screen.getByRole('button', { name: 'Équipes 9' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Modifier les équipes' }),
+    ).toBeVisible();
+  });
 
   it('keeps the qualifiers section as the alert target without making it focusable', () => {
     renderBand({ showQualifiers: true, stage: waitingStage });

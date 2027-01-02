@@ -454,7 +454,7 @@
       "Draft": {
         "lead": "Brouillon",
         "detail": "Complétez la structure, puis marquez la phase comme prête. Structure validée : le placement et les opérations sportives restent possibles ensuite.",
-        "detailUnderLiveCompetition": "La compétition est engagée. Cette phase reste en brouillon : le placement et les opérations sportives restent possibles."
+        "detailUnderLiveCompetition": "La compétition est engagée. Cette phase reste en brouillon : ses règles restent modifiables, et le placement et les opérations sportives restent possibles."
       },
       "Ready": {
         "lead": "Prête",
@@ -1105,9 +1105,6 @@
     "sectionAffectation": "Équipes"
   },
   "entries": {
-    "showTeams_one": "Voir {{count}} équipe",
-    "showTeams_other": "Voir les {{count}} équipes",
-    "hideTeams": "Masquer les équipes",
     "originAffectation": "Équipes",
     "ineligibleOverlay_one": "{{count}} équipe plus éligible",
     "ineligibleOverlay_other": "{{count}} équipes plus éligibles",

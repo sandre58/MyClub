@@ -74,7 +74,7 @@ const DRAFT_DETAIL_KEY = 'lifecycle.state.Draft.detail';
 const DRAFT_DETAIL_LIVE_KEY =
   'lifecycle.state.Draft.detailUnderLiveCompetition';
 
-/** Running or Suspended competition: Draft copy stays on operational authoring. */
+/** Running or Suspended competition: Draft copy names the phase rules and operational authoring. */
 export function isLiveCompetitionForDraftCopy(
   status: CompetitionStatus | null | undefined,
 ): boolean {
