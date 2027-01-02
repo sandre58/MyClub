@@ -309,4 +309,23 @@ describe('HomePage', () => {
       }),
     ).toBeDisabled();
   });
+
+  it('refreshes the competition list after a creation', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchCompetitions).mockResolvedValue([]);
+    vi.mocked(createCompetition).mockResolvedValue(createdSummary());
+
+    renderHomePage();
+
+    await user.click(
+      await screen.findByRole('button', { name: /Créer une compétition/i }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByRole('textbox', { name: /Nom/i }), 'X');
+    expect(fetchCompetitions).toHaveBeenCalledTimes(1);
+    await user.click(within(dialog).getByRole('button', { name: /^Créer$/i }));
+
+    expect(await screen.findByText('Structure route')).toBeInTheDocument();
+    expect(fetchCompetitions).toHaveBeenCalledTimes(2);
+  });
 });

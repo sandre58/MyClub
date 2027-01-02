@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { queryKeys } from '../../queryKeys';
 import {
+  forgetOtherMatchReads,
   invalidateAfterMatchMutation,
   matchMutationQueryKeys,
   type MatchMutationTarget,
@@ -56,5 +57,44 @@ describe('matchInvalidation', () => {
     await invalidateAfterMatchMutation(queryClient, target);
 
     expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops the schematics that are not on screen', async () => {
+    const queryClient = new QueryClient();
+    const shown = queryKeys.stages.schematic('shown');
+    const hidden = queryKeys.stages.schematic('hidden');
+    queryClient.setQueryData(shown, {});
+    queryClient.setQueryData(hidden, {});
+    new QueryObserver(queryClient, {
+      queryKey: shown,
+      queryFn: () => Promise.resolve({}),
+      staleTime: Infinity,
+    }).subscribe(() => undefined);
+
+    await invalidateAfterMatchMutation(queryClient, target);
+
+    expect(queryClient.getQueryData(shown)).toBeDefined();
+    expect(queryClient.getQueryData(hidden)).toBeUndefined();
+  });
+
+  it('forgets only the match reads that are not on screen', () => {
+    const queryClient = new QueryClient();
+    const shown = queryKeys.matches.detail('shown');
+    const hidden = queryKeys.matches.detail('hidden');
+    const structure = queryKeys.competitions.structure(target.competitionId);
+    for (const queryKey of [shown, hidden, structure]) {
+      queryClient.setQueryData(queryKey, {});
+    }
+    new QueryObserver(queryClient, {
+      queryKey: shown,
+      queryFn: () => Promise.resolve({}),
+      staleTime: Infinity,
+    }).subscribe(() => undefined);
+
+    forgetOtherMatchReads(queryClient);
+
+    expect(queryClient.getQueryData(shown)).toBeDefined();
+    expect(queryClient.getQueryData(hidden)).toBeUndefined();
+    expect(queryClient.getQueryData(structure)).toBeDefined();
   });
 });

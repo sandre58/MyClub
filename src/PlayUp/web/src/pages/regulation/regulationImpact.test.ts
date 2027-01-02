@@ -307,4 +307,21 @@ describe('regulationImpact', () => {
       ),
     ).toBe(true);
   });
+
+  it('flags runningIgnored when a stage is Suspended', () => {
+    const preview = buildRegulationImpactPreview(
+      form({ durationPerPeriod: 40 }),
+      {
+        regulation: seed,
+        stages: [
+          boundStage('1', {
+            status: 'Suspended',
+            receivesCompetitionDefaults: false,
+          }),
+        ],
+        status: 'Draft',
+      },
+    );
+    expect(preview.runningIgnored).toBe(true);
+  });
 });
