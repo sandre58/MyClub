@@ -165,4 +165,16 @@ describe('attentionPartition', () => {
     ];
     expect(presentableAttentionCount(wire)).toBe(2);
   });
+
+  it('dedupeAttentionSituations keeps one source on different targets', () => {
+    const base = situation('QualificationPending');
+    const otherId = { ...base, targetId: 'comp-2' };
+    const otherType = { ...base, targetType: 'Stage' };
+
+    expect(dedupeAttentionSituations([base, otherId, otherType])).toEqual([
+      base,
+      otherId,
+      otherType,
+    ]);
+  });
 });

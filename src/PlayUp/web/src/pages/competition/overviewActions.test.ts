@@ -3,7 +3,10 @@ import {
   overviewActionKey,
   resolveOverviewActionIntent,
 } from './overviewActions';
-import { applyProgressionOutcome } from '../../api';
+import {
+  applyProgressionOutcome,
+  materializeCupFromOccupiedSlots,
+} from '../../api';
 import { overviewIds, overviewView } from '../../test/overviewFixtures';
 import { situationHref } from '../../shell/situationRoutes';
 
@@ -14,6 +17,7 @@ vi.mock('../../api', async (importOriginal) => {
   return {
     ...actual,
     applyProgressionOutcome: vi.fn(),
+    materializeCupFromOccupiedSlots: vi.fn(),
   };
 });
 
@@ -103,6 +107,22 @@ describe('resolveOverviewActionIntent', () => {
       overviewView(),
     );
     expect(intent.kind).toBe('execute');
+  });
+
+  it('plans the entire round when materializing from occupied slots', async () => {
+    const intent = resolveOverviewActionIntent(
+      { code: 'MaterializeFromOccupiedSlots', guaranteed: false, stageId },
+      overviewView(),
+    );
+    if (intent.kind !== 'execute') {
+      throw new Error('expected an executable intent');
+    }
+
+    await intent.run();
+
+    expect(materializeCupFromOccupiedSlots).toHaveBeenCalledWith(stageId, {
+      planEntireRound: true,
+    });
   });
 
   it('opens Swiss preview when GenerateNextRound has stageId', () => {

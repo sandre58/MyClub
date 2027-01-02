@@ -6,6 +6,10 @@ import {
   incompleteIntentReason,
   intentFromApi,
   isIntentComplete,
+  ordinalRank,
+  pathToSingletonIntent,
+  summarizeIntentWho,
+  summarizeIntentWhoParts,
   countUnmappedPlaceSlots,
   fillEmptyPlaceSlotKeys,
   resizeDestinationSlotKeys,
@@ -437,5 +441,110 @@ describe('qualification Place destinationSlotKeys', () => {
     draft.destinationGroupIds = ['grp-a'];
     draft.targetKind = 'population';
     expect(syncPlaceSlotKeys(draft, groups).destinationGroupIds).toEqual([]);
+  });
+});
+
+describe('qualification single rank and points condition', () => {
+  it('accepts a single-rank rule within declared capacities', () => {
+    const draft = emptyQualIntent('dest');
+    draft.positionFrom = '2';
+    draft.positionTo = '2';
+
+    expect(
+      incompleteIntentReason(draft, heterogeneousCapacityGroups),
+    ).toBeNull();
+  });
+
+  it('accepts minimum points of 0 and rejects a negative value', () => {
+    const draft = emptyQualIntent('dest');
+    draft.conditionKind = 'points';
+    draft.minimumPoints = '0';
+    expect(incompleteIntentReason(draft, groups)).toBeNull();
+
+    draft.minimumPoints = '-1';
+    expect(incompleteIntentReason(draft, groups)).toBe('Points');
+  });
+
+  it('keeps minimum points of 0 when reading intents and paths', () => {
+    const fromIntent = intentFromApi({
+      intentId: 'i1',
+      order: 1,
+      sourceKind: 'Overall',
+      positionFrom: 1,
+      positionTo: 1,
+      destinationStageId: 'peer',
+      minimumPoints: 0,
+    });
+    const fromPath = pathToSingletonIntent({
+      rankingScope: 'Overall',
+      selectionValue: 1,
+      destinationStageId: 'peer',
+      destinationSlotKey: '',
+      minimumPoints: 0,
+    } as import('../../../types').StructureQualificationPath);
+
+    for (const draft of [fromIntent, fromPath]) {
+      expect(draft.conditionKind).toBe('points');
+      expect(draft.minimumPoints).toBe('0');
+    }
+  });
+});
+
+describe('qualification summaries', () => {
+  const t = (key: string, options?: Record<string, unknown>) =>
+    `${key.replace('qualification.summary.', '')} ${JSON.stringify(options ?? {})}`;
+
+  it.each([
+    [1, 'en', '1st'],
+    [2, 'en', '2nd'],
+    [3, 'en', '3rd'],
+    [4, 'en', '4th'],
+    [11, 'en', '11th'],
+    [12, 'en', '12th'],
+    [13, 'en', '13th'],
+    [21, 'en', '21st'],
+    [111, 'en', '111th'],
+    [1, 'fr', '1er'],
+    [2, 'fr', '2e'],
+    [21, 'fr', '21e'],
+  ])('writes the ordinal of %i in %s', (n, locale, expected) => {
+    expect(ordinalRank(n, locale)).toBe(expected);
+  });
+
+  it.each([
+    ['1', '1', 'acrossBest {"place":"3rd"}'],
+    ['2', '2', 'acrossNth {"rank":"2nd","place":"3rd"}'],
+    ['1', '2', 'acrossRange {"from":"1st","to":"2nd","place":"3rd"}'],
+  ])('summarizes ranks %s to %s across groups', (from, to, expected) => {
+    const draft = emptyQualIntent('dest');
+    draft.sourceKind = 'AcrossGroups';
+    draft.acrossGroupsPosition = '3';
+    draft.positionFrom = from;
+    draft.positionTo = to;
+
+    expect(summarizeIntentWho(draft, 'en', t)).toBe(expected);
+  });
+
+  it('adds the points condition, including 0 points', () => {
+    const draft = emptyQualIntent('dest');
+    draft.sourceKind = 'Overall';
+    draft.conditionKind = 'points';
+    draft.minimumPoints = '0';
+
+    expect(summarizeIntentWho(draft, 'en', t)).toBe(
+      `withPoints ${JSON.stringify({ who: 'overall {"rank":"1st"}', points: 0 })}`,
+    );
+  });
+
+  it.each([
+    ['2', '2', '2nd'],
+    ['2', '3', 'selectionPair {"from":"2nd","to":"3rd"}'],
+    ['2', '4', 'selectionRange {"from":"2nd","to":"4th"}'],
+  ])('summarizes the selection %s to %s', (from, to, expected) => {
+    const draft = emptyQualIntent('dest');
+    draft.positionFrom = from;
+    draft.positionTo = to;
+
+    expect(summarizeIntentWhoParts(draft, 'en', t).selection).toBe(expected);
   });
 });
