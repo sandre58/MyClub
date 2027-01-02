@@ -59,7 +59,7 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
 
         using (var etLeg1 = await client.PostAsJsonAsync(
                    $"/api/matches/{legs.Leg1MatchId}/finish",
-                   new FinishMatchRequest(ResultType.Played, 1, 1, ExtraTimePlayed: true),
+                   new FinishMatchRequest(ResultType.Played, 1, 1, ExtraTimePlayed: true, ExpectedRunningScore: new RunningScoreRequest(0, 0)),
                    HostJson.Options))
         {
             etLeg1.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -70,7 +70,7 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
         // Aller (manche 1) : A domicile 2-0 B extérieur.
         using (var finishLeg1 = await client.PostAsJsonAsync(
                    $"/api/matches/{legs.Leg1MatchId}/finish",
-                   new FinishMatchRequest(ResultType.Played, 2, 0),
+                   new FinishMatchRequest(ResultType.Played, 2, 0, ExpectedRunningScore: new RunningScoreRequest(0, 0)),
                    HostJson.Options))
         {
             finishLeg1.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -108,7 +108,7 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
         // Retour (manche 2, côtés inversés) : B domicile 1-0 A — A perd la manche, agrégat 2-1 pour A.
         using (var finishLeg2 = await client.PostAsJsonAsync(
                    $"/api/matches/{legs.Leg2MatchId}/finish",
-                   new FinishMatchRequest(ResultType.Played, 1, 0),
+                   new FinishMatchRequest(ResultType.Played, 1, 0, ExpectedRunningScore: new RunningScoreRequest(0, 0)),
                    HostJson.Options))
         {
             finishLeg2.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -176,7 +176,8 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
                        AwayGoals: 0,
                        ExtraTimePlayed: true,
                        PenaltyShootoutHomeGoals: 5,
-                       PenaltyShootoutAwayGoals: 4),
+                       PenaltyShootoutAwayGoals: 4,
+                       ExpectedRunningScore: new RunningScoreRequest(0, 0)),
                    HostJson.Options))
         {
             finishLeg2.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -237,7 +238,8 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
                        AwayGoals: 0,
                        ExtraTimePlayed: true,
                        PenaltyShootoutHomeGoals: 4,
-                       PenaltyShootoutAwayGoals: 5),
+                       PenaltyShootoutAwayGoals: 5,
+                       ExpectedRunningScore: new RunningScoreRequest(0, 0)),
                    HostJson.Options))
         {
             finishLeg2.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -290,7 +292,8 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
                        AwayGoals: 0,
                        ExtraTimePlayed: true,
                        PenaltyShootoutHomeGoals: 5,
-                       PenaltyShootoutAwayGoals: 4),
+                       PenaltyShootoutAwayGoals: 4,
+                       ExpectedRunningScore: new RunningScoreRequest(0, 0)),
                    HostJson.Options))
         {
             finishLeg2.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -470,7 +473,7 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
 
         using var finish = await client.PostAsJsonAsync(
             $"/api/matches/{matchId}/finish",
-            new FinishMatchRequest(ResultType.Played, homeGoals, awayGoals),
+            new FinishMatchRequest(ResultType.Played, homeGoals, awayGoals, ExpectedRunningScore: new RunningScoreRequest(0, 0)),
             HostJson.Options);
         finish.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }

@@ -31,12 +31,13 @@ import {
 import {
   forgetOtherMatchReads,
   invalidateAfterMatchMutation,
+  isMatchConflict,
 } from './matchInvalidation';
 import { MatchResultForm } from './MatchResultForm';
 import { useMatchNotFoundHandler } from './matchNotFoundNavigation';
 import { formatKickoffParts } from './matchListMeta';
 import { MatchDisciplinaryPanel } from './MatchDisciplinaryPanel';
-import { adjustRunningScore } from './matchGoalsHelpers';
+import { adjustRunningScore, displayedRunningScore } from './matchGoalsHelpers';
 import { MatchGoalsPanel } from './MatchGoalsPanel';
 import { MatchSheetPanel } from './MatchSheetPanel';
 import { MatchSubstitutionsPanel } from './MatchSubstitutionsPanel';
@@ -99,10 +100,24 @@ function MatchDetailView({
     onError: onMatchNotFound,
   });
 
+  // A conflict reloads the match: the score or the status on screen is out of date.
+  const onScoreWriteError = (error: unknown) => {
+    onMatchNotFound(error);
+    if (isMatchConflict(error)) {
+      return invalidateAfterMatchMutation(queryClient, data);
+    }
+  };
+
   const runningScoreMutation = useMutation({
-    mutationFn: (score: MatchScore) => setRunningScore(data.matchId, score),
+    mutationFn: ({
+      score,
+      expected,
+    }: {
+      score: MatchScore;
+      expected: MatchScore;
+    }) => setRunningScore(data.matchId, score, expected),
     onSuccess: () => invalidateAfterMatchMutation(queryClient, data),
-    onError: onMatchNotFound,
+    onError: onScoreWriteError,
   });
 
   const refreshAfterResult = () => {
@@ -114,7 +129,7 @@ function MatchDetailView({
     mutationFn: (request: FinishMatchRequest) =>
       finishMatch(data.matchId, request),
     onSuccess: refreshAfterResult,
-    onError: onMatchNotFound,
+    onError: onScoreWriteError,
   });
 
   const [correcting, setCorrecting] = useState(false);
@@ -155,16 +170,15 @@ function MatchDetailView({
       data.status === 'Postponed' ||
       data.status === 'Live');
 
-  const runningPrefill: MatchScore = data.runningScore ?? {
-    homeGoals: 0,
-    awayGoals: 0,
-  };
+  const runningPrefill = displayedRunningScore(data);
 
   const kickoffParts = formatKickoffParts(data.scheduledAt, i18n.language);
+  const writeScore = (score: MatchScore) => {
+    finishMutation.reset();
+    runningScoreMutation.mutate({ score, expected: runningPrefill });
+  };
   const stepScore = (side: 'Home' | 'Away', delta: 1 | -1) =>
-    runningScoreMutation.mutate(
-      adjustRunningScore(data.runningScore, side, delta),
-    );
+    writeScore(adjustRunningScore(data.runningScore, side, delta));
 
   return (
     <div className="ds-page">
@@ -298,7 +312,7 @@ function MatchDetailView({
                 awayName={awayName}
                 defaultScore={runningPrefill}
                 pending={runningScoreMutation.isPending}
-                onSubmit={(score) => runningScoreMutation.mutate(score)}
+                onSubmit={writeScore}
               />
             </section>
           )}
@@ -332,7 +346,14 @@ function MatchDetailView({
                 submitLabel={t('detail.finish')}
                 pendingLabel={t('detail.finishing')}
                 hint={t('detail.finishHint')}
-                onSubmit={(request) => finishMutation.mutate(request)}
+                onSubmit={(request) => {
+                  runningScoreMutation.reset();
+                  finishMutation.mutate(
+                    data.status === 'Live'
+                      ? { ...request, expectedRunningScore: runningPrefill }
+                      : request,
+                  );
+                }}
               />
             </section>
           )}

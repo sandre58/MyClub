@@ -13,6 +13,8 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// </summary>
 /// <param name="HomeGoals">Current home goals (≥ 0).</param>
 /// <param name="AwayGoals">Current away goals (≥ 0).</param>
+/// <param name="ExpectedRunningScore">The running score the caller based this change on.</param>
 public sealed record SetRunningScoreRequest(
     [property: JsonRequired] int HomeGoals,
-    [property: JsonRequired] int AwayGoals);
+    [property: JsonRequired] int AwayGoals,
+    [property: JsonRequired] RunningScoreRequest ExpectedRunningScore);

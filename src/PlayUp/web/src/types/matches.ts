@@ -204,6 +204,8 @@ export interface FinishMatchRequest {
   extraTimePlayed: boolean;
   penaltyShootoutHomeGoals?: number | null;
   penaltyShootoutAwayGoals?: number | null;
+  /** Finish only: the live score on screen. Omitted when none is shown. */
+  expectedRunningScore?: MatchScore | null;
 }
 
 /** GET /api/competitions/{id}/matches-hub — Match Hub single load. */

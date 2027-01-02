@@ -76,7 +76,7 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
 
         using (var runningScore = await client.PutAsJsonAsync(
             RunningScoreUri(seed.MatchId),
-            new SetRunningScoreRequest(2, 0),
+            new SetRunningScoreRequest(2, 0, new RunningScoreRequest(0, 0)),
             HostJson.Options))
         {
             runningScore.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -135,12 +135,12 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var seed = await SeedLiveMatchWithSheetAsync(factory);
         using var client = factory.CreateClient();
-        using var set = await client.PutAsJsonAsync(RunningScoreUri(seed.MatchId), new SetRunningScoreRequest(2, 1), HostJson.Options);
+        using var set = await client.PutAsJsonAsync(RunningScoreUri(seed.MatchId), new SetRunningScoreRequest(2, 1, new RunningScoreRequest(0, 0)), HostJson.Options);
         set.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         using var response = await client.PutAsJsonAsync(
             RunningScoreUri(seed.MatchId),
-            new { homeGoals = 3, away = 1 },
+            new { homeGoals = 3, away = 1, expectedRunningScore = new { homeGoals = 2, awayGoals = 1 } },
             HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -220,7 +220,7 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
 
         using var response = await client.PutAsJsonAsync(
             RunningScoreUri(seed.MatchId),
-            new SetRunningScoreRequest(1, 0),
+            new SetRunningScoreRequest(1, 0, new RunningScoreRequest(0, 0)),
             HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -289,6 +289,100 @@ public sealed class MatchSheetEndpointTests(HostPostgresFixture fixture)
             p.MemberId == seed.DupontId.Value
             && p.CompositionStatus == CompositionStatus.Bench
             && p.JerseyNumber == 10);
+    }
+
+    [IntegrationFact]
+    public async Task Running_score_write_based_on_an_outdated_score_is_refusedAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var seed = await SeedLiveMatchWithSheetAsync(factory);
+        using var client = factory.CreateClient();
+        var expected = new RunningScoreRequest(0, 0);
+        using var homeGoal = await client.PutAsJsonAsync(
+            RunningScoreUri(seed.MatchId), new SetRunningScoreRequest(1, 0, expected), HostJson.Options);
+        homeGoal.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        using var awayGoal = await client.PutAsJsonAsync(
+            RunningScoreUri(seed.MatchId), new SetRunningScoreRequest(0, 1, expected), HostJson.Options);
+        using var sameAsStored = await client.PutAsJsonAsync(
+            RunningScoreUri(seed.MatchId), new SetRunningScoreRequest(1, 0, expected), HostJson.Options);
+
+        foreach (var refused in new[] { awayGoal, sameAsStored })
+        {
+            refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
+            var problem = await refused.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+            GetCode(problem).Should().Be(ApplicationErrorCodes.RunningScoreChanged);
+        }
+
+        (await ReloadAsync(factory, seed.MatchId)).RunningScore.Should().Be(new RunningScore(1, 0));
+    }
+
+    [IntegrationFact]
+    public async Task Concurrent_running_score_writes_from_the_same_score_apply_only_onceAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var seed = await SeedLiveMatchWithSheetAsync(factory);
+        using var client = factory.CreateClient();
+        var expected = new RunningScoreRequest(0, 0);
+
+        var responses = await Task.WhenAll(
+            client.PutAsJsonAsync(RunningScoreUri(seed.MatchId), new SetRunningScoreRequest(1, 0, expected), HostJson.Options),
+            client.PutAsJsonAsync(RunningScoreUri(seed.MatchId), new SetRunningScoreRequest(0, 1, expected), HostJson.Options));
+
+        responses.Select(response => response.StatusCode).Should()
+            .BeEquivalentTo([HttpStatusCode.NoContent, HttpStatusCode.Conflict]);
+        foreach (var response in responses)
+        {
+            response.Dispose();
+        }
+    }
+
+    [IntegrationFact]
+    public async Task Running_score_write_without_the_expected_score_returns_400Async()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var seed = await SeedLiveMatchWithSheetAsync(factory);
+        using var client = factory.CreateClient();
+
+        using var response = await client.PutAsJsonAsync(
+            RunningScoreUri(seed.MatchId), new { homeGoals = 1, awayGoals = 0 }, HostJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ReloadAsync(factory, seed.MatchId)).RunningScore.Should().Be(new RunningScore(0, 0));
+    }
+
+    [IntegrationFact]
+    public async Task Finish_based_on_an_outdated_running_score_is_refusedAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var seed = await SeedLiveMatchWithSheetAsync(factory);
+        using var client = factory.CreateClient();
+        var finishUri = new Uri($"/api/matches/{seed.MatchId.Value}/finish", UriKind.Relative);
+        using var goal = await client.PutAsJsonAsync(
+            RunningScoreUri(seed.MatchId),
+            new SetRunningScoreRequest(1, 0, new RunningScoreRequest(0, 0)),
+            HostJson.Options);
+        goal.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        using var outdated = await client.PostAsJsonAsync(
+            finishUri,
+            new FinishMatchRequest(ResultType.Played, 0, 0, ExpectedRunningScore: new RunningScoreRequest(0, 0)),
+            HostJson.Options);
+        using var unaware = await client.PostAsJsonAsync(
+            finishUri, new FinishMatchRequest(ResultType.Played, 0, 0), HostJson.Options);
+
+        outdated.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        unaware.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await ReloadAsync(factory, seed.MatchId)).Status.Should().Be(MatchStatus.Live);
+
+        // The result itself may still differ from the running score the caller saw.
+        using var current = await client.PostAsJsonAsync(
+            finishUri,
+            new FinishMatchRequest(ResultType.Played, 2, 0, ExpectedRunningScore: new RunningScoreRequest(1, 0)),
+            HostJson.Options);
+
+        current.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await ReloadAsync(factory, seed.MatchId)).Status.Should().Be(MatchStatus.Finished);
     }
 
     private static Uri StartUri(MatchId matchId) =>

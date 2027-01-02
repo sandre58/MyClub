@@ -151,7 +151,8 @@ internal sealed class CompetitionJourneyClient
     public async Task PlayAsync(Guid matchId, FinishMatchRequest result)
     {
         await PostAsync($"/api/matches/{matchId}/start");
-        await PostAsync($"/api/matches/{matchId}/finish", result, HttpStatusCode.NoContent);
+        var seen = result with { ExpectedRunningScore = new RunningScoreRequest(0, 0) };
+        await PostAsync($"/api/matches/{matchId}/finish", seen, HttpStatusCode.NoContent);
     }
 
     public Task CompleteStageAsync(Guid stageId) => PostAsync($"/api/stages/{stageId}/complete");
