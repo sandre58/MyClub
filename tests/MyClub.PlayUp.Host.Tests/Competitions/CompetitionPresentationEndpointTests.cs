@@ -131,7 +131,7 @@ public sealed class CompetitionPresentationEndpointTests(HostPostgresFixture fix
 
         await PostJsonExpectingAsync(factory, $"{competition}/presentation", new UpdateCompetitionPresentationRequest(null, null), HttpStatusCode.OK);
         await PostJsonExpectingAsync(factory, $"{competition}/schedule", new SetCompetitionScheduleRequest(null, null), HttpStatusCode.OK);
-        await PostJsonExpectingAsync(factory, entryPresentation, new UpdateEntryPresentationRequest("PSG", null, null, null), HttpStatusCode.OK);
+        await PostJsonExpectingAsync(factory, entryPresentation, new UpdateEntryPresentationRequest("PSG", null, null, null, kept.Participants.Entries.Single().PresentationVersion!), HttpStatusCode.OK);
 
         var cleared = await ReadStructureAsync(factory, competition);
         cleared.ShortName.Should().BeNull();

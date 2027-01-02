@@ -120,6 +120,7 @@ export interface UpdateEntryPresentationRequest {
   logoMediaId: string | null;
   primaryColor: string | null;
   secondaryColor: string | null;
+  expectedVersion: string;
 }
 
 /** POST .../entries/{entryId}/rename */

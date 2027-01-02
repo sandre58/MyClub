@@ -6,6 +6,7 @@
 
 using System.Security.Cryptography;
 using System.Text.Json;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Application;
@@ -42,6 +43,27 @@ public static class ContentVersion
                 AllowedTypes = regulation.DisciplinaryRules.AllowedTypes.Order()
             });
     }
+
+    /// <summary>
+    /// Gets the version of an entry presentation. The display name is not part of it.
+    /// </summary>
+    /// <param name="shortName">Abbreviated name.</param>
+    /// <param name="logoMediaId">Logo Media reference.</param>
+    /// <param name="primaryColor">Primary color.</param>
+    /// <param name="secondaryColor">Secondary color.</param>
+    public static string Of(
+        ShortName? shortName,
+        LogoMediaId? logoMediaId,
+        TeamColor? primaryColor,
+        TeamColor? secondaryColor) =>
+        Hash(
+            new
+            {
+                ShortName = shortName?.Value,
+                LogoMediaId = logoMediaId?.Value,
+                PrimaryColor = primaryColor?.Value,
+                SecondaryColor = secondaryColor?.Value
+            });
 
     private static string Hash<TContent>(TContent content) =>
         Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(content)));

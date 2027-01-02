@@ -126,6 +126,7 @@ internal static class CompetitionEndpoints
                         request.LogoMediaId,
                         request.PrimaryColor,
                         request.SecondaryColor,
+                        request.ExpectedVersion,
                         cancellationToken);
                 return Results.Ok(view);
             });

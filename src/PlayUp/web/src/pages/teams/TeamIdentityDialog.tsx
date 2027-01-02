@@ -15,6 +15,12 @@ import { ColorPicker } from '@myclub/design-system';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { useDiscardConfirm } from '@myclub/design-system';
 import { useSyncWhen } from '@myclub/design-system';
+import { queryKeys } from '../../queryKeys';
+import {
+  isContentStale,
+  isQueryFresh,
+  useServerDraft,
+} from '../../shell/useServerDraft';
 import { CheckIcon, PlusIcon } from '../../playup-ui/icons/contentIcons';
 import { CloseIcon } from '../../playup-ui/icons/shellIcons';
 import type { StructureEntry, StructureView } from '../../types';
@@ -209,6 +215,17 @@ function AddMode({
   );
 }
 
+function draftFromEntry(entry: StructureEntry | null) {
+  return {
+    name: entry?.displayName ?? '',
+    shortName: entry?.shortName ?? '',
+    logoMediaId: entry?.logoMediaId ?? null,
+    primaryColor: entry?.primaryColor ?? '',
+    secondaryColor: entry?.secondaryColor ?? '',
+    version: entry?.presentationVersion ?? '',
+  };
+}
+
 function EditMode({
   competitionId,
   entry,
@@ -225,33 +242,24 @@ function EditMode({
   const { t } = useTranslation('teams');
   const queryClient = useQueryClient();
   const formId = useId();
-  const [name, setName] = useState(entry?.displayName ?? '');
-  const [shortName, setShortName] = useState(entry?.shortName ?? '');
-  const [logoMediaId, setLogoMediaId] = useState<string | null>(
-    entry?.logoMediaId ?? null,
-  );
-  const [primaryColor, setPrimaryColor] = useState(entry?.primaryColor ?? '');
-  const [secondaryColor, setSecondaryColor] = useState(
-    entry?.secondaryColor ?? '',
-  );
+  const [baseline, setBaseline] = useState(() => draftFromEntry(entry));
+  const [name, setName] = useState(baseline.name);
+  const [shortName, setShortName] = useState(baseline.shortName);
+  const [logoMediaId, setLogoMediaId] = useState(baseline.logoMediaId);
+  const [primaryColor, setPrimaryColor] = useState(baseline.primaryColor);
+  const [secondaryColor, setSecondaryColor] = useState(baseline.secondaryColor);
   const [nameTouched, setNameTouched] = useState(false);
   const [shortNameTouched, setShortNameTouched] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-
-  const baselineName = entry?.displayName ?? '';
-  const baselineShort = entry?.shortName ?? '';
-  const baselineLogo = entry?.logoMediaId ?? null;
-  const baselinePrimary = entry?.primaryColor ?? '';
-  const baselineSecondary = entry?.secondaryColor ?? '';
   const logoUpload = useLogoUpload(open, setLogoMediaId);
 
-  const isDirty =
-    logoUpload.uploading ||
-    name.trim() !== baselineName.trim() ||
-    shortName.trim() !== baselineShort.trim() ||
-    logoMediaId !== baselineLogo ||
-    primaryColor.trim() !== baselinePrimary.trim() ||
-    secondaryColor.trim() !== baselineSecondary.trim();
+  const nameChanged = name.trim() !== baseline.name.trim();
+  const presentationChanged =
+    shortName.trim() !== baseline.shortName.trim() ||
+    logoMediaId !== baseline.logoMediaId ||
+    primaryColor.trim() !== baseline.primaryColor.trim() ||
+    secondaryColor.trim() !== baseline.secondaryColor.trim();
+  const isDirty = logoUpload.uploading || nameChanged || presentationChanged;
 
   const {
     discardOpen,
@@ -261,20 +269,20 @@ function EditMode({
     resetDiscard,
   } = useDiscardConfirm(isDirty, onClose);
 
-  useSyncWhen(
-    Boolean(entry),
+  const reloadDraft = useServerDraft(
+    open && Boolean(entry),
     entry
-      ? `${entry.entryId}:${entry.displayName}:${entry.shortName ?? ''}:${entry.logoMediaId ?? ''}:${entry.primaryColor ?? ''}:${entry.secondaryColor ?? ''}`
+      ? `${entry.entryId}:${entry.displayName}:${entry.presentationVersion}`
       : '',
+    isDirty,
     () => {
-      if (!entry) {
-        return;
-      }
-      setName(entry.displayName);
-      setShortName(entry.shortName ?? '');
-      setLogoMediaId(entry.logoMediaId ?? null);
-      setPrimaryColor(entry.primaryColor ?? '');
-      setSecondaryColor(entry.secondaryColor ?? '');
+      const next = draftFromEntry(entry);
+      setBaseline(next);
+      setName(next.name);
+      setShortName(next.shortName);
+      setLogoMediaId(next.logoMediaId);
+      setPrimaryColor(next.primaryColor);
+      setSecondaryColor(next.secondaryColor);
       setNameTouched(false);
       setShortNameTouched(false);
       setSubmitted(false);
@@ -298,21 +306,41 @@ function EditMode({
       if (!entry) {
         return;
       }
-      if (name.trim() !== entry.displayName) {
+      // Presentation goes first: when it is refused, nothing has been written.
+      // A rename alone does not resend it, so it cannot undo another edit.
+      if (presentationChanged || !nameChanged) {
+        await updateEntryPresentation(competitionId, entry.entryId, {
+          shortName: shortName.trim(),
+          logoMediaId,
+          primaryColor: primaryColor.trim() || null,
+          secondaryColor: secondaryColor.trim() || null,
+          expectedVersion: baseline.version,
+        });
+      }
+      if (nameChanged) {
         await renameCompetitionEntry(competitionId, entry.entryId, {
           displayName: name.trim(),
         });
       }
-      await updateEntryPresentation(competitionId, entry.entryId, {
-        shortName: shortName.trim(),
-        logoMediaId,
-        primaryColor: primaryColor.trim() || null,
-        secondaryColor: secondaryColor.trim() || null,
-      });
     },
     onSuccess: async () => {
       await invalidateAfterTeamsMutation(queryClient, competitionId);
       onClose();
+    },
+    onError: async (error) => {
+      if (!isContentStale(error)) {
+        return;
+      }
+      await invalidateAfterTeamsMutation(queryClient, competitionId);
+      // A failed refetch keeps the typed input instead of showing old content.
+      if (
+        isQueryFresh(
+          queryClient,
+          queryKeys.competitions.structure(competitionId),
+        )
+      ) {
+        reloadDraft();
+      }
     },
   });
 
