@@ -25,7 +25,6 @@ import { ReorderList } from '@myclub/design-system';
 import { Select } from '@myclub/design-system';
 import { SwitchPanel } from '@myclub/design-system';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
-import { useSyncWhen } from '@myclub/design-system';
 import { useDiscardConfirm } from '@myclub/design-system';
 import {
   CheckIcon,
@@ -49,9 +48,14 @@ import type {
   HeadToHeadMode,
   StructureView,
   RankingCriterion,
+  RegulationForm,
   ReplaceRegulationRequest,
 } from '../../types';
-import { scheduleStructureRefresh } from '../structure/shared/structureInvalidation';
+import {
+  invalidateStructureQueries,
+  scheduleStructureRefresh,
+} from '../structure/shared/structureInvalidation';
+import { isContentStale, useServerDraft } from '../../shell/useServerDraft';
 import {
   buildRegulationImpactPreview,
   type FamilyImpactLine,
@@ -75,7 +79,7 @@ const CARD_SWATCH: Record<DisciplinaryType, string> = {
   White: '#F8FAFC',
 };
 
-function formFromView(data: StructureView): ReplaceRegulationRequest {
+function formFromView(data: StructureView): RegulationForm {
   const regulation = data.regulation;
   return {
     minimumTeams: regulation.minimumTeams,
@@ -100,7 +104,7 @@ function formFromView(data: StructureView): ReplaceRegulationRequest {
 }
 
 /** Normalize for dirty compare — criteria order + sorted allowedTypes. */
-function stableForm(form: ReplaceRegulationRequest): ReplaceRegulationRequest {
+function stableForm(form: RegulationForm): RegulationForm {
   return {
     ...form,
     rankingCriteria: normalizeCriteria(form.rankingCriteria),
@@ -295,6 +299,9 @@ export function RegulationEditorDialog({
   const formId = useId();
   const [form, setForm] = useState(() => formFromView(data));
   const [baseline, setBaseline] = useState(() => formFromView(data));
+  const [expectedVersion, setExpectedVersion] = useState(
+    data.regulation.version,
+  );
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingPreview, setPendingPreview] =
     useState<RegulationImpactPreview | null>(null);
@@ -311,13 +318,15 @@ export function RegulationEditorDialog({
     resetDiscard,
   } = useDiscardConfirm(isDirty, onClose);
 
-  useSyncWhen(
+  const reloadDraft = useServerDraft(
     open,
     `${data.competitionId}:${JSON.stringify(data.regulation)}`,
+    isDirty,
     () => {
       const next = formFromView(data);
       setForm(next);
       setBaseline(next);
+      setExpectedVersion(data.regulation.version);
       setConfirmOpen(false);
       setPendingPreview(null);
       setAddCriterion(null);
@@ -340,6 +349,7 @@ export function RegulationEditorDialog({
         penaltyInitialKicksPerTeam: form.hasPenaltyShootout
           ? form.penaltyInitialKicksPerTeam
           : null,
+        expectedVersion,
       };
       return replaceCompetitionRegulation(data.competitionId, body);
     },
@@ -351,18 +361,28 @@ export function RegulationEditorDialog({
         'competitionReads',
       ]);
     },
+    onError: async (error) => {
+      if (!isContentStale(error)) {
+        return;
+      }
+      setConfirmOpen(false);
+      setPendingPreview(null);
+      await invalidateStructureQueries(queryClient, data.competitionId, [
+        'competitionReads',
+      ]);
+      reloadDraft();
+    },
   });
 
   useClearMutationsOnOpen(open, mutation);
   useClearMutationsOnOpen(confirmOpen && pendingPreview != null, mutation);
 
-  const setNumber =
-    (key: keyof ReplaceRegulationRequest) => (value: number | null) => {
-      if (value == null || !Number.isFinite(value)) {
-        return;
-      }
-      setForm((current) => ({ ...current, [key]: value }));
-    };
+  const setNumber = (key: keyof RegulationForm) => (value: number | null) => {
+    if (value == null || !Number.isFinite(value)) {
+      return;
+    }
+    setForm((current) => ({ ...current, [key]: value }));
+  };
 
   const baremeWarning = pointsBaremeWarning(
     form.winPoints,

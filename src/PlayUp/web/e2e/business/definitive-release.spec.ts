@@ -61,7 +61,7 @@ test('Structure — libération groupée d’une sélection vide puis placement 
 
   const restored = await request.put(
     `${playUpApiBase()}/stages/${seeded.destinationId}/manual-entries`,
-    { data: { entryIds: seeded.cupEntryIds } },
+    { data: { entryIds: seeded.cupEntryIds, expectedEntryIds: [] } },
   );
   if (!restored.ok()) {
     throw new Error(

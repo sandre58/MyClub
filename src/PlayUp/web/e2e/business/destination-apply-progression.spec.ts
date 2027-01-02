@@ -43,6 +43,7 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
 
     await sendOk(request, 'PUT', `/stages/${cupId}/manual-entries`, {
       entryIds: [north, south],
+      expectedEntryIds: [],
     });
     await sendOk(request, 'PUT', `/stages/${cupId}/slots/S1/assignment`, {
       entryId: north,

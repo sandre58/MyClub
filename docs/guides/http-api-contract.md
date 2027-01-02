@@ -787,6 +787,8 @@ Renames a declared member. Body: `RenameDeclaredMemberRequest` `{ "displayName":
 
 Replaces competition-level game and standing rules. Body: `ReplaceRegulationRequest` (team limits, periods, points, optional `rankingCriteria`, `headToHeadMode`, forfeit goals, extra-time flags).
 
+`expectedVersion` is required: `regulation.version` of the structure view the change is based on. The value is opaque. When the stored regulation has changed since, the save is refused with **409** `Application.ContentStale` and nothing is written, unless the requested regulation is already the stored one: the call then succeeds without writing.
+
 The bound parts of **Draft** stages take the new values. A Ready stage keeps its own until `revert-to-draft`; Running, Suspended and Completed stages are not updated.
 
 | HTTP | When |
@@ -794,7 +796,7 @@ The bound parts of **Draft** stages take the new values. A Ready stage keeps its
 | **200** | Updated structure |
 | **400** | Out-of-range limits (`Application.EntryRulesOutOfRange`) or invalid rule values |
 | **404** | Competition not found |
-| **409** | Maximum below current entry count or closed competition |
+| **409** | Maximum below current entry count, closed competition, or outdated `expectedVersion` (`Application.ContentStale`) |
 
 ### Thin authoring (multi-stage Cup)
 
@@ -1059,7 +1061,9 @@ Replaces draw rules or clears them. Body: `ReplaceStageDrawRulesRequest` (`clear
 
 #### `PUT /api/stages/{stageId}/manual-entries` → 204 No Content
 
-Sets the stage manual-entry subset. Body: `EntryIdsRequest` `{ "entryIds": ["<guid>", …] }`.
+Sets the stage manual-entry subset. Body: `ReplaceStageManualEntriesRequest` `{ "entryIds": ["<guid>", …], "expectedEntryIds": ["<guid>", …] }`.
+
+Both members are required. `expectedEntryIds` is the list the change is based on (`manualEntryIds` of the structure view), compared as a set. When the stored set has changed since, the save is refused with **409** `Application.ContentStale` and nothing is written, unless the set of `entryIds` is already the stored one: the call then succeeds without writing. A closed competition is refused before this comparison.
 
 While an applied slot draw has a freed drawn slot, the write accepts adding teams and removing a team that occupies no slot and is not cited by that draw. Any other pool change while a draw is applied stays **409** `Application.AppliedDrawPoolChangeBlocked`. A group draw is unchanged.
 
@@ -1068,7 +1072,7 @@ While an applied slot draw has a freed drawn slot, the write accepts adding team
 | **204** | Updated |
 | **400** | Invalid id list |
 | **404** | Stage or competition not found |
-| **409** | Closed competition, unknown entry, structure locked, or applied-draw pool change refused |
+| **409** | Closed competition, outdated `expectedEntryIds` (`Application.ContentStale`), unknown entry, structure locked, or applied-draw pool change refused |
 
 #### `PUT /api/stages/{stageId}/slots/{slotKey}/assignment` → 204 No Content
 

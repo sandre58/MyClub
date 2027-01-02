@@ -23,6 +23,7 @@ function minimalView(
       swissRoundCount: 0,
     },
     regulation: {
+      version: 'regulation-v1',
       minimumTeams: 2,
       maximumTeams: 64,
       numberOfPeriods: 2,

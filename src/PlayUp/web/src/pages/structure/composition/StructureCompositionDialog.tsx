@@ -4,7 +4,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
+import { useOpenEdge } from '@myclub/design-system';
 import { useTranslation } from 'react-i18next';
 import { replaceStageManualEntries } from '../../../api';
 import { Chip } from '@myclub/design-system';
@@ -23,9 +23,13 @@ import { TeamCrest } from '../../../playup-ui/TeamCrest';
 import { notify } from '@myclub/design-system';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { useDiscardConfirm } from '@myclub/design-system';
+import { isContentStale, useServerDraft } from '../../../shell/useServerDraft';
 import type { StructureEntry, StructureStageHubSummary } from '../../../types';
 import { MutationError, PendingLabel } from '../../../ui';
-import { scheduleStructureRefresh } from '../shared/structureInvalidation';
+import {
+  invalidateStructureQueries,
+  scheduleStructureRefresh,
+} from '../shared/structureInvalidation';
 import { resolvePlacesN } from '../../../model/structure/composition/structurePlaces';
 
 type StructureCompositionDialogProps = {
@@ -175,9 +179,10 @@ export function StructureCompositionDialog({
   } = useDiscardConfirm(dirty, onClose);
 
   useOpenEdge(open, { onClose: () => setSearch('') });
-  useSyncWhen(
+  const reloadDraft = useServerDraft(
     open,
     `${stage.stageId}:${(stage.manualEntryIds ?? []).join(',')}`,
+    dirty,
     () => {
       const initial = new Set(stage.manualEntryIds ?? []);
       setSelected(initial);
@@ -285,11 +290,19 @@ export function StructureCompositionDialog({
   const withdrawnTip = t('composition.withdrawnFromCompetitionTip');
 
   const saveMutation = useMutation({
-    mutationFn: () => replaceStageManualEntries(stage.stageId, [...selected]),
+    mutationFn: () =>
+      replaceStageManualEntries(stage.stageId, [...selected], [...baseline]),
     onSuccess: () => {
       notify.success(t('composition.toastUpdated'));
       onClose();
       scheduleStructureRefresh(queryClient, competitionId, ['graph']);
+    },
+    onError: async (error) => {
+      if (!isContentStale(error)) {
+        return;
+      }
+      await invalidateStructureQueries(queryClient, competitionId, ['graph']);
+      reloadDraft();
     },
   });
 

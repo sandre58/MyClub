@@ -7,10 +7,11 @@ import {
 import type {
   StructureRegulationSummary,
   StructureStageHubSummary,
-  ReplaceRegulationRequest,
+  RegulationForm,
 } from '../../types';
 
 const seed: StructureRegulationSummary = {
+  version: 'regulation-v1',
   minimumTeams: 8,
   maximumTeams: 16,
   durationPerPeriod: 45,
@@ -27,9 +28,7 @@ const seed: StructureRegulationSummary = {
   allowedTypes: ['Yellow', 'Red'],
 };
 
-function form(
-  overrides: Partial<ReplaceRegulationRequest> = {},
-): ReplaceRegulationRequest {
+function form(overrides: Partial<RegulationForm> = {}): RegulationForm {
   return {
     minimumTeams: 8,
     maximumTeams: 16,

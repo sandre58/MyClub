@@ -12,7 +12,7 @@ import {
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { replaceStageManualEntries } from '../../../api';
+import { ApiError, replaceStageManualEntries } from '../../../api';
 import { clearToasts, getToastsSnapshot } from '@myclub/design-system';
 import type {
   EntryStatus,
@@ -188,6 +188,24 @@ describe('StructureCompositionDialog', () => {
     );
   });
 
+  it('stays open, explains and reloads when the teams changed elsewhere', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    vi.mocked(replaceStageManualEntries).mockRejectedValue(
+      new ApiError(409, 'Conflict', undefined, 'Application.ContentStale'),
+    );
+    renderDialog({ onClose });
+
+    await user.click(teamTile(/Olympique/));
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Ce contenu a été modifié ailleurs.',
+    );
+    expect(teamTile(/Olympique/)).not.toBeChecked();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('toasts Équipes mises à jour and then closes after save', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn(() => {
@@ -206,9 +224,11 @@ describe('StructureCompositionDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
     await waitFor(() => {
-      expect(replaceStageManualEntries).toHaveBeenCalledWith(stageId, [
-        entryId,
-      ]);
+      expect(replaceStageManualEntries).toHaveBeenCalledWith(
+        stageId,
+        [entryId],
+        [],
+      );
     });
     await waitFor(() => {
       expect(onClose).toHaveBeenCalledTimes(1);
