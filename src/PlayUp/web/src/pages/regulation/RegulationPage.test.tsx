@@ -795,6 +795,44 @@ describe('RegulationPage', () => {
     });
   });
 
+  it('keeps the typed values when the reload after a conflict fails', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchStructureView).mockResolvedValue(structureView());
+    vi.mocked(replaceCompetitionRegulation).mockRejectedValue(
+      new ApiError(409, 'Conflict', undefined, 'Application.ContentStale'),
+    );
+
+    renderPage();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Modifier le règlement' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await user.click(
+      within(dialog).getByLabelText(/Activer les prolongations/),
+    );
+    vi.mocked(fetchStructureView).mockRejectedValue(new Error('offline'));
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Enregistrer' }),
+    );
+    const confirmHeading = await screen.findByRole('heading', {
+      name: 'Enregistrer les modifications du règlement ?',
+    });
+    await user.click(
+      within(confirmHeading.closest<HTMLElement>('[role="dialog"]')!).getByRole(
+        'button',
+        { name: 'Enregistrer' },
+      ),
+    );
+
+    expect(
+      await within(dialog).findByText(/Ce contenu a été modifié ailleurs\./),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByLabelText(/Activer les prolongations/),
+    ).toBeChecked();
+  });
+
   it('reloads the editor when the regulation changed elsewhere', async () => {
     const user = userEvent.setup();
     vi.mocked(fetchStructureView).mockResolvedValue(structureView());

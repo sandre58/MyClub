@@ -55,7 +55,12 @@ import {
   invalidateStructureQueries,
   scheduleStructureRefresh,
 } from '../structure/shared/structureInvalidation';
-import { isContentStale, useServerDraft } from '../../shell/useServerDraft';
+import { queryKeys } from '../../queryKeys';
+import {
+  isContentStale,
+  isQueryFresh,
+  useServerDraft,
+} from '../../shell/useServerDraft';
 import {
   buildRegulationImpactPreview,
   type FamilyImpactLine,
@@ -370,7 +375,15 @@ export function RegulationEditorDialog({
       await invalidateStructureQueries(queryClient, data.competitionId, [
         'competitionReads',
       ]);
-      reloadDraft();
+      // A failed refetch keeps the typed input instead of showing old content.
+      if (
+        isQueryFresh(
+          queryClient,
+          queryKeys.competitions.structure(data.competitionId),
+        )
+      ) {
+        reloadDraft();
+      }
     },
   });
 
@@ -436,6 +449,8 @@ export function RegulationEditorDialog({
       data,
     );
     if (!preview.hasChanges) {
+      // The stored regulation already matches the draft: nothing to confirm.
+      mutation.mutate();
       return;
     }
     setPendingPreview(preview);

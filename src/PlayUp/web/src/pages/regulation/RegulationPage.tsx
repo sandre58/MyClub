@@ -179,6 +179,7 @@ export function RegulationPage() {
       </div>
 
       <RegulationEditorDialog
+        key={data.competitionId}
         data={data}
         open={editorOpen}
         onClose={() => setEditorOpen(false)}

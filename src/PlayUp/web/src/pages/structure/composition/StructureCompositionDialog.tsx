@@ -23,7 +23,12 @@ import { TeamCrest } from '../../../playup-ui/TeamCrest';
 import { notify } from '@myclub/design-system';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { useDiscardConfirm } from '@myclub/design-system';
-import { isContentStale, useServerDraft } from '../../../shell/useServerDraft';
+import { queryKeys } from '../../../queryKeys';
+import {
+  isContentStale,
+  isQueryFresh,
+  useServerDraft,
+} from '../../../shell/useServerDraft';
 import type { StructureEntry, StructureStageHubSummary } from '../../../types';
 import { MutationError, PendingLabel } from '../../../ui';
 import {
@@ -302,7 +307,15 @@ export function StructureCompositionDialog({
         return;
       }
       await invalidateStructureQueries(queryClient, competitionId, ['graph']);
-      reloadDraft();
+      // A failed refetch keeps the typed input instead of showing old content.
+      if (
+        isQueryFresh(
+          queryClient,
+          queryKeys.competitions.structure(competitionId),
+        )
+      ) {
+        reloadDraft();
+      }
     },
   });
 

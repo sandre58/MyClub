@@ -1,9 +1,18 @@
+import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ApiError } from '../api';
 
 /** True when a write was refused because its content changed since it was read. */
 export function isContentStale(error: unknown): boolean {
   return error instanceof ApiError && error.code === 'Application.ContentStale';
+}
+
+/** False when the last fetch of a query failed, so its cached data may be old. */
+export function isQueryFresh(
+  queryClient: QueryClient,
+  queryKey: QueryKey,
+): boolean {
+  return queryClient.getQueryState(queryKey)?.status !== 'error';
 }
 
 /**
