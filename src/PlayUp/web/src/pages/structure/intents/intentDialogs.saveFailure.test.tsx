@@ -228,4 +228,40 @@ describe('Structure intent editors keep the draft when a save is refused', () =>
 
     await expectDraftKeptAfterRefusedSave();
   });
+
+  it('reloads the stored rules when they changed elsewhere', async () => {
+    const user = userEvent.setup();
+    vi.mocked(replaceStageFinalRankingRules).mockRejectedValue(
+      new ApiError(409, 'Conflict', undefined, 'Application.ContentStale'),
+    );
+    const stage = hubStage({
+      actions: ['ReplaceFinalRankingRules'],
+      finalRankings: [{ rank: 1, outcome: 'Winner', sourcePairKey: 'FINAL-1' }],
+      finalRankingRulesVersion: 'rules-v1',
+    });
+    renderWithClient(
+      <StructureFinalRankingDialog
+        data={view(stage)}
+        stage={stage}
+        open
+        onClose={vi.fn()}
+      />,
+    );
+
+    await user.click(
+      await screen.findByRole('button', { name: /^(Supprimer|Retirer)/ }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Ce contenu a été modifié ailleurs.',
+    );
+    expect(
+      await screen.findByRole('button', { name: /^(Supprimer|Retirer)/ }),
+    ).toBeInTheDocument();
+    expect(replaceStageFinalRankingRules).toHaveBeenCalledWith(sourceId, {
+      expectedVersion: 'rules-v1',
+      clear: true,
+    });
+  });
 });

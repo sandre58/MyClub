@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { playUpApiBase } from './hostSeed';
+import { playUpApiBase, stageRulesVersion } from './hostSeed';
 
 /**
  * Host + PostgreSQL E2E — attention opens the destination and applies qualification there.
@@ -67,6 +67,11 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
       },
     );
     await sendOk(request, 'PUT', `/stages/${groupsId}/qualification-rules`, {
+      expectedVersion: await stageRulesVersion(
+        request,
+        groupsId,
+        'qualificationRulesVersion',
+      ),
       intents: [
         {
           intentId: crypto.randomUUID(),

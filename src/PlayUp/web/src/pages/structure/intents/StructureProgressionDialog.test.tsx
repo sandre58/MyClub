@@ -37,6 +37,7 @@ function hubStage(
     Pick<StructureStageHubSummary, 'stageId' | 'name'>,
 ): StructureStageHubSummary {
   return {
+    progressionRulesVersion: 'rules-v1',
     status: 'Draft',
     teamCount: 0,
     matchCount: 0,
@@ -261,6 +262,7 @@ describe('StructureProgressionDialog chrome', () => {
 
     await waitFor(() => {
       expect(replaceStageProgressionRules).toHaveBeenCalledWith(sourceId, {
+        expectedVersion: 'rules-v1',
         clear: true,
       });
     });

@@ -24,9 +24,14 @@ import { StructureIntentEditorShell } from './StructureIntentEditorShell';
 import { StructureIntentFiguresBanner } from './StructureIntentFiguresBanner';
 import { ToastToneIcon } from '@myclub/design-system';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
-import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
+import { useOpenEdge } from '@myclub/design-system';
 import { useDiscardConfirm } from '@myclub/design-system';
 import { queryKeys } from '../../../queryKeys';
+import {
+  isContentStale,
+  isQueryFresh,
+  useServerDraft,
+} from '../../../shell/useServerDraft';
 import type {
   StructureStageHubSummary,
   StructureView,
@@ -34,7 +39,10 @@ import type {
   StageRound,
 } from '../../../types';
 import { EmptyState, LoadingState, MutationError } from '../../../ui';
-import { scheduleStructureRefresh } from '../shared/structureInvalidation';
+import {
+  invalidateStructureQueries,
+  scheduleStructureRefresh,
+} from '../shared/structureInvalidation';
 import { ordinalRankSuffix } from '../../../model/structure/intents/structureQualificationDraft';
 import {
   areCardsComplete,
@@ -81,6 +89,8 @@ export function StructureFinalRankingDialog({
   const [cards, setCards] = useState<FinalRankingCardDraft[]>([]);
   const [baselineSerialized, setBaselineSerialized] = useState('');
   const [sessionReady, setSessionReady] = useState(false);
+  /** Version of the rules the draft was loaded from. */
+  const [expectedVersion, setExpectedVersion] = useState('');
 
   const rounds = overviewQuery.data?.rounds ?? EMPTY_ROUNDS;
   const bracketPairs = overviewQuery.data?.bracketPairs ?? EMPTY_BRACKET_PAIRS;
@@ -108,15 +118,36 @@ export function StructureFinalRankingDialog({
   const mutation = useMutation({
     mutationFn: () => {
       if (cards.length === 0) {
-        return replaceStageFinalRankingRules(stage.stageId, { clear: true });
+        return replaceStageFinalRankingRules(stage.stageId, {
+          expectedVersion,
+          clear: true,
+        });
       }
       return replaceStageFinalRankingRules(stage.stageId, {
+        expectedVersion,
         paths: cardsToApiPaths(cards),
       });
     },
     onSuccess: () => {
       onClose();
       scheduleStructureRefresh(queryClient, data.competitionId, ['graph']);
+    },
+    onError: async (error) => {
+      if (!isContentStale(error)) {
+        return;
+      }
+      await invalidateStructureQueries(queryClient, data.competitionId, [
+        'graph',
+      ]);
+      // A failed refetch keeps the typed input instead of showing old content.
+      if (
+        isQueryFresh(
+          queryClient,
+          queryKeys.competitions.structure(data.competitionId),
+        )
+      ) {
+        reloadDraft();
+      }
     },
   });
 
@@ -126,19 +157,26 @@ export function StructureFinalRankingDialog({
 
   const placementHydrateKey = [
     stage.stageId,
+    stage.finalRankingRulesVersion,
     overviewQuery.isLoading ? 'loading' : 'ready',
     JSON.stringify(stage.finalRankings ?? []),
   ].join('|');
 
   // A save attempt may not reset the draft.
-  useSyncWhen(open && !overviewQuery.isLoading, placementHydrateKey, () => {
-    const existing = stage.finalRankings ?? [];
-    const next = existing.length > 0 ? cardsFromApiPaths(existing) : [];
-    setCards(next);
-    setBaselineSerialized(serializeCards(next));
-    setSessionReady(true);
-    resetDiscard();
-  });
+  const reloadDraft = useServerDraft(
+    open && !overviewQuery.isLoading,
+    placementHydrateKey,
+    dirty,
+    () => {
+      const existing = stage.finalRankings ?? [];
+      const next = existing.length > 0 ? cardsFromApiPaths(existing) : [];
+      setCards(next);
+      setBaselineSerialized(serializeCards(next));
+      setSessionReady(true);
+      setExpectedVersion(stage.finalRankingRulesVersion ?? '');
+      resetDiscard();
+    },
+  );
 
   const canAddNew = sourceOptions.length > 0;
   const canRemediate = cards.length > 0;

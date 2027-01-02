@@ -32,9 +32,14 @@ import { StructureIntentEditorShell } from './StructureIntentEditorShell';
 import { StructureIntentExpandableRow } from './StructureIntentExpandableRow';
 import { StructureIntentFiguresBanner } from './StructureIntentFiguresBanner';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
-import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
+import { useOpenEdge } from '@myclub/design-system';
 import { useDiscardConfirm } from '@myclub/design-system';
 import { queryKeys } from '../../../queryKeys';
+import {
+  isContentStale,
+  isQueryFresh,
+  useServerDraft,
+} from '../../../shell/useServerDraft';
 import type {
   StageBracketPair,
   StageSchematic,
@@ -47,7 +52,10 @@ import {
   StructureProgressionIntentEditor,
   type ProgRoundOption,
 } from './StructureProgressionIntentEditor';
-import { scheduleStructureRefresh } from '../shared/structureInvalidation';
+import {
+  invalidateStructureQueries,
+  scheduleStructureRefresh,
+} from '../shared/structureInvalidation';
 import { sortiesAvalPeerStages } from '../../../model/structure/intents/structureSortiesDestinations';
 import {
   buildOpeningSwissGrainMap,
@@ -150,6 +158,8 @@ export function StructureProgressionDialog({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   /** False until overview + source schematic have settled for this open session. */
   const [sessionReady, setSessionReady] = useState(false);
+  /** Version of the rules the draft was loaded from. */
+  const [expectedVersion, setExpectedVersion] = useState('');
 
   const peerSchematicQueries = useQueries({
     queries: peerStages.map((peer) => ({
@@ -248,15 +258,36 @@ export function StructureProgressionDialog({
   const mutation = useMutation({
     mutationFn: () => {
       if (intents.length === 0) {
-        return replaceStageProgressionRules(stage.stageId, { clear: true });
+        return replaceStageProgressionRules(stage.stageId, {
+          expectedVersion,
+          clear: true,
+        });
       }
       return replaceStageProgressionRules(stage.stageId, {
+        expectedVersion,
         intents: intents.map((draft, index) => toApiIntent(draft, index + 1)),
       });
     },
     onSuccess: () => {
       onClose();
       scheduleStructureRefresh(queryClient, data.competitionId, ['graph']);
+    },
+    onError: async (error) => {
+      if (!isContentStale(error)) {
+        return;
+      }
+      await invalidateStructureQueries(queryClient, data.competitionId, [
+        'graph',
+      ]);
+      // A failed refetch keeps the typed input instead of showing old content.
+      if (
+        isQueryFresh(
+          queryClient,
+          queryKeys.competitions.structure(data.competitionId),
+        )
+      ) {
+        reloadDraft();
+      }
     },
   });
 
@@ -266,14 +297,16 @@ export function StructureProgressionDialog({
 
   const progressionHydrateKey = [
     stage.stageId,
+    stage.progressionRulesVersion,
     sourceSchematicQuery.isLoading ? 'loading' : 'ready',
     JSON.stringify(stage.progressionIntents ?? []),
   ].join('|');
 
   // A save attempt may not reset the draft.
-  useSyncWhen(
+  const reloadDraft = useServerDraft(
     open && !sourceSchematicQuery.isLoading,
     progressionHydrateKey,
+    dirty,
     () => {
       const fromIntents = stage.progressionIntents ?? [];
       const next = fromIntents.map((intent) => {
@@ -286,6 +319,7 @@ export function StructureProgressionDialog({
       setOpeningSwissGrains(buildOpeningSwissGrainMap(next, stageById));
       setExpandedId(null);
       setSessionReady(true);
+      setExpectedVersion(stage.progressionRulesVersion ?? '');
       resetDiscard();
     },
   );

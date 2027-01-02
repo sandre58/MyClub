@@ -32,9 +32,14 @@ import { StructureIntentEditorShell } from './StructureIntentEditorShell';
 import { StructureIntentExpandableRow } from './StructureIntentExpandableRow';
 import { StructureIntentFiguresBanner } from './StructureIntentFiguresBanner';
 import { useClearMutationsOnOpen } from '@myclub/design-system';
-import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
+import { useOpenEdge } from '@myclub/design-system';
 import { useDiscardConfirm } from '@myclub/design-system';
 import { queryKeys } from '../../../queryKeys';
+import {
+  isContentStale,
+  isQueryFresh,
+  useServerDraft,
+} from '../../../shell/useServerDraft';
 import type {
   QualificationIntentSourceKind,
   SchematicCase,
@@ -49,7 +54,10 @@ import {
 import { EmptyState, LoadingState, MutationError } from '../../../ui';
 import { persistentStructureMutationSotHref } from '../../../persistentStructureMutationSot';
 import { StructureQualificationIntentEditor } from './StructureQualificationIntentEditor';
-import { invalidateAfterQualificationRulesReplace } from '../shared/structureInvalidation';
+import {
+  invalidateAfterQualificationRulesReplace,
+  invalidateStructureQueries,
+} from '../shared/structureInvalidation';
 import { sortiesAvalPeerStages } from '../../../model/structure/intents/structureSortiesDestinations';
 import {
   buildOpeningSwissGrainMap,
@@ -173,6 +181,8 @@ export function StructureQualificationDialog({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   /** False until source schematic has settled for this open session. */
   const [sessionReady, setSessionReady] = useState(false);
+  /** Version of the rules the draft was loaded from. */
+  const [expectedVersion, setExpectedVersion] = useState('');
 
   const sourceSchematicQuery = useQuery({
     queryKey: queryKeys.stages.schematic(stage.stageId),
@@ -233,15 +243,36 @@ export function StructureQualificationDialog({
         toApiIntent(intent, index + 1, groups),
       );
       if (payload.length === 0) {
-        return replaceStageQualificationRules(stage.stageId, { clear: true });
+        return replaceStageQualificationRules(stage.stageId, {
+          expectedVersion,
+          clear: true,
+        });
       }
       return replaceStageQualificationRules(stage.stageId, {
+        expectedVersion,
         intents: payload,
       });
     },
     onSuccess: () => {
       onClose();
       invalidateAfterQualificationRulesReplace(queryClient, data.competitionId);
+    },
+    onError: async (error) => {
+      if (!isContentStale(error)) {
+        return;
+      }
+      await invalidateStructureQueries(queryClient, data.competitionId, [
+        'graph',
+      ]);
+      // A failed refetch keeps the typed input instead of showing old content.
+      if (
+        isQueryFresh(
+          queryClient,
+          queryKeys.competitions.structure(data.competitionId),
+        )
+      ) {
+        reloadDraft();
+      }
     },
   });
 
@@ -251,15 +282,17 @@ export function StructureQualificationDialog({
 
   const qualificationHydrateKey = [
     stage.stageId,
+    stage.qualificationRulesVersion,
     sourceSchematicQuery.data !== undefined ? '1' : '0',
     JSON.stringify(stage.qualificationIntents ?? []),
     groups.length,
   ].join('|');
 
   // Neither a save attempt nor a failed refetch may reset the draft.
-  useSyncWhen(
+  const reloadDraft = useServerDraft(
     open && sourceSchematicQuery.data !== undefined,
     qualificationHydrateKey,
+    dirty,
     () => {
       const apiIntents = stage.qualificationIntents ?? [];
       const next = apiIntents.map(intentFromApi).map((intent) => {
@@ -272,6 +305,7 @@ export function StructureQualificationDialog({
       setOpeningSwissGrains(buildOpeningSwissGrainMap(next, stageById));
       setExpandedId(null);
       setSessionReady(true);
+      setExpectedVersion(stage.qualificationRulesVersion ?? '');
       resetDiscard();
     },
   );

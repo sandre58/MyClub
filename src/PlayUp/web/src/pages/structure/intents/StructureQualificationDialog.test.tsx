@@ -33,6 +33,7 @@ function hubStage(
     Pick<StructureStageHubSummary, 'stageId' | 'name'>,
 ): StructureStageHubSummary {
   return {
+    qualificationRulesVersion: 'rules-v1',
     status: 'Draft',
     teamCount: 0,
     matchCount: 0,
@@ -327,6 +328,7 @@ describe('StructureQualificationDialog hydrate / groups (2b)', () => {
 
     await waitFor(() => {
       expect(replaceStageQualificationRules).toHaveBeenCalledWith(sourceId, {
+        expectedVersion: 'rules-v1',
         clear: true,
       });
     });

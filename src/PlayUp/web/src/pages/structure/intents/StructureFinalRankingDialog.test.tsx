@@ -30,6 +30,7 @@ function cupStage(
   overrides: Partial<StructureStageHubSummary> = {},
 ): StructureStageHubSummary {
   return {
+    finalRankingRulesVersion: 'rules-v1',
     stageId,
     name: 'Finale',
     status: 'Draft',
@@ -190,6 +191,7 @@ describe('StructureFinalRankingDialog orphan remediation', () => {
 
     await waitFor(() => {
       expect(replaceStageFinalRankingRules).toHaveBeenCalledWith(stageId, {
+        expectedVersion: 'rules-v1',
         clear: true,
       });
     });
@@ -228,6 +230,7 @@ describe('StructureFinalRankingDialog orphan remediation', () => {
 
     await waitFor(() => {
       expect(replaceStageFinalRankingRules).toHaveBeenCalledWith(stageId, {
+        expectedVersion: 'rules-v1',
         clear: true,
       });
     });

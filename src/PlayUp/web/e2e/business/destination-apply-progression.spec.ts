@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { playUpApiBase } from './hostSeed';
+import { playUpApiBase, stageRulesVersion } from './hostSeed';
 
 /**
  * Host + PostgreSQL E2E — apply progression from the destination toward a Population.
@@ -54,6 +54,11 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
       expectedEntryId: null,
     });
     await sendOk(request, 'PUT', `/stages/${cupId}/progression-rules`, {
+      expectedVersion: await stageRulesVersion(
+        request,
+        cupId,
+        'progressionRulesVersion',
+      ),
       intents: [
         {
           intentId: crypto.randomUUID(),

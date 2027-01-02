@@ -938,6 +938,11 @@ export async function createIsolatedReleaseCompetition(
     expectedEntryIds: [],
   });
   await sendOk(request, 'PUT', `/stages/${sourceId}/qualification-rules`, {
+    expectedVersion: await stageRulesVersion(
+      request,
+      sourceId,
+      'qualificationRulesVersion',
+    ),
     intents: [
       {
         ...intent(1, 1, stageId, 'S1'),
@@ -1044,6 +1049,11 @@ export async function createQualSlotFreshnessCompetition(
     expectedEntryIds: [],
   });
   await sendOk(request, 'PUT', `/stages/${leagueId}/qualification-rules`, {
+    expectedVersion: await stageRulesVersion(
+      request,
+      leagueId,
+      'qualificationRulesVersion',
+    ),
     intents: [intent(1, 1, terminalId, 'S1')],
   });
   await sendOk(request, 'POST', `/stages/${leagueId}/prepare`);
@@ -1106,6 +1116,11 @@ export async function createDefinitiveSelectionCompetition(
     expectedEntryIds: [],
   });
   await sendOk(request, 'PUT', `/stages/${sourceId}/qualification-rules`, {
+    expectedVersion: await stageRulesVersion(
+      request,
+      sourceId,
+      'qualificationRulesVersion',
+    ),
     intents: [
       {
         intentId: crypto.randomUUID(),
@@ -1316,6 +1331,11 @@ export async function replaceQualificationRulesForStaleBadge(
     `${playUpApiBase()}/stages/${leagueStageId}/qualification-rules`,
     {
       data: {
+        expectedVersion: await stageRulesVersion(
+          request,
+          leagueStageId,
+          'qualificationRulesVersion',
+        ),
         intents: [
           {
             intentId: crypto.randomUUID(),
@@ -1460,6 +1480,11 @@ export async function createCupTwoLegJourneyShell(
 
   const entryIds = structure.participants.entries.map((entry) => entry.entryId);
   await sendOk(request, 'PUT', `/stages/${semiStageId}/progression-rules`, {
+    expectedVersion: await stageRulesVersion(
+      request,
+      semiStageId,
+      'progressionRulesVersion',
+    ),
     intents: [
       {
         intentId: crypto.randomUUID(),
@@ -1823,8 +1848,41 @@ export async function wireTerminalWinnerSortiesToPeer(
     intent.destinationSlotKeys = destinationSlotKeys;
   }
   await sendOk(request, 'PUT', `/stages/${cupStageId}/progression-rules`, {
+    expectedVersion: await stageRulesVersion(
+      request,
+      cupStageId,
+      'progressionRulesVersion',
+    ),
     intents: [intent],
   });
+}
+
+/** Version of the stored rules, required to replace them. */
+export async function stageRulesVersion(
+  request: APIRequestContext,
+  stageId: string,
+  key:
+    | 'qualificationRulesVersion'
+    | 'progressionRulesVersion'
+    | 'finalRankingRulesVersion',
+): Promise<string> {
+  const overview = await request.get(`${playUpApiBase()}/stages/${stageId}`);
+  if (!overview.ok()) {
+    throw new Error(`GET stage failed (${overview.status()})`);
+  }
+  const { competitionId } = (await overview.json()) as {
+    competitionId: string;
+  };
+  const structure = await request.get(
+    `${playUpApiBase()}/competitions/${competitionId}/structure`,
+  );
+  if (!structure.ok()) {
+    throw new Error(`GET structure failed (${structure.status()})`);
+  }
+  const { stages } = (await structure.json()) as {
+    stages: ({ stageId: string } & Record<typeof key, string>)[];
+  };
+  return stages.find((stage) => stage.stageId === stageId)![key];
 }
 
 export type StructureStageHubRow = {

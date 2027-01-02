@@ -58,6 +58,7 @@ export function StructurePhaseRulesDialogs({
         }
       />
       <StructureFinalRankingDialog
+        key={stage.stageId}
         data={data}
         stage={stage}
         open={edit === 'placement'}

@@ -92,6 +92,7 @@ export function ProgressionRulesDialog({
 }) {
   return (
     <StructureProgressionDialog
+      key={stage.stageId}
       data={data}
       stage={stage}
       open={open}
@@ -724,6 +725,7 @@ export function QualificationRulesDialog({
 }) {
   return (
     <StructureQualificationDialog
+      key={stage.stageId}
       data={data}
       stage={stage}
       open={open}

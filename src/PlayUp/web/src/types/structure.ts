@@ -238,6 +238,10 @@ export interface StructureStageHubSummary {
   finalRankingCount?: number;
   /** Placement paths (rank + outcome), ordered by rank. */
   finalRankings?: StructureFinalRanking[];
+  /** Opaque versions of the stored rules, sent back when replacing them. */
+  qualificationRulesVersion?: string;
+  progressionRulesVersion?: string;
+  finalRankingRulesVersion?: string;
   /** Inferred structure format for schematic / badge context. */
   formatKind?: StructureFormatKind | null;
   /** Planned Swiss rounds when formatKind is Swiss. */
@@ -770,16 +774,22 @@ export interface RebuildStageStructureResponse {
 }
 
 /** PUT /api/stages/{id}/qualification-rules — non-empty intents, or an explicit clear. */
-export type ReplaceQualificationRulesRequest =
-  { intents: StructureQualificationIntent[] } | { clear: true };
+export type ReplaceQualificationRulesRequest = {
+  /** `qualificationRulesVersion` the change is based on. */
+  expectedVersion: string;
+} & ({ intents: StructureQualificationIntent[] } | { clear: true });
 
 /** PUT /api/stages/{id}/progression-rules — non-empty intents, or an explicit clear. */
-export type ReplaceProgressionRulesRequest =
-  { intents: StructureProgressionIntent[] } | { clear: true };
+export type ReplaceProgressionRulesRequest = {
+  /** `progressionRulesVersion` the change is based on. */
+  expectedVersion: string;
+} & ({ intents: StructureProgressionIntent[] } | { clear: true });
 
 /** PUT /api/stages/{id}/final-ranking-rules — non-empty paths, or an explicit clear. */
-export type ReplaceStageFinalRankingRulesRequest =
-  { paths: StructureFinalRanking[] } | { clear: true };
+export type ReplaceStageFinalRankingRulesRequest = {
+  /** `finalRankingRulesVersion` the change is based on. */
+  expectedVersion: string;
+} & ({ paths: StructureFinalRanking[] } | { clear: true });
 
 /** PUT /api/stages/{id}/match-rules */
 export interface ReplaceStageMatchRulesRequest {
