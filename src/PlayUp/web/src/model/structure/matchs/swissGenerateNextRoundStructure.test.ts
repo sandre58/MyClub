@@ -4,7 +4,9 @@ import type { StructureStageHubSummary } from '../../../types';
 import { resolveAsideMatchsStripContent } from './structureMatchsSectionUi';
 import {
   isSwissAwaitingRoundResultsOnlyBlocker,
+  swissGenerateNextRoundClusterVisible,
   swissReadyGenerateGuidanceBlockers,
+  swissServerBlockersDisplayedInMatchs,
   swissShowsGenerateButtonInCluster,
 } from './swissGenerateNextRoundStructure';
 
@@ -126,5 +128,24 @@ describe('isSwissAwaitingRoundResultsOnlyBlocker', () => {
         }),
       ),
     ).toBe(false);
+  });
+});
+
+describe('suspended Swiss stage', () => {
+  it('keeps the generate cluster and its server blockers', () => {
+    const stage = baseStage({
+      status: 'Suspended',
+      swissGenerateNextRound: {
+        ready: false,
+        blockerCodes: ['SwissAwaitingRoundResults'],
+        nextRoundIndex: 2,
+        generatedRoundCount: 1,
+        plannedRoundCount: 3,
+      },
+    });
+
+    expect(swissGenerateNextRoundClusterVisible(stage)).toBe(true);
+    expect(swissServerBlockersDisplayedInMatchs(stage)).toBe(true);
+    expect(swissShowsGenerateButtonInCluster(stage)).toBe(true);
   });
 });

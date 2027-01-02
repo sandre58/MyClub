@@ -561,4 +561,86 @@ describe('ClassementsPage', () => {
       `/competitions/${competitionId}/structure`,
     );
   });
+
+  it('shows every standings column and signs only a positive difference', async () => {
+    const base = consultationView();
+    vi.mocked(fetchConsultation).mockResolvedValue(
+      consultationView({
+        standings: {
+          ...base.standings,
+          tables: [
+            {
+              ...base.standings.tables[0],
+              rows: [
+                standingRow({
+                  position: 1,
+                  entryId: entryA,
+                  displayName: 'Alpha',
+                  played: 9,
+                  wins: 5,
+                  draws: 3,
+                  losses: 1,
+                  goalsFor: 17,
+                  goalsAgainst: 6,
+                  goalDifference: 11,
+                  points: 18,
+                }),
+                standingRow({
+                  position: 2,
+                  entryId: entryB,
+                  displayName: 'Beta',
+                }),
+              ],
+            },
+          ],
+        },
+      }),
+    );
+
+    renderClassementsPage();
+
+    const cells = async (entryId: string) =>
+      within(await screen.findByTestId(`standing-row-${entryId}`))
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent);
+    expect(await cells(entryA)).toEqual([
+      '1',
+      'Alpha',
+      '9',
+      '5',
+      '3',
+      '1',
+      '17',
+      '6',
+      '+11',
+      '18',
+    ]);
+    expect((await cells(entryB))[8]).toBe('0');
+  });
+
+  it('shows only the highest matchday of the results', async () => {
+    const [first] = consultationView().results;
+    const second = {
+      ...first,
+      matchId: '99999999-9999-9999-9999-999999999999',
+      matchdayNumber: 2,
+      contextLabel: 'Journée 2',
+      home: { entryId: entryC, displayName: 'Gamma' },
+      away: { entryId: entryA, displayName: 'Alpha' },
+    };
+    // Highest matchday first: neither the first nor the last row decides.
+    vi.mocked(fetchConsultation).mockResolvedValue(
+      consultationView({ results: [second, first] }),
+    );
+
+    renderClassementsPage();
+
+    const panel = await screen.findByRole('region', { name: 'Journée 2' });
+    expect(
+      within(panel).getByRole('link', { name: 'Gamma – Alpha, 3–1' }),
+    ).toBeInTheDocument();
+    expect(
+      within(panel).queryByRole('link', { name: /Alpha – Beta/ }),
+    ).not.toBeInTheDocument();
+  });
 });

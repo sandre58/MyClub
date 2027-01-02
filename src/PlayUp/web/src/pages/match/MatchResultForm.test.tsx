@@ -196,4 +196,32 @@ describe('MatchResultForm', () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it.each([
+    { goalDifference: 1, home: '2', away: '1' },
+    { goalDifference: -1, home: '1', away: '2' },
+  ])(
+    'offers the shootout only on the goal difference $goalDifference',
+    async ({ goalDifference, home, away }) => {
+      const user = userEvent.setup();
+      renderForm(notPlayedYet, {
+        extraTimeAllowed: false,
+        penaltyShootoutAllowed: true,
+        shootoutWhen: { goalDifference, exactScore: null },
+      });
+
+      // Mirrored score first: the opposite sign must not open the fields.
+      await user.clear(goals('Alpha'));
+      await user.type(goals('Alpha'), away);
+      await user.clear(goals('Beta'));
+      await user.type(goals('Beta'), home);
+      expect(kicks('Alpha')).not.toBeInTheDocument();
+
+      await user.clear(goals('Alpha'));
+      await user.type(goals('Alpha'), home);
+      await user.clear(goals('Beta'));
+      await user.type(goals('Beta'), away);
+      expect(kicks('Alpha')).toBeInTheDocument();
+    },
+  );
 });

@@ -7,7 +7,9 @@ import {
   invalidateAfterQualificationRulesReplace,
   invalidateStructureQueries,
   overviewActionInvalidatesStageReads,
+  scheduleQueryRefresh,
   scheduleStructureRefresh,
+  type StructureInvalidationScope,
 } from './structureInvalidation';
 
 describe('structureInvalidation', () => {
@@ -203,5 +205,82 @@ describe('structureInvalidation', () => {
     });
 
     consoleSpy.mockRestore();
+  });
+
+  const structure = queryKeys.competitions.structure(competitionId);
+  const attention = queryKeys.competitions.attention(competitionId);
+  const detail = queryKeys.stages.detail(stageId);
+  const schematic = queryKeys.stages.schematic(stageId);
+  const competitionReads = [
+    structure,
+    queryKeys.competitions.detail(competitionId),
+    queryKeys.competitions.overview(competitionId),
+    queryKeys.competitions.consultation(competitionId),
+    attention,
+    queryKeys.competitions.matchHub(competitionId),
+  ];
+  const otherStage = queryKeys.stages.detail('other-stage');
+  const otherSchematic = queryKeys.stages.schematic('other-stage');
+  const match = queryKeys.matches.detail('match-1');
+  const everyRead = [
+    ...competitionReads,
+    detail,
+    schematic,
+    otherStage,
+    otherSchematic,
+    match,
+  ];
+
+  it.each<[StructureInvalidationScope, readonly (readonly string[])[]]>([
+    ['hub', [structure]],
+    ['hubStage', [structure, detail, schematic]],
+    ['hubShell', [structure, detail, attention]],
+    ['hubStageShell', [structure, detail, schematic, attention]],
+    ['stageOverview', [detail]],
+    ['competitionReads', competitionReads],
+    ['matchReads', [match]],
+    [
+      'graph',
+      [...competitionReads, detail, schematic, otherStage, otherSchematic],
+    ],
+  ])('%s scope refreshes exactly its reads', async (scope, refreshed) => {
+    const queryClient = new QueryClient();
+    for (const queryKey of everyRead) {
+      queryClient.setQueryData(queryKey, {});
+    }
+
+    await invalidateStructureQueries(queryClient, competitionId, [scope], {
+      stageId,
+    });
+
+    expect(
+      everyRead.filter(
+        (queryKey) => queryClient.getQueryState(queryKey)?.isInvalidated,
+      ),
+    ).toEqual(everyRead.filter((queryKey) => refreshed.includes(queryKey)));
+  });
+
+  it.each([
+    'MaterializeMatches',
+    'MaterializeFromOccupiedSlots',
+    'GenerateNextRound',
+    'PrepareStage',
+    'StartStage',
+    'ApplyDraw',
+    'PublishAndApplyDraw',
+    'ApplyQualification',
+  ])('%s refreshes stage reads', (code) => {
+    expect(overviewActionInvalidatesStageReads(code)).toBe(true);
+  });
+
+  it('scheduleQueryRefresh marks the given read stale', async () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(structure, {});
+
+    scheduleQueryRefresh(queryClient, structure);
+
+    await vi.waitFor(() =>
+      expect(queryClient.getQueryState(structure)?.isInvalidated).toBe(true),
+    );
   });
 });
