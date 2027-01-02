@@ -317,6 +317,21 @@ public sealed partial class UseCaseExecutor
     /// <summary>
     /// Updates entry presentation and returns the updated structure view.
     /// </summary>
+    /// <param name="competitionId">Competition identity.</param>
+    /// <param name="entryId">Entry identity.</param>
+    /// <param name="shortName">Required short name.</param>
+    /// <param name="logoMediaId">Logo Media Guid, or null to clear.</param>
+    /// <param name="primaryColor">Primary color, or null to clear.</param>
+    /// <param name="secondaryColor">Secondary color, or null to clear.</param>
+    /// <param name="expectedVersion">
+    /// <see cref="ContentVersion" /> of the presentation the caller based the change on, or <see langword="null" />
+    /// for a server-side caller that holds no earlier read.
+    /// </param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <exception cref="ApplicationFailureException">
+    /// <see cref="ApplicationErrorCodes.ContentStale" /> when the presentation changed since that version and the
+    /// update would change it again.
+    /// </exception>
     public async Task<StructureViewDto> UpdateEntryPresentationAsync(
         CompetitionId competitionId,
         EntryId entryId,
@@ -324,6 +339,7 @@ public sealed partial class UseCaseExecutor
         Guid? logoMediaId,
         string? primaryColor,
         string? secondaryColor,
+        string? expectedVersion = null,
         CancellationToken cancellationToken = default)
     {
         Competition? loaded = null;
@@ -332,6 +348,34 @@ public sealed partial class UseCaseExecutor
             async innerToken =>
             {
                 loaded = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
+
+                // A missing entry is left to the use case, which refuses it.
+                var entry = loaded.Entries.FirstOrDefault(candidate => candidate.Id.Equals(entryId));
+                if (expectedVersion is not null && entry is not null)
+                {
+                    var stored = ContentVersion.Of(
+                        entry.ShortName, entry.LogoMediaId, entry.PrimaryColor, entry.SecondaryColor);
+                    if (!string.Equals(expectedVersion, stored, StringComparison.Ordinal))
+                    {
+                        var requested = RequestedRuleValue.Build(
+                            () => ContentVersion.Of(
+                                ShortName.CreateRequired(shortName ?? string.Empty),
+                                LogoMediaId.Create(logoMediaId),
+                                TeamColor.Create(primaryColor),
+                                TeamColor.Create(secondaryColor)));
+
+                        // A repeated save whose content is already stored succeeds without writing.
+                        if (requested == stored)
+                        {
+                            return;
+                        }
+
+                        throw new ApplicationFailureException(
+                            "The entry presentation changed since it was read.",
+                            ApplicationErrorCodes.ContentStale);
+                    }
+                }
+
                 await EnsureLogoMediaExistsAsync(logoMediaId, innerToken).ConfigureAwait(false);
                 UpdateEntryPresentation.Execute(
                     loaded,

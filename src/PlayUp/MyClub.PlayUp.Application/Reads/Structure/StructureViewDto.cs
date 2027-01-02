@@ -69,6 +69,7 @@ public sealed record StructureParticipantsSummaryDto(
 /// <param name="PrimaryColor">Optional primary kit color.</param>
 /// <param name="SecondaryColor">Optional secondary kit color.</param>
 /// <param name="DeclaredMembers">Declared roster members for this entry.</param>
+/// <param name="PresentationVersion">Opaque version required to update the entry presentation.</param>
 public sealed record StructureEntryDto(
     Guid EntryId,
     string DisplayName,
@@ -77,7 +78,8 @@ public sealed record StructureEntryDto(
     Guid? LogoMediaId = null,
     string? PrimaryColor = null,
     string? SecondaryColor = null,
-    IReadOnlyList<DeclaredMemberDto>? DeclaredMembers = null);
+    IReadOnlyList<DeclaredMemberDto>? DeclaredMembers = null,
+    string? PresentationVersion = null);
 
 /// <summary>Format summary (Application inference — not Domain Format aggregate).</summary>
 /// <param name="Kind">Inferred format, or null when structure empty (authoritative for SPA i18n).</param>

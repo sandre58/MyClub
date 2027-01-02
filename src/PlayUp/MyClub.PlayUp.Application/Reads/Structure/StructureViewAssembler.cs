@@ -900,7 +900,8 @@ public static partial class StructureViewAssembler
                             member.DisplayName,
                             member.Role,
                             sheetReferenced.Contains((entry.Id, member.Id))))
-                ]))
+                ],
+                ContentVersion.Of(entry.ShortName, entry.LogoMediaId, entry.PrimaryColor, entry.SecondaryColor)))
             .ToList();
         var active = competition.Entries.Count(entry => entry.Status == EntryStatus.Active);
         var occupying = competition.Entries.Count;

@@ -16,6 +16,20 @@ Every API and media route is under `/api`; `Location` headers are too. The healt
 
 Host configures a dedicated enum converter via `ConfigureHttpJsonOptions`. Request enums accept the member name only (any casing; surrounding spaces tolerated). Integers, numeric strings, and comma-separated lists are refused. Domain enum numeric values are unchanged and unused on the wire.
 
+### Concurrent saves
+
+A write that requires an expected value (`expected…`) refuses a save based on outdated data; its section says how.
+
+The writes below take no expected value. The last save wins, by design:
+
+- renames of a stage, an entry, or a declared member;
+- stage order;
+- jersey number and composition status of a declared participation;
+- correction or removal of a recorded goal, substitution, or disciplinary event (recording one adds to the list);
+- binding a stage back to the competition regulation, which asks to drop the stage values;
+- competition presentation and schedule;
+- Swiss settings, match generation format, and the competition structure (`POST /api/competitions/{competitionId}/structure`).
+
 ### Enums exposed on HTTP responses / request bodies
 
 | Enum | Typical fields |
@@ -680,12 +694,14 @@ Sets declared competition schedule bounds. Body: `SetCompetitionScheduleRequest`
 
 Updates entry presentation. Body: `UpdateEntryPresentationRequest` — `logoMediaId`, `primaryColor`, `secondaryColor` may be `null` to clear; `shortName` is required and cannot be cleared.
 
+`expectedVersion` is required: `presentationVersion` of the entry in the structure view the change is based on. The value is opaque and does not cover the display name. When the stored presentation has changed since, the save is refused with **409** `Application.ContentStale` and nothing is written, unless the requested presentation is already the stored one: the call then succeeds without writing.
+
 | HTTP | When |
 | :--- | :--- |
 | **200** | Updated structure |
 | **400** | Invalid presentation fields |
 | **404** | Competition or entry not found |
-| **409** | Closed competition |
+| **409** | Closed competition, or outdated `expectedVersion` (`Application.ContentStale`) |
 
 ### `POST /api/competitions/{competitionId}/entries/{entryId}/rename` → 200 `StructureViewDto`
 

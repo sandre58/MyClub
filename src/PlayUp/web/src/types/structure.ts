@@ -58,6 +58,8 @@ export interface StructureEntry {
   primaryColor?: string | null;
   secondaryColor?: string | null;
   declaredMembers?: DeclaredMember[];
+  /** Opaque version required to update the entry presentation. */
+  presentationVersion?: string;
 }
 
 export interface StructureHubNextStep {

@@ -156,7 +156,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             ("POST", $"{competition}/entries", new AddEntryRequest("A", ShortName: "ABCDEF"), CompetitionErrorCodes.InvalidShortName),
             ("POST", $"{competition}/entries", new AddEntryRequest("A", PrimaryColor: "red"), CompetitionErrorCodes.InvalidTeamColor),
             ("POST", $"{entry}/rename", new RenameEntryRequest(" "), CompetitionErrorCodes.InvalidDisplayName),
-            ("POST", $"{entry}/presentation", new UpdateEntryPresentationRequest(null, null, null, null), CompetitionErrorCodes.InvalidShortName),
+            ("POST", $"{entry}/presentation", new UpdateEntryPresentationRequest(null, null, null, null, string.Empty), CompetitionErrorCodes.InvalidShortName),
             ("POST", $"{entry}/declared-members", new AddDeclaredMemberRequest(" ", DeclaredMemberRole.Player), CompetitionErrorCodes.InvalidMemberDisplayName),
             ("POST", $"{competition}/presentation", new UpdateCompetitionPresentationRequest("ABCDEF", null), CompetitionErrorCodes.InvalidShortName),
             ("POST", $"{competition}/schedule", new SetCompetitionScheduleRequest(DateTimeOffset.UnixEpoch.AddDays(1), DateTimeOffset.UnixEpoch), CompetitionErrorCodes.InvalidSchedule),
