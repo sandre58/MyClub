@@ -153,7 +153,7 @@ public sealed class R2HostEndToEndTests(HostPostgresFixture fixture)
         }
 
         // FinishMatch — Match holds the score; Winner is FixtureOutcome, not Match.
-        var finishBody = new FinishMatchRequest(ResultType.Played, HomeGoals: 2, AwayGoals: 0);
+        var finishBody = new FinishMatchRequest(ResultType.Played, HomeGoals: 2, AwayGoals: 0, ExpectedRunningScore: new RunningScoreRequest(0, 0));
         using (var finish = await client.PostAsJsonAsync(FinishUri(matchId), finishBody, HostJson.Options))
         {
             finish.StatusCode.Should().Be(HttpStatusCode.NoContent);

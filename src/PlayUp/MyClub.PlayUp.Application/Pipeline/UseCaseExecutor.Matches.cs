@@ -70,10 +70,12 @@ public sealed partial class UseCaseExecutor
 
     /// <summary>
     /// Finishes a match from HTTP entry, resolving confrontation tie shootout eligibility before building the result.
+    /// Refused when the match can still be finished and its running score is not <paramref name="expectedRunningScore"/>.
     /// </summary>
     public Task FinishMatchFromEntryAsync(
         MatchId matchId,
         MatchResultEntry entry,
+        RunningScore? expectedRunningScore,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(entry);
@@ -89,9 +91,18 @@ public sealed partial class UseCaseExecutor
 
         return FinishMatchAndLogAfterCommitAsync(
             matchId,
-            async (match, stage, innerToken) => await MatchResultFromEntry
-                .BuildAsync(stage, match, shape, matches, innerToken)
-                .ConfigureAwait(false),
+            async (match, stage, innerToken) =>
+            {
+                // A match that can no longer be finished keeps its own refusal.
+                if (match.Status is not (MatchStatus.Finished or MatchStatus.Cancelled))
+                {
+                    RunningScoreExpectation.Ensure(match, expectedRunningScore);
+                }
+
+                return await MatchResultFromEntry
+                    .BuildAsync(stage, match, shape, matches, innerToken)
+                    .ConfigureAwait(false);
+            },
             cancellationToken);
     }
 
@@ -272,12 +283,20 @@ public sealed partial class UseCaseExecutor
         MatchId matchId,
         int homeGoals,
         int awayGoals,
+        RunningScore expectedRunningScore,
         CancellationToken cancellationToken = default) =>
         ExecuteOnMatchCompetitionAsync(
             matchId,
             async innerToken =>
             {
                 var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
+
+                // Outside Live, the Domain refusal applies.
+                if (match.Status == MatchStatus.Live)
+                {
+                    RunningScoreExpectation.Ensure(match, expectedRunningScore);
+                }
+
                 SetRunningScore.Execute(match, homeGoals, awayGoals, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },

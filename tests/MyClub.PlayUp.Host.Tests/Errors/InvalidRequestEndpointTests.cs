@@ -164,7 +164,7 @@ public sealed class InvalidRequestEndpointTests(HostPostgresFixture fixture)
             ("PUT", $"/api/stages/{cup}/slots/{longName}/assignment", new AssignEntryToSlotRequest(entryId, null), StageErrorCodes.SlotKeyInvalid),
             ("POST", $"/api/stages/{cup}/rounds", new AddStageRoundRequest(longName), StageErrorCodes.InvalidDisplayName),
             ("POST", $"/api/stages/{groups}/groups", new AddStageGroupRequest(longName, 2), StageErrorCodes.InvalidDisplayName),
-            ("PUT", $"/api/matches/{Guid.NewGuid()}/running-score", new SetRunningScoreRequest(-1, 0), MatchErrorCodes.InvalidRunningScore),
+            ("PUT", $"/api/matches/{Guid.NewGuid()}/running-score", new SetRunningScoreRequest(-1, 0, new RunningScoreRequest(0, 0)), MatchErrorCodes.InvalidRunningScore),
             ("POST", $"/api/matches/{Guid.NewGuid()}/declared-participations", new AddDeclaredParticipationRequest(Guid.Empty, Side.Home, CompositionStatus.Starter), CommonErrorCodes.IdEmpty),
             ("POST", $"/api/matches/{Guid.NewGuid()}/finish", new FinishMatchRequest(ResultType.Played, -1, 0), MatchErrorCodes.InvalidResult),
             ("PUT", $"/api/matches/{Guid.NewGuid()}/result", new FinishMatchRequest(ResultType.Played, 1, 1, PenaltyShootoutHomeGoals: 3), MatchErrorCodes.InvalidResult)

@@ -29,7 +29,7 @@ public sealed class UseCaseExecutorMatchResultEntryShapeTests
         Task? task = null;
         var synchronousException = Record.Exception(() =>
         {
-            task = executor.FinishMatchFromEntryAsync(MatchId.New(), entry);
+            task = executor.FinishMatchFromEntryAsync(MatchId.New(), entry, expectedRunningScore: null);
         });
 
         synchronousException.Should().BeNull();

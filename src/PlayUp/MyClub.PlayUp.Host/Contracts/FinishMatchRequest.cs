@@ -18,10 +18,15 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="ExtraTimePlayed">Whether extra time was played.</param>
 /// <param name="PenaltyShootoutHomeGoals">Optional shootout home kicks; both shootout fields required together.</param>
 /// <param name="PenaltyShootoutAwayGoals">Optional shootout away kicks; both shootout fields required together.</param>
+/// <param name="ExpectedRunningScore">
+/// Read when finishing only: the running score the caller saw, or <see langword="null"/> when it saw none.
+/// A result correction ignores it.
+/// </param>
 public sealed record FinishMatchRequest(
     [property: JsonRequired] ResultType Type,
     [property: JsonRequired] int HomeGoals,
     [property: JsonRequired] int AwayGoals,
     bool ExtraTimePlayed = false,
     int? PenaltyShootoutHomeGoals = null,
-    int? PenaltyShootoutAwayGoals = null);
+    int? PenaltyShootoutAwayGoals = null,
+    RunningScoreRequest? ExpectedRunningScore = null);
