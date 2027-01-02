@@ -19,8 +19,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="PenaltyShootoutHomeGoals">Optional shootout home kicks; both shootout fields required together.</param>
 /// <param name="PenaltyShootoutAwayGoals">Optional shootout away kicks; both shootout fields required together.</param>
 /// <param name="ExpectedRunningScore">
-/// Read when finishing only: the running score the caller saw, or <see langword="null"/> when it saw none.
-/// A result correction ignores it.
+/// The running score the caller saw, or <see langword="null"/> when it saw none.
 /// </param>
 public sealed record FinishMatchRequest(
     [property: JsonRequired] ResultType Type,

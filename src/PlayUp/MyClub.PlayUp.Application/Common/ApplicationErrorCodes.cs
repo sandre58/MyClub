@@ -12,6 +12,12 @@ namespace MyClub.PlayUp.Application;
 public static class ApplicationErrorCodes
 {
     /// <summary>
+    /// Gets the code when a correction is based on a result or teams that have changed in the meantime.
+    /// </summary>
+    [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]
+    public const string MatchResultChanged = "Application.MatchResultChanged";
+
+    /// <summary>
     /// Gets the code when a write is based on a running score that has changed in the meantime.
     /// </summary>
     [ApplicationErrorCategory(ApplicationErrorCategory.Conflict)]

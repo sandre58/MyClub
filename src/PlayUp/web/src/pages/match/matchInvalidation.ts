@@ -70,6 +70,13 @@ export function isMatchConflict(error: unknown): boolean {
   return error instanceof ApiError && error.status === 409;
 }
 
+/** The correction was refused because the result on screen is out of date. */
+export function isMatchResultChanged(error: unknown): boolean {
+  return (
+    error instanceof ApiError && error.code === 'Application.MatchResultChanged'
+  );
+}
+
 /** The write was refused because the score on screen is out of date. */
 export function isRunningScoreChanged(error: unknown): boolean {
   return (

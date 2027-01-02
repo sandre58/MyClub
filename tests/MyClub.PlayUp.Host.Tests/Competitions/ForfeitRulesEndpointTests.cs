@@ -153,7 +153,7 @@ public sealed class ForfeitRulesEndpointTests(HostPostgresFixture fixture)
 
         using var correctEqual = await client.PutAsJsonAsync(
             $"/api/matches/{matchId.Value}/result",
-            new FinishMatchRequest(type, 2, 2),
+            await CorrectionRequests.OfCurrentAsync(client, matchId.Value, new FinishMatchRequest(type, 2, 2)),
             HostJson.Options);
         correctEqual.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await HostProblemDetails.ReadCodeAsync(correctEqual)).Should().Be(MatchErrorCodes.InvalidResult);

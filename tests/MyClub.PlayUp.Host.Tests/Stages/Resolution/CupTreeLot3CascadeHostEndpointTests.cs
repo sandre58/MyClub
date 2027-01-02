@@ -263,7 +263,10 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
 
     private static async Task CorrectMatchViaHttpAsync(HttpClient client, Guid matchId, FinishMatchRequest request)
     {
-        using var correct = await client.PutAsJsonAsync($"/api/matches/{matchId}/result", request, HostJson.Options);
+        using var correct = await client.PutAsJsonAsync(
+            $"/api/matches/{matchId}/result",
+            await CorrectionRequests.OfCurrentAsync(client, matchId, request),
+            HostJson.Options);
         if (correct.StatusCode != HttpStatusCode.NoContent)
         {
             var detail = await correct.Content.ReadAsStringAsync();

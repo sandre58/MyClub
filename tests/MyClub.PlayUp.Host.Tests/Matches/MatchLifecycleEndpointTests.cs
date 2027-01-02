@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -433,7 +434,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
             ExpectedRunningScore: new RunningScoreRequest(0, 0));
 
         using var client = factory.CreateClient();
-        using var response = await client.PutAsJsonAsync(ResultUri(matchId), body, HostJson.Options);
+        using var response = await client.PutAsJsonAsync(ResultUri(matchId), await CorrectionRequests.OfCurrentAsync(client, matchId.Value, body), HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -476,7 +477,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var body = new FinishMatchRequest(ResultType.Played, HomeGoals: 1, AwayGoals: 1, ExtraTimePlayed: false, ExpectedRunningScore: new RunningScoreRequest(0, 0));
 
         using var client = factory.CreateClient();
-        using var response = await client.PutAsJsonAsync(ResultUri(seed.FirstLegId), body, HostJson.Options);
+        using var response = await client.PutAsJsonAsync(ResultUri(seed.FirstLegId), await CorrectionRequests.OfCurrentAsync(client, seed.FirstLegId.Value, body), HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
@@ -494,9 +495,10 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var matchId = await SeedSingleLegCupFinishedAsync(factory);
 
         using var client = factory.CreateClient();
-        foreach (var json in new[] { """{"type":"Played","home":3,"away":1}""", """{"homeGoals":3,"awayGoals":1}""", "{}" })
+        var expected = $"\"expectedResult\":{JsonSerializer.Serialize(await CorrectionRequests.ReadExpectedAsync(client, matchId.Value), HostJson.Options)}";
+        foreach (var json in new[] { """{"type":"Played","home":3,"away":1,EXPECTED}""", """{"homeGoals":3,"awayGoals":1,EXPECTED}""", "{}" })
         {
-            using var body = new StringContent(json, Encoding.UTF8, "application/json");
+            using var body = new StringContent(json.Replace("EXPECTED", expected, StringComparison.Ordinal), Encoding.UTF8, "application/json");
             using var response = await client.PutAsync(ResultUri(matchId), body);
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest, json);
@@ -526,6 +528,85 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var loaded = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().GetByIdForUpdateAsync(matchId);
         loaded!.Status.Should().Be(MatchStatus.Live);
         loaded.Result.Should().BeNull();
+    }
+
+    [IntegrationTheory]
+    [InlineData(3)]
+    [InlineData(2)]
+    public async Task Correct_based_on_an_outdated_result_returns_409_and_keeps_the_resultAsync(int requestedHomeGoals)
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var matchId = await SeedSingleLegCupFinishedAsync(factory);
+        using var client = factory.CreateClient();
+        var seen = await CorrectionRequests.ReadExpectedAsync(client, matchId.Value);
+
+        using (var first = await client.PutAsJsonAsync(
+                   ResultUri(matchId),
+                   CorrectionRequests.Of(new FinishMatchRequest(ResultType.Played, 2, 0), seen),
+                   HostJson.Options))
+        {
+            first.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        using var stale = await client.PutAsJsonAsync(
+            ResultUri(matchId),
+            CorrectionRequests.Of(new FinishMatchRequest(ResultType.Played, requestedHomeGoals, 0), seen),
+            HostJson.Options);
+
+        stale.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await stale.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(ApplicationErrorCodes.MatchResultChanged);
+        await AssertScoreAsync(factory, matchId, new Score(2, 0));
+    }
+
+    [IntegrationFact]
+    public async Task Correct_expecting_another_team_returns_409_and_keeps_the_resultAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var matchId = await SeedSingleLegCupFinishedAsync(factory);
+        using var client = factory.CreateClient();
+        var seen = await CorrectionRequests.ReadExpectedAsync(client, matchId.Value);
+
+        using var response = await client.PutAsJsonAsync(
+            ResultUri(matchId),
+            CorrectionRequests.Of(
+                new FinishMatchRequest(ResultType.Played, 2, 0),
+                seen with { AwayEntryId = Guid.NewGuid() }),
+            HostJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(ApplicationErrorCodes.MatchResultChanged);
+        await AssertScoreAsync(factory, matchId, new Score(1, 0));
+    }
+
+    [IntegrationFact]
+    public async Task Correct_can_name_a_double_forfeit_as_the_expected_resultAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var matchId = await SeedSingleLegCupFinishedAsync(factory);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var match = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().GetByIdForUpdateAsync(matchId);
+            match!.CorrectMatchResult(ForfeitMatchResult.ForBothSides(), _clock);
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        }
+
+        using var client = factory.CreateClient();
+        using var response = await client.PutAsJsonAsync(
+            ResultUri(matchId),
+            await CorrectionRequests.OfCurrentAsync(client, matchId.Value, new FinishMatchRequest(ResultType.Forfeit, 3, 0)),
+            HostJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        await AssertScoreAsync(factory, matchId, new Score(3, 0));
+    }
+
+    private static async Task AssertScoreAsync(PlayUpWebApplicationFactory factory, MatchId matchId, Score score)
+    {
+        using var scope = factory.Services.CreateScope();
+        var loaded = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().GetByIdForUpdateAsync(matchId);
+        loaded!.Result!.Score.Should().Be(score);
     }
 
     private static Uri StartUri(MatchId matchId) =>

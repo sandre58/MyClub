@@ -146,14 +146,16 @@ public sealed partial class UseCaseExecutor
 
     /// <summary>
     /// Corrects a finished match from HTTP entry, resolving confrontation tie shootout eligibility before building the
-    /// result.
+    /// result. Refused when the finished match is no longer as <paramref name="expectedResult"/> describes it.
     /// </summary>
     public Task CorrectMatchResultFromEntryAsync(
         MatchId matchId,
         MatchResultEntry entry,
+        MatchResultExpectation expectedResult,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(expectedResult);
         MatchResultEntryShape shape;
         try
         {
@@ -166,9 +168,14 @@ public sealed partial class UseCaseExecutor
 
         return CorrectMatchResultAndCommitAsync(
             matchId,
-            async (match, stage, innerToken) => await MatchResultFromEntry
-                .BuildAsync(stage, match, shape, matches, innerToken)
-                .ConfigureAwait(false),
+            async (match, stage, innerToken) =>
+            {
+                expectedResult.Ensure(match);
+
+                return await MatchResultFromEntry
+                    .BuildAsync(stage, match, shape, matches, innerToken)
+                    .ConfigureAwait(false);
+            },
             cancellationToken);
     }
 

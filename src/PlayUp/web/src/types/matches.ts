@@ -193,7 +193,7 @@ export interface MatchResultEntryOptions {
 }
 
 /**
- * Body for POST /api/matches/{id}/finish and PUT /api/matches/{id}/result — mirrors Host FinishMatchRequest (camelCase JSON).
+ * Body for POST /api/matches/{id}/finish — mirrors Host FinishMatchRequest (camelCase JSON).
  * Shootout fields: send both or neither (Host rejects a partial pair).
  * `type` is a ResultType string enum member name (e.g. "Played").
  */
@@ -206,6 +206,15 @@ export interface FinishMatchRequest {
   penaltyShootoutAwayGoals?: number | null;
   /** Finish only: the live score on screen. Omitted when none is shown. */
   expectedRunningScore?: MatchScore | null;
+}
+
+/** Body for PUT /api/matches/{id}/result — mirrors Host CorrectMatchResultRequest. */
+export interface CorrectMatchResultRequest extends Omit<
+  FinishMatchRequest,
+  'expectedRunningScore'
+> {
+  /** The result and teams on screen when the correction started. */
+  expectedResult: MatchResult & { homeEntryId: string; awayEntryId: string };
 }
 
 /** GET /api/competitions/{id}/matches-hub — Match Hub single load. */
