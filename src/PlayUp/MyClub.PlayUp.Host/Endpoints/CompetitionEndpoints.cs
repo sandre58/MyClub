@@ -302,6 +302,7 @@ internal static class CompetitionEndpoints
                             request,
                             existing.DisciplinaryRules,
                             existing.StandingRules),
+                        request.ExpectedVersion,
                         cancellationToken);
                 return Results.Ok(view);
             });

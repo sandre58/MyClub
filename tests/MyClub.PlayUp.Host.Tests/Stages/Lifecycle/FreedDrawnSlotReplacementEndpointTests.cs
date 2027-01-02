@@ -53,7 +53,7 @@ public sealed class FreedDrawnSlotReplacementEndpointTests(HostPostgresFixture f
             .ToArray();
         using var add = await client.PutAsJsonAsync(
             $"/api/stages/{seed.StageId}/manual-entries",
-            new EntryIdsRequest([.. remaining, replacement]),
+            new ReplaceStageManualEntriesRequest([.. remaining, replacement], remaining),
             HostJson.Options);
         add.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
@@ -104,7 +104,7 @@ public sealed class FreedDrawnSlotReplacementEndpointTests(HostPostgresFixture f
 
         (await client.PutAsJsonAsync(
             $"/api/stages/{stageId}/manual-entries",
-            new EntryIdsRequest(entries),
+            new ReplaceStageManualEntriesRequest(entries, []),
             HostJson.Options)).EnsureSuccessStatusCode();
         (await client.PutAsJsonAsync(
             $"/api/stages/{stageId}/draw-rules",

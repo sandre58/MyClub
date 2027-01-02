@@ -80,6 +80,7 @@ function structureView(
       primaryStageStatus: null,
     },
     regulation: {
+      version: 'regulation-v1',
       minimumTeams: 2,
       maximumTeams: 64,
       durationPerPeriod: 45,
@@ -498,6 +499,7 @@ describe('TeamsPage', () => {
           ],
         },
         regulation: {
+          version: 'regulation-v1',
           minimumTeams: 2,
           maximumTeams: 2,
           durationPerPeriod: 45,

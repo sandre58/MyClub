@@ -80,6 +80,7 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
 
     await apiOk(request, 'PUT', `/stages/${stageId}/manual-entries`, {
       entryIds: entryIds.slice(0, 4),
+      expectedEntryIds: [],
     });
     await apiOk(request, 'PUT', `/stages/${stageId}/draw-rules`, {
       clear: false,

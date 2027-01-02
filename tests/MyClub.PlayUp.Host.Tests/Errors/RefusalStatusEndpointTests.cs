@@ -15,6 +15,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -34,7 +35,7 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
         {
             using var response = await client.PutAsJsonAsync(
                 $"/api/competitions/{competitionId}/regulation",
-                new ReplaceRegulationRequest(minimum, maximum, 45, 2, 15, 3, 1, 0),
+                new ReplaceRegulationRequest(minimum, maximum, 45, 2, 15, 3, 1, 0, await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId)),
                 HostJson.Options);
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -104,7 +105,7 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
         configured.EnsureSuccessStatusCode();
         var stageId = (await configured.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Format.PrimaryStageId!.Value;
-        (await client.PutAsJsonAsync($"/api/stages/{stageId}/manual-entries", new EntryIdsRequest(entries), HostJson.Options))
+        (await client.PutAsJsonAsync($"/api/stages/{stageId}/manual-entries", new ReplaceStageManualEntriesRequest(entries, []), HostJson.Options))
             .EnsureSuccessStatusCode();
         for (var index = 0; index < entries.Length; index++)
         {
@@ -139,7 +140,7 @@ public sealed class RefusalStatusEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         var competitionId = await CreateCompetitionAsync(client, "Values");
         var stageId = await CreateStageAsync(client, new ConfigureStructureRequest(StructureFormatKind.Championship));
-        var regulationRequest = new ReplaceRegulationRequest(2, 16, 45, 2, 15, 3, 1, 0);
+        var regulationRequest = new ReplaceRegulationRequest(2, 16, 45, 2, 15, 3, 1, 0, await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId));
         var matchRulesRequest = new ReplaceStageMatchRulesRequest(45, 2, 15);
         var replaceStageStandingRulesRequest = new ReplaceStageStandingRulesRequest(3, 1, 0, [RankingCriterion.Points]);
 

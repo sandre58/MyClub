@@ -172,7 +172,7 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
     const entries = await seedCupTreeTeams(request, compId, entryRoundSlots);
     const affectation = await request.put(
       `${playUpApiBase()}/stages/${shell.stageId}/manual-entries`,
-      { data: { entryIds: entries } },
+      { data: { entryIds: entries, expectedEntryIds: [] } },
     );
     expect(affectation.ok()).toBeTruthy();
 

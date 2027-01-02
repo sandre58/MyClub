@@ -128,7 +128,7 @@ export interface RenameEntryRequest {
 }
 
 /** PUT /api/competitions/{id}/regulation — full competition regulation + bound-stage propagation. */
-export interface ReplaceRegulationRequest {
+export interface RegulationForm {
   minimumTeams: number;
   maximumTeams: number;
   durationPerPeriod: number;
@@ -153,4 +153,9 @@ export interface ReplaceRegulationRequest {
   extraTimeNumberOfPeriods?: number | null;
   hasPenaltyShootout?: boolean;
   penaltyInitialKicksPerTeam?: number | null;
+}
+
+export interface ReplaceRegulationRequest extends RegulationForm {
+  /** `regulation.version` of the structure view the change is based on. */
+  expectedVersion: string;
 }

@@ -74,12 +74,13 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var shrink = await client.PutAsJsonAsync(
             AffectationUri(seed.StageId),
-            new EntryIdsRequest(
+            new ReplaceStageManualEntriesRequest(
             [
                 seed.EntryIds[0].Value,
                 seed.EntryIds[1].Value,
                 seed.EntryIds[2].Value
-            ]),
+            ],
+            [.. seed.EntryIds.Select(id => id.Value)]),
             HostJson.Options);
         shrink.EnsureSuccessStatusCode();
 

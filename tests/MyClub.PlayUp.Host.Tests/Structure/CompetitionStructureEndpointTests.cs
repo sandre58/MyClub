@@ -13,6 +13,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.Host.Tests.Support;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -194,7 +195,8 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
                 HalfTimeDuration: 10,
                 WinPoints: 3,
                 DrawPoints: 1,
-                LossPoints: 0),
+                LossPoints: 0,
+                ExpectedVersion: await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId)),
             HostJson.Options);
         regulationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var regulated = await regulationResponse.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
@@ -221,7 +223,8 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
                 HalfTimeDuration: 15,
                 WinPoints: 3,
                 DrawPoints: 1,
-                LossPoints: 0),
+                LossPoints: 0,
+                ExpectedVersion: await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId)),
             HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var view = await response.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
@@ -245,7 +248,8 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
                 HalfTimeDuration: 15,
                 WinPoints: 3,
                 DrawPoints: 1,
-                LossPoints: 0),
+                LossPoints: 0,
+                ExpectedVersion: await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId)),
             HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -270,6 +274,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
                 WinPoints: 3,
                 DrawPoints: 1,
                 LossPoints: 0,
+                ExpectedVersion: await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId),
                 AllowedTypes: [DisciplinaryType.Yellow, DisciplinaryType.Red]),
             HostJson.Options);
         setTypes.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -287,7 +292,8 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
                 HalfTimeDuration: 10,
                 WinPoints: 3,
                 DrawPoints: 1,
-                LossPoints: 0),
+                LossPoints: 0,
+                ExpectedVersion: await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId)),
             HostJson.Options);
         omitTypes.StatusCode.Should().Be(HttpStatusCode.OK);
         var preserved = await omitTypes.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
@@ -307,6 +313,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
                 WinPoints: 3,
                 DrawPoints: 1,
                 LossPoints: 0,
+                ExpectedVersion: await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId),
                 AllowedTypes: []),
             HostJson.Options);
         clearTypes.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -331,7 +338,8 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
                 HalfTimeDuration: 15,
                 WinPoints: 3,
                 DrawPoints: 1,
-                LossPoints: 0),
+                LossPoints: 0,
+                ExpectedVersion: await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId)),
             HostJson.Options);
         regulationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
@@ -365,7 +373,8 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
                 HalfTimeDuration: 15,
                 WinPoints: 3,
                 DrawPoints: 1,
-                LossPoints: 0),
+                LossPoints: 0,
+                ExpectedVersion: await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId)),
             HostJson.Options);
         regulationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
@@ -400,7 +409,8 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
                 HalfTimeDuration: 15,
                 WinPoints: 3,
                 DrawPoints: 1,
-                LossPoints: 0),
+                LossPoints: 0,
+                ExpectedVersion: await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId)),
             HostJson.Options);
         regulationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
@@ -440,7 +450,8 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
                 HalfTimeDuration: 15,
                 WinPoints: 3,
                 DrawPoints: 1,
-                LossPoints: 0),
+                LossPoints: 0,
+                ExpectedVersion: await HostRegulationHttpHelpers.ReadRegulationVersionAsync(client, competitionId)),
             HostJson.Options);
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);

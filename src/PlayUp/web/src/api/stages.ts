@@ -121,9 +121,11 @@ export function replaceStageDrawRules(
 export function replaceStageManualEntries(
   stageId: string,
   entryIds: string[],
+  expectedEntryIds: string[],
 ): Promise<void> {
   return sendNoContent('PUT', `/stages/${stageId}/manual-entries`, {
     entryIds,
+    expectedEntryIds,
   });
 }
 

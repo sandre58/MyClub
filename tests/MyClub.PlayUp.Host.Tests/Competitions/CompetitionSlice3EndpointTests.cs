@@ -245,7 +245,7 @@ public sealed class CompetitionSlice3EndpointTests(HostPostgresFixture fixture)
     {
         using var affectation = await client.PutAsJsonAsync(
             $"/api/stages/{stageId}/manual-entries",
-            new EntryIdsRequest(entryIds),
+            new ReplaceStageManualEntriesRequest(entryIds, []),
             HostJson.Options);
         affectation.EnsureSuccessStatusCode();
     }

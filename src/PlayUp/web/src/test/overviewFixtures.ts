@@ -54,6 +54,7 @@ export function overviewView(
       regulation: {
         prominence: 'Present',
         competition: {
+          version: 'regulation-v1',
           minimumTeams: 2,
           maximumTeams: 64,
           durationPerPeriod: 45,

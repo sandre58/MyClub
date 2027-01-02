@@ -66,6 +66,7 @@ const data = {
     primaryStageStatus: 'Draft',
   },
   regulation: {
+    version: 'regulation-v1',
     minimumTeams: 2,
     maximumTeams: 32,
     durationPerPeriod: 45,

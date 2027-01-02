@@ -61,6 +61,7 @@
     "FixtureInvalid": "La confrontation est incohérente.",
     "GroupMembershipConflict": "Un autre placement a pris cette place en même temps. Actualisez et réessayez.",
     "GroupMembershipStale": "Le groupe a changé entre-temps. Rechargez puis réessayez.",
+    "ContentStale": "Ce contenu a été modifié ailleurs. Vos changements n’ont pas été enregistrés ; vérifiez la version à jour avant de recommencer.",
     "GroupSeatReservedByInboundFeed": "Cette place est réservée à une équipe attendue par une qualification ou une progression.",
     "InboundDestinationNotSatisfied": "La destination entrante n’est pas satisfaite pour la matérialisation.",
     "InboundResolutionAmbiguous": "Impossible de résoudre l’alimentation entrante pour la matérialisation.",

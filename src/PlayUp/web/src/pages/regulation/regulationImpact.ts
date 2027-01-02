@@ -5,7 +5,7 @@ import type {
   StructureStageDefaultsBinding,
   StructureStageHubSummary,
   RankingCriterion,
-  ReplaceRegulationRequest,
+  RegulationForm,
 } from '../../types';
 
 /** Heritable Match/Standing parts — Domain grain (not scalar fields). */
@@ -157,7 +157,7 @@ function pointsKey(source: {
  * using canonical representations (projection only — Domain remains authority).
  */
 export function detectChangedHeritableParts(
-  form: ReplaceRegulationRequest,
+  form: RegulationForm,
   seed: StructureRegulationSummary,
 ): HeritablePartKey[] {
   const changed: HeritablePartKey[] = [];
@@ -187,7 +187,7 @@ export function detectChangedHeritableParts(
 }
 
 export function detectCompetitionOnlyChanges(
-  form: ReplaceRegulationRequest,
+  form: RegulationForm,
   seed: StructureRegulationSummary,
 ): { entry: boolean; discipline: boolean } {
   const entry =
@@ -297,7 +297,7 @@ function aggregateFamily(
  * Does not implement Domain rules — anticipates from DefaultsBinding + changed parts.
  */
 export function buildRegulationImpactPreview(
-  form: ReplaceRegulationRequest,
+  form: RegulationForm,
   data: {
     regulation: StructureRegulationSummary;
     stages: StructureStageHubSummary[];

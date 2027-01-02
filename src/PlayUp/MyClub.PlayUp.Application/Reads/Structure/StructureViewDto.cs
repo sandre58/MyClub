@@ -109,6 +109,7 @@ public sealed record StructureFormatSummaryDto(
 /// <param name="ForfeitWinnerGoals">Administrative forfeit goals for the winning side.</param>
 /// <param name="ForfeitLoserGoals">Administrative forfeit goals for the losing side.</param>
 /// <param name="HeadToHeadMode">How head-to-head ranking is applied among tied teams.</param>
+/// <param name="Version">Opaque <see cref="ContentVersion" /> to send back when replacing the regulation.</param>
 public sealed record StructureRegulationSummaryDto(
     int MinimumTeams,
     int MaximumTeams,
@@ -127,7 +128,8 @@ public sealed record StructureRegulationSummaryDto(
     IReadOnlyList<RankingCriterion>? RankingCriteria = null,
     int ForfeitWinnerGoals = 0,
     int ForfeitLoserGoals = 0,
-    HeadToHeadMode HeadToHeadMode = HeadToHeadMode.SinglePass);
+    HeadToHeadMode HeadToHeadMode = HeadToHeadMode.SinglePass,
+    string Version = "");
 
 /// <summary>Structure counts for the primary stage.</summary>
 /// <param name="GroupCount">Groups.</param>

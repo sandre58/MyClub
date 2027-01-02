@@ -74,6 +74,8 @@ export interface StructureFormatSummary {
 }
 
 export interface StructureRegulationSummary {
+  /** Opaque value to send back when replacing the regulation. */
+  version: string;
   minimumTeams: number;
   maximumTeams: number;
   durationPerPeriod: number;

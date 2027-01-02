@@ -762,9 +762,21 @@ public sealed partial class UseCaseExecutor
     /// <summary>
     /// Replaces manual entries on a stage (syncs runtime CompositionEntries by diff).
     /// </summary>
+    /// <param name="stageId">Target stage.</param>
+    /// <param name="entryIds">New manual entries, in order.</param>
+    /// <param name="expectedEntryIds">
+    /// Manual entries the caller based the change on, compared as a set, or <see langword="null" /> for a server-side
+    /// caller that holds no earlier read.
+    /// </param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <exception cref="ApplicationFailureException">
+    /// <see cref="ApplicationErrorCodes.ContentStale" /> when the manual entries changed and the replacement would
+    /// change them again.
+    /// </exception>
     public async Task ReplaceStageManualEntriesAsync(
         StageId stageId,
         IReadOnlyList<EntryId> entryIds,
+        IReadOnlyList<EntryId>? expectedEntryIds = null,
         CancellationToken cancellationToken = default) =>
         await ExecuteOnStageCompetitionAsync(
             stageId,
@@ -772,6 +784,23 @@ public sealed partial class UseCaseExecutor
             {
                 var (stage, competition) = await RequireStageAndCompetitionAsync(stageId, innerToken).ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
+                if (expectedEntryIds is not null)
+                {
+                    var stored = stage.ManualEntries.Select(entry => entry.EntryId).ToHashSet();
+                    if (!stored.SetEquals(expectedEntryIds))
+                    {
+                        // A repeated save whose content is already stored succeeds without writing.
+                        if (stored.SetEquals(entryIds))
+                        {
+                            return;
+                        }
+
+                        throw new ApplicationFailureException(
+                            "The manual entries changed since they were read.",
+                            ApplicationErrorCodes.ContentStale);
+                    }
+                }
+
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
