@@ -123,6 +123,43 @@ public sealed class GroupCapacityEndpointTests(HostPostgresFixture fixture)
         GetCode(problem!).Should().Be(ApplicationErrorCodes.GroupCapacityOutOfRange);
     }
 
+    [IntegrationFact]
+    public async Task Set_group_capacity_is_refused_in_a_running_competitionAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client, "Live");
+        foreach (var name in new[] { "T0", "T1" })
+        {
+            using var entry = await client.PostAsJsonAsync(
+                $"/api/competitions/{competitionId}/entries",
+                new AddEntryRequest(name),
+                HostJson.Options);
+            entry.EnsureSuccessStatusCode();
+        }
+
+        using var configure = await client.PostAsJsonAsync(
+            $"/api/competitions/{competitionId}/structure",
+            new ConfigureStructureRequest(StructureFormatKind.Groups, GroupCount: 2, ParticipantsPerGroup: 4),
+            HostJson.Options);
+        var hub = (await configure.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
+            .Structure.Stages.Single();
+        var overview = await client.GetFromJsonAsync<StageOverviewDto>($"/api/stages/{hub.StageId}", HostJson.Options);
+        using var prepared = await client.PostAsync($"/api/competitions/{competitionId}/prepare", null);
+        prepared.EnsureSuccessStatusCode();
+        using var started = await client.PostAsync($"/api/competitions/{competitionId}/start", null);
+        started.EnsureSuccessStatusCode();
+
+        using var refused = await client.PutAsJsonAsync(
+            $"/api/stages/{hub.StageId}/groups/{overview!.Groups[0].Id}/capacity",
+            new SetGroupCapacityRequest(5),
+            HostJson.Options);
+
+        refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await refused.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(ApplicationErrorCodes.StructureNotMutable);
+    }
+
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client, string prefix)
     {
         using var createResponse = await client.PostAsJsonAsync(

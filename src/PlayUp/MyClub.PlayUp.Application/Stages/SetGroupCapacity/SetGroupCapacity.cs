@@ -17,7 +17,8 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class SetGroupCapacity
 {
     /// <summary>
-    /// Sets <paramref name="groupId" /> capacity. Allowed in Draft and Ready before matches exist in the group.
+    /// Sets <paramref name="groupId" /> capacity. The competition and the stage must both be Draft or Ready,
+    /// and the group must have no match yet.
     /// </summary>
     public static void Execute(
         Stage stage,
@@ -44,6 +45,13 @@ public static class SetGroupCapacity
             throw new ApplicationFailureException(
                 $"Lifecycle mutations are not allowed when competition is '{competition.Status}'.",
                 ApplicationErrorCodes.CompetitionClosed);
+        }
+
+        if (!competition.Capabilities.CanChangeStructure)
+        {
+            throw new ApplicationFailureException(
+                $"Structure cannot be modified while competition status is '{competition.Status}'.",
+                ApplicationErrorCodes.StructureNotMutable);
         }
 
         var pending = GroupPendingFeeds.CountUnresolved(stage, competitionStages, groupId);
