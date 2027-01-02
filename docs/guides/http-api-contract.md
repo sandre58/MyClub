@@ -1676,18 +1676,20 @@ Sets in-play running score. Body: `SetRunningScoreRequest` (`homeGoals`, `awayGo
 
 ### `POST /api/matches/{matchId}/recorded-goals` → 204 No Content
 
-Records a goal. Body: `RecordGoalRequest` (scorer, period, minute, optional assister).
+Records a goal. Body: `RecordGoalRequest` (`scorerMemberId`, `creditedSide`, `knownGoalIds`, optional `assisterMemberId`).
+
+`knownGoalIds` lists the goals the caller saw on the match, empty when there was none. The goal is refused when the match holds a goal that is not listed, whoever scored it. A listed goal that has since been removed is ignored. Nothing is written on refusal; sending again with the current list records the goal.
 
 | HTTP | When |
 | :--- | :--- |
 | **204** | Recorded |
-| **400** | Invalid goal data |
+| **400** | Invalid goal data, or `knownGoalIds` missing |
 | **404** | Match not found |
-| **409** | Match state conflict |
+| **409** | Goal recorded in the meantime (`Application.RecordedGoalsChanged`), or match state conflict |
 
 ### `PUT /api/matches/{matchId}/recorded-goals/{goalId}` → 204 No Content
 
-Corrects a recorded goal. Body: `RecordGoalRequest`.
+Corrects a recorded goal. Body: `CorrectRecordedGoalRequest` (`scorerMemberId`, `creditedSide`, optional `assisterMemberId`).
 
 | HTTP | When |
 | :--- | :--- |

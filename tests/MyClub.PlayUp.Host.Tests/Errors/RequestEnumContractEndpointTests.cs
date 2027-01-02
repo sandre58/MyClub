@@ -215,7 +215,7 @@ public sealed class RequestEnumContractEndpointTests(HostPostgresFixture fixture
             environment,
             "POST",
             $"/api/matches/{matchId}/recorded-goals",
-            $$"""{"scorerMemberId":"{{entryId}}","creditedSide":VALUE}""",
+            $$"""{"scorerMemberId":"{{entryId}}","creditedSide":VALUE,"knownGoalIds":[]}""",
             "Home",
             ApplicationErrorCodes.InvalidSide,
             ApplicationErrorCodes.MatchNotFound);

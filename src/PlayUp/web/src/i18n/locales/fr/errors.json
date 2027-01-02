@@ -117,6 +117,7 @@
     "ResolutionReleaseOccupantNotFound": "Il n’y a rien à libérer.",
     "RevertToDraftBlocked": "Retirez les matchs attachés avant de revenir en brouillon.",
     "MatchResultChanged": "Le résultat a changé sur un autre écran. Vérifiez-le, puis recommencez la correction.",
+    "RecordedGoalsChanged": "Un but a été ajouté entre-temps. Rien n’a été enregistré. Vérifiez la liste ; si votre but est différent, enregistrez-le à nouveau.",
     "RunningScoreChanged": "Le score a changé sur un autre écran. Vérifiez-le, puis réessayez.",
     "TieFormatFrozenByMatches": "Des matchs sont déjà générés : le format de cette phase est figé.",
     "RevertToReadyBlocked": "Terminez ou annulez les matchs engagés avant de mettre la phase en pause.",

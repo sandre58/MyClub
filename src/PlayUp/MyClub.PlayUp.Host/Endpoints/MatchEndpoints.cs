@@ -165,6 +165,7 @@ internal static class MatchEndpoints
                         new MemberId(request.ScorerMemberId),
                         request.CreditedSide,
                         request.AssisterMemberId is { } assister ? new MemberId(assister) : null,
+                        [.. request.KnownGoalIds.Select(goalId => new GoalId(goalId))],
                         cancellationToken);
                 return Results.NoContent();
             });
@@ -174,7 +175,7 @@ internal static class MatchEndpoints
             async (
                 Guid matchId,
                 Guid goalId,
-                RecordGoalRequest request,
+                CorrectRecordedGoalRequest request,
                 UseCaseExecutor executor,
                 CancellationToken cancellationToken) =>
             {

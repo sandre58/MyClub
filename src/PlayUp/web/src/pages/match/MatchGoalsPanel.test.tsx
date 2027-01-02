@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -173,6 +173,7 @@ function renderMatchPage() {
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  return queryClient;
 }
 
 describe('adjustRunningScore / canMutateRecordedGoals', () => {
@@ -256,6 +257,7 @@ describe('MatchPage goals', () => {
         scorerMemberId: dupontId,
         creditedSide: 'Home',
         assisterMemberId: null,
+        knownGoalIds: [],
       });
     });
     await waitFor(() => {
@@ -565,5 +567,121 @@ describe('MatchPage goals', () => {
     expect(
       within(goalsPanel).queryByRole('button', { name: /réessayer/i }),
     ).not.toBeInTheDocument();
+  });
+
+  const otherGoalId = '99999999-9999-9999-9999-999999999902';
+  const liveMatch = (recordedGoals: RecordedGoal[]) =>
+    baseMatch({
+      status: 'Live',
+      hasObservedLive: true,
+      runningScore: { homeGoals: recordedGoals.length, awayGoals: 0 },
+      recordedGoals,
+    });
+
+  it('a goal added on another screen refuses the new one, which can then be sent again', async () => {
+    const user = userEvent.setup();
+    vi.mocked(recordGoal).mockRejectedValueOnce(
+      new ApiError(
+        409,
+        'Conflict',
+        undefined,
+        'Application.RecordedGoalsChanged',
+      ),
+    );
+    vi.mocked(fetchMatchDetail).mockImplementation(async () =>
+      liveMatch(
+        vi.mocked(recordGoal).mock.calls.length > 0
+          ? [goal({ goalId: otherGoalId })]
+          : [],
+      ),
+    );
+
+    renderMatchPage();
+
+    const goalsPanel = (
+      await screen.findByRole('heading', { name: 'Buts' })
+    ).closest('section') as HTMLElement;
+    await user.selectOptions(
+      within(goalsPanel).getByLabelText(/Buteur/i),
+      dupontId,
+    );
+    const submit = within(goalsPanel).getByRole('button', {
+      name: 'Enregistrer le but',
+    });
+    await user.click(submit);
+
+    expect(
+      await within(goalsPanel).findByText(/Un but a été ajouté entre-temps/i),
+    ).toBeInTheDocument();
+    expect(
+      within(goalsPanel).getByText('Dupont', { selector: 'strong' }),
+    ).toBeInTheDocument();
+    expect(setRunningScore).not.toHaveBeenCalled();
+    expect(within(goalsPanel).getByLabelText(/Buteur/i)).toHaveValue(dupontId);
+
+    await waitFor(() => expect(submit).toBeEnabled());
+    await user.click(submit);
+
+    await waitFor(() => {
+      expect(setRunningScore).toHaveBeenCalledWith(
+        matchId,
+        { homeGoals: 2, awayGoals: 0 },
+        { homeGoals: 1, awayGoals: 0 },
+      );
+    });
+    expect(recordGoal).toHaveBeenLastCalledWith(
+      matchId,
+      expect.objectContaining({ knownGoalIds: [otherGoalId] }),
+    );
+  });
+
+  it('keeps the goals seen when the scorer was picked, despite a later reload', async () => {
+    const user = userEvent.setup();
+    let stored: RecordedGoal[] = [];
+    vi.mocked(fetchMatchDetail).mockImplementation(async () =>
+      liveMatch(stored),
+    );
+    const queryClient = renderMatchPage();
+
+    const goalsPanel = (
+      await screen.findByRole('heading', { name: 'Buts' })
+    ).closest('section') as HTMLElement;
+    await user.selectOptions(
+      within(goalsPanel).getByLabelText(/Buteur/i),
+      dupontId,
+    );
+    stored = [goal({ goalId: otherGoalId })];
+    await act(() => queryClient.refetchQueries());
+    await within(goalsPanel).findByText('Dupont', { selector: 'strong' });
+    await user.click(
+      within(goalsPanel).getByRole('button', { name: 'Enregistrer le but' }),
+    );
+
+    await waitFor(() => {
+      expect(recordGoal).toHaveBeenCalledWith(
+        matchId,
+        expect.objectContaining({ knownGoalIds: [] }),
+      );
+    });
+  });
+
+  it('clears the scorer of an abandoned correction when another goal is removed', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchMatchDetail).mockResolvedValue(
+      liveMatch([goal(), goal({ goalId: otherGoalId })]),
+    );
+    renderMatchPage();
+
+    const goalsPanel = (
+      await screen.findByRole('heading', { name: 'Buts' })
+    ).closest('section') as HTMLElement;
+    await user.click(
+      within(goalsPanel).getAllByRole('button', { name: 'Corriger' })[0],
+    );
+    await user.click(
+      within(goalsPanel).getByRole('button', { name: 'Retirer' }),
+    );
+
+    expect(within(goalsPanel).getByLabelText(/Buteur/i)).toHaveValue('');
   });
 });

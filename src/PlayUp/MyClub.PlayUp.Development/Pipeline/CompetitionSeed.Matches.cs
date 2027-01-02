@@ -369,7 +369,7 @@ public sealed partial class CompetitionSeed
                 MemberId? assister = others.Count > 0 && _context.Entropy.Chance(55)
                     ? others[_context.Entropy.Next(others.Count)]
                     : null;
-                await _useCases.RecordGoalAsync(matchId, scorer, side, assister, cancellationToken)
+                await _useCases.RecordGoalAsync(matchId, scorer, side, assister, cancellationToken: cancellationToken)
                     .ConfigureAwait(false);
             }
         }

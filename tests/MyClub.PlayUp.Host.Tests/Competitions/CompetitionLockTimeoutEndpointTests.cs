@@ -45,7 +45,7 @@ public sealed class CompetitionLockTimeoutEndpointTests(HostPostgresFixture fixt
 
         using var response = await client.PostAsJsonAsync(
             RecordedGoalsUri(seed.MatchId),
-            new RecordGoalRequest(seed.ScorerMemberId.Value, Side.Home),
+            new RecordGoalRequest(seed.ScorerMemberId.Value, Side.Home, []),
             HostJson.Options);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);

@@ -311,18 +311,25 @@ public sealed partial class UseCaseExecutor
 
     /// <summary>
     /// Records a nominative goal and saves changes.
+    /// Refused when the match holds a goal that is not in <paramref name="knownGoalIds"/>; null skips that check.
     /// </summary>
     public Task RecordGoalAsync(
         MatchId matchId,
         MemberId scorerMemberId,
         Side creditedSide,
         MemberId? assisterMemberId = null,
+        IReadOnlyCollection<GoalId>? knownGoalIds = null,
         CancellationToken cancellationToken = default) =>
         ExecuteOnMatchCompetitionAsync(
             matchId,
             async innerToken =>
             {
                 var match = await RequireMatchForSheetOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                if (knownGoalIds is not null)
+                {
+                    RecordedGoalsExpectation.Ensure(match, knownGoalIds);
+                }
+
                 RecordGoal.Execute(match, scorerMemberId, creditedSide, clock, assisterMemberId);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
