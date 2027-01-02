@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { PanelHead } from '@myclub/design-system';
 
-import '../../../i18n';
 import { FoldableTeamList } from './FoldableTeamList';
 
 function list(count: number, openByDefault = false) {
@@ -11,6 +11,10 @@ function list(count: number, openByDefault = false) {
       count={count}
       openByDefault={openByDefault}
       className="teams"
+      wrapperClassName="entries"
+      renderHead={(disclosure) => (
+        <PanelHead title="Équipes" disclosure={disclosure} />
+      )}
     >
       <li>Lens</li>
     </FoldableTeamList>
@@ -18,7 +22,7 @@ function list(count: number, openByDefault = false) {
 }
 
 describe('FoldableTeamList', () => {
-  it('leaves a short list open, without a button', () => {
+  it('leaves a short list open, without a fold control', () => {
     render(list(8));
 
     expect(screen.getByRole('list')).toBeInTheDocument();
@@ -30,13 +34,25 @@ describe('FoldableTeamList', () => {
     render(list(18));
 
     expect(screen.queryByRole('list')).toBeNull();
-    const toggle = screen.getByRole('button', { name: 'Voir les 18 équipes' });
+    const toggle = screen.getByRole('button', { name: 'Équipes 18' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
     await user.click(toggle);
 
     expect(screen.getByRole('list')).toBeInTheDocument();
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('folds and unfolds from the keyboard', async () => {
+    const user = userEvent.setup();
+    render(list(18));
+
+    await user.tab();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('list')).toBeInTheDocument();
+
+    await user.keyboard(' ');
+    expect(screen.queryByRole('list')).toBeNull();
   });
 
   it('starts open when a row needs an action', () => {

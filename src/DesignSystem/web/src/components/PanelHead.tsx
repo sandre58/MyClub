@@ -1,9 +1,20 @@
 import type { ReactNode } from 'react';
+import { ChevronDownIcon } from '../icons/coreIcons';
 import { Chip } from './Chip';
 
 export type PanelHeadDensity = 'default' | 'inset' | 'tile';
 export type PanelHeadMetaVariant = 'count' | 'eyebrow' | 'badge';
 export type PanelHeadTitleStyle = 'default' | 'section';
+
+/** Makes the title fold the content that follows the head. */
+export type PanelHeadDisclosure = {
+  open: boolean;
+  /** Id of the folded element. */
+  controlsId: string;
+  /** Number of items in it, shown with the title. */
+  count: number;
+  onToggle: () => void;
+};
 
 /**
  * Panel title row — optional icon, meta (count or eyebrow), trailing actions.
@@ -22,6 +33,7 @@ export function PanelHead({
   density = 'default',
   titleStyle = 'default',
   className,
+  disclosure,
 }: {
   title: string;
   aside?: ReactNode;
@@ -38,6 +50,7 @@ export function PanelHead({
   id?: string;
   density?: PanelHeadDensity;
   className?: string;
+  disclosure?: PanelHeadDisclosure;
 }) {
   const lead = leading ?? icon;
   const densityClass =
@@ -53,6 +66,26 @@ export function PanelHead({
     .filter(Boolean)
     .join(' ');
 
+  const heading = (
+    <>
+      {lead ? (
+        iconRefreshing ? (
+          <span
+            className="ds-panel-head__icon ds-panel-head__icon--refreshing"
+            aria-hidden="true"
+          >
+            <span className="ds-spinner ds-panel-head__icon-spinner" />
+          </span>
+        ) : (
+          <span className="ds-panel-head__icon" aria-hidden="true">
+            {lead}
+          </span>
+        )
+      ) : null}
+      <span className={titleTextClass}>{title}</span>
+    </>
+  );
+
   return (
     <div
       className={['ds-panel-head', densityClass, className]
@@ -60,21 +93,27 @@ export function PanelHead({
         .join(' ')}
     >
       <h3 id={id} className="ds-panel-head__title">
-        {lead ? (
-          iconRefreshing ? (
-            <span
-              className="ds-panel-head__icon ds-panel-head__icon--refreshing"
+        {disclosure ? (
+          <button
+            type="button"
+            className="ds-panel-head__disclosure"
+            aria-expanded={disclosure.open}
+            aria-controls={disclosure.controlsId}
+            onClick={disclosure.onToggle}
+          >
+            {heading}{' '}
+            <span className="ds-panel-head__meta--count">
+              {disclosure.count}
+            </span>
+            <ChevronDownIcon
+              size="sm"
+              className="ds-panel-head__chevron"
               aria-hidden="true"
-            >
-              <span className="ds-spinner ds-panel-head__icon-spinner" />
-            </span>
-          ) : (
-            <span className="ds-panel-head__icon" aria-hidden="true">
-              {lead}
-            </span>
-          )
-        ) : null}
-        <span className={titleTextClass}>{title}</span>
+            />
+          </button>
+        ) : (
+          heading
+        )}
       </h3>
       {aside != null || actions ? (
         <div className="ds-panel-head__trail">

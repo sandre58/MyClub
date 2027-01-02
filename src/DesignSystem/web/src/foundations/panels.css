@@ -81,6 +81,40 @@
   line-height: var(--leading-tight);
 }
 
+.ds-panel-head__disclosure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  /* A taller hit target that leaves the row height unchanged. */
+  margin-block: calc(-1 * var(--space-8));
+  padding: var(--space-8) 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ds-panel-head__chevron {
+  color: var(--color-text-secondary);
+  transition: transform var(--motion-duration) var(--motion-easing);
+}
+
+.ds-panel-head__disclosure:hover .ds-panel-head__chevron {
+  color: var(--color-ink);
+}
+
+.ds-panel-head__disclosure[aria-expanded='true'] .ds-panel-head__chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-panel-head__chevron {
+    transition: none;
+  }
+}
+
 .ds-panel-head__icon {
   display: inline-flex;
   color: var(--color-brand);
